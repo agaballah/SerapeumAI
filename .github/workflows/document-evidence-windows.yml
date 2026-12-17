@@ -8,6 +8,7 @@ on:
       - 'src/application/jobs/**'
       - 'src/application/api/fact_api.py'
       - 'src/engine/builders/document_builder.py'
+      - 'src/engine/extractors/pdf_extractor.py'
 permissions:
   contents: read
 jobs:
@@ -29,7 +30,7 @@ jobs:
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |
-          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py --junitxml=document-evidence-results.xml
+          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py --junitxml=document-evidence-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Native document evidence acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()

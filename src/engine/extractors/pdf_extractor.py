@@ -295,19 +295,21 @@ class UniversalPdfExtractor(BaseExtractor):
         from src.domain.intelligence.text_chunker import TextChunker
         import hashlib
         
-        # Use TextChunker to split into paragraphs
-        raw_blocks = TextChunker.chunk_text(full_text, source_type="pdf")
-        
-        # Convert to doc_blocks schema format
+        # Never span page boundaries in a block carrying one page reference.
+        # page_texts is authoritative; full_text has lost the page boundaries.
+        raw_blocks = [
+            (page_index, block)
+            for page_index, page_text in sorted(page_texts.items())
+            for block in TextChunker.chunk_text(page_text or "", source_type="pdf")
+        ]
+
         formatted_blocks = []
-        for block in raw_blocks:
+        for page_index, block in raw_blocks:
             content = block.get("content", "").strip()
             if not content or len(content) < 50:  # Skip tiny fragments
                 continue
             
-            # Determine which page this block came from (heuristic)
-            page_index = self._find_page_for_text(content, page_texts)
-            
+            # Page identity comes from the page that was chunked, not a text search.
             # Detect if this is a heading (simple heuristic)
             heading_title = None
             heading_number = None
@@ -328,7 +330,7 @@ class UniversalPdfExtractor(BaseExtractor):
             
             # Create unique block_id
             block_hash = hashlib.md5(content[:200].encode('utf-8')).hexdigest()[:12]
-            block_id = f"{doc_id}_blk_{block.get('block_index', 0)}_{block_hash}"
+            block_id = f"{doc_id}_p{page_index}_blk_{block.get('block_index', 0)}_{block_hash}"
             
             formatted_blocks.append({
                 "block_id": block_id,

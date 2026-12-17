@@ -153,3 +153,25 @@ def test_current_revision_document_registry_hash(revisions):
     row = db.execute("SELECT file_hash FROM documents WHERE abs_path=?",(str(path),)).fetchone()
     record("document-registry-current-hash",actual=row[0] if row else None,expected=v2)
     assert row and row[0] == v2, "Document row retained stale content hash"
+
+def test_live_view_and_single_fact_use_only_current_revision(revisions):
+    db,path,v1,v2,before,unchanged = revisions
+    api = FactQueryAPI(db)
+    facts = areas(db,None)
+    assert len(facts) == 1 and facts[0]["value"] == {"area":125.0,"approx":True}
+    assert facts[0]["lineage"][0]["file_version_id"] == v2
+    single = api.fact_get("document.area_approx", facts[0]["subject_id"])["facts"]
+    assert len(single) == 1 and single[0]["lineage"][0]["file_version_id"] == v2
+    assert areas(db, "unknown-snapshot") == []
+    record("live-and-unknown-snapshot", current=v2, unknown_returns_no_facts=True)
+
+def test_common_unchanged_fact_preserves_both_revision_identities(revisions):
+    db,path,v1,v2,before,unchanged = revisions
+    api = FactQueryAPI(db)
+    f1 = api.fact_list("document.scope_item", "synthetic", v1)["facts"]
+    f2 = api.fact_list("document.scope_item", "synthetic", v2)["facts"]
+    assert len(f1) == len(f2) == 1
+    assert f1[0]["fact_id"] != f2[0]["fact_id"]
+    assert f1[0]["lineage"][0]["file_version_id"] == v1
+    assert f2[0]["lineage"][0]["file_version_id"] == v2
+    record("common-fact-version-identity", first=f1[0]["fact_id"], second=f2[0]["fact_id"])

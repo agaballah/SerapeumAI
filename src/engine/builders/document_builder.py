@@ -48,7 +48,7 @@ class DocumentBuilder:
 
         doc = self._query_one_safe(
             """
-            SELECT doc_id, file_name, doc_title, doc_type, rel_path, content_text
+            SELECT doc_id, file_name, doc_title, doc_type, rel_path, content_text, file_hash
             FROM documents
             WHERE doc_id = ?
             LIMIT 1
@@ -66,26 +66,31 @@ class DocumentBuilder:
             (snapshot_id,)
         )
 
-        blocks = self._query_all_safe(
-            """
-            SELECT doc_id, block_id, page_index, heading_title, heading_number, level, text, source_type
-            FROM doc_blocks
-            WHERE doc_id = ?
-            ORDER BY page_index, block_id
-            """,
-            (doc_id,)
+        # Document blocks and entity_nodes are current-document projections,
+        # not historical file-version records. Derive PDF blocks from the
+        # exact persisted page evidence rather than reading a newer revision.
+        page_texts = {int(p["page_no"]) - 1: p.get("text_content") or "" for p in pdf_pages}
+        from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
+        blocks = UniversalPdfExtractor()._extract_semantic_blocks(
+            "\n".join(page_texts.values()), doc_id, page_texts
         )
+        version = self._query_one_safe(
+            "SELECT sha256 FROM file_versions WHERE file_version_id=?", (snapshot_id,)
+        ) or {}
+        current = bool(version.get("sha256") and doc.get("file_hash") == version["sha256"])
+        classification = self._query_one_safe(
+            "SELECT doc_type FROM doc_classifications WHERE file_version_id=? LIMIT 1",
+            (snapshot_id,),
+        ) or {}
+        if not current:
+            doc["doc_title"] = None
+            doc["doc_type"] = None
+        if classification.get("doc_type"):
+            doc["doc_type"] = classification["doc_type"]
 
-        entity_rows = self._query_all_safe(
-            """
-            SELECT value
-            FROM entity_nodes
-            WHERE project_id = ? AND doc_id = ?
-            ORDER BY id
-            LIMIT 25
-            """,
-            (project_id, doc_id)
-        )
+        # Entity rows do not carry file_version_id. Do not attach them to a
+        # specific version, even if it is the currently displayed document.
+        entity_rows = []
 
         page_count = len(pdf_pages)
         block_count = len(blocks)
@@ -132,7 +137,7 @@ class DocumentBuilder:
                     if fact_type in _STRUCTURAL_FACT_TYPES
                     else FactStatus.CANDIDATE
                 ),
-                method_id="document_builder_v1",
+                method_id="document_builder_v2",
                 created_at=now,
                 updated_at=now
             )
@@ -143,7 +148,7 @@ class DocumentBuilder:
         facts.append(f_page_count)
 
         f_block_count = make_fact("block_count", "document.block_count", ValueType.NUM, block_count)
-        f_block_count.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "doc_blocks", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
+        f_block_count.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
         facts.append(f_block_count)
 
         f_has_text = make_fact("has_text", "document.has_text", ValueType.BOOL, has_text)
@@ -162,7 +167,7 @@ class DocumentBuilder:
 
         if headings:
             f_headings = make_fact("headings", "document.headings", ValueType.JSON, headings)
-            f_headings.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "doc_blocks", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
+            f_headings.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
             facts.append(f_headings)
 
         if entities:
@@ -172,7 +177,7 @@ class DocumentBuilder:
 
         if abstract:
             f_abstract = make_fact("abstract", "document.abstract", ValueType.TEXT, abstract)
-            f_abstract.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "doc_blocks", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
+            f_abstract.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
             facts.append(f_abstract)
 
         semantic_facts = self._build_semantic_document_facts(
@@ -308,7 +313,7 @@ class DocumentBuilder:
                 return
             seen.add(dedupe_key)
 
-            stable_key = hashlib.sha1(f"{doc_id}|{fact_type}|{key_hint}|{norm_value}".encode("utf-8")).hexdigest()[:12]
+            stable_key = hashlib.sha1(f"{snapshot_id}|{doc_id}|{fact_type}|{key_hint}|{norm_value}".encode("utf-8")).hexdigest()[:12]
             fact = Fact(
                 fact_id=f"fact_{stable_key}",
                 project_id=project_id,
@@ -320,11 +325,11 @@ class DocumentBuilder:
                 value=value,
                 status=FactStatus.VALIDATED,
                 confidence=0.95,
-                method_id="document_builder.semantic_extract.v1",
+                method_id="document_builder.semantic_extract.v2",
                 created_at=now,
                 updated_at=now,
             )
-            loc = {"table": "doc_blocks", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf", "snippet": source_text[:500]}
+            loc = {"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf", "snippet": source_text[:500]}
             if page_or_slide is not None:
                 loc["page_or_slide"] = page_or_slide
             fact.inputs.append(
@@ -393,22 +398,8 @@ class DocumentBuilder:
         pdf_pages: List[Dict[str, Any]],
     ) -> Iterable[Tuple[str, Optional[int]]]:
         seen: set[str] = set()
-        for block in blocks:
-            text = (block.get("text") or block.get("block_text") or "").strip()
-            if not text:
-                continue
-            page_or_slide = block.get("page_index")
-            if page_or_slide is not None and isinstance(page_or_slide, int):
-                page_or_slide = page_or_slide + 1
-            for part in re.split(r"[\n\r]+|\s*•\s*|\s*\*\s*", text):
-                line = self._normalize_phrase(part)
-                if len(line) < 8:
-                    continue
-                key = line.lower()
-                if key in seen:
-                    continue
-                seen.add(key)
-                yield line, page_or_slide
+        # Each fact is grounded directly in its version-specific PDF page.
+        # Never let a chunk's location override that page's provenance.
         for page in pdf_pages:
             text = (page.get("text_content") or "").strip()
             if not text:

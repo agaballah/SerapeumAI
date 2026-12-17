@@ -117,7 +117,8 @@ class FactQueryAPI:
         rows = self._query_certified_raw(
             f"SELECT * FROM facts WHERE fact_type=? AND subject_id=? "
             f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) "
-            "ORDER BY created_at DESC LIMIT 1",
+            + (self._current_document_fact_clause() if fact_type.startswith("document.") else "")
+            + " ORDER BY created_at DESC LIMIT 1",
             (fact_type, subject_id),
         )
         enriched = [self._enrich_with_lineage(r) for r in rows]
@@ -160,6 +161,8 @@ class FactQueryAPI:
                 if project_id:
                     sql += " AND project_id=?"
                     params += (project_id,)
+                if req_type.startswith("document."):
+                    sql += self._current_document_fact_clause()
                 sql += " LIMIT 1"
 
                 exists = self.db.execute(sql, params).fetchone()
@@ -453,44 +456,64 @@ class FactQueryAPI:
         snapshot_id: Optional[str],
         limit: int,
     ) -> List[Dict[str, Any]]:
-        """Low-level certified fact query via snapshot registry with bounded document fallback."""
+        """Retrieve trusted facts without silently widening an explicit snapshot."""
         params: List[Any] = [fact_type]
         sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
-
-        if snapshot_id:
-            # 3.2 Strict 4-Layer Chat Gating: prefer snapshot-locked retrieval.
-            sql += " AND fact_id IN (SELECT fact_id FROM fact_snapshot_registry WHERE snapshot_id = ?)"
-            params.append(snapshot_id)
-        elif project_id:
+        if project_id:
             sql += " AND project_id=?"
             params.append(project_id)
-
+        if snapshot_id:
+            sql += " AND fact_id IN (SELECT fact_id FROM fact_snapshot_registry WHERE snapshot_id = ?)"
+            params.append(snapshot_id)
+            # Explicit PDF file-version requests are distinct from logical
+            # fact snapshots. Both must remain narrow; never fall back to the
+            # entire project's trusted facts.
+            if str(fact_type).startswith("document."):
+                scope = "SELECT fv.file_version_id FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=?"
+                args = [snapshot_id]
+                if project_id:
+                    scope += " AND fr.project_id=?"
+                    args.append(project_id)
+                try:
+                    versions = self.db.execute(scope, tuple(args)).fetchone()
+                except Exception:
+                    logger.exception("Could not resolve document file-version scope")
+                    return []
+                if versions:
+                    sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
+                    params = [fact_type]
+                    if project_id:
+                        sql += " AND project_id=?"
+                        params.append(project_id)
+                    sql += " AND json_extract(as_of_json,'$.file_version_id')=? AND EXISTS (SELECT 1 FROM fact_inputs fi WHERE fi.fact_id=facts.fact_id AND fi.file_version_id=?)"
+                    params.extend((snapshot_id, snapshot_id))
+                    # v1 PDF facts predate exact page/revision binding. They
+                    # require a rebuild from the stored versioned pages.
+                    sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
+        elif str(fact_type).startswith("document."):
+            sql += self._current_document_fact_clause()
+        if str(fact_type).startswith("document."):
+            sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
         sql += f" ORDER BY created_at DESC LIMIT {limit}"
-        rows = self._query_certified_raw(sql, tuple(params))
+        return self._query_certified_raw(sql, tuple(params))
 
-        # Document facts on the live runtime path are often persisted with
-        # document/file-version scope, while the mounted truth surfaces still
-        # display them as trusted project facts. When the snapshot registry is
-        # absent or stale for document.* records, fall back to project-scoped
-        # trusted retrieval so the answer path stays aligned with the mounted
-        # validated fact surfaces.
-        if rows or not snapshot_id or not project_id or not str(fact_type).startswith("document."):
-            return rows
-
-        fallback_sql = (
-            f"SELECT * FROM facts WHERE fact_type=? AND project_id=? "
-            f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) "
-            f"ORDER BY created_at DESC LIMIT {limit}"
-        )
-        fallback_rows = self._query_certified_raw(fallback_sql, (fact_type, project_id))
-        if fallback_rows:
-            logger.info(
-                "[FactQueryAPI] Document fact fallback used for %s (project=%s snapshot=%s)",
-                fact_type,
-                project_id,
-                snapshot_id,
+    @staticmethod
+    def _current_document_fact_clause() -> str:
+        # The displayed logical document chooses the current hash. A live
+        # query cannot mix earlier versions even if their facts were validated.
+        return """
+            AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')
+            AND EXISTS (
+              SELECT 1 FROM fact_inputs fi
+              JOIN file_versions fv ON fv.file_version_id=fi.file_version_id
+              JOIN file_registry fr ON fr.file_id=fv.file_id
+              JOIN documents d ON d.doc_id=facts.subject_id
+              WHERE fi.fact_id=facts.fact_id
+                AND fr.project_id=facts.project_id AND d.project_id=facts.project_id
+                AND json_extract(facts.as_of_json,'$.file_version_id')=fv.file_version_id
+                AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
             )
-        return fallback_rows
+        """
 
     def _query_certified_raw(self, sql: str, params: tuple) -> List[Dict[str, Any]]:
         try:

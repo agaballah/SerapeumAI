@@ -135,9 +135,14 @@ class IngestFileJob(Job):
         doc_id = f"doc_{file_id[:12]}"
         rel_path = self.rel_path or filename
         db.execute(
-            """INSERT OR IGNORE INTO documents 
+            """INSERT INTO documents
                (doc_id, project_id, file_name, rel_path, abs_path, file_ext, file_hash, file_size, file_mtime, created, updated)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(doc_id) DO UPDATE SET
+                   file_name=excluded.file_name, rel_path=excluded.rel_path,
+                   abs_path=excluded.abs_path, file_ext=excluded.file_ext,
+                   file_hash=excluded.file_hash, file_size=excluded.file_size,
+                   file_mtime=excluded.file_mtime, updated=excluded.updated""",
             (doc_id, self.project_id, filename, rel_path, self.file_path, os.path.splitext(filename)[1], sha256, size, mtime, now, now)
         )
         if hasattr(db, "commit"):
