@@ -229,9 +229,10 @@ jobs:
                Select-Object FullName, Length | ConvertTo-Json |
                Out-File "$env:RUNNER_TEMP\fs-before.json" -Encoding utf8
 
-      - name: Launch application and measure startup
+      - name: Launch application and monitor through log gate
         id: launch
         run: |
+           "started=$([DateTime]::UtcNow.ToString('o'))" >> $env:GITHUB_OUTPUT
            $sw = [System.Diagnostics.Stopwatch]::StartNew()
            # Capture stdout/stderr so we can diagnose silent failures
            $outFile = "$env:RUNNER_TEMP\serapeum-app-stdout.txt"
@@ -242,53 +243,53 @@ jobs:
              -WorkingDirectory $package -PassThru -WindowStyle Normal `
              -RedirectStandardOutput $outFile -RedirectStandardError $errFile `
              -ErrorAction Stop
-           $processId = $proc.Id
-           Write-Host "Launched PID $processId"
-
-           # Wait up to 90 seconds for the process to become responsive or exit
-           $deadline = (Get-Date).AddSeconds(90)
-           while (-not $proc.HasExited) {
-             Start-Sleep -Milliseconds 500
-             try {
-               $proc.Refresh()
-               if ($proc.Responding) {
-                 Write-Host "Application responded after $($sw.Elapsed.TotalSeconds)s"
-                 break
+           "processId=$($proc.Id)" >> $env:GITHUB_OUTPUT
+           # Keep the native handle open even after the Windows process exits.
+           $null = $proc.Handle
+           $tracked = @{$proc.Id = $proc}
+           $finished = @{}
+           $trace = "$env:RUNNER_TEMP\launch-state.jsonl"
+           function Record-LaunchState {
+             # Track same-image PyInstaller children without polling unrelated windows.
+             foreach ($candidate in (Get-Process -Name SerapeumAI -ErrorAction SilentlyContinue)) {
+               if ($tracked.ContainsKey($candidate.Id)) { continue }
+               try {
+                 if ($candidate.Path -eq "$package\SerapeumAI.exe") {
+                   $null = $candidate.Handle
+                   $tracked[$candidate.Id] = $candidate
+                 }
+               } catch { Write-Warning "Transient process $($candidate.Id): $_" }
+             }
+             foreach ($app in $tracked.Values) {
+               if ($finished.ContainsKey($app.Id)) { continue }
+               $app.Refresh()
+               $state = [ordered]@{ ms=$sw.ElapsedMilliseconds; pid=$app.Id; root=($app.Id -eq $proc.Id) }
+               if ($app.HasExited) {
+                 $state.exitCode = $app.ExitCode
+                 $state.hex = '0x{0:X8}' -f $app.ExitCode
+                 $state.exitUtc = $app.ExitTime.ToUniversalTime().ToString('o')
+                 $finished[$app.Id] = $true
+                 Write-Host "PID $($app.Id) exited at $($state.ms)ms with $($state.exitCode) ($($state.hex))"
+               } else {
+                 try {
+                   $state.window = $app.MainWindowHandle.ToInt64()
+                   $state.title = $app.MainWindowTitle
+                 } catch { $state.windowError = $_.Exception.Message }
                }
-             } catch {}
-             if ((Get-Date) -gt $deadline) {
-               Write-Warning "Timeout waiting for application response"
+               $state | ConvertTo-Json -Compress | Add-Content -LiteralPath $trace
+             }
+           }
+
+           Record-LaunchState
+           while (-not $proc.HasExited -and $sw.Elapsed.TotalSeconds -lt 90) {
+             Start-Sleep -Milliseconds 250
+             Record-LaunchState
+             if (-not $proc.HasExited -and $proc.Responding) {
+               Write-Host "Process responded after $($sw.Elapsed.TotalSeconds)s"
                break
              }
            }
-           $sw.Stop()
-           echo "startup_seconds=$([math]::Round($sw.Elapsed.TotalSeconds, 2))" >> $env:GITHUB_OUTPUT
-           echo "has_exited=$($proc.HasExited)" >> $env:GITHUB_OUTPUT
-           echo "exit_code=$($proc.ExitCode)" >> $env:GITHUB_OUTPUT
-           echo "processId=$processId" >> $env:GITHUB_OUTPUT
-           Write-Host "Startup: $($sw.Elapsed.TotalSeconds)s  Exited: $($proc.HasExited)  Code: $($proc.ExitCode)"
-           if (Test-Path $outFile) {
-             Write-Host "=== App stdout (last 30 lines) ==="
-             Get-Content $outFile -Tail 30
-           }
-
-      - name: Check for crash / unexpected exit
-        run: |
-          $exited = "${{ steps.launch.outputs.has_exited }}"
-          $code    = "${{ steps.launch.outputs.exit_code }}"
-          if ($exited -eq 'True') {
-            if ($code -ne '0') {
-              Write-Error "Application exited with code $code (expected 0)"
-              exit 1
-            }
-            Write-Warning "Application exited before timeout -- may have crashed"
-          } else {
-            Write-Host "Application still running (timeout exceeded 90s, likely rendered window)"
-          }
-
-      - name: Wait for log file creation
-        id: wait_log
-        run: |
+           # Keep polling in this shell so the original handle survives the log wait.
            $timeout = 60
            $deadline = (Get-Date).AddSeconds($timeout)
            $logFound = $false
@@ -309,7 +310,8 @@ jobs:
            }
            # If not found yet, poll for up to $timeout seconds
            while (-not $logFound -and (Get-Date) -lt $deadline) {
-             Start-Sleep -Milliseconds 500
+             Start-Sleep -Milliseconds 250
+             Record-LaunchState
              foreach ($p in $searchPaths) {
                if (Test-Path -LiteralPath $p -PathType Leaf) {
                  $logFound = $true
@@ -328,16 +330,21 @@ jobs:
                Write-Host "Log found at fallback path: $logPath"
              }
            }
-           if (-not $logFound) {
-             Write-Error "serapeum.log not found within ${timeout}s in any expected location"
-             exit 1
+           Record-LaunchState
+           if ($logFound) {
+             "log_path=$logPath" >> $env:GITHUB_OUTPUT
+             Write-Host "Log file found at: $logPath"
+           } else {
+             Write-Warning "serapeum.log not found within ${timeout}s in any expected location"
            }
-           Write-Host "Log file found at: $logPath"
-           echo "log_path=$logPath" >> $env:GITHUB_OUTPUT
+           if ($proc.HasExited) {
+             throw "Application exited before acceptance (code $($proc.ExitCode))"
+           }
+           if (-not $logFound) { throw "Required application log missing" }
 
       - name: Inspect application log
         env:
-          APP_LOG: ${{ steps.wait_log.outputs.log_path }}
+          APP_LOG: ${{ steps.launch.outputs.log_path }}
         run: |
            $logPath = $env:APP_LOG
            if (-not $logPath -or -not (Test-Path -LiteralPath $logPath -PathType Leaf)) {
@@ -394,17 +401,18 @@ jobs:
       - name: Capture launch state before cleanup
         if: always()
         env:
-          APP_LOG: ${{ steps.wait_log.outputs.log_path }}
-          APP_PID: ${{ steps.launch.outputs.processId }}
+          APP_LOG: ${{ steps.launch.outputs.log_path }}
+          STARTED: ${{ steps.launch.outputs.started }}
         run: |
-          # A responsive process can still be waiting in a pre-logging dialog.
-          if ($env:APP_PID) {
-            $app = Get-Process -Id ([int]$env:APP_PID) -ErrorAction SilentlyContinue
-            if ($app) {
-              $app | Select-Object Id, Path, Responding, MainWindowHandle, MainWindowTitle |
-                ConvertTo-Json | Tee-Object -FilePath "$env:RUNNER_TEMP\launch-state.json"
+          if ($env:STARTED) {
+            $filter = @{LogName='Application'; StartTime=([datetime]$env:STARTED); Id=1000,1001,1002,1026,33}
+            $events = Get-WinEvent -FilterHashtable $filter -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'SerapeumAI\.exe' } |
+              Select-Object TimeCreated, ProviderName, Id, Message
+            if ($events) {
+              $events | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP\launch-state.events.json"
             } else {
-              "PID $env:APP_PID no longer running" | Tee-Object -FilePath "$env:RUNNER_TEMP\launch-state.txt"
+              Write-Host "No matching Application events available"
             }
           }
           if ($env:APP_LOG) {
