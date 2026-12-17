@@ -294,3 +294,17 @@ def test_legacy_unavailable_version_is_not_reconstructed_from_new_bytes(tmp_path
     assert db.execute("SELECT count(*) FROM pdf_pages").fetchone()[0]==0
     assert db.execute("SELECT archive_relpath FROM file_versions").fetchone()[0] is None
     record("legacy-missing-source-not-invented",no_evidence=True)
+
+def test_capture_rejects_replacement_during_capture(tmp_path):
+    from src.infra.persistence.original_archive import capture_original, sha256_file
+    source = tmp_path / "racing.txt"
+    source.write_bytes(b"initial contents")
+    root = tmp_path / ".serapeum"
+    def change_after_capture(temp):
+        digest = sha256_file(temp)
+        source.write_bytes(b"changed contents")
+        return digest
+    with pytest.raises(RuntimeError, match="changed during capture"):
+        capture_original(source, root, hash_file=change_after_capture)
+    assert not any(p.is_file() for p in (root / "originals").rglob("*"))
+    record("replacement-during-capture-rejected", published_archive=False)

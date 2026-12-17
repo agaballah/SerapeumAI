@@ -52,22 +52,36 @@ def capture_original(source, root, hash_file=sha256_file, expected_sha=None):
     if source.resolve().is_relative_to(staging):
         raise ValueError("Internal original archive is not an ingestion source")
     staging.mkdir(parents=True, exist_ok=True)
-    before = source.stat()
     temp = None
     try:
         with tempfile.NamedTemporaryFile(dir=staging, prefix=".capture-", delete=False) as out:
             temp = Path(out.name)
             with source.open("rb") as inp:
-                if fingerprint(os.fstat(inp.fileno())) != fingerprint(before):
-                    raise RuntimeError("Source changed before capture")
+                # On Windows path stat and handle fstat can disagree on
+                # identity attributes, especially after a replacement. Compare
+                # observations from the same open handle, not different APIs.
+                before = os.fstat(inp.fileno())
                 shutil.copyfileobj(inp, out, length=1024 * 1024)
                 if fingerprint(os.fstat(inp.fileno())) != fingerprint(before):
                     raise RuntimeError("Source changed during capture")
             out.flush()
             os.fsync(out.fileno())
-        if fingerprint(source.stat()) != fingerprint(before) or temp.stat().st_size != before.st_size:
+        if temp.stat().st_size != before.st_size:
             raise RuntimeError("Source changed during capture")
         digest = hash_file(str(temp))
+        # Re-open the named path and check its actual bytes against the captured
+        # copy. This detects replacement during capture even when Windows reports
+        # different path/handle stat identities, or timestamps were restored.
+        with source.open("rb") as observed:
+            verify_before = os.fstat(observed.fileno())
+            verification = hashlib.sha256()
+            while chunk := observed.read(1024 * 1024):
+                verification.update(chunk)
+            if (fingerprint(os.fstat(observed.fileno())) != fingerprint(verify_before)
+                    or verification.hexdigest() != digest):
+                raise RuntimeError("Source changed during capture")
+        if verify_before.st_size != before.st_size:
+            raise RuntimeError("Source changed during capture")
         if expected_sha is not None and digest != expected_sha:
             raise RuntimeError("Source bytes no longer match the registered version")
         target = resolve_archive(base, digest)
