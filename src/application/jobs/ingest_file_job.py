@@ -10,6 +10,7 @@ from src.application.jobs.job_base import Job
 from src.application.jobs.job_queue import JobStatus
 from src.application.jobs.extract_job import ExtractJob
 from src.application.jobs.file_linker_job import FileLinkerJob
+from src.infra.persistence.original_archive import capture_original
 
 logger = logging.getLogger(__name__)
 
@@ -62,72 +63,50 @@ class IngestFileJob(Job):
         if not os.path.exists(self.file_path):
             raise FileNotFoundError(f"File not found: {self.file_path}")
             
-        # 1. Get Basic Metadata
-        size = os.path.getsize(self.file_path)
-        mtime = os.path.getmtime(self.file_path)
+        # Hash a stable local capture, not a mutable path. Unchanged bytes
+        # reuse the archive and skip repeat extraction (metadata alone is not
+        # proof of unchanged content).
         filename = os.path.basename(self.file_path)
-        
-        # 2. Check Registry and Metadata (Pre-Hash Optimization)
-        file_id = hashlib.md5(self.file_path.encode('utf-8')).hexdigest()
-        
-        # Check if we have a version that matches metadata
-        # Optimization: If size and mtime haven't changed, we can safely assume hash hasn't changed.
-        meta_row = db.execute(
-            """SELECT sha256 FROM file_versions 
-               WHERE source_path = ? AND size_bytes = ? AND last_modified_at = ?""",
-            (self.file_path, size, mtime)
-        ).fetchone()
-        
-        if meta_row and not self.force:
-            logger.info(f"File {filename} matches metadata (mtime/size). Skipping hash check.")
-            return {"status": "unchanged", "version_id": meta_row[0]}
-
-        # 3. Compute Hash (Fallback if metadata changed or missing)
-        sha256 = self._compute_hash(self.file_path)
-        
-        # Ensure Registry Entry
+        sha256, archive_relpath, size, mtime = capture_original(
+            self.file_path, db.root_dir, hash_file=self._compute_hash
+        )
+        file_id = hashlib.md5(self.file_path.encode("utf-8")).hexdigest()
+        now = int(datetime.utcnow().timestamp())
         db.execute(
             """INSERT OR IGNORE INTO file_registry (file_id, project_id, first_seen_path, created_at)
                VALUES (?, ?, ?, ?)""",
-            (file_id, self.project_id, self.file_path, int(datetime.utcnow().timestamp()))
+            (file_id, self.project_id, self.file_path, now)
         )
-        
-        # Check Version by Hash
         row = db.execute(
-            "SELECT file_version_id FROM file_versions WHERE file_id = ? AND sha256 = ?",
-            (file_id, sha256)
+            "SELECT file_version_id FROM file_versions WHERE file_id=? AND sha256=?",
+            (file_id, sha256),
         ).fetchone()
-        
-        if row and not self.force:
-            # Hash matches but mtime/size didn't (or it was a cold cache). 
-            # Update metadata to enable future skipping.
+        existing = row is not None
+        if existing:
+            version_id = row[0]
             db.execute(
-                "UPDATE file_versions SET size_bytes = ?, last_modified_at = ? WHERE file_version_id = ?",
-                (size, mtime, row[0])
+                "UPDATE file_versions SET size_bytes=?,last_modified_at=?,archive_relpath=? WHERE file_version_id=?",
+                (size, mtime, archive_relpath, version_id),
             )
-            if hasattr(db, "commit"): db.commit()
-            logger.info(f"File {filename} is up to date (Version {row[0]}). Skipping.")
-            return {"status": "unchanged", "version_id": row[0]}
-            
-        # 4. Create New Version
-        version_id = sha256 # Simple CAS
-        
-        now = int(datetime.utcnow().timestamp())
-        try:
+        else:
+            # Legacy IDs use SHA alone. Retain these where possible, but
+            # identical content at a different logical path must never
+            # overwrite or alias that path's version identity.
+            version_id = sha256
+            owner = db.execute("SELECT file_id FROM file_versions WHERE file_version_id=?", (version_id,)).fetchone()
+            if owner and owner[0] != file_id:
+                version_id = hashlib.sha256(f"{file_id}:{sha256}".encode("utf-8")).hexdigest()
             db.execute(
-                """INSERT INTO file_versions 
-                   (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path, last_modified_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                (version_id, file_id, sha256, size, os.path.splitext(filename)[1], now, self.file_path, mtime)
+                """INSERT OR IGNORE INTO file_versions
+                   (file_version_id,file_id,sha256,size_bytes,file_ext,imported_at,source_path,last_modified_at,archive_relpath)
+                   VALUES (?,?,?,?,?,?,?,?,?)""",
+                (version_id,file_id,sha256,size,os.path.splitext(filename)[1],now,self.file_path,mtime,archive_relpath),
             )
-        except Exception:
-            # Might exist if same content imported from different path, or race condition
-            db.execute(
-                "UPDATE file_versions SET source_path = ?, imported_at = ?, size_bytes = ?, last_modified_at = ? WHERE file_version_id = ?",
-                (self.file_path, now, size, mtime, version_id)
-            )
-
-        if hasattr(db, "commit"):
+            identity = db.execute("SELECT file_id,sha256 FROM file_versions WHERE file_version_id=?",
+                                  (version_id,)).fetchone()
+            if not identity or identity[0] != file_id or identity[1] != sha256:
+                raise RuntimeError("File version identity collision")
+        if hasattr(db,"commit"):
             db.commit()
 
         # 4.5 Register in 'documents' table for UI and RAG compatibility
@@ -147,6 +126,12 @@ class IngestFileJob(Job):
         )
         if hasattr(db, "commit"):
             db.commit()
+
+        # The current document projection is updated even when the user
+        # restores an already-registered older revision at the same path.
+        if existing and not self.force:
+            logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
+            return {"status": "unchanged", "version_id": version_id}
 
         # 5. Trigger Downstream Jobs
         # A) Extraction (if supported)

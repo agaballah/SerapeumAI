@@ -550,6 +550,24 @@ class FactQueryAPI:
                 ]
             except Exception as e:
                 logger.debug(f"[FactQueryAPI] Lineage fetch failed for {fact_id}: {e}")
+            # Older databases may not have a recovered original. Keep the
+            # mutable source path distinct from an archived, versioned path.
+            if hasattr(self.db, "root_dir"):
+                from src.infra.persistence.original_archive import resolve_archive
+                for entry in lineage:
+                    try:
+                        ver = self.db.execute(
+                            "SELECT sha256, archive_relpath FROM file_versions WHERE file_version_id=?",
+                            (entry["file_version_id"],),
+                        ).fetchone()
+                        if ver and ver[1]:
+                            archive = resolve_archive(self.db.root_dir, ver[0], ver[1])
+                            if archive.is_file():
+                                entry["archived_source_path"] = str(archive)
+                                entry["archive_sha256"] = ver[0]
+                    except Exception:
+                        logger.debug("Original archive is not available for %s", entry["file_version_id"])
+
 
         # Parse value_json for display
         value_raw = fact.get("value_json") or ""
@@ -616,7 +634,7 @@ class FactQueryAPI:
 
             citation = "unknown source"
             if lineage:
-                src = lineage[0].get("source_path", "unknown")
+                src = lineage[0].get("archived_source_path") or lineage[0].get("source_path", "unknown")
                 loc = lineage[0].get("location", {})
                 citation = f"{src}"
                 if isinstance(loc, dict):

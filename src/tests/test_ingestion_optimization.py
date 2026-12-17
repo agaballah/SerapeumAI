@@ -31,7 +31,7 @@ class TestIngestionOptimization(unittest.TestCase):
         self.db.close_all_connections()
         shutil.rmtree(self.test_dir, ignore_errors=True)
 
-    def test_ingestion_skips_hash_on_metadata_match(self):
+    def test_ingestion_verifies_hash_and_skips_duplicate_extraction(self):
         # 1. First Ingestion
         job1 = IngestFileJob("job1", self.project_id, self.file_path)
         with patch.object(IngestFileJob, '_compute_hash', wraps=job1._compute_hash) as mock_hash:
@@ -44,9 +44,12 @@ class TestIngestionOptimization(unittest.TestCase):
         with patch.object(IngestFileJob, '_compute_hash', wraps=job2._compute_hash) as mock_hash:
             result2 = job2.run(self.context)
             self.assertEqual(result2["status"], "unchanged")
-            # CRITICAL: Hash calculation should be SKIPPED
-            self.assertEqual(mock_hash.call_count, 0)
-            print("Verified: Hash calculation skipped for unchanged metadata.")
+            # Identity must be proven by bytes even if metadata is unchanged.
+            self.assertEqual(mock_hash.call_count, 1)
+            self.assertEqual(result2["version_id"], result1["version_id"])
+            self.assertEqual(self.db.execute("SELECT count(*) FROM file_versions").fetchone()[0], 1)
+            self.assertEqual(self.context["manager"].submit.call_count, 2)
+            print("Verified: unchanged bytes reuse the archive and skip duplicate extraction.")
 
     def test_ingestion_rehashes_on_content_change(self):
         # 1. First Ingestion

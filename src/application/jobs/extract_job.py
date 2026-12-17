@@ -6,6 +6,7 @@ from typing import Dict, Any, Type
 from datetime import datetime
 
 from src.application.jobs.job_base import Job
+from src.infra.persistence.original_archive import capture_original, extraction_copy
 from src.engine.extractors.base import BaseExtractor
 from src.engine.extractors.p6_extractor import P6Extractor
 from src.engine.extractors.ifc_extractor import IFCExtractor
@@ -113,7 +114,7 @@ class ExtractJob(Job):
         
         # 1. Get File Path
         row = db.execute(
-            "SELECT source_path, file_ext FROM file_versions WHERE file_version_id = ?",
+            "SELECT source_path, file_ext, sha256, archive_relpath FROM file_versions WHERE file_version_id = ?",
             (self.file_version_id,)
         ).fetchone()
         
@@ -173,7 +174,19 @@ class ExtractJob(Job):
                 "file_version_id": self.file_version_id,
                 "on_stage": _on_stage
             }
-            result = extractor.extract(source_path, context=extraction_context)
+            # Legacy records are recoverable only if the working source still
+            # matches their recorded digest. Never read a changed working path.
+            archive_relpath = row["archive_relpath"]
+            if not archive_relpath:
+                _, archive_relpath, _, _ = capture_original(
+                    source_path, db.root_dir, expected_sha=row["sha256"]
+                )
+                db.execute("UPDATE file_versions SET archive_relpath=? WHERE file_version_id=?",
+                           (archive_relpath, self.file_version_id))
+                db.commit()
+            extraction_context["original_source_path"] = source_path
+            with extraction_copy(db.root_dir, row["sha256"], archive_relpath, source_path) as archived_copy:
+                result = extractor.extract(archived_copy, context=extraction_context)
             
             if not result.success:
                 raise Exception(f"Extraction failed: {result.diagnostics}")
@@ -233,8 +246,9 @@ class ExtractJob(Job):
                     project_id=self.project_id,
                     doc_id=doc_id
                 )
-                context["manager"].submit(analysis_job)
-                logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
+                if self._is_current_document(db, doc_id):
+                    context["manager"].submit(analysis_job)
+                    logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
 
             return {"run_id": run_id, "record_count": len(result.records)}
             
@@ -251,6 +265,14 @@ class ExtractJob(Job):
             )
             db.commit()
             raise
+
+    def _is_current_document(self, db, doc_id):
+        row = db.execute(
+            "SELECT 1 FROM documents d JOIN file_versions fv ON d.abs_path=fv.source_path "
+            "WHERE d.doc_id=? AND fv.file_version_id=? AND d.file_hash=fv.sha256",
+            (doc_id,self.file_version_id),
+        ).fetchone()
+        return bool(row)
 
     def _insert_record(self, db, rec, doc_id: str):
         rtype = rec["type"]
@@ -392,7 +414,8 @@ class ExtractJob(Job):
                 py_text_extracted=True,
                 updated=db._ts()
             )
-            db.upsert_page(page_rec)
+            if self._is_current_document(db, doc_id):
+                db.upsert_page(page_rec)
         elif rtype == "doc_classification":
             cls_id = f"cls_{vid}"
             db.execute(
@@ -404,7 +427,7 @@ class ExtractJob(Job):
         elif rtype == "doc_blocks":
             doc_id = data.get("doc_id")
             blocks = data.get("blocks", [])
-            if doc_id and blocks:
+            if doc_id and blocks and self._is_current_document(db, doc_id):
                 db.insert_doc_blocks(
                     doc_id=doc_id,
                     blocks=blocks,

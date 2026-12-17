@@ -9,6 +9,8 @@ on:
       - 'src/application/api/fact_api.py'
       - 'src/engine/builders/document_builder.py'
       - 'src/engine/extractors/pdf_extractor.py'
+      - 'src/infra/persistence/original_archive.py'
+      - 'src/infra/persistence/migrations/**'
 permissions:
   contents: read
 jobs:

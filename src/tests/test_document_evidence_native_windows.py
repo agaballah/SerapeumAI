@@ -175,3 +175,122 @@ def test_common_unchanged_fact_preserves_both_revision_identities(revisions):
     assert f1[0]["lineage"][0]["file_version_id"] == v1
     assert f2[0]["lineage"][0]["file_version_id"] == v2
     record("common-fact-version-identity", first=f1[0]["fact_id"], second=f2[0]["fact_id"])
+
+
+def test_original_bytes_preserved_for_both_revisions(revisions):
+    from src.infra.persistence.original_archive import resolve_archive, sha256_file
+    db,path,v1,v2,before,unchanged = revisions
+    archives = []
+    for version,area in [(v1,45),(v2,125)]:
+        row = db.execute("SELECT sha256,archive_relpath FROM file_versions WHERE file_version_id=?", (version,)).fetchone()
+        archived = resolve_archive(db.root_dir,row[0],row[1])
+        assert sha256_file(archived) == row[0]
+        with fitz.open(stream=archived.read_bytes(),filetype="pdf") as doc:
+            assert f"Area is {area} square meters approx." in doc[1].get_text()
+        facts = areas(db,version)
+        assert facts[0]["lineage"][0]["archived_source_path"] == str(archived)
+        archives.append(str(archived))
+    assert len(set(archives)) == 2
+    record("preserved-originals", verified=2, archived_paths=archives)
+
+@pytest.fixture
+def archive_db(tmp_path):
+    db = DatabaseManager(root_dir=str(tmp_path / ".serapeum"),project_id="synthetic")
+    db.upsert_project(project_id="synthetic",name="Synthetic",root=str(tmp_path))
+    try:
+        yield db
+    finally:
+        db.close_all_connections()
+
+def test_queued_extraction_reads_captured_version_not_changed_working_path(tmp_path,archive_db):
+    db=archive_db
+    queue=DeterministicQueue(db)
+    path=tmp_path/"Queued-Revision.pdf"
+    pdf(path,31,"A")
+    first=IngestFileJob("queued-a","synthetic",str(path),path.name).run({"db":db,"manager":queue})
+    path.unlink()
+    pdf(path,72,"B")
+    current_bytes=path.read_bytes()
+    second=IngestFileJob("queued-b","synthetic",str(path),path.name).run({"db":db,"manager":queue})
+    queue.drain()
+    for result,area in [(first,31),(second,72)]:
+        pages=db.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=? AND page_no=2",(result["version_id"],)).fetchone()
+        assert pages and f"Area is {area} square meters approx." in pages[0]
+        assert [f["value"]["area"] for f in areas(db,result["version_id"])] == [float(area)]
+    assert path.read_bytes()==current_bytes
+    assert len(queue.deferred)==1, queue.deferred
+    assert "72 square meters" in " ".join(r[0] for r in db.execute("SELECT text FROM doc_blocks").fetchall())
+    assert "31 square meters" not in " ".join(r[0] for r in db.execute("SELECT text FROM doc_blocks").fetchall())
+    record("queued-revisions-isolated",old=31,new=72,original_unchanged=True)
+
+def test_identical_bytes_two_paths_keep_identity_and_share_archive(tmp_path,archive_db):
+    db=archive_db
+    queue=DeterministicQueue(db)
+    path=tmp_path/"Same-A.pdf"
+    pdf(path,45,"A")
+    second=tmp_path/"Same-B.pdf"
+    second.write_bytes(path.read_bytes())
+    a=IngestFileJob("same-a","synthetic",str(path),path.name).run({"db":db,"manager":queue})
+    b=IngestFileJob("same-b","synthetic",str(second),second.name).run({"db":db,"manager":queue})
+    assert a["version_id"] != b["version_id"]
+    assert a["file_id"] != b["file_id"]
+    rows=db.execute("SELECT file_id,sha256,source_path,archive_relpath FROM file_versions").fetchall()
+    assert len(rows)==2 and len({r[0] for r in rows})==2 and len({r[2] for r in rows})==2
+    assert len({r[1] for r in rows})==1 and len({r[3] for r in rows})==1
+    queue.drain()
+    for result,source in [(a,path),(b,second)]:
+        facts=areas(db,result["version_id"])
+        assert len(facts)==1 and Path(facts[0]["lineage"][0]["source_path"])==source
+    record("identical-bytes-dedup",logical_versions=2,archived_blobs=1)
+
+def test_same_size_and_restored_mtime_change_is_not_skipped(tmp_path,archive_db):
+    import os
+    db=archive_db
+    queue=DeterministicQueue(db)
+    path=tmp_path/"mutable.txt"
+    path.write_bytes(b"same size A")
+    first=IngestFileJob("a","synthetic",str(path)).run({"db":db,"manager":queue})
+    old=path.stat()
+    path.write_bytes(b"same size B")
+    os.utime(path,ns=(old.st_atime_ns,old.st_mtime_ns))
+    second=IngestFileJob("b","synthetic",str(path)).run({"db":db,"manager":queue})
+    assert first["version_id"]!=second["version_id"] and second["status"]=="ingested"
+    record("metadata-collision-detected",old=first["version_id"],new=second["version_id"])
+
+def test_corrupt_archive_fails_before_persisting_evidence(tmp_path,archive_db):
+    from src.infra.persistence.original_archive import resolve_archive
+    from src.application.jobs.extract_job import ExtractJob
+    db=archive_db
+    queue=DeterministicQueue(db)
+    path=tmp_path/"Corruption.pdf"
+    pdf(path,60,"A")
+    result=IngestFileJob("c","synthetic",str(path)).run({"db":db,"manager":queue})
+    row=db.execute("SELECT sha256,archive_relpath FROM file_versions").fetchone()
+    archive=resolve_archive(db.root_dir,row[0],row[1])
+    archive.write_bytes(b"corruption deliberately introduced by synthetic test")
+    with pytest.raises(RuntimeError,match="archive missing or failed"):
+        ExtractJob("bad","synthetic",result["version_id"],"pdf").run({"db":db,"manager":queue})
+    assert db.execute("SELECT count(*) FROM pdf_pages").fetchone()[0]==0
+    assert db.execute("SELECT status FROM extraction_runs").fetchone()[0]=="FAILED"
+    record("corruption-fails-closed",no_evidence=True)
+
+def test_legacy_unavailable_version_is_not_reconstructed_from_new_bytes(tmp_path,archive_db):
+    from src.infra.persistence.original_archive import resolve_archive
+    from src.application.jobs.extract_job import ExtractJob
+    db=archive_db
+    queue=DeterministicQueue(db)
+    path=tmp_path/"Legacy.pdf"
+    pdf(path,61,"A")
+    result=IngestFileJob("old","synthetic",str(path)).run({"db":db,"manager":queue})
+    row=db.execute("SELECT sha256,archive_relpath FROM file_versions").fetchone()
+    archive=resolve_archive(db.root_dir,row[0],row[1])
+    archive.unlink()
+    db.execute("UPDATE file_versions SET archive_relpath=NULL")
+    db.commit()
+    path.unlink()
+    pdf(path,99,"B")
+    with pytest.raises(RuntimeError,match="no longer match"):
+        ExtractJob("legacy","synthetic",result["version_id"],"pdf").run({"db":db,"manager":queue})
+    assert db.execute("SELECT count(*) FROM pdf_pages").fetchone()[0]==0
+    assert db.execute("SELECT archive_relpath FROM file_versions").fetchone()[0] is None
+    record("legacy-missing-source-not-invented",no_evidence=True)
