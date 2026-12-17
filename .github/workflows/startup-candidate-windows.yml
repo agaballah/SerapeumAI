@@ -1,0 +1,109 @@
+name: Startup candidate Windows build and smoke
+on:
+  push:
+    branches: [task/startup-windows]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    outputs:
+      zip_sha: ${{ steps.package.outputs.zip_sha }}
+      exe_sha: ${{ steps.package.outputs.exe_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build Windows portable candidate
+        shell: pwsh
+        env:
+          PY_PYTHON: '3.12'
+        run: |
+          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
+          py -3.12 -m compileall -q run.py src/ui/main_window.py
+          if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
+          cmd /c build_portable.bat
+          if ($LASTEXITCODE -ne 0) { throw "Portable build failed" }
+      - name: Package detached candidate and record hashes
+        id: package
+        shell: pwsh
+        run: |
+          $exe = 'dist/SerapeumAI_Portable/SerapeumAI.exe'
+          if (!(Test-Path $exe)) { throw "Portable EXE missing" }
+          Compress-Archive -Path 'dist/SerapeumAI_Portable' -DestinationPath 'startup-candidate.zip'
+          $zipSha = (Get-FileHash startup-candidate.zip).Hash
+          $exeSha = (Get-FileHash $exe).Hash
+          "zip_sha=$zipSha`nexe_sha=$exeSha" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "Commit: $env:GITHUB_SHA`nZIP: $zipSha`nEXE: $exeSha" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+      - uses: actions/upload-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          path: startup-candidate.zip
+          retention-days: 2
+          if-no-files-found: error
+  smoke:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+      - name: Verify and test detached candidate
+        shell: pwsh
+        env:
+          EXPECTED_ZIP: ${{ needs.build.outputs.zip_sha }}
+          EXPECTED_EXE: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          if ((Get-FileHash startup-candidate.zip).Hash -ne $env:EXPECTED_ZIP) { throw "ZIP hash mismatch" }
+          Expand-Archive startup-candidate.zip detached
+          $root = (Resolve-Path detached/SerapeumAI_Portable).Path
+          $exe = Join-Path $root 'SerapeumAI.exe'
+          if ((Get-FileHash $exe).Hash -ne $env:EXPECTED_EXE) { throw "EXE hash mismatch" }
+          $missing = @(foreach ($name in @('tesseract','pdfinfo')) {
+            if (!(Get-Command $name -ErrorAction SilentlyContinue)) { $name }
+          })
+          Write-Host "Missing optional tools: $($missing -join ', ')"
+          $proc = Start-Process $exe -WorkingDirectory $root -PassThru
+          $log = $null
+          $db = $null
+          try {
+            $deadline = (Get-Date).AddSeconds(60)
+            do {
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "App exited during startup: $($proc.ExitCode)" }
+              $log = @($root, (Join-Path $root '_internal')) | ForEach-Object {
+                Join-Path $_ '.serapeum/logs/serapeum.log'
+              } | Where-Object { Test-Path $_ } | Select-Object -First 1
+              if ($log) {
+                $db = Join-Path (Split-Path (Split-Path $log)) 'global.sqlite3'
+                $body = Get-Content $log -Raw
+              }
+              if ($log -and (Test-Path $db) -and $body -match 'Startup: main window mapped' -and $proc.MainWindowHandle -ne 0) { break }
+              Start-Sleep -Milliseconds 500
+            } while ((Get-Date) -lt $deadline)
+            if (!$log) { throw "Canonical startup log missing" }
+            if (!(Test-Path $db) -or $body -notmatch 'Global DB ready') { throw "Global DB readiness not verified" }
+            if ($body -notmatch 'Startup: main window mapped' -or $proc.MainWindowHandle -eq 0) { throw "Main window readiness not verified" }
+            if ($body -match 'UI launch failed|Failed to initialize Global DB|Could not display optional PDF') { throw "Startup error found in log" }
+            if ($missing.Count -and $body -notmatch 'Missing optional PDF tools') { throw "Missing-tool path not evidenced" }
+            Write-Host "Verified detached ZIP and EXE, canonical log, DB, and main-window mapping."
+            Write-Host "Interactive dismissal and project selection are not qualified by this Stage 1 run."
+            if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(10000) -or $proc.ExitCode -ne 0) { throw "Clean shutdown not verified" }
+            if ((Get-Content $log -Raw) -notmatch 'Startup: main loop closed') { throw "Clean-main-loop evidence missing" }
+          } finally {
+            if ($log -and (Test-Path $log)) { Copy-Item $log smoke-serapeum.log; Get-Content $log -Tail 100 }
+            if (!$proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-smoke-log
+          path: smoke-serapeum.log
+          retention-days: 2
+          if-no-files-found: ignore

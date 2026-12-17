@@ -35,92 +35,82 @@ def get_app_root() -> Path:
     return Path(__file__).resolve().parent
 
 
-def check_system_dependencies():
-    """Verify that Tesseract and Poppler are available to the app."""
+def missing_pdf_tools():
+    """Return human-readable names of optional PDF tools not on PATH."""
     import shutil
-    import tkinter.messagebox as messagebox
-    from tkinter import Tk
+    return [label for command, label in (
+        ("tesseract", "Tesseract OCR"),
+        ("pdfinfo", "Poppler (pdfinfo)"),
+    ) if not shutil.which(command)]
 
-    missing = []
-    if not shutil.which("tesseract"):
-        missing.append(
-            "- Tesseract OCR: needed for scanned-PDF OCR. Make sure tesseract.exe is available to Windows, then restart SerapeumAI."
-        )
-    if not shutil.which("pdfinfo"):
-        missing.append(
-            "- Poppler for Windows: needed for PDF page rendering and metadata checks. Make sure pdfinfo.exe is available to Windows, then restart SerapeumAI."
-        )
 
-    if missing:
-        root = Tk()
-        root.withdraw()
+def show_pdf_tools_warning(app, missing):
+    """Show an owned, dismissible warning without blocking startup."""
+    import tkinter as tk
 
-        msg = "SerapeumAI can open, but some PDF processing features are not ready yet.\n\n"
-        msg += "Missing Windows tools:\n" + "\n".join(missing)
-        msg += (
-            "\n\nImpact:\n"
-            "- scanned-PDF OCR may fail without Tesseract;\n"
-            "- PDF page rendering or metadata checks may fail without Poppler/pdfinfo.\n\n"
-            "Next steps:\n"
-            "1. Set up Tesseract OCR for Windows.\n"
-            "2. Set up Poppler for Windows.\n"
-            "3. Restart SerapeumAI and retry project sync.\n\n"
-            "SerapeumAI did not change your system. See INSTALL.md and TROUBLESHOOTING.md for setup details."
-        )
+    warning = tk.Toplevel(app)
+    warning.title("PDF Tools Setup Required")
+    warning.transient(app)
+    tk.Label(
+        warning,
+        text="Some PDF features are unavailable: " + ", ".join(missing)
+        + ".\nSee INSTALL.md for setup.",
+        padx=20, pady=16, wraplength=460, justify="left",
+    ).pack()
+    tk.Button(warning, text="Close", command=warning.destroy).pack(pady=(0, 12))
 
-        messagebox.showwarning("PDF Tools Setup Required", msg)
-        root.destroy()
 
 def main() -> int:
     app_root = get_app_root()
-
-    # Pin canonical application root for all global DB path resolution.
-    os.environ["SERAPEUM_APP_ROOT"] = str(app_root)
-
-    # Set Global UI Theme immediately
-    from src.ui.styles.theme import Theme
-    Theme.apply_to_all()
-
-    # Early check for system tools (Tesseract, Poppler)
-    try:
-        check_system_dependencies()
-    except Exception:
-        pass
-
-    # Ensure APP_ROOT is on sys.path so `import src....` works reliably
     app_root_str = str(app_root)
+    os.environ["SERAPEUM_APP_ROOT"] = app_root_str
     if app_root_str not in sys.path:
         sys.path.insert(0, app_root_str)
 
-    # Canonical logging (the ONLY place global handlers are configured)
     from src.infra.telemetry.logging_setup import setup_logging
     setup_logging(app_root=app_root_str)
+    log = logging.getLogger("run")
+    log.info("Startup: logging initialized")
 
-    # Pin config manager to APP_ROOT early (no cwd ambiguity)
-    from src.infra.config.configuration_manager import get_config
-    get_config(app_root_str)
-
-    # Now safe to import app modules
-    from src.infra.persistence.global_db_initializer import ensure_global_db, global_db_path
-    from src.ui.main_window import MainApp
-
-    # Global standards & preferences DB
     try:
-        gdb_path = global_db_path(app_root)
-        ensure_global_db(gdb_path, app_root)
-        logging.getLogger("run").info(f"Global DB ready at {gdb_path}")
-    except Exception as e:
-        logging.getLogger("run").error(
-            f"Failed to initialize Global DB: {e}", exc_info=True
-        )
+        from src.ui.styles.theme import Theme
+        Theme.apply_to_all()
 
-    # Launch UI
-    try:
+        from src.infra.config.configuration_manager import get_config
+        get_config(app_root_str)
+        from src.infra.persistence.global_db_initializer import ensure_global_db, global_db_path
+        from src.ui.main_window import MainApp
+
+        try:
+            gdb_path = global_db_path(app_root)
+            ensure_global_db(gdb_path, app_root)
+            log.info("Global DB ready at %s", gdb_path)
+        except Exception:
+            log.exception("Failed to initialize Global DB")
+
         app = MainApp(app_root=app_root_str)
+
+        def check_optional_tools_after_map():
+            try:
+                missing = missing_pdf_tools()
+                if missing:
+                    log.warning("Missing optional PDF tools: %s", ", ".join(missing))
+                    show_pdf_tools_warning(app, missing)
+            except Exception:
+                log.exception("Could not display optional PDF tools status")
+
+        def on_map(event):
+            if event.widget is app:
+                app.unbind("<Map>", map_handler)
+                log.info("Startup: main window mapped")
+                app.after_idle(check_optional_tools_after_map)
+
+        map_handler = app.bind("<Map>", on_map, add="+")
         app.mainloop()
+        log.info("Startup: main loop closed")
         return 0
-    except Exception as e:
-        logging.getLogger("run").error(f"UI launch failed: {e}", exc_info=True)
+    except Exception:
+        log.exception("UI launch failed")
         return 2
 
 

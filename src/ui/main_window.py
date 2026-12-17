@@ -104,8 +104,6 @@ class MainApp(ctk.CTk):
         # Load Project if provided
         if root_dir and os.path.exists(root_dir):
             self.after(100, lambda: self._load_project_env(root_dir))
-        else:
-             self._open_project_dialog()
 
         self._safe_after(400, lambda: self._refresh_runtime_status(prompt_if_needed=False))
         self._safe_after(900, self._refresh_runtime_platform_sidebar)
