@@ -2,6 +2,11 @@ name: Startup candidate Windows build and smoke
 on:
   push:
     branches: [task/startup-windows]
+    paths-ignore:
+      - '.github/workflows/startup-candidate-interactive.yml'
+      - 'scripts/startup_candidate_gui_test.py'
+      - '.github/workflows/startup-candidate-windows.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

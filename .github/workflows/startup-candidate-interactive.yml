@@ -1,0 +1,57 @@
+name: Startup candidate interactive Windows checks
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/startup-candidate-interactive.yml'
+      - 'scripts/startup_candidate_gui_test.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gui:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Fetch previously verified candidate (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: 50098678331
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Prepare test harness (not application dependencies)
+        shell: pwsh
+        run: |
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2"
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness setup failed" }
+          if ((Get-Command tesseract -ErrorAction SilentlyContinue) -or (Get-Command pdfinfo -ErrorAction SilentlyContinue)) { throw "Missing optional tools scenario absent" }
+          Get-FileHash candidate/startup-candidate.zip | Format-List
+          Expand-Archive candidate/startup-candidate.zip -DestinationPath detached
+          Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe | Format-List
+      - name: Exercise actual GUI twice and inspect persistent local DB
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence
+          if ($LASTEXITCODE -ne 0) { throw "GUI test did not reach acceptance" }
+      - name: Collect application and project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interactive-startup-evidence
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: warn
