@@ -204,7 +204,12 @@ jobs:
           Write-Host "Downloaded from release $releaseTag"
 
       - name: Extract
-        run: Expand-Archive -Path SerapeumAI_v0.3_colleague_test.zip -DestinationPath SerapeumTest -Force
+        run: |
+          $zip = "SerapeumAI_v0.3_colleague_test.zip"
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne "${{ needs.artifact-integrity.outputs.zip_hash }}") {
+            throw "Smoke package differs from the verified ZIP"
+          }
+          Expand-Archive -Path $zip -DestinationPath SerapeumTest -Force
 
       - name: Record environment before launch
         id: env_before
@@ -230,10 +235,13 @@ jobs:
            $sw = [System.Diagnostics.Stopwatch]::StartNew()
            # Capture stdout/stderr so we can diagnose silent failures
            $outFile = "$env:RUNNER_TEMP\serapeum-app-stdout.txt"
-           $proc = Start-Process "$env:GITHUB_WORKSPACE\SerapeumTest\SerapeumAI.exe" `
-             -PassThru -WindowStyle Normal `
-             -RedirectStandardOutput $outFile `
-             -ErrorAction SilentlyContinue
+           $errFile = "$env:RUNNER_TEMP\serapeum-app-stderr.txt"
+           $package = "$env:GITHUB_WORKSPACE\SerapeumTest"
+           Write-Host "Launch directory: $package  Frozen run.py root: $package\_internal"
+           $proc = Start-Process "$package\SerapeumAI.exe" `
+             -WorkingDirectory $package -PassThru -WindowStyle Normal `
+             -RedirectStandardOutput $outFile -RedirectStandardError $errFile `
+             -ErrorAction Stop
            $processId = $proc.Id
            Write-Host "Launched PID $processId"
 
@@ -279,6 +287,7 @@ jobs:
           }
 
       - name: Wait for log file creation
+        id: wait_log
         run: |
            $timeout = 60
            $deadline = (Get-Date).AddSeconds($timeout)
@@ -286,12 +295,13 @@ jobs:
            $logPath  = $null
            # Search known locations where the app may write serapeum.log
            $searchPaths = @(
+             "$env:GITHUB_WORKSPACE\SerapeumTest\_internal\.serapeum\logs\serapeum.log",
              "$env:GITHUB_WORKSPACE\SerapeumTest\.serapeum\logs\serapeum.log",
              "$env:USERPROFILE\SerapeumAI\.serapeum\logs\serapeum.log",
              "$env:LOCALAPPDATA\SerapeumAI\.serapeum\logs\serapeum.log"
            )
            foreach ($p in $searchPaths) {
-             if (Test-Path $p) {
+             if (Test-Path -LiteralPath $p -PathType Leaf) {
                $logFound = $true
                $logPath  = $p
                break
@@ -301,7 +311,7 @@ jobs:
            while (-not $logFound -and (Get-Date) -lt $deadline) {
              Start-Sleep -Milliseconds 500
              foreach ($p in $searchPaths) {
-               if (Test-Path $p) {
+               if (Test-Path -LiteralPath $p -PathType Leaf) {
                  $logFound = $true
                  $logPath  = $p
                  break
@@ -311,7 +321,7 @@ jobs:
            if (-not $logFound) {
              # Scan workspace and USERPROFILE for any .serapeum/logs/serapeum.log
              $fallback = Get-ChildItem $env:GITHUB_WORKSPACE, $env:USERPROFILE -Recurse -Depth 5 `
-               -Filter "serapeum.log" -ErrorAction SilentlyContinue | Select-Object -First 1
+               -File -Filter "serapeum.log" -ErrorAction SilentlyContinue | Select-Object -First 1
              if ($fallback) {
                $logFound = $true
                $logPath  = $fallback.FullName
@@ -326,27 +336,18 @@ jobs:
            echo "log_path=$logPath" >> $env:GITHUB_OUTPUT
 
       - name: Inspect application log
+        env:
+          APP_LOG: ${{ steps.wait_log.outputs.log_path }}
         run: |
-           $logPath = "${{ steps.launch.outputs.log_path }}"
-           if (-not $logPath -or -not (Test-Path $logPath)) {
-             # Fallback: search again
-             $candidates = @(
-               "$env:GITHUB_WORKSPACE\SerapeumTest\.serapeum\logs\serapeum.log",
-               "$env:USERPROFILE\SerapeumAI\.serapeum\logs\serapeum.log"
-             )
-             foreach ($c in $candidates) {
-               if (Test-Path $c) { $logPath = $c; break }
-             }
-           }
-           if (-not $logPath -or -not (Test-Path $logPath)) {
-             Write-Warning "Application log not found; skipping inspection"
-             return
+           $logPath = $env:APP_LOG
+           if (-not $logPath -or -not (Test-Path -LiteralPath $logPath -PathType Leaf)) {
+             throw "Discovered application log missing before inspection"
            }
            Write-Host "=== Last 50 lines of serapeum.log ==="
-           Get-Content $logPath -Tail 50
+           Get-Content -LiteralPath $logPath -Tail 50
            Write-Host ""
            Write-Host "=== Error/Critical entries ==="
-           $errors = Select-String $logPath -Pattern "ERROR|CRITICAL|Exception|Traceback" -AllMatches
+           $errors = Select-String -LiteralPath $logPath -Pattern "ERROR|CRITICAL|Exception|Traceback" -AllMatches
            if ($errors) {
              $errors | ForEach-Object { Write-Host $_.Line }
            } else {
@@ -390,7 +391,28 @@ jobs:
              Write-Host "No serapeum.log files found anywhere scanned"
            }
 
+      - name: Capture launch state before cleanup
+        if: always()
+        env:
+          APP_LOG: ${{ steps.wait_log.outputs.log_path }}
+          APP_PID: ${{ steps.launch.outputs.processId }}
+        run: |
+          # A responsive process can still be waiting in a pre-logging dialog.
+          if ($env:APP_PID) {
+            $app = Get-Process -Id ([int]$env:APP_PID) -ErrorAction SilentlyContinue
+            if ($app) {
+              $app | Select-Object Id, Path, Responding, MainWindowHandle, MainWindowTitle |
+                ConvertTo-Json | Tee-Object -FilePath "$env:RUNNER_TEMP\launch-state.json"
+            } else {
+              "PID $env:APP_PID no longer running" | Tee-Object -FilePath "$env:RUNNER_TEMP\launch-state.txt"
+            }
+          }
+          if ($env:APP_LOG) {
+            Copy-Item -LiteralPath $env:APP_LOG -Destination "$env:RUNNER_TEMP\serapeum.log"
+          }
+
       - name: Terminate application
+        if: always()
         run: |
           $processId = "${{ steps.launch.outputs.processId }}"
           if ($processId -and $processId.Trim()) {
@@ -399,6 +421,7 @@ jobs:
           }
 
       - name: Snapshot filesystem after launch
+        if: always()
         run: Get-ChildItem . -Recurse -Depth 3 -ErrorAction SilentlyContinue |
                Select-Object FullName, Length | ConvertTo-Json |
                Out-File "$env:RUNNER_TEMP\fs-after.json" -Encoding utf8
@@ -413,6 +436,7 @@ jobs:
           $created | ForEach-Object { Write-Host "  $($_.FullName)" }
 
       - name: Archive application logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage1-logs
@@ -420,8 +444,9 @@ jobs:
             ${{ runner.temp }}/fs-before.json
             ${{ runner.temp }}/fs-after.json
             ${{ runner.temp }}/serapeum-app-stdout.txt
-            SerapeumTest/.serapeum/
-            ${{ env.USERPROFILE }}/SerapeumAI/.serapeum/
+            ${{ runner.temp }}/serapeum-app-stderr.txt
+            ${{ runner.temp }}/launch-state.*
+            ${{ runner.temp }}/serapeum.log
           retention-days: 30
 
   # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
