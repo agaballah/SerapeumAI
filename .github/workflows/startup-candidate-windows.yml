@@ -5,6 +5,8 @@ on:
     paths-ignore:
       - '.github/workflows/startup-candidate-interactive.yml'
       - 'scripts/startup_candidate_gui_test.py'
+      - '.github/workflows/document-evidence-windows.yml'
+      - 'src/tests/test_document_evidence_native_windows.py'
       - '.github/workflows/startup-candidate-windows.yml'
   workflow_dispatch:
 permissions:
