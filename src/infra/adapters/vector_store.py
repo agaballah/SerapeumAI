@@ -211,7 +211,7 @@ class VectorStore:
             except Exception as e:
                 logger.warning(f"Failed to detect GPU, defaulting to CPU: {e}")
 
-            self.embedder = SentenceTransformer(EMBEDDING_MODEL, device=device)
+            self.embedder = SentenceTransformer(EMBEDDING_MODEL, device=device, local_files_only=True)
 
             # 2. Setup ChromaDB (telemetry disabled — no outbound PostHog traffic)
             os.makedirs(self.persist_dir, exist_ok=True)
@@ -224,8 +224,8 @@ class VectorStore:
                     settings=Settings(anonymized_telemetry=False),
                 )
             except TypeError:
-                # Older chromadb versions that don't accept settings kwarg
-                self.client = chromadb.PersistentClient(path=self.persist_dir)
+                # Unknown telemetry contract must fail closed, not silently initialize.
+                raise RuntimeError('Local vector cache requires explicit telemetry-disabled settings')
 
             self.collection = self.client.get_or_create_collection(
                 name=COLLECTION_NAME,

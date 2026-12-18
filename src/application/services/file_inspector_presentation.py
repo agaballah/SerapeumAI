@@ -586,9 +586,9 @@ def build_versioned_inspector_payload(db,version,page_no=None):
         summaries.append("Cited location: "+location)
     if not counts:
         raw.append("No deterministic records available. See extraction and coverage status.")
-    # Current bridge AI is usable only while its document hash is this version.
-    # Old versions never borrow the latest document's summaries.
-    ai=_build_ai_output(document,db.list_pages(document["doc_id"])) if document and scope!="GLOBAL" else "AI-generated output not available for this exact version; no current-document fallback."
+    # Only the explicitly bound derived lane may be presented as exact-version AI.
+    from src.application.services.derived_page_evidence import inspector_text
+    ai=inspector_text(db,scope,vid) if scope!="GLOBAL" else "AI-generated output not available for this exact version; no current-document fallback."
     return {"title":title,"consolidated_review":"\n".join(summaries),
           "full_metadata":json.dumps({"source":version,"archive_status":archive_status,"coverage":counts,"run":run,"diagnostics":info},indent=2,ensure_ascii=False,default=str),
           "raw_deterministic_extraction":"\n".join(raw),"ai_output_only":ai,

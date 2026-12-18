@@ -65,7 +65,8 @@ class AdaptiveAnalysisEngine:
         # Native Text (High Precision)
         py_text = str(page_data.get("py_text") or "").strip()
         if py_text:
-            parts.append(f"#### NATIVE TEXT CONTENT:\n{py_text[:3000]}")
+            quality=page_data.get("input_quality") or "LEGACY_UNVERIFIED"
+            parts.append(f"#### EXTRACTED TEXT ({quality}, not certified):\n{py_text[:3000]}")
 
         # Vision Signals
         vision_general = str(page_data.get("vision_general") or "").strip()

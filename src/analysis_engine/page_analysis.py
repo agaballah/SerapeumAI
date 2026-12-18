@@ -234,6 +234,12 @@ class PageAnalyzer:
         self.llm = llm
         from src.analysis_engine.adaptive_analysis import AdaptiveAnalysisEngine
         self.adaptive_engine = AdaptiveAnalysisEngine(db, llm)
+        self._source_binding = None
+
+    def bind_source(self, project_id, doc_id, file_version_id, model_receipt):
+        from src.application.services.derived_page_evidence import source_pages
+        pages=source_pages(self.db,project_id,doc_id,file_version_id)
+        self._source_binding=(project_id,doc_id,file_version_id,dict(model_receipt or {}),pages)
 
     def analyze_document_pages(self, doc_id: str, fast_mode: bool = False, cancellation_token=None, interactive_event=None) -> None:
         """
@@ -253,7 +259,10 @@ class PageAnalyzer:
         """
         print(f"[DEBUG] _analyze_document called for doc_id={doc_id}, fast_mode={fast_mode}")
 
-        pages = self.db.list_pages(doc_id)
+        binding=getattr(self,'_source_binding',None)
+        if binding and binding[1]!=doc_id:
+            raise ValueError('Bound analysis document differs from requested document')
+        pages = binding[4] if binding else self.db.list_pages(doc_id)
         if not pages:
             print(f"[DEBUG] No pages found for doc_id={doc_id}")
             return
@@ -361,6 +370,7 @@ class PageAnalyzer:
                     page_type=page_type,
                     entities=ranked_entities,
                     relationships=result.get("relationships", []),
+                    analysis_status=result.get("status", "unknown"),
                 )
                 if result.get("status") == "structured_json_failed":
                     tracker.record_partial(
@@ -505,30 +515,38 @@ class PageAnalyzer:
         page_type: str,
         entities: List[str],
         relationships: List[Dict[str, str]] = None,
+        analysis_status: str = 'unknown',
     ):
         """
         Save analysis result to database AND persist graph nodes/links.
         """
         relationships = relationships or []
-        
-        # 1. Update Page Metadata
+        binding=getattr(self,"_source_binding",None)
+        if binding:
+            from src.application.services.derived_page_evidence import persist_page
+            project,bound_doc,version,receipt,pages=binding
+            if bound_doc!=doc_id:
+                raise ValueError("Analysis result belongs to another document")
+            page=next((r for r in pages if r["page_index"]==page_index),None)
+            if not page:
+                raise ValueError("Analysis result has no bound source page")
+            persist_page(self.db,project_id=project,doc_id=doc_id,version=version,
+                         page_no=page_index+1,input_sha256=page["input_sha256"],model_receipt=receipt,
+                         result={"summary":summary,"page_type":page_type,"entities":entities,"relationships":relationships,
+                                 "input_quality":page["input_quality"]},
+                         analysis_status=analysis_status)
+            # No mutation of deterministic source fields or legacy unbound graph.
+            return
+
+        # 1. Legacy review projection only; never replace deterministic fields.
         try:
             normalized_entities = [_normalize_graph_text_value(ent) for ent in (entities or [])]
             normalized_entities = [ent for ent in normalized_entities if ent]
-            page_rec = PageRecord(
-                doc_id=doc_id,
-                page_index=page_index,
-                page_summary_short=summary,
-                page_summary_detailed=(summary + ("\n\nEntities: " + ", ".join(normalized_entities[:10]) if normalized_entities else "")),
-                page_entities=json.dumps(normalized_entities),
-                ai_summary_generated=True,
-                ai_model_used="Mistral-7B-Optimized"
-            )
-            # Add page_type if it exists in schema (it was in my proposed but maybe not in current DB)
-            # Actually, I added it to the model.
-            setattr(page_rec, "page_type", page_type) # Future support/flexibility
-            
-            self.db.upsert_page(page_rec)
+            self.db.execute("""UPDATE pages SET page_summary_short=?,page_summary_detailed=?,page_entities=?,
+                ai_summary_generated=?,ai_model_used=?,updated=? WHERE doc_id=? AND page_index=?""",
+                (summary,summary+("\n\nEntities: "+", ".join(normalized_entities[:10]) if normalized_entities else ""),
+                 json.dumps(normalized_entities),analysis_status=="success",str(getattr(self.llm,"model","UNVERIFIED")),self.db._ts(),doc_id,page_index))
+            self.db.commit()
         except Exception as e:
             logger.error(f"Failed to save page result {page_index}: {e}", exc_info=True)
             raise

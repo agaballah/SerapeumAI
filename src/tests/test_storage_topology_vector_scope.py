@@ -83,7 +83,9 @@ def test_vision_vector_service_binds_to_project_serapeum_root(tmp_path):
     db = DummyDB(str(tmp_path / 'project' / '.serapeum'))
     with patch('src.application.services.vision_vector_service.VectorStore', DummyVectorStore):
         svc = VisionVectorService(db)
-    assert svc.vector_store.persist_dir == str(tmp_path / 'project' / '.serapeum')
+        # Lazy initialization: no implicit model/cache download on startup.
+        assert svc.vector_store is None
+        assert svc._store().persist_dir == str(tmp_path / 'project' / '.serapeum')
 
 
 def test_rag_service_binds_semantic_search_to_project_serapeum_root(tmp_path):
@@ -96,4 +98,5 @@ def test_rag_service_binds_semantic_search_to_project_serapeum_root(tmp_path):
             with patch.object(RAGService, '_retrieve_document_level_context', return_value=''):
                 svc.retrieve_context('storage topology', limit=1)
 
-    assert DummyVectorStoreForRAG.captured == [str(tmp_path / 'project' / '.serapeum')]
+    # Semantic cache is not an answer authority or an unbound fallback.
+    assert DummyVectorStoreForRAG.captured == []

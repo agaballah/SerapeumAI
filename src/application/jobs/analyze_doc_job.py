@@ -83,13 +83,15 @@ class AnalyzeDocJob(Job):
             raise RuntimeNotReady(f"Local runtime not ready before analysis: {e}") from e
 
         llm = context.get("llm") or LLMService(db=db, global_db=global_db)
+        model_receipt={}
         if hasattr(llm, "verify_runtime_ready"):
             try:
-                llm.verify_runtime_ready(task_type="analysis")
+                model_receipt=llm.verify_runtime_ready(task_type="analysis") or {}
             except Exception as e:
                 raise RuntimeNotReady(f"Local runtime preflight failed: {e}") from e
 
         analyzer = PageAnalyzer(db, llm)
+        analyzer.bind_source(self.project_id,self.doc_id,snapshot_id,model_receipt)
         analyzer.analyze_document_pages(
             self.doc_id,
             fast_mode=self.fast_mode,
