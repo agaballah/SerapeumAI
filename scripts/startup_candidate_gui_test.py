@@ -577,9 +577,15 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         return (controls+" "+" ".join(str(row[1]) for row in labels or [])).lower()
     def open_exact(name,digest):
         click(coords=wait(lambda:locate_text(main,"Clear filter",cycle+"-clear-filter"),"clear version filter",20))
-        click(coords=wait(lambda:locate_text(main,"Filter file or version",cycle+"-filter-entry"),"document version filter",20))
+        # Clear can leave the CTk entry focused and hide placeholder text.
+        # The fixed 340-pixel field sits immediately left of Find version.
+        # Click the center-right part of that actual field using its button anchor.
+        find=wait(lambda:locate_text(main,"Find version",cycle+"-find-version"),"find version button",20)
+        click(coords=(find[0]-150,find[1]))
+        send_keys("^a")
         send_keys(digest,with_spaces=True,pause=0.01)
-        click(coords=wait(lambda:locate_text(main,"Find version",cycle+"-find-version"),"find exact source version",20))
+        screenshot(main,cycle+"-filter-typed-"+digest[:8])
+        click(coords=find)
         def exact_row():
             # Never mistake the search field (full digest) for the visible
             # document row, whose label includes filename and [short digest].
