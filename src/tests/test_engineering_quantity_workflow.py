@@ -22,8 +22,8 @@ class Planner:
         self.calls+=1
         data=json.loads(user)
         return {"formula_id":"room_volume","reference":1,"reference_quote":"Room volume = length times width times height.",
-            "inputs":{name:{"source":1,"quote":quote} for name,quote in
-                      (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}
+            "inputs":{name:next((key for key,item in data["input_choices"][name].items() if item["quote"]==quote),"INVALID")
+                       for name,quote in (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}
 
 
 def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
