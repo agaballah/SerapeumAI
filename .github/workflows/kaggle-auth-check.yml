@@ -30,9 +30,30 @@ jobs:
             exit 1
           fi
           echo 'KAGGLE_SECRET_PRESENT'
-          if kaggle kernels list --mine --page-size 1 >/dev/null 2>/dev/null; then
-            echo 'KAGGLE_AUTHENTICATED_OWN_NOTEBOOK_LIST_PASS'
-          else
-            echo 'KAGGLE_AUTH_OR_API_CHECK_FAILED'
-            exit 1
-          fi
+          python - <<'PY'
+          import os, subprocess, re, sys
+          token=os.environ["KAGGLE_API_TOKEN"]
+          if token.startswith("KGAT_") and token==token.strip() and not any(c.isspace() for c in token):
+              print("TOKEN_FORMAT_EXPECTED")
+          else:
+              print("TOKEN_FORMAT_NOT_EXPECTED")
+          p=subprocess.run(["kaggle","kernels","list","--mine","--page-size","1"],capture_output=True,text=True,timeout=90)
+          if p.returncode==0:
+              print("KAGGLE_AUTHENTICATED_OWN_NOTEBOOK_LIST_PASS")
+              sys.exit(0)
+          # Emit only fixed diagnostic labels, never response body or credential.
+          data=(p.stderr+"\n"+p.stdout).lower()
+          data=data.replace(token.lower(),"[redacted]")
+          for code in ("401","403","404","429","500","502","503"):
+              if re.search(r"\b"+code+r"\b",data):
+                  print("KAGGLE_HTTP_"+code)
+          for pattern,label in (("unauthorized","UNAUTHORIZED"),("forbidden","FORBIDDEN"),("invalid token","INVALID_TOKEN"),
+             ("introspect","INTROSPECTION_ERROR"),("username","USERNAME_ERROR"),("authentication","AUTH_ERROR"),
+             ("not found","NOT_FOUND"),("connection","CONNECTION_ERROR"),("certificate","TLS_ERROR"),
+             ("timed out","TIMEOUT"),("unrecognized arguments","CLI_ARGUMENT_ERROR"),("traceback","CLIENT_EXCEPTION"),
+             ("permission denied","PERMISSION_ERROR"),("phone verification","PHONE_VERIFICATION")):
+              if pattern in data:
+                  print("KAGGLE_"+label)
+          print("KAGGLE_AUTH_OR_API_CHECK_FAILED")
+          sys.exit(1)
+          PY
