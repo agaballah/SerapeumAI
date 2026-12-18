@@ -195,6 +195,25 @@ def locate_text(w, text, stage_name):
                     r.top + int(sum(p[1] for p in quad) / 4))
     return None
 
+def locate_grouped_text(w, text, stage_name):
+    # Adjacent CTk segmented controls are sometimes recognized as one OCR
+    # line. Target the matching phrase's center within that visible line.
+    single=locate_text(w,text,stage_name)
+    if single:
+        return single
+    r,img=screenshot(w,stage_name+"-group")
+    result,_=ocr(np.array(img))
+    for quad,label,score in result or []:
+        label=str(label)
+        index=label.casefold().find(text.casefold())
+        if index<0 or score<0.65:
+            continue
+        frac=(index+len(text)/2)/max(1,len(label))
+        left=(quad[0][0]+quad[3][0])/2
+        right=(quad[1][0]+quad[2][0])/2
+        return r.left+int(left+(right-left)*frac),r.top+int(sum(p[1] for p in quad)/4)
+    return None
+
 def choose_folder(proc, title, folder, cycle):
     dlg=wait(lambda:window(proc.pid,title),"folder dialog "+title,25)
     dlg.set_focus()
@@ -608,17 +627,20 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             assert "verified" in text or tag=="hold",text
             return True
         wait(review,"exact source and archive status "+tag,25)
+        record("exact-inspector-archive-visible",cycle=cycle,kind=tag,version=digest)
         if tag in ("old_pdf","new_pdf"):
             marker="alpha" if tag=="old_pdf" else "bravo"
-            click(coords=wait(lambda:locate_text(dlg,"Original Source",cycle+"-original-tab"),"Original Source tab",20))
+            click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-original-tab"),"Original Source tab",20))
             def original(n):
                 text=visible(dlg,cycle+"-"+tag+"-original-"+str(n))
                 return marker in text and f"page{n}" in text.replace(" ","") and digest[:12] in text
             wait(lambda:original(1),"exact archived page 1 "+tag,25)
-            click(coords=wait(lambda:locate_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
+            record("exact-rendered-page",cycle=cycle,kind=tag,page=1,marker=marker,version=digest)
+            click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
             wait(lambda:original(2),"exact archived page 2 "+tag,25)
+            record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
         elif tag!="hold":
-            click(coords=wait(lambda:locate_text(dlg,"Raw Deterministic Extraction",cycle+"-raw-tab"),"Raw extraction tab",20))
+            click(coords=wait(lambda:locate_grouped_text(dlg,"Raw Deterministic Extraction",cycle+"-raw-tab"),"Raw extraction tab",20))
             expected={"xlsx":"cement","dxf":"walls","ifc":"testwall","xer":"successor"}[tag]
             def raw_visible():
                 text=visible(dlg,cycle+"-"+tag+"-raw")

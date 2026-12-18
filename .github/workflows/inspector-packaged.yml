@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base from the same production head b7fd1ae.
+      # Exact production base b7fd1ae; harness-only grouped-label locator retest.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
