@@ -1,0 +1,70 @@
+name: Kaggle BuildEng test diagnostic read only
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/kaggle-buildeng-diagnose.yml'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.ref == 'refs/heads/task/startup-windows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified CLI
+        run: python -m pip install 'kaggle==1.8.4' 'kagglesdk==0.1.15' 'certifi>=2026.10.19' 'six==1.17.0'
+      - name: Read only existing synthetic test evidence
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set +x
+          python -u - <<'PY'
+          import contextlib,io,pathlib,subprocess,re,sys,json,xml.etree.ElementTree as ET,os
+          with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+              from kaggle import api
+              api.authenticate()
+              username=api.get_config_value("username")
+          if not username or not re.fullmatch(r"[A-Za-z0-9_-]+",username):
+              print("KAGGLE_BUILDENG_DIAG_ACCOUNT_ID_UNAVAILABLE");sys.exit(1)
+          ref=username+"/serapeumai-gpu-evidence-20261218"
+          folder=pathlib.Path("diagnosis");folder.mkdir()
+          p=subprocess.run(["kaggle","kernels","output",ref,"-p",str(folder),"--force"],capture_output=True,text=True,timeout=120)
+          f=folder/"summary.json"
+          if not f.exists():
+              print("KAGGLE_BUILDENG_DIAG_NO_SUMMARY");sys.exit(1)
+          s=json.loads(f.read_text())
+          if s.get("model")!="Irfanuruchi/OLMo-2-1124-7B-BuildEng" or s.get("model_revision")!="d83a6894fb2df84fd3fc704eb7c194834a0c4db1":
+              print("KAGGLE_BUILDENG_DIAG_STALE");sys.exit(1)
+          def clean(line):
+              line=line.replace(os.environ.get("KAGGLE_API_TOKEN",""),"[secret]") if os.environ.get("KAGGLE_API_TOKEN") else line
+              line=re.sub(re.escape(username),"[account]",line,flags=re.I)
+              line=re.sub(r"KGAT_[A-Za-z0-9_-]+","[secret]",line,flags=re.I)
+              line=re.sub(r"https?://\S+","[url]",line)
+              line=re.sub(r"/(?:home|tmp|kaggle|usr|opt|root)/[^\s:]+","[path]",line)
+              return line[:500]
+          x=folder/"buildeng-evidence.xml"
+          if x.is_file():
+              root=ET.parse(x).getroot()
+              for test in root.iter("testcase"):
+                  for failure in list(test.findall("failure"))+list(test.findall("error")):
+                      print("KAGGLE_BUILDENG_DIAG_FAILURE "+clean(failure.attrib.get("message","")))
+                      lines=(failure.text or "").splitlines()
+                      for line in lines[-18:]:
+                          print("KAGGLE_BUILDENG_DIAG_DETAIL "+clean(line))
+          else:
+              print("KAGGLE_BUILDENG_DIAG_XML_MISSING")
+          for log in folder.glob("*.log"):
+              try:
+                  raw=log.read_text(errors="replace");records=json.loads(raw)
+                  if isinstance(records,list): raw="".join(str(e.get("data","")) for e in records if isinstance(e,dict))
+              except (ValueError,TypeError): pass
+              for line in raw.splitlines():
+                  if re.search(r"(?:FAILED.*test_real_mounted_model|AssertionError|AttributeError|TypeError|ModuleNotFoundError|RuntimeError|ValueError|Actual offline BuildEng synthesis|Actual model selected-edition reference synthesis|Synthetic quantity workflow result)",line):
+                      print("KAGGLE_BUILDENG_DIAG_LOG "+clean(line))
+          
+          PY
