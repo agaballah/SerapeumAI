@@ -34,7 +34,7 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
     global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
     ref=tmp_path/"rule.txt"
     ref.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
-    ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
+    ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test",publisher="Synthetic issuer",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
     planner=Planner()
     controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=planner,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
     query="Tender calculate room volume for plant room."
@@ -135,7 +135,7 @@ def test_review_payload_survives_verified_project_backup_restore(tmp_path):
     ref=tmp_path/"rule.txt"
     ref.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
     try:
-        ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
+        ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test",publisher="Synthetic issuer",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
         ctx=set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Recovery fixture")
         refs=ReferenceManager(db)
         selected=refs.create_set("References",meta={"project_id":"offline"})

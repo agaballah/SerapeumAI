@@ -28,6 +28,7 @@ initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
+reference_gui = os.environ.get('SERAPEUM_REFERENCE_GUI')=='1'
 inspector_sources={}
 inspector_job_count=None
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
@@ -138,6 +139,14 @@ if exact_inspector_gui:
     for tag,name in (("dxf","Plan.dxf"),("ifc","Model.ifc"),("xer","Programme.xer"),("hold","Unsupported.dgn")):
         inspector_sources[tag]=(name,hashlib.sha256((project/name).read_bytes()).hexdigest())
     inspector_sources["xlsx"]=("fixture.xlsx",format_digests[".xlsx"])
+if reference_gui:
+    refs_dir=evidence.parent/"Synthetic_Refs"
+    refs_dir.mkdir(exist_ok=True)
+    ref_sources={}
+    for edition,marker in (("2024","BLUE-24"),("2026","GREEN-26"),("UNKNOWN","HOLD-UNKNOWN"),("PRIVATE","SECRET-FIXTURE")):
+        path=refs_dir/f"reference-{edition}.txt"
+        path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard.",encoding="utf-8")
+        ref_sources[edition]=path
 exe = root / "SerapeumAI.exe"
 ocr = RapidOCR()
 desktop = Desktop(backend="win32")
@@ -664,6 +673,113 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
     click(coords=find)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-exact-dashboard"),"Dashboard",25))
 
+def exercise_reference_gui(proc,main,db,cycle):
+    def locate_global():
+        return next(iter(root.rglob("global.sqlite3")),None)
+    global_path=wait(locate_global,"global database",15)
+    def receipts():
+        with closing(sqlite3.connect(global_path.as_uri()+"?mode=ro",uri=True)) as conn:
+            rows=conn.execute("SELECT id,meta FROM standards").fetchall()
+            out={}
+            for sid,raw in rows:
+                meta=json.loads(raw)
+                if meta.get("code")!="Synthetic UI code": continue
+                edition=meta["edition"]
+                source=ref_sources[edition]
+                expected=hashlib.sha256(source.read_bytes()).hexdigest()
+                assert meta["source_sha256"]==expected and meta["publisher"]=="Test issuer"
+                assert hashlib.sha256((global_path.parent/meta["archive_relpath"]).read_bytes()).hexdigest()==expected
+                assert meta["share_confirmed"] is True and meta["source_type"]=="CODE"
+                clauses=conn.execute("SELECT path,text,meta FROM clauses WHERE standard_id=?",(sid,)).fetchall()
+                assert clauses and "المساحة" in clauses[0][1] and json.loads(clauses[0][2])["source_sha256"]==expected
+                out[edition]=(sid,meta["file_version_id"],meta["authority_status"],expected)
+            assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            return out
+    def selected():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("SELECT value_json FROM kv WHERE key LIKE 'reference:active:%'").fetchone()
+            if not row: return []
+            key="reference:set:"+json.loads(row[0])
+            result=conn.execute("SELECT value_json FROM kv WHERE key=?",(key,)).fetchone()
+            return json.loads(result[0]).get("items",[]) if result else []
+    def check_selected(edition):
+        items=selected()
+        active=[i for i in items if i["status"]=="SELECTED"]
+        return len(active)==1 and active[0]["edition"]==edition
+    def text_view(w,stage):
+        _,img=screenshot(w,stage)
+        labels,_=ocr(np.array(img))
+        return " ".join(str(row[1]) for row in labels or []).casefold()
+    def enter_reference(edition,approve):
+        click(coords=wait(lambda:locate_text(main,"Add reference",cycle+"-add"),"Add reference",25))
+        dlg=wait(lambda:window(proc.pid,"Choose local reference source"),"reference file picker",25)
+        dlg.set_focus()
+        send_keys("%n")
+        send_keys(str(ref_sources[edition]),with_spaces=True,pause=0.01)
+        send_keys("{ENTER}")
+        accept_dialog(proc,"Cross-project reference permission","Yes" if approve else "No")
+        if not approve:
+            record("reference-promotion-declined",cycle=cycle)
+            return
+        for value in ("Synthetic UI code",edition,"UNKNOWN" if edition=="UNKNOWN" else "Test","Test issuer","CODE"):
+            dlg=wait(lambda:window(proc.pid,"Reference identity"),"reference identity field",25)
+            dlg.set_focus()
+            send_keys(value,with_spaces=True,pause=0.01)
+            send_keys("{ENTER}")
+            time.sleep(0.55)
+        wait(lambda:edition in receipts(),"reference persisted "+edition,60)
+        record("reference-source-import",cycle=cycle,edition=edition,authority=receipts()[edition][2])
+    def filter_version(version):
+        find=wait(lambda:locate_text(main,"Find version",cycle+"-reference-filter"),"Find version",20)
+        click(coords=(find[0]-150,find[1]))
+        send_keys("^a")
+        send_keys(version,with_spaces=True,pause=0.01)
+        click(coords=find)
+    def pin(edition):
+        rid,vid,state,digest=receipts()[edition]
+        filter_version(vid)
+        click(coords=wait(lambda:locate_grouped_text(main,"Select edition",cycle+"-pin-"+edition),"select exact edition "+edition,25))
+        accept_dialog(proc,"Select reference edition","Yes")
+        accept_dialog(proc,"Reference selected","OK")
+        wait(lambda:check_selected(edition),"persisted exact selection "+edition,20)
+        record("reference-edition-pinned",cycle=cycle,edition=edition,version=vid,source_sha=digest)
+    def search(marker):
+        click(coords=wait(lambda:locate_text(main,"Selected references",cycle+"-selected"),"Selected references",25))
+        dlg=wait(lambda:window(proc.pid,"Project selected references"),"project reference search",20)
+        dlg.set_focus()
+        pos=wait(lambda:locate_text(dlg,"Search selected references",cycle+"-reference-query"),"reference search field",20)
+        click(coords=pos)
+        send_keys("bearing")
+        click(coords=wait(lambda:locate_text(dlg,"Search references",cycle+"-search"),"Search references button",20))
+        def verified():
+            visible=text_view(dlg,cycle+"-reference-result-"+marker)
+            return marker.casefold() in visible and "review" in visible and ("blue-24" not in visible if marker=="GREEN-26" else "green-26" not in visible)
+        wait(verified,"exact edition visible bilingual reference excerpt "+marker,25)
+        record("reference-search-selected-only",cycle=cycle,marker=marker)
+        dlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"Project selected references"),"close selected references",20)
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-reference-docs"),"Documents tab",25))
+    if cycle=="first":
+        enter_reference("PRIVATE",False)
+        assert not receipts()
+        for edition in ("2024","2026","UNKNOWN"):
+            enter_reference(edition,True)
+        assert receipts()["UNKNOWN"][2]=="IDENTITY_HOLD"
+        click(coords=wait(lambda:locate_text(main,"Reference library",cycle+"-ref-lib"),"reference library",20))
+        pin("2024")
+        search("BLUE-24")
+        pin("2026")
+        search("GREEN-26")
+    else:
+        assert check_selected("2026") and receipts()["UNKNOWN"][2]=="IDENTITY_HOLD"
+        search("GREEN-26")
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM file_versions WHERE source_path LIKE ?",("%Synthetic_Refs%",)).fetchone()[0]==0
+    assert set(receipts())=={"2024","2026","UNKNOWN"}
+    assert len(selected())==2 and [i["status"] for i in selected()]==["SUPERSEDED","SELECTED"]
+    record("reference-isolation-authority-retained",cycle=cycle,editions=3,selected="2026",held="UNKNOWN",private_excluded=True)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-reference-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -695,6 +811,9 @@ def one_cycle(cycle):
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if rich_office_ocr else "PARTIAL")
             if rich_office_ocr:
                 record("rich-office-ocr-records-verified",cycle=cycle,header_footer=True,slide_regions=True,hidden_sheet=True,ocr_word_box=True,review_only=True)
+            if reference_gui:
+                exercise_reference_gui(proc,main,db,cycle)
+                jobs=wait(lambda:inspect_synced(db),'reference queue settled',60)
             if exact_inspector_gui:
                 exercise_exact_inspector_gui(proc,main,db,cycle)
                 jobs=inspect_synced(db)
@@ -777,7 +896,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui:
+    if not exact_inspector_gui and not reference_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.

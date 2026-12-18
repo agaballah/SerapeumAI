@@ -1,7 +1,7 @@
 import os
 import customtkinter as ctk
 import tkinter as tk
-from tkinter import simpledialog, messagebox
+from tkinter import simpledialog, messagebox, filedialog
 from src.ui.pages.base_page import BasePage
 from src.ui.styles.theme import Theme
 from src.ui.widgets.smart_import_wizard import SmartImportWizard
@@ -15,10 +15,10 @@ class DocumentsPage(BasePage):
         super().__init__(parent, controller)
         
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(1, weight=1)
+        self.grid_rowconfigure(2, weight=1)
         
         self.scroll_body = ctk.CTkScrollableFrame(self, fg_color=Theme.BG_DARKEST, bg_color=Theme.BG_DARKEST)
-        self.scroll_body.grid(row=1, column=0, sticky="nsew")
+        self.scroll_body.grid(row=2, column=0, sticky="nsew")
         # Keep file/version lookup above the scrolling inventory. Every archived
         # version must remain reachable even beyond the 200 recent-row view.
         filter_bar=ctk.CTkFrame(self, fg_color=Theme.BG_DARKER)
@@ -29,6 +29,12 @@ class DocumentsPage(BasePage):
         ctk.CTkButton(filter_bar,text="Find version",width=110,command=self.refresh_list).pack(side="left",padx=8)
         ctk.CTkButton(filter_bar,text="Clear filter",width=100,command=self._clear_filter).pack(side="left",padx=8)
         self.scroll_body.grid_columnconfigure(0, weight=1)
+        reference_bar=ctk.CTkFrame(self,fg_color=Theme.BG_DARKER)
+        reference_bar.grid(row=1,column=0,sticky="ew",padx=12,pady=4)
+        ctk.CTkButton(reference_bar,text="Project documents",width=125,command=lambda:self._switch_scope("Project Scope")).pack(side="left",padx=6,pady=5)
+        ctk.CTkButton(reference_bar,text="Reference library",width=125,command=lambda:self._switch_scope("Global Standards")).pack(side="left",padx=6,pady=5)
+        ctk.CTkButton(reference_bar,text="Add reference",width=108,command=self._add_reference).pack(side="left",padx=6,pady=5)
+        ctk.CTkButton(reference_bar,text="Selected references",width=140,command=self._selected_references).pack(side="left",padx=6,pady=5)
         
         # Header Section
         self.frame_header = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
@@ -116,52 +122,96 @@ class DocumentsPage(BasePage):
         self._update_scope_context()
         self.refresh_list()
 
+    def _switch_scope(self,scope):
+        self.combo_scope.set(scope)
+        self._on_scope_change()
+
+    def _reference_metadata(self,path):
+        from src.reference_service.reference_authority import classify_scope
+        suggested=classify_scope(os.path.basename(path))
+        if not messagebox.askyesno("Cross-project reference permission",
+                f"Suggested scope: {suggested}. Copy this source into your local general reference library for selection across projects? Do not include confidential or project-only documents. No automatic adoption.",parent=self):
+            return None
+        metadata={"share_confirmed":True}
+        for field,label in (
+            ("code","Reference code/title"),("edition","Exact edition/year (UNKNOWN if unverified)"),
+            ("region","Jurisdiction or region"),("publisher","Issuing body / publisher"),
+            ("source_type","Source type: CODE, STANDARD, MANUAL, PRACTICE, ETHICS, TECHNIQUE, OTHER")):
+            value=simpledialog.askstring("Reference identity",label,parent=self)
+            if not value or not value.strip(): return None
+            metadata[field]=value.strip()
+        return metadata
+
+    def _submit_import(self,path,is_global,manager,project):
+        import uuid
+        if not manager or self.controller.job_manager is not manager:
+            messagebox.showwarning("Project changed","Open the intended project before importing.",parent=self)
+            return
+        metadata=self._reference_metadata(path) if is_global else {}
+        if metadata is None or self.controller.job_manager is not manager or self.controller.active_project_id!=project:
+            return
+        manager.submit(IngestFileJob(job_id=f"ingest_{uuid.uuid4().hex[:6]}",project_id=project,
+                     file_path=path,is_global=is_global,reference_meta=metadata))
+
+    def _add_reference(self):
+        manager=self.controller.job_manager
+        project=self.controller.active_project_id
+        if not manager or not project:
+            messagebox.showwarning("Open a project","Open the intended project before adding references.",parent=self)
+            return
+        path=filedialog.askopenfilename(title="Choose local reference source",
+                filetypes=[("Reference documents","*.pdf *.docx *.txt *.md *.json"),("All files","*.*")],parent=self)
+        if path:
+            self._submit_import(path,True,manager,project)
+            self._switch_scope("Global Standards")
+
+    def _selected_references(self):
+        from src.reference_service.reference_manager import ReferenceManager
+        if not self.controller.db or not self.controller.active_project_id:
+            return
+        mounted=self.controller.db
+        project=self.controller.active_project_id
+        manager=ReferenceManager(mounted)
+        dlg=ctk.CTkToplevel(self)
+        dlg.title("Project selected references")
+        dlg.geometry("840x620")
+        dlg.transient(self.winfo_toplevel())
+        dlg.lift()
+        dlg.focus_force()
+        active=manager.get_active(project) or {}
+        choices=ctk.CTkTextbox(dlg,height=140,wrap="word")
+        choices.pack(fill="x",padx=12,pady=8)
+        items=[i for i in active.get("items",[]) if i.get("type")=="standard"]
+        choices.insert("1.0","\n".join(f"{i.get('status')}: {i.get('code')} | {i.get('edition')} | {i.get('issuer',i.get('publisher','unknown'))} | {i.get('region')}\nSource SHA: {i.get('source_sha256')}" for i in items) or "No selected reference. Select an edition in the reference library.")
+        field=ctk.CTkEntry(dlg,placeholder_text="Search selected references",width=420)
+        field.pack(padx=12,pady=6)
+        result=ctk.CTkTextbox(dlg,wrap="word")
+        def search():
+            result.delete("1.0","end")
+            if self.controller.db is not mounted or self.controller.active_project_id!=project:
+                result.insert("1.0","Project changed. Reopen the reference search.")
+                return
+            rows=manager.retrieve_pinned_references(project,self.controller.global_db,field.get())
+            text="\n\n".join(f"{r['standard_title']} | Edition {r['edition']} | {r['publisher']} | {r['region']}\n"
+                f"{r['path']} | {r['quality']} | {r['reference_status']}\nSHA-256: {r['source_sha256']}\n{r['text']}" for r in rows)
+            result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
+        ctk.CTkButton(dlg,text="Search references",command=search).pack(pady=4)
+        field.bind("<Return>",lambda _event:search())
+        result.pack(fill="both",expand=True,padx=12,pady=8)
+
     def open_wizard(self):
         if not self.controller.job_manager:
-            print("Job Manager not ready.")
             return
-
-        is_global_initial = (self.combo_scope.get() == "Global Standards")
-        mounted_manager = self.controller.job_manager
-        mounted_project = self.controller.active_project_id
-            
-        def on_import(path, header_row=0, is_global=is_global_initial):
-             import uuid
-             if self.controller.job_manager is not mounted_manager:
-                 messagebox.showwarning('Project changed', 'Reopen the import dialog in the intended project.', parent=self)
-                 return
-             metadata={}
-             if is_global:
-                 from src.reference_service.reference_authority import classify_scope
-                 proposed=classify_scope(os.path.basename(path))
-                 if not messagebox.askyesno("Cross-project reference permission",
-                     f"Suggested scope: {proposed}. Copy this source into your local general reference library for selection across projects? Do not include confidential or client/project-only documents. No automatic adoption.",parent=self):
-                     return
-                 metadata["share_confirmed"]=True
-                 for field,label in (("code","Reference code/title"),("edition","Exact edition/year (UNKNOWN if unverified)"),("region","Jurisdiction or region"),("publisher","Issuing body / publisher"),("source_type","Source type: CODE, STANDARD, MANUAL, PRACTICE, ETHICS, TECHNIQUE, OTHER")):
-                     value=simpledialog.askstring("Reference identity",label,parent=self)
-                     if not value or not value.strip(): return
-                     metadata[field]=value.strip()
-             if self.controller.job_manager is not mounted_manager:
-                 return
-             # Global work is queued on the active project worker; storage is global only.
-             job = IngestFileJob(
-                 job_id=f"ingest_{uuid.uuid4().hex[:6]}", 
-                 project_id=mounted_project, 
-                 file_path=path, 
-                 is_global=is_global,reference_meta=metadata
-             )
-             mounted_manager.submit(job)
-             print(f"Submitted {path} (Global: {is_global})")
-        
-        wizard = SmartImportWizard(self, on_import)
-        # Pre-set the global flag in wizard if selected in dropdown
-        if hasattr(wizard, 'check_global'):
-            if is_global_initial:
-                wizard.check_global.select()
-            else:
-                wizard.check_global.deselect()
-
+        initial=self._current_scope_is_global()
+        manager=self.controller.job_manager
+        project=self.controller.active_project_id
+        def on_import(path,header_row=0,is_global=initial):
+            self._submit_import(path,is_global,manager,project)
+        wizard=SmartImportWizard(self,on_import)
+        if initial:
+            wizard.check_global.select()
+        else:
+            wizard.check_global.deselect()
 
     def on_app_close(self):
         super().on_app_close()
@@ -318,7 +368,7 @@ class DocumentsPage(BasePage):
                             messagebox.showinfo("Reference selected","Exact edition selected for this project; extracted wording remains review-only.",parent=self)
                         except Exception as exc:
                             messagebox.showerror("Reference selection failed",str(exc),parent=self)
-                    ctk.CTkButton(row,text="Select edition",command=pin,width=110).pack(side="right",padx=8)
+                    ctk.CTkButton(row,text="Select edition",command=pin,width=110).pack(side="left",padx=8)
             status = ctk.CTkLabel(row, text=status_text, text_color=status_fg, font=("Arial", 11, "bold"))
             status.pack(side="right", padx=15)
             status.bind("<Button-1>", open_inspector)
