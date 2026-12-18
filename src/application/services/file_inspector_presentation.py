@@ -498,7 +498,7 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                f"Source status: {quality}",f"Original SHA-256: {version['sha256']}",
                f"Archive: {archive_status}",f"Extraction: {run.get('status','PENDING')}",
                "Parser evidence is not a certified engineering conclusion."]
-    for key in ("coverage_holds","ocr_holds","ocr_unverified_pages","unsupported_format","native_reader_status","schedule_status"):
+    for key in ("coverage_holds","ocr_holds","ocr_unverified_pages","unsupported_format","native_reader_status","schedule_status","scope_suggestion","storage_scope","scope_decision"):
         if info.get(key):
             summaries.append(f"{key}: "+json.dumps(info[key],ensure_ascii=False))
     tables=("pdf_pages","register_rows","ifc_projects","ifc_spatial_structure","ifc_elements",

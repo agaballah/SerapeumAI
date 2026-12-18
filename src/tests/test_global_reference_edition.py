@@ -107,3 +107,45 @@ def test_reference_scope_and_unknown_identity_hold(tmp_path):
     finally:
         project.close_all_connections()
         global_db.close_all_connections()
+
+
+def test_conflicting_clauses_are_held_not_selected(tmp_path):
+    from src.compliance.standards_db import StandardsDatabase
+    ref=tmp_path/"synthetic.json"
+    ref.write_text(json.dumps({"clauses":[{"path":"A.1","text":"Conflicting limit 45"},
+        {"path":"A.1","text":"Conflicting limit 125"},{"path":"A.2","text":"Independent bearing reference"}]}))
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    project=DatabaseManager(str(tmp_path/"project"),project_id="A")
+    project.upsert_project(project_id="A",name="A",root=str(tmp_path))
+    try:
+        imported=StandardsDatabase(global_db.db_path).import_reference_document(ref,code="Synthetic conflict",
+                 edition="2026",region="Test",publisher="Synthetic issuer",source_type="CODE",share_confirmed=True)
+        assert imported["status"]=="PARTIAL" and any("Conflicting supplied locator" in h for h in imported["holds"])
+        manager=ReferenceManager(project)
+        chosen=manager.create_set("A",meta={"project_id":"A"})
+        manager.pin_standard("A",chosen["id"],global_db,imported["standard_id"])
+        assert not manager.retrieve_pinned_references("A",global_db,"limit")
+        assert manager.retrieve_pinned_references("A",global_db,"bearing")
+        assert global_db.execute("SELECT COUNT(*) FROM clauses").fetchone()[0]==1
+    finally:
+        project.close_all_connections()
+        global_db.close_all_connections()
+
+def test_project_intake_classifies_without_cross_project_promotion(tmp_path):
+    from src.tests.test_real_legacy_office import run_ingest
+    files=[]
+    for name in ("quotation.txt","practice manual.txt","drawing note.txt"):
+        path=tmp_path/name
+        path.write_text("Synthetic note "+name,encoding="utf-8")
+        files.append(path)
+    db=run_ingest(tmp_path,files)
+    try:
+        expected={"quotation.txt":"USER_PRIVATE_REUSABLE","practice manual.txt":"GENERAL_REFERENCE","drawing note.txt":"PROJECT_ONLY"}
+        for path in files:
+            row=db.execute("""SELECT er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON er.file_version_id=fv.file_version_id
+                WHERE fv.source_path=?""",(str(path),)).fetchone()
+            info=json.loads(row[0])
+            assert info["scope_suggestion"]==expected[path.name] and info["storage_scope"]=="PROJECT_ONLY"
+            assert info["scope_decision"]=="NOT_PROMOTED"
+    finally:
+        db.close_all_connections()

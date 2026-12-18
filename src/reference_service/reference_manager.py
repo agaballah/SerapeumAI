@@ -169,6 +169,9 @@ class ReferenceManager:
                     verified_archives[digest]=source.is_file() and sha256_file(source)==digest
                 if not verified_archives[digest]:
                     continue
+                contested=global_db.execute("SELECT COUNT(DISTINCT text) FROM clauses WHERE standard_id=? AND lower(trim(path))=lower(trim(?))",(row["standard_id"],row["path"])).fetchone()[0]
+                if contested>1 or row["path"] in meta.get("conflict_locators",[]):
+                    continue
                 clause=json.loads(row.get("clause_meta") or "{}")
                 if clause.get("source_sha256")!=digest or not row.get("path"):
                     continue

@@ -338,6 +338,9 @@ class DocumentsPage(BasePage):
                 else:
                     status_text = "Extraction pending"
                     status_fg = Theme.WARNING
+                suggestion=details.get("scope_suggestion")
+                if suggestion in ("USER_PRIVATE_REUSABLE","GENERAL_REFERENCE"):
+                    status_text += " | Scope review suggested"
                 if len(r)>6 and not r[6]:
                     status_text="Historical — "+status_text
                     status_fg=Theme.WARNING

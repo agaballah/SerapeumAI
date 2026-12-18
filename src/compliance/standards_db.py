@@ -146,7 +146,19 @@ class StandardsDatabase:
                                             "meta":{"quality":quality,"source_sha256":digest}})
             else:
                 holds.append("No qualified local reference extractor; original archived only")
-        meta={"id":sid,**declared,"name":code,
+        # A supplied clause ID must not carry contradictory source wording.
+        # Retain the immutable original and explicit hold; index only the
+        # non-conflicting locators. No silent choice of one text.
+        groups={}
+        for clause in clauses:
+            key=" ".join(clause["path"].split()).casefold()
+            groups.setdefault(key,[]).append(clause)
+        conflict_locators=[group[0]["path"] for group in groups.values()
+                           if len({cl["text"].strip() for cl in group})>1]
+        if conflict_locators:
+            holds.extend("Conflicting supplied locator: "+loc for loc in conflict_locators)
+        clauses=[group[0] for group in groups.values() if len({cl["text"].strip() for cl in group})==1]
+        meta={"id":sid,**declared,"name":code,"conflict_locators":conflict_locators,
               "source_sha256":digest,"file_version_id":vid,"archive_relpath":rel,"source_path":str(path),"source_status":"CANDIDATE","authority_status":"IDENTITY_DECLARED" if not authority_holds else "IDENTITY_HOLD",
               "coverage_holds":holds}
         # An identical edition and bytes are immutable; repeated imports are
