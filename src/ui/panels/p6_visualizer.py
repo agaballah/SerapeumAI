@@ -46,21 +46,15 @@ class P6Visualizer(ctk.CTkFrame):
     def load_gantt(self):
         if not self.db: return
         
-        query = """
-        SELECT activity_id, code, name, start_date, finish_date, total_float, status_code
-        FROM p6_activities 
-        WHERE start_date IS NOT NULL AND finish_date IS NOT NULL 
-        ORDER BY start_date ASC 
-        LIMIT 40
-        """
         try:
-            rows = self.db.execute(query).fetchall()
+            records=self.db.query_p6_evidence(limit=40)
+            rows=[(r["activity_id"],r["code"],r["name"],r["start_date"],r["finish_date"],r["total_float"],
+                   r["status_code"],r["file_version_id"],r["source_path"]) for r in records
+                  if r["start_date"] and r["finish_date"]]
             if not rows:
                 self._show_empty_state()
                 return
-
-            # Process Data
-            self.df_current = pd.DataFrame(rows, columns=["id", "code", "name", "start", "finish", "float", "status"])
+            self.df_current = pd.DataFrame(rows, columns=["id","code","name","start","finish","float","status","file_version_id","source_path"])
             self.df_current['start'] = pd.to_datetime(self.df_current['start'])
             self.df_current['finish'] = pd.to_datetime(self.df_current['finish'])
             self.df_current['duration'] = (self.df_current['finish'] - self.df_current['start']).dt.total_seconds() / (24 * 3600)
@@ -89,7 +83,7 @@ class P6Visualizer(ctk.CTkFrame):
         self._bars = list(bars)
         
         ax.set_yticks(y_pos)
-        ax.set_yticklabels(df['name'], fontsize=9, color=Theme.TEXT_MAIN)
+        ax.set_yticklabels([f"{r['name']} [{r['file_version_id'][:8]}]" for _,r in df.iterrows()], fontsize=9, color=Theme.TEXT_MAIN)
         ax.invert_yaxis() # Top-down schedule
         
         # Grid and Labels
@@ -138,6 +132,9 @@ class P6Visualizer(ctk.CTkFrame):
             except Exception as e:
                 logger.error(f"Fact Retrieval Failed for {act_code}: {e}")
 
+        if "file_version_id" in row:
+            fact_data["facts"]=[f for f in fact_data.get("facts",[]) if f.get("subject_id")==act_code
+                                and any(l.get("file_version_id")==row["file_version_id"] for l in f.get("lineage",[]))]
         self._display_fact_audit(act_name, act_code, fact_data, row)
 
     def _display_fact_audit(self, name, code, fact_data, row_summary=None):
@@ -179,5 +176,5 @@ class P6Visualizer(ctk.CTkFrame):
     def _show_empty_state(self):
         for widget in self.frame_canvas.winfo_children():
             widget.destroy()
-        ctk.CTkLabel(self.frame_canvas, text="No Schedule Data Found\n(Run extraction on .xer or .xml files)", 
+        ctk.CTkLabel(self.frame_canvas, text="No Schedule Data Found\n(Run extraction on .xer files)", 
                      font=Theme.FONT_H3, text_color=Theme.TEXT_MUTED).place(relx=0.5, rely=0.5, anchor="center")

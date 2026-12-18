@@ -30,6 +30,62 @@ class WordExtractor(BaseExtractor):
         try:
             if not os.path.isfile(path):
                 raise FileNotFoundError(path)
+            if path.lower().endswith(".odt"):
+                # LibreOffice's native interchange preserves ODF table cells.
+                # Read the converted XML explicitly, with original DOC provenance
+                # assigned by ExtractJob. This never certifies a binary conversion.
+                import zipfile
+                import xml.etree.ElementTree as ET
+                ns={"office":"urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+                    "text":"urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+                    "table":"urn:oasis:names:tc:opendocument:xmlns:table:1.0"}
+                def tag(prefix,name): return "{"+ns[prefix]+"}"+name
+                with zipfile.ZipFile(path) as archive:
+                    tree=ET.fromstring(archive.read("content.xml"))
+                body=tree.find(".//office:text",ns)
+                if body is None:
+                    raise ValueError("Converted ODT has no text body")
+                records,holds=[],[]
+                def text_of(node):
+                    result=node.text or ""
+                    for child in node:
+                        if child.tag==tag("text","s"):
+                            result+=" "*min(1000,int(child.get(tag("text","c"),"1")))
+                        elif child.tag==tag("text","tab"):
+                            result+="\t"
+                        elif child.tag==tag("text","line-break"):
+                            result+="\n"
+                        else:
+                            result+=text_of(child)
+                        result+=child.tail or ""
+                    return result
+                def emit(text,label,kind):
+                    records.append({"type":"pdf_page","data":{"page_no":len(records)+1,"text_content":text,
+                        "metadata":{"source_type":"odt","location_kind":kind,"location":label,"evidence_quality":"CONVERTED_UNVERIFIED"}},
+                        "provenance":{"source":"odt_xml","location":label}})
+                para_no=table_no=0
+                for child in body:
+                    if child.tag in (tag("text","p"),tag("text","h")):
+                        para_no+=1
+                        value=text_of(child)
+                        if value.strip():
+                            emit(value,f"Paragraph {para_no}","paragraph")
+                    elif child.tag==tag("table","table"):
+                        table_no+=1
+                        for row_num,row in enumerate(child.findall(".//table:table-row",ns),1):
+                            cells=[]
+                            for col,cell in enumerate(list(row),1):
+                                if cell.tag==tag("table","table-cell"):
+                                    cells.append(f"Cell {col}: "+"\n".join(text_of(para) for para in cell.findall(".//text:p",ns)))
+                                if cell.get(tag("table","number-columns-repeated")) or cell.tag==tag("table","covered-table-cell"):
+                                    holds.append(f"Table {table_no} row {row_num}: repeated or covered cell requires review")
+                            emit("\n".join(cells),f"Table {table_no}, row {row_num}","table_row")
+                    else:
+                        holds.append("Converted ODT non-paragraph/table content needs review")
+                meta.update({"logical_record_count":len(records),"physical_page_count":None,
+                             "char_count":sum(len(r["data"]["text_content"]) for r in records),
+                             "partial":True,"coverage_holds":holds})
+                return ExtractionResult(records=records,metadata=meta)
             if not path.lower().endswith(".docx"):
                 raise ValueError("Legacy DOC needs a separately qualified local converter")
             from docx import Document

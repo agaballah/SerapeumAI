@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import shutil
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,6 +74,17 @@ def test_real_binary_office_worker(tmp_path):
     table.cell(0,0).text="Wall"
     table.cell(0,1).text="Gypsum"
     doc.save(source/"spec.docx")
+    # Build a native ODF table, not a DOCX->DOC round-trip that the
+    # converter may flatten. The legacy fixture's table is independently
+    # checked from the binary DOC using the ODF interchange path.
+    odt=source/"spec.odt"
+    xml='<?xml version="1.0" encoding="UTF-8"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" office:version="1.2"><office:body><office:text><text:p>LEGACY Plaster Specification</text:p><table:table table:name="Table1"><table:table-column table:number-columns-repeated="2"/><table:table-row><table:table-cell office:value-type="string"><text:p>Wall</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>Gypsum</text:p></table:table-cell></table:table-row></table:table></office:text></office:body></office:document-content>'
+    manifest='<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>'
+    with zipfile.ZipFile(odt,"w") as z:
+        z.writestr("mimetype","application/vnd.oasis.opendocument.text",compress_type=zipfile.ZIP_STORED)
+        z.writestr("content.xml",xml)
+        z.writestr("META-INF/manifest.xml",manifest)
+
     wb=Workbook()
     wb.active.title="BOQ"
     wb.active.append(["Cement",12,3,"=B1*C1"])
@@ -81,9 +93,13 @@ def test_real_binary_office_worker(tmp_path):
     slide=deck.slides.add_slide(deck.slide_layouts[5])
     slide.shapes.add_textbox(Inches(1), Inches(1), Inches(6), Inches(1)).text="Legacy commissioning"
     deck.save(source/"milestone.pptx")
-    for source_name,ext,filter_name in (("spec.docx","doc","MS Word 97"),("cost.xlsx","xls","MS Excel 97"),("milestone.pptx","ppt","MS PowerPoint 97")):
+    for source_name,ext,filter_name in (("spec.odt","doc","MS Word 97"),("cost.xlsx","xls","MS Excel 97"),("milestone.pptx","ppt","MS PowerPoint 97")):
         with convert(source/source_name,ext,filter_name) as (converted,_):
             shutil.copy2(converted,root/converted.name)
+    with convert(root/"spec.doc","odt","writer8") as (check,_):
+        with zipfile.ZipFile(check) as z:
+            xml=z.read("content.xml").decode()
+            assert "Gypsum" in xml and "table:table-cell" in xml,xml
     files=list(root.iterdir())
     db=run_ingest(root,files)
     try:

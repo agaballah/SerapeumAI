@@ -63,7 +63,7 @@ class ScheduleBuilder:
             
             # 1. Activity Definition
             f_def = Fact(
-                fact_id=f"fact_sched_act_{act_id}",
+                fact_id=f"fact_sched_act_{act_id}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.activity",
                 subject_kind="activity",
@@ -81,7 +81,7 @@ class ScheduleBuilder:
             
             # 2. Activity Dates
             f_dates = Fact(
-                fact_id=f"fact_sched_dates_{act_id}",
+                fact_id=f"fact_sched_dates_{act_id}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.dates",
                 subject_kind="activity",
@@ -91,7 +91,7 @@ class ScheduleBuilder:
                 value={
                     "start": row["start_date"],
                     "finish": row["finish_date"],
-                    "total_float": row["total_float"]
+                    "total_float": row["total_float"], "total_float_basis": "8-hour equivalent, not verified calendar days"
                 },
                 status=FactStatus.CANDIDATE,
                 method_id="schedule_builder_v1",
@@ -108,7 +108,7 @@ class ScheduleBuilder:
             if critical_path_known:
                 is_critical = code in critical_path_set
                 f_critical = Fact(
-                    fact_id=f"fact_sched_critical_{act_id}",
+                    fact_id=f"fact_sched_critical_{act_id}_{snapshot_id}",
                     project_id=project_id,
                     fact_type="schedule.critical_path_membership",
                     subject_kind="activity",
@@ -127,7 +127,7 @@ class ScheduleBuilder:
             #4. NEW: Total Float as separate fact
             if r_dict.get("total_float") is not None:
                 f_float = Fact(
-                    fact_id=f"fact_sched_float_{act_id}",
+                    fact_id=f"fact_sched_float_{act_id}_{snapshot_id}",
                     project_id=project_id,
                     fact_type="schedule.activity_total_float_days",
                     subject_kind="activity",
@@ -137,7 +137,8 @@ class ScheduleBuilder:
                     value=float(row["total_float"]),
                     unit="days",
                     status=FactStatus.CANDIDATE,
-                    method_id="schedule_builder_v1",
+                    method_id="schedule_builder_v1_float_8h_equivalent",
+                    scope={"conversion":"8 hour day assumed; not verified calendar duration"},
                     created_at=now,
                     updated_at=now
                 )
@@ -149,8 +150,8 @@ class ScheduleBuilder:
             """
             SELECT r.*, p.code as pred_code, s.code as succ_code 
             FROM p6_relations r
-            JOIN p6_activities p ON r.pred_activity_id = p.activity_id
-            JOIN p6_activities s ON r.succ_activity_id = s.activity_id
+            JOIN p6_activities p ON r.pred_activity_id = p.activity_id AND r.file_version_id=p.file_version_id
+            JOIN p6_activities s ON r.succ_activity_id = s.activity_id AND r.file_version_id=s.file_version_id
             WHERE r.file_version_id = ?
             """,
             (snapshot_id,)
@@ -160,7 +161,7 @@ class ScheduleBuilder:
             rel_id = row["relation_id"]
             
             f_logic = Fact(
-                fact_id=f"fact_sched_logic_{rel_id}",
+                fact_id=f"fact_sched_logic_{rel_id}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.logic",
                 subject_kind="activity",
@@ -185,7 +186,7 @@ class ScheduleBuilder:
         # 5a. Activity count by status
         for status_code, count in status_counts.items():
             f_status_count = Fact(
-                fact_id=f"fact_sched_count_status_{status_code}_{snapshot_id[:8]}",
+                fact_id=f"fact_sched_count_status_{status_code}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.activity_count_by_status",
                 subject_kind="project",
@@ -209,7 +210,7 @@ class ScheduleBuilder:
         # unknown critical path into a false zero-count fact.
         if critical_path_known:
             f_cp_count = Fact(
-                fact_id=f"fact_sched_critical_count_{snapshot_id[:8]}",
+                fact_id=f"fact_sched_critical_count_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.critical_path_activity_count",
                 subject_kind="project",
@@ -234,7 +235,7 @@ class ScheduleBuilder:
         # 5c. Milestone forecast dates
         for milestone in milestone_activities:
             f_milestone = Fact(
-                fact_id=f"fact_sched_milestone_{milestone['code']}_{snapshot_id[:8]}",
+                fact_id=f"fact_sched_milestone_{milestone['code']}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="schedule.milestone_forecast_date",
                 subject_kind="activity",
@@ -275,6 +276,7 @@ class ScheduleBuilder:
         
         critical_set: Set[str] = set()
         has_usable_float = False
+        usable_float_count = 0
 
         for row in activities_rows:
             r_dict = dict(row)
@@ -288,10 +290,11 @@ class ScheduleBuilder:
                 continue
 
             has_usable_float = True
+            usable_float_count += 1
             if total_float_value <= 0:
                 critical_set.add(r_dict["code"])
         
-        if has_usable_float:
+        if has_usable_float and usable_float_count == len(activities_rows):
             logger.info(
                 "[CPM] Using P6-provided total_float: %s critical activities",
                 len(critical_set),

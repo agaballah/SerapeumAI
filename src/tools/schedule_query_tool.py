@@ -43,8 +43,8 @@ class ScheduleQueryTool(BaseTool):
     @property
     def description(self) -> str:
         return (
-            "Query construction schedule activities from Primavera P6 or MS Project files. "
-            "Use this to find critical path activities, delayed tasks, or get activity counts. "
+            "Query version-bound construction schedule activities from imported Primavera P6 XER files. "
+            "Use this to retrieve source dates, recorded float-derived classifications and counts. "
             "Can filter by criticality status."
         )
     
@@ -52,6 +52,7 @@ class ScheduleQueryTool(BaseTool):
         self,
         is_critical: Optional[bool] = None,
         count_only: bool = False,
+        file_version_id: Optional[str] = None,
         **kwargs
     ) -> str:
         """
@@ -65,57 +66,18 @@ class ScheduleQueryTool(BaseTool):
             Formatted string with query results
         """
         try:
-            # Build filters
-            filters = {}
-            if is_critical is not None:
-                filters["is_critical"] = is_critical
-            
-            # Execute query
+            rows=self.db.query_p6_evidence(file_version_id=file_version_id,is_critical=is_critical,count_only=count_only,limit=20)
+            if not rows:
+                return "No matching version-bound XER records; missing float is unknown, not non-critical."
             if count_only:
-                count = self.db.count_schedule_activities(**filters)
-                
-                # Format response
-                if is_critical:
-                    return f"Found {count} critical path activities."
-                else:
-                    return f"Found {count} schedule activities in total."
-            
-            else:
-                # Return list of activities
-                activities = self.db.query_schedule_activities(**filters, limit=20)
-                
-                if not activities:
-                    return "No schedule activities found matching the criteria."
-                
-                lines = []
-                if is_critical:
-                    lines.append(f"Found {len(activities)} critical path activities:")
-                else:
-                    lines.append(f"Found {len(activities)} schedule activities:")
-                
-                for i, act in enumerate(activities[:15], 1):
-                    name = act.get("activity_name", "Unnamed")
-                    code = act.get("activity_code", "")
-                    is_crit = act.get("is_critical", 0)
-                    start = act.get("start_date", "")
-                    finish = act.get("finish_date", "")
-                    
-                    crit_marker = " [CRITICAL]" if is_crit else ""
-                    date_range = f"{start} to {finish}" if start and finish else ""
-                    
-                    if code:
-                        lines.append(f"{i}. {code}: {name}{crit_marker}")
-                    else:
-                        lines.append(f"{i}. {name}{crit_marker}")
-                    
-                    if date_range:
-                        lines.append(f"   Dates: {date_range}")
-                
-                if len(activities) > 15:
-                    lines.append(f"... and {len(activities) - 15} more")
-                
-                return "\n".join(lines)
-        
+                return "\n".join(["Counts of matching imported activities per source version (not independently verified CPM):"]+
+                    [f"{r['count']} | {r['source_path']} | version {r['file_version_id']}" for r in rows])
+            lines=["Source XER records (up to 20; float displayed as 8-hour equivalent, not certified CPM):"]
+            for r in rows:
+                lines.append(f"{r['code']}: {r['name']} | {r['start_date']} to {r['finish_date']} | "
+                             f"float {r['total_float']} | {r['source_path']} | version {r['file_version_id']}")
+            return "\n".join(lines)
+
         except Exception as e:
             return f"Error querying schedule data: {str(e)}"
     
@@ -131,6 +93,7 @@ class ScheduleQueryTool(BaseTool):
                         "false for non-critical, or omit to get all activities."
                     )
                 },
+                "file_version_id": {"type":"string","description":"Exact XER file-version ID; omit for current registered versions."},
                 "count_only": {
                     "type": "boolean",
                     "description": "If true, return only the count; if false, return a list of activities",

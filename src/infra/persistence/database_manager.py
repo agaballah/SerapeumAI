@@ -1558,6 +1558,32 @@ class DatabaseManager:
                     rows,
                 )
 
+    def query_p6_evidence(self, file_version_id: Optional[str] = None,
+                          is_critical: Optional[bool] = None,
+                          count_only: bool = False,
+                          limit: int = 40) -> List[Dict[str, Any]]:
+        """Version-bound raw schedule records; criticality is float-derived only."""
+        fields=("a.file_version_id, fv.source_path, COUNT(*) AS count" if count_only else "a.*, fv.source_path")
+        sql=f"""SELECT {fields} FROM p6_activities a
+                JOIN file_versions fv ON fv.file_version_id=a.file_version_id
+                JOIN file_registry fr ON fr.file_id=fv.file_id
+                WHERE fr.project_id=?"""
+        params=[self.project_id]
+        if file_version_id:
+            sql+=" AND a.file_version_id=?"
+            params.append(file_version_id)
+        else:
+            sql+=""" AND EXISTS (SELECT 1 FROM documents d WHERE d.project_id=fr.project_id
+                         AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256)"""
+        if is_critical is not None:
+            sql+=" AND a.total_float IS NOT NULL AND a.total_float"+("<=0" if is_critical else ">0")
+        if count_only:
+            sql+=" GROUP BY a.file_version_id,fv.source_path ORDER BY fv.source_path"
+        else:
+            sql+=" ORDER BY fv.source_path,a.start_date,a.activity_id LIMIT ?"
+            params.append(limit)
+        return [dict(row) for row in self._query(sql,tuple(params))]
+
     def query_schedule_activities(
         self,
         doc_id: Optional[str] = None,

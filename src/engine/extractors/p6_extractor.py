@@ -35,6 +35,8 @@ class P6Extractor(BaseExtractor):
                 content = f.read()
                 
             tables = self._parse_xer(content)
+            if not tables.get('PROJECT') or not tables.get('TASK'):
+                raise ValueError('XER project or activity records missing; no schedule accepted')
             
             # Map XER tables to Staging Records
             
@@ -74,7 +76,7 @@ class P6Extractor(BaseExtractor):
                 for row in tables["TASK"]:
                     # Refine Float & Critical Path Logic
                     float_hr = row.get("total_float_hr_cnt")
-                    is_critical = False
+                    is_critical = None
                     row["total_float_hours"] = None
                     row["total_float"] = None
                     row["total_float_days"] = None
@@ -87,6 +89,7 @@ class P6Extractor(BaseExtractor):
                             row["total_float_hours"] = f_val
                             row["total_float"] = total_float_days
                             row["total_float_days"] = total_float_days
+                            row["total_float_basis"] = "8-hour equivalent; calendar not verified"
                     except (ValueError, TypeError):
                         row["total_float_hours"] = None
                         row["total_float"] = None
@@ -134,8 +137,7 @@ class P6Extractor(BaseExtractor):
         fields = []
         
         for line in lines:
-            line = line.strip()
-            if not line: continue
+            if not line.strip(): continue
             
             parts = line.split('\t')
             type_code = parts[0]
@@ -150,7 +152,10 @@ class P6Extractor(BaseExtractor):
                 if not current_table or not fields:
                     continue
                 values = parts[1:]
-                # Zip into dict
+                if len(values)>len(fields):
+                    raise ValueError(f'XER row has extra fields in {current_table}')
+                # Omitted trailing fields remain unknown, not zero or inferred.
+                values += ['']*(len(fields)-len(values))
                 row = dict(zip(fields, values))
                 tables[current_table].append(row)
                 

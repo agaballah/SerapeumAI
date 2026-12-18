@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from contextlib import contextmanager
 
 
-LEGACY_FORMATS={".doc":("docx","Office Open XML Text"),".xls":("xlsx","Calc MS Excel 2007 XML"),
+LEGACY_FORMATS={".doc":("odt","writer8"),".xls":("xlsx","Calc MS Excel 2007 XML"),
                 ".ppt":("pptx","Impress MS PowerPoint 2007 XML")}
 
 
