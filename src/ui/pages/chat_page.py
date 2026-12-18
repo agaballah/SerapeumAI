@@ -124,19 +124,23 @@ class ChatPage(BasePage):
         frame=ctk.CTkScrollableFrame(window)
         frame.pack(fill="both",expand=True,padx=12,pady=12)
         ctk.CTkLabel(frame,text="Select role, discipline and stage explicitly. Changes create a new revision; prior approvals remain historical.").pack(anchor="w",pady=6)
+        ctk.CTkLabel(frame,text=f"Context revision {context['revision']}" if context else "No saved context").pack(anchor="w",pady=(0,6))
         fields={}
         for key,label,values in (("role","Role",ROLES),("discipline","Discipline",DISCIPLINES),("stage","Stage",STAGES)):
             ctk.CTkLabel(frame,text=label).pack(anchor="w",pady=(8,0))
-            widget=ctk.CTkOptionMenu(frame,values=["Select..."]+list(values))
-            widget.set(context.get(key,"Select..."))
-            widget.pack(anchor="w",pady=2)
-            fields[key]=widget
+            row=ctk.CTkFrame(frame,fg_color="transparent")
+            row.pack(fill="x",pady=2)
+            choice=tk.StringVar(master=window,value=context.get(key,""))
+            fields[key]=choice
+            for value in values:
+                ctk.CTkRadioButton(row,text=value,variable=choice,value=value,width=max(65,9*len(value)+30)).pack(side="left",padx=(0,8),pady=2)
         ctk.CTkLabel(frame,text="Substage (project-specific)").pack(anchor="w",pady=(8,0))
-        substage=ctk.CTkEntry(frame,width=580)
-        substage.insert(0,context.get("substage",""))
+        substage=ctk.CTkEntry(frame,width=580,placeholder_text="Enter project substage")
+        if context.get("substage"):
+            substage.insert(0,context["substage"])
         substage.pack(anchor="w",pady=3)
         ctk.CTkLabel(frame,text="Reason / basis for this context").pack(anchor="w",pady=(8,0))
-        reason=ctk.CTkEntry(frame,width=580)
+        reason=ctk.CTkEntry(frame,width=580,placeholder_text="Enter context reason")
         reason.pack(anchor="w",pady=3)
         ctk.CTkLabel(frame,text=POLICY_VERSION+"\n"+"\n".join("• "+rule for rule in POLICY_RULES)+"\nInternal workflow rules, not an external professional code or signature.",wraplength=620,justify="left").pack(anchor="w",pady=12)
         def save():
@@ -150,7 +154,7 @@ class ChatPage(BasePage):
                 return
             self._refresh_engineering_context()
             window.destroy()
-        ctk.CTkButton(frame,text="Save context revision",command=save).pack(anchor="w",pady=8)
+        ctk.CTkButton(window,text="Save context revision",command=save).pack(anchor="w",padx=12,pady=(0,12))
 
     def _set_processing(self, active: bool, message: str = "Analyzing project evidence..."):
         if active:

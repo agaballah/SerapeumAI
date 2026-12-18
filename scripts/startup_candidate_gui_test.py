@@ -189,6 +189,49 @@ def inspect_synced(db):
         assert hashlib.sha256(pdf_source.read_bytes()).hexdigest()==pdf_digest
         return len(jobs)
 
+def inspect_context(db):
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        rows=conn.execute("SELECT revision,role,discipline,stage,substage,reason,policy_version FROM engineering_project_contexts ORDER BY revision").fetchall()
+        expected=[(1,"Contractor","Arch","TENDER","Concept estimate","Synthetic GUI test","internal-engineering-conduct-v1")]
+        if not rows:
+            return None
+        assert rows==expected,rows
+        return True
+
+def exercise_engineering_context(proc,main,db,cycle):
+    main.set_focus()
+    point=wait(lambda:locate_text(main,"Expert Chat",f"{cycle}-expert-chat"),"Expert Chat control",25)
+    click(coords=point)
+    point=wait(lambda:locate_text(main,"Engineering context",f"{cycle}-context-control"),"Engineering context button",25)
+    click(coords=point)
+    dlg=wait(lambda:window(proc.pid,"Project engineering context"),"Engineering context dialog",25)
+    dlg.set_focus()
+    if cycle=="first":
+        wait(lambda:locate_text(dlg,"No saved context","context-empty"),"explicit unconfigured context",15)
+        for name in ("Contractor","Arch","TENDER"):
+            point=wait(lambda:locate_text(dlg,name,"context-option-"+name),"context option "+name,15)
+            click(coords=point)
+        for label,value in (("Enter project substage","Concept estimate"),("Enter context reason","Synthetic GUI test")):
+            point=wait(lambda:locate_text(dlg,label,"context-entry"),"context entry "+label,15)
+            click(coords=point)
+            send_keys(value,with_spaces=True,pause=0.01)
+        screenshot(dlg,"context-filled")
+        point=wait(lambda:locate_text(dlg,"Save context revision","context-save"),"save context revision",15)
+        click(coords=point)
+        wait(lambda:not window(proc.pid,"Project engineering context"),"context dialog closed after save",20)
+        wait(lambda:inspect_context(db),"context exact values committed through GUI",20)
+        record("engineering-context-saved-from-gui",cycle=cycle,revision=1,role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate")
+    else:
+        wait(lambda:locate_text(dlg,"Context revision 1",f"{cycle}-context-revision"),"persisted context restored in actual dialog",20)
+        assert inspect_context(db)
+        screenshot(dlg,f"{cycle}-context-reopened")
+        dlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"Project engineering context"),"context dialog closed",20)
+        record("engineering-context-reopened-in-gui",cycle=cycle,revision=1,identity_unchanged=True)
+    main.set_focus()
+    point=wait(lambda:locate_text(main,"Dashboard",f"{cycle}-dashboard"),"Dashboard control",25)
+    click(coords=point)
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -203,6 +246,7 @@ def one_cycle(cycle):
         record("warning-dismissed", cycle=cycle)
         db = open_project(proc, main, cycle)
         if sync_test:
+            exercise_engineering_context(proc,main,db,cycle)
             if cycle == "first":
                 point = wait(lambda: locate_text(main, "Sync Project", "sync-control"),
                              "Sync Project control without model", 25)
@@ -274,8 +318,8 @@ if sync_test:
     before_jobs=inspect_synced(restored_db)
     assert before_jobs is not None
     restored=one_cycle("restored")
-    assert inspect(restored)==before and inspect_synced(restored)==before_jobs
+    assert inspect(restored)==before and inspect_synced(restored)==before_jobs and inspect_context(restored)
     assert original.read_bytes()==initial_bytes
     record("independent-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
-record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
+record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; engineering-context selection and restore by actual GUI; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
