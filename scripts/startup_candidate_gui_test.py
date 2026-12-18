@@ -286,6 +286,7 @@ def exercise_engineering_context(proc,main,db,cycle):
         for name in ("Contractor","Arch","TENDER"):
             point=wait(lambda:locate_text(dlg,name,"context-option-"+name),"context option "+name,15)
             click(coords=point)
+            time.sleep(0.7)
         for label,value in (("Enter project substage","Concept estimate"),("Enter context reason","Synthetic GUI test")):
             point=wait(lambda:locate_text(dlg,label,"context-entry"),"context entry "+label,15)
             click(coords=point)
@@ -513,6 +514,10 @@ def one_cycle(cycle):
         else:
             db = open_project(proc, main, cycle)
         if sync_test:
+            if rich_office_ocr:
+                # Real OCR uses CPU at startup. Wait for actual evidence before
+                # interacting with the context UI, avoiding overloaded clicks.
+                wait(lambda:inspect_synced(db),"rich native Office/OCR ingest settled before context",150)
             exercise_engineering_context(proc,main,db,cycle)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")

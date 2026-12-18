@@ -46,7 +46,7 @@ jobs:
           $data=Join-Path $tess 'tessdata'
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/ara.traineddata' -OutFile (Join-Path $data 'ara.traineddata')
           "TESSDATA_PREFIX=$data" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Actual app import, reopen, and independent backup restore
+      - name: Actual rich intake before context, reopen, and independent backup restore
         shell: pwsh
         run: |
           $env:SERAPEUM_RICH_OFFICE_OCR="1"
