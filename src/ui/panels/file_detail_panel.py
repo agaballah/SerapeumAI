@@ -6,19 +6,20 @@ from src.application.services.cad_evidence_presentation import (
     build_cad_evidence_view,
     render_cad_evidence_text,
 )
-from src.application.services.file_inspector_presentation import build_file_inspector_payload
+from src.application.services.file_inspector_presentation import build_file_inspector_payload, build_native_reader_payload
 from src.ui.styles.theme import Theme
 
 logger = logging.getLogger(__name__)
 
 
 class FileDetailPanel(ctk.CTkToplevel):
-    def __init__(self, parent, db, file_id=None, file_path=None, project_id=None, page_no=None):
+    def __init__(self, parent, db, file_id=None, file_path=None, project_id=None, page_no=None, file_version_id=None):
         super().__init__(parent, fg_color=Theme.BG_DARKEST)
 
         self.db = db
         self.file_path = file_path
         self.file_id = file_id
+        self.file_version_id = file_version_id
         self.page_no = page_no
         # Project id may be supplied explicitly; otherwise fall back to the
         # parent controller (if it exposes one). This preserves backward
@@ -90,12 +91,16 @@ class FileDetailPanel(ctk.CTkToplevel):
 
     def _load_data(self):
         try:
-            payload = build_file_inspector_payload(self.db, file_id=self.file_id, file_path=self.file_path)
+            native = self.file_version_id and str(self.file_path or '').lower().endswith(('.dwg','.rvt','.rfa'))
+            payload = build_native_reader_payload(self.db,self.file_version_id) if native else build_file_inspector_payload(self.db, file_id=self.file_id, file_path=self.file_path)
             self.lbl_title.configure(text=f"File Inspector — {payload.get('title', 'Unknown file')}")
             self._set_text(self.txt_review, payload.get("consolidated_review", "No consolidated review available."))
             self._set_text(self.txt_meta, payload.get("full_metadata", "No metadata available."))
             self._set_text(self.txt_raw, payload.get("raw_deterministic_extraction", "No deterministic extraction available."))
             self._set_text(self.txt_ai, payload.get("ai_output_only", "No AI output available."))
+            if native:
+                self._set_text(self.txt_cad,"Native derivative is review-only; no certified CAD/BIM quantities.")
+                return
             cad_view = build_cad_evidence_view(
                 self.db,
                 file_id=self.file_id,

@@ -125,7 +125,12 @@ class ProjectIntake:
                     # An unchanged accepted original does not acquire another
                     # ingestion job on reopen. Failed/cancelled jobs stay visible;
                     # manual Sync can retry them without changing source bytes.
-                    if registered.get(key) != digest or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    retry_native = False
+                    if path.suffix.lower() in (".dwg",".rvt",".rfa") and registered.get(key)==digest:
+                        from src.engine.extractors.native_reader import retry_needed
+                        prior=db.execute("SELECT er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? AND er.status='PARTIAL' ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_native=bool(prior and retry_needed(path.suffix.lower(),json.loads(prior[0] or "{}")))
+                    if registered.get(key) != digest or retry_native or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(

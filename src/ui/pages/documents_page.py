@@ -159,7 +159,7 @@ class DocumentsPage(BasePage):
                 rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) ORDER BY fv.imported_at DESC LIMIT 200""").fetchall()
             else:
                 rows = target_db.execute("""
-                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json
+                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id
                     FROM file_versions fv LEFT JOIN extraction_runs er
                       ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
                     ORDER BY fv.imported_at DESC LIMIT 200
@@ -181,19 +181,21 @@ class DocumentsPage(BasePage):
             path = r[0]
             fname = path.split("\\")[-1]
             fid = r[1]
+            version_id = r[5] if len(r)>5 else None
             file_ext = (r[2] or "").lower() if len(r) > 2 else ""
 
             row = ctk.CTkFrame(self.scroll_files, cursor="hand2", fg_color=Theme.SURFACE, corner_radius=8, border_width=1, border_color=Theme.BORDER_DIM)
             row.pack(fill="x", pady=4, padx=10)
 
             # Click Handler
-            def open_inspector(event, p=path, f=fid):
+            def open_inspector(event, p=path, f=fid, v=version_id):
                 target_db = self.controller.global_db if is_global_scope else self.controller.db
-                FileDetailPanel(self, target_db, file_id=f, file_path=p)
+                FileDetailPanel(self, target_db, file_id=f, file_path=p,file_version_id=v)
 
             row.bind("<Button-1>", open_inspector)
 
-            lbl = ctk.CTkLabel(row, text=fname, text_color=Theme.TEXT_OFFWHITE, font=("Arial", 13))
+            native = file_ext in ('.dwg','.rvt','.rfa') and version_id
+            lbl = ctk.CTkLabel(row, text=(fname+' ['+str(version_id)[:8]+']' if native else fname), text_color=Theme.TEXT_OFFWHITE, font=("Arial", 13))
             lbl.pack(side="left", padx=15, pady=10)
             lbl.bind("<Button-1>", open_inspector)
 
@@ -207,6 +209,12 @@ class DocumentsPage(BasePage):
                     details = {}
                 if not os.path.isfile(path):
                     status_text = "Source missing - archive retained"
+                    status_fg = Theme.WARNING
+                elif details.get("native_reader_status") == "DERIVATIVE_REVIEW_ONLY":
+                    status_text = "Native derivative - review only"
+                    status_fg = Theme.WARNING
+                elif details.get("native_reader_status") == "ARCHIVE_ONLY":
+                    status_text = "Archived only - native reader hold"
                     status_fg = Theme.WARNING
                 elif state == "PARTIAL" and details.get("unsupported_format"):
                     status_text = "Archived only - unsupported format"

@@ -1,0 +1,137 @@
+"""Native optional readers through actual persistent intake; no certified quantities."""
+import json
+import os
+from pathlib import Path
+from unittest.mock import patch
+import subprocess
+import pytest
+
+from src.engine.extractors.native_reader import NativeDwgExtractor, NativeRvtExtractor
+from src.tests.test_real_legacy_office import run_ingest
+from src.infra.persistence.original_archive import sha256_file
+from src.infra.persistence.database_manager import DatabaseManager
+from src.application.services.file_inspector_presentation import build_native_reader_payload
+from src.application.services.project_backup import create_backup, restore_backup
+from src.tests.test_model_independent_sync import until,create_manager,completed
+from src.application.jobs.ingest_file_job import IngestFileJob
+
+def status(db,path):
+    row=db.execute("SELECT fv.file_version_id,fv.sha256,fv.archive_relpath,er.status,er.diagnostics_json FROM file_versions fv JOIN extraction_runs er ON er.file_version_id=fv.file_version_id WHERE fv.source_path=? ORDER BY er.rowid DESC LIMIT 1",(str(path),)).fetchone()
+    return row,json.loads(row["diagnostics_json"])
+
+def test_native_reader_absent_and_budget_hold(tmp_path):
+    src=tmp_path/"unavailable.dwg"
+    src.write_bytes(b"AC1032 fake native source")
+    with patch("src.engine.extractors.native_reader.helper_for",return_value=None):
+        db=run_ingest(tmp_path,[src])
+    try:
+        row,info=status(db,src)
+        assert row["status"]=="PARTIAL" and info["native_reader_pending"]
+        assert info["native_reader_status"]=="ARCHIVE_ONLY"
+        assert sha256_file(Path(db.root_dir)/row["archive_relpath"])==row["sha256"]
+        assert not db.execute("SELECT 1 FROM native_reader_records").fetchone()
+        assert "ARCHIVE_ONLY" in build_native_reader_payload(db,row["file_version_id"])["consolidated_review"]
+    finally:
+        db.close_all_connections()
+    with patch("src.engine.extractors.native_reader.MAX_SOURCE_BYTES",4):
+        result=NativeDwgExtractor().extract(str(src))
+        assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY"
+        assert "budget" in result.metadata["coverage_holds"][0]
+
+def test_native_reader_timeout_malformed_hold(tmp_path):
+    src=tmp_path/"unavailable.rvt"
+    src.write_text("fake")
+    helper=tmp_path/"test.exe"
+    helper.write_bytes(b"fixture")
+    for error in (subprocess.TimeoutExpired("test",120),subprocess.CalledProcessError(2,"test")):
+        with patch("src.engine.extractors.native_reader.helper_for",return_value=helper),patch("subprocess.run",side_effect=error):
+            result=NativeRvtExtractor().extract(str(src))
+            assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY" and not result.records
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_NATIVE_FIXTURES"),reason="Optional real native reader fixtures")
+def test_real_native_worker_derivative_preserves_original_and_recovery(tmp_path):
+    import shutil
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"/"reader_qualification"))
+    from probe import dxf_fingerprint
+    fixtures=Path(os.environ["SERAPEUM_NATIVE_FIXTURES"])
+    kind=os.environ["SERAPEUM_NATIVE_KIND"]
+    project=tmp_path/"project"
+    project.mkdir()
+    parent=tmp_path/"backup"
+    parent.mkdir()
+    if kind=="dwg":
+        src=project/"drawing.dwg"
+        shutil.copy2(fixtures/"sample-bracket.dwg",src)
+    else:
+        src=project/"model.rvt"
+        shutil.copy2(fixtures/"2024_Core_Interior.rvt",src)
+    original_sha=sha256_file(src)
+    db=run_ingest(project,[src])
+    try:
+        row,info=status(db,src)
+        assert row["status"]=="PARTIAL" and info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",info
+        assert row["sha256"]==original_sha==sha256_file(src)
+        derived=Path(db.root_dir)/info["derivative_archive_relpath"]
+        assert sha256_file(derived)==info["derivative_sha256"]!=original_sha
+        assert info["quantity_status"]=="NO_CERTIFIED_TAKEOFF"
+        count=db.execute("SELECT COUNT(*) FROM native_reader_records").fetchone()[0]
+        assert count==info["raw_record_count"] and count>0
+        assert not db.execute("SELECT 1 FROM cad_entities").fetchone()
+        assert not db.execute("SELECT 1 FROM ifc_elements").fetchone()
+        assert not db.execute("SELECT 1 FROM facts").fetchone()
+        if kind=="dwg":
+            import ezdxf
+            expected=dxf_fingerprint(ezdxf.readfile(fixtures/"sample-bracket.dxf"))
+            actual=dxf_fingerprint(ezdxf.readfile(derived))
+            assert actual==expected
+        else:
+            import ifcopenshell
+            model=ifcopenshell.file.from_string(derived.read_text(encoding='utf-8'))
+            ref=ifcopenshell.open(str(fixtures/"reference.ifc"))
+            for cat in ("IfcBuildingStorey","IfcWall","IfcSlab","IfcDoor","IfcWindow","IfcColumn","IfcSpace","IfcUnitAssignment"):
+                assert len(model.by_type(cat,include_subtypes=False))==len(ref.by_type(cat,include_subtypes=False)),cat
+            assert db.execute("SELECT 1 FROM native_reader_records WHERE native_or_derivative_id<>'' LIMIT 1").fetchone()
+            assert "material" in " ".join(info["coverage_holds"]).lower()
+        version=row["file_version_id"]
+        view=build_native_reader_payload(db,version)
+        assert "review only" in view["consolidated_review"] and original_sha in view["consolidated_review"]
+        assert info["derivative_sha256"] in view["consolidated_review"]
+        # Same-path revision retains both version records apart.
+        if kind=="dwg":
+            shutil.copy2(fixtures/"sample-floorplan.dwg",src)
+            manager=create_manager(db)
+            with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(project/"global.sqlite3")):
+                try:
+                    manager.start()
+                    manager.submit(IngestFileJob("native-revision","offline",str(src)))
+                    until(lambda:completed(db,0) if db.execute("SELECT COUNT(*) FROM file_versions").fetchone()[0]==2 else None,240)
+                finally:
+                    manager.stop()
+            newer,new_info=status(db,src)
+            assert newer["file_version_id"]!=version and new_info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",new_info
+            assert original_sha in build_native_reader_payload(db,version)["consolidated_review"]
+            actual2=dxf_fingerprint(ezdxf.readfile(Path(db.root_dir)/new_info["derivative_archive_relpath"]))
+            assert actual2==dxf_fingerprint(ezdxf.readfile(fixtures/"sample-floorplan.dxf"))
+        job_count=db.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]
+        db_path=db.db_path
+        db.close_all_connections()
+        backup=create_backup(project,db_path,parent)
+        def displace():
+            try:
+                project.rename(tmp_path/"displaced")
+                return True
+            except PermissionError:
+                return False
+        until(displace,20)
+        restore_backup(backup,project)
+        restored=DatabaseManager(str(project/".serapeum"),project_id="offline")
+        try:
+            assert build_native_reader_payload(restored,version)==view
+            assert restored.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]==job_count
+            assert sha256_file(Path(restored.root_dir)/info["derivative_archive_relpath"])==info["derivative_sha256"]
+            print("NATIVE_READER_APPLICATION_EVIDENCE",kind,"records",count,"jobs",job_count,"original preserved, derivative verified, no certified facts, backup restored")
+        finally:
+            restored.close_all_connections()
+    finally:
+        db.close_all_connections()

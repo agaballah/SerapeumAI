@@ -1,0 +1,157 @@
+"""Optional independent native readers. Derived evidence is never governing truth."""
+from pathlib import Path
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+
+from src.engine.extractors.base import BaseExtractor, ExtractionResult
+from src.infra.persistence.original_archive import capture_original, sha256_file
+
+MAX_SOURCE_BYTES=256*1024*1024
+MAX_OUTPUT_BYTES=256*1024*1024
+MAX_RECORDS=50_000
+TIMEOUT_SECONDS=120
+
+def helper_for(extension):
+    root=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
+    native=root/"native_readers"
+    suffix=".exe" if os.name=="nt" else ""
+    rel=("serapeum-dwg-probe"+suffix if extension==".dwg" else
+         "serapeum-rvt-reader/serapeum-rvt-reader"+suffix if extension in (".rvt",".rfa") else None)
+    if rel is None:
+        return None
+    candidate=native/rel
+    # App-owned helpers only. Never search project folders, project settings or PATH.
+    if not candidate.is_file() or not candidate.resolve().is_relative_to(native.resolve()):
+        return None
+    return candidate.resolve()
+
+def available(extension):
+    return helper_for(extension) is not None
+
+def retry_needed(extension, diagnostics):
+    return extension in (".dwg",".rvt",".rfa") and available(extension) and bool(
+        diagnostics.get("native_reader_pending") or diagnostics.get("unsupported_format"))
+
+def _hold(extension, reason, pending=False):
+    return ExtractionResult(metadata={"partial":True,"native_reader_pending":pending,
+        "native_reader_status":"ARCHIVE_ONLY","original_format":extension,
+        "coverage_holds":[reason],"quantity_status":"NO_CERTIFIED_TAKEOFF"})
+
+class NativeReaderExtractor(BaseExtractor):
+    maturity="REVIEW_ONLY"
+    kind=""
+    @property
+    def id(self):
+        return "native-"+self.kind+"-review"
+    @property
+    def version(self):
+        return "1.0.0"
+    @property
+    def supported_extensions(self):
+        return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]
+
+    def extract(self,file_path,context=None):
+        context=context or {}
+        source=Path(file_path)
+        ext=source.suffix.lower()
+        if ext not in self.supported_extensions:
+            return _hold(ext,"Unsupported native reader input")
+        if source.stat().st_size > MAX_SOURCE_BYTES:
+            return _hold(ext,"Native input exceeds current 256 MiB reader budget")
+        helper=helper_for(ext)
+        if not helper:
+            return _hold(ext,"Optional local native reader not installed",pending=True)
+        source_digest=sha256_file(source)
+        helper_digest=sha256_file(helper)
+        try:
+            with tempfile.TemporaryDirectory(prefix="native-read-") as folder:
+                base=Path(folder)
+                # Normalize suffix for the bounded native helper; this is
+                # already a verified disposable copy, never the project original.
+                ext_out=".dxf" if self.kind=="dwg" else ".ifc"
+                output=base/("derived"+ext_out)
+                raw=base/"decoded.json"
+                local_input=base/("source"+ext)
+                import shutil
+                shutil.copyfile(source,local_input)
+                local_input.chmod(0o444)
+                argv=[str(helper),str(local_input),str(output)]
+                if self.kind=="rvt":
+                    argv.append(str(raw))
+                try:
+                    flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
+                    subprocess.run(argv,cwd=str(base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
+                    if not output.is_file() or output.is_symlink() or output.stat().st_size>MAX_OUTPUT_BYTES:
+                        return _hold(ext,"Native reader did not produce a bounded derivative")
+                    if sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
+                        return _hold(ext,"Reader unexpectedly modified its disposable input")
+                    data=[]
+                    if self.kind=="dwg":
+                        from src.engine.extractors.dxf_extractor import DXFExtractor
+                        import ezdxf
+                        doc=ezdxf.readfile(str(output))
+                        counts=dict(Counter(e.dxftype() for e in doc.modelspace()))
+                        parsed=DXFExtractor().extract(str(output))
+                        if not parsed.success:
+                            return _hold(ext,"Independent derived DXF parser failed")
+                        for rec in parsed.records[:MAX_RECORDS]:
+                            record=dict(rec["data"])
+                            record.pop("source_file",None)
+                            record.pop("file_name",None)
+                            # DWG converter handles are derivative handles;
+                            # original DWG handle equivalence is not asserted.
+                            data.append((str(record.get("handle","")),rec["type"],record))
+                        diagnostics={"modelspace_entity_counts":counts,"units_insunits":int(doc.header.get("$INSUNITS",0)),
+                            "derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
+                            "record_cap_reached":len(parsed.records)>MAX_RECORDS}
+                        reader="acadrust"
+                        revision="efa49d8054bc5de81ad7d025b8f2bba7351def23"
+                    else:
+                        if not raw.is_file() or raw.is_symlink() or raw.stat().st_size>MAX_OUTPUT_BYTES:
+                            return _hold(ext,"RVT reader diagnostics unavailable or exceed budget")
+                        decoded=json.loads(raw.read_text(encoding="utf-8"))
+                        elements=decoded.pop("elements")
+                        if not isinstance(elements,list):
+                            return _hold(ext,"RVT reader did not return typed element records")
+                        for el in elements[:MAX_RECORDS]:
+                            data.append((str(el.get("id","")),str(el.get("class_name","UNKNOWN")),el))
+                        diagnostics=decoded
+                        diagnostics["record_cap_reached"]=len(elements)>MAX_RECORDS or bool(decoded.get("record_cap_reached"))
+                        reader="rvt-rs"
+                        revision="0.29.0"
+                        if str(decoded.get("reader_version"))!=revision:
+                            return _hold(ext,"Unexpected native reader version")
+                    if not data:
+                        return _hold(ext,"No raw review records decoded; derivative not adopted")
+                    # Captured derivative is immutable, separately addressed and
+                    # never registered as an original source or indexed as fact.
+                    digest,relpath,_,_=capture_original(str(output),context["db_root"])
+                    results=[{"type":"native_reader_record","data":{"run_id":context["run_id"],"ordinal":i,
+                        "native_or_derivative_id":identity,"record_type":kind,"raw":rec,"derivative_sha256":digest}}
+                        for i,(identity,kind,rec) in enumerate(data)]
+                    holds=["Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."]
+                    if ext!=".dwg":
+                        holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
+                    return ExtractionResult(records=results,metadata={"partial":True,"native_reader_pending":False,
+                        "native_reader_status":"DERIVATIVE_REVIEW_ONLY","original_format":ext,"reader":reader,"reader_revision":revision,
+                        "helper_sha256":helper_digest,"original_sha256":source_digest,"derivative_sha256":digest,
+                        "derivative_archive_relpath":relpath,"derivative_format":ext_out,"raw_record_count":len(results),
+                        "identity_kind":"DERIVATIVE_HANDLE" if self.kind=="dwg" else "REVIT_ELEMENT_ID",
+                        "reader_diagnostics":diagnostics,"coverage_holds":holds,"quantity_status":"NO_CERTIFIED_TAKEOFF"})
+                finally:
+                    local_input.chmod(0o644)
+        except subprocess.TimeoutExpired:
+            return _hold(ext,"Native reader timed out at 120 seconds")
+        except Exception as exc:
+            return _hold(ext,"Native reader could not decode: "+type(exc).__name__+" "+str(exc)[:240])
+
+class NativeDwgExtractor(NativeReaderExtractor):
+    kind="dwg"
+
+class NativeRvtExtractor(NativeReaderExtractor):
+    kind="rvt"

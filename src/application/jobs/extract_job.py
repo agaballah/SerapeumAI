@@ -8,6 +8,7 @@ from datetime import datetime
 from src.application.jobs.job_base import Job
 from src.infra.persistence.original_archive import capture_original, extraction_copy
 from src.engine.extractors.base import BaseExtractor
+from src.engine.extractors.native_reader import NativeDwgExtractor, NativeRvtExtractor
 from src.engine.extractors.p6_extractor import P6Extractor
 from src.engine.extractors.ifc_extractor import IFCExtractor
 from src.engine.extractors.register_extractor import ExcelRegisterExtractor
@@ -59,6 +60,9 @@ class ExtractJob(Job):
         "image": ImageExtractor,
         "excel": ExcelExtractor,
     }
+
+    # Independently parsed derivative evidence is review-only, never a fact builder.
+    REVIEW_ONLY_EXTRACTORS = {"native_dwg": NativeDwgExtractor, "native_rvt": NativeRvtExtractor}
 
     # Staging registry — EXPERIMENTAL and PLACEHOLDER extractors live here.
     # They are NOT triggered by the normal pipeline; they require explicit opt-in.
@@ -124,7 +128,7 @@ class ExtractJob(Job):
         source_path = row["source_path"]
         
         # 2. Instantiate Extractor
-        extractor_cls = self.EXTRACTORS.get(self.extractor_name)
+        extractor_cls = self.EXTRACTORS.get(self.extractor_name) or self.REVIEW_ONLY_EXTRACTORS.get(self.extractor_name)
         if not extractor_cls:
             # Staging extractors are intentionally excluded from the normal
             # pipeline. If one is requested, give a clear diagnostic rather
@@ -172,7 +176,9 @@ class ExtractJob(Job):
             extraction_context = {
                 "doc_id": doc_id,
                 "file_version_id": self.file_version_id,
-                "on_stage": _on_stage
+                "on_stage": _on_stage,
+                "run_id": run_id,
+                "db_root": db.root_dir
             }
             # Legacy records are recoverable only if the working source still
             # matches their recorded digest. Never read a changed working path.
@@ -387,8 +393,12 @@ class ExtractJob(Job):
         data = rec["data"]
         vid = self.file_version_id
         
+        # Native converted records are intentionally separate from normal CAD/BIM staging.
+        if rtype == "native_reader_record":
+            db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
+                       (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],json.dumps(data["raw"],ensure_ascii=False,default=str),data["derivative_sha256"]))
         # P6 Logic
-        if rtype.startswith("p6_"):
+        elif rtype.startswith("p6_"):
             if rtype == "p6_project":
                  db.execute("INSERT OR REPLACE INTO p6_projects (p6_project_id, file_version_id, short_name, name, raw_json) VALUES (?, ?, ?, ?, ?)", (data.get("proj_id"), vid, data.get("proj_short_name"), data.get("proj_short_name"), json.dumps(data)))
             elif rtype == "p6_wbs":

@@ -418,3 +418,24 @@ def _build_ai_output(document: Dict[str, Any], pages: List[Dict[str, Any]]) -> s
     if len(lines) <= 3:
         lines.append("No AI-generated outputs have been recorded yet.")
     return "\n".join(lines)
+
+def build_native_reader_payload(db, file_version_id):
+    """Exact source-version review only; no ordinary CAD/IFC or model evidence."""
+    row=db.execute("SELECT fv.source_path,fv.sha256,fv.archive_relpath,fv.file_version_id,fr.project_id FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=?",(file_version_id,)).fetchone()
+    if not row or (getattr(db,"project_id",None) and row["project_id"]!=db.project_id):
+        raise ValueError("Native source version is not in mounted project")
+    run=db.execute("SELECT run_id,status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(file_version_id,)).fetchone()
+    info=json.loads(run["diagnostics_json"] or "{}") if run else {}
+    records=[]
+    if run:
+        for r in db.execute("SELECT native_or_derivative_id,record_type,raw_json FROM native_reader_records WHERE run_id=? AND file_version_id=? ORDER BY ordinal LIMIT 200",(run["run_id"],file_version_id)).fetchall():
+            records.append({"id":r[0],"type":r[1],"raw":json.loads(r[2])})
+    header="Native file review only - no certified takeoff"
+    summary="\n".join([header,"Source: "+str(row["source_path"]),"Version: "+str(row["file_version_id"]),"Original SHA-256: "+str(row["sha256"]),
+             "Reader status: "+str(info.get("native_reader_status",run["status"] if run else "PENDING")),
+             "Derivative SHA-256: "+str(info.get("derivative_sha256","not available")),
+             "Coverage: "+"; ".join(info.get("coverage_holds",[])), "Raw records: "+str(info.get("raw_record_count",0))])
+    return {"title":_basename(row["source_path"]), "consolidated_review":summary,
+            "full_metadata":json.dumps({"source":dict(row),"reader":info},indent=2,ensure_ascii=False),
+            "raw_deterministic_extraction":header+"\nFirst 200 records; full raw records preserved in project database.\n"+json.dumps(records,indent=2,ensure_ascii=False),
+            "ai_output_only":"Native derivative is not an AI or certified evidence source."}

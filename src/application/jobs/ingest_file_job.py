@@ -162,7 +162,9 @@ class IngestFileJob(Job):
             from src.engine.extractors.legacy_office import executable as legacy_executable
             retry_legacy = bool(prior and prior[0]=="PARTIAL" and json.loads(prior[1] or "{}").get("legacy_conversion_pending") and legacy_executable())
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
-            if not retry_ocr and not retry_legacy and not needs_reindex:
+            from src.engine.extractors.native_reader import retry_needed
+            retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
+            if not retry_ocr and not retry_legacy and not retry_native and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 return {"status": "unchanged", "version_id": version_id}
 
@@ -176,6 +178,9 @@ class IngestFileJob(Job):
         extractor_map = {
             ".xer": "p6",
             ".ifc": "ifc",
+            ".dwg": "native_dwg",
+            ".rvt": "native_rvt",
+            ".rfa": "native_rvt",
             ".pdf": "pdf",
             ".dxf": "dxf",
             ".doc": "word",

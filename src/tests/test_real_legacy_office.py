@@ -45,7 +45,7 @@ def test_unsupported_and_missing_converter_explicit_holds(tmp_path):
     d.write_bytes(b"Synthetic unsupported format fixture; not a native DWG")
     p=tmp_path/"letter.doc"
     p.write_bytes(b"Synthetic missing converter fixture; not a native DOC")
-    with patch("src.engine.extractors.legacy_office.executable",return_value=None):
+    with patch("src.engine.extractors.legacy_office.executable",return_value=None), patch("src.engine.extractors.native_reader.helper_for",return_value=None):
         db=run_ingest(tmp_path,[d,p])
     try:
         rows=db.execute("SELECT fv.file_ext,er.status,er.diagnostics_json,fv.archive_relpath,fv.sha256 FROM file_versions fv JOIN extraction_runs er ON er.file_version_id=fv.file_version_id").fetchall()
@@ -54,7 +54,7 @@ def test_unsupported_and_missing_converter_explicit_holds(tmp_path):
             assert status=="PARTIAL"
             info=json.loads(detail)
             assert info["coverage_holds"]
-            assert (info.get("unsupported_format")==".dwg") if ext==".dwg" else info["legacy_conversion_pending"]
+            assert (info.get("native_reader_status")=="ARCHIVE_ONLY" and info.get("native_reader_pending")) if ext==".dwg" else info["legacy_conversion_pending"]
             assert hashlib.sha256((Path(db.root_dir)/rel).read_bytes()).hexdigest()==digest
         assert not db.search_doc_blocks("Synthetic")
     finally:
