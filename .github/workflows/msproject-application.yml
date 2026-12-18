@@ -1,0 +1,66 @@
+name: Independent MS Project schedule application evidence
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/msproject-application.yml'
+      - 'scripts/native_readers/mpp/**'
+      - 'src/engine/extractors/mpxj_wrapper.py'
+      - 'src/tests/test_msproject_schedule.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mpp-source:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build independent MPXJ Java reader with isolated app-local runtime
+        shell: pwsh
+        run: |
+          $base=Join-Path (Get-Location).Path native_readers/mpp
+          $lib=Join-Path $base lib
+          $classes=Join-Path $base classes
+          New-Item -ItemType Directory -Force -Path $lib,$classes | Out-Null
+          mvn -B -f scripts/native_readers/mpp/pom.xml dependency:copy-dependencies "-DoutputDirectory=$lib"
+          if ($LASTEXITCODE -ne 0) { throw "Pinned MPXJ dependency failed" }
+          javac -cp "$lib/*" -d $classes scripts/native_readers/mpp/MppReader.java
+          if ($LASTEXITCODE -ne 0) { throw "MPXJ read-only helper compilation failed" }
+          jlink --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output "$base/runtime"
+          if ($LASTEXITCODE -ne 0) { throw "Local Java runtime build failed" }
+      - name: Install actual app source-test dependencies and fixtures
+        shell: pwsh
+        run: |
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Dependencies failed" }
+          python scripts/native_readers/mpp/prepare_fixtures.py fixtures
+          if ($LASTEXITCODE -ne 0) { throw "Fixtures failed" }
+      - name: Run actual app worker and versioned read-only MPP/CPU tests
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          $env:SERAPEUM_MPP_FIXTURES=(Resolve-Path fixtures).Path
+          python -m pytest -v -s --tb=short src/tests/test_msproject_schedule.py --junitxml=mpp-results.xml
+          if ($LASTEXITCODE -ne 0) { throw "Independent schedule reader app proof failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpp-app-source-evidence
+          path: mpp-results.xml
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: mpp-helper-internal
+          path: native_readers/mpp/
+          retention-days: 2

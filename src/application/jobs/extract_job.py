@@ -18,7 +18,7 @@ from src.engine.extractors.word_extractor import WordExtractor
 from src.engine.extractors.pptx_extractor import PPTXExtractor
 from src.engine.extractors.dgn_extractor import DGNExtractor
 from src.engine.extractors.dxf_extractor import DXFExtractor
-from src.engine.extractors.mpxj_wrapper import MPXJWrapper
+from src.engine.extractors.mpxj_wrapper import MPXJWrapper, MSPDIExtractor, looks_like_mspdi
 from src.engine.extractors.text_extractor import TextExtractor
 from src.engine.extractors.json_extractor import JsonExtractor
 from src.engine.extractors.xml_extractor import XmlExtractor
@@ -51,7 +51,6 @@ class ExtractJob(Job):
         "word": WordExtractor,
         "pptx": PPTXExtractor,
         "dxf": DXFExtractor,
-        "mpp": MPXJWrapper,
         "text": TextExtractor,
         "json": JsonExtractor,
         "xml": XmlExtractor,
@@ -62,7 +61,7 @@ class ExtractJob(Job):
     }
 
     # Independently parsed derivative evidence is review-only, never a fact builder.
-    REVIEW_ONLY_EXTRACTORS = {"native_dwg": NativeDwgExtractor, "native_rvt": NativeRvtExtractor}
+    REVIEW_ONLY_EXTRACTORS = {"native_dwg": NativeDwgExtractor, "native_rvt": NativeRvtExtractor,"mpp":MPXJWrapper}
 
     # Staging registry — EXPERIMENTAL and PLACEHOLDER extractors live here.
     # They are NOT triggered by the normal pipeline; they require explicit opt-in.
@@ -238,6 +237,8 @@ class ExtractJob(Job):
                                     result.records.append({"type":"register_row","data":{"sheet_name":sheet,"row_index":row_index,
                                         "content":{"original_cached_cells":cells,"status":"LEGACY_CONVERSION_UNVERIFIED"}},
                                         "provenance":{"source":"xlrd","sheet":sheet,"row":row_index}})
+                elif self.extractor_name=="xml" and looks_like_mspdi(archived_copy):
+                    result=MSPDIExtractor().extract(archived_copy,context=extraction_context)
                 else:
                     result = extractor.extract(archived_copy, context=extraction_context)
             
@@ -253,7 +254,7 @@ class ExtractJob(Job):
             
             # Index native Office, plain text, and image records using their
             # true logical locations; do not call a model or invent pagination.
-            if self.extractor_name in ("word", "pptx", "excel", "text", "image", "csv", "json", "xml", "yaml") and self._is_current_document(db, doc_id):
+            if self.extractor_name in ("word", "pptx", "excel", "text", "image", "csv", "json", "xml", "yaml") and self._is_current_document(db, doc_id) and not result.metadata.get("schedule_format"):
                 blocks = []
                 for index, record in enumerate(result.records):
                     data = record["data"]
@@ -394,7 +395,9 @@ class ExtractJob(Job):
         vid = self.file_version_id
         
         # Native converted records are intentionally separate from normal CAD/BIM staging.
-        if rtype == "native_reader_record":
+        if rtype == "mspdi_record":
+            db.execute("INSERT INTO mspdi_records(run_id,file_version_id,ordinal,record_kind,source_uid,source_kind,raw_json) VALUES (?,?,?,?,?,?,?)", (data["run_id"],vid,data["ordinal"],data["record_kind"],data["source_uid"],data["source_kind"],json.dumps(data["raw"],ensure_ascii=False,default=str)))
+        elif rtype == "native_reader_record":
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
                        (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],json.dumps(data["raw"],ensure_ascii=False,default=str),data["derivative_sha256"]))
         # P6 Logic

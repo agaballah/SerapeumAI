@@ -8,6 +8,7 @@ from src.application.services.cad_evidence_presentation import (
 )
 from src.application.services.file_inspector_presentation import build_file_inspector_payload, build_native_reader_payload
 from src.ui.styles.theme import Theme
+from src.application.services.msproject_evidence import schedule_inspector
 
 logger = logging.getLogger(__name__)
 
@@ -104,12 +105,20 @@ class FileDetailPanel(ctk.CTkToplevel):
     def _load_data(self):
         try:
             native = self.file_version_id and str(self.file_path or '').lower().endswith(('.dwg','.rvt','.rfa'))
-            payload = build_native_reader_payload(self.db,self.file_version_id) if native else build_file_inspector_payload(self.db, file_id=self.file_id, file_path=self.file_path)
+            schedule=False
+            if self.file_version_id:
+                import json
+                row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
+                schedule=bool(row and json.loads(row[0] or '{}').get('schedule_format'))
+            payload = schedule_inspector(self.db,self.file_version_id) if schedule else build_native_reader_payload(self.db,self.file_version_id) if native else build_file_inspector_payload(self.db, file_id=self.file_id, file_path=self.file_path)
             self.lbl_title.configure(text=f"File Inspector — {payload.get('title', 'Unknown file')}")
             self._set_text(self.txt_review, payload.get("consolidated_review", "No consolidated review available."))
             self._set_text(self.txt_meta, payload.get("full_metadata", "No metadata available."))
             self._set_text(self.txt_raw, payload.get("raw_deterministic_extraction", "No deterministic extraction available."))
             self._set_text(self.txt_ai, payload.get("ai_output_only", "No AI output available."))
+            if schedule:
+                self._set_text(self.txt_cad,"Microsoft Project schedule evidence is review-only, not CAD/BIM.")
+                return
             if native:
                 self._set_text(self.txt_cad,"Native derivative is review-only; no certified CAD/BIM quantities.")
                 return

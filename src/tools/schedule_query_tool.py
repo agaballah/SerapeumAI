@@ -22,6 +22,7 @@ Part of Sprint 3: The "Thinker" (Chat UI & Agentic Workflows).
 
 from typing import Any, Dict, Optional
 from src.tools.base_tool import BaseTool
+from src.application.services.msproject_evidence import query_msproject
 
 
 class ScheduleQueryTool(BaseTool):
@@ -43,7 +44,7 @@ class ScheduleQueryTool(BaseTool):
     @property
     def description(self) -> str:
         return (
-            "Query version-bound construction schedule activities from imported Primavera P6 XER files. "
+            "Query version-bound construction schedule activities from imported Primavera P6 XER and Microsoft Project MPP/MSPDI files. "
             "Use this to retrieve source dates, recorded float-derived classifications and counts. "
             "Can filter by criticality status."
         )
@@ -67,16 +68,32 @@ class ScheduleQueryTool(BaseTool):
         """
         try:
             rows=self.db.query_p6_evidence(file_version_id=file_version_id,is_critical=is_critical,count_only=count_only,limit=20)
+            try:
+                mpp=query_msproject(self.db,file_version_id,count_only=count_only)
+            except Exception:
+                mpp=[]
+            extra=[]
+            if mpp:
+                extra.append("Microsoft Project recorded schedule data (review only; no computed critical path):")
+                if is_critical is not None:
+                    extra.append("Microsoft Project criticality filter unavailable: stored slack is not classified by this tool.")
+                elif count_only:
+                    extra.extend(f"{r['count']} | {r['source_path']} | version {r['file_version_id']}" for r in mpp)
+                else:
+                    import json
+                    for r in mpp:
+                        item=json.loads(r["raw_json"])
+                        extra.append(f"{item['uid']} {item['name']} | {item['start']} to {item['finish']} | duration {item['duration_iso']} | slack {item['total_slack_tenths_minute']} tenths minute ({item['float_status']}) | {r['source_path']} | version {r['file_version_id']}")
             if not rows:
-                return "No matching version-bound XER records; missing float is unknown, not non-critical."
+                return "\n".join(extra) if extra else "No matching version-bound XER records; missing float is unknown, not non-critical."
             if count_only:
                 return "\n".join(["Counts of matching imported activities per source version (not independently verified CPM):"]+
-                    [f"{r['count']} | {r['source_path']} | version {r['file_version_id']}" for r in rows])
+                    [f"{r['count']} | {r['source_path']} | version {r['file_version_id']}" for r in rows]+extra)
             lines=["Source XER records (up to 20; float displayed as 8-hour equivalent, not certified CPM):"]
             for r in rows:
                 lines.append(f"{r['code']}: {r['name']} | {r['start_date']} to {r['finish_date']} | "
                              f"float {r['total_float']} | {r['source_path']} | version {r['file_version_id']}")
-            return "\n".join(lines)
+            return "\n".join(lines+extra)
 
         except Exception as e:
             return f"Error querying schedule data: {str(e)}"

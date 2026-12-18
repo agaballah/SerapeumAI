@@ -211,7 +211,11 @@ class DocumentsPage(BasePage):
 
             row.bind("<Button-1>", open_inspector)
 
-            native = file_ext in ('.dwg','.rvt','.rfa') and version_id
+            native = file_ext in ('.dwg','.rvt','.rfa','.mpp') and version_id
+            if file_ext=='.xml' and version_id:
+                import json
+                try: native=bool(json.loads(r[4] or '{}').get('schedule_format'))
+                except (ValueError,TypeError): native=False
             lbl = ctk.CTkLabel(row, text=(fname+' ['+str(version_id)[:8]+']' if native else fname), text_color=Theme.TEXT_OFFWHITE, font=("Arial", 13))
             lbl.pack(side="left", padx=15, pady=10)
             lbl.bind("<Button-1>", open_inspector)
@@ -226,6 +230,12 @@ class DocumentsPage(BasePage):
                     details = {}
                 if not os.path.isfile(path):
                     status_text = "Source missing - archive retained"
+                    status_fg = Theme.WARNING
+                elif details.get("schedule_status")=="REVIEW_ONLY":
+                    status_text = "Schedule - review only"
+                    status_fg = Theme.WARNING
+                elif details.get("schedule_status")=="ARCHIVE_ONLY":
+                    status_text = "Archived only - schedule reader hold"
                     status_fg = Theme.WARNING
                 elif details.get("native_reader_status") == "DERIVATIVE_REVIEW_ONLY":
                     status_text = "Native derivative - review only"

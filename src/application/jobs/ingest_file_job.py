@@ -164,7 +164,9 @@ class IngestFileJob(Job):
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
             from src.engine.extractors.native_reader import retry_needed
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
-            if not retry_ocr and not retry_legacy and not retry_native and not needs_reindex:
+            from src.engine.extractors.mpxj_wrapper import retry_mpp
+            retry_schedule = bool(prior and prior[0]=="PARTIAL" and os.path.splitext(filename)[1].lower()==".mpp" and retry_mpp(json.loads(prior[1] or "{}")))
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 return {"status": "unchanged", "version_id": version_id}
 
@@ -177,6 +179,7 @@ class IngestFileJob(Job):
         # the normal pipeline — they must be routed explicitly.
         extractor_map = {
             ".xer": "p6",
+            ".mpp": "mpp",
             ".ifc": "ifc",
             ".dwg": "native_dwg",
             ".rvt": "native_rvt",

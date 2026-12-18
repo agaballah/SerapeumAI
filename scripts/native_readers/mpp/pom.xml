@@ -1,0 +1,5 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>serapeum</groupId><artifactId>mpp-reader</artifactId><version>1.0.0</version>
+  <dependencies><dependency><groupId>net.sf.mpxj</groupId><artifactId>mpxj</artifactId><version>16.11.0</version></dependency></dependencies>
+</project>

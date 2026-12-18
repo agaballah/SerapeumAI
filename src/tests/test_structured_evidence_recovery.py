@@ -39,7 +39,7 @@ def test_native_text_structured_search_and_restore(tmp_path):
             rel=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(digest,)).fetchone()[0]
             assert hashlib.sha256((Path(db.root_dir)/rel).read_bytes()).hexdigest()==digest
         held=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.file_ext='.mpp'").fetchone()
-        assert held[0]=="PARTIAL" and json.loads(held[1])["unsupported_format"]==".mpp"
+        assert held[0]=="PARTIAL" and json.loads(held[1])["schedule_status"]=="ARCHIVE_ONLY"
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     try:
         verify(db)
