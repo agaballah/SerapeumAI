@@ -1,5 +1,6 @@
 """Independent version-scoped Microsoft Project schedule evidence acceptance."""
 import json,os,shutil,re
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 import pytest
@@ -61,7 +62,10 @@ def test_real_mpp_and_paired_source_mspdi(tmp_path):
             vid=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=?",(str(path),)).fetchone()[0]
             detail=json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(vid,)).fetchone()[0])
             assert detail["schedule_status"]=="REVIEW_ONLY",detail
-            return vid,detail,[json.loads(x["raw_json"]) for x in query_msproject(db,vid,kind,200)]
+            rows=query_msproject(db,vid,kind,200)
+            exact=db.execute("SELECT COUNT(*) FROM mspdi_records WHERE file_version_id=? AND record_kind=?",(vid,kind)).fetchone()[0]
+            assert len(rows)==exact,("fixture exceeds review query budget",kind,exact)
+            return vid,detail,[json.loads(x["raw_json"]) for x in rows]
         for base in ("task-links","calendar-calendars","task-durations"):
             mpp=root/(base+".mpp")
             xml=root/(base+".xml")
@@ -72,10 +76,22 @@ def test_real_mpp_and_paired_source_mspdi(tmp_path):
             t={r["uid"]:r for r in tasks if r["uid"]!="0"}
             e={r["uid"]:r for r in expected if r["uid"]!="0"}
             assert set(t)==set(e),(base,len(t),len(e))
-            fields=("name","wbs","outline_level","start","finish","duration_iso")
-            mismatches={key:sum(t[uid][key]!=e[uid][key] for uid in t) for key in fields}
-            print("MPP_PAIRED_FIELDS",base,"tasks",len(t),"mismatches",mismatches)
-            assert mismatches["name"]==0
+            def duration_seconds(v):
+                if v is None:
+                    return None
+                match=re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?",v)
+                if not match:
+                    return v
+                h,m,sec=match.groups()
+                return Decimal(h or "0")*3600+Decimal(m or "0")*60+Decimal(sec or "0")
+            fields=("name","wbs","outline_level","start","finish","duration_iso","duration_format_code","total_slack_tenths_minute","free_slack_tenths_minute")
+            def value(r,key):
+                return duration_seconds(r[key]) if key=="duration_iso" else r[key]
+            differences={key:[(uid,value(t[uid],key),value(e[uid],key)) for uid in t if value(t[uid],key)!=value(e[uid],key)] for key in fields}
+            print("MPP_PAIRED_FIELDS",base,"tasks",len(t),"differences",differences)
+            assert not any(differences[key] for key in ("name","wbs","outline_level","start","finish","duration_iso")), differences
+            # Format and slack are recorded derivative-only, not certified. Report all differences.
+            assert all(r["float_status"] in ("UNKNOWN","DERIVATIVE_REVIEW_ONLY") for r in tasks)
             if base=="task-links":
                 _,_,relations=records(mpp,"relation")
                 _,_,expected_rel=records(xml,"relation")
@@ -89,8 +105,23 @@ def test_real_mpp_and_paired_source_mspdi(tmp_path):
                 assert cal and expected_cal
                 actual_names={r["fields"].get("Name") for r in cal}
                 expected_names={r["fields"].get("Name") for r in expected_cal}
-                assert actual_names==expected_names
-                print("MPP_PAIRED_CALENDARS",len(cal))
+                # MPXJ emits an additional unnamed-resource calendar not in the
+                # independent Microsoft XML. Never treat it as a verified source calendar.
+                assert expected_names <= actual_names
+                assert actual_names-expected_names=={"Unnamed Resource"}
+                assert info["schedule_diagnostics"]["unnamed_resource_calendar_count"]==1
+                actual_by_name={r["fields"].get("Name"):r for r in cal}
+                expected_by_name={r["fields"].get("Name"):r for r in expected_cal}
+                def hours(r):
+                    return sorted((d.get("DayType"),d.get("DayWorking"),
+                        sorted((w.get("FromTime"),w.get("ToTime")) for w in d["working_times"])) for d in r["weekdays"])
+                for name,r in expected_by_name.items():
+                    a=actual_by_name[name]
+                    if r["fields"].get("IsBaseCalendar")=="1":
+                        assert hours(a)==hours(r),(name,hours(a),hours(r))
+                    else:
+                        assert a["fields"].get("BaseCalendarUID")==r["fields"].get("BaseCalendarUID"),(name,a["fields"],r["fields"])
+                print("MPP_PAIRED_CALENDARS",len(expected_names),"source names matched; extra unnamed resource held")
         saved=[(r["file_version_id"],r["source_uid"],r["raw_json"]) for r in query_msproject(db,limit=200)]
         assert saved and not db.execute("SELECT 1 FROM p6_activities").fetchone()
         db_path=db.db_path
@@ -107,8 +138,51 @@ def test_real_mpp_and_paired_source_mspdi(tmp_path):
         restored=DatabaseManager(str(root/".serapeum"),project_id="offline")
         try:
             assert [(r["file_version_id"],r["source_uid"],r["raw_json"]) for r in query_msproject(restored,limit=200)]==saved
+            for kind in ("task","relation","calendar","project"):
+                all_rows=restored.execute("SELECT raw_json FROM mspdi_records WHERE record_kind=?",(kind,)).fetchall()
+                assert all_rows
             print("MPP_SOURCE_DERIVATIVE_RESTORED",len(saved),"review-only records")
         finally:
             restored.close_all_connections()
     finally:
+        db.close_all_connections()
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_MPP_FIXTURES"),reason="Real pinned MPP/MSPDI fixtures")
+def test_real_mpp_same_path_revisions_and_corruption(tmp_path):
+    from src.tests.test_model_independent_sync import create_manager,completed
+    from src.application.jobs.ingest_file_job import IngestFileJob
+    fixtures=Path(os.environ["SERAPEUM_MPP_FIXTURES"])
+    path=tmp_path/"schedule.mpp"
+    shutil.copy2(fixtures/"task-links.mpp",path)
+    old=sha256_file(path)
+    db=run_ingest(tmp_path,[path])
+    manager=create_manager(db)
+    try:
+        prior=query_msproject(db,old,limit=200)
+        assert prior and {r["file_version_id"] for r in query_msproject(db,limit=200)}=={old}
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            def changed(source,job):
+                if source:
+                    shutil.copyfile(source,path)
+                else:
+                    path.write_bytes(b"invalid MPP")
+                digest=sha256_file(path)
+                manager.submit(IngestFileJob(job,"offline",str(path)))
+                until(lambda:completed(db,0) if db.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone() else None,120)
+                return digest
+            new=changed(fixtures/"task-durations.mpp","revision")
+            assert new!=old and query_msproject(db,old,limit=200)==prior
+            assert {r["file_version_id"] for r in query_msproject(db,limit=200)}=={new}
+            corrupt=changed(None,"corrupt")
+            assert not query_msproject(db,limit=200)
+            assert query_msproject(db,old,limit=200)==prior
+            status,detail=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=?",(corrupt,)).fetchone()
+            assert status=="PARTIAL" and json.loads(detail)["schedule_status"]=="ARCHIVE_ONLY"
+            for digest in (old,new,corrupt):
+                rel=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(digest,)).fetchone()[0]
+                assert sha256_file(Path(db.root_dir)/rel)==digest
+            print("MPP_SAME_PATH_REVISIONS",old,new,corrupt,"current corruption held, prior exact retained")
+    finally:
+        manager.stop()
         db.close_all_connections()

@@ -60,7 +60,7 @@ def decode_schedule(path,source_kind):
        "minutes_per_week":_integer(fields,"MinutesPerWeek"),"default_calendar_uid":_value(fields,"CalendarUID")}))
     tasks=root.findall(NS+"Tasks/"+NS+"Task")
     calendars=root.findall(NS+"Calendars/"+NS+"Calendar")
-    if len(tasks)+len(calendars)>MAX_RECORDS:
+    if len(tasks)+len(calendars)+1>MAX_RECORDS:
         raise ValueError("Schedule exceeds record budget")
     seen=set()
     relation_count=0
@@ -105,7 +105,10 @@ def decode_schedule(path,source_kind):
             weekdays.append(daydata)
         records.append(("calendar",raw.get("UID",""),{"fields":raw,"weekdays":weekdays,
              "raw_xml":ET.tostring(cal,encoding="unicode")}))
-    diagnostics={"task_count":len(seen),"relation_count":relation_count,"calendar_count":len(calendars),
+    if len(records)>MAX_RECORDS:
+        raise ValueError("Schedule exceeds total record budget")
+    diagnostics={"unnamed_resource_calendar_count":sum(r[0]=="calendar" and r[2]["fields"].get("Name")=="Unnamed Resource" for r in records),
+                 "task_count":len(seen),"relation_count":relation_count,"calendar_count":len(calendars),
                  "missing_or_duplicate_task_uids":missing_ids,
                  "unresolved_predecessor_count":sum(r[0]=="relation" and r[2]["predecessor_uid"] not in seen for r in records),
                  "unknown_float_count":sum(r[0]=="task" and r[2]["total_slack_tenths_minute"] is None for r in records)}
@@ -138,7 +141,7 @@ def _result(path,context,source_kind,meta):
           "schedule_format":"MSPDI" if source_kind=="MSPDI_SOURCE" else "MPP","source_kind":source_kind,
           "schedule_diagnostics":diagnostics,"critical_path_status":"NOT_COMPUTED",
           "coverage_holds":["Recorded schedule values only; no independently computed critical path.",
-            "Converted MPP fields and slack remain review-only." if source_kind=="MPP_DERIVATIVE" else "Absent fields are unknown; raw calendar exceptions retained."]})
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML." if source_kind=="MPP_DERIVATIVE" else "Absent fields are unknown; raw calendar exceptions retained."]})
 
 class MSPDIExtractor(BaseExtractor):
     maturity="REVIEW_ONLY"
