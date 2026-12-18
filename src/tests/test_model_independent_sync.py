@@ -110,7 +110,7 @@ def test_real_worker_persists_and_searches_without_model(tmp_path):
         assert manager.queue.pick_next("offline",model_ready=False) is None
         assert manager.queue.pick_next("offline",model_ready=True).job_id==next_job.job_id
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
-        print("Verified real worker: native PDF→archive→text→FTS→facts, revision and deferred job persistence")
+        print("Verified real worker: native PDF -> archive -> text -> FTS -> facts, revision and deferred job persistence")
     finally:
         manager.stop()
         db.close_all_connections()
@@ -120,3 +120,28 @@ def test_cpu_extraction_is_not_blocked_by_missing_gpu():
     with patch("src.utils.hardware_utils.check_resource_availability",return_value=False) as resources:
         assert SmartScheduler().check_and_wait("EXTRACT")
         resources.assert_not_called()
+
+
+def test_text_metadata_and_native_text_persist_in_worker(tmp_path):
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(tmp_path))
+    file=tmp_path/"note.txt"
+    content="Synthetic project note. Native plain text requires no model.\n"
+    file.write_bytes(content.encode("utf-8"))
+    digest=hashlib.sha256(file.read_bytes()).hexdigest()
+    manager=create_manager(db)
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), \
+             patch("socket.socket.connect",side_effect=AssertionError("Network is forbidden")):
+            manager.start()
+            manager.submit(IngestFileJob("text","offline",str(file)))
+            rows=until(lambda: completed(db,0) if db.execute(
+                "SELECT 1 FROM pdf_pages WHERE file_version_id=?", (digest,)).fetchone() else None)
+            assert not any(r[1] in ("FAILED","CANCELLED") for r in rows), rows
+            page=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?", (digest,)).fetchone()
+            assert page[0]==content
+            assert json.loads(page[1])["source_type"]=="text"
+            assert file.read_bytes()==content.encode("utf-8")
+    finally:
+        manager.stop()
+        db.close_all_connections()

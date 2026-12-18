@@ -131,9 +131,13 @@ def inspect_synced(db):
         assert len(deferred)==1, jobs
         assert json.loads(deferred[0][3])['file_version_id']==pdf_digest
         assert 'Awaiting verified local model runtime' in deferred[0][2]
-        row=conn.execute("SELECT sha256,archive_relpath FROM file_versions WHERE source_path=?", (str(pdf_source),)).fetchone()
-        assert row and row[0]==pdf_digest
+        row=conn.execute("SELECT sha256,archive_relpath,source_path FROM file_versions WHERE sha256=?", (pdf_digest,)).fetchone()
+        assert row and row[0]==pdf_digest and Path(row[2]).resolve()==pdf_source.resolve()
         assert hashlib.sha256((db.parent/row[1]).read_bytes()).hexdigest()==pdf_digest
+        note_digest=hashlib.sha256(initial_bytes).hexdigest()
+        note=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?", (note_digest,)).fetchone()
+        assert note and note[0]==initial_bytes.decode("utf-8")
+        assert json.loads(note[1])["source_type"]=="text"
         pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
         assert len(pages)==1 and '45 square meters' in pages[0][0]
         hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b

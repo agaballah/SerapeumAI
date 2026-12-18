@@ -398,9 +398,14 @@ class ExtractJob(Job):
         # PDF Logic (NEW)
         elif rtype == "pdf_page":
             pg_id = f"pg_{vid}_{data['page_no']}"
+            # Native PDF returns JSON text; other deterministic extractors
+            # return structured metadata. SQLite requires a serialized value.
+            metadata = data["metadata"]
+            if not isinstance(metadata, str):
+                metadata = json.dumps(metadata, ensure_ascii=False)
             db.execute(
                 "INSERT OR REPLACE INTO pdf_pages (page_id, file_version_id, page_no, text_content, metadata_json) VALUES (?, ?, ?, ?, ?)",
-                (pg_id, vid, data["page_no"], data["text_content"], data["metadata"])
+                (pg_id, vid, data["page_no"], data["text_content"], metadata)
             )
             
             # Bridge to V01 Page Analysis Layer 
