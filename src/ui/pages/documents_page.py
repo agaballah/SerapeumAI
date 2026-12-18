@@ -132,7 +132,13 @@ class DocumentsPage(BasePage):
                  return
              metadata={}
              if is_global:
-                 for field,label in (("code","Reference code/title"),("edition","Exact edition/year"),("region","Jurisdiction or region")):
+                 from src.reference_service.reference_authority import classify_scope
+                 proposed=classify_scope(os.path.basename(path))
+                 if not messagebox.askyesno("Cross-project reference permission",
+                     f"Suggested scope: {proposed}. Copy this source into your local general reference library for selection across projects? Do not include confidential or client/project-only documents. No automatic adoption.",parent=self):
+                     return
+                 metadata["share_confirmed"]=True
+                 for field,label in (("code","Reference code/title"),("edition","Exact edition/year (UNKNOWN if unverified)"),("region","Jurisdiction or region"),("publisher","Issuing body / publisher"),("source_type","Source type: CODE, STANDARD, MANUAL, PRACTICE, ETHICS, TECHNIQUE, OTHER")):
                      value=simpledialog.askstring("Reference identity",label,parent=self)
                      if not value or not value.strip(): return
                      metadata[field]=value.strip()
@@ -289,9 +295,9 @@ class DocumentsPage(BasePage):
                 import json
                 details=json.loads(r[4] or "{}")
                 sid=details.get("standard_id")
-                status_text=("Indexed reference - review required" if r[3]=="SUCCESS" else "Reference coverage incomplete") if sid else "Reference not qualified"
+                status_text=("Indexed reference - review required" if r[3]=="SUCCESS" else "Reference coverage or identity incomplete") if sid else "Reference not qualified"
                 status_fg=Theme.WARNING
-                if sid and details.get("clause_spans") and self.controller.active_project_id:
+                if sid and details.get("clause_spans") and details.get("authority_status")=="IDENTITY_DECLARED" and self.controller.active_project_id:
                     def pin(standard_id=sid):
                         from src.reference_service.reference_manager import ReferenceManager
                         from tkinter import messagebox
@@ -301,7 +307,7 @@ class DocumentsPage(BasePage):
                         ref=self.controller.global_db.get_standard(standard_id)
                         metadata=json.loads(ref["meta"] or "{}")
                         if not messagebox.askyesno("Select reference edition",
-                            f"Select {metadata.get('code')} edition {metadata.get('edition')} for {project_id}? Selecting a reference is not approval of its extracted wording.",parent=self):
+                            f"Select {metadata.get('code')} edition {metadata.get('edition')}, {metadata.get('publisher')}, {metadata.get('region')} for {project_id}? Selecting a reference is not approval of its extracted wording.",parent=self):
                             return
                         try:
                             manager=ReferenceManager(self.controller.db)

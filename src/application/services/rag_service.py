@@ -49,7 +49,7 @@ class RAGService:
             try:
                 from src.reference_service.reference_manager import ReferenceManager
                 for row in ReferenceManager(self.db).retrieve_pinned_references(self.db.project_id,self.global_db,query,limit):
-                    global_context.append(f"[Project-selected reference, review-only | {row.get('standard_title')} | edition {row.get('edition')} | {row.get('path')} | source {row.get('source_sha256')}]\n{row.get('text','')}")
+                    global_context.append(f"[Project-selected reference, review-only | {row.get('standard_title')} | edition {row.get('edition')} | {row.get('publisher')} | {row.get('region')} | {row.get('path')} | source {row.get('source_sha256')}]\n{row.get('text','')}")
             except Exception as exc:
                 logger.warning("Global reference retrieval unavailable: %s",exc)
         return "\n\n".join([part for part in (project_context,"\n".join(global_context)) if part])

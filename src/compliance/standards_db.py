@@ -56,7 +56,7 @@ class StandardsDatabase:
                     (cid,sid,path,text,json.dumps(cl.get("meta") or {},ensure_ascii=False,sort_keys=True)))
         return sid
 
-    def import_reference_document(self, source_path, *, code, edition, region, publisher=""):
+    def import_reference_document(self, source_path, *, code, edition, region, publisher="", source_type="", share_confirmed=False):
         """Capture local source bytes, then index review-only original locators.
 
         The engineer supplies identity/edition. No automatic interpretation
@@ -70,22 +70,44 @@ class StandardsDatabase:
         from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
         from src.engine.extractors.word_extractor import WordExtractor
         from src.engine.extractors.text_extractor import TextExtractor
-        code,edition,region=[str(v).strip() for v in (code,edition,region)]
-        if not all((code,edition,region)):
-            raise ValueError("Reference code, exact edition and region are required")
+        from src.reference_service.reference_authority import identity_holds
+        if share_confirmed is not True:
+            raise ValueError("Global reference import requires explicit cross-project permission")
+        code,edition,region,publisher=[str(v or "").strip() or "UNKNOWN" for v in (code,edition,region,publisher)]
+        declared={"code":code,"edition":edition,"region":region,"publisher":publisher,
+                  "source_type":str(source_type or "").upper(),"scope":"GENERAL_REFERENCE",
+                  "share_confirmed":True}
+        authority_holds=identity_holds(declared)
         path=Path(source_path).resolve()
         base=Path(self.db_path).resolve().parent
         digest,rel,size,mtime=capture_original(str(path),str(base))
-        identity=f"{code.casefold()}:{edition.casefold()}:{region.casefold()}:{digest}"
+        identity=":".join((code.casefold(),edition.casefold(),region.casefold(),publisher.casefold(),declared["source_type"],digest))
         sid=int(hashlib.sha256(identity.encode()).hexdigest()[:15],16)
         file_id=hashlib.sha256(str(path).encode()).hexdigest()
         vid=hashlib.sha256(f"{file_id}:{digest}".encode()).hexdigest()
         now=int(time.time())
         with closing(sqlite3.connect(self.db_path)) as conn:
             prior=conn.execute("SELECT diagnostics_json,status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(vid,)).fetchone()
-            if prior and prior[1]=="SUCCESS" and json.loads(prior[0] or '{}').get('standard_id')==sid:
-                return {**json.loads(prior[0]),'status':'SUCCESS','file_version_id':vid,'source_sha256':digest,'unchanged':True}
-        clauses,holds=[],[]
+            if prior:
+                existing=json.loads(prior[0] or "{}")
+                existing_sid=existing.get("standard_id")
+                if existing_sid and existing_sid!=sid:
+                    previous=conn.execute("SELECT meta FROM standards WHERE id=?",(existing_sid,)).fetchone()
+                    prior_identity=json.loads(previous[0]) if previous else {}
+                    if not identity_holds(prior_identity):
+                        raise ValueError("Same source version already has a different declared reference identity; review its existing record")
+                    # Incomplete historical candidate remains a held audit row;
+                    # a newly supplied identity may be registered explicitly.
+                if existing_sid==sid and prior[1] in ("SUCCESS","PARTIAL"):
+                    return {**existing,"status":prior[1],"file_version_id":vid,"source_sha256":digest,"unchanged":True}
+            duplicate=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
+            if duplicate:
+                existing=json.loads(duplicate[0])
+                if existing.get("file_version_id")!=vid:
+                    old_run=conn.execute("SELECT diagnostics_json,status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(existing["file_version_id"],)).fetchone()
+                    if old_run:
+                        return {**json.loads(old_run[0]),"status":old_run[1],"file_version_id":existing["file_version_id"],"source_sha256":digest,"unchanged":True}
+        clauses,holds=[],list(authority_holds)
         ext=path.suffix.lower()
         extractor={".pdf":UniversalPdfExtractor,".docx":WordExtractor,".txt":TextExtractor,".md":TextExtractor}.get(ext)
         with extraction_copy(str(base),digest,rel,str(path)) as archived:
@@ -124,8 +146,8 @@ class StandardsDatabase:
                                             "meta":{"quality":quality,"source_sha256":digest}})
             else:
                 holds.append("No qualified local reference extractor; original archived only")
-        meta={"id":sid,"code":code,"name":code,"edition":edition,"region":region,"publisher":publisher,
-              "source_sha256":digest,"file_version_id":vid,"archive_relpath":rel,"source_path":str(path),"source_status":"CANDIDATE",
+        meta={"id":sid,**declared,"name":code,
+              "source_sha256":digest,"file_version_id":vid,"archive_relpath":rel,"source_path":str(path),"source_status":"CANDIDATE","authority_status":"IDENTITY_DECLARED" if not authority_holds else "IDENTITY_HOLD",
               "coverage_holds":holds}
         # An identical edition and bytes are immutable; repeated imports are
         # not new clause records. Keep prior registered metadata if replayed.
@@ -144,7 +166,7 @@ class StandardsDatabase:
             conn.execute("""INSERT OR IGNORE INTO documents(doc_id,project_id,file_name,rel_path,abs_path,file_ext,file_hash,file_size,file_mtime,created,updated)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?)""",(doc_id,"GLOBAL",path.name,path.name,str(path),ext,digest,size,mtime,now,now))
             status="PARTIAL" if holds or not clauses else "SUCCESS"
-            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","coverage_holds":holds,"clause_spans":len(clauses)}
+            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses)}
             prior=conn.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=? AND diagnostics_json=?",(vid,json.dumps(diagnostics,ensure_ascii=False))).fetchone()
             if not prior:
                 conn.execute("""INSERT INTO extraction_runs(run_id,file_version_id,extractor_name,extractor_version,status,started_at,ended_at,diagnostics_json)

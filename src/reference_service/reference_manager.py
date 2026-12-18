@@ -118,6 +118,9 @@ class ReferenceManager:
         if not row:
             raise ValueError("Reference edition not found")
         meta=json.loads(row.get("meta") or "{}")
+        from src.reference_service.reference_authority import identity_holds
+        if identity_holds(meta):
+            raise ValueError("Reference identity or cross-project authority is incomplete: "+"; ".join(identity_holds(meta)))
         if not all(meta.get(k) for k in ("edition","source_sha256","archive_relpath","code","region")):
             raise ValueError("Reference edition has no immutable local source")
         from src.infra.persistence.original_archive import resolve_archive,sha256_file
@@ -135,7 +138,8 @@ class ReferenceManager:
             if item.get("type")=="standard" and item.get("code")==meta["code"] and item.get("region")==meta["region"] and item.get("status")=="SELECTED":
                 item["status"]="SUPERSEDED"
         item={"type":"standard","standard_id":standard_id,"code":meta["code"],"edition":meta["edition"],"region":meta["region"],
-              "source_sha256":meta["source_sha256"],"status":"SELECTED","selected_at":int(time.time())}
+              "source_sha256":meta["source_sha256"],"publisher":meta["publisher"],"source_type":meta["source_type"],
+              "file_version_id":meta["file_version_id"],"status":"SELECTED","selected_at":int(time.time())}
         selected.setdefault("items",[]).append(item)
         self.db.set_kv(f"reference:set:{set_id}",selected)
         self.set_active(project_id,set_id)
@@ -144,6 +148,9 @@ class ReferenceManager:
     def retrieve_pinned_references(self, project_id: str, global_db, query: str, limit: int=6):
         import json
         from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        from src.reference_service.reference_authority import identity_holds
+        if self.db.project_id and self.db.project_id!=project_id:
+            return []
         active=self.get_active(project_id)
         if not active or (active.get("meta") or {}).get("project_id")!=project_id:
             return []
@@ -154,7 +161,7 @@ class ReferenceManager:
             try:
                 meta=json.loads(row.get("standard_meta") or "{}")
                 pinned=selected[row["standard_id"]]
-                if meta.get("source_sha256")!=pinned["source_sha256"] or meta.get("edition")!=pinned["edition"]:
+                if identity_holds(meta) or any(meta.get(k)!=pinned.get(k) for k in ("source_sha256","edition","region","publisher","source_type","file_version_id")):
                     continue
                 source=resolve_archive(global_db.root_dir,pinned["source_sha256"],meta["archive_relpath"])
                 digest=pinned["source_sha256"]
@@ -163,9 +170,12 @@ class ReferenceManager:
                 if not verified_archives[digest]:
                     continue
                 clause=json.loads(row.get("clause_meta") or "{}")
+                if clause.get("source_sha256")!=digest or not row.get("path"):
+                    continue
                 rows.append({**row,"edition":pinned["edition"],"source_sha256":pinned["source_sha256"],
                              "source_path":meta["source_path"],"file_version_id":meta.get("file_version_id"),"archive_path":str(source),"quality":clause.get("quality"),
-                             "reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
+                             "publisher":pinned["publisher"],"source_type":pinned["source_type"],"region":pinned["region"],
+                             "applicability":"ENGINEER_SELECTED_REVIEW_ONLY","reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
             except (ValueError,KeyError,OSError):
                 continue
         return rows

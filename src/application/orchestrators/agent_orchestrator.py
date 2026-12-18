@@ -177,8 +177,8 @@ class AgentOrchestrator:
             from src.reference_service.reference_manager import ReferenceManager
             for ref in ReferenceManager(self.db).retrieve_pinned_references(project_id,self.global_db,query,limit=4):
                 extracted_evidence.append({"source_path":ref["source_path"],"file_version_id":ref["file_version_id"],"source_type":"global_reference",
-                    "location":f"{ref['standard_title']} edition {ref['edition']} | {ref['path']}", "text":ref["text"], "provenance":"Project-selected reference; wording review-only"})
-        citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only"} for e in extracted_evidence]
+                    "location":f"{ref['standard_title']} edition {ref['edition']} | {ref['publisher']} | {ref['region']} | {ref['path']}", "text":ref["text"], "provenance":"Project-selected reference; wording review-only", "reference_identity":{k:ref.get(k) for k in ("edition","publisher","region","source_type","source_sha256","applicability","quality")}})
+        citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only",**({"reference_identity":e["reference_identity"]} if "reference_identity" in e else {})} for e in extracted_evidence]
         linked_support = self._retrieve_linked_support(query=query, project_id=project_id)
         ai_lane = self._build_ai_generated_lane(
             query=query,

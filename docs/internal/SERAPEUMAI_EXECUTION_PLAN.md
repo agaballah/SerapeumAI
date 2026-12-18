@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.39 · **Status date:** 2026-12-19, 01:27 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.40 · **Status date:** 2026-12-19, 01:30 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -86,7 +86,7 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 
 | Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
 | --- | --- | --- | --- | --- | --- |
-| X03.1 | C02 C03 C04 C05 | Finish project/global reference UI and authority/edition/jurisdiction/source/version fields, exact citations, scope classifier and engineer confirmation of cross-project reuse. Version-bind derived retrieval; keep unbound legacy excluded. | Import controlled bilingual reference with editions and contradictory clauses, pin one project, verify current clause and location from exact source, unapproved data stays isolated, unknown jurisdiction/edition explicitly held. Reopen and source hash unchanged. | P | EV03/EV06 synthetic selected-edition retrieval passed; scope and broader authority coverage pending |
+| X03.1 | C02 C03 C04 C05 | Finish project/global reference UI and authority/edition/jurisdiction/source/version fields, exact citations, scope classifier and engineer confirmation of cross-project reuse. Version-bind derived retrieval; keep unbound legacy excluded. | Import controlled bilingual reference with editions and contradictory clauses, pin one project, verify current clause and location from exact source, unapproved data stays isolated, unknown jurisdiction/edition explicitly held. Reopen and source hash unchanged. | P | EV03/EV06 synthetic selected-edition retrieval passed; scope and broader authority coverage pending. Candidate verifies issuer/source type/region/edition and explicit local global-scope confirmation, records unknown identity holds, binds source version and per-clause digest, includes missing packaged global migrations. Source regression pending, actual global reference UI import/search/selection remains open. |
 | X03.2 | C06 D02 D06 | Versioned professional-practice and ethics/technique source binding; define initial skills for U01–U05 (document review, spec/revision comparison, bounded quantity, BOQ reconciliation, schedule review). Bind context and procedure authority; no external code invented. | For each initial skill store reference source/version/authority, scope, required inputs/allowed assumptions, tools, output, checks, hold condition, engineer adoption. Human owner reviews real procedure applicability. Internal policy v1 alone cannot stand in for standard. | N/P | D01 internal policy accepted; external binding not completed |
 | X03.3 | C08 | Optional online research independently controlled; official source preference, local fallback, version/permission and no auto-adoption. | Offline no external call; online explicitly allowed then verified source metadata, proposed reference, no private upload. Offline missing source stops only affected work. | N | No accepted online fallback |
 | X03.4 | C09 C07 | Versioned user-private reuse and commercial evidence (V1). | New vs past source/quote with scope and date, comparable spec/unit, exclude irrelevant/obsolete evidence and retain revocation/decision record. No automatic adopted prices. | P/N | Local review persistence only; AAC pricing separate. |
@@ -257,5 +257,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-19 01:14 | 50397655483 rendered ALPHA/BRAVO pages 1/2, XLSX and DXF raw inspector passed; IFC archive verified but raw wall name not visible in long JSON | Counts unchanged B10 P | Compact source locator index and wrapped full record presentation; direct search clearing; retest real package. |
 
 | 2026-12-19 01:27 | EV19 exact packaged first/reopen/restored PASS, 21 inspectors and 12 rendered source pages; 28 backup files, 65 tables, 50 jobs unchanged | V 21 / P 31 total; MVP V 21 / P 29 | X02.4 verified; X03.1 active. |
+
+| 2026-12-19 01:30 | X03.1 audit: issuer/source type optional, global promotion lacked explicit confirmation, unbound clauses could leak through a pinned reference, global migration packaging missing; candidate guards and source tests | Counts unchanged | Validate source and package before real reference UI acceptance; no adopted external standards. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.

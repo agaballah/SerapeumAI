@@ -508,6 +508,24 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    if scope=="GLOBAL" and info.get("standard_id"):
+        standard=_query_one(db,"SELECT * FROM standards WHERE id=?",(info["standard_id"],))
+        authority=_safe_json(standard.get("meta")) or {}
+        if authority.get("file_version_id")==vid and authority.get("source_sha256")==version["sha256"]:
+            summaries.extend([f"Reference {key}: {authority.get(key,'UNKNOWN')}" for key in
+                ("code","edition","region","publisher","source_type","authority_status")])
+            summaries.append("Reference candidate: extracted wording is review-only; project edition selection is separate.")
+            rows=_query_rows(db,"SELECT path,text,meta FROM clauses WHERE standard_id=? ORDER BY path LIMIT 100",(standard["id"],))
+            total=_query_one(db,"SELECT COUNT(*) AS n FROM clauses WHERE standard_id=?",(standard["id"],)).get("n",0)
+            counts["reference_clauses"]=total
+            for row in rows:
+                provenance=_safe_json(row["meta"]) or {}
+                if provenance.get("source_sha256")!=version["sha256"]:
+                    raw.append(f"--- {row['path']} | HOLD: unbound clause ---")
+                    continue
+                raw.extend([f"--- {row['path']} | {provenance.get('quality','UNCLASSIFIED')} ---",row["text"],""])
+        else:
+            summaries.append("Reference identity HOLD: no exact source-bound authority record.")
     # A compact source-locator index precedes verbose records. IDs and long
     # JSON fields otherwise push engineering names outside the visible viewport.
     index=["Source record index (preview only):"]

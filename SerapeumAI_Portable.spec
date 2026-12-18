@@ -53,6 +53,12 @@ _add_tree(
 )
 _add_tree(
     datas,
+    ROOT / "src" / "infra" / "persistence" / "global_migrations",
+    "src/infra/persistence/global_migrations",
+    allowed_suffixes={".sql"},
+)
+_add_tree(
+    datas,
     ROOT / "src" / "domain" / "templates",
     "src/domain/templates",
     allowed_suffixes={".yaml", ".yml", ".json", ".txt", ".md"},
