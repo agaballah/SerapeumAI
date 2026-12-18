@@ -589,3 +589,42 @@ Exit condition:
 Past: publish doctrine and upgrade direction consolidated.
 Current: archive plan into repo, then clean GitHub authority.
 Next: finish publish closure, then start post-publish Upgrade 1.
+
+
+---
+
+## 20. Isolated implementation and acceptance checkpoint — 2026-12-18
+
+**Scope:** `task/startup-windows` only, production-code commit `601fac10837a3027a862ca698d74d92d8bcf5163`.
+Main remains `239dd53e7f22c0f70d65180d1eeb5b55bb0f3877`. This checkpoint records work within this branch; it is not a merge, release, or qualification of the complete engineering assistant.
+
+### Fixed engineering assistant boundaries
+
+- The product is a local/offline engineer's assistant, not an autonomous engineer. The human remains responsible for the decision and its intended project stage.
+- The model interprets the task, identifies relevant source evidence and an appropriate supported method, and proposes inputs. It neither supplies authoritative code text from memory nor performs authoritative calculations, certifies evidence, or decides for the engineer.
+- The application controls project identity, document versions, immutable original archives, the external reference library, explicit edition selection, evidence quality, workflow state, and local review history.
+- Existing deterministic, allowlisted tools execute the calculations and record inputs, method, units, outputs and audit events. The engineer reviews the result, its source and its uncertainty before adoption. A source-based provisional quantity or a stage review record is not a certified design, verified takeoff, or approval for construction.
+- Use the ordinary local laptop target (16 GB RAM, 6–8 GB VRAM); open/free local components where practical. Hosted CPU tests do not establish performance or reliability on a target laptop.
+
+### Verified acceptance matrix
+
+| Area | Demonstrated result | Evidence |
+| --- | --- | --- |
+| Windows startup and independent recovery | Build, EXE smoke, synthetic project import, reopen, independent backup restoration and unchanged originals; 20 jobs, no repeat import. | [Windows run 50308908493](https://github.com/agaballah/SerapeumAI/actions/runs/50308908493) |
+| Deterministic ingestion, source and retrieval | 232 tests passed; 6 skipped. Includes version-bound PDF and modern Office, structured text, exact-current retrieval/project isolation, DXF/IFC/XER revision evidence, selected-reference library, and bounded quantity workflow. | [Source run 50308908310](https://github.com/agaballah/SerapeumAI/actions/runs/50308908310) |
+| Local bilingual OCR | 3 actual CPU tests passed. English/Arabic synthetic source, missing-language hold and retry. OCR is review-only; no automatic engineering quantity certification. | [OCR/source run 50308908310](https://github.com/agaballah/SerapeumAI/actions/runs/50308908310) |
+| Binary Office | 2 real LibreOffice tests passed. DOC/XLS/PPT conversion, text/table/slide/converted formula, original and derivative hashes. Converted values remain review-only. | [Legacy/source run 50308908310](https://github.com/agaballah/SerapeumAI/actions/runs/50308908310) |
+| Actual local-model retrieval, prior checkpoints | Qwen2.5-1.5B-Instruct Q4_K_M through CPU llama-cpp-python and mounted production chat returned a source-backed unique marker and refused without evidence. Actual selected-edition reference retrieval used LIME-77 instead of unselected BROWN-66. These were synthetic inference tests, not model selection or engineering behavior certification. | [50303319253](https://github.com/agaballah/SerapeumAI/actions/runs/50303319253), [50305582902](https://github.com/agaballah/SerapeumAI/actions/runs/50305582902) |
+| Bounded quantity/review workflow | Controlled planner test: project-selected method reference, exact cited length/width/height, three deterministic unit conversions and one formula call, 30 m³ provisional, four audits, local human stage-review event stored and recovered. Stale source approval rejected. No certified facts were created. | [Source run 50308908310](https://github.com/agaballah/SerapeumAI/actions/runs/50308908310) |
+| Actual model-to-quantity gate | **Not accepted.** Earlier actual Qwen proposals selected the right method but returned a placeholder field and subsequently bare values rather than structured source citations. Application withheld the quantity. Evidence-token selection was added without relaxing verification. Both subsequent actual-model attempts failed before the quantity test at initial baseline inference with Windows native error 0xc000001d (illegal instruction); exact CPU compatibility cause unconfirmed. The application-level controlled test and package recovery remain green. | [50307215404](https://github.com/agaballah/SerapeumAI/actions/runs/50307215404), [50308321481](https://github.com/agaballah/SerapeumAI/actions/runs/50308321481), [50308908480](https://github.com/agaballah/SerapeumAI/actions/runs/50308908480) (attempts 1 and 2) |
+
+### Explicit limitations and remaining acceptance gates
+
+1. **Runtime and model:** qualify a CPU build whose instruction set matches the host and target laptop, including clean failure reporting (a native runtime error is not a successful synthesis). Repeat the same actual model-to-evidence-token quantity test without weakening the oracle. Then qualify on the target Windows hardware and the intended model/vision roles, not merely through hosted CI. No real packaged AI inference, comprehensive model-fit benchmark or training acceptance yet. The sample Qwen is not a selected product model.
+2. **Data coverage:** DWG/DGN/RVT and other unsupported proprietary or experimental formats including native MPP are archive-only holds, not parsed. DXF/IFC/XER evidence tests do not establish comprehensive drawing comprehension, verified takeoff, schedule CPM certification or all format/encoding/layout variants. Native/converted/OCR source classifications remain visible; Arabic corpus-wide accuracy, tables and vision interpretation are not certified.
+3. **Professional practice and references:** project-selected edition and immutable source retrieval are proven with synthetic references. Complete applicable code-of-practice/ethics policies, role/discipline/stage/substage authority and governing edition review must be documented and qualified before general engineering decision support. User-supplied codes/standards must be properly authorized for local use; no actual corpus is bundled by this checkpoint. A selected reference does not make the text or a decision legally certified.
+4. **Tools and review:** only the bounded rectangle area/room volume/concrete volume proposal route is present at this checkpoint; accepted controlled fixture is room volume. Other workflows and formulas need the same explicit inputs, applicability, source validation and acceptance gate; the app must not silently answer unsupported calculation requests with model arithmetic. Local review events are not authenticated professional signatures. Full project-role separation and workflow approval authorities are not yet qualified.
+5. **Continuity:** unbound legacy page summaries/vector/graph material is excluded from governing or supporting model answers until it carries exact current source provenance. The manual independent database-and-archive restore test is not a shipped one-click backup UI, and the new calculation review UI has not been accepted on an actual engineer's laptop.
+6. **Distribution:** no merge, PR, release, tag or deployment authorized by this checkpoint. Preserve verified prior work and the strict evidence gates rather than bypassing them to report a completed product.
+
+This is the acceptance boundary, not an estimate of percentage completion. Continue from the failed runtime/model gate before broadening model-led engineering workflows.
