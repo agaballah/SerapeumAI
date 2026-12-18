@@ -1,5 +1,6 @@
 """Automatic intake uses the same actual persistent worker as manual sync."""
 import hashlib
+import json
 from unittest.mock import patch
 
 import pytest
@@ -7,6 +8,7 @@ import pytest
 from src.application.jobs.ingest_file_job import IngestFileJob
 from src.application.services.project_intake import ProjectIntake, authorized_source
 from src.infra.persistence.database_manager import DatabaseManager
+from src.reference_service.reference_manager import ReferenceManager
 from src.tests.test_model_independent_sync import create_manager, completed, until, statuses
 
 def mount(root):
@@ -73,11 +75,20 @@ def test_incremental_intake_reopen_rename_missing_and_project_isolation(tmp_path
             m.submit(IngestFileJob("outside",a.name,str(other),authorized_root=str(a)))
             until(lambda: db.execute("SELECT status FROM job_queue WHERE job_id='outside'").fetchone()[0]=="FAILED")
             assert not db.search_current_evidence("AMBERBETA",a.name)
+            refs = ReferenceManager(db)
+            ref = refs.create_set('Selected only in A')
+            refs.set_active(a.name, ref['id'])
+            a_result = db.execute("SELECT job_id,result_json FROM job_queue WHERE type_name='INGEST_FILE' AND status='COMPLETED' LIMIT 1").fetchone()
+            assert json.loads(a_result[1])['status'] == 'ingested'
             db2,m2,s2=mount(b)
             try:
+                assert ReferenceManager(db2).get_active(b.name) is None
+                assert db2.execute("SELECT 1 FROM job_queue WHERE job_id=?", (a_result[0],)).fetchone() is None
                 assert s2.scan()["queued"]==1
                 wait_text(db2,other)
                 assert db2.search_current_evidence("AMBERBETA",b.name)
+                assert db2.execute("SELECT 1 FROM job_queue WHERE job_id=?", (a_result[0],)).fetchone() is None
+                assert refs.get_active(a.name)["id"] == ref["id"]
                 assert not db2.search_current_evidence("TURQUOISEGAMMA",b.name)
                 assert first.read_text()=="Synthetic scope revised TURQUOISEGAMMA." and other.read_text()=="Synthetic scope record AMBERBETA."
             finally:
