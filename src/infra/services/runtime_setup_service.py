@@ -9,6 +9,7 @@ import time
 from typing import Any, Dict, List, Optional, Sequence, Set
 
 import requests
+from src.infra.services.local_http import is_local_http, local_get
 
 from src.infra.adapters.lm_studio_service import LMStudioRuntimeContractError, LMStudioService
 from src.infra.adapters.vector_store import EMBEDDING_MODEL
@@ -269,6 +270,8 @@ class LocalRuntimeSetupService:
         return self._normalize_model_rows(self._parse_json_output(result.stdout))
 
     def _server_running(self, timeout_s: float = 2.0) -> bool:
+        if not is_local_http(self.url):
+            return False
         cli_path = self._find_lms_cli()
         if cli_path:
             try:
@@ -282,7 +285,7 @@ class LocalRuntimeSetupService:
 
         for candidate in (self.url, f"{self.url}/v1/models", f"{self.url}/api/v1/models"):
             try:
-                resp = requests.get(candidate, timeout=timeout_s)
+                resp = local_get(candidate, timeout=timeout_s)
                 if resp.status_code < 500:
                     return True
             except Exception:

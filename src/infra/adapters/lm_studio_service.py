@@ -48,6 +48,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import requests
+from src.infra.services.local_http import is_local_http, local_get, local_request
 
 from src.infra.telemetry.metrics_collector import MetricsCollector
 from src.infra.telemetry.llm_logger import get_llm_logger
@@ -80,6 +81,9 @@ class LMStudioService:
 
         self.enabled: bool = bool(lm_config.get("enabled", False))
         self.url: str = str(lm_config.get("url", "http://127.0.0.1:1234")).rstrip("/")
+        if not is_local_http(self.url):
+            self.enabled = False
+            logger.warning("Non-local model endpoint blocked; local document processing remains available.")
 
         self.tokens: Dict[str, str] = dict(lm_config.get("tokens", {}) or {})
         self.profiles: Dict[str, Dict[str, Any]] = dict(lm_config.get("profiles", {}) or {})
@@ -119,12 +123,12 @@ class LMStudioService:
         """Check if the LM Studio server is responding."""
         try:
             # Short timeout to avoid blocking startup too long
-            resp = requests.get(self.url, timeout=timeout_s)
+            resp = local_get(self.url, timeout=timeout_s)
             return resp.status_code < 500
         except Exception:
             try:
                 # Fallback check
-                resp = requests.get(f"{self.url}/v1/models", timeout=timeout_s)
+                resp = local_get(f"{self.url}/v1/models", timeout=timeout_s)
                 return resp.status_code < 500
             except Exception:
                 return False
@@ -278,7 +282,7 @@ class LMStudioService:
         self._ensure_server_running()
         url = f"{self.url}{path}"
         try:
-            resp = requests.get(url, headers=self._get_headers(token_type), timeout=timeout_s)
+            resp = local_get(url, headers=self._get_headers(token_type), timeout=timeout_s)
             status = int(resp.status_code)
             exists = status != 404 and status < 500
             payload = None
@@ -313,7 +317,7 @@ class LMStudioService:
         self._ensure_server_running()
         url = f"{self.url}{path}"
         try:
-            resp = requests.request(
+            resp = local_request(
                 method=method,
                 url=url,
                 headers=self._get_headers(token_type),
@@ -527,7 +531,7 @@ class LMStudioService:
         url = f"{self.url}{path}"
 
         try:
-            resp = requests.request(
+            resp = local_request(
                 method=method,
                 url=url,
                 headers=self._get_headers(token_type),
@@ -543,7 +547,7 @@ class LMStudioService:
             if self.autostart_server:
                 self._startup_attempted = False
                 self._ensure_server_running()
-                resp = requests.request(
+                resp = local_request(
                     method=method,
                     url=url,
                     headers=self._get_headers(token_type),

@@ -86,17 +86,14 @@ class AgentOrchestrator:
         from src.infra.config.configuration_manager import get_config
         from src.tools.bim_query_tool import BIMQueryTool
         from src.tools.calculator_tool import CalculatorTool
-        from src.tools.n8n_tool import N8NTool
         from src.tools.schedule_query_tool import ScheduleQueryTool
 
-        config = get_config()
-        n8n_url = (config.get_section("n8n") or {}).get("webhook_url", "")
+        # External workflow tools are deliberately not mounted in this local assistant.
 
         self.tools = {
             "query_bim": BIMQueryTool(db),
             "query_schedule": ScheduleQueryTool(db),
             "calculator": CalculatorTool(),
-            "n8n_workflow": N8NTool(n8n_url),
         }
 
         # Deep Thinking Agent (for complex multi-step queries)

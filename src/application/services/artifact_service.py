@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+import uuid
 from typing import Dict, Any, List
 import logging
 
@@ -9,6 +11,18 @@ class ArtifactService:
         self.output_dir = output_dir
         os.makedirs(self.output_dir, exist_ok=True)
         
+    def _new_output(self, filename: str, extension: str) -> str:
+        # Generated work is a separate draft, not a replacement of input.
+        name = str(filename)
+        if not name or name in (".","..") or "/" in name or "\\" in name or ":" in name:
+            raise ValueError("Artifact name must be a simple filename")
+        if not name.lower().endswith(extension):
+            name += extension
+        target = Path(self.output_dir).resolve() / name
+        while target.exists() or target.is_symlink():
+            target = target.with_name(target.stem + "_" + uuid.uuid4().hex[:8] + extension)
+        return str(target)
+
     def generate_docx_report(self, filename: str, title: str, content: Dict[str, Any]) -> str:
         """
         Generate a DOCX report from structured content.
@@ -64,9 +78,7 @@ class ArtifactService:
             doc.add_paragraph(content['thinking'])
 
         # Save
-        full_path = os.path.join(self.output_dir, filename)
-        if not full_path.lower().endswith('.docx'):
-            full_path += '.docx'
+        full_path = self._new_output(filename, '.docx')
             
         try:
             doc.save(full_path)
@@ -116,8 +128,7 @@ class ArtifactService:
                 pdf.multi_cell(0, 5, f"[{item.get('source')}]: {item.get('text')}")
                 pdf.ln(2)
 
-        full_path = os.path.join(self.output_dir, filename)
-        if not full_path.lower().endswith(".pdf"): full_path += ".pdf"
+        full_path = self._new_output(filename, ".pdf")
         
         try:
             pdf.output(full_path)
@@ -134,8 +145,7 @@ class ArtifactService:
             logger.error("pandas not installed.")
             return ""
 
-        full_path = os.path.join(self.output_dir, filename)
-        if not full_path.lower().endswith(".xlsx"): full_path += ".xlsx"
+        full_path = self._new_output(filename, ".xlsx")
 
         try:
             df = pd.DataFrame(data)

@@ -91,7 +91,7 @@ def test_lm_studio_disabled_returns_disabled_without_http_probe():
     urlopen = Mock()
     adapter = LMStudioDiscoveryAdapter(enabled=False)
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_DISABLED
@@ -113,7 +113,7 @@ def test_lm_studio_reachable_uses_get_v1_models_only():
 
     adapter = LMStudioDiscoveryAdapter(endpoint="http://127.0.0.1:1234", timeout_s=1.25)
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", fake_urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", fake_urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_REACHABLE
@@ -136,7 +136,7 @@ def test_lm_studio_reachable_lists_openai_compatible_models_read_only():
 
     adapter = LMStudioDiscoveryAdapter(endpoint="http://127.0.0.1:1234", timeout_s=1.25)
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", fake_urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", fake_urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_REACHABLE
@@ -155,7 +155,7 @@ def test_lm_studio_unreachable_returns_structured_status():
     adapter = LMStudioDiscoveryAdapter(endpoint="http://127.0.0.1:1234")
 
     with patch(
-        "src.infra.services.runtime_provider_discovery.request.urlopen",
+        "src.infra.services.runtime_provider_discovery.open_local_probe",
         side_effect=error.URLError("offline"),
     ):
         result = adapter.discover()
@@ -176,7 +176,7 @@ def test_ollama_reachable_uses_get_api_tags_only():
 
     adapter = OllamaDiscoveryAdapter(endpoint="http://127.0.0.1:11434", timeout_s=1.0)
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", fake_urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", fake_urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_REACHABLE
@@ -198,7 +198,7 @@ def test_ollama_reachable_lists_local_models_read_only():
 
     adapter = OllamaDiscoveryAdapter(endpoint="http://127.0.0.1:11434", timeout_s=1.0)
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", fake_urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", fake_urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_REACHABLE
@@ -221,7 +221,7 @@ def test_non_local_openai_compatible_endpoint_is_blocked_without_probe():
         enabled=True,
     )
 
-    with patch("src.infra.services.runtime_provider_discovery.request.urlopen", urlopen):
+    with patch("src.infra.services.runtime_provider_discovery.open_local_probe", urlopen):
         result = adapter.discover()
 
     assert result.status == STATUS_UNSUPPORTED

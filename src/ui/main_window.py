@@ -17,7 +17,7 @@ from src.infra.persistence.database_manager import DatabaseManager
 from src.infra.persistence.global_db_initializer import global_db_path
 from src.application.services.document_service import DocumentService
 from src.application.services.project_service import ProjectService
-from src.application.services.project_intake import ProjectIntake
+from src.application.services.project_intake import ProjectIntake, is_link
 from src.infra.adapters.llm_service import LLMService
 from src.application.orchestrators.pipeline import Pipeline
 from src.application.jobs.manager import JobManager
@@ -633,6 +633,9 @@ class MainApp(ctk.CTk):
             self._reset_shell_state()
 
             root_path = os.path.abspath(os.path.normpath(root_path))
+            workspace_state = os.path.join(root_path, ".serapeum")
+            if os.path.lexists(workspace_state) and is_link(workspace_state):
+                raise ValueError("Linked project state folder is not allowed")
             self.project_root = root_path
             self.active_project_id = os.path.basename(root_path)
 

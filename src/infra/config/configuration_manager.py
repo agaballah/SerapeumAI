@@ -446,7 +446,17 @@ class ConfigurationManager:
             return
 
         merged = _deep_merge(self._defaults, self._local)
-        merged = _deep_merge(merged, self._project)
+        # A project folder may have been supplied by someone else. It may
+        # tune parsing, not choose executables, network endpoints, secrets,
+        # provider, model paths, or security/consent settings.
+        allowed = {"pdf_processing": {"min_text_threshold","ocr_languages","vector_threshold","force_ocr"},
+                   "analysis": {"max_tokens","temperature"},
+                   "vision": {"max_tokens","temperature","parallel_workers"}}
+        project_safe = {section: {key: value for key,value in values.items()
+                         if key in allowed[section] and isinstance(value,(str,int,float,bool))}
+                        for section,values in self._project.items()
+                        if section in allowed and isinstance(values,dict)}
+        merged = _deep_merge(merged, project_safe)
         merged = self._apply_env_overrides(merged)
 
         self._merged = merged

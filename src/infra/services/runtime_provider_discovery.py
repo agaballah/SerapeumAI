@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Protocol
 from urllib import error, request
+from src.infra.services.local_http import is_local_http, open_local_probe
 from urllib.parse import urlparse
 
 
@@ -118,9 +119,7 @@ def _no_side_effects() -> Dict[str, bool]:
 
 
 def is_loopback_endpoint(endpoint: str) -> bool:
-    parsed = urlparse(str(endpoint or ""))
-    host = (parsed.hostname or "").strip().lower()
-    return host in {"localhost", "127.0.0.1", "::1"}
+    return is_local_http(endpoint)
 
 
 @dataclass(frozen=True)
@@ -284,7 +283,7 @@ class HttpProviderDiscoveryAdapter:
         probe_url = self._probe_url()
         try:
             req = request.Request(probe_url, method="GET")
-            with request.urlopen(req, timeout=self.timeout_s) as resp:
+            with open_local_probe(req, timeout=self.timeout_s) as resp:
                 code = int(getattr(resp, "status", 200))
                 listed_models = self._read_listed_models(resp)
             if 200 <= code < 300:
