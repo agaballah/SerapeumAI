@@ -618,11 +618,14 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             # document row, whose label includes filename and [short digest].
             r,img=screenshot(main,cycle+"-exact-row-"+digest[:8])
             labels,_=ocr(np.array(img))
+            candidates=[]
             for quad,label,score in labels or []:
                 normalized=str(label).casefold().strip()
-                if "["+digest[:8]+"]" in normalized and name.casefold().split(".")[0] in normalized and score>=0.7:
-                    return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
-            return None
+                # Full exact version is already entered in the visible filter.
+                # The row label may lose a repeated final hex digit in OCR.
+                if "["+digest[:6] in normalized and name.casefold().split(".")[0] in normalized and score>=0.65:
+                    candidates.append((r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)))
+            return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
         return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
     for tag in ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"):
