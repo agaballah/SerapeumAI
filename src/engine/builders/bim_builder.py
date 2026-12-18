@@ -26,7 +26,7 @@ class BIMBuilder:
         projs = self.db.execute("SELECT * FROM ifc_projects WHERE file_version_id=?", (snapshot_id,)).fetchall()
         for p in projs:
             facts.append(Fact(
-                fact_id=f"fact_bim_proj_{p['global_id']}",
+                fact_id=f"fact_bim_proj_{p['global_id']}_{snapshot_id}",
                 project_id=project_id,
                 fact_type="bim.project",
                 subject_kind="bim_project",
@@ -48,14 +48,14 @@ class BIMBuilder:
         for s in spatial:
             # We map IfcSite/Building/Storey to "bim.zone" or "bim.facility"
             ftype = "bim.zone"
-            if s["entity_type"] == "IFCSITE": ftype = "bim.site"
-            elif s["entity_type"] == "IFCBUILDING": ftype = "bim.facility"
-            elif s["entity_type"] == "IFCBUILDINGSTOREY": 
+            if s["entity_type"].upper() == "IFCSITE": ftype = "bim.site"
+            elif s["entity_type"].upper() == "IFCBUILDING": ftype = "bim.facility"
+            elif s["entity_type"].upper() == "IFCBUILDINGSTOREY": 
                 ftype = "bim.level"
                 level_map[s["element_id"]] = s["name"]
             
             facts.append(Fact(
-                fact_id=f"fact_bim_spatial_{s['element_id']}",
+                fact_id=f"fact_bim_spatial_{s['element_id']}_{snapshot_id}",
                 project_id=project_id,
                 fact_type=ftype,
                 subject_kind="bim_spatial",

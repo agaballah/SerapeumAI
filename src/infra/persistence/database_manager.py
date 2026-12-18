@@ -1206,6 +1206,44 @@ class DatabaseManager:
                     rows,
                 )
 
+    def query_ifc_evidence(self, file_version_id: Optional[str] = None,
+                           element_type: Optional[str] = None,
+                           level: Optional[str] = None,
+                           count_only: bool = False,
+                           limit: int = 20) -> List[Dict[str, Any]]:
+        """Use version-bound IFC extraction, not the legacy unbound BIM projection.
+
+        Counts are grouped by model version to avoid summing overlapping models.
+        """
+        select = ("e.file_version_id, fv.source_path, COUNT(*) AS count" if count_only else
+                  "e.*, fv.source_path, s.name AS level")
+        sql = f"""SELECT {select} FROM ifc_elements e
+                  JOIN file_versions fv ON fv.file_version_id=e.file_version_id
+                  JOIN file_registry fr ON fr.file_id=fv.file_id
+                  LEFT JOIN ifc_spatial_structure s
+                    ON s.file_version_id=e.file_version_id AND s.element_id=e.spatial_container_id
+                  WHERE fr.project_id=?"""
+        params = [self.project_id]
+        if file_version_id:
+            sql += " AND e.file_version_id=?"
+            params.append(file_version_id)
+        else:
+            sql += """ AND EXISTS (SELECT 1 FROM documents d
+                        WHERE d.project_id=fr.project_id AND d.abs_path=fv.source_path
+                        AND d.file_hash=fv.sha256)"""
+        if element_type:
+            sql += " AND e.entity_type=?"
+            params.append(element_type)
+        if level:
+            sql += " AND s.name=?"
+            params.append(level)
+        if count_only:
+            sql += " GROUP BY e.file_version_id,fv.source_path ORDER BY fv.source_path"
+        else:
+            sql += " ORDER BY fv.source_path,e.element_id LIMIT ?"
+            params.append(limit)
+        return [dict(row) for row in self._query(sql,tuple(params))]
+
     def query_bim_elements(
         self,
         doc_id: Optional[str] = None,

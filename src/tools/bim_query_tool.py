@@ -53,6 +53,7 @@ class BIMQueryTool(BaseTool):
         element_type: Optional[str] = None,
         level: Optional[str] = None,
         count_only: bool = False,
+        file_version_id: Optional[str] = None,
         **kwargs
     ) -> str:
         """
@@ -67,46 +68,23 @@ class BIMQueryTool(BaseTool):
             Formatted string with query results
         """
         try:
-            # Build filters
-            filters = {}
-            if element_type:
-                filters["element_type"] = element_type
-            if level:
-                filters["level"] = level
-            
-            # Execute query
+            rows = self.db.query_ifc_evidence(file_version_id=file_version_id,
+                                               element_type=element_type,level=level,
+                                               count_only=count_only)
+            if not rows:
+                return "No matching version-bound IFC evidence; this does not establish that the elements are absent."
             if count_only:
-                count = self.db.count_bim_elements(**filters)
-                
-                # Format response
-                if element_type and level:
-                    return f"Found {count} {element_type} on {level}."
-                elif element_type:
-                    return f"Found {count} {element_type} in the project."
-                elif level:
-                    return f"Found {count} elements on {level}."
-                else:
-                    return f"Found {count} BIM elements in total."
-            
-            else:
-                # Return list of elements
-                elements = self.db.query_bim_elements(**filters, limit=20)
-                
-                if not elements:
-                    return "No BIM elements found matching the criteria."
-                
-                lines = [f"Found {len(elements)} BIM elements:"]
-                for i, elem in enumerate(elements[:10], 1):
-                    name = elem.get("name", "Unnamed")
-                    elem_type = elem.get("element_type", "Unknown")
-                    elem_level = elem.get("level", "Unknown")
-                    lines.append(f"{i}. {name} ({elem_type}) - {elem_level}")
-                
-                if len(elements) > 10:
-                    lines.append(f"... and {len(elements) - 10} more")
-                
+                lines = ["Extracted IFC product counts (per source version; not a verified takeoff):"]
+                for row in rows:
+                    lines.append(f"{row['count']} | {row['source_path']} | version {row['file_version_id']}")
                 return "\n".join(lines)
-        
+            lines = ["IFC source records (up to 20; not a verified takeoff):"]
+            for row in rows:
+                lines.append(f"{row['name'] or row['element_id']} ({row['entity_type']}) | "
+                             f"level {row['level'] or 'not recorded'} | GUID {row['element_id']} | "
+                             f"{row['source_path']} | version {row['file_version_id']}")
+            return "\n".join(lines)
+
         except Exception as e:
             return f"Error querying BIM data: {str(e)}"
     
@@ -128,6 +106,10 @@ class BIMQueryTool(BaseTool):
                 "level": {
                     "type": "string",
                     "description": "Building level/floor to filter by (e.g., 'Level 1', 'Level 3')"
+                },
+                "file_version_id": {
+                    "type": "string",
+                    "description": "Exact IFC file-version ID. Omit to search current registered versions only."
                 },
                 "count_only": {
                     "type": "boolean",

@@ -1,0 +1,72 @@
+"""Real local IFC worker: immutable source, two revisions and version-bound retrieval."""
+import hashlib
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import ifcopenshell
+import ifcopenshell.guid
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.infra.persistence.database_manager import DatabaseManager
+from src.tests.test_model_independent_sync import create_manager, until, completed
+from src.tools.bim_query_tool import BIMQueryTool
+
+
+def test_real_ifc_two_revisions_preserve_source_records_and_retrieval(tmp_path):
+    path=tmp_path/"model.ifc"
+    model=ifcopenshell.file(schema="IFC4")
+    guid=ifcopenshell.guid.new
+    length=model.create_entity("IfcSIUnit",UnitType="LENGTHUNIT",Prefix="MILLI",Name="METRE")
+    units=model.create_entity("IfcUnitAssignment",Units=[length])
+    project=model.create_entity("IfcProject",GlobalId=guid(),Name="Synthetic Project",UnitsInContext=units)
+    site=model.create_entity("IfcSite",GlobalId=guid(),Name="Site")
+    building=model.create_entity("IfcBuilding",GlobalId=guid(),Name="Building")
+    level=model.create_entity("IfcBuildingStorey",GlobalId=guid(),Name="Level 1")
+    for parent,child in ((project,site),(site,building),(building,level)):
+        model.create_entity("IfcRelAggregates",GlobalId=guid(),RelatingObject=parent,RelatedObjects=[child])
+    wall=model.create_entity("IfcWall",GlobalId=guid(),Name="Wall A")
+    other=model.create_entity("IfcWall",GlobalId=guid(),Name="Wall without property set")
+    model.create_entity("IfcRelContainedInSpatialStructure",GlobalId=guid(),RelatingStructure=level,RelatedElements=[wall,other])
+    rating=model.create_entity("IfcPropertySingleValue",Name="FireRating",NominalValue=model.create_entity("IfcLabel","2HR"))
+    pset=model.create_entity("IfcPropertySet",GlobalId=guid(),Name="Pset_WallCommon",HasProperties=[rating])
+    model.create_entity("IfcRelDefinesByProperties",GlobalId=guid(),RelatedObjects=[wall],RelatingPropertyDefinition=pset)
+    model.write(str(path))
+    old=hashlib.sha256(path.read_bytes()).hexdigest()
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(tmp_path))
+    manager=create_manager(db)
+    def done(n):
+        return completed(db,0) if db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status='SUCCESS'").fetchone()[0]==n else None
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            manager.submit(IngestFileJob("ifc-first","offline",str(path)))
+            until(lambda: done(1),timeout=90)
+            rating.NominalValue=model.create_entity("IfcLabel","3HR")
+            wall.Name="Wall revised"
+            model.write(str(path))
+            new=hashlib.sha256(path.read_bytes()).hexdigest()
+            assert new!=old
+            manager.submit(IngestFileJob("ifc-revised","offline",str(path)))
+            until(lambda: done(2),timeout=90)
+            manager.stop()
+        for digest,expected in ((old,"2HR"),(new,"3HR")):
+            rows=db.query_ifc_evidence(digest,element_type="IfcWall",level="Level 1")
+            assert len(rows)==2,rows
+            record=next(r for r in rows if r["element_id"]==wall.GlobalId)
+            assert json.loads(record["raw_properties_json"])["Pset_WallCommon"]["properties"]["FireRating"]==expected
+            assert any(r["element_id"]==other.GlobalId for r in rows)
+            meta=db.execute("SELECT raw_metadata_json FROM ifc_projects WHERE file_version_id=?",(digest,)).fetchone()
+            assert "MILLI" in meta[0] and "RAW_SOURCE_NOT_VALIDATED" in meta[0]
+            archive=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(digest,)).fetchone()[0]
+            assert hashlib.sha256((Path(db.root_dir)/archive).read_bytes()).hexdigest()==digest
+        assert db.query_ifc_evidence(element_type="IfcWall",count_only=True)[0]["file_version_id"]==new
+        assert db.query_ifc_evidence("unknown",element_type="IfcWall")==[]
+        result=BIMQueryTool(db).execute(element_type="IfcWall",count_only=True)
+        assert new in result and old not in result and "2 |" in result,result
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
+        print("Real IFC revisions: same GUID retained in both snapshots, unit metadata and unqualified properties, archived bytes, current-only retrieval including wall without PSet")
+    finally:
+        manager.stop()
+        db.close_all_connections()

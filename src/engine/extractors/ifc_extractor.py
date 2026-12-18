@@ -48,7 +48,8 @@ class IFCExtractor(BaseExtractor):
                         "GlobalId": proj.GlobalId,
                         "Name": proj.Name or "Unnamed Project",
                         "Schema": f.schema,
-                        "Units": str(proj.UnitsInContext) if hasattr(proj, "UnitsInContext") else None
+                        "Units": [str(unit) for unit in getattr(getattr(proj,"UnitsInContext",None),"Units",[])],
+                        "Phase": getattr(proj,"Phase",None)
                     },
                     "provenance": {"entity": "IfcProject"}
                 })
@@ -86,16 +87,21 @@ class IFCExtractor(BaseExtractor):
             # 3. Product Extraction with PSet & QSet Resolution
             for product in f.by_type("IfcProduct"):
                 psets = ifcopenshell.util.element.get_psets(product)
-                if psets:
-                    for pset_name, props in psets.items():
+                # Every product is retained, including those without property sets.
+                container = next((rel.RelatingStructure.GlobalId for rel in getattr(product,"ContainedInStructure",[])
+                                  if getattr(rel,"RelatingStructure",None)),None)
+                for pset_name, props in (psets or {"_no_property_sets":{}}).items():
                         records.append({
                             "type": "ifc_element_metadata",
                             "data": {
                                 "EntityType": product.is_a(),
                                 "ElementId": product.GlobalId,
+                                "Name": getattr(product,"Name",None),
+                                "Tag": getattr(product,"Tag",None),
+                                "SpatialContainerId": container,
                                 "PSetName": pset_name,
                                 "Properties": props,
-                                "IsQuantity": "Quantity" in pset_name
+                                "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_")
                             },
                             "provenance": {"entity": product.is_a(), "pset": pset_name}
                         })

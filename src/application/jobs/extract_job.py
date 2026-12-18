@@ -285,7 +285,9 @@ class ExtractJob(Job):
                        AND json_extract(payload_json,'$.file_version_id')=?
                        AND json_extract(payload_json,'$.doc_id')=? LIMIT 1""",
                     (self.project_id,self.file_version_id,doc_id)
-                ).fetchone()
+                ).fetchone() if db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='job_queue'"
+                ).fetchone() else None
                 if self._is_current_document(db, doc_id) and not already_queued:
                     context["manager"].submit(analysis_job)
                     logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
@@ -360,9 +362,10 @@ class ExtractJob(Job):
 
         # IFC Logic
         elif rtype == "ifc_project":
-             db.execute("INSERT OR REPLACE INTO ifc_projects (global_id, file_version_id, name) VALUES (?, ?, ?)", (data["GlobalId"], vid, data["Name"]))
+             db.execute("INSERT OR REPLACE INTO ifc_projects (global_id, file_version_id, name, phase, raw_metadata_json) VALUES (?, ?, ?, ?, ?)",
+                        (data["GlobalId"], vid, data["Name"], data.get("Phase"),json.dumps({"schema":data.get("Schema"),"raw_units":data.get("Units"),"quantity_status":"RAW_SOURCE_NOT_VALIDATED"})))
         elif rtype == "ifc_spatial":
-             db.execute("INSERT OR REPLACE INTO ifc_spatial_structure (element_id, file_version_id, entity_type, name) VALUES (?, ?, ?, ?)", (data["GlobalId"], vid, data["EntityType"], data["Name"]))
+             db.execute("INSERT OR REPLACE INTO ifc_spatial_structure (element_id, file_version_id, entity_type, name,parent_id) VALUES (?, ?, ?, ?, ?)", (data["GlobalId"], vid, data["EntityType"], data["Name"],data.get("ParentId")))
         elif rtype == "ifc_element_metadata":
              element_id = data.get("ElementId")
              if not element_id:

@@ -15,6 +15,7 @@ desktop building blocks, not mock-only paths.
 from __future__ import annotations
 
 import os
+import hashlib
 import sys
 import tempfile
 import time
@@ -178,7 +179,7 @@ def _run_full_extract(db, project_id, file_version_id, dxf_path):
     )
     db.execute(
         "INSERT INTO file_versions (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path) VALUES (?,?,?,?,?,?,?)",
-        (file_version_id, "f_" + file_version_id, "s", 1, ".dxf", now, dxf_path),
+        (file_version_id, "f_" + file_version_id, hashlib.sha256(Path(dxf_path).read_bytes()).hexdigest(), Path(dxf_path).stat().st_size, ".dxf", now, dxf_path),
     )
     db.execute(
         "INSERT INTO extraction_runs (run_id, file_version_id, extractor_id, extractor_version, started_at, status) VALUES (?,?,?,?,?,?)",
