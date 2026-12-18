@@ -103,7 +103,12 @@ def locate_text(w, text, stage_name):
     result, _ = ocr(np.array(img))
     for entry in result or []:
         quad, label, score = entry
-        if " ".join(label.split()).casefold() == text.casefold() and score >= 0.75:
+        # RapidOCR consistently reads capital I in this specific switch as lowercase l.
+        normalized = " ".join(label.split()).casefold()
+        accepted = {text.casefold()}
+        if text == "Auto-Ingest":
+            accepted.add("auto-lngest")
+        if normalized in accepted and score >= 0.75:
             return (r.left + int(sum(p[0] for p in quad) / 4),
                     r.top + int(sum(p[1] for p in quad) / 4))
     return None
@@ -239,8 +244,10 @@ def exercise_auto_intake(main, db):
     wait(lambda:count()==1 and inspect_synced(db),"automatic new document",60)
     extra.write_text("AUTOMATICSECOND")
     wait(lambda:count()==2 and inspect_synced(db),"automatic updated document",60)
+    record("automatic-new-and-changed-stored", versions=2, manual_sync=False)
     point=wait(lambda:locate_text(main,"Auto-Ingest","automatic-stop"),"Auto-Ingest switch",25)
     click(coords=point)
+    wait(lambda:locate_text(main,"Automatic intake paused","paused-visible"),"visible pause confirmation",15)
     saved=inspect_synced(db)
     extra.write_text("AUTOMATICSTOPPED")
     time.sleep(8)
