@@ -43,6 +43,12 @@ jobs:
           print("KAGGLE_DIAG_LOG_BYTES",len(data))
           if not data:
               print("KAGGLE_DIAG_NO_LOG");sys.exit(1)
+          try:
+              records=json.loads(data)
+              if isinstance(records,list):
+                  data="".join(str(entry.get("data","")) for entry in records if isinstance(entry,dict))
+          except (ValueError,TypeError):
+              pass
           data=data.lower()
           patterns={
           "LLAMA_CPP_INSTALL_COMMAND_FAILED":r"command.*?--no-binary.*?llama-cpp-python.*?returned non-zero",
@@ -68,12 +74,14 @@ jobs:
               if re.search(r"(?:no matching distribution found for|could not find a version that satisfies the requirement|failed building wheel for|failed to build)\s+"+re.escape(pkg)+r"\b",data):
                   print("KAGGLE_DIAG_FAILED_PACKAGE_"+pkg)
           # Emit a narrowly filtered bounded set of error lines from this own synthetic job only, with identifiers/URLs removed.
+          n=0
           for line in data.splitlines():
-              if not re.search(r"error: (?:could not find|no matching distribution|failed to build|subprocess-exited-with-error)|cmake error|fatal error:|unsupported gpu architecture|unsupported gnu version|nvcc fatal|no space left on device|requires a different python",line): continue
+              if n>=20: break
+              if not re.search(r"error: (?:could not find|no matching distribution|failed to build|subprocess-exited-with-error)|cmake error|fatal error:|unsupported gpu architecture|unsupported gnu version|nvcc fatal|no space left on device|requires a different python|could not.*(?:cmake|cuda|compiler|ninja)|failed.*(?:cmake|cuda|compiler|ninja)|(?:cmake|cuda|compiler|ninja).*not found|\u001b\\[|error:|error occurred|failed",line): continue
               line=re.sub(r"https?://\S+","[url]",line)
               line=re.sub(r"kgat_[a-z0-9_-]+","[redacted]",line)
               line=line.replace(username.lower(),"[account]")
               line=re.sub(r"[/\\][a-z0-9_./\\-]{12,}","[path]",line)
-              print("KAGGLE_DIAG_ERROR_LINE "+line[:250])
+              print("KAGGLE_DIAG_ERROR_LINE "+line[:250]); n+=1
           
           PY
