@@ -2,7 +2,7 @@
 """Local CPU OCR for images. Text remains unverified until reviewed."""
 import os
 from PIL import Image, ImageSequence
-import pytesseract
+from src.engine.extractors import local_ocr
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
 
 class ImageExtractor(BaseExtractor):
@@ -22,13 +22,14 @@ class ImageExtractor(BaseExtractor):
 
     def extract(self,file_path,context=None):
         records, holds=[], []
+        lang=local_ocr.requested_languages()
         try:
             with Image.open(file_path) as image:
                 fmt=image.format
                 for n,frame in enumerate(ImageSequence.Iterator(image),1):
                     text=""
                     try:
-                        text=pytesseract.image_to_string(frame.convert("RGB")).strip()
+                        text=local_ocr.recognize(frame.convert("RGB"),lang)
                         if not text:
                             raise RuntimeError("No OCR text recognized")
                         quality="OCR_UNVERIFIED"
@@ -37,12 +38,12 @@ class ImageExtractor(BaseExtractor):
                         holds.append({"page":n,"reason":str(exc)})
                     records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
-                                    "evidence_quality":quality,"width":frame.width,"height":frame.height,
+                                    "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,
                                     "format":fmt,"mode":frame.mode}},
                         "provenance":{"source":"image_extractor","page":n}})
             return ExtractionResult(records=records,metadata={"page_count":len(records),
                 "char_count":sum(len(r["data"]["text_content"]) for r in records),"partial":bool(holds),
-                "ocr_holds":holds,"ocr_unverified_pages":[r["data"]["page_no"] for r in records
+                "ocr_holds":holds,"ocr_languages":lang,"ocr_unverified_pages":[r["data"]["page_no"] for r in records
                     if r["data"]["metadata"]["evidence_quality"]=="OCR_UNVERIFIED"]})
         except Exception as exc:
             return ExtractionResult(success=False,diagnostics=[str(exc)])

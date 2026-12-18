@@ -278,7 +278,15 @@ class ExtractJob(Job):
                     doc_id=doc_id,
                     file_version_id=self.file_version_id,
                 )
-                if self._is_current_document(db, doc_id):
+                already_queued = db.execute(
+                    """SELECT 1 FROM job_queue
+                       WHERE project_id=? AND type_name='ANALYZE_DOC'
+                       AND status IN ('PENDING','RUNNING','DEFERRED')
+                       AND json_extract(payload_json,'$.file_version_id')=?
+                       AND json_extract(payload_json,'$.doc_id')=? LIMIT 1""",
+                    (self.project_id,self.file_version_id,doc_id)
+                ).fetchone()
+                if self._is_current_document(db, doc_id) and not already_queued:
                     context["manager"].submit(analysis_job)
                     logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
 

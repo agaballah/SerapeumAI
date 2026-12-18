@@ -75,6 +75,7 @@ def run_formats(root, real_ocr):
         cmd=pytesseract.pytesseract.tesseract_cmd if real_ocr else str(root/"no-tesseract.exe")
         with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")), \
              patch("pytesseract.pytesseract.tesseract_cmd",cmd), \
+             patch("src.engine.extractors.local_ocr.requested_languages",return_value="eng"), \
              patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
             manager.start()
             for idx,p in enumerate(files):
@@ -169,3 +170,74 @@ def test_office_and_missing_ocr_fail_closed(tmp_path):
 def test_real_cpu_ocr_and_office(tmp_path):
     assert pytesseract.get_tesseract_version()
     run_formats(tmp_path,True)
+
+
+@pytest.mark.skipif(os.environ.get("SERAPEUM_TEST_REAL_OCR")!="1",reason="Requires installed Arabic and English OCR data")
+def test_bilingual_pdf_image_language_coverage_and_recovery(tmp_path):
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    from src.engine.extractors import local_ocr
+
+    assert {"eng","ara"} <= set(pytesseract.get_languages(config=""))
+    root=tmp_path/"project"
+    root.mkdir()
+    picture=Image.new("RGB",(1600,520),"white")
+    font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/"arial.ttf"),84,layout_engine=ImageFont.Layout.BASIC)
+    draw=ImageDraw.Draw(picture)
+    draw.text((80,50),"CLAUSE 7.2  AREA 875",font=font,fill="black")
+    draw.text((80,250),get_display(arabic_reshaper.reshape("المساحة")),font=font,fill="black")
+    image=root/"arabic.png"
+    picture.save(image)
+    pdf=root/"bilingual.pdf"
+    with fitz.open() as doc:
+        page=doc.new_page(width=800,height=650)
+        for i in range(8):
+            page.insert_text((40,30+i*20),"Native project requirements and specification reference.",fontsize=12)
+        page.insert_image(fitz.Rect(0,300,800,560),filename=str(image))
+        doc.save(pdf)
+    digests={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in (image,pdf)}
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(root))
+    manager=create_manager(db)
+    # Actual missing pack: invoke the real executable with only English data.
+    eng_only=tmp_path/"eng-only"
+    eng_only.mkdir()
+    shutil.copy2(Path(os.environ["TESSDATA_PREFIX"])/"eng.traineddata",eng_only/"eng.traineddata")
+    manager.start()
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), \
+             patch("src.engine.extractors.local_ocr.requested_languages",return_value="eng+ara"), \
+             patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            with patch.dict(os.environ,{"TESSDATA_PREFIX":str(eng_only)}):
+                assert not local_ocr.ready()
+                for f in (image,pdf):
+                    manager.submit(IngestFileJob("missing-"+f.name,"offline",str(f)))
+                until(lambda: completed(db,1),timeout=90)
+                for digest in digests.values():
+                    row=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()
+                    assert row[0]=="PARTIAL"
+                    hold=json.loads(row[1])["ocr_holds"][0]
+                    assert "ara" in hold["reason"] and "not installed" in hold["reason"]
+            assert local_ocr.ready()
+            # Retry only the held versions after supplying the missing data.
+            for f in (image,pdf):
+                manager.submit(IngestFileJob("retry-"+f.name,"offline",str(f)))
+            def retried():
+                rows=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE status='SUCCESS'").fetchall()
+                return rows if len(rows)==2 and completed(db,1) else None
+            until(retried,timeout=90)
+            for name,digest in digests.items():
+                page=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()
+                assert "المساحة" in page[0],repr(page[0])
+                assert "875" in page[0] and "7.2" in page[0],repr(page[0])
+                meta=json.loads(page[1])
+                assert meta["evidence_quality"]=="OCR_UNVERIFIED" and meta["ocr_languages"]=="eng+ara"
+                assert not FactQueryAPI(db).fact_list("document.area_approx","offline",digest)["facts"]
+            hits=db.search_doc_blocks("المساحة")
+            assert {h["source_type"] for h in hits}>={"pdf_ocr_unverified","image_ocr_unverified"}
+            for f in (image,pdf):
+                assert hashlib.sha256(f.read_bytes()).hexdigest()==digests[f.name]
+            print("Actual bilingual OCR: Arabic term, clause and value recovered; missing language held; retry preserved originals and review-only evidence")
+    finally:
+        manager.stop()
+        db.close_all_connections()

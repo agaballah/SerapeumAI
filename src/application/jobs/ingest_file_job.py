@@ -132,12 +132,12 @@ class IngestFileJob(Job):
         if existing and not self.force:
             # Retry previously blocked OCR only when its missing executable
             # is now present; unchanged accepted extraction is not repeated.
-            import shutil
+            from src.engine.extractors.local_ocr import ready
             prior = db.execute(
                 "SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                 (version_id,)).fetchone()
             retry_ocr = False
-            if prior and prior[0] == "PARTIAL" and shutil.which("tesseract"):
+            if prior and prior[0] == "PARTIAL" and ready():
                 info = json.loads(prior[1] or "{}")
                 retry_ocr = any("not installed" in str(h.get("reason","")).lower()
                     or "not in your path" in str(h.get("reason","")).lower()

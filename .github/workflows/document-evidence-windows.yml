@@ -39,7 +39,7 @@ jobs:
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |
-          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py --junitxml=document-evidence-results.xml
+          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py src/tests/test_dxf_extractor.py src/tests/test_iter4_dxf_workflow_smoke.py src/tests/test_ifc_dependency_contract.py src/tests/test_ifc_extractor_persistence_contract.py --junitxml=document-evidence-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Native document evidence acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -63,17 +63,23 @@ jobs:
         run: |
           python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Test dependency setup failed" }
+          python -m pip install arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw "Arabic fixture setup failed" }
           choco install tesseract --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw "Local OCR executable installation failed" }
           $tess = Join-Path $env:ProgramFiles 'Tesseract-OCR'
           if (!(Test-Path (Join-Path $tess 'tesseract.exe'))) { throw "Tesseract executable missing" }
           $tess | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $data = Join-Path $tess 'tessdata'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/ara.traineddata' -OutFile (Join-Path $data 'ara.traineddata')
+          "TESSDATA_PREFIX=$data" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Test real CPU OCR without model calls
         shell: pwsh
         env:
           SERAPEUM_TEST_REAL_OCR: '1'
         run: |
           tesseract --version
+          tesseract --list-langs
           python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py --junitxml=ocr-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Real OCR acceptance failed" }
       - uses: actions/upload-artifact@v4

@@ -7,7 +7,7 @@ import tempfile
 from typing import List, Dict, Any, Optional
 from pypdf import PdfReader
 import fitz # PyMuPDF
-import pytesseract
+from src.engine.extractors import local_ocr
 from PIL import Image
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -52,6 +52,7 @@ class UniversalPdfExtractor(BaseExtractor):
             page_texts = {}
             page_quality = {}
             ocr_holds = []
+            ocr_language = local_ocr.requested_languages()
             page_composition_counts = {
                 "empty": 0,
                 "vector": 0,
@@ -86,7 +87,7 @@ class UniversalPdfExtractor(BaseExtractor):
                     # Preserve any native layer even when local OCR is absent.
                     native = self._extract_native(p_pypdf)
                     try:
-                        recognized = self._extract_ocr(p_fitz)
+                        recognized = self._extract_ocr(p_fitz, ocr_language)
                         if not recognized.strip():
                             raise RuntimeError("No OCR text recognized")
                         text = (native + "\n--OCR--\n" if native else "") + recognized
@@ -113,6 +114,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "composition": composition,
                             "method": method,
                             "evidence_quality": page_quality[i],
+                            "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined")
                         })
                     },
@@ -159,6 +161,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 "page_composition_counts": page_composition_counts,
                 "partial": bool(ocr_holds),
                 "ocr_holds": ocr_holds,
+                "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
             }
             metadata.update(pdf_document_metadata)
@@ -262,12 +265,12 @@ class UniversalPdfExtractor(BaseExtractor):
         """Handler: Native PDF text extraction."""
         return (pypdf_page.extract_text() or "").strip()
 
-    def _extract_ocr(self, fitz_page) -> str:
+    def _extract_ocr(self, fitz_page, lang=None) -> str:
         """Handler: Tesseract OCR for scanned pages."""
         # Render fitz page to Pixmap then PIL
         pix = fitz_page.get_pixmap(dpi=150)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
-        return pytesseract.image_to_string(img).strip()
+        return local_ocr.recognize(img, lang or local_ocr.requested_languages())
 
     def _extract_vlm(self, fitz_page, context: Dict[str, Any]) -> str:
         """Handler: VLM OCR for highly complex pages (mixed layouts)."""
