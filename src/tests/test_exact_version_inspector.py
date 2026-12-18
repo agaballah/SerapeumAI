@@ -67,6 +67,11 @@ def test_exact_version_inspector_worker(tmp_path):
             out=raw(xl)
             assert "BOQ" in out["raw_deterministic_extraction"] and "=B1*C1" in out["raw_deterministic_extraction"]
             assert "CACHE_UNVERIFIED" in out["raw_deterministic_extraction"]
+            # Existing physical DB with another project scope must not return
+            # even a known exact version ID from this project.
+            with patch.object(db,"project_id","outside"):
+                with pytest.raises(ValueError,match="no fallback"):
+                    build_file_inspector_payload(db,file_version_id=old)
             # On a synthetic archived source only: missing exact bytes never
             # silently fall back to the live revised original.
             archived=verified_inspector_archive(db,resolve_inspector_version(db,file_version_id=old))
@@ -78,3 +83,10 @@ def test_exact_version_inspector_worker(tmp_path):
     finally:
         manager.stop()
         db.close_all_connections()
+
+def test_lineage_clickthrough_has_exact_version_contract():
+    source=Path("src/ui/widgets/fact_lineage_popup.py").read_text(encoding="utf-8")
+    assert "file_version_id=file_version_id" in source
+    assert "v=file_ver_id" in source
+    assert "os.startfile" not in source
+    assert 'panel.tabview.set("Original Source")' in source

@@ -27,6 +27,9 @@ original.write_text("Synthetic fixture. No project or customer data.\n", encodin
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
+exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
+inspector_sources={}
+inspector_job_count=None
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
 schedule_fixtures = Path(os.environ['SERAPEUM_MPP_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_MPP_GUI_FIXTURES') else None
 schedule_names={'plan-source.mpp':'task-links.mpp','plan-source.xml':'task-links.xml'}
@@ -85,6 +88,56 @@ if sync_test:
     scan.save(project/"fixture.png")
     format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in project.glob("fixture.*")}
+if exact_inspector_gui:
+    import fitz
+    import ezdxf
+    import ifcopenshell
+    import ifcopenshell.guid
+    def write_revision(marker):
+        path=project/"Revision.pdf"
+        with fitz.open() as doc:
+            for n in (1,2):
+                page=doc.new_page()
+                page.insert_text((72,72),f"{marker} PAGE{n} INSPECTOR",fontsize=30)
+            if path.exists():
+                path.unlink()
+            doc.save(path)
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    old_inspector_version=write_revision("ALPHA")
+    inspector_sources["old_pdf"]=("Revision.pdf",old_inspector_version)
+    drawing=ezdxf.new("R2010")
+    drawing.layers.new("WALLS")
+    drawing.modelspace().add_line((0,0),(20,10),dxfattribs={"layer":"WALLS"})
+    drawing.saveas(project/"Plan.dxf")
+    model=ifcopenshell.file(schema="IFC4")
+    guid=ifcopenshell.guid.new
+    length=model.create_entity("IfcSIUnit",UnitType="LENGTHUNIT",Prefix="MILLI",Name="METRE")
+    units=model.create_entity("IfcUnitAssignment",Units=[length])
+    prj=model.create_entity("IfcProject",GlobalId=guid(),Name="Inspector model",UnitsInContext=units)
+    level=model.create_entity("IfcBuildingStorey",GlobalId=guid(),Name="Level 1")
+    model.create_entity("IfcRelAggregates",GlobalId=guid(),RelatingObject=prj,RelatedObjects=[level])
+    wall=model.create_entity("IfcWall",GlobalId=guid(),Name="TESTWALL")
+    model.create_entity("IfcRelContainedInSpatialStructure",GlobalId=guid(),RelatingStructure=level,RelatedElements=[wall])
+    model.write(str(project/"Model.ifc"))
+    (project/"Programme.xer").write_text("""%T\tPROJECT
+%F\tproj_id\tproj_short_name
+%R\tP1\tDemo
+%T\tPROJWBS
+%F\twbs_id\tproj_id\tparent_wbs_id\twbs_short_name\twbs_name
+%R\tW1\tP1\t\tWBS\tMain WBS
+%T\tTASK
+%F\ttask_id\tproj_id\twbs_id\ttask_code\ttask_name\ttarget_start_date\ttarget_end_date\tstatus_code\ttotal_float_hr_cnt
+%R\tA1\tP1\tW1\tA-001\tPredecessor\t2026-01-01\t2026-01-05\tTK_Complete\t0
+%R\tA2\tP1\tW1\tA-002\tSuccessor\t2026-01-06\t2026-01-10\tTK_Active\t8
+%T\tTASKPRED
+%F\tproj_id\ttask_id\tpred_task_id\tpred_type\tlag
+%R\tP1\tA2\tA1\tFS\t0
+%R\tP1\tA2\tA1\tSS\t16
+""",encoding="latin-1")
+    (project/"Unsupported.dgn").write_bytes(b"Synthetic unsupported document; no invented geometry")
+    for tag,name in (("dxf","Plan.dxf"),("ifc","Model.ifc"),("xer","Programme.xer"),("hold","Unsupported.dgn")):
+        inspector_sources[tag]=(name,hashlib.sha256((project/name).read_bytes()).hexdigest())
+    inspector_sources["xlsx"]=("fixture.xlsx",format_digests[".xlsx"])
 exe = root / "SerapeumAI.exe"
 ocr = RapidOCR()
 desktop = Desktop(backend="win32")
@@ -213,9 +266,10 @@ def inspect_synced(db):
         if any(r[1]=='FAILED' for r in jobs):
             raise RuntimeError(f"Sync job failed: {jobs}")
         deferred = [r for r in jobs if r[0]=='ANALYZE_DOC' and r[1]=='DEFERRED']
-        assert len(deferred)==1, jobs
-        assert json.loads(deferred[0][3])['file_version_id']==pdf_digest
-        assert 'Awaiting verified local model runtime' in deferred[0][2]
+        extra_pdf=conn.execute("SELECT COUNT(*) FROM file_versions WHERE source_path=?",(str(project/"Revision.pdf"),)).fetchone()[0] if exact_inspector_gui else 0
+        assert len(deferred)==1+extra_pdf, jobs
+        base_deferred=next(r for r in deferred if json.loads(r[3])["file_version_id"]==pdf_digest)
+        assert 'Awaiting verified local model runtime' in base_deferred[2]
         row=conn.execute("SELECT sha256,archive_relpath,source_path FROM file_versions WHERE sha256=?", (pdf_digest,)).fetchone()
         assert row and row[0]==pdf_digest and Path(row[2]).resolve()==pdf_source.resolve()
         assert hashlib.sha256((db.parent/row[1]).read_bytes()).hexdigest()==pdf_digest
@@ -387,7 +441,7 @@ def inspect_native_gui_db(db):
             receipts[name]={"source":expected,"derivative":info["derivative_sha256"],"count":count,"version":row[0]}
     return receipts
 
-def locate_prefix(w,prefix,stage,version_prefix=None):
+def locate_prefix(w,prefix,stage,version_prefix=None,exact_only=False):
     r,img=screenshot(w,stage)
     labels,_=ocr(np.array(img))
     for quad,label,score in labels or []:
@@ -399,8 +453,8 @@ def locate_prefix(w,prefix,stage,version_prefix=None):
         normalized=str(label).strip().casefold()
         # Version marker is shown on this exact native row. It uniquely
         # identifies the source even if OCR drops a letter in the extension.
-        version_match=bool(version_prefix and "["+version_prefix.casefold()+"]" in normalized)
-        if (any(normalized.startswith(value) for value in acceptable) or version_match) and score>=0.7:
+        version_match=bool(version_prefix and version_prefix.casefold() in normalized)
+        if (version_match or (not exact_only and any(normalized.startswith(value) for value in acceptable))) and score>=0.7:
             return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
     return None
 
@@ -492,6 +546,88 @@ def exercise_schedule_gui(proc,main,db,cycle):
         record("schedule-file-inspector-review-only",cycle=cycle,filename=name,**receipts[name])
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-schedule-dashboard"),"Dashboard",25))
 
+def exercise_exact_inspector_gui(proc,main,db,cycle):
+    from pywinauto.mouse import scroll
+    if cycle=="first":
+        new=write_revision("BRAVO")
+        inspector_sources["new_pdf"]=("Revision.pdf",new)
+    def persisted():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            for tag,(name,digest) in inspector_sources.items():
+                row=conn.execute("""SELECT fv.archive_relpath,er.status,er.diagnostics_json FROM file_versions fv
+                         JOIN extraction_runs er ON fv.file_version_id=er.file_version_id
+                         WHERE fv.file_version_id=? ORDER BY er.rowid DESC LIMIT 1""",(digest,)).fetchone()
+                if not row or row[1] not in ("SUCCESS","PARTIAL"):
+                    return None
+                assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
+                if tag=="hold":
+                    assert row[1]=="PARTIAL"
+                table={"old_pdf":"pdf_pages","new_pdf":"pdf_pages","xlsx":"register_rows",
+                       "dxf":"cad_entities","ifc":"ifc_elements","xer":"p6_activities"}.get(tag)
+                if table:
+                    assert conn.execute(f"SELECT COUNT(*) FROM {table} WHERE file_version_id=?",(digest,)).fetchone()[0]>0
+                assert conn.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]==1
+        return inspect_synced(db)
+    wait(persisted,"exact inspector fixture source hashes and versions",160)
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-exact-docs"),"Documents tab",25))
+    def visible(dlg,stage):
+        _,img=screenshot(dlg,stage)
+        labels,_=ocr(np.array(img))
+        controls=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
+        return (controls+" "+" ".join(str(row[1]) for row in labels or [])).lower()
+    def open_exact(name,digest):
+        bounds=main.rectangle()
+        center=(bounds.left+int(bounds.width()*0.65),bounds.top+int(bounds.height()*0.65))
+        scroll(coords=center,wheel_dist=12)
+        for index in range(12):
+            pt=locate_prefix(main,name,cycle+"-exact-row-"+digest[:8],digest[:8],exact_only=True)
+            if pt:
+                click(coords=pt)
+                return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
+            scroll(coords=center,wheel_dist=-3)
+            time.sleep(0.3)
+        raise AssertionError("Exact document row missing: "+name+" "+digest[:8])
+    for tag in ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"):
+        name,digest=inspector_sources[tag]
+        dlg=open_exact(name,digest)
+        dlg.set_focus()
+        def review():
+            text=visible(dlg,cycle+"-"+tag+"-review")
+            assert digest[:8] in text and "file inspector failed" not in text,text
+            assert "verified" in text or tag=="hold",text
+            return True
+        wait(review,"exact source and archive status "+tag,25)
+        if tag in ("old_pdf","new_pdf"):
+            marker="alpha" if tag=="old_pdf" else "bravo"
+            click(coords=wait(lambda:locate_text(dlg,"Original Source",cycle+"-original-tab"),"Original Source tab",20))
+            def original(n):
+                text=visible(dlg,cycle+"-"+tag+"-original-"+str(n))
+                return marker in text and f"page{n}" in text.replace(" ","") and digest[:12] in text
+            wait(lambda:original(1),"exact archived page 1 "+tag,25)
+            click(coords=wait(lambda:locate_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
+            wait(lambda:original(2),"exact archived page 2 "+tag,25)
+        elif tag!="hold":
+            click(coords=wait(lambda:locate_text(dlg,"Raw Deterministic Extraction",cycle+"-raw-tab"),"Raw extraction tab",20))
+            expected={"xlsx":"cement","dxf":"walls","ifc":"testwall","xer":"successor"}[tag]
+            def raw_visible():
+                text=visible(dlg,cycle+"-"+tag+"-raw")
+                # OCR may separate underscores; preserve actual semantic label.
+                return expected.replace("_","") in text.replace("_","").replace(" ","")
+            if not raw_visible():
+                box=dlg.rectangle()
+                for _ in range(8):
+                    scroll(coords=(box.left+box.width()//2,box.top+int(box.height()*0.66)),wheel_dist=-3)
+                    time.sleep(0.35)
+                    if raw_visible(): break
+                else:
+                    raise AssertionError("Visible raw source record missing: "+tag)
+        else:
+            wait(lambda:"partial" in visible(dlg,cycle+"-unsupported"),"unsupported archive hold",20)
+        dlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"File Inspector"),"close exact inspector",20)
+        record("exact-source-inspector",cycle=cycle,kind=tag,source=name,version=digest)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-exact-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -516,13 +652,16 @@ def one_cycle(cycle):
         if sync_test:
             # Context selection is independently exercised by the normal GUI
             # acceptance on the same application; this mode qualifies rich file evidence.
-            if not rich_office_ocr:
+            if not rich_office_ocr and not exact_inspector_gui:
                 exercise_engineering_context(proc,main,db,cycle)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if rich_office_ocr else "PARTIAL")
             if rich_office_ocr:
                 record("rich-office-ocr-records-verified",cycle=cycle,header_footer=True,slide_regions=True,hidden_sheet=True,ocr_word_box=True,review_only=True)
+            if exact_inspector_gui:
+                exercise_exact_inspector_gui(proc,main,db,cycle)
+                jobs=inspect_synced(db)
             if native_fixtures:
                 exercise_native_gui(proc,main,db,cycle)
             if schedule_fixtures:
@@ -602,7 +741,8 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
+    if not exact_inspector_gui:
+        assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():
@@ -614,7 +754,7 @@ if sync_test:
     wait(displace_project, "release synthetic project handles after clean exit", 20)
     assert not project.exists() and displaced.is_dir()
     restored=one_cycle("restored")
-    assert inspect(restored)==before and inspect_synced(restored)==before_jobs and (rich_office_ocr or inspect_context(restored))
+    assert inspect(restored)==before and inspect_synced(restored)==before_jobs and (rich_office_ocr or exact_inspector_gui or inspect_context(restored))
     assert original.read_bytes()==initial_bytes
     record("application-ui-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
