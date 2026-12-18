@@ -1,0 +1,80 @@
+"""Actual worker source/version inspector acceptance, no model or external data."""
+import hashlib
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from openpyxl import Workbook
+
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.services.file_inspector_presentation import (
+    build_file_inspector_payload,resolve_inspector_version,verified_inspector_archive,
+)
+from src.infra.persistence.database_manager import DatabaseManager
+from src.tests.test_model_independent_sync import create_manager,completed,until,make_pdf
+
+
+def test_exact_version_inspector_worker(tmp_path):
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(tmp_path))
+    path=tmp_path/"Scope.pdf"
+    other=tmp_path/"other"/"Scope.pdf"
+    other.parent.mkdir()
+    make_pdf(path,45)
+    make_pdf(other,999)
+    workbook=tmp_path/"Cost.xlsx"
+    wb=Workbook()
+    wb.active.title="BOQ"
+    wb.active.append(["Cement",12,3,"=B1*C1"])
+    wb.save(workbook)
+    old=hashlib.sha256(path.read_bytes()).hexdigest()
+    other_id=hashlib.sha256(other.read_bytes()).hexdigest()
+    xl=hashlib.sha256(workbook.read_bytes()).hexdigest()
+    manager=create_manager(db)
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            for i,f in enumerate((path,other,workbook)):
+                manager.submit(IngestFileJob("initial-"+str(i),"offline",str(f)))
+            until(lambda:completed(db,2),timeout=120)
+            path.unlink()
+            make_pdf(path,125)
+            new=hashlib.sha256(path.read_bytes()).hexdigest()
+            manager.submit(IngestFileJob("revision","offline",str(path)))
+            until(lambda:completed(db,3),timeout=90)
+            def raw(vid):
+                out=build_file_inspector_payload(db,file_version_id=vid)
+                assert out["file_version_id"]==vid
+                assert "VERIFIED_SHA256" in out["consolidated_review"]
+                assert hashlib.sha256(Path(out["archive_path"]).read_bytes()).hexdigest()==vid
+                return out
+            prior=raw(old)
+            current=raw(new)
+            sibling=raw(other_id)
+            assert "45 square meters" in prior["raw_deterministic_extraction"] and "125 square meters" not in prior["raw_deterministic_extraction"]
+            assert "HISTORICAL_OR_NOT_CURRENT" in prior["consolidated_review"] and "no current-document fallback" in prior["ai_output_only"]
+            assert "125 square meters" in current["raw_deterministic_extraction"] and "45 square meters" not in current["raw_deterministic_extraction"]
+            assert "999 square meters" in sibling["raw_deterministic_extraction"]
+            assert "999 square meters" not in current["raw_deterministic_extraction"]
+            assert build_file_inspector_payload(db,file_path=str(path))["file_version_id"]==new
+            assert "Page 1" in build_file_inspector_payload(db,file_version_id=old,page_no=1)["consolidated_review"]
+            with pytest.raises(ValueError,match="Cited page"):
+                build_file_inspector_payload(db,file_version_id=old,page_no=3)
+            with pytest.raises(ValueError,match="no fallback"):
+                build_file_inspector_payload(db,file_version_id=old,file_path=str(other))
+            with pytest.raises(ValueError,match="no fallback"):
+                build_file_inspector_payload(db,file_path="Scope.pdf")
+            out=raw(xl)
+            assert "BOQ" in out["raw_deterministic_extraction"] and "=B1*C1" in out["raw_deterministic_extraction"]
+            assert "CACHE_UNVERIFIED" in out["raw_deterministic_extraction"]
+            # On a synthetic archived source only: missing exact bytes never
+            # silently fall back to the live revised original.
+            archived=verified_inspector_archive(db,resolve_inspector_version(db,file_version_id=old))
+            archived.unlink()
+            held=build_file_inspector_payload(db,file_version_id=old)
+            assert held["archive_path"] is None and "HOLD:" in held["consolidated_review"]
+            assert "45 square meters" in held["raw_deterministic_extraction"]
+            print("EXACT_INSPECTOR_VERSION_PASS: old/current/same-name sibling, page location, XML workbook, archive hold")
+    finally:
+        manager.stop()
+        db.close_all_connections()

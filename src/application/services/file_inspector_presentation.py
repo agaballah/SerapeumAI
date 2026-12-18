@@ -194,7 +194,10 @@ class _RowWrap:
 
 
 
-def build_file_inspector_payload(db: Any, *, file_id: Optional[str] = None, file_path: Optional[str] = None) -> Dict[str, str]:
+def build_file_inspector_payload(db: Any, *, file_id: Optional[str] = None, file_path: Optional[str] = None, file_version_id: Optional[str] = None, page_no: Optional[int] = None) -> Dict[str, str]:
+    if file_version_id or getattr(db,"project_id",None):
+        row=resolve_inspector_version(db,file_version_id=file_version_id,file_id=file_id,file_path=file_path)
+        return build_versioned_inspector_payload(db,row,page_no=page_no)
     file_version = _resolve_file_version(db, file_id=file_id, file_path=file_path)
     document = _resolve_document(db, file_version=file_version, file_path=file_path)
     pages = db.list_pages(document.get("doc_id")) if document.get("doc_id") else []
@@ -439,3 +442,114 @@ def build_native_reader_payload(db, file_version_id):
             "full_metadata":json.dumps({"source":dict(row),"reader":info},indent=2,ensure_ascii=False),
             "raw_deterministic_extraction":header+"\nFirst 200 records; full raw records preserved in project database.\n"+json.dumps(records,indent=2,ensure_ascii=False),
             "ai_output_only":"Native derivative is not an AI or certified evidence source."}
+
+
+# Production inspector: the immutable version registry, not the latest document
+# basename or mutable source file, is authoritative.
+def resolve_inspector_version(db, *, file_version_id=None, file_id=None, file_path=None):
+    project=getattr(db,"project_id",None)
+    sql="""SELECT fv.*,fr.project_id AS registry_project_id FROM file_versions fv
+            JOIN file_registry fr ON fr.file_id=fv.file_id WHERE 1=1"""
+    params=[]
+    if not any((file_version_id,file_id,file_path)):
+        raise ValueError("No exact source identity supplied")
+    for field,value in (("file_version_id",file_version_id),("file_id",file_id),("source_path",file_path)):
+        if value is not None:
+            sql+=f" AND fv.{field}=?"
+            params.append(value)
+    if project:
+        sql+=" AND fr.project_id=?"
+        params.append(project)
+    sql+=" ORDER BY fv.imported_at DESC, fv.rowid DESC LIMIT 1"
+    row=db.execute(sql,tuple(params)).fetchone()
+    if row is None:
+        raise ValueError("Exact source/version is unavailable in this workspace; no fallback")
+    return dict(row)
+
+def verified_inspector_archive(db,row):
+    from src.infra.persistence.original_archive import resolve_archive,sha256_file
+    if not row.get("archive_relpath"):
+        raise ValueError("Original archive path not recorded")
+    archive=resolve_archive(db.root_dir,row["sha256"],row["archive_relpath"])
+    if not archive.is_file() or sha256_file(archive)!=row["sha256"]:
+        raise ValueError("Archived original missing or failed SHA-256 verification")
+    return archive
+
+def build_versioned_inspector_payload(db,version,page_no=None):
+    vid=version["file_version_id"]
+    source=version["source_path"]
+    title=_basename(source)
+    ext=str(version.get("file_ext") or "").lower()
+    scope=version["registry_project_id"]
+    # All deterministic raw evidence is indexed against the version.
+    document=_query_one(db,"SELECT * FROM documents WHERE project_id=? AND abs_path=? AND file_hash=? LIMIT 1",(scope,source,version["sha256"]))
+    quality="CURRENT_REGISTERED" if document else "HISTORICAL_OR_NOT_CURRENT"
+    run=_query_one(db,"SELECT * FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(vid,))
+    info=_safe_json(run.get("diagnostics_json")) or {}
+    if not isinstance(info,dict):
+        info={"unparsed_diagnostics":info}
+    try:
+        archive=verified_inspector_archive(db,version)
+        archive_status="VERIFIED_SHA256"
+    except Exception as exc:
+        archive=None
+        archive_status="HOLD: "+str(exc)
+    summaries=[f"File: {title}",f"Source: {source}",f"Version: {vid}",f"Project: {scope}",
+               f"Source status: {quality}",f"Original SHA-256: {version['sha256']}",
+               f"Archive: {archive_status}",f"Extraction: {run.get('status','PENDING')}",
+               "Parser evidence is not a certified engineering conclusion."]
+    for key in ("coverage_holds","ocr_holds","ocr_unverified_pages","unsupported_format","native_reader_status","schedule_status"):
+        if info.get(key):
+            summaries.append(f"{key}: "+json.dumps(info[key],ensure_ascii=False))
+    tables=("pdf_pages","register_rows","ifc_projects","ifc_spatial_structure","ifc_elements",
+            "p6_projects","p6_activities","p6_relations","p6_calendars",
+            "cad_drawings","cad_entities","cad_layers","cad_blocks")
+    counts={}
+    raw=["Exact-version deterministic / parser evidence only.",
+         "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
+    location=None
+    for table in tables:
+        if not _query_one(db,"SELECT name FROM sqlite_master WHERE type='table' AND name=?",(table,)):
+            continue
+        cnt=_query_one(db,f"SELECT COUNT(*) AS n FROM {table} WHERE file_version_id=?",(vid,)).get("n",0)
+        if not cnt:
+            continue
+        counts[table]=cnt
+        if table=="pdf_pages":
+            if page_no is not None:
+                if not isinstance(page_no,int) or page_no<1:
+                    raise ValueError("Invalid cited page")
+                records=_query_rows(db,"SELECT * FROM pdf_pages WHERE file_version_id=? AND page_no=?",(vid,page_no))
+                if not records:
+                    raise ValueError("Cited page unavailable in exact source version")
+            else:
+                records=_query_rows(db,"SELECT * FROM pdf_pages WHERE file_version_id=? ORDER BY page_no LIMIT 100",(vid,))
+            for row in records:
+                meta=_safe_json(row["metadata_json"]) or {}
+                if not isinstance(meta,dict): meta={"raw_metadata":meta}
+                label=meta.get("location") or f"Page {row['page_no']}"
+                if page_no is not None: location=label
+                raw.extend([f"--- {label} | {meta.get('evidence_quality','UNCLASSIFIED')} ---",
+                            str(row["text_content"] or ""),json.dumps(meta,indent=2,ensure_ascii=False),""])
+        else:
+            order="sheet_name,row_index" if table=="register_rows" else "rowid"
+            records=_query_rows(db,f"SELECT * FROM {table} WHERE file_version_id=? ORDER BY {order} LIMIT 100",(vid,))
+            raw.append(f"--- {table}: {cnt} stored, {len(records)} displayed ---")
+            for row in records:
+                for k in list(row):
+                    if k.endswith("_json"): row[k]=_safe_json(row[k])
+                raw.append(json.dumps(row,ensure_ascii=False,default=str))
+    if page_no is not None and location is None:
+        raise ValueError("Cited page unavailable in exact source version")
+    summaries.append("Stored coverage: "+json.dumps(counts))
+    if location:
+        summaries.append("Cited location: "+location)
+    if not counts:
+        raw.append("No deterministic records available. See extraction and coverage status.")
+    # Current bridge AI is usable only while its document hash is this version.
+    # Old versions never borrow the latest document's summaries.
+    ai=_build_ai_output(document,db.list_pages(document["doc_id"])) if document else "AI-generated output not available for this exact version; no current-document fallback."
+    return {"title":title,"consolidated_review":"\n".join(summaries),
+          "full_metadata":json.dumps({"source":version,"archive_status":archive_status,"coverage":counts,"run":run,"diagnostics":info},indent=2,ensure_ascii=False,default=str),
+          "raw_deterministic_extraction":"\n".join(raw),"ai_output_only":ai,
+          "archive_path":str(archive) if archive else None,"file_version_id":vid}

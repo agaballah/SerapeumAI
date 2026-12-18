@@ -168,10 +168,12 @@ class DocumentsPage(BasePage):
                 return
             # Keep the mounted route honest: global scope is backed by the canonical global DB only.
             if is_global_scope:
-                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) ORDER BY fv.imported_at DESC LIMIT 200""").fetchall()
+                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json,fv.file_version_id FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) ORDER BY fv.imported_at DESC LIMIT 200""").fetchall()
             else:
                 rows = target_db.execute("""
-                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id
+                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id,
+                           EXISTS(SELECT 1 FROM documents d JOIN file_registry fr ON fr.file_id=fv.file_id
+                                  WHERE d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256) AS is_current
                     FROM file_versions fv LEFT JOIN extraction_runs er
                       ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
                     ORDER BY fv.imported_at DESC LIMIT 200
@@ -194,7 +196,7 @@ class DocumentsPage(BasePage):
 
         for r in current_batch:
             path = r[0]
-            fname = path.split("\\")[-1]
+            fname = os.path.basename(path.replace("\\",os.sep))
             fid = r[1]
             version_id = r[5] if len(r)>5 else None
             file_ext = (r[2] or "").lower() if len(r) > 2 else ""
@@ -216,7 +218,7 @@ class DocumentsPage(BasePage):
                 import json
                 try: native=bool(json.loads(r[4] or '{}').get('schedule_format'))
                 except (ValueError,TypeError): native=False
-            lbl = ctk.CTkLabel(row, text=(fname+' ['+str(version_id)[:8]+']' if native else fname), text_color=Theme.TEXT_OFFWHITE, font=("Arial", 13))
+            lbl = ctk.CTkLabel(row, text=(fname+' ['+str(version_id)[:8]+']' if version_id else fname), text_color=Theme.TEXT_OFFWHITE, font=("Arial", 13))
             lbl.pack(side="left", padx=15, pady=10)
             lbl.bind("<Button-1>", open_inspector)
 
@@ -261,6 +263,9 @@ class DocumentsPage(BasePage):
                 else:
                     status_text = "Extraction pending"
                     status_fg = Theme.WARNING
+                if len(r)>6 and not r[6]:
+                    status_text="Historical — "+status_text
+                    status_fg=Theme.WARNING
             else:
                 import json
                 details=json.loads(r[4] or "{}")

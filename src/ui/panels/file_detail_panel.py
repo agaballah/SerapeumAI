@@ -6,7 +6,7 @@ from src.application.services.cad_evidence_presentation import (
     build_cad_evidence_view,
     render_cad_evidence_text,
 )
-from src.application.services.file_inspector_presentation import build_file_inspector_payload, build_native_reader_payload
+from src.application.services.file_inspector_presentation import build_file_inspector_payload, build_native_reader_payload, resolve_inspector_version, verified_inspector_archive
 from src.ui.styles.theme import Theme
 from src.application.services.msproject_evidence import schedule_inspector
 
@@ -58,7 +58,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         if page_no:
             self.lbl_citation = ctk.CTkLabel(
                 self,
-                text=f"Cited location: page {page_no} of {filename}",
+                text=f"Cited record {page_no} of {filename} (exact-version location in review)",
                 font=Theme.FONT_BODY,
                 text_color=Theme.WARNING,
                 fg_color=Theme.BG_DARKER,
@@ -74,6 +74,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.tab_raw = self.tabview.add("Raw Deterministic Extraction")
         self.tab_ai = self.tabview.add("AI Output Only")
         self.tab_cad = self.tabview.add("CAD Evidence")
+        self.tab_original = self.tabview.add("Original Source")
         self.tabview.set("Consolidated Review")
 
         self.txt_review = self._make_textbox(self.tab_review)
@@ -81,6 +82,16 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.txt_raw = self._make_textbox(self.tab_raw)
         self.txt_ai = self._make_textbox(self.tab_ai)
         self.txt_cad = self._make_textbox(self.tab_cad)
+        self.original_status=ctk.CTkLabel(self.tab_original,text="Exact original source pending",wraplength=800)
+        self.original_status.pack(pady=8)
+        buttons=ctk.CTkFrame(self.tab_original)
+        buttons.pack()
+        ctk.CTkButton(buttons,text="Previous page",command=lambda:self._render_original(-1)).pack(side="left",padx=4)
+        ctk.CTkButton(buttons,text="Next page",command=lambda:self._render_original(1)).pack(side="left",padx=4)
+        self.original_image=ctk.CTkLabel(self.tab_original,text="")
+        self.original_image.pack(fill="both",expand=True)
+        self._source_version=None
+        self._preview_page=max(1,page_no or 1)
 
         self._load_data()
         self.after(80,self._focus_inspector)
@@ -104,13 +115,22 @@ class FileDetailPanel(ctk.CTkToplevel):
 
     def _load_data(self):
         try:
-            native = self.file_version_id and str(self.file_path or '').lower().endswith(('.dwg','.rvt','.rfa'))
-            schedule=False
-            if self.file_version_id:
-                import json
-                row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
-                schedule=bool(row and json.loads(row[0] or '{}').get('schedule_format'))
-            payload = schedule_inspector(self.db,self.file_version_id) if schedule else build_native_reader_payload(self.db,self.file_version_id) if native else build_file_inspector_payload(self.db, file_id=self.file_id, file_path=self.file_path)
+            version=resolve_inspector_version(self.db,file_version_id=self.file_version_id,file_id=self.file_id,file_path=self.file_path)
+            self._source_version=version
+            self.file_version_id=version["file_version_id"]
+            self.file_path=version["source_path"]
+            ext=str(version.get("file_ext") or "").lower()
+            native=ext in ('.dwg','.rvt','.rfa')
+            import json
+            row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
+            schedule=bool(row and json.loads(row[0] or '{}').get('schedule_format'))
+            if schedule:
+                payload=schedule_inspector(self.db,self.file_version_id)
+            elif native:
+                payload=build_native_reader_payload(self.db,self.file_version_id)
+            else:
+                payload=build_file_inspector_payload(self.db,file_version_id=self.file_version_id,page_no=self.page_no)
+            self._render_original(0)
             self.lbl_title.configure(text=f"File Inspector — {payload.get('title', 'Unknown file')}")
             self._set_text(self.txt_review, payload.get("consolidated_review", "No consolidated review available."))
             self._set_text(self.txt_meta, payload.get("full_metadata", "No metadata available."))
@@ -126,7 +146,8 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.db,
                 file_id=self.file_id,
                 file_path=self.file_path,
-                project_id=self.project_id,
+                project_id=version["registry_project_id"],
+                file_version_id=self.file_version_id,
             )
             self._set_text(self.txt_cad, render_cad_evidence_text(cad_view))
         except Exception as e:
@@ -134,6 +155,34 @@ class FileDetailPanel(ctk.CTkToplevel):
             msg = f"File Inspector failed to load details:\n{e}"
             for widget in (self.txt_review, self.txt_meta, self.txt_raw, self.txt_ai, self.txt_cad):
                 self._set_text(widget, msg)
+
+    def _render_original(self,delta):
+        if not self._source_version:
+            return
+        try:
+            archive=verified_inspector_archive(self.db,self._source_version)
+            filename=os.path.basename(self._source_version["source_path"])
+            if str(self._source_version.get("file_ext") or "").lower()!=".pdf":
+                self.original_status.configure(text=f"Verified original: {filename}\\nSHA-256: {self._source_version['sha256']}\\nArchive: {archive}\\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
+                return
+            import fitz
+            from PIL import Image
+            with fitz.open(str(archive),filetype="pdf") as doc:
+                target=self._preview_page+delta
+                if not 1<=target<=len(doc):
+                    self.original_status.configure(text=f"Page {target} unavailable; exact archived PDF has {len(doc)} pages.")
+                    return
+                self._preview_page=target
+                page=doc[target-1]
+                scale=min(540/page.rect.width,460/page.rect.height,2.0)
+                pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+                img=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
+                self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
+                self.original_image.configure(image=self._source_image,text="")
+                self.original_status.configure(text=f"Verified archived PDF — {filename} — Page {target}/{len(doc)}\\nVersion {self.file_version_id[:12]}")
+        except Exception as exc:
+            self.original_image.configure(image=None,text="")
+            self.original_status.configure(text="Original source unavailable: "+str(exc))
 
     @staticmethod
     def _set_text(widget, value: str) -> None:
