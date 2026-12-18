@@ -230,6 +230,28 @@ def exercise_engineering_context(proc,main,db,cycle):
     point=wait(lambda:locate_text(main,"Dashboard",f"{cycle}-dashboard"),"Dashboard control",25)
     click(coords=point)
 
+def exercise_auto_intake(main, db):
+    extra = project / "automatic.txt"
+    extra.write_text("AUTOMATICFIRST")
+    time.sleep(2)
+    def count():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT COUNT(*) FROM file_versions WHERE source_path=?", (str(extra),)).fetchone()[0]
+    assert count()==0, "Automatic intake must require opt-in"
+    point=wait(lambda:locate_text(main,"Auto-Ingest","automatic-control"),"Auto-Ingest switch",25)
+    click(coords=point)
+    wait(lambda:count()==1 and inspect_synced(db),"automatic new document",60)
+    extra.write_text("AUTOMATICSECOND")
+    wait(lambda:count()==2 and inspect_synced(db),"automatic updated document",60)
+    point=wait(lambda:locate_text(main,"Auto-Ingest","automatic-stop"),"Auto-Ingest switch",25)
+    click(coords=point)
+    saved=inspect_synced(db)
+    extra.write_text("AUTOMATICSTOPPED")
+    time.sleep(8)
+    assert count()==2 and inspect_synced(db)==saved
+    extra.write_text("AUTOMATICSECOND")
+    record("automatic-intake-opt-in-change-stop", versions=2, original_unchanged_by_app=True)
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -252,6 +274,8 @@ def one_cycle(cycle):
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
+            if cycle=="first":
+                exercise_auto_intake(main,db)
         main.post_message(0x0010)
         if proc.wait(timeout=30) != 0:
             raise RuntimeError("Nonzero process exit")

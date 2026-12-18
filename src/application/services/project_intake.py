@@ -1,0 +1,146 @@
+"""Project-scoped local intake discovery. No network or original writes."""
+from __future__ import annotations
+
+import os
+import stat
+import threading
+import uuid
+import json
+from pathlib import Path
+
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.infra.persistence.original_archive import sha256_file
+
+SOURCE_EXTENSIONS = frozenset(
+    ".xer .ifc .mpp .pdf .dxf .doc .docx .pptx .xls .xlsx .xlsm .txt .md .log .json .xml .yaml .yml .csv .tsv .png .jpg .jpeg .bmp .tif .tiff .webp .ppt .dwg .dgn .rvt .rfa .nwd .nwc .skp .3dm .zip .rar .7z".split()
+)
+
+def is_link(path):
+    """Reject symbolic links and Windows reparse points (including junctions)."""
+    info = os.lstat(path)
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024)
+    )
+
+def authorized_source(root, path):
+    root = Path(root).resolve(strict=True)
+    path = Path(os.path.abspath(path))
+    relative = path.relative_to(root)
+    if not relative.parts or any(p.casefold() == ".serapeum" for p in relative.parts):
+        raise ValueError("Outside source scope")
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if is_link(current):
+            raise ValueError("Linked source outside automatic intake policy")
+        if current.is_dir() and (current / ".serapeum").exists():
+            raise ValueError("Separate project workspace")
+    if not path.is_file():
+        raise ValueError("Not a source file")
+    return path
+
+class ProjectIntake:
+    """Single mounted project scan; cache only successful observations in this session.
+
+    Initial/reopened scan hashes bytes to compare with persisted registry. Subsequent
+    automatic scans inspect metadata and hash newly observed or changed paths. Manual
+    sync always rehashes. Historical archives are retained on rename/removal.
+    """
+    def __init__(self, root, project_id, manager):
+        self.root = Path(root).resolve(strict=True)
+        self.project_id = project_id
+        self.manager = manager
+        self.stop_event = threading.Event()
+        self._seen = {}
+
+    def close(self):
+        self.stop_event.set()
+
+    def scan(self, *, manual=False):
+        db = self.manager.db_manager
+        rows = db.execute(
+            "SELECT abs_path,file_hash FROM documents WHERE project_id=?",
+            (self.project_id,),
+        ).fetchall()
+        registered = {str(Path(row[0])): row[1] for row in rows}
+        jobs = db.execute(
+            "SELECT payload_json,status FROM job_queue WHERE project_id=? AND type_name='INGEST_FILE' ORDER BY rowid",
+            (self.project_id,),
+        ).fetchall()
+        ongoing, last = set(), {}
+        for payload, status in jobs:
+            try:
+                data = json.loads(payload)
+                if data.get("is_global"):
+                    continue
+                path = str(Path(data["file_path"]))
+                last[path] = status
+                if status in ("PENDING", "RUNNING"):
+                    ongoing.add(path)
+            except (ValueError, KeyError, TypeError):
+                continue
+        found, blocked = set(), []
+        count = 0
+        def walk_error(exc):
+            blocked.append(str(exc))
+        for parent, dirs, files in os.walk(self.root, followlinks=False, onerror=walk_error):
+            if self.stop_event.is_set():
+                break
+            for name in dirs[:]:
+                path = Path(parent) / name
+                if name.casefold() == ".serapeum":
+                    dirs.remove(name)
+                    continue
+                try:
+                    if is_link(path) or (path / ".serapeum").exists():
+                        dirs.remove(name)
+                        blocked.append(str(path) + " (linked or separate workspace)")
+                except OSError as exc:
+                    dirs.remove(name)
+                    blocked.append(str(exc))
+            for name in files:
+                if self.stop_event.is_set():
+                    break
+                if name.startswith("~$") or Path(name).suffix.lower() not in SOURCE_EXTENSIONS:
+                    continue
+                path = Path(parent) / name
+                key = str(path)
+                found.add(key)
+                try:
+                    authorized_source(self.root, path)
+                    info = path.stat()
+                    signature = (info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
+                    if key in ongoing:
+                        continue
+                    if not manual and self._seen.get(key) == signature:
+                        continue
+                    digest = sha256_file(path)
+                    after = path.stat()
+                    if signature != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino):
+                        blocked.append(key + " (changing; retry next scan)")
+                        continue
+                    # An unchanged accepted original does not acquire another
+                    # ingestion job on reopen. Failed/cancelled jobs stay visible;
+                    # manual Sync can retry them without changing source bytes.
+                    if registered.get(key) != digest or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                        if self.stop_event.is_set():
+                            break
+                        self.manager.submit(IngestFileJob(
+                            "scan_" + uuid.uuid4().hex, self.project_id, key,
+                            str(path.relative_to(self.root)), authorized_root=str(self.root)))
+                        count += 1
+                    self._seen[key] = signature
+                except (OSError, ValueError) as exc:
+                    blocked.append(key + ": " + str(exc))
+        # Missing is an observation, not an instruction to erase evidence.
+        missing = []
+        for key in registered:
+            try:
+                Path(key).relative_to(self.root)
+            except ValueError:
+                continue
+            if key not in found and not Path(key).exists():
+                missing.append(key)
+                self._seen.pop(key, None)
+        return {"queued": count, "missing": sorted(missing), "blocked": blocked,
+                "failed": sorted(k for k, v in last.items() if v == "FAILED")}

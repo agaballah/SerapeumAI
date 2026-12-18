@@ -173,9 +173,9 @@ class JobManager:
 
     def submit(self, job: Job):
         if job.project_id != self.project_id:
-            logger.warning(
-                f"Submitting job for project {job.project_id} to manager of {self.project_id}"
-            )
+            raise ValueError("Job belongs to another project")
+        if self._stop_event.is_set():
+            raise CancellationError("Project worker is closed")
         self.queue.enqueue(job, model_ready=self._model_ready.is_set())
         logger.debug(f"[JobManager] Enqueued job {job.job_id} ({job.type_name})")
 

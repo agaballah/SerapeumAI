@@ -96,23 +96,30 @@ class DocumentsPage(BasePage):
             return
 
         is_global_initial = (self.combo_scope.get() == "Global Standards")
+        mounted_manager = self.controller.job_manager
+        mounted_project = self.controller.active_project_id
             
         def on_import(path, header_row=0, is_global=is_global_initial):
              import uuid
+             if self.controller.job_manager is not mounted_manager:
+                 messagebox.showwarning('Project changed', 'Reopen the import dialog in the intended project.', parent=self)
+                 return
              metadata={}
              if is_global:
                  for field,label in (("code","Reference code/title"),("edition","Exact edition/year"),("region","Jurisdiction or region")):
                      value=simpledialog.askstring("Reference identity",label,parent=self)
                      if not value or not value.strip(): return
                      metadata[field]=value.strip()
+             if self.controller.job_manager is not mounted_manager:
+                 return
              # Global work is queued on the active project worker; storage is global only.
              job = IngestFileJob(
                  job_id=f"ingest_{uuid.uuid4().hex[:6]}", 
-                 project_id=self.controller.active_project_id, 
+                 project_id=mounted_project, 
                  file_path=path, 
                  is_global=is_global,reference_meta=metadata
              )
-             self.controller.job_manager.submit(job)
+             mounted_manager.submit(job)
              print(f"Submitted {path} (Global: {is_global})")
         
         wizard = SmartImportWizard(self, on_import)
@@ -198,7 +205,10 @@ class DocumentsPage(BasePage):
                     details = json.loads(r[4] or "{}")
                 except (ValueError, TypeError):
                     details = {}
-                if state == "PARTIAL" and details.get("unsupported_format"):
+                if not os.path.isfile(path):
+                    status_text = "Source missing - archive retained"
+                    status_fg = Theme.WARNING
+                elif state == "PARTIAL" and details.get("unsupported_format"):
                     status_text = "Archived only - unsupported format"
                     status_fg = Theme.WARNING
                 elif state == "PARTIAL":

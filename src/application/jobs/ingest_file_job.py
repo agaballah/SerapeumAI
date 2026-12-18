@@ -24,13 +24,14 @@ class IngestFileJob(Job):
     
     TYPE_NAME = "INGEST_FILE"
     
-    def __init__(self, job_id: str, project_id: str, file_path: str, rel_path: str = None, force: bool = False, is_global: bool = False, reference_meta: Dict[str, Any] = None):
+    def __init__(self, job_id: str, project_id: str, file_path: str, rel_path: str = None, force: bool = False, is_global: bool = False, reference_meta: Dict[str, Any] = None, authorized_root: str = None):
         super().__init__(job_id, project_id, priority=50) # High priority
         self.file_path = file_path
         self.rel_path = rel_path
         self.force = force
         self.is_global = is_global
         self.reference_meta=reference_meta or {}
+        self.authorized_root = authorized_root
 
     @property
     def type_name(self) -> str:
@@ -44,7 +45,8 @@ class IngestFileJob(Job):
             "rel_path": self.rel_path,
             "force": self.force,
             "is_global": self.is_global,
-            "reference_meta": self.reference_meta
+            "reference_meta": self.reference_meta,
+            "authorized_root": self.authorized_root
         }
 
     @classmethod
@@ -56,13 +58,19 @@ class IngestFileJob(Job):
             rel_path=data.get("rel_path"),
             force=data.get("force", False),
             is_global=data.get("is_global", False),
-            reference_meta=data.get("reference_meta",{})
+            reference_meta=data.get("reference_meta",{}),
+            authorized_root=data.get("authorized_root")
         )
 
     def run(self, context) -> Any:
         db = context.get("global_db") if self.is_global else context["db"]
         manager = context["manager"]
         
+        if self.authorized_root is not None:
+            from src.application.services.project_intake import authorized_source
+            authorized_source(self.authorized_root, self.file_path)
+            if self.is_global or os.path.normcase(os.path.realpath(db.root_dir)) != os.path.normcase(os.path.realpath(os.path.join(self.authorized_root, ".serapeum"))):
+                raise ValueError("Automatic intake is outside mounted project")
         if not os.path.exists(self.file_path):
             raise FileNotFoundError(f"File not found: {self.file_path}")
             

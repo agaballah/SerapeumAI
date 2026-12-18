@@ -1,0 +1,120 @@
+"""Automatic intake uses the same actual persistent worker as manual sync."""
+import hashlib
+from unittest.mock import patch
+
+import pytest
+
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.services.project_intake import ProjectIntake, authorized_source
+from src.infra.persistence.database_manager import DatabaseManager
+from src.tests.test_model_independent_sync import create_manager, completed, until, statuses
+
+def mount(root):
+    db = DatabaseManager(str(root / ".serapeum"), project_id=root.name)
+    db.upsert_project(project_id=root.name, name=root.name, root=str(root))
+    manager = create_manager(db)
+    manager.project_id = root.name
+    manager.start()
+    return db, manager, ProjectIntake(root, root.name, manager)
+
+def wait_text(db, path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return until(lambda: completed(db,0) if db.execute(
+        "SELECT 1 FROM pdf_pages WHERE file_version_id IN (SELECT file_version_id FROM file_versions WHERE sha256=?)",
+        (digest,)).fetchone() else None)
+
+def test_incremental_intake_reopen_rename_missing_and_project_isolation(tmp_path):
+    a,b = tmp_path/"a"/"SameName",tmp_path/"b"/"SameName"
+    a.mkdir(parents=True)
+    b.mkdir(parents=True)
+    first,other = a/"scope.txt", b/"scope.txt"
+    first.write_text("Synthetic scope record TURQUOISEALPHA.")
+    other.write_text("Synthetic scope record AMBERBETA.")
+    with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), \
+         patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+        db,m,scanner=mount(a)
+        try:
+            assert scanner.scan()["queued"]==1
+            wait_text(db,first)
+            saved = statuses(db)
+            assert scanner.scan()["queued"]==0 and statuses(db)==saved
+            new=a/"new.txt"
+            new.write_text("SECONDNOTE")
+            assert scanner.scan()["queued"]==1
+            wait_text(db,new)
+            original=first.read_bytes()
+            first.write_text("Synthetic scope revised TURQUOISEGAMMA.")
+            assert scanner.scan()["queued"]==1
+            wait_text(db,first)
+            assert not db.search_current_evidence("TURQUOISEALPHA",a.name)
+            assert db.search_current_evidence("TURQUOISEGAMMA",a.name)
+            renamed=a/"renamed.txt"
+            new.rename(renamed)
+            result=scanner.scan()
+            assert result["queued"]==1 and str(new) in result["missing"]
+            wait_text(db,renamed)
+            archive=db.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?",(hashlib.sha256(original).hexdigest(),)).fetchone()[0]
+            assert (a/".serapeum"/archive).read_bytes()==original
+            assert scanner.scan()["queued"]==0
+            saved_count=len(statuses(db))
+            scanner.close()
+            m.stop()
+            db.close_all_connections()
+            db,m,scanner=mount(a)
+            assert scanner.scan()["queued"]==0
+            assert len(statuses(db))==saved_count
+            assert str(new) in scanner.scan()["missing"]
+            assert not db.search_current_evidence("AMBERBETA",a.name)
+            with pytest.raises(ValueError,match="another project"):
+                m.submit(IngestFileJob("bad","different",str(other)))
+            with pytest.raises(ValueError):
+                authorized_source(a,other)
+            # A queued path is checked again by the actual worker.
+            m.submit(IngestFileJob("outside",a.name,str(other),authorized_root=str(a)))
+            until(lambda: db.execute("SELECT status FROM job_queue WHERE job_id='outside'").fetchone()[0]=="FAILED")
+            assert not db.search_current_evidence("AMBERBETA",a.name)
+            db2,m2,s2=mount(b)
+            try:
+                assert s2.scan()["queued"]==1
+                wait_text(db2,other)
+                assert db2.search_current_evidence("AMBERBETA",b.name)
+                assert not db2.search_current_evidence("TURQUOISEGAMMA",b.name)
+                assert first.read_text()=="Synthetic scope revised TURQUOISEGAMMA." and other.read_text()=="Synthetic scope record AMBERBETA."
+            finally:
+                s2.close()
+                m2.stop()
+                db2.close_all_connections()
+        finally:
+            scanner.close()
+            m.stop()
+            db.close_all_connections()
+
+def test_discovery_excludes_separate_workspaces_internal_and_links(tmp_path):
+    root=tmp_path/"root"
+    root.mkdir()
+    nested=root/"nested"
+    nested.mkdir()
+    (nested/".serapeum").mkdir()
+    (nested/"private.txt").write_text("NOTAUTH")
+    outside=tmp_path/"outside.txt"
+    outside.write_text("NOTAUTH")
+    try:
+        (root/"linked.txt").symlink_to(outside)
+    except OSError:
+        # Windows hosted runner may prohibit symlinks; nested and outside
+        # controls still run and actual symlink is tested when supported.
+        pass
+    with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")):
+        db,m,s=mount(root)
+        try:
+            (root/".serapeum"/"hidden.txt").write_text("INTERNAL")
+            result=s.scan()
+            assert result["queued"]==0
+            assert any("separate workspace" in x for x in result["blocked"])
+            if (root/"linked.txt").is_symlink():
+                assert any("Linked source" in x for x in result["blocked"])
+            assert not statuses(db)
+        finally:
+            s.close()
+            m.stop()
+            db.close_all_connections()

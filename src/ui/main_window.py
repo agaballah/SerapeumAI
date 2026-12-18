@@ -1,6 +1,7 @@
 import os
 import sys
 import threading
+import queue
 import logging
 import customtkinter as ctk
 import tkinter as tk
@@ -16,6 +17,7 @@ from src.infra.persistence.database_manager import DatabaseManager
 from src.infra.persistence.global_db_initializer import global_db_path
 from src.application.services.document_service import DocumentService
 from src.application.services.project_service import ProjectService
+from src.application.services.project_intake import ProjectIntake
 from src.infra.adapters.llm_service import LLMService
 from src.application.orchestrators.pipeline import Pipeline
 from src.application.jobs.manager import JobManager
@@ -80,6 +82,11 @@ class MainApp(ctk.CTk):
         self.runtime_setup_service = LocalRuntimeSetupService(self.config)
         self.runtime_platform_read_model_service = RuntimePlatformReadModelService(config=self.config)
         self.runtime_dialog = None
+        self._intake = None
+        self._intake_thread = None
+        self._intake_result = queue.Queue()
+        self._auto_after = None
+        self._last_intake_result = None
 
         # Initialize Global DB
         try:
@@ -280,6 +287,7 @@ class MainApp(ctk.CTk):
                                     command=self._run_full_scan)
 
         self.switch_auto = ctk.CTkSwitch(self.frame_actions, text="Auto-Ingest",
+                                        command=self._toggle_auto_intake,
                                         fg_color=Theme.BG_DARKER,
                                         bg_color=Theme.BG_DARKER,
                                         progress_color=Theme.PRIMARY)
@@ -298,6 +306,8 @@ class MainApp(ctk.CTk):
         self.lbl_status = tk.Label(self.frame_sidebar, text="No project loaded",
                                    fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
                                    borderwidth=0, highlightthickness=0)
+        self.lbl_status.configure(wraplength=self.sidebar_width - 40, justify="left")
+        self.lbl_status.bind("<Button-1>", self._show_intake_holds)
         self.lbl_status.grid(row=10, column=0, padx=20, pady=(10, 4))
 
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
@@ -537,52 +547,75 @@ class MainApp(ctk.CTk):
             except Exception:
                 pass
 
+    def _show_intake_holds(self, _event=None):
+        if not self._last_intake_result:
+            return
+        result = self._last_intake_result
+        lines = [f"{state.title()}: {path}" for state in ("missing", "blocked", "failed") for path in result[state]]
+        messagebox.showinfo("Project intake details", "\n".join(lines[:40]) + (f"\n{len(lines)-40} additional holds; see project log." if len(lines)>40 else "") if lines else "No intake holds reported.", parent=self)
+
+    def _toggle_auto_intake(self):
+        if self.switch_auto.get() == 1:
+            self._start_intake_scan(manual=False)
+        elif self._auto_after:
+            self._safe_after_cancel(self._auto_after)
+            self._auto_after = None
+
     @safe_ui_command("Project Sync Error")
     def _run_full_scan(self):
-        if not self.project_root:
+        self._start_intake_scan(manual=True)
+
+    def _start_intake_scan(self, *, manual=False):
+        if self._auto_after:
+            self._safe_after_cancel(self._auto_after)
+            self._auto_after = None
+        if not self._intake:
             return
-
-        if self._runtime_setup_in_progress:
-            self.lbl_status.configure(text="Sync blocked - runtime setup in progress", fg=Theme.DANGER_RED)
-            messagebox.showwarning(
-                "Project Sync Blocked",
-                "Sync Project is unavailable while local runtime setup is running.\n\nWait for runtime setup to finish, then try again.",
-                parent=self,
-            )
+        if self._runtime_setup_in_progress or (self._intake_thread and self._intake_thread.is_alive()):
+            if self.switch_auto.get() == 1:
+                self._auto_after = self._safe_after(3000, self._toggle_auto_intake)
             return
+        intake = self._intake
+        self.lbl_status.configure(text="Scanning selected project...", fg="orange")
+        def scan():
+            try:
+                result = intake.scan(manual=manual)
+            except Exception as exc:
+                logger.exception("Project intake failed")
+                result = {"queued": 0, "missing": [], "blocked": [str(exc)], "failed": []}
+            self._intake_result.put((intake, result))
+        self._intake_thread = threading.Thread(target=scan, daemon=True)
+        self._intake_thread.start()
+        self._safe_after(250, self._poll_intake_result)
 
-        self.lbl_status.configure(text="Scanning...", fg="orange")
-
-        # Bind this scan to the selected project, not mutable UI state.
-        scan_root, scan_project, scan_manager = self.project_root, self.active_project_id, self.job_manager
-        if scan_manager is None:
+    def _poll_intake_result(self):
+        if not self._intake:
             return
-        def _scan():
-            count = 0
-            for root, dirs, files in os.walk(scan_root):
-                # Project-internal DBs, logs, archives and extraction copies
-                # are never source documents and must not be recursively indexed.
-                dirs[:] = [d for d in dirs if d.casefold() != ".serapeum"]
-                for file in files:
-                    ext = os.path.splitext(file)[1].lower()
-                    if ext in [".xer", ".ifc", ".mpp", ".pdf", ".dxf", ".doc", ".docx", ".pptx", ".xls", ".xlsx", ".xlsm", ".txt", ".md", ".log", ".json", ".xml", ".yaml", ".yml", ".csv", ".tsv", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".ppt", ".dwg", ".dgn", ".rvt", ".rfa", ".nwd", ".nwc", ".skp", ".3dm", ".zip", ".rar", ".7z"]:
-                        path = os.path.join(root, file)
-                        import uuid
-                        # Check duplication logic? IngestFileJob handles it? logic is inside job usually
-                        # But we just fire scan
-                        if self.job_manager is not scan_manager:
-                            return
-                        job = IngestFileJob(f"scan_{uuid.uuid4().hex[:6]}", scan_project, path, os.path.relpath(path, scan_root))
-                        scan_manager.submit(job)
-                        count += 1
-
-            suffix = "" if self._runtime_status_code == STATUS_READY else " (AI analysis deferred)"
-            self._safe_after(0, lambda: self.lbl_status.configure(text=f"Queued {count} files{suffix}", fg="green")
-                             if self.job_manager is scan_manager else None)
-            # Trigger dashboard refresh
-            self._safe_after(2000, lambda: self.pages["dashboard"].on_show())
-
-        threading.Thread(target=_scan, daemon=True).start()
+        while True:
+            try:
+                intake, result = self._intake_result.get_nowait()
+            except queue.Empty:
+                break
+            if intake is not self._intake:
+                continue
+            self._last_intake_result = result
+            count = result["queued"]
+            missing = len(result["missing"])
+            blocked = len(result["blocked"])
+            failed = len(result["failed"])
+            self.lbl_status.configure(
+                text=f"Intake: {count} queued | {missing} missing | {blocked} blocked | {failed} failed (click for details)",
+                fg="orange" if missing or blocked or failed else "green")
+            if missing or blocked or failed:
+                logger.warning("Intake holds: %s", result)
+            if count:
+                self._safe_after(2000, lambda: self.pages["dashboard"].on_show()
+                                 if self._intake is intake else None)
+            if self.switch_auto.get() == 1 and not self._auto_after:
+                self._auto_after = self._safe_after(5000, self._toggle_auto_intake)
+            return
+        if self._intake_thread and self._intake_thread.is_alive():
+            self._safe_after(250, self._poll_intake_result)
 
     @safe_ui_command("Project Load Error")
     def _load_project_env(self, root_path: str):
@@ -614,6 +647,7 @@ class MainApp(ctk.CTk):
             self.job_manager.register_handler(AnalyzeDocJob)
 
             self.job_manager.start()
+            self._intake = ProjectIntake(root_path, self.active_project_id, self.job_manager)
 
             # v02 Intelligence Wiring
             # Note: Services now take both project db and global db where needed
@@ -670,6 +704,17 @@ class MainApp(ctk.CTk):
             self.lbl_status.configure(text="Error loading project", fg=Theme.DANGER_RED)
 
     def _reset_shell_state(self, for_shutdown: bool = False):
+        if self._auto_after:
+            self._safe_after_cancel(self._auto_after)
+            self._auto_after = None
+        if self._intake:
+            self._intake.close()
+            self._intake = None
+        if self._intake_thread:
+            self._intake_thread.join(timeout=2)
+            self._intake_thread = None
+        self.switch_auto.deselect()
+        self._last_intake_result = None
         if self.job_manager:
             self.job_manager.stop(reason="Project closed by user", cancel_incomplete=True)
 
