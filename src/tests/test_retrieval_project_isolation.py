@@ -1,5 +1,6 @@
 ﻿# -*- coding: utf-8 -*-
 import time
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -34,26 +35,23 @@ class ProjectEchoLLM(LLMService):
 
 def _build_truth_db(root_dir: Path) -> DatabaseManager:
     root_dir.mkdir(parents=True, exist_ok=True)
-    db = DatabaseManager(root_dir=str(root_dir), db_name=":memory:")
-
-    migrations = Path("src/infra/persistence/migrations")
-    db.execute_script((migrations / "001_baseline_v14.sql").read_text(encoding="utf-8-sig"))
-
-    v16 = migrations / "016_fix_missing_column.sql"
-    if v16.exists():
-        db.execute_script(v16.read_text(encoding="utf-8-sig"))
-
-    db.execute_script((migrations / "017_truth_engine_v2.sql").read_text(encoding="utf-8-sig"))
-
-    v18 = migrations / "018_fact_snapshots.sql"
-    if v18.exists():
-        db.execute_script(v18.read_text(encoding="utf-8-sig"))
+    db = DatabaseManager(root_dir=str(root_dir))
 
     return db
 
 
 def _insert_trusted_project_fact(db: DatabaseManager, *, project_id: str, fact_id: str, statement: str) -> None:
     now = int(time.time())
+    from src.infra.persistence.original_archive import capture_original
+    source=Path(db.root_dir)/(project_id+"-scope.txt")
+    source.write_text(statement,encoding="utf-8")
+    digest,archive,size,mtime=capture_original(str(source),db.root_dir)
+    fid="file_"+project_id
+    did=f"{project_id}_scope_doc"
+    db.upsert_project(project_id=project_id,name=project_id,root=str(source.parent))
+    db.execute("INSERT INTO file_registry(file_id,project_id,first_seen_path,created_at) VALUES (?,?,?,?)",(fid,project_id,str(source),now))
+    db.execute("INSERT INTO file_versions(file_version_id,file_id,sha256,size_bytes,file_ext,imported_at,source_path,archive_relpath) VALUES (?,?,?,?,?,?,?,?)",(digest,fid,digest,size,".txt",now,str(source),archive))
+    db.upsert_document(doc_id=did,project_id=project_id,file_name=source.name,rel_path=source.name,abs_path=str(source),file_ext=".txt",file_hash=digest,created=now,updated=now,meta_json="{}",content_text="")
     db.execute(
         """
         INSERT INTO facts
@@ -73,11 +71,13 @@ def _insert_trusted_project_fact(db: DatabaseManager, *, project_id: str, fact_i
             now,
             now,
             "TEXT",
-            "{}",
+            '{"file_version_id": "%s"}' % digest,
             "project_isolation_test",
             '{"statement": "%s"}' % statement,
         ),
     )
+    db.execute("INSERT INTO fact_inputs(fact_id,file_version_id,input_kind,location_json) VALUES (?,?,?,?)",(fact_id,digest,"evidence","{}"))
+    db.commit()
 
 
 def _combined_answer_payload(result):

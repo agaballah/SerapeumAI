@@ -144,7 +144,8 @@ class IngestFileJob(Job):
                     for h in info.get("ocr_holds",[]))
             from src.engine.extractors.legacy_office import executable as legacy_executable
             retry_legacy = bool(prior and prior[0]=="PARTIAL" and json.loads(prior[1] or "{}").get("legacy_conversion_pending") and legacy_executable())
-            if not retry_ocr and not retry_legacy:
+            needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
+            if not retry_ocr and not retry_legacy and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 return {"status": "unchanged", "version_id": version_id}
 

@@ -847,6 +847,7 @@ class DatabaseManager:
         doc_id: str,
         blocks: List[Dict[str, Any]],
         source_type: str = "pdf",
+        file_version_id: Optional[str] = None,
     ) -> None:
         """
         Replace all blocks for a document with the provided list.
@@ -884,6 +885,7 @@ class DatabaseManager:
                         text,
                         b.get("source_type") or source_type,
                         ts,
+                        file_version_id,
                     )
                 )
 
@@ -893,12 +895,51 @@ class DatabaseManager:
                     INSERT OR REPLACE INTO doc_blocks(
                         doc_id, block_id, page_index,
                         heading_title, heading_number, level,
-                        text, source_type, created_at
+                        text, source_type, created_at, file_version_id
                     )
-                    VALUES (?,?,?,?,?,?,?,?,?)
+                    VALUES (?,?,?,?,?,?,?,?,?,?)
                     """,
                     rows,
                 )
+
+    def search_current_evidence(self, query: str, project_id: Optional[str] = None,
+                                limit: int = 6, native_only: bool = False) -> List[Dict[str, Any]]:
+        """FTS retrieval scoped to an exact current, archived file version.
+
+        Unbound migrated blocks and still-pending/cross-project revisions
+        cannot feed a model. OCR and converted records are review-only.
+        """
+        import re
+        project_id=project_id or self.project_id
+        if not project_id:
+            return []
+        terms=list(dict.fromkeys(re.findall(r"[^\W_]+",query,flags=re.UNICODE)))[:12]
+        terms=[t for t in terms if len(t)>=2]
+        if not terms:
+            return []
+        fts=" OR ".join('"'+t+'"' for t in terms)
+        sql="""SELECT b.doc_id,b.block_id,b.page_index,b.heading_title AS location,
+                      b.text,b.source_type,b.file_version_id,fv.source_path,fv.sha256,fv.archive_relpath,
+                      er.status AS extraction_status
+               FROM doc_blocks_fts JOIN doc_blocks b
+                   ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
+               JOIN documents d ON d.doc_id=b.doc_id
+               JOIN file_versions fv ON fv.file_version_id=b.file_version_id
+                   AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
+               JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+               JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+               WHERE doc_blocks_fts MATCH ? AND d.project_id=?
+                 AND fv.archive_relpath IS NOT NULL AND er.status IN ('SUCCESS','PARTIAL')"""
+        params=[fts,project_id]
+        if native_only:
+            sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS'"
+        sql+=" ORDER BY bm25(doc_blocks_fts) LIMIT ?"
+        params.append(limit)
+        try:
+            return [dict(row) for row in self._query(sql,tuple(params))]
+        except Exception:
+            logger.exception("Version-bound evidence retrieval failed closed")
+            return []
 
     def search_doc_blocks(
         self,
@@ -1210,7 +1251,7 @@ class DatabaseManager:
                            element_type: Optional[str] = None,
                            level: Optional[str] = None,
                            count_only: bool = False,
-                           limit: int = 20) -> List[Dict[str, Any]]:
+                           limit: int = 20, name_contains: Optional[str] = None) -> List[Dict[str, Any]]:
         """Use version-bound IFC extraction, not the legacy unbound BIM projection.
 
         Counts are grouped by model version to avoid summing overlapping models.
@@ -1237,6 +1278,9 @@ class DatabaseManager:
         if level:
             sql += " AND s.name=?"
             params.append(level)
+        if name_contains:
+            sql += " AND e.name LIKE ?"
+            params.append("%"+name_contains+"%")
         if count_only:
             sql += " GROUP BY e.file_version_id,fv.source_path ORDER BY fv.source_path"
         else:
@@ -1561,7 +1605,9 @@ class DatabaseManager:
     def query_p6_evidence(self, file_version_id: Optional[str] = None,
                           is_critical: Optional[bool] = None,
                           count_only: bool = False,
-                          limit: int = 40) -> List[Dict[str, Any]]:
+                          limit: int = 40, status: Optional[str] = None,
+                          start_after: Optional[str] = None, finish_before: Optional[str] = None,
+                          activity_contains: Optional[str] = None) -> List[Dict[str, Any]]:
         """Version-bound raw schedule records; criticality is float-derived only."""
         fields=("a.file_version_id, fv.source_path, COUNT(*) AS count" if count_only else "a.*, fv.source_path")
         sql=f"""SELECT {fields} FROM p6_activities a
@@ -1577,6 +1623,13 @@ class DatabaseManager:
                          AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256)"""
         if is_critical is not None:
             sql+=" AND a.total_float IS NOT NULL AND a.total_float"+("<=0" if is_critical else ">0")
+        for field,op,value in (("status_code","=",status),("start_date",">=",start_after),("finish_date","<=",finish_before)):
+            if value:
+                sql+=f" AND a.{field}{op}?"
+                params.append(value)
+        if activity_contains:
+            sql+=" AND (a.name LIKE ? OR a.code LIKE ?)"
+            params.extend(["%"+activity_contains+"%"]*2)
         if count_only:
             sql+=" GROUP BY a.file_version_id,fv.source_path ORDER BY fv.source_path"
         else:

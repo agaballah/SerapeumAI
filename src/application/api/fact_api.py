@@ -117,7 +117,7 @@ class FactQueryAPI:
         rows = self._query_certified_raw(
             f"SELECT * FROM facts WHERE fact_type=? AND subject_id=? "
             f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) "
-            + (self._current_document_fact_clause() if fact_type.startswith("document.") else "")
+            + (self._current_document_fact_clause() if fact_type.startswith("document.") else self._current_source_fact_clause() if fact_type.startswith(("bim.","schedule.")) else "")
             + " ORDER BY created_at DESC LIMIT 1",
             (fact_type, subject_id),
         )
@@ -163,6 +163,8 @@ class FactQueryAPI:
                     params += (project_id,)
                 if req_type.startswith("document."):
                     sql += self._current_document_fact_clause()
+                elif req_type.startswith(("bim.","schedule.")):
+                    sql += self._current_source_fact_clause()
                 sql += " LIMIT 1"
 
                 exists = self.db.execute(sql, params).fetchone()
@@ -468,7 +470,7 @@ class FactQueryAPI:
             # Explicit PDF file-version requests are distinct from logical
             # fact snapshots. Both must remain narrow; never fall back to the
             # entire project's trusted facts.
-            if str(fact_type).startswith("document."):
+            if str(fact_type).startswith(("document.","bim.","schedule.")):
                 scope = "SELECT fv.file_version_id FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=?"
                 args = [snapshot_id]
                 if project_id:
@@ -492,10 +494,22 @@ class FactQueryAPI:
                     sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
         elif str(fact_type).startswith("document."):
             sql += self._current_document_fact_clause()
+        elif str(fact_type).startswith(("bim.","schedule.")):
+            sql += self._current_source_fact_clause()
         if str(fact_type).startswith("document."):
             sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
         sql += f" ORDER BY created_at DESC LIMIT {limit}"
         return self._query_certified_raw(sql, tuple(params))
+
+    @staticmethod
+    def _current_source_fact_clause() -> str:
+        return """ AND EXISTS (
+            SELECT 1 FROM fact_inputs fi JOIN file_versions fv ON fv.file_version_id=fi.file_version_id
+            JOIN file_registry fr ON fr.file_id=fv.file_id
+            JOIN documents d ON d.abs_path=fv.source_path AND d.file_hash=fv.sha256 AND d.project_id=fr.project_id
+            WHERE fi.fact_id=facts.fact_id AND fr.project_id=facts.project_id
+            AND json_extract(facts.as_of_json,'$.file_version_id')=fv.file_version_id
+        )"""
 
     @staticmethod
     def _current_document_fact_clause() -> str:

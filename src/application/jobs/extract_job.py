@@ -292,7 +292,7 @@ class ExtractJob(Job):
                         blocks.append({"block_id":f"{doc_id}_native_{index}",
                                        "page_index":ordinal,"heading_title":location,
                                        "source_type":kind,"text":text})
-                db.insert_doc_blocks(doc_id, blocks, source_type=self.extractor_name)
+                db.insert_doc_blocks(doc_id, blocks, source_type=self.extractor_name,file_version_id=self.file_version_id)
 
             # 6. Success or recorded coverage hold
             end_ts = db._ts()
@@ -545,7 +545,7 @@ class ExtractJob(Job):
                 db.insert_doc_blocks(
                     doc_id=doc_id,
                     blocks=blocks,
-                    source_type="pdf"
+                    source_type="pdf",file_version_id=self.file_version_id
                 )
                 logger.info(f"Inserted {len(blocks)} blocks for doc {doc_id}")
 

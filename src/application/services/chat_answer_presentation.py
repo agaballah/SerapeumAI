@@ -195,7 +195,7 @@ def _score_text_for_query(query: str, text: str) -> int:
 
 
 def _humanize_extraction(item: Dict[str, Any], query: str) -> Dict[str, Any]:
-    page = _page_label(item.get("page_index"))
+    page = item.get("location") or _page_label(item.get("page_index"))
     source_name = _source_basename(item.get("source_path"))
     chip = f"Extraction {page}".strip()
     excerpt = _trim(item.get("text"), 150)
@@ -205,7 +205,7 @@ def _humanize_extraction(item: Dict[str, Any], query: str) -> Dict[str, Any]:
     return {
         "chip": chip,
         "text": excerpt,
-        "details": _join_bits(provenance, source_name),
+        "details": _join_bits(provenance, source_name, item.get("file_version_id")),
         "source_class": "extracted_evidence",
         "copy_text": _trim(item.get("text"), 320),
         "score": _score_text_for_query(query, excerpt),

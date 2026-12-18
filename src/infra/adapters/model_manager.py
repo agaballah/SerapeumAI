@@ -52,7 +52,7 @@ class ModelManager:
             if task in self._models:
                 return self._models[task]
 
-            from src.utils.hardware_utils import reserve_vram, check_resource_availability
+            from src.utils.hardware_utils import check_resource_availability, get_gpu_info
             tier = task # Use task name as tier hint
             if not check_resource_availability(tier):
                 logger.error(f"Insufficient VRAM to load {task} model: {model_path}")
@@ -63,7 +63,7 @@ class ModelManager:
             logger.info(f"Loading '{task}' model from {model_path}...")
             self._models[task] = Llama(
                 model_path=model_path,
-                n_gpu_layers=33,
+                n_gpu_layers=33 if get_gpu_info().get('available') else 0,
                 n_ctx=4096,
                 verbose=False,
             )

@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS doc_blocks (
     text TEXT NOT NULL,
     source_type TEXT NOT NULL DEFAULT 'pdf',
     created_at INTEGER,
+    file_version_id TEXT,
     UNIQUE(doc_id, block_id)
 );
 

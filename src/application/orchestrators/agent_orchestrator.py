@@ -137,14 +137,8 @@ class AgentOrchestrator:
         Step 4: Conflict disclosure
         Step 5: LLM narrates from certified context first
         """
-        # ── Step 0: Resolve snapshot ─────────────────────────────────────
-        if not snapshot_id:
-            try:
-                snapshot_id = self.db.get_or_create_snapshot(project_id)
-                logger.info(f"[AgentOrchestrator] snapshot={snapshot_id} project={project_id}")
-            except Exception as e:
-                logger.warning(f"[AgentOrchestrator] Snapshot resolution failed: {e}")
-
+        # Mounted chat is live; only an explicitly requested snapshot may
+        # select historical facts. Do not freeze current revision on first query.
         # ── Step 1: Coverage Gate (informational) ─────────────────────
         coverage: Dict[str, Any] = {
             "is_complete": False,
@@ -179,6 +173,7 @@ class AgentOrchestrator:
 
         # ── Step 3: Lower provenance lanes ──────────────────────────────
         extracted_evidence = self._retrieve_extracted_evidence(query=query, project_id=project_id)
+        citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only"} for e in extracted_evidence]
         linked_support = self._retrieve_linked_support(query=query, project_id=project_id)
         ai_lane = self._build_ai_generated_lane(
             query=query,
@@ -298,7 +293,7 @@ class AgentOrchestrator:
         if q in {"scope", "project scope", "scope summary", "summarize scope"}:
             return ["scope", "work", "project"]
 
-        terms = [t for t in re.findall(r"[a-z0-9_]+", q) if len(t) >= min_len]
+        terms = [t for t in re.findall(r"[^\W_]+", q) if len(t) >= min_len]
         deduped: List[str] = []
         seen = set()
         for term in terms:
@@ -327,178 +322,30 @@ class AgentOrchestrator:
         return text[: limit - 3].rstrip() + "..."
 
     def _retrieve_extracted_evidence(self, query: str, project_id: str, limit: int = 6) -> List[Dict[str, Any]]:
-        terms = self._extract_query_terms(query)
-        if not terms:
-            return []
-
-        evidence: List[Dict[str, Any]] = []
-        seen = set()
-
-        def _add_item(source_path: str, page_index: int, text: str, provenance: str) -> None:
-            text = self._trim_text(text, limit=420)
-            if not text:
-                return
-            key = (source_path or "unknown", int(page_index or 0), provenance, text[:160])
-            if key in seen:
-                return
-            seen.add(key)
-            evidence.append(
-                {
-                    "source_path": source_path or "unknown",
-                    "page_index": int(page_index or 0),
-                    "text": text,
-                    "provenance": provenance,
-                }
-            )
-
-        like_terms = [f"%{t}%" for t in terms]
-
-        try:
-            page_expr = "LOWER(COALESCE(p.py_text,'') || ' ' || COALESCE(p.ocr_text,''))"
-            where = " OR ".join([f"{page_expr} LIKE ?" for _ in like_terms])
-            sql = f"""
-                SELECT
-                    COALESCE(d.abs_path, d.file_name, 'unknown') AS source_path,
-                    COALESCE(p.page_index, 0) AS page_index,
-                    COALESCE(NULLIF(p.py_text, ''), COALESCE(p.ocr_text, '')) AS evidence_text,
-                    CASE
-                        WHEN COALESCE(p.py_text, '') <> '' THEN 'deterministic extraction'
-                        ELSE 'OCR / parser output'
-                    END AS provenance
-                FROM pages p
-                LEFT JOIN documents d ON d.doc_id = p.doc_id
-                WHERE d.project_id = ? AND ({where})
-                ORDER BY COALESCE(p.page_index, 0)
-                LIMIT ?
-            """
-            rows = self.db.execute(sql, tuple([project_id] + like_terms + [limit * 2])).fetchall()
-            for row in rows:
-                _add_item(row["source_path"], row["page_index"], row["evidence_text"], row["provenance"])
-                if len(evidence) >= limit:
-                    return evidence[:limit]
-        except Exception as exc:
-            logger.debug("[AgentOrchestrator] Extracted evidence page query failed: %s", exc)
-
-        try:
-            block_expr = "LOWER(COALESCE(b.text,'') || ' ' || COALESCE(b.heading_title,''))"
-            where = " OR ".join([f"{block_expr} LIKE ?" for _ in like_terms])
-            sql = f"""
-                SELECT
-                    COALESCE(fv.source_path, d.file_name, d.abs_path, 'unknown') AS source_path,
-                    COALESCE(b.page_index, 0) AS page_index,
-                    TRIM(COALESCE(b.heading_title, '') || ' ' || COALESCE(b.text, '')) AS evidence_text
-                FROM doc_blocks b
-                LEFT JOIN documents d ON d.doc_id = b.doc_id
-                LEFT JOIN file_versions fv ON d.file_name = fv.source_path OR d.abs_path = fv.source_path
-                WHERE d.project_id = ? AND ({where})
-                ORDER BY COALESCE(b.page_index, 0)
-                LIMIT ?
-            """
-            rows = self.db.execute(sql, tuple([project_id] + like_terms + [limit * 2])).fetchall()
-            for row in rows:
-                _add_item(row["source_path"], row["page_index"], row["evidence_text"], "parser output")
-                if len(evidence) >= limit:
-                    break
-        except Exception as exc:
-            logger.debug("[AgentOrchestrator] Extracted evidence block query failed: %s", exc)
-
-        return evidence[:limit]
+        # The version-bound SQLite index is the authority, never the legacy
+        # mutable page projection or unqualified vector results.
+        rows = self.db.search_current_evidence(query,project_id=project_id,limit=limit)
+        evidence=[]
+        for row in rows:
+            kind=row["source_type"]
+            review_only=("ocr" in kind or "unverified" in kind or row["extraction_status"]!="SUCCESS")
+            item=dict(row)
+            item["location"] = row.get("location") or (f"PDF page {row['page_index']+1}" if kind.startswith("pdf") else "Logical source record")
+            if kind.startswith("pdf"):
+                item["location"]=f"PDF page {row['page_index']+1} | "+item["location"]
+            item["provenance"]="review-only extraction" if review_only else "deterministic extraction (not certified)"
+            evidence.append(item)
+        return evidence
 
     def _retrieve_linked_support(self, query: str, project_id: str, limit: int = 4) -> List[Dict[str, Any]]:
-        terms = self._extract_query_terms(query, min_len=2, max_terms=6)
-        if not terms:
-            return []
-
-        try:
-            from src.domain.intelligence.truth_graph import TruthGraphService
-        except Exception as exc:
-            logger.debug("[AgentOrchestrator] TruthGraphService unavailable: %s", exc)
-            return []
-
-        graph = TruthGraphService(self.db)
-        rows = []
-        try:
-            where = " OR ".join(["LOWER(value) LIKE ?" for _ in terms])
-            sql = f"SELECT id, entity_type, value FROM entity_nodes WHERE project_id = ? AND ({where}) LIMIT ?"
-            params = [project_id] + [f"%{t}%" for t in terms] + [limit]
-            rows = self.db.execute(sql, tuple(params)).fetchall()
-        except Exception as exc:
-            logger.debug("[AgentOrchestrator] Linked support base query failed: %s", exc)
-            return []
-
-        support: List[Dict[str, Any]] = []
-        seen = set()
-        for row in rows:
-            node = dict(row)
-            try:
-                neighbors = graph.get_neighbors(int(node.get("id")))
-            except Exception:
-                neighbors = []
-            if not neighbors:
-                continue
-            sample = neighbors[:2]
-            for nb in sample:
-                key = (node.get("value"), nb.get("value"), nb.get("rel_type"))
-                if key in seen:
-                    continue
-                seen.add(key)
-                support.append(
-                    {
-                        "entity_type": node.get("entity_type", "entity"),
-                        "entity_value": self._trim_text(node.get("value"), 140),
-                        "relation": nb.get("rel_type", "linked_to"),
-                        "neighbor_type": nb.get("entity_type", "entity"),
-                        "neighbor_value": self._trim_text(nb.get("value"), 140),
-                        "confidence_tier": nb.get("confidence_tier") or "unknown",
-                    }
-                )
-                if len(support) >= limit:
-                    return support
-        return support
+        # Legacy graph nodes/links have doc IDs but no immutable source
+        # version. Do not let stale associations enter an engineering answer.
+        return []
 
     def _retrieve_ai_analysis_support(self, query: str, project_id: str, limit: int = 4) -> List[Dict[str, Any]]:
-        terms = self._extract_query_terms(query)
-        if not terms:
-            return []
-
-        results: List[Dict[str, Any]] = []
-        seen = set()
-        try:
-            summary_expr = "LOWER(COALESCE(p.page_summary_detailed,'') || ' ' || COALESCE(p.page_summary_short,''))"
-            where = " OR ".join([f"{summary_expr} LIKE ?" for _ in terms])
-            sql = f"""
-                SELECT
-                    COALESCE(d.abs_path, d.file_name, 'unknown') AS source_path,
-                    COALESCE(p.page_index, 0) AS page_index,
-                    COALESCE(NULLIF(p.page_summary_detailed, ''), COALESCE(p.page_summary_short, '')) AS ai_text
-                FROM pages p
-                LEFT JOIN documents d ON d.doc_id = p.doc_id
-                WHERE d.project_id = ? AND ({where})
-                ORDER BY COALESCE(p.page_index, 0)
-                LIMIT ?
-            """
-            rows = self.db.execute(sql, tuple([project_id] + [f"%{t}%" for t in terms] + [limit * 2])).fetchall()
-            for row in rows:
-                ai_text = self._trim_text(row["ai_text"], 360)
-                if not ai_text:
-                    continue
-                key = (row["source_path"], int(row["page_index"] or 0), ai_text[:160])
-                if key in seen:
-                    continue
-                seen.add(key)
-                results.append(
-                    {
-                        "source_path": row["source_path"],
-                        "page_index": int(row["page_index"] or 0),
-                        "text": ai_text,
-                        "provenance": "stored AI page analysis",
-                    }
-                )
-                if len(results) >= limit:
-                    break
-        except Exception as exc:
-            logger.debug("[AgentOrchestrator] AI analysis support query failed: %s", exc)
-        return results
+        # Mutable page summaries do not carry a completed inference version.
+        # Keep them available in inspection UI, not as answer evidence.
+        return []
 
     def _generate_query_time_synthesis(
         self,
@@ -519,7 +366,7 @@ class AgentOrchestrator:
             for fact in trusted_facts[:6]
         ]
         evidence_lines = [
-            f"- {item.get('provenance')}: {item.get('source_path')} p.{int(item.get('page_index', 0)) + 1} — {item.get('text')}"
+            f"- {item.get('provenance')}: {item.get('source_path')} | {item.get('location')} | version {item.get('file_version_id')} — {item.get('text')}"
             for item in extracted_evidence[:4]
         ]
         linked_lines = [
@@ -766,7 +613,7 @@ class AgentOrchestrator:
             return {"facts": [], "count": 0, "has_candidate_data": False}
 
         try:
-            evidence_items = self.rag.retrieve_evidence(query, limit=6)
+            evidence_items = self.rag.retrieve_evidence(query, limit=6,project_id=project_id)
         except Exception as e:
             logger.warning("[AgentOrchestrator] Evidence retrieval failed: %s", e)
             evidence_items = []
