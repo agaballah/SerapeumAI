@@ -200,9 +200,7 @@ def inspect_context(db):
 
 def exercise_engineering_context(proc,main,db,cycle):
     main.set_focus()
-    point=wait(lambda:locate_text(main,"Expert Chat",f"{cycle}-expert-chat"),"Expert Chat control",25)
-    click(coords=point)
-    point=wait(lambda:locate_text(main,"Engineering context",f"{cycle}-context-control"),"Engineering context button",25)
+    point=wait(lambda:locate_text(main,"Project Context",f"{cycle}-context-control"),"Project Context button",25)
     click(coords=point)
     dlg=wait(lambda:window(proc.pid,"Project engineering context"),"Engineering context dialog",25)
     dlg.set_focus()
@@ -265,6 +263,14 @@ def one_cycle(cycle):
                 main = window(proc.pid, "Serapeum AI | Engineering Truth Engine")
                 if main:
                     screenshot(main, f"{cycle}-failure")
+                    _,image=screenshot(main,f"{cycle}-failure-ocr")
+                    labels,_=ocr(np.array(image))
+                    record("visible-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (labels or [])])
+                    for visible in desktop.windows(process=proc.pid,visible_only=True):
+                        if "Project engineering context" in visible.window_text():
+                            _,dialog_image=screenshot(visible,f"{cycle}-context-failure-ocr")
+                            dialog_labels,_=ocr(np.array(dialog_image))
+                            record("visible-context-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (dialog_labels or [])])
                     record("window-tree", cycle=cycle, controls=[
                         {"name": c.window_text(), "class": c.class_name()}
                         for c in main.descendants()[:100]])

@@ -204,6 +204,10 @@ class MainApp(ctk.CTk):
         self.btn_docs = self._nav_btn("Documents", "documents", 4)
         self.btn_chat = self._nav_btn("Expert Chat", "chat", 5)
         self.btn_truth_map = self._nav_btn("Truth Map", "truth_map", 6)
+        self.btn_project_context = ctk.CTkButton(self.frame_sidebar,text="Project Context",command=self._open_engineering_context,
+                          fg_color=Theme.BG_DARKER,bg_color=Theme.BG_DARKER,border_width=1,border_color=Theme.BG_DARK,
+                          text_color=Theme.TEXT_MAIN,hover_color=Theme.BG_DARK,font=Theme.FONT_BODY,anchor="w")
+        self.btn_project_context.grid(row=7,column=0,padx=15,pady=3,sticky="ew")
 
         # Primary Action
         # Packet A — State contract freeze:
@@ -344,6 +348,12 @@ class MainApp(ctk.CTk):
         if page:
             page.tkraise()
             page.on_show()
+
+    def _open_engineering_context(self):
+        page=self.pages.get('chat')
+        if page:
+            self.show_page('chat')
+            page.show_engineering_context()
 
     def _open_project_dialog(self):
          from tkinter import filedialog
