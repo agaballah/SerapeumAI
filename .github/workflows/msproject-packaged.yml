@@ -1,0 +1,79 @@
+name: Microsoft Project packaged Windows acceptance
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/msproject-packaged.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-schedule-gui:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      # Exact tested base and helper from the same production head 51929a6.
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50371430948'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify identical detached candidate
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '38810F028B2A14EF9F0BE627FDB6BC1F10AA2C638928D9A49DB0FB637F41F127') { throw "Base zip hash mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'AA7F34A8FC3F1DAD73E87D4732869998E4A82C00E263EA16CB28D441CA9FDF63') { throw "Base app hash mismatch" }
+          $helperRoot=Join-Path $app "_internal/native_readers/mpp"
+          New-Item -ItemType Directory -Force -Path $helperRoot | Out-Null
+          "NATIVE_HELPER_ROOT=$helperRoot" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - uses: actions/download-artifact@v4
+        with:
+          name: mpp-helper-internal
+          run-id: '50371430925'
+          github-token: ${{ github.token }}
+          path: ${{ env.NATIVE_HELPER_ROOT }}
+      - name: Verify helper identity and prepare GUI harness
+        shell: pwsh
+        run: |
+          foreach ($file in @("runtime/bin/java.exe","classes/MppReader.class","lib/mpxj-16.11.0.jar")) {
+            $path=Join-Path $env:NATIVE_HELPER_ROOT $file
+            if (!(Test-Path $path)) { throw "Missing helper $file" }
+            Write-Host "$file SHA256 $((Get-FileHash $path).Hash)"
+          }
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependency setup failed" }
+      - name: Prepare exact pinned public Microsoft Project source pairs
+        shell: pwsh
+        run: |
+          python scripts/native_readers/mpp/prepare_fixtures.py fixtures
+          if ($LASTEXITCODE -ne 0) { throw "Source fixture download failed" }
+      - name: Open actual application, copy native MPP and independent XML, inspect, backup, restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_MPP_GUI_FIXTURES=(Resolve-Path fixtures).Path
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Microsoft Project packaged application acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpp-packaged-gui-evidence
+          path: evidence/
+          retention-days: 3

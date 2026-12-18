@@ -27,6 +27,9 @@ original.write_text("Synthetic fixture. No project or customer data.\n", encodin
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
+schedule_fixtures = Path(os.environ['SERAPEUM_MPP_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_MPP_GUI_FIXTURES') else None
+schedule_names={'plan-source.mpp':'task-links.mpp','plan-source.xml':'task-links.xml'}
+schedule_first_receipts=None
 native_names={'native-geometry.dwg':'sample-bracket.dwg','native-model.rvt':'2024_Core_Interior.rvt','native-family.rfa':'Column_Sqaure.rfa'}
 pdf_source = project / 'Technical-Scope.pdf'
 if sync_test:
@@ -378,6 +381,67 @@ def exercise_native_gui(proc,main,db,cycle):
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-native-dashboard"),"Dashboard",25))
     return receipts
 
+def inspect_schedule_gui_db(db):
+    receipts={}
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        for name,fixture in schedule_names.items():
+            path=project/name
+            row=conn.execute("""SELECT fv.file_version_id,fv.sha256,fv.archive_relpath,er.status,er.diagnostics_json
+                FROM file_versions fv JOIN extraction_runs er ON fv.file_version_id=er.file_version_id
+                WHERE fv.source_path=? ORDER BY er.rowid DESC LIMIT 1""",(str(path),)).fetchone()
+            if not row or row[3]!="PARTIAL":
+                return None
+            info=json.loads(row[4])
+            assert info["schedule_status"]=="REVIEW_ONLY",info
+            expected=hashlib.sha256((schedule_fixtures/fixture).read_bytes()).hexdigest()
+            assert expected==row[1]==hashlib.sha256(path.read_bytes()).hexdigest()
+            assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
+            if name.endswith(".mpp"):
+                assert info["source_kind"]=="MPP_DERIVATIVE"
+                assert hashlib.sha256((db.parent/info["derivative_archive_relpath"]).read_bytes()).hexdigest()==info["derivative_sha256"]
+            else:
+                assert info["source_kind"]=="MSPDI_SOURCE"
+                assert not info.get("derivative_sha256")
+            all_rows=conn.execute("SELECT record_kind,source_uid,raw_json FROM mspdi_records WHERE file_version_id=? ORDER BY ordinal",(row[0],)).fetchall()
+            assert all_rows and info["critical_path_status"]=="NOT_COMPUTED"
+            tasks=[json.loads(r[2]) for r in all_rows if r[0]=="task" and r[1]!="0"]
+            relations=[json.loads(r[2]) for r in all_rows if r[0]=="relation"]
+            assert len(tasks)==16 and len(relations)==8
+            assert conn.execute("SELECT COUNT(*) FROM p6_activities").fetchone()[0]==0
+            assert conn.execute("SELECT COUNT(*) FROM fact_inputs WHERE file_version_id=?",(row[0],)).fetchone()[0]==0
+            receipts[name]={"source":expected,"derivative":info.get("derivative_sha256"),"count":len(all_rows),"version":row[0],
+                "record_sha":hashlib.sha256(json.dumps(all_rows).encode()).hexdigest()}
+    return receipts
+
+def exercise_schedule_gui(proc,main,db,cycle):
+    global schedule_first_receipts
+    if cycle=="first":
+        for name,fixture in schedule_names.items():
+            shutil.copy2(schedule_fixtures/fixture,project/name)
+    receipts=wait(lambda:inspect_schedule_gui_db(db),"real MPP and independent MSPDI source ingest",180)
+    wait(lambda:inspect_synced(db),"schedule worker queue settled",60)
+    if cycle=="first":
+        schedule_first_receipts=receipts
+    else:
+        assert receipts==schedule_first_receipts,(cycle,receipts,schedule_first_receipts)
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-schedule-docs"),"Documents tab",25))
+    for name in schedule_names:
+        click(coords=wait(lambda:locate_prefix(main,name,cycle+"-schedule-file",receipts[name]["version"][:8]),"schedule exact row "+name,30))
+        dlg=wait(lambda:window(proc.pid,"File Inspector"),"schedule file inspector",25)
+        dlg.set_focus()
+        time.sleep(0.8)
+        def visible_review():
+            _,img=screenshot(dlg,cycle+"-"+name+"-review")
+            labels,_=ocr(np.array(img))
+            controls=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
+            labeltext=(controls+" "+" ".join(str(row[1]) for row in labels or [])).lower().replace("-"," ")
+            return "review only" in labeltext and "critical path" in labeltext and "not computed" in labeltext
+        wait(visible_review,"visible schedule review-only inspector "+name,20)
+        dlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"File Inspector"),"close schedule inspector",20)
+        record("schedule-file-inspector-review-only",cycle=cycle,filename=name,**receipts[name])
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-schedule-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -406,6 +470,8 @@ def one_cycle(cycle):
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
             if native_fixtures:
                 exercise_native_gui(proc,main,db,cycle)
+            if schedule_fixtures:
+                exercise_schedule_gui(proc,main,db,cycle)
             if cycle=="first":
                 exercise_auto_intake(main,db)
             else:
@@ -481,7 +547,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0), before_jobs
+    assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():
