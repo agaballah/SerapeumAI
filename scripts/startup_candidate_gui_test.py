@@ -595,8 +595,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         controls=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
         return (controls+" "+" ".join(str(row[1]) for row in labels or [])).lower()
     def open_exact(name,digest):
-        click(coords=wait(lambda:locate_text(main,"Clear filter",cycle+"-clear-filter"),"clear version filter",20))
-        # Clear can leave the CTk entry focused and hide placeholder text.
+        # The CTk entry placeholder can be absent while focused.
         # The fixed 340-pixel field sits immediately left of Find version.
         # Click the center-right part of that actual field using its button anchor.
         find=wait(lambda:locate_text(main,"Find version",cycle+"-find-version"),"find version button",20)
@@ -659,7 +658,10 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"File Inspector"),"close exact inspector",20)
         record("exact-source-inspector",cycle=cycle,kind=tag,source=name,version=digest)
-    click(coords=wait(lambda:locate_text(main,"Clear filter",cycle+"-clear-final"),"clear version filter",20))
+    find=wait(lambda:locate_text(main,"Find version",cycle+"-clear-final"),"find version button",20)
+    click(coords=(find[0]-150,find[1]))
+    send_keys("^a{BACKSPACE}")
+    click(coords=find)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-exact-dashboard"),"Dashboard",25))
 
 def one_cycle(cycle):

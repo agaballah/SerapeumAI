@@ -109,6 +109,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             fg_color=Theme.BG_DARKER,
             border_width=1,
             border_color=Theme.BG_DARK,
+            wrap="word",
         )
         txt.pack(fill="both", expand=True, padx=5, pady=5)
         return txt

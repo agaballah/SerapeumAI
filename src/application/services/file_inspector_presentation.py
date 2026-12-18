@@ -508,6 +508,9 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    # A compact source-locator index precedes verbose records. IDs and long
+    # JSON fields otherwise push engineering names outside the visible viewport.
+    index=["Source record index (preview only):"]
     for table in tables:
         if not _query_one(db,"SELECT name FROM sqlite_master WHERE type='table' AND name=?",(table,)):
             continue
@@ -535,10 +538,29 @@ def build_versioned_inspector_payload(db,version,page_no=None):
             order="sheet_name,row_index" if table=="register_rows" else "rowid"
             records=_query_rows(db,f"SELECT * FROM {table} WHERE file_version_id=? ORDER BY {order} LIMIT 100",(vid,))
             raw.append(f"--- {table}: {cnt} stored, {len(records)} displayed ---")
-            for row in records:
+            for i,row in enumerate(records,1):
                 for k in list(row):
                     if k.endswith("_json"): row[k]=_safe_json(row[k])
-                raw.append(json.dumps(row,ensure_ascii=False,default=str))
+                # Show identifying source fields without inventing or
+                # substituting any source value. Full record follows below.
+                labels=[f"{key}={row[key]}" for key in
+                          ("name","entity_type","task_name","task_code","activity_name","activity_id",
+                           "layer","layer_name","handle","block_name","code","sheet_name","row_index","record_type")
+                          if row.get(key) not in (None,"")]
+                if table=="register_rows":
+                    for key in ("data_json","row_data_json","raw_json"):
+                        fields=row.get(key)
+                        if isinstance(fields,dict):
+                            # Brief preview of stored scalar values, full data
+                            # incl. formulas and metadata below.
+                            labels.extend(f"{k}={str(v)[:96]}" for k,v in list(fields.items())[:6]
+                                          if isinstance(v,(str,int,float)) and v!="")
+                if labels:
+                    index.append(f"{table} #{i}: "+" | ".join(labels))
+                raw.append(f"--- {table} record {i} ---")
+                raw.append(json.dumps(row,indent=2,ensure_ascii=False,default=str))
+    if len(index)>1:
+        raw=raw[:3]+index+["","Full source records:"]+raw[3:]
     if page_no is not None and location is None:
         raise ValueError("Cited page unavailable in exact source version")
     summaries.append("Stored coverage: "+json.dumps(counts))

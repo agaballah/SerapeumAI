@@ -108,7 +108,9 @@ def test_real_dxf_worker_raw_evidence_no_unregistered_builder(tmp_path):
         assert status in ("SUCCESS","PARTIAL")
         assert json.loads(raw)["drawing_fact_status"]=="RAW_CAD_ONLY_NO_AUTOMATIC_FACT_BUILDER"
         assert not db.execute("SELECT 1 FROM job_queue WHERE type_name='BUILD_FACTS'").fetchone()
-        assert "WALLS" in build_file_inspector_payload(db,file_version_id=digest)["raw_deterministic_extraction"]
+        raw=build_file_inspector_payload(db,file_version_id=digest)["raw_deterministic_extraction"]
+        assert "WALLS" in raw and "Source record index" in raw
+        assert raw.index("WALLS")<raw.index("Full source records:")
         print("DXF_REAL_WORKER_RAW_ONLY_PASS")
     finally:
         db.close_all_connections()
