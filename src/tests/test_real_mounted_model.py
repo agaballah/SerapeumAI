@@ -89,7 +89,8 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 rid=StandardsDatabase(global_db.db_path).import_reference_document(str(rule),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
                 manager.pin_standard("offline",selected["id"],global_db,rid)
                 volume=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
-                assert volume["state"]=="PROPOSED",volume
+                print("Synthetic quantity workflow result",volume["state"],volume["reason"],"proposal",volume.get("model_proposal"),"inputs",volume.get("inputs"))
+                assert volume["state"]=="PROPOSED",volume["reason"]
                 assert volume["result"]["computed_result"]=="30" and len(volume["audit_events"])==4,volume
                 print("Actual model selected source quotes; deterministic tools produced 30 m3, pending human review")
             finally:

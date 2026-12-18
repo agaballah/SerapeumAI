@@ -4,6 +4,8 @@ on:
     branches: [task/startup-windows]
     paths-ignore:
       - '.github/workflows/startup-candidate-interactive.yml'
+      - 'src/tests/test_real_mounted_model.py'
+      - '.github/workflows/local-model-evidence.yml'
       - '.github/workflows/document-evidence-windows.yml'
       - 'src/tests/test_document_evidence_native_windows.py'
   workflow_dispatch:
