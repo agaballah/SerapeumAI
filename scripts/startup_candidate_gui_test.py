@@ -144,7 +144,7 @@ def open_project(proc, main, cycle):
     return db
 
 def inspect_synced(db):
-    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
         jobs = conn.execute("SELECT type_name,status,error_text,payload_json FROM job_queue").fetchall()
         if not jobs or any(r[1] in ('PENDING','RUNNING') for r in jobs):
             return None
@@ -232,7 +232,7 @@ def one_cycle(cycle):
 def inspect(db):
     if not db.exists():
         raise RuntimeError("Project database not preserved")
-    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
         integrity = conn.execute("PRAGMA integrity_check").fetchall()
         if integrity != [("ok",)]:
             raise RuntimeError(f"Integrity check failed: {integrity}")
@@ -259,8 +259,16 @@ if sync_test:
     saved=backup/".serapeum"/first.name
     with closing(sqlite3.connect(first)) as live, closing(sqlite3.connect(saved)) as destination:
         live.backup(destination)
-    project.rename(displaced)
-    assert not project.exists()
+    # Windows can briefly retain handles after process exit. Every SQLite
+    # reader above is explicitly closed; wait only for transient sharing locks.
+    def displace_project():
+        try:
+            project.rename(displaced)
+            return True
+        except PermissionError:
+            return False
+    wait(displace_project, "release synthetic project handles after clean exit", 20)
+    assert not project.exists() and displaced.is_dir()
     shutil.copytree(backup,project)
     restored_db=project/".serapeum"/first.name
     before_jobs=inspect_synced(restored_db)
