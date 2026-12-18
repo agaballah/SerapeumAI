@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - name: Install official Kaggle CLI without credentials
         shell: bash
-        run: python -m pip install 'kaggle>=1.8.0'
+        run: python -m pip install 'kaggle==1.8.4' 'certifi>=2026.10.19'
       - name: Verify account authorization without revealing token or notebook names
         shell: bash
         env:
@@ -54,6 +54,9 @@ jobs:
              ("permission denied","PERMISSION_ERROR"),("phone verification","PHONE_VERIFICATION")):
               if pattern in data:
                   print("KAGGLE_"+label)
+          for kind in ("AttributeError","KeyError","ImportError","ModuleNotFoundError","TypeError","ValueError","RuntimeError","HTTPError","ConnectionError","JSONDecodeError","SSLError","PermissionError","UnboundLocalError","FileNotFoundError"):
+              if re.search(r"(?m)^"+kind.lower()+r"\s*:",data):
+                  print("KAGGLE_EXCEPTION_"+kind)
           print("KAGGLE_AUTH_OR_API_CHECK_FAILED")
           sys.exit(1)
           PY
