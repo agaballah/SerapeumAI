@@ -72,6 +72,8 @@ class ExcelExtractor(BaseExtractor):
                     "source_path": source_path,
                     "file_name": file_name,
                     "file_size": self._safe_size(source_path),
+                    "partial":ext==".xls",
+                    "coverage_holds":["Legacy binary workbook cache/formulas cannot be distinguished by xlrd"] if ext==".xls" else [],
                 },
                 success=True,
             )
@@ -110,7 +112,7 @@ class ExcelExtractor(BaseExtractor):
                         cell = sheet.cell(row_idx, col_idx)
                         value = cell.value
                         if value != "":
-                            row_data[f"col_{col_idx}"] = value
+                            row_data[f"col_{col_idx}"] = {"saved_value":value,"status":"LEGACY_VALUE_OR_CACHE_UNVERIFIED"}
                     if row_data:
                         records.append({
                             "type": "register_row",

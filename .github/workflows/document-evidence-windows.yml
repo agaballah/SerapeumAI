@@ -7,6 +7,7 @@ on:
       - 'src/tests/test_document_evidence_native_windows.py'
       - 'src/tests/test_model_independent_sync.py'
       - 'src/tests/test_offline_document_formats.py'
+      - 'src/tests/test_real_legacy_office.py'
       - 'src/tests/test_real_ifc_revision_evidence.py'
       - 'src/tests/test_iter4_dxf_workflow_smoke.py'
       - 'src/engine/builders/bim_builder.py'
@@ -42,7 +43,7 @@ jobs:
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |
-          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py src/tests/test_dxf_extractor.py src/tests/test_iter4_dxf_workflow_smoke.py src/tests/test_ifc_dependency_contract.py src/tests/test_ifc_extractor_persistence_contract.py src/tests/test_real_ifc_revision_evidence.py --junitxml=document-evidence-results.xml
+          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py src/tests/test_dxf_extractor.py src/tests/test_iter4_dxf_workflow_smoke.py src/tests/test_ifc_dependency_contract.py src/tests/test_ifc_extractor_persistence_contract.py src/tests/test_real_ifc_revision_evidence.py src/tests/test_real_legacy_office.py --junitxml=document-evidence-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Native document evidence acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -90,4 +91,34 @@ jobs:
         with:
           name: actual-local-ocr-report
           path: ocr-results.xml
+          retention-days: 3
+  real-legacy-office:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install local converter and test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Test dependencies failed" }
+          choco install libreoffice-fresh --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Offline LibreOffice installation failed" }
+      - name: Qualify actual legacy binary files through local worker
+        shell: pwsh
+        env:
+          SERAPEUM_TEST_REAL_LEGACY: '1'
+        run: |
+          python -m pytest -v -s --tb=short src/tests/test_real_legacy_office.py --junitxml=legacy-office-results.xml
+          if ($LASTEXITCODE -ne 0) { throw "Legacy evidence qualification failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-office-test-report
+          path: legacy-office-results.xml
           retention-days: 3

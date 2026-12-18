@@ -191,7 +191,10 @@ class DocumentsPage(BasePage):
                     details = json.loads(r[4] or "{}")
                 except (ValueError, TypeError):
                     details = {}
-                if state == "PARTIAL":
+                if state == "PARTIAL" and details.get("unsupported_format"):
+                    status_text = "Archived only - unsupported format"
+                    status_fg = Theme.WARNING
+                elif state == "PARTIAL":
                     status_text = "Partial - review required"
                     status_fg = Theme.WARNING
                 elif state == "FAILED":

@@ -186,7 +186,54 @@ class ExtractJob(Job):
                 db.commit()
             extraction_context["original_source_path"] = source_path
             with extraction_copy(db.root_dir, row["sha256"], archive_relpath, source_path) as archived_copy:
-                result = extractor.extract(archived_copy, context=extraction_context)
+                from src.engine.extractors.legacy_office import LEGACY_FORMATS,convert,executable
+                legacy_ext=str(row["file_ext"]).lower()
+                if legacy_ext in LEGACY_FORMATS:
+                    from src.engine.extractors.base import ExtractionResult
+                    if not executable():
+                        result = extractor.extract(archived_copy,context=extraction_context) if legacy_ext==".xls" else ExtractionResult()
+                        result.metadata.update({"partial":True,"legacy_conversion_pending":True,
+                            "coverage_holds":["Local LibreOffice not installed; binary Office conversion unavailable"]})
+                    else:
+                        target,filter_name=LEGACY_FORMATS[legacy_ext]
+                        with convert(archived_copy,target,filter_name) as (derived,version):
+                            result=extractor.extract(str(derived),context=extraction_context)
+                            if result.success:
+                                digest,relpath,_,_=capture_original(str(derived),db.root_dir)
+                                result.metadata.update({"partial":True,"legacy_conversion_pending":False,
+                                    "converted_sha256":digest,"converted_archive_relpath":relpath,
+                                    "converter":version,"original_format":legacy_ext,
+                                    "coverage_holds":list(result.metadata.get("coverage_holds",[]))+
+                                      ["Converted content requires comparison with original; formulas/cache may change"]})
+                                original_rows={}
+                                if legacy_ext==".xls":
+                                    original=extractor.extract(archived_copy,context=extraction_context)
+                                    if not original.success:
+                                        raise RuntimeError("Original binary workbook values could not be captured")
+                                    original_rows={(rec["data"]["sheet_name"],rec["data"]["row_index"]):rec["data"]["content"]
+                                                   for rec in original.records if rec["type"]=="register_row"}
+                                for rec in result.records:
+                                    data=rec["data"]
+                                    if rec["type"]=="pdf_page":
+                                        meta=data["metadata"]
+                                        if isinstance(meta,str):
+                                            meta=json.loads(meta)
+                                        meta.update({"source_type":"legacy_office_unverified",
+                                            "source_format":legacy_ext,"converted_sha256":digest,
+                                            "evidence_quality":"CONVERTED_UNVERIFIED",
+                                            "location":"Converted "+str(meta.get("location","record"))})
+                                        data["metadata"]=meta
+                                    elif rec["type"]=="register_row":
+                                        key=(data["sheet_name"],data["row_index"])
+                                        data["content"]={"converted_cells":data["content"],
+                                            "original_cached_cells":original_rows.pop(key,{}),
+                                            "status":"LEGACY_CONVERSION_UNVERIFIED"}
+                                for (sheet,row_index),cells in original_rows.items():
+                                    result.records.append({"type":"register_row","data":{"sheet_name":sheet,"row_index":row_index,
+                                        "content":{"original_cached_cells":cells,"status":"LEGACY_CONVERSION_UNVERIFIED"}},
+                                        "provenance":{"source":"xlrd","sheet":sheet,"row":row_index}})
+                else:
+                    result = extractor.extract(archived_copy, context=extraction_context)
             
             if not result.success:
                 raise Exception(f"Extraction failed: {result.diagnostics}")
@@ -219,7 +266,7 @@ class ExtractJob(Job):
                     elif record["type"] == "register_row":
                         location = f"Sheet {data['sheet_name']}, row {data['row_index']}"
                         text = json.dumps(data["content"], ensure_ascii=False, default=str)
-                        kind = "excel"
+                        kind = "legacy_office_unverified" if result.metadata.get("original_format") or result.metadata.get("legacy_conversion_pending") else "excel"
                         ordinal = data["row_index"] - 1
                     else:
                         continue

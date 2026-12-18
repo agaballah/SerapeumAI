@@ -555,7 +555,7 @@ class MainApp(ctk.CTk):
                 dirs[:] = [d for d in dirs if d.casefold() != ".serapeum"]
                 for file in files:
                     ext = os.path.splitext(file)[1].lower()
-                    if ext in [".xer", ".ifc", ".mpp", ".pdf", ".dxf", ".doc", ".docx", ".pptx", ".xls", ".xlsx", ".xlsm", ".txt", ".md", ".log", ".json", ".xml", ".yaml", ".yml", ".csv", ".tsv", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"]:
+                    if ext in [".xer", ".ifc", ".mpp", ".pdf", ".dxf", ".doc", ".docx", ".pptx", ".xls", ".xlsx", ".xlsm", ".txt", ".md", ".log", ".json", ".xml", ".yaml", ".yml", ".csv", ".tsv", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp", ".ppt", ".dwg", ".dgn", ".rvt", ".rfa", ".nwd", ".nwc", ".skp", ".3dm", ".zip", ".rar", ".7z"]:
                         path = os.path.join(root, file)
                         import uuid
                         # Check duplication logic? IngestFileJob handles it? logic is inside job usually

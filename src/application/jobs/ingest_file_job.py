@@ -142,7 +142,9 @@ class IngestFileJob(Job):
                 retry_ocr = any("not installed" in str(h.get("reason","")).lower()
                     or "not in your path" in str(h.get("reason","")).lower()
                     for h in info.get("ocr_holds",[]))
-            if not retry_ocr:
+            from src.engine.extractors.legacy_office import executable as legacy_executable
+            retry_legacy = bool(prior and prior[0]=="PARTIAL" and json.loads(prior[1] or "{}").get("legacy_conversion_pending") and legacy_executable())
+            if not retry_ocr and not retry_legacy:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 return {"status": "unchanged", "version_id": version_id}
 
@@ -162,6 +164,7 @@ class IngestFileJob(Job):
             ".doc": "word",
             ".docx": "word",
             ".pptx": "pptx",
+            ".ppt": "pptx",
             ".xls": "excel",
             ".xlsx": "excel",
             ".xlsm": "excel",
@@ -193,6 +196,10 @@ class IngestFileJob(Job):
             )
             manager.submit(extract_job)
             logger.info(f"Triggered ExtractJob for {filename}")
+        else:
+            db.execute("""INSERT INTO extraction_runs (run_id,file_version_id,extractor_id,extractor_version,started_at,ended_at,status,diagnostics_json) VALUES (?,?,?,?,?,?,?,?)""",
+                (uuid.uuid4().hex,version_id,"unsupported-format","1",now,now,"PARTIAL",json.dumps({"unsupported_format":ext,"coverage_holds":["Original captured; no qualified local extractor for this format"]})))
+            db.commit()
 
         # B) File Linking (Representation Strategy)
         linker_job = FileLinkerJob(
