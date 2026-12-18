@@ -72,12 +72,10 @@ for package_name in ("customtkinter","ifcopenshell"):
     except Exception:
         pass
 
-# IfcOpenShell 0.9 loads schema DLLs dynamically; dependency scanning of
-# the wrapper alone cannot discover these. Preserve the package-relative
-# native library locations and schema/resource data in the portable app.
+# The 0.8.5 reader is pinned in the Windows source/build qualification.
+# Collect package-relative native dependencies and data; the 0.9 shared-schema
+# runtime failed to open a real IFC in the frozen worker even with DLLs present.
 ifc_binaries=collect_dynamic_libs("ifcopenshell")
-if not any("schema_ifc" in Path(src).name.lower() for src,dst in ifc_binaries):
-    raise RuntimeError("IfcOpenShell schema DLLs missing from portable collection")
 
 hiddenimports = []
 try:

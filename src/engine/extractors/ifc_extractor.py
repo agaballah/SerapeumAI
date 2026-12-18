@@ -38,7 +38,9 @@ class IFCExtractor(BaseExtractor):
             import ifcopenshell
             import ifcopenshell.util.element
             
+            logger.info("IFC reader %s opening archived extraction copy",getattr(ifcopenshell,"version","unknown"))
             f = ifcopenshell.open(file_path)
+            logger.info("IFC reader opened source with schema %s",f.schema)
             
             # 1. Project-wide Metadata
             for proj in f.by_type("IfcProject"):
@@ -142,7 +144,7 @@ class IFCExtractor(BaseExtractor):
                 })
 
             diagnostics.append(f"Successfully parsed {len(records)} Engineering-Scale IFC entities.")
-            return ExtractionResult(records=records, diagnostics=diagnostics, success=True)
+            return ExtractionResult(records=records, diagnostics=diagnostics, metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED"},success=True)
             
         except ImportError as e:
             diagnostic = (
