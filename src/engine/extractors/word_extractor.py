@@ -131,9 +131,30 @@ class WordExtractor(BaseExtractor):
                         emit(text, f"Table {table_no}, row {row_index}", "table_row")
                     if child.xpath(".//w:drawing | .//w:pict"):
                         holds.append(f"Table {table_no}: visual content not read")
-            # Headers/footers, tracked changes and embedded objects are not silently certified.
-            if any("header" in rel.reltype or "footer" in rel.reltype for rel in doc.part.rels.values()):
-                holds.append("Header/footer content needs separate review")
+            # Native header/footer parts have independent logical locations;
+            # repeating sections can share one part. Do not invent page numbers.
+            emitted_parts=set()
+            for rel in doc.part.rels.values():
+                if rel.is_external or not any(rel.reltype.endswith("/"+name) for name in ("header","footer")):
+                    continue
+                part=rel.target_part
+                partname=str(part.partname)
+                if partname in emitted_parts:
+                    continue
+                emitted_parts.add(partname)
+                kind=rel.reltype.rsplit("/",1)[-1]
+                for index,para in enumerate(part.element.xpath(".//w:p"),1):
+                    value=Paragraph(para,doc).text
+                    if value.strip():
+                        emit(value,f"{kind.title()} {partname}, paragraph {index}",kind)
+                if part.element.xpath(".//w:drawing | .//w:pict | .//w:ins | .//w:del | .//w:object"):
+                    holds.append(f"{kind.title()} {partname}: visual, revisions or embedded content needs review")
+            for related in ("footnotes","endnotes","comments"):
+                if any(rel.reltype.endswith("/"+related) for rel in doc.part.rels.values()):
+                    holds.append(f"{related.title()} are preserved in original but not decoded here")
+            if doc.element.body.xpath(".//w:tbl//w:tbl | .//w:txbxContent"):
+                holds.append("Nested table or textbox positions need visual review")
+            # Tracked changes and embedded objects are not silently certified.
             if doc.element.body.xpath(".//w:ins | .//w:del | .//w:object"):
                 holds.append("Tracked changes or embedded objects need separate review")
             meta.update({"logical_record_count":len(records), "physical_page_count":None,
