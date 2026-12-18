@@ -74,6 +74,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 
                 # 2. Route to appropriate handler
                 text = ""
+                ocr_regions = None
                 method = "native"
                 
                 if composition == "empty":
@@ -87,7 +88,9 @@ class UniversalPdfExtractor(BaseExtractor):
                     # Preserve any native layer even when local OCR is absent.
                     native = self._extract_native(p_pypdf)
                     try:
-                        recognized = self._extract_ocr(p_fitz, ocr_language)
+                        recognized, ocr_regions = self._extract_ocr(p_fitz, ocr_language, with_regions=True)
+                        if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
+                            ocr_holds.append({"page":i+1,"reason":ocr_regions["reason"]})
                         if not recognized.strip():
                             raise RuntimeError("No OCR text recognized")
                         text = (native + "\n--OCR--\n" if native else "") + recognized
@@ -115,7 +118,8 @@ class UniversalPdfExtractor(BaseExtractor):
                             "method": method,
                             "evidence_quality": page_quality[i],
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
-                            "is_visual": composition in ("scanned", "combined")
+                            "is_visual": composition in ("scanned", "combined"),
+                            "ocr_regions":ocr_regions
                         })
                     },
                     "provenance": {"page": i + 1, "method": method, "composition": composition}
@@ -265,12 +269,17 @@ class UniversalPdfExtractor(BaseExtractor):
         """Handler: Native PDF text extraction."""
         return (pypdf_page.extract_text() or "").strip()
 
-    def _extract_ocr(self, fitz_page, lang=None) -> str:
+    def _extract_ocr(self, fitz_page, lang=None, with_regions=False):
         """Handler: Tesseract OCR for scanned pages."""
         # Render fitz page to Pixmap then PIL
         pix = fitz_page.get_pixmap(dpi=150)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
-        return local_ocr.recognize(img, lang or local_ocr.requested_languages())
+        lang=lang or local_ocr.requested_languages()
+        if with_regions:
+            text,coverage=local_ocr.recognize_evidence(img,lang)
+            coverage.update({"render_dpi":150,"pdf_page_rect_points":list(fitz_page.rect),"page_rotation":fitz_page.rotation})
+            return text,coverage
+        return local_ocr.recognize(img,lang)
 
     def _extract_vlm(self, fitz_page, context: Dict[str, Any]) -> str:
         """Handler: VLM OCR for highly complex pages (mixed layouts)."""

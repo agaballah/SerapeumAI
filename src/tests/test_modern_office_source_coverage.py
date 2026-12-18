@@ -87,12 +87,12 @@ def test_native_office_regions_and_stale_dimensions(tmp_path):
             assert sha256_file(Path(db.root_dir)/archived)==original[p]
             return json.loads(row[1])
         rows={(r[0],r[1]):json.loads(r[2]) for r in db.execute("SELECT sheet_name,row_index,raw_data_json FROM register_rows WHERE file_version_id=?",(original[book],)).fetchall()}
-        assert rows[("BOQ",1)]["col_2"]=={"formula":"=B1*3","cached_value":6,"status":"CACHE_UNVERIFIED"}
-        array=rows[("BOQ",3)]["col_3"]
+        assert rows[("BOQ",1)]["col_3"]=={"formula":"=B1*3","cached_value":6,"status":"CACHE_UNVERIFIED"}
+        array=rows[("BOQ",3)]["col_4"]
         assert array["formula"]["kind"]=="ArrayFormula" and array["formula"]["attributes"]["ref"]=="D3:D4"
         assert array["formula"]["attributes"]["text"]=="=B1:B2*2" and array["cached_value"] is None
-        assert rows[("BOQ",7)]["col_0"]=="OUTSIDE_STALE_DIMENSION"
-        assert rows[("Hidden evidence",2)]["col_1"]==500
+        assert rows[("BOQ",7)]["col_1"]=="OUTSIDE_STALE_DIMENSION"
+        assert rows[("Hidden evidence",2)]["col_2"]==500
         assert any("drawings" in h.lower() for h in metadata(book)["coverage_holds"])
         pages=[(r[0],json.loads(r[1])) for r in db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(original[word],)).fetchall()]
         assert any(t=="HEADER-REVISION-C" and m["location_kind"]=="header" and "header1.xml" in m["location"] for t,m in pages)

@@ -28,8 +28,11 @@ class ImageExtractor(BaseExtractor):
                 fmt=image.format
                 for n,frame in enumerate(ImageSequence.Iterator(image),1):
                     text=""
+                    regions=None
                     try:
-                        text=local_ocr.recognize(frame.convert("RGB"),lang)
+                        text,regions=local_ocr.recognize_evidence(frame.convert("RGB"),lang)
+                        if regions["status"]=="REGIONS_UNAVAILABLE":
+                            holds.append({"page":n,"reason":regions["reason"]})
                         if not text:
                             raise RuntimeError("No OCR text recognized")
                         quality="OCR_UNVERIFIED"
@@ -39,7 +42,7 @@ class ImageExtractor(BaseExtractor):
                     records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,
-                                    "format":fmt,"mode":frame.mode}},
+                                    "format":fmt,"mode":frame.mode,"ocr_regions":regions}},
                         "provenance":{"source":"image_extractor","page":n}})
             return ExtractionResult(records=records,metadata={"page_count":len(records),
                 "char_count":sum(len(r["data"]["text_content"]) for r in records),"partial":bool(holds),

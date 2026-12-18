@@ -241,3 +241,67 @@ def test_bilingual_pdf_image_language_coverage_and_recovery(tmp_path):
     finally:
         manager.stop()
         db.close_all_connections()
+
+@pytest.mark.skipif(os.environ.get("SERAPEUM_TEST_REAL_OCR")!="1",reason="Requires installed Arabic and English OCR data")
+def test_bilingual_engineering_table_pixel_regions(tmp_path):
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    root=tmp_path/"project"
+    root.mkdir()
+    picture=Image.new("RGB",(1600,900),"white")
+    font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/"arial.ttf"),66,layout_engine=ImageFont.Layout.BASIC)
+    draw=ImageDraw.Draw(picture)
+    # Distinct source cells: do not accept an unordered token match.
+    cells=[("ITEM",80,70),("QUANTITY",600,70),("UNIT",1180,70),
+           ("AREA",80,290),("1250",650,290),("m2",1180,290),
+           ("VOLUME",80,510),("3750",650,510),("m3",1180,510),
+           (get_display(arabic_reshaper.reshape("المساحة")),80,730),("875",650,730),("m2",1180,730)]
+    for word,x,y in cells:
+        draw.text((x,y),word,font=font,fill="black")
+    for y in (20,230,450,670,880):
+        draw.line((30,y,1570,y),fill="black",width=2)
+    for x in (30,500,1080,1570):
+        draw.line((x,20,x,880),fill="black",width=2)
+    image=root/"engineering-table.png"
+    picture.save(image)
+    pdf=root/"mixed-table.pdf"
+    with fitz.open() as doc:
+        page=doc.new_page(width=800,height=650)
+        for i in range(8):
+            page.insert_text((40,25+i*20),"Native project requirements and approved source register.",fontsize=12)
+        page.insert_image(fitz.Rect(0,195,800,645),filename=str(image))
+        doc.save(pdf)
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(root))
+    manager=create_manager(db)
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("src.engine.extractors.local_ocr.requested_languages",return_value="eng+ara"), patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            for f in (image,pdf):
+                manager.submit(IngestFileJob("table-"+f.name,"offline",str(f)))
+            until(lambda:completed(db,1),timeout=180)
+            for f in (image,pdf):
+                digest=hashlib.sha256(f.read_bytes()).hexdigest()
+                row=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=1",(digest,)).fetchone()
+                meta=json.loads(row[1]); rg=meta["ocr_regions"]
+                assert meta["evidence_quality"]=="OCR_UNVERIFIED" and rg["status"]=="OCR_UNVERIFIED"
+                assert rg["table_structure"]=="NOT_INFERRED" and rg["coordinate_space"]=="rendered_image_pixels_top_left"
+                print("OCR_TABLE_REGIONS",f.name,[(w["text"],w["bbox_px"],w["confidence_raw"]) for w in rg["words"]])
+                # Normalize rendered region into original image coordinates:
+                # PDF source image placed at x=0, y=195pt, width=800pt.
+                def original_center(word):
+                    a,b,c,d=word["bbox_px"]
+                    x,y=(a+c)/2,(b+d)/2
+                    if f.suffix==".pdf":
+                        return x/rg["width"]*1600,(y/rg["height"]*650-195)*2
+                    return x,y
+                for value,lo,hi in (("1250",230,450),("3750",450,670),("875",670,880)):
+                    matches=[w for w in rg["words"] if w["text"]==value]
+                    assert any(500<x<1080 and lo<y<hi for x,y in map(original_center,matches)),(f.name,value,matches)
+                assert "المساحة" in row[0],repr(row[0])
+                assert not FactQueryAPI(db).fact_list("document.area_approx","offline",digest)["facts"]
+                assert db.execute("SELECT status FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]=="SUCCESS"
+            print("OCR_TABLE_POSITION_PASS: three quantity cells at distinct source rows, Arabic and mixed PDF retained; no inferred cells or certified quantities")
+    finally:
+        manager.stop()
+        db.close_all_connections()
