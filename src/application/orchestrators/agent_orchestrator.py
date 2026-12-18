@@ -173,6 +173,11 @@ class AgentOrchestrator:
 
         # ── Step 3: Lower provenance lanes ──────────────────────────────
         extracted_evidence = self._retrieve_extracted_evidence(query=query, project_id=project_id)
+        if self.global_db:
+            from src.reference_service.reference_manager import ReferenceManager
+            for ref in ReferenceManager(self.db).retrieve_pinned_references(project_id,self.global_db,query,limit=4):
+                extracted_evidence.append({"source_path":ref["source_path"],"file_version_id":ref["file_version_id"],"source_type":"global_reference",
+                    "location":f"{ref['standard_title']} edition {ref['edition']} | {ref['path']}", "text":ref["text"], "provenance":"Project-selected reference; wording review-only"})
         citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only"} for e in extracted_evidence]
         linked_support = self._retrieve_linked_support(query=query, project_id=project_id)
         ai_lane = self._build_ai_generated_lane(
@@ -367,7 +372,7 @@ class AgentOrchestrator:
         ]
         evidence_lines = [
             f"- {item.get('provenance')}: {item.get('source_path')} | {item.get('location')} | version {item.get('file_version_id')} — {item.get('text')}"
-            for item in extracted_evidence[:4]
+            for item in ([e for e in extracted_evidence if e.get("source_type")!="global_reference"][:3]+[e for e in extracted_evidence if e.get("source_type")=="global_reference"][:3])
         ]
         linked_lines = [
             f"- {item.get('entity_type')} '{item.get('entity_value')}' --{item.get('relation')}--> {item.get('neighbor_type')} '{item.get('neighbor_value')}' ({item.get('confidence_tier')})"

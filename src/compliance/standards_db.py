@@ -20,6 +20,7 @@ Legacy compatibility wrapper over the canonical global standards DB.
 
 import json
 import sqlite3
+from contextlib import closing
 from typing import List, Dict, Any
 
 from src.infra.persistence.global_db_initializer import ensure_global_db, global_db_path
@@ -33,33 +34,122 @@ class StandardsDatabase:
         ensure_global_db(self.db_path)
 
     def ingest_standard(self, meta: Dict[str, Any], clauses: List[Dict[str, Any]]):
-        """
-        Ingest a full standard with its clauses.
-        """
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        
-        try:
-            c.execute("""
-                INSERT OR REPLACE INTO standards (id, code, name, version, region, discipline, source_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                meta["id"], meta.get("code"), meta.get("name"), meta.get("version"),
-                meta.get("region"), meta.get("discipline"), meta.get("source_url")
-            ))
-            
+        """Idempotent canonical standards insert; never overwrite another edition."""
+        import hashlib
+        sid=int(meta["id"])
+        name=str(meta.get("name") or meta.get("code") or "Unnamed reference")
+        region=str(meta.get("region") or "UNSPECIFIED")
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute("PRAGMA foreign_keys=ON")
+            old=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
+            if old and json.loads(old[0] or "{}")!=meta:
+                raise ValueError("Standard identity already belongs to different source metadata")
+            conn.execute("INSERT OR IGNORE INTO standards(id,name,region,meta) VALUES(?,?,?,?)",
+                         (sid,name,region,json.dumps(meta,ensure_ascii=False,sort_keys=True)))
             for cl in clauses:
-                c.execute("""
-                    INSERT INTO clauses (standard_id, clause_id, section, title, text, tags)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    meta["id"], cl.get("clause_id"), cl.get("section"), 
-                    cl.get("title"), cl.get("text"), cl.get("tags")
-                ))
-            
-            conn.commit()
-        finally:
-            conn.close()
+                path=str(cl.get("path") or cl.get("clause_id") or "").strip()
+                text=str(cl.get("text") or "")
+                if not path or not text.strip():
+                    continue
+                cid=int(hashlib.sha256(f"{sid}:{path}:{text}".encode()).hexdigest()[:15],16)
+                conn.execute("INSERT OR IGNORE INTO clauses(id,standard_id,path,text,meta) VALUES(?,?,?,?,?)",
+                    (cid,sid,path,text,json.dumps(cl.get("meta") or {},ensure_ascii=False,sort_keys=True)))
+        return sid
+
+    def import_reference_document(self, source_path, *, code, edition, region, publisher=""):
+        """Capture local source bytes, then index review-only original locators.
+
+        The engineer supplies identity/edition. No automatic interpretation
+        of a PDF page as a clause or engineering approval is performed.
+        """
+        import hashlib
+        import time
+        import uuid
+        from pathlib import Path
+        from src.infra.persistence.original_archive import capture_original,extraction_copy
+        from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
+        from src.engine.extractors.word_extractor import WordExtractor
+        from src.engine.extractors.text_extractor import TextExtractor
+        code,edition,region=[str(v).strip() for v in (code,edition,region)]
+        if not all((code,edition,region)):
+            raise ValueError("Reference code, exact edition and region are required")
+        path=Path(source_path).resolve()
+        base=Path(self.db_path).resolve().parent
+        digest,rel,size,mtime=capture_original(str(path),str(base))
+        identity=f"{code.casefold()}:{edition.casefold()}:{region.casefold()}:{digest}"
+        sid=int(hashlib.sha256(identity.encode()).hexdigest()[:15],16)
+        file_id=hashlib.sha256(str(path).encode()).hexdigest()
+        vid=hashlib.sha256(f"{file_id}:{digest}".encode()).hexdigest()
+        now=int(time.time())
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            prior=conn.execute("SELECT diagnostics_json,status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(vid,)).fetchone()
+            if prior and prior[1]=="SUCCESS" and json.loads(prior[0] or '{}').get('standard_id')==sid:
+                return {**json.loads(prior[0]),'status':'SUCCESS','file_version_id':vid,'source_sha256':digest,'unchanged':True}
+        clauses,holds=[],[]
+        ext=path.suffix.lower()
+        extractor={".pdf":UniversalPdfExtractor,".docx":WordExtractor,".txt":TextExtractor,".md":TextExtractor}.get(ext)
+        with extraction_copy(str(base),digest,rel,str(path)) as archived:
+            if ext==".json":
+                data=json.loads(Path(archived).read_text(encoding="utf-8-sig"))
+                if not isinstance(data,dict) or not isinstance(data.get("clauses"),list):
+                    holds.append("JSON requires an explicit clauses array with source path and text")
+                else:
+                    for item in data["clauses"]:
+                        if not isinstance(item,dict) or not item.get("path") or not item.get("text"):
+                            holds.append("Unusable supplied clause row")
+                            continue
+                        clauses.append({"path":str(item["path"]),"text":str(item["text"]),
+                            "meta":{"quality":"SUPPLIED_UNVERIFIED","source_sha256":digest}})
+            elif extractor:
+                result=extractor().extract(str(archived),context={"doc_id":str(sid)})
+                if not result.success:
+                    holds.extend(result.diagnostics)
+                else:
+                    holds.extend(result.metadata.get("coverage_holds",[]))
+                    holds.extend(result.metadata.get("ocr_holds",[]))
+                    for rec in result.records:
+                        if rec["type"]!="pdf_page": continue
+                        data=rec["data"]; meta=data.get("metadata") or {}
+                        if isinstance(meta,str): meta=json.loads(meta)
+                        text=data.get("text_content") or ""
+                        if not text.strip(): continue
+                        quality=meta.get("evidence_quality") or "NATIVE_LOGICAL"
+                        if ext==".pdf":
+                            location=f"PDF page {data['page_no']}"
+                        else:
+                            location=meta.get("location") or "Logical document text"
+                        for offset in range(0,len(text),1000):
+                            end=min(len(text),offset+1000)
+                            clauses.append({"path":f"{location}, chars {offset+1}-{end}","text":text[offset:end],
+                                            "meta":{"quality":quality,"source_sha256":digest}})
+            else:
+                holds.append("No qualified local reference extractor; original archived only")
+        meta={"id":sid,"code":code,"name":code,"edition":edition,"region":region,"publisher":publisher,
+              "source_sha256":digest,"file_version_id":vid,"archive_relpath":rel,"source_path":str(path),"source_status":"CANDIDATE",
+              "coverage_holds":holds}
+        # An identical edition and bytes are immutable; repeated imports are
+        # not new clause records. Keep prior registered metadata if replayed.
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            old=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
+        if old:
+            meta=json.loads(old[0])
+        self.ingest_standard(meta,clauses)
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("INSERT OR IGNORE INTO file_registry(file_id,project_id,first_seen_path,created_at) VALUES (?,?,?,?)",
+                         (file_id,"GLOBAL",str(path),now))
+            conn.execute("""INSERT OR IGNORE INTO file_versions(file_version_id,file_id,sha256,size_bytes,file_ext,imported_at,source_path,last_modified_at,archive_relpath)
+                            VALUES (?,?,?,?,?,?,?,?,?)""",(vid,file_id,digest,size,ext,now,str(path),mtime,rel))
+            doc_id="std_"+str(sid)
+            conn.execute("""INSERT OR IGNORE INTO documents(doc_id,project_id,file_name,rel_path,abs_path,file_ext,file_hash,file_size,file_mtime,created,updated)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?)""",(doc_id,"GLOBAL",path.name,path.name,str(path),ext,digest,size,mtime,now,now))
+            status="PARTIAL" if holds or not clauses else "SUCCESS"
+            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","coverage_holds":holds,"clause_spans":len(clauses)}
+            prior=conn.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=? AND diagnostics_json=?",(vid,json.dumps(diagnostics,ensure_ascii=False))).fetchone()
+            if not prior:
+                conn.execute("""INSERT INTO extraction_runs(run_id,file_version_id,extractor_name,extractor_version,status,started_at,ended_at,diagnostics_json)
+                                VALUES (?,?,?,?,?,?,?,?)""",(uuid.uuid4().hex,vid,"local-reference","1",status,now,now,json.dumps(diagnostics,ensure_ascii=False)))
+        return {"status":status,"standard_id":sid,"file_version_id":vid,"source_sha256":digest,"clause_spans":len(clauses),"holds":holds}
 
     def search_clauses(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
         """Search clauses against the canonical global standards schema.
@@ -95,7 +185,7 @@ class StandardsDatabase:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         rows = conn.execute("""
-            SELECT c.*, s.code as std_code 
+            SELECT c.*, s.name as std_code 
             FROM clauses c 
             JOIN standards s ON c.standard_id = s.id 
             LIMIT ?

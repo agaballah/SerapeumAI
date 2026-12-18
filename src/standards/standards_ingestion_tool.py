@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import os
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 from typing import List, Dict, Any
 
 try:
@@ -260,38 +260,25 @@ class StandardsIngestionTool(ttk.Frame):
             return
         
         try:
-            # Import each standard
-            from src.document_processing.generic_processor import GenericProcessor
-            
-            processor = GenericProcessor()
-            imported = 0
-            
+            from src.compliance.standards_db import StandardsDatabase
+            standards_db=StandardsDatabase()
+            imported=0
             for std in standards:
                 try:
-                    # Process the file
-                    result = processor.process(
-                        abs_path=std['path'],
-                        rel_path=std['filename'],
-                        export_root=os.path.join(os.path.dirname(std['path']), ".serapeum", "exports")
-                    )
-                    
-                    # Save to standards database
-                    # TODO: Implement standards DB save method
-                    # For now, save to regular DB with special project_id
-                    self.db.upsert_document(
-                        project_id="__STANDARDS__",
-                        doc_id=result['doc_id'],
-                        file_name=std['filename'],
-                        file_path=std['path'],
-                        payload=result
-                    )
-                    
-                    std['status'] = "✅ Imported"
-                    imported += 1
-                    
-                except Exception as e:
-                    std['status'] = f"❌ Error: {str(e)[:20]}"
-            
+                    metadata={}
+                    for field,label in (("code","Reference code/title"),("edition","Exact edition/year"),("region","Jurisdiction or region")):
+                        value=simpledialog.askstring("Reference identity",label,parent=self)
+                        if not value: break
+                        metadata[field]=value
+                    if len(metadata)!=3:
+                        std["status"]="Identity not supplied"
+                        continue
+                    result=standards_db.import_reference_document(std["path"],**metadata)
+                    std["status"]="Indexed candidate" if result["status"]=="SUCCESS" else "Coverage hold"
+                    imported+=1
+                except Exception as exc:
+                    std["status"]="Import failed: "+str(exc)[:40]
+
             # Refresh tree
             for item in self.tree.get_children():
                 self.tree.delete(item)

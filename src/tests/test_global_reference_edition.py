@@ -1,0 +1,56 @@
+"""Prove canonical global source ingestion and project-specific edition selection."""
+from pathlib import Path
+from types import SimpleNamespace
+import hashlib
+import json
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.application.services.rag_service import RAGService
+from src.infra.persistence.database_manager import DatabaseManager
+from src.reference_service.reference_manager import ReferenceManager
+from src.tests.test_mounted_current_evidence import Recorder
+
+
+def test_global_source_import_and_explicit_project_edition_selection(tmp_path):
+    project=DatabaseManager(str(tmp_path/"project"/".serapeum"),project_id="A")
+    project.upsert_project(project_id="A",name="A",root=str(tmp_path/"project"))
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    ctx={"db":project,"global_db":global_db,"manager":SimpleNamespace(submit=lambda j: (_ for _ in ()).throw(AssertionError("No project extraction for global reference")))}
+    try:
+        records=[]
+        for edition,term in (("2024","BLUE-24"),("2026","GREEN-26")):
+            source=tmp_path/f"synthetic-{edition}.txt"
+            source.write_text(f"Synthetic code bearing requirement {term}. Not a real building code.",encoding="utf-8")
+            result=IngestFileJob("import"+edition,"A",str(source),is_global=True,reference_meta={"code":"Synthetic demo code","edition":edition,"region":"Test"}).run(ctx)
+            assert result["status"]=="SUCCESS" and result["clause_spans"]==1,result
+            std=global_db.get_standard(result["standard_id"])
+            meta=json.loads(std["meta"])
+            assert meta["edition"]==edition and meta["source_status"]=="CANDIDATE"
+            assert hashlib.sha256((Path(global_db.root_dir)/meta["archive_relpath"]).read_bytes()).hexdigest()==meta["source_sha256"]
+            records.append(result)
+        assert project.execute("SELECT COUNT(*) FROM file_versions").fetchone()[0]==0
+        assert global_db.execute("SELECT COUNT(*) FROM standards").fetchone()[0]==2
+        assert len(global_db.search_standards("bearing"))==2
+        rag=RAGService(project,global_db)
+        llm=Recorder()
+        controller=SimpleNamespace(active_project_id="A",db=project,orchestrator=AgentOrchestrator(db=project,llm=llm,rag=rag,global_db=global_db),job_manager=None)
+        assert not rag.retrieve_context("bearing")
+        assert run_mounted_chat_query(controller,"bearing")["mode"]=="refused" and not llm.prompts
+        manager=ReferenceManager(project)
+        chosen=manager.create_set("Project A references",meta={"project_id":"A"})
+        manager.pin_standard("A",chosen["id"],global_db,records[0]["standard_id"])
+        out=run_mounted_chat_query(controller,"bearing")
+        assert out["supporting_only"] and "BLUE-24" in llm.prompts[-1] and "GREEN-26" not in llm.prompts[-1]
+        assert out["citations"][0]["authority"]=="support_only"
+        manager.pin_standard("A",chosen["id"],global_db,records[1]["standard_id"])
+        out=run_mounted_chat_query(controller,"bearing")
+        assert "GREEN-26" in llm.prompts[-1] and "BLUE-24" not in llm.prompts[-1]
+        assert out["citations"][0]["file_version_id"]==records[1]["file_version_id"]
+        assert [x["status"] for x in manager.get_active("A")["items"]]==["SUPERSEDED","SELECTED"]
+        assert manager.retrieve_pinned_references("B",global_db,"bearing")==[]
+        assert global_db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        print("Global reference acceptance: two immutable editions, no project writes on import, unselected refusal, project pin/supersession and exact source citation")
+    finally:
+        project.close_all_connections()
+        global_db.close_all_connections()

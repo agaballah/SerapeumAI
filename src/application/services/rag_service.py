@@ -47,8 +47,9 @@ class RAGService:
         global_context=[]
         if self.global_db:
             try:
-                for row in self.global_db.search_standards(query,limit=limit):
-                    global_context.append(f"[Reference candidate; governing edition not verified | {row.get('standard_id')} | {row.get('standard_title')} | {row.get('path')}]\n{row.get('text','')}")
+                from src.reference_service.reference_manager import ReferenceManager
+                for row in ReferenceManager(self.db).retrieve_pinned_references(self.db.project_id,self.global_db,query,limit):
+                    global_context.append(f"[Project-selected reference, review-only | {row.get('standard_title')} | edition {row.get('edition')} | {row.get('path')} | source {row.get('source_sha256')}]\n{row.get('text','')}")
             except Exception as exc:
                 logger.warning("Global reference retrieval unavailable: %s",exc)
         return "\n\n".join([part for part in (project_context,"\n".join(global_context)) if part])

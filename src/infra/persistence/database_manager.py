@@ -177,27 +177,25 @@ class DatabaseManager:
     # Global Standards / Codes (Shared Layer)
     # --------------------------------------------------------------
 
-    def search_standards(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
-        """
-        Search for relevant clauses in the standards database.
-        Note: This expects to be called on a Global DB instance.
-        """
-        # Simple keyword search on clauses and standards
-        sql = """
-            SELECT
-                c.id as clause_id,
-                s.name as standard_title,
-                s.id as standard_id,
-                c.path,
-                c.text
-            FROM clauses c
-            JOIN standards s ON c.standard_id = s.id
-            WHERE c.text LIKE ? OR s.name LIKE ?
-            LIMIT ?
-        """
-        search = f"%{query}%"
-        rows = self.execute(sql, (search, search, limit)).fetchall()
-        return [dict(r) for r in rows]
+    def search_standards(self, query: str, limit: int = 5, standard_ids=None) -> List[Dict[str, Any]]:
+        """Search canonical references; callers must explicitly select governing editions."""
+        import re
+        terms=list(dict.fromkeys(re.findall(r"[^\W_]+",query)))[:10]
+        if not terms or standard_ids==[]:
+            return []
+        parts=[];params=[]
+        for term in terms:
+            parts.append("(c.text LIKE ? OR s.name LIKE ? OR c.path LIKE ?)")
+            params.extend(["%"+term+"%"]*3)
+        sql="""SELECT c.id as clause_id,s.name as standard_title,s.id as standard_id,
+                     s.region,s.meta as standard_meta,c.path,c.text,c.meta as clause_meta
+              FROM clauses c JOIN standards s ON c.standard_id=s.id WHERE ("""+ " OR ".join(parts)+")"
+        if standard_ids is not None:
+            sql+=" AND s.id IN ("+",".join(["?"]*len(standard_ids))+")"
+            params.extend(standard_ids)
+        sql+=" ORDER BY s.id,c.path LIMIT ?"
+        params.append(limit)
+        return [dict(row) for row in self.execute(sql,tuple(params)).fetchall()]
 
     def get_standard(self, standard_id: int) -> Optional[Dict[str, Any]]:
         row = self.execute("SELECT * FROM standards WHERE id = ?", (standard_id,)).fetchone()

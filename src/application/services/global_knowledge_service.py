@@ -10,7 +10,7 @@ class GlobalKnowledgeService:
         self.app_root = app_root
 
     def ingest_standard_document(self, standard_id: str, title: str, content: str):
-        logger.info(f"Ingesting standard: {title}")
+        raise ValueError("Use import_reference_document with a local immutable source, code, edition and region; raw unbound text is not a reference")
 
     def search_standards(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
         if self.db and hasattr(self.db, "search_standards"):

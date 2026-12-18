@@ -53,5 +53,29 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
             absent=run_mounted_chat_query(controller,"ZXQUNKNOWNCLAUSE123")
             assert absent["mode"]=="refused" and len(llm.responses)==1
             print("Actual offline Qwen GGUF synthesis:",response,"elapsed_seconds",round(elapsed,2))
+            from src.infra.persistence.database_manager import DatabaseManager
+            from src.compliance.standards_db import StandardsDatabase
+            from src.reference_service.reference_manager import ReferenceManager
+            global_db=DatabaseManager(str(tmp_path/"refs"/".serapeum"),db_name="global.sqlite3")
+            try:
+                ids=[]
+                for edition,marker in (("2024","LIME-77"),("2026","BROWN-66")):
+                    ref=tmp_path/f"synthetic_{edition}.txt"
+                    ref.write_text(f"The bearing configuration reference is {marker}. Synthetic test only.",encoding="utf-8")
+                    record=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic bearing reference",edition=edition,region="Test")
+                    ids.append(record["standard_id"])
+                orch.global_db=global_db
+                assert run_mounted_chat_query(controller,"bearing configuration")["mode"]=="refused"
+                manager=ReferenceManager(db)
+                selected=manager.create_set("Test selected editions",meta={"project_id":"offline"})
+                manager.pin_standard("offline",selected["id"],global_db,ids[0])
+                answer=run_mounted_chat_query(controller,"bearing configuration")
+                assert answer["mode"]=="answered" and answer["supporting_only"] and len(llm.responses)==2
+                response=llm.responses[-1]["choices"][0]["message"]["content"]
+                assert "LIME-77" in response and "BROWN-66" not in response,response
+                assert any(c["source_type"]=="global_reference" and "2024" in c["location"] for c in answer["citations"])
+                print("Actual model selected-edition reference synthesis:",response)
+            finally:
+                global_db.close_all_connections()
     finally:
         db.close_all_connections()

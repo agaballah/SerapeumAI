@@ -1,6 +1,7 @@
 import os
 import customtkinter as ctk
 import tkinter as tk
+from tkinter import simpledialog, messagebox
 from src.ui.pages.base_page import BasePage
 from src.ui.styles.theme import Theme
 from src.ui.widgets.smart_import_wizard import SmartImportWizard
@@ -98,12 +99,18 @@ class DocumentsPage(BasePage):
             
         def on_import(path, header_row=0, is_global=is_global_initial):
              import uuid
-             # 1.4 Global vs Project Routing Gateway
+             metadata={}
+             if is_global:
+                 for field,label in (("code","Reference code/title"),("edition","Exact edition/year"),("region","Jurisdiction or region")):
+                     value=simpledialog.askstring("Reference identity",label,parent=self)
+                     if not value or not value.strip(): return
+                     metadata[field]=value.strip()
+             # Global work is queued on the active project worker; storage is global only.
              job = IngestFileJob(
                  job_id=f"ingest_{uuid.uuid4().hex[:6]}", 
-                 project_id="GLOBAL" if is_global else self.controller.active_project_id, 
+                 project_id=self.controller.active_project_id, 
                  file_path=path, 
-                 is_global=is_global
+                 is_global=is_global,reference_meta=metadata
              )
              self.controller.job_manager.submit(job)
              print(f"Submitted {path} (Global: {is_global})")
@@ -142,7 +149,7 @@ class DocumentsPage(BasePage):
                 return
             # Keep the mounted route honest: global scope is backed by the canonical global DB only.
             if is_global_scope:
-                rows = target_db.execute("SELECT source_path, file_id, file_ext FROM file_versions ORDER BY imported_at DESC LIMIT 200").fetchall()
+                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) ORDER BY fv.imported_at DESC LIMIT 200""").fetchall()
             else:
                 rows = target_db.execute("""
                     SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json
@@ -210,9 +217,33 @@ class DocumentsPage(BasePage):
                     status_text = "Extraction pending"
                     status_fg = Theme.WARNING
             else:
-                dep_info = DependencyHealthChecker.get_dependency_info_for_extension(file_ext)
-                status_text = f"Blocked — {dep_info['dependency']}" if dep_info else "Ingested"
-                status_fg = Theme.DANGER_RED if dep_info else Theme.SUCCESS
+                import json
+                details=json.loads(r[4] or "{}")
+                sid=details.get("standard_id")
+                status_text=("Indexed reference - review required" if r[3]=="SUCCESS" else "Reference coverage incomplete") if sid else "Reference not qualified"
+                status_fg=Theme.WARNING
+                if sid and details.get("clause_spans") and self.controller.active_project_id:
+                    def pin(standard_id=sid):
+                        from src.reference_service.reference_manager import ReferenceManager
+                        from tkinter import messagebox
+                        project_id=self.controller.active_project_id
+                        if not project_id:
+                            return
+                        ref=self.controller.global_db.get_standard(standard_id)
+                        metadata=json.loads(ref["meta"] or "{}")
+                        if not messagebox.askyesno("Select reference edition",
+                            f"Select {metadata.get('code')} edition {metadata.get('edition')} for {project_id}? Selecting a reference is not approval of its extracted wording.",parent=self):
+                            return
+                        try:
+                            manager=ReferenceManager(self.controller.db)
+                            active=manager.get_active(project_id)
+                            if not active:
+                                active=manager.create_set("Project reference editions",meta={"project_id":project_id})
+                            manager.pin_standard(project_id,active["id"],self.controller.global_db,standard_id)
+                            messagebox.showinfo("Reference selected","Exact edition selected for this project; extracted wording remains review-only.",parent=self)
+                        except Exception as exc:
+                            messagebox.showerror("Reference selection failed",str(exc),parent=self)
+                    ctk.CTkButton(row,text="Select edition",command=pin,width=110).pack(side="right",padx=8)
             status = ctk.CTkLabel(row, text=status_text, text_color=status_fg, font=("Arial", 11, "bold"))
             status.pack(side="right", padx=15)
             status.bind("<Button-1>", open_inspector)

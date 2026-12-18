@@ -24,12 +24,13 @@ class IngestFileJob(Job):
     
     TYPE_NAME = "INGEST_FILE"
     
-    def __init__(self, job_id: str, project_id: str, file_path: str, rel_path: str = None, force: bool = False, is_global: bool = False):
+    def __init__(self, job_id: str, project_id: str, file_path: str, rel_path: str = None, force: bool = False, is_global: bool = False, reference_meta: Dict[str, Any] = None):
         super().__init__(job_id, project_id, priority=50) # High priority
         self.file_path = file_path
         self.rel_path = rel_path
         self.force = force
         self.is_global = is_global
+        self.reference_meta=reference_meta or {}
 
     @property
     def type_name(self) -> str:
@@ -42,7 +43,8 @@ class IngestFileJob(Job):
             "file_path": self.file_path,
             "rel_path": self.rel_path,
             "force": self.force,
-            "is_global": self.is_global
+            "is_global": self.is_global,
+            "reference_meta": self.reference_meta
         }
 
     @classmethod
@@ -53,7 +55,8 @@ class IngestFileJob(Job):
             file_path=data["file_path"],
             rel_path=data.get("rel_path"),
             force=data.get("force", False),
-            is_global=data.get("is_global", False)
+            is_global=data.get("is_global", False),
+            reference_meta=data.get("reference_meta",{})
         )
 
     def run(self, context) -> Any:
@@ -63,6 +66,12 @@ class IngestFileJob(Job):
         if not os.path.exists(self.file_path):
             raise FileNotFoundError(f"File not found: {self.file_path}")
             
+        if self.is_global:
+            from src.compliance.standards_db import StandardsDatabase
+            if not db:
+                raise RuntimeError("Canonical global reference DB unavailable")
+            return StandardsDatabase(db_path=db.db_path).import_reference_document(self.file_path,**self.reference_meta)
+
         # Hash a stable local capture, not a mutable path. Unchanged bytes
         # reuse the archive and skip repeat extraction (metadata alone is not
         # proof of unchanged content).

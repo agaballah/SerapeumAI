@@ -109,6 +109,67 @@ class ReferenceManager:
             return None
         return self.get_set(set_id)
 
+    def pin_standard(self, project_id: str, set_id: str, global_db, standard_id: int) -> Dict[str, Any]:
+        """Explicit engineer selection of a specific source/edition; not certification."""
+        import json
+        if self.db.project_id and self.db.project_id!=project_id:
+            raise ValueError("Reference selection is outside active project")
+        row=global_db.get_standard(standard_id)
+        if not row:
+            raise ValueError("Reference edition not found")
+        meta=json.loads(row.get("meta") or "{}")
+        if not all(meta.get(k) for k in ("edition","source_sha256","archive_relpath","code","region")):
+            raise ValueError("Reference edition has no immutable local source")
+        from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        source=resolve_archive(global_db.root_dir,meta["source_sha256"],meta["archive_relpath"])
+        if not source.is_file() or sha256_file(source)!=meta["source_sha256"]:
+            raise ValueError("Reference source archive is missing or corrupt")
+        if not global_db.execute("SELECT 1 FROM clauses WHERE standard_id=? LIMIT 1",(standard_id,)).fetchone():
+            raise ValueError("Reference contains no indexed text")
+        selected=self.get_set(set_id)
+        if not selected or (selected.get("meta") or {}).get("project_id") not in (None,project_id):
+            raise ValueError("Reference set is not owned by active project")
+        selected.setdefault("meta",{})["project_id"]=project_id
+        # Keep prior choices; only one active edition per code and region.
+        for item in selected.get("items",[]):
+            if item.get("type")=="standard" and item.get("code")==meta["code"] and item.get("region")==meta["region"] and item.get("status")=="SELECTED":
+                item["status"]="SUPERSEDED"
+        item={"type":"standard","standard_id":standard_id,"code":meta["code"],"edition":meta["edition"],"region":meta["region"],
+              "source_sha256":meta["source_sha256"],"status":"SELECTED","selected_at":int(time.time())}
+        selected.setdefault("items",[]).append(item)
+        self.db.set_kv(f"reference:set:{set_id}",selected)
+        self.set_active(project_id,set_id)
+        return item
+
+    def retrieve_pinned_references(self, project_id: str, global_db, query: str, limit: int=6):
+        import json
+        from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        active=self.get_active(project_id)
+        if not active or (active.get("meta") or {}).get("project_id")!=project_id:
+            return []
+        selected={it["standard_id"]:it for it in active.get("items",[]) if it.get("type")=="standard" and it.get("status")=="SELECTED"}
+        rows=[]
+        verified_archives={}
+        for row in global_db.search_standards(query,limit=limit,standard_ids=list(selected)):
+            try:
+                meta=json.loads(row.get("standard_meta") or "{}")
+                pinned=selected[row["standard_id"]]
+                if meta.get("source_sha256")!=pinned["source_sha256"] or meta.get("edition")!=pinned["edition"]:
+                    continue
+                source=resolve_archive(global_db.root_dir,pinned["source_sha256"],meta["archive_relpath"])
+                digest=pinned["source_sha256"]
+                if digest not in verified_archives:
+                    verified_archives[digest]=source.is_file() and sha256_file(source)==digest
+                if not verified_archives[digest]:
+                    continue
+                clause=json.loads(row.get("clause_meta") or "{}")
+                rows.append({**row,"edition":pinned["edition"],"source_sha256":pinned["source_sha256"],
+                             "source_path":meta["source_path"],"file_version_id":meta.get("file_version_id"),"archive_path":str(source),"quality":clause.get("quality"),
+                             "reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
+            except (ValueError,KeyError,OSError):
+                continue
+        return rows
+
     # ------------------------------ Context -------------------------------- #
 
     def build_context(self, set_id: str, *, max_chars: int = 200_000) -> str:
