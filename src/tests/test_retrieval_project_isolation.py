@@ -189,3 +189,33 @@ def test_mounted_runtime_missing_project_still_returns_project_unavailable():
     assert result["mode"] == "error"
     assert result["compliance_status"] == "PROJECT_UNAVAILABLE"
     assert "No active project is loaded" in result["answer"]
+
+def test_mounted_trusted_fact_with_bad_archive_is_held_not_given_to_model(tmp_path):
+    db=_build_truth_db(tmp_path/"project"/".serapeum")
+    _insert_trusted_project_fact(db,project_id="ProjectA",fact_id="fact_alpha",statement="Alpha Pump Room")
+    class Recorder(ProjectEchoLLM):
+        def __init__(self): super().__init__(); self.calls=0
+        def chat(self,*args,**kwargs): self.calls+=1; return super().chat(*args,**kwargs)
+    model=Recorder()
+    controller=SimpleNamespace(active_project_id="ProjectA",orchestrator=AgentOrchestrator(db=db,llm=model),job_manager=None)
+    from src.infra.persistence.original_archive import resolve_archive
+    version=db.execute("SELECT sha256,archive_relpath FROM file_versions").fetchone()
+    original=resolve_archive(db.root_dir,version[0],version[1])
+    saved=original.read_bytes()
+    try:
+        result=run_mounted_chat_query(controller,"provide project scope summary")
+        assert result["mode"]=="answered" and "Alpha Pump Room" in _combined_answer_payload(result)
+        calls=model.calls
+        original.write_bytes(b"synthetic damage")
+        bad=run_mounted_chat_query(controller,"provide project scope summary")
+        assert bad["mode"]=="refused" and model.calls==calls and not bad["citations"]
+        original.unlink()
+        assert run_mounted_chat_query(controller,"provide project scope summary")["mode"]=="refused"
+        assert model.calls==calls
+        assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_id='fact_alpha'").fetchone()[0]==1
+        original.write_bytes(saved)
+        result=run_mounted_chat_query(controller,"provide project scope summary")
+        assert result["mode"]=="answered" and model.calls>calls
+        print("TRUSTED_SOURCE_ARCHIVE: valid source governs, corrupt/missing source refused with no model call, fact preserved and restore works")
+    finally:
+        db.close_all_connections()

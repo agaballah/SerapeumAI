@@ -165,8 +165,18 @@ class AgentOrchestrator:
                 project_id=project_id,
                 snapshot_id=snapshot_id,
             )
-            trusted_facts = fact_result.get("facts", []) or []
-            trusted_conflicts = fact_result.get("conflicts", []) or []
+            trusted_facts,held = self._verify_fact_source_archives(fact_result.get("facts", []) or [],project_id)
+            # Conflicts shown to the engineer may only cite currently usable
+            # evidence. A held fact remains persisted, but cannot govern.
+            allowed={f.get("fact_id") for f in trusted_facts}
+            for conflict in fact_result.get("conflicts", []) or []:
+                options=[f for f in conflict.get("conflicting_facts",[]) if f.get("fact_id") in allowed]
+                if len({str(f.get("value_json",f.get("value"))) for f in options})>1:
+                    trusted_conflicts.append({**conflict,"conflicting_facts":options})
+            if held:
+                coverage["is_complete"]=False
+                coverage["missing_fact_types"]=list(dict.fromkeys((coverage.get("missing_fact_types") or [])+[f.get("fact_type") for f in held]))
+                coverage.setdefault("job_plan",[]).append({"action":"Restore or re-verify missing/corrupt project source archives before using their facts."})
             citations = self._build_structured_citations(trusted_facts)
         except Exception as e:
             logger.error(f"[AgentOrchestrator] Fact API failed: {e}")
@@ -287,6 +297,39 @@ class AgentOrchestrator:
                 "ai_generated_synthesis": bool(ai_lane.get("synthesis")),
             },
         }
+
+    def _verify_fact_source_archives(self,facts,project_id):
+        """Mounted model authority requires actual immutable bytes, not only a DB status.
+        Historical facts remain inspectable through the audit API.
+        """
+        from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        checked={}
+        usable,held=[],[]
+        for fact in facts:
+            entries=fact.get("lineage") or []
+            source_required=str(fact.get("fact_type","")).startswith(("document.","bim.","schedule."))
+            ok=bool(entries) if source_required else True
+            if fact.get("project_id") and fact["project_id"]!=project_id:
+                ok=False
+            for entry in entries:
+                version=entry.get("file_version_id")
+                if version not in checked:
+                    try:
+                        row=self.db.execute("""SELECT fv.sha256,fv.archive_relpath FROM file_versions fv
+                            JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=? AND fr.project_id=?""",
+                            (version,project_id)).fetchone()
+                        path=resolve_archive(self.db.root_dir,row[0],row[1]) if row and row[1] else None
+                        checked[version]=(str(path),row[0]) if path and path.is_file() and sha256_file(path)==row[0] else None
+                    except (ValueError,OSError,AttributeError):
+                        checked[version]=None
+                verified=checked[version]
+                if not verified:
+                    ok=False
+                    break
+                entry["archived_source_path"],entry["archive_sha256"]=verified
+                entry["archive_status"]="VERIFIED_SHA256"
+            (usable if ok else held).append(fact)
+        return usable,held
 
     def _extract_query_terms(self, query: str, *, min_len: int = 3, max_terms: int = 8) -> List[str]:
         import re
