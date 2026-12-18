@@ -250,3 +250,4 @@ class JobManager:
                 time.sleep(5.0)
         
         g_conn.close()
+        self.db_manager.close_connection()

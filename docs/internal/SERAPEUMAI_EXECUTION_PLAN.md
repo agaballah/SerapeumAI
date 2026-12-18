@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.5 · **Status date:** 2026-12-18, 20:35 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.6 · **Status date:** 2026-12-18, 20:44 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -61,7 +61,7 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 | --- | --- | --- | --- | --- | --- |
 | X01.1 | A01 A02 A05 B01 B02 C01 D01 E01 E02 | Preserve accepted Windows startup, project/context setup, archive/version, SQLite/FTS text, bounded internal conduct and deterministic tool contracts. | Use EV01–EV03, EV07, EV10–EV11 as existing bounded evidence; do not reprocess or rewrite accepted work. Keep regression coverage. | V | Hosted Windows exact context UI restore 50337619181; current source 50335744673 |
 | X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Default-on auto-detect within selected folder, without email/WhatsApp or manual import; visible pause/close. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | V | A03/A04 EV13 and 50347820207; A07 EV14 source 273 pass/6 skipped, all Windows GUI gates accepted. |
-| X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual recovery accepted; candidate actual named UI backup and validated same-path restore to absent destination; interrupted running job becomes explicit hold; new tests pending. |
+| X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual recovery accepted; candidate actual named UI backup and validated same-path restore to absent destination; interrupted running job becomes explicit hold; source interrupted hold passed, backup created/validated before project rename hit Windows handle; GUI identity clipped before backup. Worker/scan DB handle closure and header layout fix submitted. |
 | X01.4 | A08 | Preserve personal preferences separately; design optional portable profile and migration for V1. | Reuse preference across two projects, never reuse project-specific authority/assumptions; cold start with imported settings, explicit consent. | N | V1; not MVP gate |
 
 ### X02 — Independent document and native reader coverage
@@ -191,5 +191,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-18 20:24 | 50347820207 source 243 passed/6 skipped, reference/task isolation included; A07 authority audit and candidate patch | V 13 / P 39 total, MVP V 13 / P 37 | X01.2 A07 acceptance pending. |
 
 | 2026-12-18 20:35 | EV14 273 source pass/6 skipped and actual Windows regression accepted; F04 CPU issue unchanged | V 14 / P 38 total; MVP V 14 / P 36 | X01.2 accepted; X01.3 backup/restore UI candidate in acceptance. |
+
+| 2026-12-18 20:44 | 50351116919: 274 pass, 1 failed, 6 skipped; interrupted hold passed, Windows folder handle prevented test displacement. 50351116927 GUI identity clipped. | Counts unchanged | X01.3 cleanup/layout fix submitted; actual backup/restore gate open. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.

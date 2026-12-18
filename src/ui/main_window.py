@@ -202,10 +202,12 @@ class MainApp(ctk.CTk):
         self.frame_sidebar.grid_rowconfigure(10, weight=1)
 
         # Logo using standard tk.Label to bypass CTK white-box bug
-        self.lbl_logo = tk.Label(self.frame_sidebar, text="SERAPEUM", font=Theme.FONT_H1,
+        self.frame_identity = tk.Frame(self.frame_sidebar, bg=Theme.BG_DARKER)
+        self.frame_identity.grid(row=0,column=0,sticky='ew')
+        self.lbl_logo = tk.Label(self.frame_identity, text="SERAPEUM", font=Theme.FONT_H1,
                                  fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKER,
                                  padx=0, pady=0, borderwidth=0, highlightthickness=0)
-        self.lbl_logo.grid(row=0, column=0, padx=20, pady=(30, 20))
+        self.lbl_logo.pack(padx=20,pady=(12,3))
 
         self.btn_dashboard = self._nav_btn("Dashboard", "dashboard", 1)
         self.btn_facts = self._nav_btn("Facts", "facts", 2)
@@ -309,7 +311,7 @@ class MainApp(ctk.CTk):
         self._update_runtime_controls()
 
         # Bottom Status
-        self.lbl_status = tk.Label(self.frame_sidebar, text="No project loaded",
+        self.lbl_status = tk.Label(self.frame_identity, text="No project loaded",
                                    fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
                                    borderwidth=0, highlightthickness=0)
         self.lbl_status.configure(wraplength=self.sidebar_width - 40, justify="left")
@@ -318,7 +320,7 @@ class MainApp(ctk.CTk):
                                   borderwidth=0, highlightthickness=0)
         self.lbl_intake.grid(row=9, column=0, padx=20, sticky="ew")
         self.lbl_intake.bind("<Button-1>", self._show_intake_holds)
-        self.lbl_status.grid(row=10, column=0, padx=20, pady=(10, 4))
+        self.lbl_status.pack(padx=20,pady=(0,8))
 
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
                                     fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
@@ -593,6 +595,7 @@ class MainApp(ctk.CTk):
             return create_backup(root,db.db_path,target)
         finally:
             manager.start()
+            db.close_connection()
 
     def _resume_auto_after_backup(self, was_auto):
         if was_auto and self._intake:
@@ -706,6 +709,8 @@ class MainApp(ctk.CTk):
             except Exception as exc:
                 logger.exception("Project intake failed")
                 result = {"queued": 0, "missing": [], "blocked": [str(exc)], "failed": []}
+            finally:
+                intake.manager.db_manager.close_connection()
             self._intake_result.put((intake, result))
         self._intake_thread = threading.Thread(target=scan, daemon=True)
         self._intake_thread.start()

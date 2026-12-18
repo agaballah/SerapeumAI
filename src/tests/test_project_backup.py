@@ -41,7 +41,13 @@ def test_project_backup_restore_and_corrupt_backup_block(tmp_path):
                 restore_backup(backup,tmp_path/"wrong")
             assert original.read_text()=="RECOVERYMARKER scope."
             db.close_all_connections()
-            root.rename(tmp_path/"displaced")
+            def displace():
+                try:
+                    root.rename(tmp_path/"displaced")
+                    return True
+                except PermissionError:
+                    return False
+            until(displace,20)
             restore_backup(backup,root)
             restored=DatabaseManager(str(root/".serapeum"),project_id=root.name)
             try:

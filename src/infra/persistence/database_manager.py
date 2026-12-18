@@ -270,6 +270,7 @@ class DatabaseManager:
                 conn.close()
             except Exception:
                 pass
+            self._all_conns.discard(conn)
             self._local.conn = None
 
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:
