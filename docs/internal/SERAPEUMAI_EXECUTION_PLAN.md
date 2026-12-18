@@ -1,0 +1,187 @@
+# SerapeumAI — Execution Plan and Live Delivery Tracker
+
+**Document ID:** SEP-001 · **Revision:** 1.0 · **Status date:** 2026-12-18, 19:41 KSA  
+**Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
+**Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
+**Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
+
+## 1. Execution rules
+
+This is the "how and when" plan; SDP-001 defines "what and done". Follow the packet order X00→X01→X02→X03→X04→X05→X06; X07 is only beyond MVP. Some verified work precedes the plan and is preserved. Do not repeat accepted work, widen scope, move on to conceal an unresolved failure, or count discovery as implementation.
+
+- Start from the latest exact working branch and verified evidence; main remains at `239dd53e7f22c0f70d65180d1eeb5b55bb0f3877` at this checkpoint. No merge, PR, tag, release or publication authorized. One owner-facing workstream; do not create arbitrary additional Codex threads or parallel master documents.
+- For each packet: recover existing code/tests and evidence; specify acceptance from SDP, implement the smallest coherent change on isolated branch, run relevant deterministic/source tests first, actual runtime/Windows GUI where user-visible, review errors, fix, retest, and record exact receipt. Preserve registry/source identity and prior data. Test failures must be classified, not bypassed. Never alter original native project files; use public/synthetic fixtures or explicit authorization.
+- Minimum test order: static/contract checks → relevant integration and failure-path checks → regression of impacted prior accepted work → actual mounted UI/runtime acceptance → evidence read-back and plan update. Do not rerun full unrelated work just to inflate counts. For code changes, preserve exact commit hashes, run IDs, inputs and actual output state. Any known scope-limited pass stays limited.
+- Model/runtime and app are separable, but an actual integrated model-backed user journey is required before MVP. No new GPU training or memory optimization during current application-first packets unless a concrete model/runtime blocker prevents the required app acceptance. When that gate arrives use measured benchmark, lightweight routine model, and deliberate GPU tests; do not exhaust quota on setup guesses.
+- Before every Codex task, measure remaining 5-hour and weekly quota if observable. Compare like-sized tasks, record pre/post percentages and method when possible; if quota telemetry is not accessible, say unknown (do not invent). Prefer deterministic tools/CI for repeatable checks and lightweight models for straightforward tasks; stronger models only when complexity warrants. Keep the same acceptance, not lower quality to save quota.
+- Finish all **M** requirements in the packet before its exit unless explicitly owner-deferred in SDP (F06 deferred only until final deployment gate). **V1** rows are future controlled scope and never block MVP. Changes affecting already verified requirements trigger regression and may reopen them. When a packet is blocked, record exact blocker, last evidence and next reversible action; continue independent subwork only within the approved packet. No unsolicited expansion into corporate systems, proprietary authoring, external communication, purchases, or unapproved model/data acquisition.
+
+## 2. Current checkpoint and next action
+
+**MVP not yet reached.** There are 57 mandatory requirements: V 11 / P 39 / N 6 / B 0 / D 1. Full plan: 69 rows, V 11 / P 41 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
+
+Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
+
+**Active next packet = X01.2:** close personal workspace/folder intake, permissions and isolation evidence by examining existing implementation and acceptance today, test actual automatic new/changed source intake and restart, then finish X01.3 user-controlled backup/recovery. Do not rebuild accepted X01.1. **X02.1** is the immediately following document packet, using the already validated independent DWG/RVT reader candidates. All further work follows this plan; do not chase unrelated model optimization.
+
+## 3. Delivery sequence and independent acceptance
+
+| Packet | Depends on | Exit decision |
+| --- | --- | --- |
+| X00 | Existing repo/evidence, owner direction | Both plan files read back with all IDs mapped, old plan serves evidence |
+| X01 | X00 | Core workspace mandatory subitems passed; new/changed documents and restore without repeated work |
+| X02 | X01 | Read-only independent supported documents incl native readers and honest partial/unsupported coverage |
+| X03 | X02 | Source-based external reference/authority and procedure registry for five initial journeys |
+| X04 | X03 | All five journeys work through bounded tool/reader interfaces, reviewable and recoverable task outputs |
+| X05 | X04 | Proper actual model behavior and intended offline local runtime; deferred hardware target checked before release |
+| X06 | X01–X05 | Real end-user app tests complete, all M rows V, no concealed critical failure, owner review and explicit release decision |
+| X07 | MVP accepted | V1 expansion only with owner direction and independent per-workflow gate |
+
+H02/H03 security/license requirements are enforced from the first relevant packet, not postponed to release. H04/H06 regressions and independently checked oracles apply throughout. X05 model readiness can inform the app integration without forcing model tuning before app functionality exists.
+
+## 4. Packet breakdown and live status
+
+### X00 — Recover authority and lock scope
+
+**Packet state:** VERIFIED upon this plan pair read-back.  
+**Objective:** No second governing project plan or uncontrolled active path.  
+**Mapped requirements:** V 1 / P 0 / N 0 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X00.1 | H01 | Record fixed product scope, detailed register and mapped execution plan; retain old evidence ledger and branch approvals. | Confirm both files at identical branch head, links valid, all IDs mapped once, old master points to them; main unchanged. | V | This documentation commit/read-back |
+
+### X01 — Core personal workspace and evidence foundation
+
+**Packet state:** PARTIAL — first active packet.  
+**Objective:** A user's workspace is reliably present, indexed, distinct and resumable before adding broader workflow behavior.  
+**Mapped requirements:** V 9 / P 4 / N 1 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X01.1 | A01 A02 A05 B01 B02 C01 D01 E01 E02 | Preserve accepted Windows startup, project/context setup, archive/version, SQLite/FTS text, bounded internal conduct and deterministic tool contracts. | Use EV01–EV03, EV07, EV10–EV11 as existing bounded evidence; do not reprocess or rewrite accepted work. Keep regression coverage. | V | Hosted Windows exact context UI restore 50337619181; current source 50335744673 |
+| X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | P | Current retrieval isolation/manual sync proof only |
+| X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual independent recovery accepted; UI backup feature not yet qualified |
+| X01.4 | A08 | Preserve personal preferences separately; design optional portable profile and migration for V1. | Reuse preference across two projects, never reuse project-specific authority/assumptions; cold start with imported settings, explicit consent. | N | V1; not MVP gate |
+
+### X02 — Independent document and native reader coverage
+
+**Packet state:** PARTIAL — candidate evidence exists; implementation pending.  
+**Objective:** Support the actual engineer's inputs without requiring the authoring software; derived evidence is inspectable and honest.  
+**Mapped requirements:** V 1 / P 7 / N 1 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X02.1 | B06 B07 | Integrate acadrust and rvt-rs as optional independently licensed read-only readers behind a bounded registry. Archive original, emit separate open DXF/IFC derivative and version/hash, record converter+diagnostics; stage as review-only. Keep existing DXF/IFC extraction and explicit archive-only fallback. | Actual Windows app archive → read original DWG/RVT → derivative + provenance → DB → inspect/reopen/independent restore; paired fixtures EV12 unchanged. Add licensed genuinely authored DWG and RVT variants; compare exact entities, units, coordinates, typed IDs, missing categories/geometry. Material mismatch held; no certified takeoff from derivative. Reader absent/malformed/budget/project isolation negative cases. | P | EV12: both candidates on Windows; DWG 62/62 entities and 51/51 checked geometry; RVT material mismatch 87/10. No app route yet. |
+| X02.2 | B08 | Qualify current XER/P6 and independent Microsoft Project MPP/XML reader (MPXJ or other compliant option). Normalize read-only current/version schedule records. | Known real or licensed fixtures activities/WBS/relations/calendar/units; no invented float; query correct current revision, unsupported fields/versions hold. No Project/P6 vendor SDK. | P | EV03 XER evidence; MPP not integrated/qualified |
+| X02.3 | B03 B04 B05 | Close Office/PDF/OCR residual: preserve workbook formulas/cache and source regions; exact native/mixed scans, Arabic/English; explicit unsupported visual content. Retain already accepted legacy conversion. | Representative native rows, formulas, tables, notes, slides and complex scan cases compare with source; no invented cached values; ensure exact source location and quality status/reopen. Legacy EV04 reused, extra hidden/visual cases qualified only when needed. | P | Modern extraction and bilingual OCR baseline, actual legacy passed |
+| X02.4 | B10 | Expose reviewable file inspector: source/version, binary originals, parsed/derived evidence, holds, exact location and coverage counts, without treating AI analysis as fact. | Actual GUI inspect and navigate PDF, office, CAD/BIM, schedule; show partial/unsupported status, prevent incorrect source navigation; current/old distinct. | P | Evidence and locations exist; inspector workflow pending |
+| X02.5 | B09 B11 | V1-only format extensions and advanced visual processing/language layout after named demand; evaluate permissions and evidence fidelity for each. | Separate per-format or visual gold fixture; no claim based on extension alone, maintain graceful unsupported hold. | N/P | Archive-only unsupported route exists; advanced vision not accepted |
+
+### X03 — Reference library and professional procedure governance
+
+**Packet state:** PARTIAL.  
+**Objective:** The assistant can find and apply the right source and method without memorizing codes or inventing professional policies.  
+**Mapped requirements:** V 0 / P 5 / N 5 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X03.1 | C02 C03 C04 C05 | Finish project/global reference UI and authority/edition/jurisdiction/source/version fields, exact citations, scope classifier and engineer confirmation of cross-project reuse. Version-bind derived retrieval; keep unbound legacy excluded. | Import controlled bilingual reference with editions and contradictory clauses, pin one project, verify current clause and location from exact source, unapproved data stays isolated, unknown jurisdiction/edition explicitly held. Reopen and source hash unchanged. | P | EV03/EV06 synthetic selected-edition retrieval passed; scope and broader authority coverage pending |
+| X03.2 | C06 D02 D06 | Versioned professional-practice and ethics/technique source binding; define initial skills for U01–U05 (document review, spec/revision comparison, bounded quantity, BOQ reconciliation, schedule review). Bind context and procedure authority; no external code invented. | For each initial skill store reference source/version/authority, scope, required inputs/allowed assumptions, tools, output, checks, hold condition, engineer adoption. Human owner reviews real procedure applicability. Internal policy v1 alone cannot stand in for standard. | N/P | D01 internal policy accepted; external binding not completed |
+| X03.3 | C08 | Optional online research independently controlled; official source preference, local fallback, version/permission and no auto-adoption. | Offline no external call; online explicitly allowed then verified source metadata, proposed reference, no private upload. Offline missing source stops only affected work. | N | No accepted online fallback |
+| X03.4 | C09 C07 | Versioned user-private reuse and commercial evidence (V1). | New vs past source/quote with scope and date, comparable spec/unit, exclude irrelevant/obsolete evidence and retain revocation/decision record. No automatic adopted prices. | P/N | Local review persistence only; AAC pricing separate. |
+
+### X04 — Bounded engineering workflows and work products
+
+**Packet state:** PARTIAL.  
+**Objective:** End-to-end practical assistant work beyond chat answers. Use existing tools first, never embed all methodologies in Python.  
+**Mapped requirements:** V 0 / P 16 / N 0 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X04.1 | D03 D04 D05 F01 F03 | Implement common engineering request envelope: intent, deliverable, context, selected method, evidence plan, typed tool requests, checks, result classification, partial holds, and task state. Exact evidence validation; application drives state transitions. | Run positive/negative mock planner cases through same mounted entry point, then actual qualified model later; wrong/missing source or format, incorrect stage, invalid tool arguments or conflicts held; no tool can act outside scope; record factual/provisional classifications and all attempts. | P | EV07/EV10 one quantity path, not general orchestrator |
+| X04.2 | E03 | U01/U02 document and revision comparison: retrieve exact current source/selected reference; deterministic content/requirement comparison plus bounded interpretation; build issue register. | Two versions plus contradiction, expected additions/removals/source references, correct current edition and location. Deliverable read-back exact; unresolved conflict marked not approved. | P | Source/index/edition already supported; workflow missing |
+| X04.3 | E04 E06 | U03/U04 quantity and BOQ checks: supported drawing/model measurements, specification/BOQ mapping, deterministic units/quantity and comparison; extend measurement methods per source/skill without unsupported estimates. | Actual paired source and manual oracle, verified units/scale/element IDs; exact comparison including alternative revision/missing units/context/unsupported geometry. Output separate workbook, preserve issued BOQ/original hashes. | P | EV07 bounded volume check; EV12 native reader candidates. Whole-building quantities not certified. |
+| X04.4 | E05 | U05 schedule review via current deterministic XER/MPP-derived evidence; baseline/current activity/relationship/calendar comparison, float/unknown flags; source-linked issue list. | Known baseline and updated schedule, expected real differences/invalid relations, unknown calendar/float negative cases; no schedule native edit or fake critical path. Produce separate issue register. | P | XER/query basic only |
+| X04.5 | E08 D08 G02 G03 | Unified user deliverable and review cycle: make temporary/open-format results and readable source-backed work dossier, accept/reject/revise with reason, versioning, stale source/context holds. | Actual application generates requested CSV/XLSX/PDF/Markdown as appropriate, independently read back known cells/values/citations; result→human review→revision→reopen/restore; source unchanged, no promotion to certified facts without qualified human workflow. | P | Stored volume/review only; end-user deliverable path not accepted |
+| X04.6 | G01 G04 G06 | End-user friction and long-running tasks: one UI, natural request, progress/blockers/cancel/restart, source and approval available after reopen; no engineer manually connects tools. | Repeat U01–U05 via actual GUI with known expected outcomes and restart mid-task; no duplicate tool actions, current project and edition visible. User can locate evidence in UI and review without developer work. | P | EV11 context UI and EV02 sync recovery; full personal workflows pending |
+
+### X05 — Actual model behavior, runtime and offline qualification
+
+**Packet state:** PARTIAL / deployment optimization intentionally deferred.  
+**Objective:** Use suitable existing engineering model, not restart training or trade away evidence controls.  
+**Mapped requirements:** V 0 / P 3 / N 2 / B 0 / D 1.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X05.1 | F02 F05 | Use proven BuildEng checkpoint as initial candidate; select and evaluate against same held-out U01–U05 and positive/negative behavior suite. Compare another specialized candidate only if decision-relevant. No training from scratch. | Record model ID/revision/license/runtime, per-case valid evidence citation, exact tool arguments, correct abstention, review outcome, repeatability, Arabic and English. Zero fabricated sources/approval and exact expected deterministic results in acceptance suite. Candidate status not adoption until qualification. | P | EV06 actual BuildEng 3/3 bounded checks (dual T4), broader holdout absent |
+| X05.2 | F04 | Qualify actual intended local runtime on Windows and packaging, separate app behavior from native-runtime failures. Fail clearly, no automatic download or hard dependency on external paid provider. | Actual model mounted through packaged product local provider path; network off; real U01–U05 task routes. Reproduce and resolve/replace native illegal-instruction cause with compatible runtime without relaxing oracle. User consent for dependencies/models. | P | EV09 CPU native blocked; EV06 test adapter not production runtime |
+| X05.3 | F06 | Late deployment gate: quantized ordinary-laptop performance/memory. Owner explicitly deferred this during app development; don't divert current work but complete before final MVP acceptance. | Actual 16 GB RAM/6–8 GB VRAM representative Windows laptop; model/vision as needed; measure GPU+RAM peak, response latency, repeatability, stop behavior and offline setup. Define usable threshold against owner-approved representative tasks, not synthetic GPU claim. | D | Owner postponed. Dual T4 not comparable to single laptop. |
+| X05.4 | F07 F08 | V1 model/vision improvements only on identified gap: fine-tune behavioral tasks if existing models fail; optional VLM for visual evidence. | Curated licensed/synthetic training and separate holdout, measured before/after, no text-of-code memorization. Vision evidence review-only and compared with source oracle. | N | No training or new VLM justified yet |
+
+### X06 — MVP verification and controlled deployment
+
+**Packet state:** NOT READY.  
+**Objective:** All mandatory bounded scenarios are actually useful on a normal engineer's laptop and safe to use.  
+**Mapped requirements:** V 0 / P 6 / N 2 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X06.1 | H02 H03 | Security/privacy/reuse-license checks throughout implementation, finalize release inventory and independent reader provenance. Source documents treated as untrusted data. Optional download/network explicitly gated. | Dependency BOM with exact versions/licenses/notice/hash; run malformed files/path traversal/embedded instructions, resource limits, archive isolation and no external follow without permission; offline no cloud, original unchanged. | P | Earlier archive and candidate checks; release-wide security and notices not accepted |
+| X06.2 | H04 H06 | Consolidated verification against independent fixture acceptance, including real authorized samples and negative safety cases. Record source/runner/model versions and every omission. | Rerun relevant source/regressions, actual GUI, actual model+tool and review/export; all mandatory criteria pass, no hidden critical skipped tests. Compare actual expected per-case results and differentiate coverage. | P | EV01–EV12 show bounded acceptance; full system proof pending |
+| X06.3 | H05 H07 | Clean-machine install, offline distribution/setup, migration/recovery and user-facing manual/stated limitations; no paid mandatory runtime or vendor software. | Test fresh representative Windows machine with documented install, optional dependencies absent/ready, offline U01–U05, backup+restore, uninstall/rollback if applicable. User can operate from guide alone. | P | Hosted Windows build/GUI passed; clean-user machine/runtime incomplete |
+| X06.4 | G05 H08 | Owner-governed final MVP acceptance, end-user productivity and quality. No release until distinct approval. | At least all five U01–U05 tasks pass with independent evidence and measured user time incl review, and mandatory requirements V; user reviews residual declared non-MVP limitations and approves release. No unsupported claims, unrecorded holds, or authoritative false result. | N | No MVP claim yet |
+
+### X07 — Full product extension beyond MVP
+
+**Packet state:** FUTURE — not required for MVP.  
+**Objective:** Extend the same fixed architecture only for valuable personal engineering use cases.  
+**Mapped requirements:** V 0 / P 0 / N 5 / B 0 / D 0.
+
+| Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
+| --- | --- | --- | --- | --- | --- |
+| X07.1 | D07 E07 E09 | Broader discipline/stage packs, commercial comparison and additional deterministic engineering tools. | Versioned professional procedure/authority, source-linked inputs, actual independent calculation tests, outputs and review. Add only requests with clear engineer value. | N | No broad pack acceptance |
+| X07.2 | G07 H09 | Personal knowledge reuse and maintainability/compatibility lifecycle. | Reopen historical context and reuse authorized evidence, never silently promote or retrain, version/deprecation/rollback and preserved evidence across provider updates. | N | Not yet established |
+
+## 5. MVP go/no-go checklist
+
+- Each mandatory SDP row V and evidence linked; no N/P/B/D mandatory row hidden or "later" at release.
+- U01–U05 pass via actual user's program, including exact oracle, source/reference and review/restore; negative cases prove honest hold, no certified fact or decision fabricated.
+- Native documents read independently with original hashes preserved; no mandatory proprietary license/service; derived data and unsupported/partial coverage clearly communicated.
+- Product works on intended offline Windows hardware with documented dependency setup, local model runtime, reliable read-only work and recovery; user can operate it without coding.
+- Usability/productivity measured on representative human-engineering tasks; explain what saved time and what required manual review. No invented success or time saving.
+- Verified release package, source commit, known limitations, dependency licenses, rollback, user guide. **Owner acceptance is mandatory; status does not publish anything.**
+
+## 6. Status protocol — the two-document update is mandatory
+
+When Ahmed asks **status / status report / وصلنا لفين**:
+
+1. Read current versions of SDP-001 and SEP-001, current branch and exact runs/artifacts. Inspect actual outputs and test failures, not merely job launch/CI badge. Reconcile verified evidence and existing gaps before writing.
+2. Update SDP's status/evidence rows **and** SEP's packet/task state, current checkpoint, next action and history in one coherent version/commit when something material changed. Keep stable IDs/acceptance. If nothing changed, report last verified timestamp and pending exact job; do not create a gratuitous commit or new task.
+3. Return the two status views, compactly:
+   - **Development Plan:** total and MVP V/P/N/B/D counts, per-domain counts/changed IDs, actual supported capabilities, remaining user-impact gaps. Explicit MVP yes/no and blockers.
+   - **Execution Plan:** current packet/subtask, verified since last update (run/commit/artifact), next authorized task and its exit criterion, blocked/deferred items, expected user input only if genuinely required.
+4. Report meaningful milestone rather than every internal command; no silent stage skipping. If user asks to change scope, update scope/requirements and packet maps together, note decision and date; never revise acceptance just to count incomplete work as success.
+5. Status table is the authoritative live tracker; Activity is a convenient notification view, not the master record. Never fabricate completion percentages, quota consumption, target hardware fit or project data.
+
+### Initial status dashboard
+
+| Domain | Total | Mandatory MVP | Requirement status |
+| --- | ---: | ---: | --- |
+| A Personal workspace and operating scope | 8 | 7 | V 3 / P 4 / N 1 / B 0 / D 0 |
+| B Document processing and evidence | 11 | 9 | V 3 / P 7 / N 1 / B 0 / D 0 |
+| C Knowledge, references and document control | 9 | 7 | V 1 / P 5 / N 3 / B 0 / D 0 |
+| D Engineering method, professional practice and workflow skills | 8 | 7 | V 1 / P 4 / N 3 / B 0 / D 0 |
+| E Deterministic tools and engineering work products | 9 | 7 | V 2 / P 5 / N 2 / B 0 / D 0 |
+| F Model, orchestration and runtime | 8 | 6 | V 0 / P 5 / N 2 / B 0 / D 1 |
+| G End-user experience, continuity and acceptance | 7 | 6 | V 0 / P 5 / N 2 / B 0 / D 0 |
+| H Verification, safe distribution and maintainability | 9 | 8 | V 1 / P 6 / N 2 / B 0 / D 0 |
+| All | 69 | 57 | V 11 / P 41 / N 16 / B 0 / D 1 |
+
+### History (append only significant checkpoints)
+
+| Date/time KSA | Evidence | Development state | Execution impact |
+| --- | --- | --- | --- |
+| 2026-12-18 19:41 | Prior ledger §20.1–20.4, EV01–EV12, this authoritative plan pair | V 11 / P 41 / N 16 / B 0 / D 1, MVP V 11 / P 39 / N 6 / B 0 / D 1; not accepted | X00 documentation established, preserve completed evidence; X01.2 next. |
+
+**Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.

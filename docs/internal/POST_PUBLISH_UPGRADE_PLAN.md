@@ -1,5 +1,7 @@
 # SerapeumAI Post-Publish Upgrade Plan
 
+> **2026-12-18 owner-directed authority transition (isolated working branch only):** The current product development/acceptance register and execution tracker are now [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001) and [SERAPEUMAI_EXECUTION_PLAN.md](SERAPEUMAI_EXECUTION_PLAN.md) (SEP-001). This prior plan is retained in full as historical doctrine and test evidence; it is not a third live plan or separate implementation queue. This transition does not merge or publish anything to main.
+
 Task class: release task / post-publish planning artifact
 Status: authoritative internal plan after current publish closure
 Branch policy: `main` is the only long-lived authority
