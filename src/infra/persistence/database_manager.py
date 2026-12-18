@@ -932,10 +932,31 @@ class DatabaseManager:
         params=[fts,project_id]
         if native_only:
             sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS'"
+        # Restrict the authority lane to known parser/OCR types.  A version
+        # identifier on an AI/vision/legacy-summary block is not sufficient.
+        sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','legacy_office_unverified')"
         sql+=" ORDER BY bm25(doc_blocks_fts) LIMIT ?"
-        params.append(limit)
+        params.append(max(0,min(int(limit)*4,200)))
         try:
-            return [dict(row) for row in self._query(sql,tuple(params))]
+            from src.infra.persistence.original_archive import resolve_archive,sha256_file
+            verified={}
+            matches=[]
+            for raw in self._query(sql,tuple(params)):
+                row=dict(raw)
+                digest=row["sha256"]
+                if digest not in verified:
+                    try:
+                        archive=resolve_archive(self.root_dir,digest,row["archive_relpath"])
+                        verified[digest]=archive.is_file() and sha256_file(archive)==digest
+                    except (OSError,ValueError):
+                        verified[digest]=False
+                    if not verified[digest]:
+                        logger.warning("Current evidence archive missing or corrupt: %s",digest)
+                if verified[digest]:
+                    matches.append(row)
+                    if len(matches)>=limit:
+                        break
+            return matches
         except Exception:
             logger.exception("Version-bound evidence retrieval failed closed")
             return []

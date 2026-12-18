@@ -57,6 +57,27 @@ def test_current_bound_source_only_in_mounted_model_prompt(tmp_path):
         assert old not in llm.prompts[0] and "OLD-ZEBRA" not in llm.prompts[0] and "FOREIGN-BETA" not in llm.prompts[0]
         assert result["citations"] and {r["file_version_id"] for r in result["citations"]}=={new}
         assert all(r["authority"]=="support_only" for r in result["citations"])
-        print("Mounted model boundary: pending revision refuses; current source + exact version, cross-project excluded; Arabic search")
+        # A fabricated derived record carrying a genuine version must not
+        # cross the deterministic evidence boundary.  The real FTS index is used.
+        row=results[0]
+        db.execute("""INSERT INTO doc_blocks(doc_id,block_id,page_index,heading_title,level,text,source_type,created_at,file_version_id)
+            VALUES (?,?,?,?,?,?,?,?,?)""",(row["doc_id"],"poison-derived",0,"AI only",0,"designation POISON-AI","ai_summary",db._ts(),new))
+        db.commit()
+        assert all("POISON-AI" not in r["text"] for r in db.search_current_evidence("designation"))
+        assert "POISON-AI" not in rag.retrieve_context("designation")
+        from src.infra.persistence.original_archive import resolve_archive
+        reg=db.execute("SELECT sha256,archive_relpath FROM file_versions WHERE file_version_id=?",(new,)).fetchone()
+        archive=resolve_archive(db.root_dir,reg[0],reg[1])
+        preserved=archive.read_bytes()
+        archive.write_bytes(b"Synthetic deliberate corruption")
+        assert not db.search_current_evidence("designation")
+        assert not rag.retrieve_context("designation")
+        archive.write_bytes(preserved)
+        assert any("NEW-ORBIT" in r["text"] for r in db.search_current_evidence("designation"))
+        archive.unlink()
+        assert not db.search_current_evidence("designation")
+        archive.write_bytes(preserved)
+        assert any("NEW-ORBIT" in r["text"] for r in db.search_current_evidence("designation"))
+        print("Mounted model boundary: pending revision refuses; current source + exact version, cross-project excluded; Arabic search; poisoned AI and missing/corrupt archive held")
     finally:
         db.close_all_connections()
