@@ -368,7 +368,7 @@ def exercise_native_gui(proc,main,db,cycle):
         wait(visible_review,"visible native review-only inspector "+name,20)
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"File Inspector"),"close native inspector",20)
-        record("native-file-inspector-review-only",cycle=cycle,name=name,**receipts[name])
+        record("native-file-inspector-review-only",cycle=cycle,filename=name,**receipts[name])
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-native-dashboard"),"Dashboard",25))
     return receipts
 
