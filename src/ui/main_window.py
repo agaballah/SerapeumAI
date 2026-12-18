@@ -262,7 +262,7 @@ class MainApp(ctk.CTk):
             self.frame_actions,
             text=(
                 "Choose a folder that contains the project documents. "
-                "Add files to that folder, then use Sync Project. "
+                "Files copied into the selected folder are automatically processed while it is open. "
                 "SerapeumAI works as a project workspace, not a one-file viewer."
             ),
             anchor="w",
@@ -307,7 +307,11 @@ class MainApp(ctk.CTk):
                                    fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
                                    borderwidth=0, highlightthickness=0)
         self.lbl_status.configure(wraplength=self.sidebar_width - 40, justify="left")
-        self.lbl_status.bind("<Button-1>", self._show_intake_holds)
+        self.lbl_intake = tk.Label(self.frame_sidebar, text="", fg=Theme.TEXT_MUTED,
+                                  bg=Theme.BG_DARKER, wraplength=self.sidebar_width - 40, justify="left",
+                                  borderwidth=0, highlightthickness=0)
+        self.lbl_intake.grid(row=9, column=0, padx=20, sticky="ew")
+        self.lbl_intake.bind("<Button-1>", self._show_intake_holds)
         self.lbl_status.grid(row=10, column=0, padx=20, pady=(10, 4))
 
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
@@ -555,11 +559,17 @@ class MainApp(ctk.CTk):
         messagebox.showinfo("Project intake details", "\n".join(lines[:40]) + (f"\n{len(lines)-40} additional holds; see project log." if len(lines)>40 else "") if lines else "No intake holds reported.", parent=self)
 
     def _toggle_auto_intake(self):
+        if not self._intake:
+            return
         if self.switch_auto.get() == 1:
+            self._intake.pause_event.clear()
             self._start_intake_scan(manual=False)
-        elif self._auto_after:
-            self._safe_after_cancel(self._auto_after)
-            self._auto_after = None
+        else:
+            self._intake.pause_event.set()
+            if self._auto_after:
+                self._safe_after_cancel(self._auto_after)
+                self._auto_after = None
+            self.lbl_intake.configure(text='Automatic intake paused', fg=Theme.TEXT_MUTED)
 
     @safe_ui_command("Project Sync Error")
     def _run_full_scan(self):
@@ -576,7 +586,7 @@ class MainApp(ctk.CTk):
                 self._auto_after = self._safe_after(3000, self._toggle_auto_intake)
             return
         intake = self._intake
-        self.lbl_status.configure(text="Scanning selected project...", fg="orange")
+        self.lbl_intake.configure(text="Scanning selected project...", fg="orange")
         def scan():
             try:
                 result = intake.scan(manual=manual)
@@ -603,7 +613,7 @@ class MainApp(ctk.CTk):
             missing = len(result["missing"])
             blocked = len(result["blocked"])
             failed = len(result["failed"])
-            self.lbl_status.configure(
+            self.lbl_intake.configure(
                 text=f"Intake: {count} queued | {missing} missing | {blocked} blocked | {failed} failed (click for details)",
                 fg="orange" if missing or blocked or failed else "green")
             if missing or blocked or failed:
@@ -695,8 +705,8 @@ class MainApp(ctk.CTk):
             self._update_runtime_controls()
             self._safe_after(300, lambda: self._refresh_runtime_status(prompt_if_needed=False))
             print(f"Project Loaded: {self.active_project_id}")
-            if self.switch_auto.get() == 1:
-                self._run_full_scan()
+            self.switch_auto.select()
+            self._toggle_auto_intake()
 
         except Exception as e:
             logger.error("Error loading project: %s", e, exc_info=True)
@@ -715,6 +725,7 @@ class MainApp(ctk.CTk):
             self._intake_thread = None
         self.switch_auto.deselect()
         self._last_intake_result = None
+        self.lbl_intake.configure(text="")
         if self.job_manager:
             self.job_manager.stop(reason="Project closed by user", cancel_incomplete=True)
 

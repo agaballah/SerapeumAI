@@ -23,6 +23,8 @@ def _chat_shell(active_project_id="ProjectA", token=0):
     chat._chat_session_token = token
     chat.controller = SimpleNamespace(active_project_id=active_project_id)
     chat.messages = []
+    chat.processing_states = []
+    chat.lbl_processing = SimpleNamespace(configure=lambda **kwargs: chat.processing_states.append(kwargs))
 
     def _capture(sender, text, **_kwargs):
         chat.messages.append((sender, text))
@@ -71,6 +73,7 @@ def test_current_chat_worker_error_is_delivered_for_current_project_and_token():
     chat._deliver_chat_error(4, "ProjectA", RuntimeError("current failure"))
 
     assert chat.messages == [("System", "Error: current failure")]
+    assert chat.processing_states == [{"text": ""}]
 
 
 class _RecorderOrchestrator:

@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.0 · **Status date:** 2026-12-18, 19:41 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.1 · **Status date:** 2026-12-18, 20:01 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -60,7 +60,7 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 | Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
 | --- | --- | --- | --- | --- | --- |
 | X01.1 | A01 A02 A05 B01 B02 C01 D01 E01 E02 | Preserve accepted Windows startup, project/context setup, archive/version, SQLite/FTS text, bounded internal conduct and deterministic tool contracts. | Use EV01–EV03, EV07, EV10–EV11 as existing bounded evidence; do not reprocess or rewrite accepted work. Keep regression coverage. | V | Hosted Windows exact context UI restore 50337619181; current source 50335744673 |
-| X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | P | Candidate implementation: opt-in periodic intake, cross-project job guard, scope and link exclusions, missing holds, stale import guard; source/packaged GUI acceptance pending |
+| X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Default-on auto-detect within selected folder, without email/WhatsApp or manual import; visible pause/close. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | P | 50343490656: new source intake tests passed; aggregate 242 passed, 1 chat test fixture failed, 6 skipped. Owner clarified default-on on mount; corrected UX/fixture pending exact new CI. Prior packaged test 50343490607 still running. |
 | X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual independent recovery accepted; UI backup feature not yet qualified |
 | X01.4 | A08 | Preserve personal preferences separately; design optional portable profile and migration for V1. | Reuse preference across two projects, never reuse project-specific authority/assumptions; cold start with imported settings, explicit consent. | N | V1; not MVP gate |
 
@@ -183,5 +183,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | Date/time KSA | Evidence | Development state | Execution impact |
 | --- | --- | --- | --- |
 | 2026-12-18 19:41 | Prior ledger §20.1–20.4, EV01–EV12, this authoritative plan pair | V 11 / P 41 / N 16 / B 0 / D 1, MVP V 11 / P 39 / N 6 / B 0 / D 1; not accepted | X00 documentation established, preserve completed evidence; X01.2 next. |
+
+| 2026-12-18 20:01 | 50343490656: new intake source tests passed; one chat fixture defect, legacy/OCR jobs green. Owner clarified folder only/default-on. | Counts unchanged; A03/A04/A07 remain P | Corrected UI and test fixture; X01.2 remains open pending actual regression and packaged GUI. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.

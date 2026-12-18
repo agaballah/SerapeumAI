@@ -51,12 +51,15 @@ class ProjectIntake:
         self.project_id = project_id
         self.manager = manager
         self.stop_event = threading.Event()
+        self.pause_event = threading.Event()
         self._seen = {}
 
     def close(self):
         self.stop_event.set()
 
     def scan(self, *, manual=False):
+        def stopped():
+            return self.stop_event.is_set() or (not manual and self.pause_event.is_set())
         db = self.manager.db_manager
         rows = db.execute(
             "SELECT abs_path,file_hash FROM documents WHERE project_id=?",
@@ -84,7 +87,7 @@ class ProjectIntake:
         def walk_error(exc):
             blocked.append(str(exc))
         for parent, dirs, files in os.walk(self.root, followlinks=False, onerror=walk_error):
-            if self.stop_event.is_set():
+            if stopped():
                 break
             for name in dirs[:]:
                 path = Path(parent) / name
@@ -99,7 +102,7 @@ class ProjectIntake:
                     dirs.remove(name)
                     blocked.append(str(exc))
             for name in files:
-                if self.stop_event.is_set():
+                if stopped():
                     break
                 if name.startswith("~$") or Path(name).suffix.lower() not in SOURCE_EXTENSIONS:
                     continue
@@ -123,7 +126,7 @@ class ProjectIntake:
                     # ingestion job on reopen. Failed/cancelled jobs stay visible;
                     # manual Sync can retry them without changing source bytes.
                     if registered.get(key) != digest or (manual and last.get(key) in ("FAILED","CANCELLED")):
-                        if self.stop_event.is_set():
+                        if stopped():
                             break
                         self.manager.submit(IngestFileJob(
                             "scan_" + uuid.uuid4().hex, self.project_id, key,
