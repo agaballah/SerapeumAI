@@ -45,7 +45,13 @@ class WordExtractor(BaseExtractor):
                                 "evidence_quality":"NATIVE_LOGICAL"}},
                     "provenance":{"source":"word_extractor","location":label}})
             para_no, table_no = 0, 0
-            for child in doc.element.body.iterchildren():
+            def blocks(container):
+                for child in container.iterchildren():
+                    if child.tag in (qn("w:sdt"),qn("w:sdtContent"),qn("w:customXml")):
+                        yield from blocks(child)
+                    else:
+                        yield child
+            for child in blocks(doc.element.body):
                 if child.tag == qn("w:p"):
                     para_no += 1
                     paragraph = Paragraph(child, doc)
@@ -57,7 +63,15 @@ class WordExtractor(BaseExtractor):
                     table_no += 1
                     table = Table(child, doc)
                     for row_index, row in enumerate(table.rows, 1):
-                        text = "\n".join(f"Cell {col}: {cell.text}" for col,cell in enumerate(row.cells, 1))
+                        # Read XML cells directly, including text in wrapped
+                        # paragraphs/hyperlinks; do not duplicate merged cells.
+                        cells=[]
+                        for col,tc in enumerate(row._tr.tc_lst,1):
+                            paragraphs=["".join((node.text or "") if node.tag==qn("w:t") else ("\t" if node.tag==qn("w:tab") else "\n")
+                                                for node in para.xpath(".//w:t | .//w:tab | .//w:br"))
+                                        for para in tc.xpath(".//w:p")]
+                            cells.append(f"Cell {col}: "+ "\n".join(paragraphs))
+                        text="\n".join(cells)
                         emit(text, f"Table {table_no}, row {row_index}", "table_row")
                     if child.xpath(".//w:drawing | .//w:pict"):
                         holds.append(f"Table {table_no}: visual content not read")

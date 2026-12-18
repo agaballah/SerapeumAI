@@ -96,6 +96,8 @@ def test_real_binary_office_worker(tmp_path):
             assert hashlib.sha256((Path(db.root_dir)/meta["converted_archive_relpath"]).read_bytes()).hexdigest()==meta["converted_sha256"]
             orig=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(digest,)).fetchone()[0]
             assert hashlib.sha256((Path(db.root_dir)/orig).read_bytes()).hexdigest()==digest
+        print("Synthetic legacy records",[(r[0],r[1]) for r in db.execute("SELECT page_no,text_content FROM pdf_pages ORDER BY file_version_id,page_no").fetchall()])
+        print("Synthetic legacy FTS",[(r[0],r[1],r[2]) for r in db.execute("SELECT heading_title,source_type,text FROM doc_blocks").fetchall()])
         for term in ("Plaster","Gypsum","commissioning","Cement"):
             assert any(h["source_type"]=="legacy_office_unverified" for h in db.search_doc_blocks(term)),term
         digest=hashlib.sha256((root/"cost.xls").read_bytes()).hexdigest()

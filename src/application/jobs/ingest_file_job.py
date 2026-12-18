@@ -158,7 +158,6 @@ class IngestFileJob(Job):
         extractor_map = {
             ".xer": "p6",
             ".ifc": "ifc",
-            ".mpp": "mpp",
             ".pdf": "pdf",
             ".dxf": "dxf",
             ".doc": "word",

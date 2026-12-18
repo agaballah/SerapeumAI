@@ -247,7 +247,7 @@ class ExtractJob(Job):
             
             # Index native Office, plain text, and image records using their
             # true logical locations; do not call a model or invent pagination.
-            if self.extractor_name in ("word", "pptx", "excel", "text", "image") and self._is_current_document(db, doc_id):
+            if self.extractor_name in ("word", "pptx", "excel", "text", "image", "csv", "json", "xml", "yaml") and self._is_current_document(db, doc_id):
                 blocks = []
                 for index, record in enumerate(result.records):
                     data = record["data"]
@@ -256,13 +256,31 @@ class ExtractJob(Job):
                         if isinstance(meta, str):
                             meta = json.loads(meta) or {}
                         text = data["text_content"].strip()
-                        location = meta.get("location") or "Document text"
+                        location = meta.get("location") or "Document text (logical source, not physical page)"
                         kind = meta.get("source_type") or self.extractor_name
                         if meta.get("evidence_quality") == "OCR_UNVERIFIED":
                             kind = "image_ocr_unverified"
                         if meta.get("evidence_quality") == "OCR_REQUIRED":
                             kind = "image_ocr_pending"
                         ordinal = data["page_no"] - 1
+                        if self.extractor_name in ("text","csv","json","xml","yaml"):
+                            # Preserve the full raw decoded source in pdf_pages;
+                            # index bounded overlapping spans so retrieval does
+                            # not truncate away a match late in a long document.
+                            raw=data["text_content"]
+                            for offset in range(0,len(raw),900):
+                                end=min(len(raw),offset+1000)
+                                span=raw[offset:end]
+                                if span.strip():
+                                    first_line=raw.count("\n",0,offset)+1
+                                    last_line=raw.count("\n",0,end)+1
+                                    blocks.append({"block_id":f"{doc_id}_native_{index}_{offset}",
+                                       "page_index":ordinal,
+                                       "heading_title":f"Lines {first_line}-{last_line}, chars {offset+1}-{end}",
+                                       "source_type":kind,"text":span})
+                                if end==len(raw):
+                                    break
+                            continue
                     elif record["type"] == "register_row":
                         location = f"Sheet {data['sheet_name']}, row {data['row_index']}"
                         text = json.dumps(data["content"], ensure_ascii=False, default=str)
