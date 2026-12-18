@@ -75,6 +75,23 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 assert "LIME-77" in response and "BROWN-66" not in response,response
                 assert any(c["source_type"]=="global_reference" and "2024" in c["location"] for c in answer["citations"])
                 print("Actual model selected-edition reference synthesis:",response)
+                from src.application.jobs.ingest_file_job import IngestFileJob
+                from src.application.jobs.extract_job import ExtractJob
+                volume_source=tmp_path/"plant_room.txt"
+                volume_source.write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
+                jobs=[]
+                manager_stub=SimpleNamespace(submit=jobs.append)
+                IngestFileJob("volume","offline",str(volume_source)).run({"db":db,"manager":manager_stub})
+                for job in list(jobs):
+                    if isinstance(job,ExtractJob): job.run({"db":db,"manager":manager_stub})
+                rule=tmp_path/"volume_reference.txt"
+                rule.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
+                rid=StandardsDatabase(global_db.db_path).import_reference_document(str(rule),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
+                manager.pin_standard("offline",selected["id"],global_db,rid)
+                volume=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+                assert volume["state"]=="PROPOSED",volume
+                assert volume["result"]["computed_result"]=="30" and len(volume["audit_events"])==4,volume
+                print("Actual model selected source quotes; deterministic tools produced 30 m3, pending human review")
             finally:
                 global_db.close_all_connections()
     finally:

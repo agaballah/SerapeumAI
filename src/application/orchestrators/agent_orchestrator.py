@@ -137,6 +137,9 @@ class AgentOrchestrator:
         Step 4: Conflict disclosure
         Step 5: LLM narrates from certified context first
         """
+        from src.application.services.engineering_quantity_workflow import calculation_intent,run_quantity_workflow
+        if calculation_intent(query):
+            return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query)
         # Mounted chat is live; only an explicitly requested snapshot may
         # select historical facts. Do not freeze current revision on first query.
         # ── Step 1: Coverage Gate (informational) ─────────────────────

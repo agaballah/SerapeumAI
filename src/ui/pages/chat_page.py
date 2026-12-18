@@ -1,6 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import filedialog, messagebox, simpledialog
 import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -82,6 +82,7 @@ class ChatPage(BasePage):
             font=("Segoe UI", 11, "italic"),
         )
         self.lbl_processing.grid(row=2, column=0, columnspan=3, sticky="ew", padx=12, pady=(0, 4))
+        ctk.CTkButton(self.frame_input,text="Saved calculation reviews",command=self.show_saved_engineering_reviews).grid(row=3,column=0,columnspan=3,sticky="w",padx=12,pady=4)
 
         self._show_welcome_message()
 
@@ -187,6 +188,7 @@ class ChatPage(BasePage):
                     presentation = res.get("answer_presentation")
                     candidate_fact_suggestions = res.get("candidate_fact_suggestions", [])
                     source_lanes = res.get("source_lanes", {})
+                    engineering_work_run=res.get("engineering_work_run")
                     def _deliver():
                         if not self._is_current_chat_request(request_token, request_project_id):
                             return
@@ -198,6 +200,7 @@ class ChatPage(BasePage):
                             candidate_fact_suggestions=candidate_fact_suggestions,
                             source_lanes=source_lanes,
                             query_text=msg,
+                            engineering_work_run=engineering_work_run,
                         )
                     self.safe_ui_after(0, _deliver)
                 except Exception as e:
@@ -219,6 +222,7 @@ class ChatPage(BasePage):
         candidate_fact_suggestions: Optional[List[Dict[str, Any]]] = None,
         source_lanes: Optional[Dict[str, Any]] = None,
         query_text: Optional[str] = None,
+        engineering_work_run: Optional[Dict[str,Any]] = None,
     ):
         if self._page_closing or (self.controller is not None and getattr(self.controller, "_is_closing", False)):
             return
@@ -278,6 +282,11 @@ class ChatPage(BasePage):
                 font=("Segoe UI", 11),
             ).pack(anchor="w")
 
+        if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
+            review_row=ctk.CTkFrame(bubble,fg_color="transparent")
+            review_row.pack(fill="x",padx=12,pady=8)
+            for label,decision in (("Approve stage quantity","APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+                ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         if sender == "Serapeum":
             copy_text = (answer_presentation or {}).get("copy_text") or text
             footer = ctk.CTkFrame(frame, fg_color=Theme.BG_DARKEST)
@@ -334,6 +343,47 @@ class ChatPage(BasePage):
 
         self._scroll_to_bottom()
 
+    def _review_engineering_run(self,run,decision):
+        project_id=getattr(self.controller,"active_project_id",None)
+        if project_id!=run.get("project_id"):
+            messagebox.showerror("Wrong project","Open the original project before reviewing this result.",parent=self)
+            return
+        note=simpledialog.askstring("Engineer review",f"{decision}: record the reason for this stage-only review. This is not design or construction certification.",parent=self)
+        if not note or not note.strip():
+            return
+        try:
+            from src.application.services.engineering_quantity_workflow import review_quantity_workflow
+            result=review_quantity_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
+            self.add_message("System",f"Review recorded: {result['decision']} for calculation {run['run_id']}. No fact was certified.")
+        except Exception as exc:
+            messagebox.showerror("Review not recorded",str(exc),parent=self)
+
+    def show_saved_engineering_reviews(self):
+        import json
+        project_id=getattr(self.controller,"active_project_id",None)
+        if not project_id or not self.controller.db:
+            return
+        window=ctk.CTkToplevel(self)
+        window.title("Saved calculation review records")
+        window.geometry("850x600")
+        listings=ctk.CTkScrollableFrame(window)
+        listings.pack(fill="both",expand=True,padx=10,pady=10)
+        rows=self.controller.db.execute("""
+          SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w
+          LEFT JOIN engineering_work_reviews r ON r.run_id=w.run_id
+          WHERE w.project_id=? ORDER BY w.created_at DESC LIMIT 100""",(project_id,)).fetchall()
+        for raw,decision,note in rows:
+            run=json.loads(raw)
+            box=ctk.CTkFrame(listings)
+            box.pack(fill="x",padx=5,pady=5)
+            result=(run.get("result") or {}).get("computed_result") or "No result"
+            detail="\n".join(f"{i['field']}: {i['quote']} | {i['source_path']} | {i['file_version_id']}" for i in run.get("inputs",[]))
+            refs="\n".join(f"{r['standard_title']} {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in run.get("references",[]))
+            ctk.CTkLabel(box,text=f"{run['phase']} {run['formula_id']} | {result} | {decision or run['state']}\n{note or run['reason']}",wraplength=740,justify="left").pack(anchor="w",padx=8,pady=8)
+            ctk.CTkLabel(box,text=detail+"\n"+refs,wraplength=740,justify="left").pack(anchor="w",padx=8,pady=5)
+            if not decision and run["state"]=="PROPOSED":
+                for label,action in (("Approve stage quantity","APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+                    ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)
     def _render_answer_presentation(self, bubble, fallback_text: str, presentation: Dict[str, Any]):
         summary = presentation.get("summary_block") or {}
         main_answer = presentation.get("main_answer_text") or summary.get("text") or fallback_text
