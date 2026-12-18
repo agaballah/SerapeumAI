@@ -1,0 +1,7 @@
+[package]
+name = "serapeum-dwg-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+acadrust = { git = "https://github.com/hakanaktt/acadrust.git", rev = "efa49d8054bc5de81ad7d025b8f2bba7351def23", default-features = false }

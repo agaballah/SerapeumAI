@@ -1,0 +1,46 @@
+name: Native file open-source reader feasibility
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/native-reader-qualification.yml'
+      - 'scripts/reader_qualification/**'
+permissions:
+  contents: read
+jobs:
+  dwg:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install independent DXF oracle
+        run: python -m pip install --only-binary=:all: ezdxf
+      - name: Read DWG and compare paired DXF
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          python scripts/reader_qualification/probe.py dwg
+          if ($LASTEXITCODE -ne 0) { throw "DWG reader probe failed" }
+  rvt:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install independent Apache-2.0 RVT reader and IFC oracle
+        run: python -m pip install --only-binary=:all: rvt==0.29.0 ifcopenshell
+      - name: Read RVT and compare paired Revit IFC export
+        shell: pwsh
+        run: |
+          python scripts/reader_qualification/probe.py rvt
+          if ($LASTEXITCODE -ne 0) { throw "RVT reader probe failed" }
