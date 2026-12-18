@@ -114,3 +114,49 @@ jobs:
           path: smoke-serapeum.log
           retention-days: 2
           if-no-files-found: ignore
+  offline-gui:
+    needs: [build, smoke]
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+      - name: Verify detached candidate and prepare GUI harness
+        shell: pwsh
+        env:
+          EXPECTED_ZIP: ${{ needs.build.outputs.zip_sha }}
+          EXPECTED_EXE: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          if ((Get-FileHash startup-candidate.zip).Hash -ne $env:EXPECTED_ZIP) { throw "ZIP hash mismatch" }
+          Expand-Archive startup-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $env:EXPECTED_EXE) { throw "EXE hash mismatch" }
+          if ((Get-Command tesseract -ErrorAction SilentlyContinue) -or (Get-Command pdfinfo -ErrorAction SilentlyContinue)) { throw "Missing optional tools scenario absent" }
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness setup failed" }
+      - name: Native document sync, FTS and evidence reuse without model
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Offline GUI acceptance failed" }
+      - name: Collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-gui-acceptance
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: warn

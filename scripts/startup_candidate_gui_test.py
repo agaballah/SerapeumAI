@@ -1,5 +1,6 @@
 """Automated UI interaction on the hosted Windows runner; not a clean-user VM."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import sqlite3
@@ -22,6 +23,16 @@ project.mkdir(exist_ok=True)
 original = project / "fixture.txt"
 original.write_text("Synthetic fixture. No project or customer data.\n", encoding="utf-8")
 initial_bytes = original.read_bytes()
+sync_test = '--sync' in sys.argv
+pdf_source = project / 'Technical-Scope.pdf'
+if sync_test:
+    import fitz
+    with fitz.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((72,72), 'Scope includes generator room. Area is 45 square meters approx.', fontsize=11)
+        page.insert_text((72,100), 'Contractor shall consider approved vendor requirements as per Vendor Manual.', fontsize=10)
+        pdf.save(pdf_source)
+    pdf_digest = hashlib.sha256(pdf_source.read_bytes()).hexdigest()
 exe = root / "SerapeumAI.exe"
 ocr = RapidOCR()
 desktop = Desktop(backend="win32")
@@ -109,6 +120,33 @@ def open_project(proc, main, cycle):
     record("project-selected-in-ui", cycle=cycle, database=db.name)
     return db
 
+def inspect_synced(db):
+    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
+        jobs = conn.execute("SELECT type_name,status,error_text,payload_json FROM job_queue").fetchall()
+        if not jobs or any(r[1] in ('PENDING','RUNNING') for r in jobs):
+            return None
+        if any(r[1]=='FAILED' for r in jobs):
+            raise RuntimeError(f"Sync job failed: {jobs}")
+        deferred = [r for r in jobs if r[0]=='ANALYZE_DOC' and r[1]=='DEFERRED']
+        assert len(deferred)==1, jobs
+        assert json.loads(deferred[0][3])['file_version_id']==pdf_digest
+        assert 'Awaiting verified local model runtime' in deferred[0][2]
+        row=conn.execute("SELECT sha256,archive_relpath FROM file_versions WHERE source_path=?", (str(pdf_source),)).fetchone()
+        assert row and row[0]==pdf_digest
+        assert hashlib.sha256((db.parent/row[1]).read_bytes()).hexdigest()==pdf_digest
+        pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
+        assert len(pages)==1 and '45 square meters' in pages[0][0]
+        hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b
+                  ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
+                  WHERE doc_blocks_fts MATCH 'generator'""").fetchall()
+        assert len(hits)>=1 and any('45 square meters' in x[0] for x in hits)
+        facts=conn.execute("""SELECT f.value_json, i.location_json FROM facts f JOIN fact_inputs i
+                ON i.fact_id=f.fact_id WHERE f.fact_type='document.area_approx'
+                AND i.file_version_id=?""",(pdf_digest,)).fetchall()
+        assert len(facts)==1 and json.loads(facts[0][0])['area']==45.0,facts
+        assert hashlib.sha256(pdf_source.read_bytes()).hexdigest()==pdf_digest
+        return len(jobs)
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -122,6 +160,14 @@ def one_cycle(cycle):
             raise RuntimeError("Dismissing warning exited application")
         record("warning-dismissed", cycle=cycle)
         db = open_project(proc, main, cycle)
+        if sync_test:
+            if cycle == "first":
+                point = wait(lambda: locate_text(main, "Sync Project", "sync-control"),
+                             "Sync Project control without model", 25)
+                click(coords=point)
+            jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
+            screenshot(main, f"{cycle}-sync-complete")
+            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED")
         main.post_message(0x0010)
         if proc.wait(timeout=30) != 0:
             raise RuntimeError("Nonzero process exit")
@@ -162,4 +208,4 @@ after = inspect(second)
 if first != second or before != after or original.read_bytes() != initial_bytes:
     raise RuntimeError("Project DB path/schema or original changed across reopen")
 record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
-record("scope", status="PASS", limitation="Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified.")
+record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen; OCR, other formats and model execution not qualified." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))

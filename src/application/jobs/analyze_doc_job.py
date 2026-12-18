@@ -1,7 +1,7 @@
 import logging
 import uuid
 from typing import Dict, Any
-from src.application.jobs.job_base import Job
+from src.application.jobs.job_base import Job, RuntimeNotReady
 from src.analysis_engine.page_analysis import PageAnalyzer
 from src.infra.adapters.llm_service import LLMService
 from src.infra.config.configuration_manager import get_config
@@ -18,10 +18,11 @@ class AnalyzeDocJob(Job):
     
     TYPE_NAME = "ANALYZE_DOC"
     
-    def __init__(self, job_id: str, project_id: str, doc_id: str, fast_mode: bool = False):
+    def __init__(self, job_id: str, project_id: str, doc_id: str, fast_mode: bool = False, file_version_id: str = None):
         super().__init__(job_id, project_id, priority=50) # Higher priority than extraction? No, lower (50).
         self.doc_id = doc_id
         self.fast_mode = fast_mode
+        self.file_version_id = file_version_id
 
     @property
     def type_name(self) -> str:
@@ -32,7 +33,8 @@ class AnalyzeDocJob(Job):
             "job_id": self.job_id,
             "project_id": self.project_id,
             "doc_id": self.doc_id,
-            "fast_mode": self.fast_mode
+            "fast_mode": self.fast_mode,
+            "file_version_id": self.file_version_id
         }
 
     @classmethod
@@ -41,7 +43,8 @@ class AnalyzeDocJob(Job):
             job_id=data["job_id"],
             project_id=data["project_id"],
             doc_id=data["doc_id"],
-            fast_mode=data.get("fast_mode", False)
+            fast_mode=data.get("fast_mode", False),
+            file_version_id=data.get("file_version_id")
         )
 
     def run(self, context) -> Any:
@@ -52,8 +55,22 @@ class AnalyzeDocJob(Job):
         def _check_cancel():
             if stop_event is not None and hasattr(stop_event, "is_set") and stop_event.is_set():
                 raise CancellationError("Analysis cancelled because the app session is closing.")
+        # Never analyze a different revision, including legacy unbound jobs.
+        snapshot_id = self.file_version_id
+        current = db.execute(
+            """SELECT 1 FROM documents d JOIN file_versions fv ON d.abs_path=fv.source_path
+               WHERE d.doc_id=? AND fv.file_version_id=? AND d.file_hash=fv.sha256""",
+            (self.doc_id, snapshot_id),
+        ).fetchone()
+        if not current:
+            raise CancellationError("Analysis revision is superseded or unbound; no model call made.")
+        expected = [(r[0]-1, r[1]) for r in db.execute(
+            "SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",
+            (snapshot_id,)).fetchall()]
+        actual = [(r["page_index"], r["py_text"]) for r in db.list_pages(self.doc_id)]
+        if not expected or expected != actual:
+            raise CancellationError("Current page projection does not match the queued revision.")
         global_db = context.get("global_db")
-        llm = context.get("llm") or LLMService(db=db, global_db=global_db)  # Fallback if not injected
 
         logger.info(f"Starting AnalyzeDocJob for doc_id={self.doc_id}")
         _check_cancel()
@@ -63,13 +80,14 @@ class AnalyzeDocJob(Job):
             runtime_service = LocalRuntimeSetupService(get_config())
             runtime_service.verify_ready()
         except Exception as e:
-            raise RuntimeError(f"Local runtime not ready before analysis: {e}") from e
+            raise RuntimeNotReady(f"Local runtime not ready before analysis: {e}") from e
 
+        llm = context.get("llm") or LLMService(db=db, global_db=global_db)
         if hasattr(llm, "verify_runtime_ready"):
             try:
                 llm.verify_runtime_ready(task_type="analysis")
             except Exception as e:
-                raise RuntimeError(f"LM Studio runtime preflight failed: {e}") from e
+                raise RuntimeNotReady(f"Local runtime preflight failed: {e}") from e
 
         analyzer = PageAnalyzer(db, llm)
         analyzer.analyze_document_pages(
@@ -82,52 +100,6 @@ class AnalyzeDocJob(Job):
 
         # After analysis, trigger canonical document fact building
         try:
-            snapshot_id = None
-            # Live v14 schema: file_versions has (file_version_id, file_id, source_path, ...);
-            # it has no doc_id column.  The only usable join is the one ExtractJob itself uses:
-            #   documents.(file_name|abs_path) = file_versions.source_path
-            # We reverse that join: given doc_id, find file_version_id.
-            lookup_sqls = [
-                (
-                    """
-                    SELECT fv.file_version_id
-                    FROM file_versions fv
-                    JOIN documents d
-                      ON d.file_name = fv.source_path OR d.abs_path = fv.source_path
-                    WHERE d.doc_id = ?
-                    ORDER BY fv.imported_at DESC LIMIT 1
-                    """,
-                    (self.doc_id,)
-                ),
-            ]
-
-            for sql, params in lookup_sqls:
-                try:
-                    row = db.execute(sql, params).fetchone()
-                    if row:
-                        try:
-                            snapshot_id = row["file_version_id"]
-                        except Exception:
-                            snapshot_id = row[0]
-                    if snapshot_id:
-                        break
-                except Exception:
-                    continue
-
-            # Fallback: ExtractJob uses f"doc_{file_version_id}" when its own join fails.
-            # If self.doc_id has that shape, extract the embedded file_version_id directly.
-            if not snapshot_id and isinstance(self.doc_id, str) and self.doc_id.startswith("doc_"):
-                candidate = self.doc_id[4:]
-                try:
-                    row = db.execute(
-                        "SELECT 1 FROM file_versions WHERE file_version_id = ? LIMIT 1",
-                        (candidate,)
-                    ).fetchone()
-                    if row:
-                        snapshot_id = candidate
-                except Exception:
-                    pass
-
             manager = context.get("manager")
             _check_cancel()
             if snapshot_id and manager:

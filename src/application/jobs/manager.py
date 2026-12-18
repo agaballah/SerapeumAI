@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Optional, TYPE_CHECKING
 
 from src.application.jobs.job_queue import SQLiteJobQueue
-from src.application.jobs.job_base import Job
+from src.application.jobs.job_base import Job, RuntimeNotReady
 from src.infra.adapters.cancellation import CancellationError
 
 logger = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ class SmartScheduler:
 
         Strategy:
           HEAVY (ANALYZE_DOC, VISION_INDEX) → needs 'vision' tier (4GB+)
-          MEDIUM (EXTRACT)                  → needs 'analysis' tier (2GB+)
+          MEDIUM (EXTRACT)                  → CPU parsing; no VRAM requirement
           LIGHT  (everything else)          → always OK
         """
         if interactive_active and job_type in (_HEAVY_JOB_TYPES | _MEDIUM_JOB_TYPES):
@@ -76,20 +76,6 @@ class SmartScheduler:
                     self._consecutive_waits = 0
                     return True
 
-            elif job_type in _MEDIUM_JOB_TYPES:
-                if not check_resource_availability("analysis"):
-                    gpu = get_gpu_info()
-                    free = gpu.get("vram_free_mb", 0)
-                    logger.warning(
-                        f"[SmartScheduler] Low VRAM ({free}MB) for MEDIUM job '{job_type}'. "
-                        f"Pausing 8s..."
-                    )
-                    self._sleep_with_stop(8.0, stop_event)
-                    return False
-                else:
-                    self._consecutive_waits = 0
-                    return True
-
         except Exception as e:
             logger.debug(f"[SmartScheduler] Resource check error (safe pass): {e}")
 
@@ -110,11 +96,18 @@ class JobManager:
         self.scheduler = SmartScheduler()
 
         self._stop_event = threading.Event()
+        self._model_ready = threading.Event()
         self._interactive_event = threading.Event()
         self._interactive_lock = threading.Lock()
         self._interactive_count = 0
         self._thread: Optional[threading.Thread] = None
         self.poll_interval = 1.0  # Seconds
+
+    def set_model_ready(self, ready: bool):
+        if ready:
+            self._model_ready.set()
+        else:
+            self._model_ready.clear()
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -183,7 +176,7 @@ class JobManager:
             logger.warning(
                 f"Submitting job for project {job.project_id} to manager of {self.project_id}"
             )
-        self.queue.enqueue(job)
+        self.queue.enqueue(job, model_ready=self._model_ready.is_set())
         logger.debug(f"[JobManager] Enqueued job {job.job_id} ({job.type_name})")
 
     def _worker_loop(self):
@@ -199,10 +192,14 @@ class JobManager:
         while not self._stop_event.is_set():
             try:
                 # 1. Pick next job
-                job = self.queue.pick_next(self.project_id)
+                job = self.queue.pick_next(self.project_id, model_ready=self._model_ready.is_set())
                 if not job:
                     if self._stop_event.wait(self.poll_interval):
                         break
+                    continue
+
+                if job.type_name in _HEAVY_JOB_TYPES and not self._model_ready.is_set():
+                    self.queue.mark_deferred(job.job_id, "Awaiting verified local model runtime")
                     continue
 
                 # 2. Smart resource check BEFORE running the job
@@ -234,6 +231,10 @@ class JobManager:
                         raise CancellationError("Session shutdown requested during job execution.")
                     job.mark_completed(result)
                     self.queue.mark_completed(job.job_id, result or {})
+                except RuntimeNotReady as e:
+                    self._model_ready.clear()
+                    self.queue.mark_deferred(job.job_id, str(e))
+                    logger.info("[JobManager] Deferred %s: %s", job.job_id, e)
                 except CancellationError as e:
                     logger.info(f"[JobManager] Job {job.job_id} cancelled: {e}")
                     self.queue.mark_cancelled(job.job_id, str(e))

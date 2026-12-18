@@ -41,7 +41,7 @@ def test_shutdown_waits_for_clean_worker_stop_without_timeout_warning():
     assert "Worker stopped cleanly." in manager_source
     assert "Worker thread did not stop before timeout." not in manager_source
     assert "_sleep_with_stop" in manager_source
-    assert "self._sleep_with_stop(8.0, stop_event)" in manager_source
+    assert "self._sleep_with_stop(wait, stop_event)" in manager_source
 
 
 def test_safe_after_wrappers_guard_callbacks_after_close():

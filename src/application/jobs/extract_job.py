@@ -212,7 +212,6 @@ class ExtractJob(Job):
             builder_map = {
                 "p6": "schedule",
                 "ifc": "bim",
-                "pdf": "document",
                 "dxf": "drawing",
             }
             if self.extractor_name in builder_map:
@@ -244,7 +243,8 @@ class ExtractJob(Job):
                 analysis_job = AnalyzeDocJob(
                     job_id=f"analyze_{uuid.uuid4().hex[:8]}",
                     project_id=self.project_id,
-                    doc_id=doc_id
+                    doc_id=doc_id,
+                    file_version_id=self.file_version_id,
                 )
                 if self._is_current_document(db, doc_id):
                     context["manager"].submit(analysis_job)

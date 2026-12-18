@@ -360,7 +360,9 @@ class MainApp(ctk.CTk):
     def _update_runtime_controls(self):
         project_loaded = bool(self.project_root and self.active_project_id and self.job_manager)
         runtime_ready = self._runtime_status_code == STATUS_READY
-        sync_allowed = project_loaded and runtime_ready and not self._runtime_setup_in_progress
+        sync_allowed = project_loaded and not self._runtime_setup_in_progress
+        if self.job_manager:
+            self.job_manager.set_model_ready(runtime_ready and not self._runtime_setup_in_progress)
         setup_allowed = not self._runtime_setup_in_progress
 
         try:
@@ -539,28 +541,15 @@ class MainApp(ctk.CTk):
             )
             return
 
-        if self._runtime_status_code != STATUS_READY:
-            try:
-                state = self.runtime_setup_service.detect_state()
-                self._apply_runtime_status(state)
-            except Exception:
-                state = {"status": self._runtime_status_code or "UNKNOWN", "message": self._runtime_status_message or "Local runtime is not ready."}
-            status = str(state.get("status") or self._runtime_status_code or "UNKNOWN")
-            message = str(state.get("message") or self._runtime_status_message or "Local runtime is not ready.")
-            self.lbl_status.configure(text="Sync blocked - runtime setup required", fg=Theme.DANGER_RED)
-            messagebox.showwarning(
-                "Project Sync Blocked",
-                f"Sync Project is unavailable until the local runtime is ready.\n\nCurrent state: {status}\n{message}",
-                parent=self,
-            )
-            return
-
         self.lbl_status.configure(text="Scanning...", fg="orange")
 
-        # Background Thread for Walking
+        # Bind this scan to the selected project, not mutable UI state.
+        scan_root, scan_project, scan_manager = self.project_root, self.active_project_id, self.job_manager
+        if scan_manager is None:
+            return
         def _scan():
             count = 0
-            for root, dirs, files in os.walk(self.project_root):
+            for root, dirs, files in os.walk(scan_root):
                 # Project-internal DBs, logs, archives and extraction copies
                 # are never source documents and must not be recursively indexed.
                 dirs[:] = [d for d in dirs if d.casefold() != ".serapeum"]
@@ -571,11 +560,15 @@ class MainApp(ctk.CTk):
                         import uuid
                         # Check duplication logic? IngestFileJob handles it? logic is inside job usually
                         # But we just fire scan
-                        job = IngestFileJob(f"scan_{uuid.uuid4().hex[:6]}", self.active_project_id, path)
-                        self.job_manager.submit(job)
+                        if self.job_manager is not scan_manager:
+                            return
+                        job = IngestFileJob(f"scan_{uuid.uuid4().hex[:6]}", scan_project, path, os.path.relpath(path, scan_root))
+                        scan_manager.submit(job)
                         count += 1
 
-            self._safe_after(0, lambda: self.lbl_status.configure(text=f"Queued {count} files", fg="green"))
+            suffix = "" if self._runtime_status_code == STATUS_READY else " (AI analysis deferred)"
+            self._safe_after(0, lambda: self.lbl_status.configure(text=f"Queued {count} files{suffix}", fg="green")
+                             if self.job_manager is scan_manager else None)
             # Trigger dashboard refresh
             self._safe_after(2000, lambda: self.pages["dashboard"].on_show())
 
@@ -654,7 +647,7 @@ class MainApp(ctk.CTk):
             self._update_runtime_controls()
             self._safe_after(300, lambda: self._refresh_runtime_status(prompt_if_needed=False))
             print(f"Project Loaded: {self.active_project_id}")
-            if self.switch_auto.get() == 1 and self._runtime_status_code == STATUS_READY:
+            if self.switch_auto.get() == 1:
                 self._run_full_scan()
 
         except Exception as e:

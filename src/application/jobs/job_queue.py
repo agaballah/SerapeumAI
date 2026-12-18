@@ -48,33 +48,45 @@ class SQLiteJobQueue:
         """
         self.db_manager.execute_script(sql)
 
-    def enqueue(self, job: Job):
+    def enqueue(self, job: Job, *, model_ready: bool = True):
         payload = json.dumps(job.to_dict())
         sql = """
         INSERT INTO job_queue (job_id, project_id, type_name, priority, status, payload_json, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """
         now = datetime.utcnow()
+        deferred = not model_ready and job.type_name in ("ANALYZE_DOC", "VISION_INDEX")
         self.db_manager.execute(
-            sql, 
-            (job.job_id, job.project_id, job.type_name, job.priority, JobStatus.PENDING, payload, now, now)
+            sql,
+            (job.job_id, job.project_id, job.type_name, job.priority,
+             JobStatus.DEFERRED if deferred else JobStatus.PENDING, payload, now, now)
         )
+        if deferred:
+            self.db_manager.execute("UPDATE job_queue SET error_text=? WHERE job_id=?",
+                                    ("Awaiting verified local model runtime", job.job_id))
         self.db_manager.commit()
 
-    def pick_next(self, project_id: str) -> Optional[Job]:
+    def pick_next(self, project_id: str, *, model_ready: bool = True) -> Optional[Job]:
         """
         Atomic pick of the next highest priority PENDING job.
         """
-        # 1. Find candidate
+        if not model_ready:
+            self.db_manager.execute(
+                """UPDATE job_queue SET status='DEFERRED', error_text=?,
+                   updated_at=? WHERE project_id=? AND status='PENDING'
+                   AND type_name IN ('ANALYZE_DOC','VISION_INDEX')""",
+                ("Awaiting verified local model runtime", datetime.utcnow(), project_id),
+            )
+            self.db_manager.commit()
         sql_find = """
-        SELECT job_id, type_name, payload_json 
-        FROM job_queue 
-        WHERE project_id = ? AND status = 'PENDING' 
-        ORDER BY priority DESC, created_at ASC 
-        LIMIT 1
+        SELECT job_id, type_name, payload_json FROM job_queue
+        WHERE project_id = ? AND (status = 'PENDING' OR
+            (status = 'DEFERRED' AND ? AND type_name IN ('ANALYZE_DOC','VISION_INDEX')))
+          AND (? OR type_name NOT IN ('ANALYZE_DOC','VISION_INDEX'))
+        ORDER BY priority DESC, created_at ASC LIMIT 1
         """
-        row = self.db_manager.execute(sql_find, (project_id,)).fetchone()
-        
+        row = self.db_manager.execute(sql_find, (project_id, model_ready, model_ready)).fetchone()
+
         if not row:
             return None
             
@@ -83,8 +95,8 @@ class SQLiteJobQueue:
         # 2. Mark RUNNING
         sql_update = """
         UPDATE job_queue 
-        SET status = 'RUNNING', updated_at = ? 
-        WHERE job_id = ? AND status = 'PENDING'
+        SET status = 'RUNNING', error_text=NULL, updated_at = ?
+        WHERE job_id = ? AND status IN ('PENDING','DEFERRED')
         """
         now = datetime.utcnow()
         cursor = self.db_manager.execute(sql_update, (now, job_id))
@@ -130,6 +142,13 @@ class SQLiteJobQueue:
         WHERE job_id = ?
         """
         self.db_manager.execute(sql, (str(error), datetime.utcnow(), job_id))
+        self.db_manager.commit()
+
+    def mark_deferred(self, job_id: str, reason: str):
+        self.db_manager.execute(
+            "UPDATE job_queue SET status='DEFERRED', error_text=?, updated_at=? WHERE job_id=? AND status='RUNNING'",
+            (reason, datetime.utcnow(), job_id),
+        )
         self.db_manager.commit()
 
     def mark_pending(self, job_id: str):

@@ -6,9 +6,14 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+class RuntimeNotReady(RuntimeError):
+    """Model work is recoverably blocked; deterministic work remains available."""
+
+
 class JobStatus:
     PENDING = "PENDING"
     RUNNING = "RUNNING"
+    DEFERRED = "DEFERRED"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"

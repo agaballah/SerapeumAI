@@ -1,10 +1,11 @@
 name: Startup candidate interactive Windows checks
 on:
-  push:
-    branches: [task/startup-windows]
-    paths:
-      - '.github/workflows/startup-candidate-interactive.yml'
-      - 'scripts/startup_candidate_gui_test.py'
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: Exact successful candidate build run ID
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -23,7 +24,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: 50098678331
+          run-id: ${{ inputs.candidate_run_id }}
           github-token: ${{ github.token }}
           path: candidate
       - name: Prepare test harness (not application dependencies)
