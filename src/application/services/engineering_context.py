@@ -1,0 +1,67 @@
+"""Local project engineering context and versioned internal conduct rules.
+
+This is application governance, not a substitute for a professional body's
+Code of Practice. External codes/standards remain the selected references.
+No role selection grants professional approval/signature authority.
+"""
+import json
+import uuid
+
+ROLES=("Owner","Technical Consultant","PMC","Contractor")
+DISCIPLINES=("Arch","Str","Mech","Elec","Project Manager")
+STAGES=("TENDER","DESIGN","CONSTRUCTION")
+POLICY_VERSION="internal-engineering-conduct-v1"
+POLICY_RULES=(
+    "Use project-controlled current evidence and selected references; never invent citations.",
+    "Classify facts, assumptions and provisional results separately.",
+    "Use approved deterministic tools for calculations; retain units and input lineage.",
+    "Hold missing, conflicting or inapplicable evidence rather than guess.",
+    "Human engineer retains decisions; local review is not professional certification.",
+)
+
+def _require_project(db,project_id):
+    if not project_id or (db.project_id and db.project_id!=project_id) or not db.get_project(project_id):
+        raise ValueError("Engineering context project mismatch")
+
+def _from_row(row):
+    if row is None:
+        return None
+    return dict(zip(("context_id","project_id","revision","role","discipline","stage","substage","policy_version","policy_rules","reason","created_at"),
+                    (*row[:8],json.loads(row[8]),*row[9:])))
+
+SELECT_CONTEXT="""SELECT context_id,project_id,revision,role,discipline,stage,substage,policy_version,policy_rules_json,reason,created_at
+FROM engineering_project_contexts WHERE project_id=? ORDER BY revision DESC LIMIT 1"""
+
+def get_engineering_context(db,project_id):
+    _require_project(db,project_id)
+    return _from_row(db.execute(SELECT_CONTEXT,(project_id,)).fetchone())
+
+def validate_current_context(context):
+    return bool(context and context.get("policy_version")==POLICY_VERSION and tuple(context.get("policy_rules",()))==POLICY_RULES)
+
+def set_engineering_context(db,project_id,*,role,discipline,stage,substage,reason):
+    _require_project(db,project_id)
+    if role not in ROLES or discipline not in DISCIPLINES or stage not in STAGES:
+        raise ValueError("Explicit supported role, discipline and project stage are required")
+    substage=str(substage or "").strip()
+    reason=str(reason or "").strip()
+    if not substage or len(substage)>120 or not reason or len(reason)>1000:
+        raise ValueError("Enter the project substage and selection reason")
+    with db.transaction() as conn:
+        previous=_from_row(conn.execute(SELECT_CONTEXT,(project_id,)).fetchone())
+        if validate_current_context(previous) and all(previous[k]==v for k,v in
+              (("role",role),("discipline",discipline),("stage",stage),("substage",substage))):
+            return previous
+        context_id=uuid.uuid4().hex
+        revision=(previous["revision"]+1) if previous else 1
+        conn.execute("""INSERT INTO engineering_project_contexts
+            (context_id,project_id,revision,role,discipline,stage,substage,policy_version,policy_rules_json,reason,created_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",(context_id,project_id,revision,role,discipline,stage,substage,
+            POLICY_VERSION,json.dumps(POLICY_RULES,ensure_ascii=False),reason,db._ts()))
+        return _from_row(conn.execute(SELECT_CONTEXT,(project_id,)).fetchone())
+
+def require_same_context(conn,project_id,snapshot):
+    current=_from_row(conn.execute(SELECT_CONTEXT,(project_id,)).fetchone())
+    if not validate_current_context(current) or not snapshot or current!=snapshot:
+        raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
+    return current

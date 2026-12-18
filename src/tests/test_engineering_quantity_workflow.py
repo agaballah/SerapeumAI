@@ -7,6 +7,7 @@ import pytest
 from src.application.jobs.ingest_file_job import IngestFileJob
 from src.application.jobs.extract_job import ExtractJob
 from src.application.services.engineering_quantity_workflow import review_quantity_workflow
+from src.application.services.engineering_context import set_engineering_context,get_engineering_context
 from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.rag_service import RAGService
@@ -40,12 +41,19 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
     try:
         missing=run_mounted_chat_query(controller,query)
         assert missing["mode"]=="refused" and planner.calls==0
+        assert "Configure Engineering context" in missing["engineering_work_run"]["reason"]
+        ctx=set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        missing=run_mounted_chat_query(controller,query)
+        assert "selected reference" in missing["engineering_work_run"]["reason"] and planner.calls==0
         refs=ReferenceManager(db)
         chosen=refs.create_set("References",meta={"project_id":"offline"})
         refs.pin_standard("offline",chosen["id"],global_db,ref_id)
+        conflict=run_mounted_chat_query(controller,"Construction calculate room volume for plant room.")
+        assert conflict["engineering_work_run"]["state"]=="HOLD" and planner.calls==0
         response=run_mounted_chat_query(controller,query)
         work=response["engineering_work_run"]
         assert work["state"]=="PROPOSED",work
+        assert work["engineering_context"]==ctx
         assert work["result"]["computed_result"]=="30" and work["can_govern_truth"] is False
         assert len(work["tool_results"])==len(work["audit_events"])==4
         assert all(t["audit_accepted"] for t in work["tool_results"])
@@ -60,11 +68,19 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
         try:
             persisted=json.loads(reopened.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0])
             assert persisted==work
+            assert get_engineering_context(reopened,"offline")==ctx
             result=review_quantity_workflow(reopened,global_db,"offline",run,"APPROVE","Checked conceptual tender quantity")
             assert result["decision"]=="APPROVE" and not result["can_govern_truth"]
             assert reopened.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
             second=run_mounted_chat_query(controller,query)["engineering_work_run"]
             assert second["state"]=="PROPOSED"
+            newer=set_engineering_context(reopened,"offline",role="Contractor",discipline="Arch",stage="DESIGN",substage="30 percent design",reason="Synthetic stage change")
+            assert newer["revision"]==2
+            with pytest.raises(ValueError,match="Engineering context changed"):
+                review_quantity_workflow(reopened,global_db,"offline",second["run_id"],"APPROVE","Should not be accepted")
+            new_query="Calculate room volume for plant room."
+            second=run_mounted_chat_query(controller,new_query)["engineering_work_run"]
+            assert second["state"]=="PROPOSED" and second["engineering_context"]==newer
             source.write_text("Plant room length: 5 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
             jobs=[]
             IngestFileJob("changed","offline",str(source)).run({"db":reopened,"manager":SimpleNamespace(submit=jobs.append)})
@@ -73,7 +89,7 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
             for j in list(jobs):
                 if isinstance(j,ExtractJob):
                     j.run({"db":reopened,"manager":SimpleNamespace(submit=jobs.append)})
-            stale=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            stale=run_mounted_chat_query(controller,new_query)["engineering_work_run"]
             assert stale["state"]=="HOLD" and not stale["result"]
             assert reopened.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
             print("Quantity workflow: exact inputs, 3 unit tool calls + formula, 30 m3 provisional, saved audit, reopen and human stage approval, stale source refused")
@@ -82,3 +98,24 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
     finally:
         db.close_all_connections()
         global_db.close_all_connections()
+
+
+def test_context_is_explicit_versioned_and_project_isolated(tmp_path):
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="p")
+    db.upsert_project(project_id="p",name="P",root=str(tmp_path))
+    try:
+        assert get_engineering_context(db,"p") is None
+        with pytest.raises(ValueError,match="project mismatch"):
+            get_engineering_context(db,"other")
+        with pytest.raises(ValueError,match="Explicit supported"):
+            set_engineering_context(db,"p",role="Select...",discipline="Arch",stage="TENDER",substage="Concept",reason="Test")
+        one=set_engineering_context(db,"p",role="Owner",discipline="Arch",stage="TENDER",substage="Concept",reason="Test")
+        same=set_engineering_context(db,"p",role="Owner",discipline="Arch",stage="TENDER",substage="Concept",reason="Same")
+        assert same==one
+        two=set_engineering_context(db,"p",role="Technical Consultant",discipline="Str",stage="DESIGN",substage="Detail",reason="Change")
+        assert two["revision"]==2 and two["context_id"]!=one["context_id"]
+        rows=db.execute("SELECT role,revision FROM engineering_project_contexts WHERE project_id=? ORDER BY revision",("p",)).fetchall()
+        assert [tuple(row) for row in rows]==[("Owner",1),("Technical Consultant",2)]
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+    finally:
+        db.close_all_connections()

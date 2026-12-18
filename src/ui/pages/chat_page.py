@@ -84,7 +84,73 @@ class ChatPage(BasePage):
         self.lbl_processing.grid(row=2, column=0, columnspan=3, sticky="ew", padx=12, pady=(0, 4))
         ctk.CTkButton(self.frame_input,text="Saved calculation reviews",command=self.show_saved_engineering_reviews).grid(row=3,column=0,columnspan=3,sticky="w",padx=12,pady=4)
 
+        ctk.CTkButton(self.frame_input,text="Engineering context",command=self.show_engineering_context).grid(row=3,column=2,sticky="e",padx=12,pady=4)
+        self.lbl_engineering_context=ctk.CTkLabel(self.frame_input,text="",anchor="w",text_color=Theme.TEXT_MUTED)
+        self.lbl_engineering_context.grid(row=4,column=0,columnspan=3,sticky="ew",padx=12,pady=4)
+        self._refresh_engineering_context()
         self._show_welcome_message()
+
+    def _refresh_engineering_context(self):
+        from src.application.services.engineering_context import get_engineering_context,validate_current_context
+        project_id=getattr(self.controller,"active_project_id",None)
+        db=getattr(self.controller,"db",None)
+        text="Engineering context: open a project"
+        if project_id and db:
+            try:
+                context=get_engineering_context(db,project_id)
+                if validate_current_context(context):
+                    text=f"{context['role']} | {context['discipline']} | {context['stage']} / {context['substage']} | rev {context['revision']}"
+                else:
+                    text="Engineering context: not configured (calculations held)"
+            except Exception:
+                text="Engineering context: unavailable (calculations held)"
+        self.lbl_engineering_context.configure(text=text)
+
+    def show_engineering_context(self):
+        from src.application.services.engineering_context import get_engineering_context,set_engineering_context,ROLES,DISCIPLINES,STAGES,POLICY_RULES,POLICY_VERSION
+        project_id=getattr(self.controller,"active_project_id",None)
+        db=getattr(self.controller,"db",None)
+        if not project_id or not db:
+            messagebox.showinfo("Engineering context","Open a project first.",parent=self)
+            return
+        try:
+            context=get_engineering_context(db,project_id) or {}
+        except Exception as exc:
+            messagebox.showerror("Engineering context",str(exc),parent=self)
+            return
+        window=ctk.CTkToplevel(self)
+        window.title("Project engineering context")
+        window.geometry("740x620")
+        frame=ctk.CTkScrollableFrame(window)
+        frame.pack(fill="both",expand=True,padx=12,pady=12)
+        ctk.CTkLabel(frame,text="Select role, discipline and stage explicitly. Changes create a new revision; prior approvals remain historical.").pack(anchor="w",pady=6)
+        fields={}
+        for key,label,values in (("role","Role",ROLES),("discipline","Discipline",DISCIPLINES),("stage","Stage",STAGES)):
+            ctk.CTkLabel(frame,text=label).pack(anchor="w",pady=(8,0))
+            widget=ctk.CTkOptionMenu(frame,values=["Select..."]+list(values))
+            widget.set(context.get(key,"Select..."))
+            widget.pack(anchor="w",pady=2)
+            fields[key]=widget
+        ctk.CTkLabel(frame,text="Substage (project-specific)").pack(anchor="w",pady=(8,0))
+        substage=ctk.CTkEntry(frame,width=580)
+        substage.insert(0,context.get("substage",""))
+        substage.pack(anchor="w",pady=3)
+        ctk.CTkLabel(frame,text="Reason / basis for this context").pack(anchor="w",pady=(8,0))
+        reason=ctk.CTkEntry(frame,width=580)
+        reason.pack(anchor="w",pady=3)
+        ctk.CTkLabel(frame,text=POLICY_VERSION+"\n"+"\n".join("• "+rule for rule in POLICY_RULES)+"\nInternal workflow rules, not an external professional code or signature.",wraplength=620,justify="left").pack(anchor="w",pady=12)
+        def save():
+            if getattr(self.controller,"active_project_id",None)!=project_id or getattr(self.controller,"db",None) is not db:
+                messagebox.showerror("Project changed","Reopen the context for the current project.",parent=window)
+                return
+            try:
+                set_engineering_context(db,project_id,role=fields["role"].get(),discipline=fields["discipline"].get(),stage=fields["stage"].get(),substage=substage.get(),reason=reason.get())
+            except Exception as exc:
+                messagebox.showerror("Context not saved",str(exc),parent=window)
+                return
+            self._refresh_engineering_context()
+            window.destroy()
+        ctk.CTkButton(frame,text="Save context revision",command=save).pack(anchor="w",pady=8)
 
     def _set_processing(self, active: bool, message: str = "Analyzing project evidence..."):
         if active:
@@ -115,6 +181,7 @@ class ChatPage(BasePage):
                 child.destroy()
             except Exception:
                 pass
+        self._refresh_engineering_context()
         self._show_welcome_message()
 
     def attach_files(self):
@@ -380,7 +447,9 @@ class ChatPage(BasePage):
             detail="\n".join(f"{i['field']}: {i['quote']} | {i['source_path']} | {i['file_version_id']}" for i in run.get("inputs",[]))
             refs="\n".join(f"{r['standard_title']} {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in run.get("references",[]))
             ctk.CTkLabel(box,text=f"{run['phase']} {run['formula_id']} | {result} | {decision or run['state']}\n{note or run['reason']}",wraplength=740,justify="left").pack(anchor="w",padx=8,pady=8)
-            ctk.CTkLabel(box,text=detail+"\n"+refs,wraplength=740,justify="left").pack(anchor="w",padx=8,pady=5)
+            context=run.get("engineering_context") or {}
+            context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
+            ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=740,justify="left").pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
                 for label,action in (("Approve stage quantity","APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)

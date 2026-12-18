@@ -88,6 +88,8 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 rule.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
                 rid=StandardsDatabase(global_db.db_path).import_reference_document(str(rule),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
                 manager.pin_standard("offline",selected["id"],global_db,rid)
+                from src.application.services.engineering_context import set_engineering_context
+                set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic actual-model fixture")
                 volume=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
                 print("Synthetic quantity workflow result",volume["state"],volume["reason"],"proposal",volume.get("model_proposal"),"inputs",volume.get("inputs"))
                 assert volume["state"]=="PROPOSED",volume["reason"]
