@@ -1,6 +1,6 @@
 # SerapeumAI — Product Development Plan and Acceptance Register
 
-**Document ID:** SDP-001 · **Revision:** 1.4 · **Status date:** 2026-12-18, 20:24 KSA  
+**Document ID:** SDP-001 · **Revision:** 1.5 · **Status date:** 2026-12-18, 20:35 KSA  
 **Owner:** Ahmed Gaballa · **Working implementation:** `task/startup-windows`  
 **Companion:** [SERAPEUMAI_EXECUTION_PLAN.md](SERAPEUMAI_EXECUTION_PLAN.md)  
 **Historical evidence:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md) (preserved, not a parallel execution plan).
@@ -36,7 +36,7 @@ Each component communicates by explicit IDs and typed records. Every result can 
 
 Status codes: **V** = verified for the stated bounded requirement with evidence; **P** = partially implemented or partial evidence; **N** = not started/not established; **B** = blocked on a specific dependency and cannot continue that row; **D** = expressly deferred by owner, still a gate if M. A test skipped or a candidate library alone cannot make an integration V. A V acceptance does not certify all engineering judgments or broaden its fixture boundary.
 
-**Current register:** 69 requirements (57 MVP, 12 V1). V 13 / P 39 / N 16 / B 0 / D 1. MVP rows: V 13 / P 37 / N 6 / B 0 / D 1. These are a transparent count, **not a weighted percentage or a release claim**. MVP remains open. An accepted requirement may reopen if regression or stronger evidence exposes a defect.
+**Current register:** 69 requirements (57 MVP, 12 V1). V 14 / P 38 / N 16 / B 0 / D 1. MVP rows: V 14 / P 36 / N 6 / B 0 / D 1. These are a transparent count, **not a weighted percentage or a release claim**. MVP remains open. An accepted requirement may reopen if regression or stronger evidence exposes a defect.
 
 All accepted results are against explicit fixtures/oracles, not assumptions. For release, safety-critical cases must have zero unsupported governing claims or unsafe approval, and exact deterministic quantities/tests must meet documented tolerance. An insufficient evidence case must return a documented hold; a refusal on a fully supported case is a functional failure.
 
@@ -58,7 +58,7 @@ These initial scenarios cover document, reference, calculation, BOQ and schedule
 
 One engineer can open work, know what is active, and recover the same personal workspace without becoming its administrator.
 
-**Status:** V 5 / P 2 / N 1 / B 0 / D 0.
+**Status:** V 6 / P 1 / N 1 / B 0 / D 0.
 
 | ID | Target | Requirement | Acceptance / definition of done | Current | Evidence / gap |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -67,8 +67,8 @@ One engineer can open work, know what is active, and recover the same personal w
 | A03 | M | Personal context separation, project identity, privacy | Project A cannot retrieve B's facts, references, or task results by default. User preferences and authorized reusable knowledge are separate; test two projects with same filenames and different values. | V | EV13 plus 50347820207: two same-name project DBs isolate source facts, active reference set and task result; chat session guards verified. A08/C09 remain separate V1. |
 | A04 | M | Folder monitoring and incremental intake | Opening a chosen folder authorizes default-on automatic intake only within that folder while mounted; no email/WhatsApp or other delivery channel; pause/close stops discovery. Initial folder scan plus added/changed files handled once; exact version and file hashes; alert missing/failed/unsupported sources; no repeated accepted extraction after reopen; deletion doesn't erase original evidence. | V | EV13: native packaged Windows default-on, new/revised file, pause, reopen/restore without duplicate jobs; source rename/missing and scope tests |
 | A05 | M | Save, close, reopen and independent restore | Recover original content archive, project records, index, context, task/review states from independent consistent backup without reimport; original hashes match. | V | EV02,EV11 (synthetic hosted Windows) |
-| A06 | M | Practical recovery controls and visible work state | User can initiate a named backup/restore from UI, see progress and interrupted jobs, resume after restart, and distinguish pending/hold/failed/accepted. | P | EV02 (manual recovery/deferred jobs only) |
-| A07 | M | Respect employer's system and user's authority | Read authorized exports/folders only; no company admin, approvals, system replacement, external communication or original document edits. Explicit permissions for optional network/export/changes. | P | Source folder scope accepted. Audit found project override could select remote provider/CLI, old external workflow mounted and draft export name escape; candidate enforces local authority, blocks remote/redirect/proxy, removes external workflow, protects draft path; regression pending. |
+| A06 | M | Practical recovery controls and visible work state | User can initiate a named backup/restore from UI, see progress and interrupted jobs, resume after restart, and distinguish pending/hold/failed/accepted. | P | EV02 manual recovery; X01.3 named backup and same-root validated restore UI plus interrupted-job hold candidate pending source/GUI tests. Relocation is A08 V1. |
+| A07 | M | Respect employer's system and user's authority | Read authorized exports/folders only; no company admin, approvals, system replacement, external communication or original document edits. Explicit permissions for optional network/export/changes. | V | EV14 source authority tests, verified local-only mounted action scope plus actual Windows regression. No email/WhatsApp, external workflow, unapproved endpoint or overwrite. Optional future online research/export assurance remains C08/E08/H02. |
 | A08 | V1 | Personal settings, portability and reusable workspace profiles | Settings survive restart, user can reuse role/discipline preferences without silently applying project assumptions or permissions, and move own workspace to new authorized machine. | N | No complete end-to-end proof |
 
 ### B. Document processing and evidence
@@ -212,6 +212,7 @@ Deliver installable, free/open-source, independently testable software that work
 | EV11 | Actual Windows context UI save/reopen/restore | [50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181) | Verified same context through actual EXE after independent backup. Prior real defects fixed; review GUI not fully qualified. |
 | EV12 | Independent native DWG/RVT feasibility | [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321) | acadrust: two generated paired samples 62 entities, 51 geometry records match; rvt 0.29.0 real Revit 2024 selected category counts match except materials 87 vs 10. All native hashes unchanged. Not yet integrated. |
 | EV13 | Selected-folder intake | [Source 50344447192](https://github.com/agaballah/SerapeumAI/actions/runs/50344447192), [packaged Windows 50346362866](https://github.com/agaballah/SerapeumAI/actions/runs/50346362866) | 243 source tests passed, 6 skipped; automatic creation/revision, pause, reopen and independent synthetic restore; 26 jobs maintained, 63 tables, originals unchanged. Not UI backup or clean-user laptop acceptance. |
+| EV14 | Local application authority | [Source 50348752371](https://github.com/agaballah/SerapeumAI/actions/runs/50348752371), [Windows 50348752236](https://github.com/agaballah/SerapeumAI/actions/runs/50348752236) | 273 pass, six skipped; project config cannot alter provider/CLI or external permissions; remote/redirect/proxy blocked, no mounted n8n, draft path isolated. Windows default-on/pause/reopen/restore 26 jobs unchanged. CPU model 50348752291 still 0xc000001d, F04 remains P. |
 
 ## 7. Change control and reporting
 

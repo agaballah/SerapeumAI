@@ -169,6 +169,14 @@ class SQLiteJobQueue:
         self.db_manager.execute(sql, (reason, datetime.utcnow(), job_id))
         self.db_manager.commit()
 
+    def hold_interrupted_for_project(self, project_id: str):
+        """A previous process died mid-job; never blindly replay a partial write."""
+        cursor=self.db_manager.execute(
+            "UPDATE job_queue SET status='CANCELLED', error_text=?, updated_at=? WHERE project_id=? AND status='RUNNING'",
+            ("Interrupted during previous session; review and retry explicitly", datetime.utcnow(), project_id))
+        self.db_manager.commit()
+        return cursor.rowcount
+
     def cancel_incomplete_for_project(self, project_id: str, reason: str = "Cancelled by operator"):
         sql = """
         UPDATE job_queue

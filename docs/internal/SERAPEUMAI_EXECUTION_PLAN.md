@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.4 · **Status date:** 2026-12-18, 20:24 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.5 · **Status date:** 2026-12-18, 20:35 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -18,11 +18,11 @@ This is the "how and when" plan; SDP-001 defines "what and done". Follow the pac
 
 ## 2. Current checkpoint and next action
 
-**MVP not yet reached.** There are 57 mandatory requirements: V 13 / P 37 / N 6 / B 0 / D 1. Full plan: 69 rows, V 13 / P 39 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
+**MVP not yet reached.** There are 57 mandatory requirements: V 14 / P 36 / N 6 / B 0 / D 1. Full plan: 69 rows, V 14 / P 38 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
 
 Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
 
-**Active packet = X01.2:** A03 and A04 verified. A07 local permission and output authority candidate submitted; finish acceptance before X01.3 user-controlled backup/recovery.
+**Active packet = X01.3:** A03/A04/A07 verified (EV13–EV14). Named local backup and validated restore to original empty path via UI, plus interrupted job hold and state visibility candidate submitted; test actual package. Relocation (A08) is V1.
 
 ## 3. Delivery sequence and independent acceptance
 
@@ -55,13 +55,13 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 
 **Packet state:** PARTIAL — first active packet.  
 **Objective:** A user's workspace is reliably present, indexed, distinct and resumable before adding broader workflow behavior.  
-**Mapped requirements:** V 11 / P 2 / N 1 / B 0 / D 0.
+**Mapped requirements:** V 12 / P 1 / N 1 / B 0 / D 0.
 
 | Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
 | --- | --- | --- | --- | --- | --- |
 | X01.1 | A01 A02 A05 B01 B02 C01 D01 E01 E02 | Preserve accepted Windows startup, project/context setup, archive/version, SQLite/FTS text, bounded internal conduct and deterministic tool contracts. | Use EV01–EV03, EV07, EV10–EV11 as existing bounded evidence; do not reprocess or rewrite accepted work. Keep regression coverage. | V | Hosted Windows exact context UI restore 50337619181; current source 50335744673 |
-| X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Default-on auto-detect within selected folder, without email/WhatsApp or manual import; visible pause/close. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | P | EV13 A04 verified; 50347820207 source run verified same-name project facts, references, task results (A03). A07 candidate guards local runtime, project config, mounted workflow and draft output; tests pending. |
-| X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual independent recovery accepted; UI backup feature not yet qualified |
+| X01.2 | A03 A04 A07 | Complete personal workspace isolation and explicit permission/control policy. Default-on auto-detect within selected folder, without email/WhatsApp or manual import; visible pause/close. Auto-detect new/changed files and current status; no repeated accepted extraction; no cross-project selection/exports unless authorized. | Two projects same filenames different markers, create/modify/delete/rename sources, monitor starts/stops, restart and verify exact new jobs/current versions, source hashes and existing archive; blocked paths remain visible. No external effect. | V | A03/A04 EV13 and 50347820207; A07 EV14 source 273 pass/6 skipped, all Windows GUI gates accepted. |
+| X01.3 | A06 | Make backup/recovery and current work state directly usable: consistent local backup, validate before restore, explicit destination and consent; interrupted extraction resumed or held, no duplicate jobs. | Actual Windows UI independently save project, interrupt controlled job, restore to empty test location/reopen; context, originals, index, jobs and review payload recovered. Avoid destructive restore on real user paths. | P | Manual recovery accepted; candidate actual named UI backup and validated same-path restore to absent destination; interrupted running job becomes explicit hold; new tests pending. |
 | X01.4 | A08 | Preserve personal preferences separately; design optional portable profile and migration for V1. | Reuse preference across two projects, never reuse project-specific authority/assumptions; cold start with imported settings, explicit consent. | N | V1; not MVP gate |
 
 ### X02 — Independent document and native reader coverage
@@ -168,7 +168,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 
 | Domain | Total | Mandatory MVP | Requirement status |
 | --- | ---: | ---: | --- |
-| A Personal workspace and operating scope | 8 | 7 | V 5 / P 2 / N 1 / B 0 / D 0 |
+| A Personal workspace and operating scope | 8 | 7 | V 6 / P 1 / N 1 / B 0 / D 0 |
 | B Document processing and evidence | 11 | 9 | V 3 / P 7 / N 1 / B 0 / D 0 |
 | C Knowledge, references and document control | 9 | 7 | V 1 / P 5 / N 3 / B 0 / D 0 |
 | D Engineering method, professional practice and workflow skills | 8 | 7 | V 1 / P 4 / N 3 / B 0 / D 0 |
@@ -176,7 +176,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | F Model, orchestration and runtime | 8 | 6 | V 0 / P 5 / N 2 / B 0 / D 1 |
 | G End-user experience, continuity and acceptance | 7 | 6 | V 0 / P 5 / N 2 / B 0 / D 0 |
 | H Verification, safe distribution and maintainability | 9 | 8 | V 1 / P 6 / N 2 / B 0 / D 0 |
-| All | 69 | 57 | V 13 / P 39 / N 16 / B 0 / D 1 |
+| All | 69 | 57 | V 14 / P 38 / N 16 / B 0 / D 1 |
 
 ### History (append only significant checkpoints)
 
@@ -189,5 +189,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-18 20:17 | EV13 packaged Windows GUI and source regression confirmed | V 12 / P 40 overall; MVP V 12 / P 38; A04 V | Finish A03/A07 before X01.3. |
 
 | 2026-12-18 20:24 | 50347820207 source 243 passed/6 skipped, reference/task isolation included; A07 authority audit and candidate patch | V 13 / P 39 total, MVP V 13 / P 37 | X01.2 A07 acceptance pending. |
+
+| 2026-12-18 20:35 | EV14 273 source pass/6 skipped and actual Windows regression accepted; F04 CPU issue unchanged | V 14 / P 38 total; MVP V 14 / P 36 | X01.2 accepted; X01.3 backup/restore UI candidate in acceptance. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.

@@ -113,6 +113,34 @@ def locate_text(w, text, stage_name):
                     r.top + int(sum(p[1] for p in quad) / 4))
     return None
 
+def choose_folder(proc, title, folder, cycle):
+    dlg=wait(lambda:window(proc.pid,title),"folder dialog "+title,25)
+    dlg.set_focus()
+    send_keys("%d")
+    send_keys(str(folder),with_spaces=True,pause=0.01)
+    send_keys("{ENTER}")
+    time.sleep(1)
+    dlg=window(proc.pid,title)
+    if dlg:
+        u=uia.window(handle=dlg.handle)
+        buttons=[b for b in u.descendants(control_type="Button") if b.window_text().strip() in ("Select Folder","OK")]
+        if len(buttons)==1:
+            buttons[0].click_input()
+        else:
+            click(coords=wait(lambda:locate_text(dlg,"Select Folder",cycle+"-choose"),"Select Folder",15))
+    wait(lambda:not window(proc.pid,title),"folder dialog closed",20)
+
+def accept_dialog(proc,title,button):
+    dlg=wait(lambda:window(proc.pid,title),"dialog "+title,35)
+    dlg.set_focus()
+    u=uia.window(handle=dlg.handle)
+    buttons=[b for b in u.descendants(control_type="Button") if b.window_text().strip()==button]
+    if len(buttons)==1:
+        buttons[0].click_input()
+    else:
+        click(coords=wait(lambda:locate_text(dlg,button,title+"-button"),button,15))
+    wait(lambda:not window(proc.pid,title),"dialog closed "+title,20)
+
 def open_project(proc, main, cycle):
     main.set_focus()
     # Locate the exact displayed Open Project Folder control; never guess coordinates.
@@ -267,7 +295,15 @@ def one_cycle(cycle):
         if proc.poll() is not None:
             raise RuntimeError("Dismissing warning exited application")
         record("warning-dismissed", cycle=cycle)
-        db = open_project(proc, main, cycle)
+        if cycle=="restored":
+            click(coords=wait(lambda:locate_text(main,"Restore Backup","restore-start"),"Restore Backup",25))
+            choose_folder(proc,"Select SerapeumAI backup folder",backup_path,"restore")
+            accept_dialog(proc,"Restore project","Yes")
+            accept_dialog(proc,"Restore complete","OK")
+            db=wait(lambda:next(iter((project/".serapeum").glob("serapeum_*.sqlite3")),None),"restored database",30)
+            record("restored-by-application-ui",database=db.name)
+        else:
+            db = open_project(proc, main, cycle)
         if sync_test:
             exercise_engineering_context(proc,main,db,cycle)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
@@ -275,6 +311,14 @@ def one_cycle(cycle):
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
             if cycle=="first":
                 exercise_auto_intake(main,db)
+                click(coords=wait(lambda:locate_text(main,"Backup Project","backup-start"),"Backup Project",25))
+                choose_folder(proc,"Choose backup folder outside project",backup_parent,"backup")
+                accept_dialog(proc,"Backup project","Yes")
+                accept_dialog(proc,"Backup complete","OK")
+                backup=wait(lambda:next(iter(backup_parent.glob(project.name+"-backup-*")),None),"named backup from UI",30)
+                manifest=json.loads((backup/"serapeum-backup.json").read_text(encoding="utf-8"))
+                assert manifest["original_root"]==str(project) and len(manifest["files"])>10
+                record("named-backup-created-in-ui",files=len(manifest["files"]),database=manifest["database"])
             else:
                 time.sleep(7)
                 assert inspect_synced(db)==jobs, "Reopening caused duplicate intake jobs"
@@ -320,6 +364,8 @@ def inspect(db):
             raise RuntimeError("Expected project schema missing")
         return tables
 
+backup_parent=evidence.parent/"UI_Backups"
+backup_parent.mkdir(exist_ok=True)
 first = one_cycle("first")
 before = inspect(first)
 second = one_cycle("reopen")
@@ -328,14 +374,12 @@ if first != second or before != after or original.read_bytes() != initial_bytes:
     raise RuntimeError("Project DB path/schema or original changed across reopen")
 record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
 if sync_test:
-    # Simulate loss of the entire synthetic project after graceful shutdown.
-    # Use a consistent SQLite backup, separate from the live database.
-    backup=evidence.parent/"Independent_Backup"
+    # Simulate loss after the actual program created the named backup.
+    backup_path=next(iter(backup_parent.glob(project.name+"-backup-*")))
     displaced=evidence.parent/"Displaced_Project"
-    shutil.copytree(project,backup,ignore=shutil.ignore_patterns(first.name,first.name+"-wal",first.name+"-shm"))
-    saved=backup/".serapeum"/first.name
-    with closing(sqlite3.connect(first)) as live, closing(sqlite3.connect(saved)) as destination:
-        live.backup(destination)
+    saved=backup_path/".serapeum"/first.name
+    before_jobs=inspect_synced(first)
+    assert before_jobs is not None and inspect(saved)==before
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():
@@ -346,13 +390,9 @@ if sync_test:
             return False
     wait(displace_project, "release synthetic project handles after clean exit", 20)
     assert not project.exists() and displaced.is_dir()
-    shutil.copytree(backup,project)
-    restored_db=project/".serapeum"/first.name
-    before_jobs=inspect_synced(restored_db)
-    assert before_jobs is not None
     restored=one_cycle("restored")
     assert inspect(restored)==before and inspect_synced(restored)==before_jobs and inspect_context(restored)
     assert original.read_bytes()==initial_bytes
-    record("independent-project-backup-restored", database=restored.name,
+    record("application-ui-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
 record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; engineering-context selection and restore by actual GUI; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))

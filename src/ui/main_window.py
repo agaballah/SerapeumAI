@@ -18,6 +18,7 @@ from src.infra.persistence.global_db_initializer import global_db_path
 from src.application.services.document_service import DocumentService
 from src.application.services.project_service import ProjectService
 from src.application.services.project_intake import ProjectIntake, is_link
+from src.application.services.project_backup import create_backup, restore_backup, backup_origin
 from src.infra.adapters.llm_service import LLMService
 from src.application.orchestrators.pipeline import Pipeline
 from src.application.jobs.manager import JobManager
@@ -87,6 +88,7 @@ class MainApp(ctk.CTk):
         self._intake_result = queue.Queue()
         self._auto_after = None
         self._last_intake_result = None
+        self._backup_busy = False
 
         # Initialize Global DB
         try:
@@ -291,6 +293,10 @@ class MainApp(ctk.CTk):
                                         fg_color=Theme.BG_DARKER,
                                         bg_color=Theme.BG_DARKER,
                                         progress_color=Theme.PRIMARY)
+
+        self.btn_backup = ctk.CTkButton(self.frame_actions, text="Backup Project", command=self._backup_project)
+        self.btn_restore = ctk.CTkButton(self.frame_actions, text="Restore Backup", command=self._restore_project)
+        self.btn_restore.pack(pady=5, padx=20, fill="x")
 
         self.btn_close = ctk.CTkButton(self.frame_actions, text="Close Project",
                                      fg_color=Theme.DANGER_RED, hover_color=Theme.DANGER_DARK,
@@ -551,11 +557,118 @@ class MainApp(ctk.CTk):
             except Exception:
                 pass
 
+    def _backup_project(self):
+        from tkinter import filedialog
+        if self._backup_busy or not self.db or not self.job_manager:
+            return
+        target=filedialog.askdirectory(title="Choose backup folder outside project",parent=self)
+        if not target:
+            return
+        if not messagebox.askyesno("Backup project", f"Create a new local project backup in:\n{target}?",parent=self):
+            return
+        manager=self.job_manager
+        db=self.db
+        root=self.project_root
+        was_auto=bool(self.switch_auto.get())
+        self.switch_auto.deselect()
+        self._toggle_auto_intake()
+        # A modal window prevents concurrent project actions during backup.
+        self._backup_busy=True
+        self._run_project_io("Backing up project",lambda: self._write_backup(root,db,manager,target),
+                             lambda result: self._finish_backup(result,was_auto),
+                             on_failure=lambda: self._resume_auto_after_backup(was_auto))
+
+    def _write_backup(self, root, db, manager, target):
+        if self._intake_thread:
+            self._intake_thread.join(timeout=10)
+            if self._intake_thread.is_alive():
+                raise RuntimeError("Intake is active. Retry after intake completes.")
+        if manager.is_interactive_active() or db.execute(
+                "SELECT 1 FROM job_queue WHERE status IN ('PENDING','RUNNING') LIMIT 1").fetchone():
+            raise RuntimeError("Project jobs are active. Retry after they finish.")
+        manager.stop(reason="Backup checkpoint",cancel_incomplete=False)
+        if manager._thread and manager._thread.is_alive():
+            raise RuntimeError("Project worker did not stop safely")
+        try:
+            return create_backup(root,db.db_path,target)
+        finally:
+            manager.start()
+
+    def _resume_auto_after_backup(self, was_auto):
+        if was_auto and self._intake:
+            self.switch_auto.select()
+            self._toggle_auto_intake()
+
+    def _finish_backup(self, result, was_auto):
+        self._resume_auto_after_backup(was_auto)
+        messagebox.showinfo("Backup complete",str(result),parent=self)
+
+    def _restore_project(self):
+        from tkinter import filedialog
+        if self.project_root or self._backup_busy:
+            return
+        source=filedialog.askdirectory(title="Select SerapeumAI backup folder",parent=self)
+        if not source:
+            return
+        try:
+            destination=backup_origin(source)
+        except Exception as exc:
+            messagebox.showerror("Restore blocked",str(exc),parent=self)
+            return
+        if not messagebox.askyesno("Restore project",f"Restore the validated backup to its original location:\n{destination}\nExisting folders will not be overwritten. Continue?",parent=self):
+            return
+        self._backup_busy=True
+        self._run_project_io("Validating and restoring backup",lambda:restore_backup(source,destination),
+                             self._finish_restore)
+
+    def _finish_restore(self, result):
+        self._load_project_env(str(result))
+        messagebox.showinfo("Restore complete",str(result),parent=self)
+
+    def _run_project_io(self, title, action, completed, on_failure=None):
+        dialog=ctk.CTkToplevel(self)
+        dialog.title(title)
+        dialog.transient(self)
+        dialog.geometry("440x140")
+        dialog.protocol("WM_DELETE_WINDOW", lambda: None)
+        ctk.CTkLabel(dialog,text=title).pack(pady=15)
+        bar=ctk.CTkProgressBar(dialog,mode="indeterminate")
+        bar.pack(padx=25,pady=15,fill="x")
+        bar.start()
+        dialog.grab_set()
+        results=queue.Queue()
+        def work():
+            try:
+                results.put((True,action()))
+            except Exception as exc:
+                results.put((False,str(exc)))
+        threading.Thread(target=work,daemon=True).start()
+        def poll():
+            try:
+                ok,result=results.get_nowait()
+            except queue.Empty:
+                self._safe_after(250,poll)
+                return
+            bar.stop()
+            dialog.grab_release()
+            dialog.destroy()
+            self._backup_busy=False
+            if ok:
+                completed(result)
+            else:
+                if on_failure:
+                    on_failure()
+                messagebox.showerror("Project operation blocked",result,parent=self)
+        self._safe_after(250,poll)
+
     def _show_intake_holds(self, _event=None):
         if not self._last_intake_result:
             return
         result = self._last_intake_result
         lines = [f"{state.title()}: {path}" for state in ("missing", "blocked", "failed") for path in result[state]]
+        if self.db:
+            for row in self.db.execute("SELECT type_name,status,error_text FROM job_queue WHERE status IN ('CANCELLED','FAILED','DEFERRED') ORDER BY updated_at DESC LIMIT 40").fetchall():
+                lines.append(f"Job {row[0]} [{row[1]}]: {row[2] or 'review needed'}")
         messagebox.showinfo("Project intake details", "\n".join(lines[:40]) + (f"\n{len(lines)-40} additional holds; see project log." if len(lines)>40 else "") if lines else "No intake holds reported.", parent=self)
 
     def _toggle_auto_intake(self):
@@ -682,6 +795,8 @@ class MainApp(ctk.CTk):
             except Exception:
                 logger.debug("Project folder hint hide failed.", exc_info=True)
             self.btn_sync.pack(pady=5, padx=20, fill="x")
+            self.btn_restore.pack_forget()
+            self.btn_backup.pack(pady=5, padx=20, fill="x")
             self.switch_auto.pack(pady=5, padx=20, anchor="w")
             self.btn_close.pack(pady=5, padx=20, fill="x")
 
@@ -752,7 +867,10 @@ class MainApp(ctk.CTk):
 
         if not for_shutdown:
             self.btn_sync.pack_forget()
+            self.btn_backup.pack_forget()
             self.switch_auto.pack_forget()
+            if not self.btn_restore.winfo_manager():
+                self.btn_restore.pack(pady=5, padx=20, fill="x")
             self.btn_close.pack_forget()
             if not self.btn_open.winfo_manager():
                 self.btn_open.pack(pady=5, padx=20, fill="x")
@@ -792,6 +910,8 @@ class MainApp(ctk.CTk):
         self._open_project_dialog()
 
     def _on_app_close(self):
+        if self._backup_busy:
+            return
         if self._is_closing:
             return
         self._is_closing = True

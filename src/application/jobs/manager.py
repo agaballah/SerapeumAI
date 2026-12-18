@@ -113,6 +113,7 @@ class JobManager:
         if self._thread and self._thread.is_alive():
             return
 
+        self.queue.hold_interrupted_for_project(self.project_id)
         self._stop_event.clear()
         self._thread = threading.Thread(
             target=self._worker_loop,
