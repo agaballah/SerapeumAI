@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.18 · **Status date:** 2026-12-18, 22:32 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.19 · **Status date:** 2026-12-18, 22:39 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -18,11 +18,11 @@ This is the "how and when" plan; SDP-001 defines "what and done". Follow the pac
 
 ## 2. Current checkpoint and next action
 
-**MVP not yet reached.** There are 57 mandatory requirements: V 17 / P 33 / N 6 / B 0 / D 1. Full plan: 69 rows, V 17 / P 35 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
+**MVP not yet reached.** There are 57 mandatory requirements: V 18 / P 32 / N 6 / B 0 / D 1. Full plan: 69 rows, V 18 / P 34 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
 
 Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
 
-**Active packet = X02.2:** X02.1 bounded DWG/RVT/RFA read-only acceptance verified EV16. Qualify independent MPP/MSPDI schedule parsing and versioned raw schedule evidence; preserve P6/XER acceptance and no invented float.
+**Active packet = X02.3:** X02.2 bounded read-only schedule acceptance verified EV17. Close modern Office and bilingual PDF/image residual against exact source locations, preserving accepted legacy formats and no fabricated cached values.
 
 ## 3. Delivery sequence and independent acceptance
 
@@ -73,7 +73,7 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 | Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
 | --- | --- | --- | --- | --- | --- |
 | X02.1 | B06 B07 | Integrate acadrust and rvt-rs as optional independently licensed read-only readers behind a bounded registry. Archive original, emit separate open DXF/IFC derivative and version/hash, record converter+diagnostics; stage as review-only. Keep existing DXF/IFC extraction and explicit archive-only fallback. | Actual Windows app archive → read original DWG/RVT → derivative + provenance → DB → inspect/reopen/independent restore; paired fixtures EV12 unchanged. Add licensed genuinely authored DWG and RVT variants; compare exact entities, units, coordinates, typed IDs, missing categories/geometry. Material mismatch held; no certified takeoff from derivative. Reader absent/malformed/budget/project isolation negative cases. | V | EV16: actual worker and paired oracle passed, AutoCAD property receipts matched, RFA variants decoded, packaged Windows exact three native inspectors checked after import/reopen/restore; 36 jobs and hashes preserved. Review-only derivative; no certified takeoff. |
-| X02.2 | B08 | Qualify current XER/P6 and independent Microsoft Project MPP/XML reader (MPXJ or other compliant option). Normalize read-only current/version schedule records. | Known real or licensed fixtures activities/WBS/relations/calendar/units; no invented float; query correct current revision, unsupported fields/versions hold. No Project/P6 vendor SDK. | P | EV03 XER preserved; candidate MPXJ 16.11.0 Java helper and direct MSPDI parser, separate raw records/query and version-bound inspector, independent paired task-links/calendar/duration source tests submitted. 50369703105 matched 16 tasks and 8 links, failed on one additional derived resource calendar; explicit discrepancy retained, strengthened independent calendar/day/duration checks and same-path revision/corruption test. Retest 50371430925 4/4: 126 tasks core fields/semantic durations, 8 links, 5 calendar names/base work hours/resource base IDs; extra calendar held. Format 39 vs 53 on all 126, derived slack absent vs zero in independent XML (112 total/119 free), retained as UNKNOWN. Real same-path revision and corrupt-current hold, source backup/restore pass. Source regression 280 pass/10 skipped. Actual packaged MPP/MSPDI GUI submitted against exact base and helper artifacts. |
+| X02.2 | B08 | Qualify current XER/P6 and independent Microsoft Project MPP/XML reader (MPXJ or other compliant option). Normalize read-only current/version schedule records. | Known real or licensed fixtures activities/WBS/relations/calendar/units; no invented float; query correct current revision, unsupported fields/versions hold. No Project/P6 vendor SDK. | V | EV03 and EV17 XER preserved; independent MPXJ 16.11.0 Java helper and direct MSPDI parser, separate raw records/query and version-bound inspector, independent paired task-links/calendar/duration source tests submitted. 50369703105 matched 16 tasks and 8 links, failed on one additional derived resource calendar; explicit discrepancy retained, strengthened independent calendar/day/duration checks and same-path revision/corruption test. Retest 50371430925 4/4: 126 tasks core fields/semantic durations, 8 links, 5 calendar names/base work hours/resource base IDs; extra calendar held. Format 39 vs 53 on all 126, derived slack absent vs zero in independent XML (112 total/119 free), retained as UNKNOWN. Real same-path revision and corrupt-current hold, source backup/restore pass. Source regression 280 pass/10 skipped. Actual Windows GUI 50372327786 passed: exact base and helper digests, first/reopen/restored MPP and direct XML 28/27 raw records with unchanged hashes, 65 tables, 22 backup files, 33 jobs no replay. |
 | X02.3 | B03 B04 B05 | Close Office/PDF/OCR residual: preserve workbook formulas/cache and source regions; exact native/mixed scans, Arabic/English; explicit unsupported visual content. Retain already accepted legacy conversion. | Representative native rows, formulas, tables, notes, slides and complex scan cases compare with source; no invented cached values; ensure exact source location and quality status/reopen. Legacy EV04 reused, extra hidden/visual cases qualified only when needed. | P | Modern extraction and bilingual OCR baseline, actual legacy passed |
 | X02.4 | B10 | Expose reviewable file inspector: source/version, binary originals, parsed/derived evidence, holds, exact location and coverage counts, without treating AI analysis as fact. | Actual GUI inspect and navigate PDF, office, CAD/BIM, schedule; show partial/unsupported status, prevent incorrect source navigation; current/old distinct. | P | Evidence and locations exist; inspector workflow pending |
 | X02.5 | B09 B11 | V1-only format extensions and advanced visual processing/language layout after named demand; evaluate permissions and evidence fidelity for each. | Separate per-format or visual gold fixture; no claim based on extension alone, maintain graceful unsupported hold. | N/P | Archive-only unsupported route exists; advanced vision not accepted |
@@ -169,14 +169,14 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | Domain | Total | Mandatory MVP | Requirement status |
 | --- | ---: | ---: | --- |
 | A Personal workspace and operating scope | 8 | 7 | V 7 / P 0 / N 1 / B 0 / D 0 |
-| B Document processing and evidence | 11 | 9 | V 5 / P 5 / N 1 / B 0 / D 0 |
+| B Document processing and evidence | 11 | 9 | V 6 / P 4 / N 1 / B 0 / D 0 |
 | C Knowledge, references and document control | 9 | 7 | V 1 / P 5 / N 3 / B 0 / D 0 |
 | D Engineering method, professional practice and workflow skills | 8 | 7 | V 1 / P 4 / N 3 / B 0 / D 0 |
 | E Deterministic tools and engineering work products | 9 | 7 | V 2 / P 5 / N 2 / B 0 / D 0 |
 | F Model, orchestration and runtime | 8 | 6 | V 0 / P 5 / N 2 / B 0 / D 1 |
 | G End-user experience, continuity and acceptance | 7 | 6 | V 0 / P 5 / N 2 / B 0 / D 0 |
 | H Verification, safe distribution and maintainability | 9 | 8 | V 1 / P 6 / N 2 / B 0 / D 0 |
-| All | 69 | 57 | V 17 / P 35 / N 16 / B 0 / D 1 |
+| All | 69 | 57 | V 18 / P 34 / N 16 / B 0 / D 1 |
 
 ### History (append only significant checkpoints)
 
@@ -217,5 +217,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-18 22:28 | 50369703105: 16 tasks/8 links agreed, extra Unnamed Resource calendar failed strict name-set check; independent source, native reader regression and base Windows GUI passed | Counts unchanged, B08 P | Retain converter discrepancy as unverified; strengthen calendar hours, semantic duration and same-path revision/corruption checks; rerun. |
 
 | 2026-12-18 22:32 | 50371430925 four real MPP/MSPDI source tests pass, 126 task core field matches, 8 relations, 5 calendar comparisons, exact revision/corruption/restore checks; raw format/slack discrepancies explicitly held | Counts unchanged, B08 P | Actual packaged Windows GUI acceptance using exact 51929a6 base/helper artifacts. |
+
+| 2026-12-18 22:39 | EV17 actual packaged schedule GUI pass; 28/27 raw records, source/derivative/record SHA unchanged; 65 tables, 33 jobs, 22 backup files | V 18 / P 34 total; MVP V 18 / P 32 | X02.2 verified; X02.3 active. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.
