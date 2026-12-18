@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - name: Install official Kaggle CLI without credentials
         shell: bash
-        run: python -m pip install 'kaggle==1.8.4' 'kagglesdk==0.1.15' 'certifi>=2026.10.19'
+        run: python -m pip install 'kaggle==1.8.4' 'kagglesdk==0.1.15' 'certifi>=2026.10.19' 'six==1.17.0'
       - name: Verify account authorization without revealing token or notebook names
         shell: bash
         env:
