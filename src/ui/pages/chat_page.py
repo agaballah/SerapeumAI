@@ -123,7 +123,16 @@ class ChatPage(BasePage):
             return
         window=ctk.CTkToplevel(self)
         window.title("Project engineering context")
-        window.geometry("740x620")
+        width=min(740,window.winfo_screenwidth()-40)
+        height=min(560,window.winfo_screenheight()-140)
+        x=max(0,(window.winfo_screenwidth()-width)//2)
+        y=max(0,(window.winfo_screenheight()-height-60)//2)
+        window.geometry(f"{width}x{height}+{x}+{y}")
+        # Keep the save action visible even when the policy content scrolls.
+        header=ctk.CTkFrame(window)
+        header.pack(fill="x",padx=12,pady=(12,0))
+        save_button=ctk.CTkButton(header,text="Save context revision")
+        save_button.pack(side="right",padx=8,pady=6)
         frame=ctk.CTkScrollableFrame(window)
         frame.pack(fill="both",expand=True,padx=12,pady=12)
         ctk.CTkLabel(frame,text="Select role, discipline and stage explicitly. Changes create a new revision; prior approvals remain historical.").pack(anchor="w",pady=6)
@@ -157,7 +166,7 @@ class ChatPage(BasePage):
                 return
             self._refresh_engineering_context()
             window.destroy()
-        ctk.CTkButton(window,text="Save context revision",command=save).pack(anchor="w",padx=12,pady=(0,12))
+        save_button.configure(command=save)
 
     def _set_processing(self, active: bool, message: str = "Analyzing project evidence..."):
         if active:
