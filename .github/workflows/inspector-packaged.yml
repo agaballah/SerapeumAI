@@ -1,0 +1,60 @@
+name: Exact source inspector packaged Windows acceptance
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/inspector-packaged.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-exact-inspector-gui:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      # Exact production base from the same production head c979a13.
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50383755333'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify identical detached candidate
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '95BEE08F0225E3BD07B498DF025F5E72EF417D0BDF2C5735D55C4E927413D0EC') { throw "Base zip hash mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '38A6F64E91E8A109AF5381E85333E110617F7D9D4D7544FA65C4B69F45B5D0F2') { throw "Base app hash mismatch" }
+      - name: Prepare independent GUI and real CAD/BIM fixture dependencies
+        shell: pwsh
+        run: |
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
+      - name: Actual exact archived version inspection and backup restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_EXACT_INSPECTOR_GUI="1"
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Exact source inspector acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-inspector-packaged-gui-evidence
+          path: evidence/
+          retention-days: 3
