@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - name: Install official Kaggle CLI without credentials
         shell: bash
-        run: python -m pip install 'kaggle==1.8.4' 'certifi>=2026.10.19'
+        run: python -m pip install 'kaggle==1.8.4' 'kagglesdk==0.1.15' 'certifi>=2026.10.19'
       - name: Verify account authorization without revealing token or notebook names
         shell: bash
         env:
@@ -57,6 +57,9 @@ jobs:
           for kind in ("AttributeError","KeyError","ImportError","ModuleNotFoundError","TypeError","ValueError","RuntimeError","HTTPError","ConnectionError","JSONDecodeError","SSLError","PermissionError","UnboundLocalError","FileNotFoundError"):
               if re.search(r"(?m)^"+kind.lower()+r"\s*:",data):
                   print("KAGGLE_EXCEPTION_"+kind)
+          miss=re.search(r"no module named [\x27\x22]([a-z][a-z0-9_.]{0,79})[\x27\x22]",data)
+          if miss and miss.group(1).split(".")[0] in {"kaggle","kagglesdk","requests","google","protobuf","pandas","dotenv","tqdm","jwt","rich","six","packaging","bleach","certifi","urllib3","dateutil","cryptography","websocket","httpx","pydantic"}:
+              print("KAGGLE_MISSING_DEPENDENCY_"+miss.group(1))
           print("KAGGLE_AUTH_OR_API_CHECK_FAILED")
           sys.exit(1)
           PY
