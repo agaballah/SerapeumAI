@@ -1,0 +1,60 @@
+name: Reference authority packaged Windows retest
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/reference-packaged.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-reference-gui:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      # Exact production base 5acf6cd; harness-only keyboard search retest.
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50408067932'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify identical detached candidate
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '44713F5BD1ADF25A76F28CAFEE33E8C306C952121BC7C4E0DA60F4E96C4D1DC8') { throw "Base zip hash mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'BCCA8C4779859EE0E459A2B2621F68F50FA556A6DB3D48BF4A64D724C895A068') { throw "Base app hash mismatch" }
+      - name: Prepare independent GUI and real CAD/BIM fixture dependencies
+        shell: pwsh
+        run: |
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
+      - name: Actual reference selection, retrieval and backup restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_REFERENCE_GUI="1"
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Reference acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-packaged-gui-evidence
+          path: evidence/
+          retention-days: 3

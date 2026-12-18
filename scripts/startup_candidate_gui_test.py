@@ -757,7 +757,9 @@ def exercise_reference_gui(proc,main,db,cycle):
         pos=wait(lambda:locate_text(dlg,"Search selected references",cycle+"-reference-query"),"reference search field",20)
         click(coords=pos)
         send_keys("bearing")
-        click(coords=wait(lambda:locate_text(dlg,"Search references",cycle+"-search"),"Search references button",20))
+        # The real CTk entry binds Return to the same user-facing search command.
+        # OCR sees the button but its score can be below the click threshold.
+        send_keys("{ENTER}")
         def verified():
             visible=text_view(dlg,cycle+"-reference-result-"+marker)
             return marker.casefold() in visible and "review" in visible and ("blue-24" not in visible if marker=="GREEN-26" else "green-26" not in visible)
