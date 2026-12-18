@@ -90,6 +90,9 @@ class ChatPage(BasePage):
         self._refresh_engineering_context()
         self._show_welcome_message()
 
+    def on_show(self):
+        self._refresh_engineering_context()
+
     def _refresh_engineering_context(self):
         from src.application.services.engineering_context import get_engineering_context,validate_current_context
         project_id=getattr(self.controller,"active_project_id",None)

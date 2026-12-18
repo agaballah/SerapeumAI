@@ -589,17 +589,21 @@ class MainApp(ctk.CTk):
         try:
             self._reset_shell_state()
 
+            root_path = os.path.abspath(os.path.normpath(root_path))
             self.project_root = root_path
-            self.active_project_id = os.path.basename(os.path.normpath(root_path))
+            self.active_project_id = os.path.basename(root_path)
 
             attach_project_logging(root_path, project_id=self.active_project_id)
             self.config.set_project_root(root_path)
-            self.active_project_id = os.path.basename(root_path)
 
             # Init Manager
             db_dir = os.path.join(root_path, ".serapeum")
             os.makedirs(db_dir, exist_ok=True)
             self.db = DatabaseManager(db_dir, project_id=self.active_project_id)
+            # Register the mounted project before opening any project-specific control.
+            # An existing row and its original identity/name are preserved.
+            if not self.db.get_project(self.active_project_id):
+                self.db.upsert_project(project_id=self.active_project_id,name=self.active_project_id,root=root_path)
             self.job_manager = JobManager(self.db, self.active_project_id)
 
             # Register Handlers (Essential for v02 Spine)
