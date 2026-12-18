@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.14 · **Status date:** 2026-12-18, 22:02 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.15 · **Status date:** 2026-12-18, 22:09 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -18,11 +18,11 @@ This is the "how and when" plan; SDP-001 defines "what and done". Follow the pac
 
 ## 2. Current checkpoint and next action
 
-**MVP not yet reached.** There are 57 mandatory requirements: V 15 / P 35 / N 6 / B 0 / D 1. Full plan: 69 rows, V 15 / P 37 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
+**MVP not yet reached.** There are 57 mandatory requirements: V 17 / P 33 / N 6 / B 0 / D 1. Full plan: 69 rows, V 17 / P 35 / N 16 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
 
 Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
 
-**Active packet = X02.1:** X01 mandatory scope accepted (EV13–EV15). Integrate optional native DWG/RVT readers through archived source, bounded local inputs and separate review-only derivative provenance; do not publish or certify measurements.
+**Active packet = X02.2:** X02.1 bounded DWG/RVT/RFA read-only acceptance verified EV16. Qualify independent MPP/MSPDI schedule parsing and versioned raw schedule evidence; preserve P6/XER acceptance and no invented float.
 
 ## 3. Delivery sequence and independent acceptance
 
@@ -68,12 +68,12 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 
 **Packet state:** PARTIAL — candidate evidence exists; implementation pending.  
 **Objective:** Support the actual engineer's inputs without requiring the authoring software; derived evidence is inspectable and honest.  
-**Mapped requirements:** V 1 / P 7 / N 1 / B 0 / D 0.
+**Mapped requirements:** V 3 / P 5 / N 1 / B 0 / D 0.
 
 | Task | SDP IDs | Execution instruction | Exit test / evidence needed | State | Current evidence / outstanding work |
 | --- | --- | --- | --- | --- | --- |
-| X02.1 | B06 B07 | Integrate acadrust and rvt-rs as optional independently licensed read-only readers behind a bounded registry. Archive original, emit separate open DXF/IFC derivative and version/hash, record converter+diagnostics; stage as review-only. Keep existing DXF/IFC extraction and explicit archive-only fallback. | Actual Windows app archive → read original DWG/RVT → derivative + provenance → DB → inspect/reopen/independent restore; paired fixtures EV12 unchanged. Add licensed genuinely authored DWG and RVT variants; compare exact entities, units, coordinates, typed IDs, missing categories/geometry. Material mismatch held; no certified takeoff from derivative. Reader absent/malformed/budget/project isolation negative cases. | P | 50357039011 app worker+backup passed. 50359291196 independent AutoCAD Line/Arc/Text values passed; RFA 6/29 and RVT variant 64 review-only records. 50359291164 source 278 passed/8 skipped; packaged native fixture DB parsed both, 50359291380 failed empty Documents page (never refreshed on show). 50360892086 exact DWG/RVT/RFA rows visible, inspector window behind main; 50363167191 first actual DWG inspector visible review-only and close passed; test logger TypeError duplicate name stopped before remaining formats. 50365336872 all three initial actual inspectors passed, 36 jobs on reopen. DWG reopen inspector passed; RVT reopen locator OCR omitted r. Exact version marker-based locator correction; rerun same artifacts. Source/base GUI green. |
-| X02.2 | B08 | Qualify current XER/P6 and independent Microsoft Project MPP/XML reader (MPXJ or other compliant option). Normalize read-only current/version schedule records. | Known real or licensed fixtures activities/WBS/relations/calendar/units; no invented float; query correct current revision, unsupported fields/versions hold. No Project/P6 vendor SDK. | P | EV03 XER evidence; MPP not integrated/qualified |
+| X02.1 | B06 B07 | Integrate acadrust and rvt-rs as optional independently licensed read-only readers behind a bounded registry. Archive original, emit separate open DXF/IFC derivative and version/hash, record converter+diagnostics; stage as review-only. Keep existing DXF/IFC extraction and explicit archive-only fallback. | Actual Windows app archive → read original DWG/RVT → derivative + provenance → DB → inspect/reopen/independent restore; paired fixtures EV12 unchanged. Add licensed genuinely authored DWG and RVT variants; compare exact entities, units, coordinates, typed IDs, missing categories/geometry. Material mismatch held; no certified takeoff from derivative. Reader absent/malformed/budget/project isolation negative cases. | V | EV16: actual worker and paired oracle passed, AutoCAD property receipts matched, RFA variants decoded, packaged Windows exact three native inspectors checked after import/reopen/restore; 36 jobs and hashes preserved. Review-only derivative; no certified takeoff. |
+| X02.2 | B08 | Qualify current XER/P6 and independent Microsoft Project MPP/XML reader (MPXJ or other compliant option). Normalize read-only current/version schedule records. | Known real or licensed fixtures activities/WBS/relations/calendar/units; no invented float; query correct current revision, unsupported fields/versions hold. No Project/P6 vendor SDK. | P | EV03 XER evidence; existing MPXJ wrapper experimental and not ingestion-routed; independent pinned MPXJ/MSPDI fixture qualification next. |
 | X02.3 | B03 B04 B05 | Close Office/PDF/OCR residual: preserve workbook formulas/cache and source regions; exact native/mixed scans, Arabic/English; explicit unsupported visual content. Retain already accepted legacy conversion. | Representative native rows, formulas, tables, notes, slides and complex scan cases compare with source; no invented cached values; ensure exact source location and quality status/reopen. Legacy EV04 reused, extra hidden/visual cases qualified only when needed. | P | Modern extraction and bilingual OCR baseline, actual legacy passed |
 | X02.4 | B10 | Expose reviewable file inspector: source/version, binary originals, parsed/derived evidence, holds, exact location and coverage counts, without treating AI analysis as fact. | Actual GUI inspect and navigate PDF, office, CAD/BIM, schedule; show partial/unsupported status, prevent incorrect source navigation; current/old distinct. | P | Evidence and locations exist; inspector workflow pending |
 | X02.5 | B09 B11 | V1-only format extensions and advanced visual processing/language layout after named demand; evaluate permissions and evidence fidelity for each. | Separate per-format or visual gold fixture; no claim based on extension alone, maintain graceful unsupported hold. | N/P | Archive-only unsupported route exists; advanced vision not accepted |
@@ -169,14 +169,14 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | Domain | Total | Mandatory MVP | Requirement status |
 | --- | ---: | ---: | --- |
 | A Personal workspace and operating scope | 8 | 7 | V 7 / P 0 / N 1 / B 0 / D 0 |
-| B Document processing and evidence | 11 | 9 | V 3 / P 7 / N 1 / B 0 / D 0 |
+| B Document processing and evidence | 11 | 9 | V 5 / P 5 / N 1 / B 0 / D 0 |
 | C Knowledge, references and document control | 9 | 7 | V 1 / P 5 / N 3 / B 0 / D 0 |
 | D Engineering method, professional practice and workflow skills | 8 | 7 | V 1 / P 4 / N 3 / B 0 / D 0 |
 | E Deterministic tools and engineering work products | 9 | 7 | V 2 / P 5 / N 2 / B 0 / D 0 |
 | F Model, orchestration and runtime | 8 | 6 | V 0 / P 5 / N 2 / B 0 / D 1 |
 | G End-user experience, continuity and acceptance | 7 | 6 | V 0 / P 5 / N 2 / B 0 / D 0 |
 | H Verification, safe distribution and maintainability | 9 | 8 | V 1 / P 6 / N 2 / B 0 / D 0 |
-| All | 69 | 57 | V 15 / P 37 / N 16 / B 0 / D 1 |
+| All | 69 | 57 | V 17 / P 35 / N 16 / B 0 / D 1 |
 
 ### History (append only significant checkpoints)
 
@@ -209,5 +209,7 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-18 21:53 | 50363167191 actual first DWG inspector passed visible review-only check; harness crashed logging duplicate argument name | Counts unchanged | Test-only fix, identical app/helper package retest submitted. |
 
 | 2026-12-18 22:02 | 50365336872 all three real first-cycle inspectors visible; 36 jobs reopened; test locator OCR misread RVT | Counts unchanged | Use displayed unique version prefix as stable exact-row locator, same app/helper artifacts. |
+
+| 2026-12-18 22:09 | EV16 packaged native GUI PASS, 36 jobs/64 tables/26 backup files, source variant independent oracles | V 17 / P 35 total; MVP V 17 / P 33 | X02.1 verified; X02.2 next. |
 
 **Revision control:** start 1.0. Update status/receipt/date without changing approved product boundaries. Change requirement/packet baselines only with explicit owner direction. Retain old file history and previous commit references.
