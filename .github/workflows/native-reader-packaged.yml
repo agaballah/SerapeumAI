@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: '3.12.10'
       # Harness-only correction: reuse the exact production build and helper
-      # artifacts whose SHA-256 values were recorded in run 50363167191.
+      # artifacts whose SHA-256 values were recorded in run 50363167191;
+      # retain them for this exact-version row locator correction.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate

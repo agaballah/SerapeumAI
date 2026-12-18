@@ -334,14 +334,20 @@ def inspect_native_gui_db(db):
             receipts[name]={"source":expected,"derivative":info["derivative_sha256"],"count":count,"version":row[0]}
     return receipts
 
-def locate_prefix(w,prefix,stage):
+def locate_prefix(w,prefix,stage,version_prefix=None):
     r,img=screenshot(w,stage)
     labels,_=ocr(np.array(img))
     for quad,label,score in labels or []:
         acceptable={prefix.casefold()}
         if prefix=="native-family.rfa":
             acceptable.add("native-family.fa") # observed OCR's omitted r
-        if any(str(label).strip().casefold().startswith(value) for value in acceptable) and score>=0.7:
+        if prefix=="native-model.rvt":
+            acceptable.add("native-model.vt") # observed OCR's omitted r
+        normalized=str(label).strip().casefold()
+        # Version marker is shown on this exact native row. It uniquely
+        # identifies the source even if OCR drops a letter in the extension.
+        version_match=bool(version_prefix and "["+version_prefix.casefold()+"]" in normalized)
+        if (any(normalized.startswith(value) for value in acceptable) or version_match) and score>=0.7:
             return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
     return None
 
@@ -354,7 +360,7 @@ def exercise_native_gui(proc,main,db,cycle):
     wait(lambda:inspect_synced(db),"native worker queue settled",60)
     click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-native-docs"),"Documents tab",25))
     for name in native_names:
-        click(coords=wait(lambda:locate_prefix(main,name,cycle+"-native-file"),"native exact row "+name,30))
+        click(coords=wait(lambda:locate_prefix(main,name,cycle+"-native-file",receipts[name]["version"][:8]),"native exact row "+name,30))
         dlg=wait(lambda:window(proc.pid,"File Inspector"),"native file inspector",25)
         dlg.set_focus()
         time.sleep(0.8)
