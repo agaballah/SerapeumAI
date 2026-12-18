@@ -31,7 +31,13 @@ class FileDetailPanel(ctk.CTkToplevel):
             self.project_id = getattr(controller, "active_project_id", None) if controller is not None else None
 
         self.title("File Inspector")
-        self.geometry("980x760")
+        # Keep the inspector above its own project window and within the display.
+        self.transient(parent.winfo_toplevel())
+        width=min(980,max(620,self.winfo_screenwidth()-80))
+        height=min(760,max(460,self.winfo_screenheight()-100))
+        x=max(0,(self.winfo_screenwidth()-width)//2)
+        y=max(0,(self.winfo_screenheight()-height)//2)
+        self.geometry(f"{width}x{height}+{x}+{y}")
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
@@ -76,6 +82,12 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.txt_cad = self._make_textbox(self.tab_cad)
 
         self._load_data()
+        self.after(80,self._focus_inspector)
+
+    def _focus_inspector(self):
+        if self.winfo_exists():
+            self.lift()
+            self.focus_force()
 
     def _make_textbox(self, parent):
         txt = ctk.CTkTextbox(

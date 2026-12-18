@@ -74,8 +74,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "RVT helper build failed" }
           Get-FileHash "$helperRoot/serapeum-dwg-probe.exe" | Format-List
           Get-FileHash "$helperRoot/serapeum-rvt-reader/serapeum-rvt-reader.exe" | Format-List
+          "NATIVE_HELPER_ROOT=$helperRoot" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl
           if ($LASTEXITCODE -ne 0) { throw "GUI harness dependency setup failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-reader-helpers-internal
+          path: ${{ env.NATIVE_HELPER_ROOT }}
+          retention-days: 2
+          if-no-files-found: error
       - name: Prepare exact pinned public native fixtures
         shell: pwsh
         run: |
@@ -95,8 +102,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
-          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log }
-          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log }
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

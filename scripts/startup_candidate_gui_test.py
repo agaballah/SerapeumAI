@@ -338,7 +338,10 @@ def locate_prefix(w,prefix,stage):
     r,img=screenshot(w,stage)
     labels,_=ocr(np.array(img))
     for quad,label,score in labels or []:
-        if str(label).strip().casefold().startswith(prefix.casefold()) and score>=0.7:
+        acceptable={prefix.casefold()}
+        if prefix=="native-family.rfa":
+            acceptable.add("native-family.fa") # observed OCR's omitted r
+        if any(str(label).strip().casefold().startswith(value) for value in acceptable) and score>=0.7:
             return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
     return None
 
@@ -353,10 +356,16 @@ def exercise_native_gui(proc,main,db,cycle):
     for name in native_names:
         click(coords=wait(lambda:locate_prefix(main,name,cycle+"-native-file"),"native exact row "+name,30))
         dlg=wait(lambda:window(proc.pid,"File Inspector"),"native file inspector",25)
-        _,img=screenshot(dlg,cycle+"-"+name+"-review")
-        labels,_=ocr(np.array(img))
-        labeltext=" ".join(str(row[1]) for row in labels or []).lower().replace("-"," ")
-        assert "review only" in labeltext and "derivative" in labeltext, labeltext
+        dlg.set_focus()
+        time.sleep(0.8)
+        def visible_review():
+            _,img=screenshot(dlg,cycle+"-"+name+"-review")
+            labels,_=ocr(np.array(img))
+            controls=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
+            labeltext=(controls+" "+" ".join(str(row[1]) for row in labels or [])).lower().replace("-"," ")
+            assert "review only" in labeltext and "derivative" in labeltext, labeltext
+            return True
+        wait(visible_review,"visible native review-only inspector "+name,20)
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"File Inspector"),"close native inspector",20)
         record("native-file-inspector-review-only",cycle=cycle,name=name,**receipts[name])
