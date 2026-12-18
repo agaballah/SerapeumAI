@@ -19,7 +19,8 @@ jobs:
         with:
           python-version: '3.12.10'
       - name: Install independent DXF oracle
-        run: python -m pip install --only-binary=:all: ezdxf
+        run: |
+          python -m pip install --only-binary=:all: ezdxf
       - name: Read DWG and compare paired DXF
         shell: pwsh
         run: |
@@ -38,7 +39,8 @@ jobs:
         with:
           python-version: '3.12.10'
       - name: Install independent Apache-2.0 RVT reader and IFC oracle
-        run: python -m pip install --only-binary=:all: rvt==0.29.0 ifcopenshell
+        run: |
+          python -m pip install --only-binary=:all: rvt==0.29.0 ifcopenshell
       - name: Read RVT and compare paired Revit IFC export
         shell: pwsh
         run: |
