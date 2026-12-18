@@ -1,0 +1,80 @@
+name: Native readers packaged Windows acceptance
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/native-reader-packaged.yml'
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: Verified base application package with native reader adapters
+        required: false
+        default: '50357038604'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-native-gui:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: ${{ inputs.candidate_run_id || '50357038604' }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Prepare verified detached app and native helper builds
+        shell: pwsh
+        run: |
+          Get-FileHash candidate/startup-candidate.zip | Format-List
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app = (Resolve-Path detached/SerapeumAI_Portable).Path
+          Get-FileHash "$app/SerapeumAI.exe" | Format-List
+          $helperRoot=Join-Path $app "_internal/native_readers"
+          if (!(Test-Path "$app/_internal")) { $helperRoot=Join-Path $app "native_readers" }
+          New-Item -ItemType Directory -Force -Path $helperRoot | Out-Null
+          cargo build --manifest-path scripts/reader_qualification/dwg_probe/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "DWG reader build failed" }
+          Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe $helperRoot
+          python -m pip install --only-binary=:all: rvt==0.29.0 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw "RVT dependencies failed" }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath $helperRoot scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw "RVT helper build failed" }
+          Get-FileHash "$helperRoot/serapeum-dwg-probe.exe" | Format-List
+          Get-FileHash "$helperRoot/serapeum-rvt-reader/serapeum-rvt-reader.exe" | Format-List
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependency setup failed" }
+      - name: Prepare exact pinned public native fixtures
+        shell: pwsh
+        run: |
+          python scripts/native_readers/prepare_fixtures.py dwg fixtures
+          if ($LASTEXITCODE -ne 0) { throw "DWG fixture download failed" }
+          python scripts/native_readers/prepare_fixtures.py rvt fixtures
+          if ($LASTEXITCODE -ne 0) { throw "RVT fixture download failed" }
+      - name: Open actual application, copy native files, inspect, backup, restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_NATIVE_GUI_FIXTURES=(Resolve-Path fixtures).Path
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Native reader packaged application acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-packaged-gui-evidence
+          path: evidence/
+          retention-days: 3

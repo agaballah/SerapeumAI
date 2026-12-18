@@ -26,6 +26,8 @@ original = project / "fixture.txt"
 original.write_text("Synthetic fixture. No project or customer data.\n", encoding="utf-8")
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
+native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
+native_names={'native-geometry.dwg':'sample-bracket.dwg','native-model.rvt':'2024_Core_Interior.rvt'}
 pdf_source = project / 'Technical-Scope.pdf'
 if sync_test:
     import fitz
@@ -309,6 +311,58 @@ def verify_interrupted_visible(proc,main,db,cycle):
     record("interrupted-job-visible-held",cycle=cycle,status="CANCELLED",no_replay=True)
     accept_dialog(proc,"Project intake details","OK")
 
+def inspect_native_gui_db(db):
+    receipts={}
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        for name,fixture in native_names.items():
+            path=project/name
+            row=conn.execute("""SELECT fv.file_version_id,fv.sha256,fv.archive_relpath,er.status,er.diagnostics_json
+                  FROM file_versions fv JOIN extraction_runs er ON fv.file_version_id=er.file_version_id
+                  WHERE fv.source_path=? ORDER BY er.rowid DESC LIMIT 1""",(str(path),)).fetchone()
+            if not row or row[3]!="PARTIAL":
+                return None
+            info=json.loads(row[4])
+            assert info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",info
+            expected=hashlib.sha256((native_fixtures/fixture).read_bytes()).hexdigest()
+            assert expected==row[1]==hashlib.sha256(path.read_bytes()).hexdigest()
+            assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
+            assert hashlib.sha256((db.parent/info["derivative_archive_relpath"]).read_bytes()).hexdigest()==info["derivative_sha256"]
+            count=conn.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=?",(row[0],)).fetchone()[0]
+            assert count==info["raw_record_count"] and count>0
+            assert conn.execute("SELECT COUNT(*) FROM cad_entities").fetchone()[0]==0
+            assert conn.execute("SELECT COUNT(*) FROM ifc_elements").fetchone()[0]==0
+            receipts[name]={"source":expected,"derivative":info["derivative_sha256"],"count":count,"version":row[0]}
+    return receipts
+
+def locate_prefix(w,prefix,stage):
+    r,img=screenshot(w,stage)
+    labels,_=ocr(np.array(img))
+    for quad,label,score in labels or []:
+        if str(label).strip().casefold().startswith(prefix.casefold()) and score>=0.7:
+            return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
+    return None
+
+def exercise_native_gui(proc,main,db,cycle):
+    if cycle=="first":
+        # Copy into the already open folder; no manual sync/import.
+        for name,fixture in native_names.items():
+            shutil.copy2(native_fixtures/fixture,project/name)
+    receipts=wait(lambda:inspect_native_gui_db(db),"two real native source derivatives",150)
+    wait(lambda:inspect_synced(db),"native worker queue settled",60)
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-native-docs"),"Documents tab",25))
+    for name in native_names:
+        click(coords=wait(lambda:locate_prefix(main,name,cycle+"-native-file"),"native exact row "+name,30))
+        dlg=wait(lambda:window(proc.pid,"File Inspector"),"native file inspector",25)
+        _,img=screenshot(dlg,cycle+"-"+name+"-review")
+        labels,_=ocr(np.array(img))
+        labeltext=" ".join(str(row[1]) for row in labels or []).lower()
+        assert "review only" in labeltext and "derivative" in labeltext, labeltext
+        dlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"File Inspector"),"close native inspector",20)
+        record("native-file-inspector-review-only",cycle=cycle,name=name,**receipts[name])
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-native-dashboard"),"Dashboard",25))
+    return receipts
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -335,6 +389,8 @@ def one_cycle(cycle):
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
+            if native_fixtures:
+                exercise_native_gui(proc,main,db,cycle)
             if cycle=="first":
                 exercise_auto_intake(main,db)
             else:
@@ -410,7 +466,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    assert before_jobs==27, before_jobs
+    assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():

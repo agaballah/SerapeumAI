@@ -135,3 +135,63 @@ def test_real_native_worker_derivative_preserves_original_and_recovery(tmp_path)
             restored.close_all_connections()
     finally:
         db.close_all_connections()
+
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_NATIVE_FIXTURES"),reason="Optional independent authoring examples")
+def test_independent_autocad_properties_and_revit_variants(tmp_path):
+    import shutil,math,re
+    fixtures=Path(os.environ["SERAPEUM_NATIVE_FIXTURES"])
+    kind=os.environ["SERAPEUM_NATIVE_KIND"]
+    project=tmp_path/"project"
+    project.mkdir()
+    names=("Line.dwg","Arc.dwg","Text.dwg") if kind=="dwg" else ("Column_Sqaure.rfa","I_Single-Flush.rfa","Revit_IFC5_Einhoven.rvt")
+    sources=[project/name for name in names]
+    for path in sources:
+        shutil.copy2(fixtures/path.name,path)
+    db=run_ingest(project,sources)
+    try:
+        for path in sources:
+            row,info=status(db,path)
+            assert row["sha256"]==sha256_file(path)==sha256_file(fixtures/path.name)
+            assert row["status"]=="PARTIAL" and info["quantity_status"]=="NO_CERTIFIED_TAKEOFF"
+            if kind=="dwg":
+                assert info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",info
+                import ezdxf
+                doc=ezdxf.readfile(Path(db.root_dir)/info["derivative_archive_relpath"])
+                oracle=(fixtures/path.with_suffix(".txt").name).read_text(encoding="utf-8")
+                assert "[ AutoCAD -" in oracle
+                def coordinate(field):
+                    m=re.search(r"; +"+re.escape(field)+r" = \(([^)]+)\)",oracle)
+                    return tuple(float(x) for x in m.group(1).split())
+                def number(field):
+                    return float(re.search(r"; +"+re.escape(field)+r" = ([\d.+-]+)",oracle).group(1))
+                if path.stem=="Line":
+                    entities=list(doc.modelspace().query("LINE"))
+                    assert len(entities)==1
+                    ent=entities[0]
+                    assert tuple(ent.dxf.start)==pytest.approx(coordinate("StartPoint"),abs=0.001)
+                    assert tuple(ent.dxf.end)==pytest.approx(coordinate("EndPoint"),abs=0.001)
+                elif path.stem=="Arc":
+                    entities=list(doc.modelspace().query("ARC"))
+                    assert len(entities)==1
+                    ent=entities[0]
+                    assert tuple(ent.dxf.center)==pytest.approx(coordinate("Center"),abs=0.001)
+                    assert ent.dxf.radius==pytest.approx(number("Radius"),abs=0.001)
+                    assert math.radians(ent.dxf.start_angle)==pytest.approx(number("StartAngle"),abs=0.001)
+                    assert math.radians(ent.dxf.end_angle)==pytest.approx(number("EndAngle"),abs=0.001)
+                else:
+                    entities=list(doc.modelspace().query("MTEXT"))
+                    assert len(entities)==1
+                    expected=re.search(r'; +TextString = "([^"]+)"',oracle).group(1)
+                    assert entities[0].plain_text()==expected
+                    assert tuple(entities[0].dxf.insert)==pytest.approx(coordinate("InsertionPoint"),abs=0.001)
+                print("AUTOCAD_INDEPENDENT_PROPERTIES_MATCH",path.name,"source",row["sha256"])
+            else:
+                assert info["native_reader_status"] in ("ARCHIVE_ONLY","DERIVATIVE_REVIEW_ONLY")
+                assert info["coverage_holds"]
+                print("REVIT_VARIANT_OBSERVED",path.name,info["native_reader_status"],info.get("raw_record_count",0),info["coverage_holds"])
+        assert not db.execute("SELECT 1 FROM facts").fetchone()
+        assert not db.execute("SELECT 1 FROM ifc_elements").fetchone()
+        assert not db.execute("SELECT 1 FROM cad_entities").fetchone()
+    finally:
+        db.close_all_connections()
