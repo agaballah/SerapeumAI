@@ -90,3 +90,25 @@ def test_lineage_clickthrough_has_exact_version_contract():
     assert "v=file_ver_id" in source
     assert "os.startfile" not in source
     assert 'panel.tabview.set("Original Source")' in source
+
+
+def test_real_dxf_worker_raw_evidence_no_unregistered_builder(tmp_path):
+    import ezdxf,json
+    from src.tests.test_real_legacy_office import run_ingest
+    p=tmp_path/"Plan.dxf"
+    drawing=ezdxf.new("R2010")
+    drawing.layers.new("WALLS")
+    drawing.modelspace().add_line((0,0),(20,10),dxfattribs={"layer":"WALLS"})
+    drawing.saveas(p)
+    db=run_ingest(tmp_path,[p])
+    try:
+        digest=hashlib.sha256(p.read_bytes()).hexdigest()
+        assert db.execute("SELECT COUNT(*) FROM cad_entities WHERE file_version_id=?",(digest,)).fetchone()[0]==1
+        status,raw=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()
+        assert status in ("SUCCESS","PARTIAL")
+        assert json.loads(raw)["drawing_fact_status"]=="RAW_CAD_ONLY_NO_AUTOMATIC_FACT_BUILDER"
+        assert not db.execute("SELECT 1 FROM job_queue WHERE type_name='BUILD_FACTS'").fetchone()
+        assert "WALLS" in build_file_inspector_payload(db,file_version_id=digest)["raw_deterministic_extraction"]
+        print("DXF_REAL_WORKER_RAW_ONLY_PASS")
+    finally:
+        db.close_all_connections()

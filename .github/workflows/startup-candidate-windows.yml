@@ -30,7 +30,7 @@ jobs:
         env:
           PY_PYTHON: '3.12'
         run: |
-          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.9.0.post1 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
@@ -91,7 +91,7 @@ jobs:
                 $db = Join-Path (Split-Path (Split-Path $log)) 'global.sqlite3'
                 $body = Get-Content $log -Raw
               }
-              if ($log -and (Test-Path $db) -and $body -match 'Startup: main window mapped' -and $proc.MainWindowHandle -ne 0) { break }
+              if ($log -and (Test-Path $db) -and $body -match 'Startup: main window mapped' -and $proc.MainWindowHandle -ne 0 -and (!$missing.Count -or $body -match 'Missing optional PDF tools')) { break }
               Start-Sleep -Milliseconds 500
             } while ((Get-Date) -lt $deadline)
             if (!$log) { throw "Canonical startup log missing" }

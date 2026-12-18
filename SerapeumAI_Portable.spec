@@ -13,7 +13,7 @@ Rules:
 
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, collect_dynamic_libs
 
 block_cipher = None
 
@@ -66,11 +66,18 @@ _add_tree(
 _add_file(datas, ROOT / "README.md", ".")
 
 # Some UI/runtime packages carry data files; collect when installed.
-for package_name in ("customtkinter",):
+for package_name in ("customtkinter","ifcopenshell"):
     try:
         datas += collect_data_files(package_name)
     except Exception:
         pass
+
+# IfcOpenShell 0.9 loads schema DLLs dynamically; dependency scanning of
+# the wrapper alone cannot discover these. Preserve the package-relative
+# native library locations and schema/resource data in the portable app.
+ifc_binaries=collect_dynamic_libs("ifcopenshell")
+if not any("schema_ifc" in Path(src).name.lower() for src,dst in ifc_binaries):
+    raise RuntimeError("IfcOpenShell schema DLLs missing from portable collection")
 
 hiddenimports = []
 try:
@@ -96,7 +103,7 @@ hiddenimports += [
 a = Analysis(
     [str(ROOT / "run.py")],
     pathex=[str(ROOT)],
-    binaries=[],
+    binaries=ifc_binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

@@ -301,6 +301,8 @@ class ExtractJob(Job):
                                        "source_type":kind,"text":text})
                 db.insert_doc_blocks(doc_id, blocks, source_type=self.extractor_name,file_version_id=self.file_version_id)
 
+            if self.extractor_name=="dxf":
+                result.metadata["drawing_fact_status"]="RAW_CAD_ONLY_NO_AUTOMATIC_FACT_BUILDER"
             # 6. Success or recorded coverage hold
             end_ts = db._ts()
             db.execute(
@@ -316,7 +318,7 @@ class ExtractJob(Job):
             builder_map = {
                 "p6": "schedule",
                 "ifc": "bim",
-                "dxf": "drawing",
+                # DXF has raw versioned CAD evidence, not a registered fact builder.
             }
             if self.extractor_name in builder_map:
                 from src.application.jobs.build_facts_job import BuildFactsJob
