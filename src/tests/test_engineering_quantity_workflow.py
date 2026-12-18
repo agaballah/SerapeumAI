@@ -119,3 +119,57 @@ def test_context_is_explicit_versioned_and_project_isolated(tmp_path):
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:
         db.close_all_connections()
+
+
+def test_review_payload_survives_verified_project_backup_restore(tmp_path):
+    from src.application.services.project_backup import create_backup, restore_backup
+    from src.infra.persistence.database_manager import DatabaseManager
+    root=tmp_path/"personal"
+    root.mkdir()
+    dest=tmp_path/"backups"
+    dest.mkdir()
+    source=root/"plant_room.txt"
+    source.write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
+    db=run_ingest(root,[source])
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    ref=tmp_path/"rule.txt"
+    ref.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
+    try:
+        ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
+        ctx=set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Recovery fixture")
+        refs=ReferenceManager(db)
+        selected=refs.create_set("References",meta={"project_id":"offline"})
+        refs.pin_standard("offline",selected["id"],global_db,ref_id)
+        controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=Planner(),rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+        work=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+        assert work["result"]["computed_result"]=="30"
+        run=work["run_id"]
+        review=review_quantity_workflow(db,global_db,"offline",run,"APPROVE","Checked conceptual tender quantity")
+        assert review["decision"]=="APPROVE"
+        payload=db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0]
+        receipt=tuple(db.execute("SELECT decision,note,created_at FROM engineering_work_reviews WHERE run_id=?",(run,)).fetchone())
+        db_path=db.db_path
+        db.close_all_connections()
+        backup=create_backup(root,db_path,dest)
+        from src.tests.test_model_independent_sync import until
+        def displace():
+            try:
+                root.rename(tmp_path/"displaced")
+                return True
+            except PermissionError:
+                return False
+        until(displace,20)
+        restore_backup(backup,root)
+        restored=DatabaseManager(str(root/".serapeum"),project_id="offline")
+        try:
+            assert restored.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0]==payload
+            assert tuple(restored.execute("SELECT decision,note,created_at FROM engineering_work_reviews WHERE run_id=?",(run,)).fetchone())==receipt
+            assert get_engineering_context(restored,"offline")==ctx
+            assert ReferenceManager(restored).get_active("offline")["id"]==selected["id"]
+            assert source.read_text()=="Plant room length: 4 m. width: 3000 mm. height: 2.5 m."
+            print("Verified real persisted quantity work payload, review receipt, context and reference selection after project backup and restore")
+        finally:
+            restored.close_all_connections()
+    finally:
+        db.close_all_connections()
+        global_db.close_all_connections()

@@ -320,7 +320,11 @@ class MainApp(ctk.CTk):
                                   borderwidth=0, highlightthickness=0)
         self.lbl_intake.grid(row=9, column=0, padx=20, sticky="ew")
         self.lbl_intake.bind("<Button-1>", self._show_intake_holds)
-        self.lbl_status.pack(padx=20,pady=(0,8))
+        self.lbl_status.pack(padx=20,pady=(0,3))
+        self.lbl_work_status = tk.Label(self.frame_identity,text="Work Status",fg=Theme.TEXT_MUTED,
+                                        bg=Theme.BG_DARKER,cursor="hand2")
+        self.lbl_work_status.pack(pady=(0,5))
+        self.lbl_work_status.bind("<Button-1>", self._show_intake_holds)
 
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
                                     fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
@@ -665,11 +669,13 @@ class MainApp(ctk.CTk):
         self._safe_after(250,poll)
 
     def _show_intake_holds(self, _event=None):
-        if not self._last_intake_result:
+        if not self.db:
             return
-        result = self._last_intake_result
+        result = self._last_intake_result or {"missing": [], "blocked": [], "failed": []}
         lines = [f"{state.title()}: {path}" for state in ("missing", "blocked", "failed") for path in result[state]]
         if self.db:
+            counts = dict(self.db.execute("SELECT status,COUNT(*) FROM job_queue GROUP BY status").fetchall())
+            lines.insert(0, " | ".join(f"{state}: {counts.get(state,0)}" for state in ("PENDING","RUNNING","DEFERRED","CANCELLED","FAILED","COMPLETED")))
             for row in self.db.execute("SELECT type_name,status,error_text FROM job_queue WHERE status IN ('CANCELLED','FAILED','DEFERRED') ORDER BY updated_at DESC LIMIT 40").fetchall():
                 lines.append(f"Job {row[0]} [{row[1]}]: {row[2] or 'review needed'}")
         messagebox.showinfo("Project intake details", "\n".join(lines[:40]) + (f"\n{len(lines)-40} additional holds; see project log." if len(lines)>40 else "") if lines else "No intake holds reported.", parent=self)

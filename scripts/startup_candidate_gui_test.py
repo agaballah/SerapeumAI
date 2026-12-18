@@ -283,6 +283,32 @@ def exercise_auto_intake(main, db):
     extra.write_text("AUTOMATICSECOND")
     record("automatic-intake-default-on-change-stop", versions=2, original_unchanged_by_app=True)
 
+def seed_interrupted(db):
+    # Synthetic crash checkpoint: persist a running INGEST_FILE for the
+    # already archived source; the application must hold, not replay it.
+    with closing(sqlite3.connect(db)) as conn:
+        old=conn.execute("SELECT project_id,type_name,priority,payload_json,created_at,updated_at FROM job_queue WHERE type_name='INGEST_FILE' LIMIT 1").fetchone()
+        payload=json.loads(old[3])
+        payload["job_id"]="synthetic-interrupted"
+        conn.execute("INSERT INTO job_queue(job_id,project_id,type_name,priority,status,payload_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+                     ("synthetic-interrupted",old[0],old[1],old[2],"RUNNING",json.dumps(payload),old[4],old[5]))
+        conn.commit()
+
+def verify_interrupted_visible(proc,main,db,cycle):
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        row=conn.execute("SELECT status,error_text FROM job_queue WHERE job_id='synthetic-interrupted'").fetchone()
+        assert row and row[0]=="CANCELLED" and "Interrupted" in row[1],row
+    click(coords=wait(lambda:locate_text(main,"Work Status",cycle+"-work-status"),"Work Status",25))
+    dlg=wait(lambda:window(proc.pid,"Project intake details"),"work status dialog",20)
+    text=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
+    if "Interrupted" not in text or "CANCELLED" not in text:
+        _,img=screenshot(dlg,cycle+"-work-status-details")
+        labels,_=ocr(np.array(img))
+        text+=" "+" ".join(str(row[1]) for row in (labels or []))
+    assert "Interrupted" in text and "CANCELLED" in text, text
+    record("interrupted-job-visible-held",cycle=cycle,status="CANCELLED",no_replay=True)
+    accept_dialog(proc,"Project intake details","OK")
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -311,18 +337,20 @@ def one_cycle(cycle):
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
             if cycle=="first":
                 exercise_auto_intake(main,db)
-                click(coords=wait(lambda:locate_text(main,"Backup Project","backup-start"),"Backup Project",25))
-                choose_folder(proc,"Choose backup folder outside project",backup_parent,"backup")
-                accept_dialog(proc,"Backup project","Yes")
-                accept_dialog(proc,"Backup complete","OK")
-                backup=wait(lambda:next(iter(backup_parent.glob(project.name+"-backup-*")),None),"named backup from UI",30)
-                manifest=json.loads((backup/"serapeum-backup.json").read_text(encoding="utf-8"))
-                assert manifest["original_root"]==str(project) and len(manifest["files"])>10
-                record("named-backup-created-in-ui",files=len(manifest["files"]),database=manifest["database"])
             else:
                 time.sleep(7)
                 assert inspect_synced(db)==jobs, "Reopening caused duplicate intake jobs"
                 record("automatic-reopen-no-duplicate-jobs",cycle=cycle,jobs=jobs)
+                verify_interrupted_visible(proc,main,db,cycle)
+                if cycle=="reopen":
+                    click(coords=wait(lambda:locate_text(main,"Backup Project","backup-start"),"Backup Project",25))
+                    choose_folder(proc,"Choose backup folder outside project",backup_parent,"backup")
+                    accept_dialog(proc,"Backup project","Yes")
+                    accept_dialog(proc,"Backup complete","OK")
+                    backup=wait(lambda:next(iter(backup_parent.glob(project.name+"-backup-*")),None),"named backup from UI",30)
+                    manifest=json.loads((backup/"serapeum-backup.json").read_text(encoding="utf-8"))
+                    assert manifest["original_root"]==str(project) and len(manifest["files"])>10
+                    record("named-backup-created-in-ui",files=len(manifest["files"]),database=manifest["database"])
         main.post_message(0x0010)
         if proc.wait(timeout=30) != 0:
             raise RuntimeError("Nonzero process exit")
@@ -368,6 +396,8 @@ backup_parent=evidence.parent/"UI_Backups"
 backup_parent.mkdir(exist_ok=True)
 first = one_cycle("first")
 before = inspect(first)
+if sync_test:
+    seed_interrupted(first)
 second = one_cycle("reopen")
 after = inspect(second)
 if first != second or before != after or original.read_bytes() != initial_bytes:
@@ -380,6 +410,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
+    assert before_jobs==27, before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():
