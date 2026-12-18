@@ -286,7 +286,7 @@ def test_bilingual_engineering_table_pixel_regions(tmp_path):
                 meta=json.loads(row[1]); rg=meta["ocr_regions"]
                 assert meta["evidence_quality"]=="OCR_UNVERIFIED" and rg["status"]=="OCR_UNVERIFIED"
                 assert rg["table_structure"]=="NOT_INFERRED" and rg["coordinate_space"]=="rendered_image_pixels_top_left"
-                print("OCR_TABLE_REGIONS",f.name,[(w["text"],w["bbox_px"],w["confidence_raw"]) for w in rg["words"]])
+                print("OCR_TABLE_REGIONS",f.name,json.dumps([(w["text"],w["bbox_px"],w["confidence_raw"]) for w in rg["words"]],ensure_ascii=True))
                 # Normalize rendered region into original image coordinates:
                 # PDF source image placed at x=0, y=195pt, width=800pt.
                 def original_center(word):

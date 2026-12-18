@@ -26,6 +26,7 @@ original = project / "fixture.txt"
 original.write_text("Synthetic fixture. No project or customer data.\n", encoding="utf-8")
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
+rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
 schedule_fixtures = Path(os.environ['SERAPEUM_MPP_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_MPP_GUI_FIXTURES') else None
 schedule_names={'plan-source.mpp':'task-links.mpp','plan-source.xml':'task-links.xml'}
@@ -47,17 +48,40 @@ if sync_test:
     from PIL import Image, ImageDraw
     doc=Document()
     doc.add_paragraph("Offline limestone specification")
+    if rich_office_ocr:
+        doc.sections[0].header.paragraphs[0].text="GUI HEADER REVISION C"
+        doc.sections[0].footer.paragraphs[0].text="GUI FOOTER SOURCE"
     doc.save(project/"fixture.docx")
     deck=Presentation()
     slide=deck.slides.add_slide(deck.slide_layouts[5])
     slide.shapes.add_textbox(Inches(1), Inches(1), Inches(7), Inches(1)).text="Offline handover inspection"
+    if rich_office_ocr:
+        table_shape=slide.shapes.add_table(1,2,Inches(1),Inches(2),Inches(4),Inches(1))
+        table_shape.table.cell(0,0).text="Pour"
+        table_shape.table.cell(0,1).text="Monday"
+        slide.notes_slide.notes_text_frame.text="GUI NOTE VERIFY ACCESS"
     deck.save(project/"fixture.pptx")
     wb=Workbook()
     wb.active.title="BOQ"
     wb.active.append(["Cement",12,3,"=B1*C1"])
+    if rich_office_ocr:
+        hidden=wb.create_sheet("Private fixture")
+        hidden.sheet_state="hidden"
+        hidden["B2"]=500
+        wb.active["A7"]="EXTENT-VALID"
     wb.save(project/"fixture.xlsx")
-    scan=Image.new("RGB",(800,300),"white")
-    ImageDraw.Draw(scan).text((40,40),"SCAN ONLY",fill="black")
+    if rich_office_ocr:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        from PIL import ImageFont
+        scan=Image.new("RGB",(1600,520),"white")
+        font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/"arial.ttf"),84,layout_engine=ImageFont.Layout.BASIC)
+        draw=ImageDraw.Draw(scan)
+        draw.text((80,50),"CLAUSE 7.2  AREA 875",font=font,fill="black")
+        draw.text((80,250),get_display(arabic_reshaper.reshape("المساحة")),font=font,fill="black")
+    else:
+        scan=Image.new("RGB",(800,300),"white")
+        ImageDraw.Draw(scan).text((40,40),"SCAN ONLY",fill="black")
     scan.save(project/"fixture.png")
     format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in project.glob("fixture.*")}
@@ -204,8 +228,8 @@ def inspect_synced(db):
             version=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchone()
             assert version and hashlib.sha256((db.parent/version[0]).read_bytes()).hexdigest()==digest
             status=conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
-            assert status and status[0]==("PARTIAL" if extension==".png" else "SUCCESS"),status
-            if extension==".png":
+            assert status and status[0]==("PARTIAL" if extension==".png" and not rich_office_ocr else "SUCCESS"),status
+            if extension==".png" and not rich_office_ocr:
                 assert json.loads(status[1])["ocr_holds"]
         for term,kind,location in (("limestone","docx","Paragraph 1"),("handover","pptx","Slide 1"),("Cement","excel","Sheet BOQ, row 1")):
             rows=conn.execute("""SELECT b.source_type,b.heading_title FROM doc_blocks_fts JOIN doc_blocks b
@@ -214,6 +238,21 @@ def inspect_synced(db):
             assert (kind,location) in rows,rows
         raw=conn.execute("SELECT raw_data_json FROM register_rows WHERE file_version_id=?",(format_digests[".xlsx"],)).fetchone()
         assert json.loads(raw[0])["col_4"]=={"formula":"=B1*C1","cached_value":None,"status":"CACHE_UNVERIFIED"}
+        if rich_office_ocr:
+            locations=[(r[0],json.loads(r[1])) for r in conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(format_digests[".docx"],))]
+            assert any(t=="GUI HEADER REVISION C" and m["location_kind"]=="header" for t,m in locations)
+            assert any(t=="GUI FOOTER SOURCE" and m["location_kind"]=="footer" for t,m in locations)
+            slide_meta=json.loads(conn.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=?",(format_digests[".pptx"],)).fetchone()[0])
+            assert any(r["kind"]=="speaker_notes" and r["text"]=="GUI NOTE VERIFY ACCESS" for r in slide_meta["logical_regions"])
+            assert any(r["kind"]=="table_row" and r["cells"]==["Pour","Monday"] for r in slide_meta["logical_regions"])
+            extra={(r[0],r[1]):json.loads(r[2]) for r in conn.execute("SELECT sheet_name,row_index,raw_data_json FROM register_rows WHERE file_version_id=?",(format_digests[".xlsx"],))}
+            assert extra[("BOQ",7)]["col_1"]=="EXTENT-VALID" and extra[("Private fixture",2)]["col_2"]==500
+            text,raw_meta=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(format_digests[".png"],)).fetchone()
+            meta=json.loads(raw_meta)
+            assert "المساحة" in text and "875" in text
+            assert meta["evidence_quality"]=="OCR_UNVERIFIED" and meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
+            assert any(w["text"]=="875" and 500<w["bbox_px"][0]<1300 for w in meta["ocr_regions"]["words"])
+            assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(format_digests[".png"],)).fetchone()
         pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
         assert len(pages)==1 and '45 square meters' in pages[0][0]
         hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b
@@ -278,7 +317,17 @@ def exercise_auto_intake(main, db):
     extra.write_text("AUTOMATICSECOND")
     wait(lambda:count()==2 and inspect_synced(db),"automatic updated document",60)
     record("automatic-new-and-changed-stored", versions=2, manual_sync=False)
-    point=wait(lambda:locate_text(main,"Auto-Ingest","automatic-stop"),"Auto-Ingest switch",25)
+    main.set_focus()
+    def switch_knob():
+        bounds,img=screenshot(main,"automatic-stop-switch")
+        labels,_=ocr(np.array(img))
+        for quad,label,score in labels or []:
+            if str(label).strip().casefold() in ("auto-ingest","auto-lngest") and score>=0.7:
+                # Click the actual switch track just before its visible label,
+                # not the accessibility/OCR label center.
+                return bounds.left+int(min(point[0] for point in quad))-18,bounds.top+int(sum(point[1] for point in quad)/4)
+        return None
+    point=wait(switch_knob,"Auto-Ingest switch track",25)
     click(coords=point)
     wait(lambda:locate_text(main,"Automatic intake paused","paused-visible"),"visible pause confirmation",15)
     saved=inspect_synced(db)
@@ -467,7 +516,9 @@ def one_cycle(cycle):
             exercise_engineering_context(proc,main,db,cycle)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")
-            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
+            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if rich_office_ocr else "PARTIAL")
+            if rich_office_ocr:
+                record("rich-office-ocr-records-verified",cycle=cycle,header_footer=True,slide_regions=True,hidden_sheet=True,ocr_word_box=True,review_only=True)
             if native_fixtures:
                 exercise_native_gui(proc,main,db,cycle)
             if schedule_fixtures:
@@ -563,4 +614,4 @@ if sync_test:
     assert original.read_bytes()==initial_bytes
     record("application-ui-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
-record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; engineering-context selection and restore by actual GUI; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
+record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; engineering-context selection and restore by actual GUI; Modern Office source locations and OCR policy verified according to selected fixture mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
