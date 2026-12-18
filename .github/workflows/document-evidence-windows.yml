@@ -6,6 +6,11 @@ on:
       - '.github/workflows/document-evidence-windows.yml'
       - 'src/tests/test_document_evidence_native_windows.py'
       - 'src/tests/test_model_independent_sync.py'
+      - 'src/tests/test_offline_document_formats.py'
+      - 'src/engine/extractors/**'
+      - 'src/infra/persistence/database_manager.py'
+      - 'src/application/services/rag_service.py'
+      - 'src/ui/pages/documents_page.py'
       - 'src/ui/main_window.py'
       - 'src/application/jobs/**'
       - 'src/application/api/fact_api.py'
@@ -34,7 +39,7 @@ jobs:
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |
-          python -m pytest -v -s --tb=short src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py --junitxml=document-evidence-results.xml
+          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_model_independent_sync.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py --junitxml=document-evidence-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Native document evidence acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -43,3 +48,37 @@ jobs:
           path: document-evidence-results.xml
           retention-days: 3
           if-no-files-found: warn
+  real-local-ocr:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install test dependencies and Tesseract CPU executable
+        shell: pwsh
+        run: |
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Test dependency setup failed" }
+          choco install tesseract --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Local OCR executable installation failed" }
+          $tess = Join-Path $env:ProgramFiles 'Tesseract-OCR'
+          if (!(Test-Path (Join-Path $tess 'tesseract.exe'))) { throw "Tesseract executable missing" }
+          $tess | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Test real CPU OCR without model calls
+        shell: pwsh
+        env:
+          SERAPEUM_TEST_REAL_OCR: '1'
+        run: |
+          tesseract --version
+          python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py --junitxml=ocr-results.xml
+          if ($LASTEXITCODE -ne 0) { throw "Real OCR acceptance failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-local-ocr-report
+          path: ocr-results.xml
+          retention-days: 3

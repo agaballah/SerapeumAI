@@ -50,6 +50,8 @@ class UniversalPdfExtractor(BaseExtractor):
             
             full_text = ""
             page_texts = {}
+            page_quality = {}
+            ocr_holds = []
             page_composition_counts = {
                 "empty": 0,
                 "vector": 0,
@@ -79,16 +81,24 @@ class UniversalPdfExtractor(BaseExtractor):
                 elif composition == "vector":
                     text = self._extract_native(p_pypdf)
                     method = "pypdf_vector"
-                elif composition == "scanned":
-                    text = self._extract_ocr(p_fitz)
-                    method = "pytesseract_ocr"
-                elif composition == "combined":
-                    # For complex pages, we use a mix or VLM if possible
-                    # Fallback to OCR + Native
-                    t_nat = self._extract_native(p_pypdf)
-                    t_ocr = self._extract_ocr(p_fitz)
-                    text = f"{t_nat}\n--OCR--\n{t_ocr}"
-                    method = "hybrid_mixed"
+                elif composition in ("scanned", "combined"):
+                    # OCR is evidence for review, never native/verified wording.
+                    # Preserve any native layer even when local OCR is absent.
+                    native = self._extract_native(p_pypdf)
+                    try:
+                        recognized = self._extract_ocr(p_fitz)
+                        if not recognized.strip():
+                            raise RuntimeError("No OCR text recognized")
+                        text = (native + "\n--OCR--\n" if native else "") + recognized
+                        method = "hybrid_mixed" if native else "pytesseract_ocr"
+                        page_quality[i] = "OCR_UNVERIFIED"
+                    except Exception as exc:
+                        text = native
+                        method = "ocr_unavailable"
+                        page_quality[i] = "OCR_REQUIRED"
+                        ocr_holds.append({"page": i+1, "reason": str(exc)})
+                if i not in page_quality:
+                    page_quality[i] = "NATIVE" if composition == "vector" else "EMPTY"
                 
                 full_text += text + "\n"
                 page_texts[i] = text
@@ -102,6 +112,7 @@ class UniversalPdfExtractor(BaseExtractor):
                         "metadata": json.dumps({
                             "composition": composition,
                             "method": method,
+                            "evidence_quality": page_quality[i],
                             "is_visual": composition in ("scanned", "combined")
                         })
                     },
@@ -127,16 +138,16 @@ class UniversalPdfExtractor(BaseExtractor):
             doc_id = (context or {}).get("doc_id", "unknown")
             blocks = self._extract_semantic_blocks(full_text, doc_id, page_texts)
             
-            if blocks:
-                records.append({
-                    "type": "doc_blocks",
-                    "data": {
-                        "doc_id": doc_id,
-                        "blocks": blocks
-                    },
-                    "provenance": {"method": "semantic_chunking"}
-                })
-                diagnostics.append(f"Extracted {len(blocks)} semantic blocks for RAG")
+            for block in blocks:
+                quality = page_quality[block["page_index"]]
+                if quality in ("OCR_REQUIRED", "OCR_UNVERIFIED"):
+                    block["source_type"] = "pdf_ocr_pending" if quality == "OCR_REQUIRED" else "pdf_ocr_unverified"
+            records.append({
+                "type": "doc_blocks",
+                "data": {"doc_id": doc_id, "blocks": blocks},
+                "provenance": {"method": "semantic_chunking"}
+            })
+            diagnostics.append(f"Extracted {len(blocks)} semantic blocks for RAG")
             
             # 4. Compile Metrics
             metadata = {
@@ -146,9 +157,13 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": sum(len(p.images) for p in reader.pages),
                 "page_composition_counts": page_composition_counts,
+                "partial": bool(ocr_holds),
+                "ocr_holds": ocr_holds,
+                "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
             }
             metadata.update(pdf_document_metadata)
             
+            doc.close()
             return ExtractionResult(records=records, diagnostics=diagnostics, metadata=metadata, success=True)
             
         except Exception as e:
@@ -233,7 +248,7 @@ class UniversalPdfExtractor(BaseExtractor):
         
         # 1. EMPTY?
         if text_len == 0 and img_count == 0:
-            return "empty"
+            return "scanned" if fitz_page.get_drawings() else "empty"
         
         # 2. VECTOR? (High text-to-image ratio)
         if text_len > 300 and img_count < 2:
@@ -306,7 +321,7 @@ class UniversalPdfExtractor(BaseExtractor):
         formatted_blocks = []
         for page_index, block in raw_blocks:
             content = block.get("content", "").strip()
-            if not content or len(content) < 50:  # Skip tiny fragments
+            if not content:  # Retain short clauses and identifiers for search.
                 continue
             
             # Page identity comes from the page that was chunked, not a text search.

@@ -138,7 +138,7 @@ jobs:
           Expand-Archive startup-candidate.zip detached
           if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $env:EXPECTED_EXE) { throw "EXE hash mismatch" }
           if ((Get-Command tesseract -ErrorAction SilentlyContinue) -or (Get-Command pdfinfo -ErrorAction SilentlyContinue)) { throw "Missing optional tools scenario absent" }
-          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl
           if ($LASTEXITCODE -ne 0) { throw "GUI harness setup failed" }
       - name: Native document sync, FTS and evidence reuse without model
         shell: pwsh

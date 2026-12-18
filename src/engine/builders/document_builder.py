@@ -180,13 +180,25 @@ class DocumentBuilder:
             f_abstract.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
             facts.append(f_abstract)
 
+        # OCR and mixed/blocked pages remain searchable source evidence.
+        # Do not publish numerical or obligation facts as validated from OCR.
+        def native_only(page):
+            try:
+                meta = json.loads(page.get("metadata_json") or "{}") or {}
+            except (TypeError, ValueError):
+                return False
+            return (meta.get("evidence_quality") not in ("OCR_REQUIRED", "OCR_UNVERIFIED")
+                    and meta.get("composition") not in ("scanned", "combined")
+                    and meta.get("method") not in ("pytesseract_ocr", "hybrid_mixed", "ocr_unavailable"))
+        native_pages = [p for p in pdf_pages if native_only(p)]
+        native_indices = {int(p["page_no"]) - 1 for p in native_pages}
         semantic_facts = self._build_semantic_document_facts(
             project_id=project_id,
             snapshot_id=snapshot_id,
             doc_id=doc_id,
             doc=doc,
-            blocks=blocks,
-            pdf_pages=pdf_pages,
+            blocks=[b for b in blocks if b["page_index"] in native_indices],
+            pdf_pages=native_pages,
             now=now,
         )
         facts.extend(semantic_facts)

@@ -198,11 +198,43 @@ class ExtractJob(Job):
                 for rec in result.records:
                     self._insert_record(db, rec, doc_id)
             
-            # 6. Success
+            # Index native Office, plain text, and image records using their
+            # true logical locations; do not call a model or invent pagination.
+            if self.extractor_name in ("word", "pptx", "excel", "text", "image") and self._is_current_document(db, doc_id):
+                blocks = []
+                for index, record in enumerate(result.records):
+                    data = record["data"]
+                    if record["type"] == "pdf_page":
+                        meta = data.get("metadata") or {}
+                        if isinstance(meta, str):
+                            meta = json.loads(meta) or {}
+                        text = data["text_content"].strip()
+                        location = meta.get("location") or "Document text"
+                        kind = meta.get("source_type") or self.extractor_name
+                        if meta.get("evidence_quality") == "OCR_UNVERIFIED":
+                            kind = "image_ocr_unverified"
+                        if meta.get("evidence_quality") == "OCR_REQUIRED":
+                            kind = "image_ocr_pending"
+                        ordinal = data["page_no"] - 1
+                    elif record["type"] == "register_row":
+                        location = f"Sheet {data['sheet_name']}, row {data['row_index']}"
+                        text = json.dumps(data["content"], ensure_ascii=False, default=str)
+                        kind = "excel"
+                        ordinal = data["row_index"] - 1
+                    else:
+                        continue
+                    if text:
+                        blocks.append({"block_id":f"{doc_id}_native_{index}",
+                                       "page_index":ordinal,"heading_title":location,
+                                       "source_type":kind,"text":text})
+                db.insert_doc_blocks(doc_id, blocks, source_type=self.extractor_name)
+
+            # 6. Success or recorded coverage hold
             end_ts = db._ts()
             db.execute(
-                "UPDATE extraction_runs SET status='SUCCESS', ended_at=?, diagnostics_json=? WHERE run_id=?",
-                (end_ts, json.dumps(result.metadata), run_id)
+                "UPDATE extraction_runs SET status=?, ended_at=?, diagnostics_json=? WHERE run_id=?",
+                ("PARTIAL" if result.metadata.get("partial") else "SUCCESS",
+                 end_ts, json.dumps(result.metadata, ensure_ascii=False, default=str), run_id)
             )
             db.commit()
             
@@ -250,7 +282,8 @@ class ExtractJob(Job):
                     context["manager"].submit(analysis_job)
                     logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
 
-            return {"run_id": run_id, "record_count": len(result.records)}
+            return {"run_id": run_id, "record_count": len(result.records),
+                    "extraction_status": "PARTIAL" if result.metadata.get("partial") else "SUCCESS"}
             
         except Exception as e:
             end_ts = db._ts()
@@ -383,7 +416,7 @@ class ExtractJob(Job):
             row_id = f"row_{vid}_{data['sheet_name']}_{data['row_index']}"
             db.execute(
                 "INSERT OR REPLACE INTO register_rows (row_id, file_version_id, sheet_name, row_index, raw_data_json) VALUES (?, ?, ?, ?, ?)",
-                (row_id, vid, data["sheet_name"], data["row_index"], json.dumps(data["content"]))
+                (row_id, vid, data["sheet_name"], data["row_index"], json.dumps(data["content"], ensure_ascii=False, default=str))
             )
 
         # Field Logic
@@ -432,7 +465,7 @@ class ExtractJob(Job):
         elif rtype == "doc_blocks":
             doc_id = data.get("doc_id")
             blocks = data.get("blocks", [])
-            if doc_id and blocks and self._is_current_document(db, doc_id):
+            if doc_id and self._is_current_document(db, doc_id):
                 db.insert_doc_blocks(
                     doc_id=doc_id,
                     blocks=blocks,

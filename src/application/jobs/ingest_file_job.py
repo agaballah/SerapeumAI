@@ -130,8 +130,21 @@ class IngestFileJob(Job):
         # The current document projection is updated even when the user
         # restores an already-registered older revision at the same path.
         if existing and not self.force:
-            logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
-            return {"status": "unchanged", "version_id": version_id}
+            # Retry previously blocked OCR only when its missing executable
+            # is now present; unchanged accepted extraction is not repeated.
+            import shutil
+            prior = db.execute(
+                "SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
+                (version_id,)).fetchone()
+            retry_ocr = False
+            if prior and prior[0] == "PARTIAL" and shutil.which("tesseract"):
+                info = json.loads(prior[1] or "{}")
+                retry_ocr = any("not installed" in str(h.get("reason","")).lower()
+                    or "not in your path" in str(h.get("reason","")).lower()
+                    for h in info.get("ocr_holds",[]))
+            if not retry_ocr:
+                logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
+                return {"status": "unchanged", "version_id": version_id}
 
         # 5. Trigger Downstream Jobs
         # A) Extraction (if supported)

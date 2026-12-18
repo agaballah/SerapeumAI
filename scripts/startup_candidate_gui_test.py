@@ -33,6 +33,27 @@ if sync_test:
         page.insert_text((72,100), 'Contractor shall consider approved vendor requirements as per Vendor Manual.', fontsize=10)
         pdf.save(pdf_source)
     pdf_digest = hashlib.sha256(pdf_source.read_bytes()).hexdigest()
+    from docx import Document
+    from pptx import Presentation
+    from pptx.util import Inches
+    from openpyxl import Workbook
+    from PIL import Image, ImageDraw
+    doc=Document()
+    doc.add_paragraph("Offline limestone specification")
+    doc.save(project/"fixture.docx")
+    deck=Presentation()
+    slide=deck.slides.add_slide(deck.slide_layouts[5])
+    slide.shapes.add_textbox(Inches(1), Inches(1), Inches(7), Inches(1)).text="Offline handover inspection"
+    deck.save(project/"fixture.pptx")
+    wb=Workbook()
+    wb.active.title="BOQ"
+    wb.active.append(["Cement",12,3,"=B1*C1"])
+    wb.save(project/"fixture.xlsx")
+    scan=Image.new("RGB",(800,300),"white")
+    ImageDraw.Draw(scan).text((40,40),"SCAN ONLY",fill="black")
+    scan.save(project/"fixture.png")
+    format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in project.glob("fixture.*")}
 exe = root / "SerapeumAI.exe"
 ocr = RapidOCR()
 desktop = Desktop(backend="win32")
@@ -138,6 +159,21 @@ def inspect_synced(db):
         note=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?", (note_digest,)).fetchone()
         assert note and note[0]==initial_bytes.decode("utf-8")
         assert json.loads(note[1])["source_type"]=="text"
+        for extension in (".docx",".pptx",".xlsx",".png"):
+            digest=format_digests[extension]
+            version=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchone()
+            assert version and hashlib.sha256((db.parent/version[0]).read_bytes()).hexdigest()==digest
+            status=conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
+            assert status and status[0]==("PARTIAL" if extension==".png" else "SUCCESS"),status
+            if extension==".png":
+                assert json.loads(status[1])["ocr_holds"]
+        for term,kind,location in (("limestone","docx","Paragraph 1"),("handover","pptx","Slide 1"),("Cement","excel","Sheet BOQ, row 1")):
+            rows=conn.execute("""SELECT b.source_type,b.heading_title FROM doc_blocks_fts JOIN doc_blocks b
+                        ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
+                        WHERE doc_blocks_fts MATCH ?""",(term,)).fetchall()
+            assert (kind,location) in rows,rows
+        raw=conn.execute("SELECT raw_data_json FROM register_rows WHERE file_version_id=?",(format_digests[".xlsx"],)).fetchone()
+        assert json.loads(raw[0])["col_4"]=={"formula":"=B1*C1","cached_value":None,"status":"CACHE_UNVERIFIED"}
         pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
         assert len(pages)==1 and '45 square meters' in pages[0][0]
         hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b
@@ -171,7 +207,7 @@ def one_cycle(cycle):
                 click(coords=point)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
             screenshot(main, f"{cycle}-sync-complete")
-            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED")
+            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="PARTIAL")
         main.post_message(0x0010)
         if proc.wait(timeout=30) != 0:
             raise RuntimeError("Nonzero process exit")
@@ -212,4 +248,4 @@ after = inspect(second)
 if first != second or before != after or original.read_bytes() != initial_bytes:
     raise RuntimeError("Project DB path/schema or original changed across reopen")
 record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
-record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen; OCR, other formats and model execution not qualified." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
+record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))

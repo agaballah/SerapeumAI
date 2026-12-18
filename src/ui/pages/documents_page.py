@@ -141,7 +141,15 @@ class DocumentsPage(BasePage):
                 self.safe_ui_after(0, lambda: self._build_document_rows([], is_global_scope))
                 return
             # Keep the mounted route honest: global scope is backed by the canonical global DB only.
-            rows = target_db.execute("SELECT source_path, file_id, file_ext FROM file_versions ORDER BY imported_at DESC LIMIT 200").fetchall()
+            if is_global_scope:
+                rows = target_db.execute("SELECT source_path, file_id, file_ext FROM file_versions ORDER BY imported_at DESC LIMIT 200").fetchall()
+            else:
+                rows = target_db.execute("""
+                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json
+                    FROM file_versions fv LEFT JOIN extraction_runs er
+                      ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+                    ORDER BY fv.imported_at DESC LIMIT 200
+                """).fetchall()
             self.safe_ui_after(0, lambda: self._build_document_rows(rows, is_global_scope=is_global_scope))
         except Exception as e:
             print(f"DocumentsPage Error: {e}")
@@ -176,13 +184,32 @@ class DocumentsPage(BasePage):
             lbl.bind("<Button-1>", open_inspector)
 
             # Status label with dependency-aware classification
-            dep_info = DependencyHealthChecker.get_dependency_info_for_extension(file_ext)
-            if dep_info:
-                status_text = f"Blocked — {dep_info['dependency']}"
-                status_fg = Theme.DANGER_RED
+            if not is_global_scope:
+                import json
+                state = r[3]
+                try:
+                    details = json.loads(r[4] or "{}")
+                except (ValueError, TypeError):
+                    details = {}
+                if state == "PARTIAL":
+                    status_text = "Partial - review required"
+                    status_fg = Theme.WARNING
+                elif state == "FAILED":
+                    status_text = "Extraction failed"
+                    status_fg = Theme.DANGER_RED
+                elif state == "SUCCESS" and details.get("ocr_unverified_pages"):
+                    status_text = "OCR - review required"
+                    status_fg = Theme.WARNING
+                elif state == "SUCCESS":
+                    status_text = "Extracted"
+                    status_fg = Theme.SUCCESS
+                else:
+                    status_text = "Extraction pending"
+                    status_fg = Theme.WARNING
             else:
-                status_text = "Ingested"
-                status_fg = Theme.SUCCESS
+                dep_info = DependencyHealthChecker.get_dependency_info_for_extension(file_ext)
+                status_text = f"Blocked — {dep_info['dependency']}" if dep_info else "Ingested"
+                status_fg = Theme.DANGER_RED if dep_info else Theme.SUCCESS
             status = ctk.CTkLabel(row, text=status_text, text_color=status_fg, font=("Arial", 11, "bold"))
             status.pack(side="right", padx=15)
             status.bind("<Button-1>", open_inspector)

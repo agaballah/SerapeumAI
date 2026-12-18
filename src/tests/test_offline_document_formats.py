@@ -1,0 +1,124 @@
+"""Real worker qualification for modern Office, PDF and local CPU OCR."""
+import hashlib
+import json
+import os
+from pathlib import Path
+from unittest.mock import patch
+
+import fitz
+import pytest
+import pytesseract
+from PIL import Image, ImageDraw, ImageFont
+from docx import Document
+from pptx import Presentation
+from pptx.util import Inches
+from openpyxl import Workbook
+
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.api.fact_api import FactQueryAPI
+from src.infra.persistence.database_manager import DatabaseManager
+from src.tests.test_model_independent_sync import create_manager, until, completed
+
+
+def fixtures(root):
+    doc=Document()
+    doc.add_paragraph("Architectural specification for limestone.")
+    table=doc.add_table(rows=1,cols=2)
+    table.cell(0,0).text="Facade system"
+    table.cell(0,1).text="Limestone cladding"
+    doc.save(root/"spec.docx")
+    deck=Presentation()
+    slide=deck.slides.add_slide(deck.slide_layouts[5])
+    slide.shapes.add_textbox(Inches(1), Inches(1), Inches(6), Inches(1)).text="Commissioning milestone"
+    slide2=deck.slides.add_slide(deck.slide_layouts[5])
+    slide2.shapes.add_textbox(Inches(1), Inches(1), Inches(6), Inches(1)).text="Handover inspection"
+    deck.save(root/"slides.pptx")
+    workbook=Workbook()
+    sheet=workbook.active
+    sheet.title="Bill of quantities"
+    sheet.append(["Cement",12,3,"=B1*C1"])
+    workbook.save(root/"cost.xlsx")
+    picture=Image.new("RGB",(1400,420),"white")
+    fonts=[Path(os.environ.get("WINDIR",r"C:\Windows"))/"Fonts"/"arial.ttf",
+           Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")]
+    font=ImageFont.truetype(str(next(p for p in fonts if p.exists())),52)
+    draw=ImageDraw.Draw(picture)
+    draw.text((65,65),"SCAN MARKER",font=font,fill="black")
+    draw.text((65,160),"Area is 875 square meters approx.",font=font,fill="black")
+    picture.save(root/"scan.png")
+    with fitz.open() as pdf:
+        page=pdf.new_page()
+        page.insert_text((72,72),"Native control. Area is 45 square meters approx.",fontsize=12)
+        page=pdf.new_page(width=700,height=210)
+        page.insert_image(page.rect,filename=str(root/"scan.png"))
+        pdf.save(root/"mixed.pdf")
+    return [root/n for n in ("spec.docx","slides.pptx","cost.xlsx","scan.png","mixed.pdf")]
+
+
+def run_formats(root, real_ocr):
+    files=fixtures(root)
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(root))
+    manager=create_manager(db)
+    versions={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    try:
+        cmd=pytesseract.pytesseract.tesseract_cmd if real_ocr else str(root/"no-tesseract.exe")
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")), \
+             patch("pytesseract.pytesseract.tesseract_cmd",cmd), \
+             patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            for idx,p in enumerate(files):
+                manager.submit(IngestFileJob(f"scan-{idx}","offline",str(p)))
+            rows=until(lambda: completed(db,1),timeout=75)
+            assert not any(r[1] in ("FAILED","CANCELLED") for r in rows),rows
+            runs={r[0]:(r[1],json.loads(r[2])) for r in db.execute(
+                "SELECT file_version_id,status,diagnostics_json FROM extraction_runs").fetchall()}
+            assert len(runs)==len(files)
+            for name in ("spec.docx","slides.pptx","cost.xlsx"):
+                assert runs[versions[name]][0]=="SUCCESS",runs
+            hits=db.search_doc_blocks("limestone")
+            assert any(h["source_type"]=="docx" and h["heading_title"]=="Table 1, row 1" for h in hits),hits
+            hits=db.search_doc_blocks("Handover")
+            assert any(h["source_type"]=="pptx" and h["heading_title"]=="Slide 2" for h in hits),hits
+            hits=db.search_doc_blocks("Cement")
+            assert any(h["source_type"]=="excel" and h["heading_title"]=="Sheet Bill of quantities, row 1" for h in hits),hits
+            raw=db.execute("SELECT raw_data_json FROM register_rows WHERE file_version_id=?",(versions["cost.xlsx"],)).fetchone()
+            data=json.loads(raw[0])
+            assert data["col_2"]==12 and data["col_3"]==3
+            assert data["col_4"]=={"formula":"=B1*C1","cached_value":None,"status":"CACHE_UNVERIFIED"}
+            mixed=versions["mixed.pdf"]
+            pages=db.execute("SELECT page_no,text_content,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(mixed,)).fetchall()
+            assert [r[0] for r in pages]==[1,2] and "45 square meters" in pages[0][1]
+            quality=json.loads(pages[1][2])["evidence_quality"]
+            expected="OCR_UNVERIFIED" if real_ocr else "OCR_REQUIRED"
+            assert quality==expected, pages[1]
+            assert runs[mixed][0]==("SUCCESS" if real_ocr else "PARTIAL")
+            assert runs[versions["scan.png"]][0]==("SUCCESS" if real_ocr else "PARTIAL")
+            if real_ocr:
+                assert "SCAN MARKER" in pages[1][1].upper(),pages[1]
+                assert "875" in pages[1][1],pages[1]
+                hits=db.search_doc_blocks("MARKER")
+                assert {h["source_type"] for h in hits}>={"pdf_ocr_unverified","image_ocr_unverified"},hits
+            else:
+                assert not pages[1][1] and runs[mixed][1]["ocr_holds"][0]["page"]==2
+            facts=FactQueryAPI(db).fact_list("document.area_approx","offline",mixed)["facts"]
+            assert [f["value"]["area"] for f in facts]==[45.0],facts
+            for p in files:
+                digest=versions[p.name]
+                row=db.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?",(digest,)).fetchone()
+                assert hashlib.sha256((root/".serapeum"/row[0]).read_bytes()).hexdigest()==digest
+                assert hashlib.sha256(p.read_bytes()).hexdigest()==digest
+            print("Format acceptance:", "actual Tesseract" if real_ocr else "missing Tesseract", "DOCX logical, PPTX slide, XLSX row/formula, mixed PDF holds and immutable evidence")
+    finally:
+        manager.stop()
+        db.close_all_connections()
+
+
+def test_office_and_missing_ocr_fail_closed(tmp_path):
+    run_formats(tmp_path,False)
+
+
+@pytest.mark.skipif(os.environ.get("SERAPEUM_TEST_REAL_OCR")!="1",reason="Optional real Tesseract acceptance job")
+def test_real_cpu_ocr_and_office(tmp_path):
+    assert pytesseract.get_tesseract_version()
+    run_formats(tmp_path,True)

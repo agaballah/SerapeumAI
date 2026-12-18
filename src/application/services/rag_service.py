@@ -217,8 +217,8 @@ class RAGService:
                     FROM doc_blocks b
                     LEFT JOIN documents d ON d.doc_id = b.doc_id
                     LEFT JOIN file_versions fv
-                      ON d.file_name = fv.source_path OR d.abs_path = fv.source_path
-                    WHERE ({block_where})
+                      ON d.abs_path = fv.source_path AND d.file_hash = fv.sha256
+                    WHERE ({block_where}) AND b.source_type='pdf'
                     ORDER BY COALESCE(b.page_index, 0)
                     LIMIT ?
                 """
@@ -556,7 +556,16 @@ class RAGService:
                     section_label = f"Page {page_index + 1}"
 
                 lines.append("")
-                lines.append(f"[Section: {section_label} | Page {page_index + 1}]")
+                kind = b.get("source_type") or "pdf"
+                if kind == "pdf":
+                    label = f"Section: {section_label} | Page {page_index + 1}"
+                elif kind.startswith("pdf_ocr"):
+                    label = f"Page {page_index + 1} | OCR evidence not verified"
+                elif kind.startswith("image_ocr"):
+                    label = f"{section_label} | OCR evidence not verified"
+                else:
+                    label = f"{section_label} | {kind} source"
+                lines.append(f"[{label}]")
 
                 text = b.get("text") or ""
                 # Truncate long sections to keep prompt tight

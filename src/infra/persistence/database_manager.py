@@ -882,7 +882,7 @@ class DatabaseManager:
                         b.get("heading_number"),
                         int(b.get("level") or 0),
                         text,
-                        source_type,
+                        b.get("source_type") or source_type,
                         ts,
                     )
                 )
@@ -918,6 +918,7 @@ class DatabaseManager:
                 b.heading_number,
                 b.level,
                 b.text,
+                b.source_type,
                 bm25(doc_blocks_fts) AS rank
             FROM doc_blocks_fts
             JOIN doc_blocks b

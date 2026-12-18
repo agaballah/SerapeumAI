@@ -98,8 +98,7 @@ class ExcelExtractor(BaseExtractor):
         try:
             import xlrd
         except ImportError:
-            diagnostics.append("xlrd is not installed. Cannot parse .xls files.")
-            return records, diagnostics
+            raise RuntimeError("xlrd is not installed. Cannot parse .xls files.")
 
         try:
             wb = xlrd.open_workbook(source_path)
@@ -124,8 +123,7 @@ class ExcelExtractor(BaseExtractor):
                         })
             diagnostics.append(f"xlrd parsed {len(records)} row(s) from {len(wb.sheets())} sheet(s)")
         except Exception as e:
-            diagnostics.append(f"xlrd failed: {e}")
-            logger.exception("Failed to parse .xls with xlrd: %s", source_path)
+            raise RuntimeError(f"xlrd failed: {e}") from e
 
         return records, diagnostics
 
@@ -134,37 +132,37 @@ class ExcelExtractor(BaseExtractor):
         records: List[Dict[str, Any]] = []
         diagnostics: List[str] = []
 
-        try:
-            import openpyxl
-        except ImportError:
-            diagnostics.append("openpyxl is not installed. Cannot parse .xlsx/.xlsm files.")
-            return records, diagnostics
+        import openpyxl
+        from datetime import date, datetime, time
 
+        def safe(value):
+            return value.isoformat() if isinstance(value, (date, datetime, time)) else value
+        # Preserve formula expression and its saved cache separately. Never
+        # evaluate or represent that cache as a verified current calculation.
+        wb = openpyxl.load_workbook(source_path, read_only=True, data_only=False)
+        cache = None
         try:
-            wb = openpyxl.load_workbook(source_path, read_only=True, data_only=True)
+            cache = openpyxl.load_workbook(source_path, read_only=True, data_only=True)
             for sheet_name in wb.sheetnames:
-                ws = wb[sheet_name]
-                for row_idx, row in enumerate(ws.iter_rows(values_only=True), start=1):
-                    row_data = {}
-                    for col_idx, value in enumerate(row, start=1):
-                        if value is not None and value != "":
-                            row_data[f"col_{col_idx}"] = value
+                ws=wb[sheet_name]
+                cached=cache[sheet_name]
+                for row_idx,(row,cache_row) in enumerate(zip(ws.iter_rows(),cached.iter_rows()),1):
+                    row_data={}
+                    for col_idx,(cell,cached_cell) in enumerate(zip(row,cache_row),1):
+                        value=cell.value
+                        if cell.data_type=="f":
+                            row_data[f"col_{col_idx}"]={"formula":str(value),
+                                "cached_value":safe(cached_cell.value),"status":"CACHE_UNVERIFIED"}
+                        elif value is not None and value!="":
+                            row_data[f"col_{col_idx}"]=safe(value)
                     if row_data:
-                        records.append({
-                            "type": "register_row",
-                            "data": {
-                                "sheet_name": sheet_name,
-                                "row_index": row_idx,
-                                "content": row_data,
-                            },
-                            "provenance": {"sheet": sheet_name, "row": row_idx},
-                        })
+                        records.append({"type":"register_row","data":{"sheet_name":sheet_name,
+                            "row_index":row_idx,"content":row_data},"provenance":{"sheet":sheet_name,"row":row_idx}})
             diagnostics.append(f"openpyxl parsed {len(records)} row(s) from {len(wb.sheetnames)} sheet(s)")
+        finally:
             wb.close()
-        except Exception as e:
-            diagnostics.append(f"openpyxl failed: {e}")
-            logger.exception("Failed to parse .xlsx/.xlsm with openpyxl: %s", source_path)
-
+            if cache is not None:
+                cache.close()
         return records, diagnostics
 
     def _safe_size(self, path: str) -> int:
