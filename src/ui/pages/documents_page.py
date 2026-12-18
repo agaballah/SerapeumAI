@@ -74,7 +74,18 @@ class DocumentsPage(BasePage):
         
         self.scroll_files = self.file_list_frame # Reuse name to avoid deep changes
         self._update_scope_context()
-        
+        self._listing_generation=0
+
+    def on_show(self):
+        self.refresh_list()
+
+    def reset_view(self):
+        self._listing_generation+=1
+        for widget in self.scroll_files.winfo_children():
+            widget.destroy()
+        self.combo_scope.set('Project Scope')
+        self._update_scope_context()
+
     def _current_scope_is_global(self) -> bool:
         return self.combo_scope.get() == "Global Standards"
 
@@ -135,7 +146,9 @@ class DocumentsPage(BasePage):
         super().on_app_close()
 
     def refresh_list(self):
-        """Asynchronous refresh with batch widget creation."""
+        """Bounded local SQL read; widget batches remain on the UI thread."""
+        self._listing_generation += 1
+        generation=self._listing_generation
         # Clear
         for widget in self.scroll_files.winfo_children():
             widget.destroy()
@@ -143,16 +156,15 @@ class DocumentsPage(BasePage):
         if not (self.controller.global_db if self._current_scope_is_global() else self.controller.db):
              return
              
-        import threading
         self.lbl_title.configure(text=("Global Standards Library (Loading...)" if self._current_scope_is_global() else "Project Document Center (Loading...)"))
         is_global_scope = self._current_scope_is_global()
-        threading.Thread(target=lambda: self._query_files(is_global_scope), daemon=True).start()
+        self._query_files(is_global_scope,generation)
 
-    def _query_files(self, is_global_scope=False):
+    def _query_files(self, is_global_scope=False,generation=None):
         try:
             target_db = self.controller.global_db if is_global_scope else self.controller.db
             if not target_db:
-                self.safe_ui_after(0, lambda: self._build_document_rows([], is_global_scope))
+                self._build_document_rows([],is_global_scope=is_global_scope,generation=generation,target_db=target_db)
                 return
             # Keep the mounted route honest: global scope is backed by the canonical global DB only.
             if is_global_scope:
@@ -164,12 +176,15 @@ class DocumentsPage(BasePage):
                       ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
                     ORDER BY fv.imported_at DESC LIMIT 200
                 """).fetchall()
-            self.safe_ui_after(0, lambda: self._build_document_rows(rows, is_global_scope=is_global_scope))
+            self._build_document_rows(rows,is_global_scope=is_global_scope,generation=generation,target_db=target_db)
         except Exception as e:
             print(f"DocumentsPage Error: {e}")
-            self.safe_ui_after(0, lambda: self._build_document_rows([], is_global_scope=is_global_scope))
+            self.lbl_title.configure(text="Document inventory unavailable - refresh to retry")
 
-    def _build_document_rows(self, rows, batch_size=20, start_idx=0, is_global_scope=False):
+    def _build_document_rows(self, rows, batch_size=20, start_idx=0, is_global_scope=False,generation=None,target_db=None):
+        active=self.controller.global_db if is_global_scope else self.controller.db
+        if generation!=self._listing_generation or active is not target_db:
+            return
         if not rows:
             self.lbl_title.configure(text=("Global Standards Library" if is_global_scope else "Project Document Center"))
             return
@@ -189,7 +204,9 @@ class DocumentsPage(BasePage):
 
             # Click Handler
             def open_inspector(event, p=path, f=fid, v=version_id):
-                target_db = self.controller.global_db if is_global_scope else self.controller.db
+                active=self.controller.global_db if is_global_scope else self.controller.db
+                if active is not target_db or generation!=self._listing_generation:
+                    return
                 FileDetailPanel(self, target_db, file_id=f, file_path=p,file_version_id=v)
 
             row.bind("<Button-1>", open_inspector)
@@ -268,6 +285,6 @@ class DocumentsPage(BasePage):
 
         if end_idx < len(rows):
             # Schedule next batch to avoid blocking the UI thread
-            self.safe_ui_after(10, lambda: self._build_document_rows(rows, batch_size, end_idx, is_global_scope=is_global_scope))
+            self.safe_ui_after(10, lambda: self._build_document_rows(rows, batch_size, end_idx, is_global_scope=is_global_scope,generation=generation,target_db=target_db))
         else:
             self.lbl_title.configure(text=("Global Standards Library" if is_global_scope else "Project Document Center"))

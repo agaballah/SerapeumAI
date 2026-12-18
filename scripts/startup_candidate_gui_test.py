@@ -27,7 +27,7 @@ original.write_text("Synthetic fixture. No project or customer data.\n", encodin
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
-native_names={'native-geometry.dwg':'sample-bracket.dwg','native-model.rvt':'2024_Core_Interior.rvt'}
+native_names={'native-geometry.dwg':'sample-bracket.dwg','native-model.rvt':'2024_Core_Interior.rvt','native-family.rfa':'Column_Sqaure.rfa'}
 pdf_source = project / 'Technical-Scope.pdf'
 if sync_test:
     import fitz
@@ -355,7 +355,7 @@ def exercise_native_gui(proc,main,db,cycle):
         dlg=wait(lambda:window(proc.pid,"File Inspector"),"native file inspector",25)
         _,img=screenshot(dlg,cycle+"-"+name+"-review")
         labels,_=ocr(np.array(img))
-        labeltext=" ".join(str(row[1]) for row in labels or []).lower()
+        labeltext=" ".join(str(row[1]) for row in labels or []).lower().replace("-"," ")
         assert "review only" in labeltext and "derivative" in labeltext, labeltext
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"File Inspector"),"close native inspector",20)
