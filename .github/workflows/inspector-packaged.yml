@@ -19,24 +19,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base from the same production head 1ca0380.
+      # Exact production base from the same production head 91c4ca7.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: '50386684675'
+          run-id: '50389649224'
           github-token: ${{ github.token }}
           path: candidate
       - name: Verify identical detached candidate
         shell: pwsh
         run: |
-          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '655ED07CDA53B5B6615448EC17D397F9B796A7A630EB51589B96389E0CE4F863') { throw "Base zip hash mismatch" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '199AA9C61FF85151F31B1CE7B4E89F8C3244EC83CC7F8A4FF74BEBEB30C52AE5') { throw "Base zip hash mismatch" }
           Expand-Archive candidate/startup-candidate.zip detached
           $app=(Resolve-Path detached/SerapeumAI_Portable).Path
-          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '696C0390EF71DAD9EEA3226215A45CAD8B5DB8E222157A8A027A4C004205F115') { throw "Base app hash mismatch" }
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '1B9F423A4A3613F824CB7C5D5C6EF74D3536BD541E421BB7D6E3DCD8292F4406') { throw "Base app hash mismatch" }
       - name: Prepare independent GUI and real CAD/BIM fixture dependencies
         shell: pwsh
         run: |
-          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
           if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
       - name: Actual exact archived version inspection and backup restore
         shell: pwsh
