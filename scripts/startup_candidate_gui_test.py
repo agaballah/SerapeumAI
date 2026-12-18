@@ -576,17 +576,22 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         controls=" ".join(c.window_text() for c in uia.window(handle=dlg.handle).descendants())
         return (controls+" "+" ".join(str(row[1]) for row in labels or [])).lower()
     def open_exact(name,digest):
-        bounds=main.rectangle()
-        center=(bounds.left+int(bounds.width()*0.65),bounds.top+int(bounds.height()*0.65))
-        scroll(coords=center,wheel_dist=12)
-        for index in range(12):
-            pt=locate_prefix(main,name,cycle+"-exact-row-"+digest[:8],digest[:8],exact_only=True)
-            if pt:
-                click(coords=pt)
-                return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
-            scroll(coords=center,wheel_dist=-3)
-            time.sleep(0.3)
-        raise AssertionError("Exact document row missing: "+name+" "+digest[:8])
+        click(coords=wait(lambda:locate_text(main,"Clear filter",cycle+"-clear-filter"),"clear version filter",20))
+        click(coords=wait(lambda:locate_text(main,"Filter file or version",cycle+"-filter-entry"),"document version filter",20))
+        send_keys(digest,with_spaces=True,pause=0.01)
+        click(coords=wait(lambda:locate_text(main,"Find version",cycle+"-find-version"),"find exact source version",20))
+        def exact_row():
+            # Never mistake the search field (full digest) for the visible
+            # document row, whose label includes filename and [short digest].
+            r,img=screenshot(main,cycle+"-exact-row-"+digest[:8])
+            labels,_=ocr(np.array(img))
+            for quad,label,score in labels or []:
+                normalized=str(label).casefold().strip()
+                if "["+digest[:8]+"]" in normalized and name.casefold().split(".")[0] in normalized and score>=0.7:
+                    return r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)
+            return None
+        click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
+        return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
     for tag in ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"):
         name,digest=inspector_sources[tag]
         dlg=open_exact(name,digest)
@@ -626,6 +631,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"File Inspector"),"close exact inspector",20)
         record("exact-source-inspector",cycle=cycle,kind=tag,source=name,version=digest)
+    click(coords=wait(lambda:locate_text(main,"Clear filter",cycle+"-clear-final"),"clear version filter",20))
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-exact-dashboard"),"Dashboard",25))
 
 def one_cycle(cycle):

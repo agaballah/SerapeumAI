@@ -15,10 +15,19 @@ class DocumentsPage(BasePage):
         super().__init__(parent, controller)
         
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=1)
         
         self.scroll_body = ctk.CTkScrollableFrame(self, fg_color=Theme.BG_DARKEST, bg_color=Theme.BG_DARKEST)
-        self.scroll_body.grid(row=0, column=0, sticky="nsew")
+        self.scroll_body.grid(row=1, column=0, sticky="nsew")
+        # Keep file/version lookup above the scrolling inventory. Every archived
+        # version must remain reachable even beyond the 200 recent-row view.
+        filter_bar=ctk.CTkFrame(self, fg_color=Theme.BG_DARKER)
+        filter_bar.grid(row=0,column=0,sticky="ew",padx=12,pady=(8,0))
+        self.version_filter=ctk.CTkEntry(filter_bar,placeholder_text="Filter file or version",width=340)
+        self.version_filter.pack(side="left",padx=10,pady=8)
+        self.version_filter.bind("<Return>",lambda _event:self.refresh_list())
+        ctk.CTkButton(filter_bar,text="Find version",width=110,command=self.refresh_list).pack(side="left",padx=8)
+        ctk.CTkButton(filter_bar,text="Clear filter",width=100,command=self._clear_filter).pack(side="left",padx=8)
         self.scroll_body.grid_columnconfigure(0, weight=1)
         
         # Header Section
@@ -76,6 +85,10 @@ class DocumentsPage(BasePage):
         self._update_scope_context()
         self._listing_generation=0
 
+    def _clear_filter(self):
+        self.version_filter.delete(0,"end")
+        self.refresh_list()
+
     def on_show(self):
         self.refresh_list()
 
@@ -83,6 +96,7 @@ class DocumentsPage(BasePage):
         self._listing_generation+=1
         for widget in self.scroll_files.winfo_children():
             widget.destroy()
+        self.version_filter.delete(0,'end')
         self.combo_scope.set('Project Scope')
         self._update_scope_context()
 
@@ -95,9 +109,10 @@ class DocumentsPage(BasePage):
             self.lbl_scope_hint.configure(text="Browse standards documents from the canonical global library. This route is reference/import scope, not project truth by itself.")
         else:
             self.lbl_title.configure(text="Project Document Center")
-            self.lbl_scope_hint.configure(text="Browse documents stored in the active project workspace.")
+            self.lbl_scope_hint.configure(text="Browse recent project versions or filter by filename or version ID.")
 
     def _on_scope_change(self, _value=None):
+        self.version_filter.delete(0,"end")
         self._update_scope_context()
         self.refresh_list()
 
@@ -166,9 +181,11 @@ class DocumentsPage(BasePage):
             if not target_db:
                 self._build_document_rows([],is_global_scope=is_global_scope,generation=generation,target_db=target_db)
                 return
+            query=self.version_filter.get().strip().lower()
+            params=(query,query,query)
             # Keep the mounted route honest: global scope is backed by the canonical global DB only.
             if is_global_scope:
-                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json,fv.file_version_id FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) ORDER BY fv.imported_at DESC LIMIT 200""").fetchall()
+                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json,fv.file_version_id FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) WHERE (?='' OR instr(lower(fv.source_path),?)>0 OR instr(lower(fv.file_version_id),?)>0) ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200""",params).fetchall()
             else:
                 rows = target_db.execute("""
                     SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id,
@@ -176,8 +193,10 @@ class DocumentsPage(BasePage):
                                   WHERE d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256) AS is_current
                     FROM file_versions fv LEFT JOIN extraction_runs er
                       ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
-                    ORDER BY fv.imported_at DESC LIMIT 200
-                """).fetchall()
+                    WHERE (?='' OR instr(lower(fv.source_path),?)>0 OR instr(lower(fv.file_version_id),?)>0)
+                    ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200
+                """,params).fetchall()
+            self.scroll_body._parent_canvas.yview_moveto(0)
             self._build_document_rows(rows,is_global_scope=is_global_scope,generation=generation,target_db=target_db)
         except Exception as e:
             print(f"DocumentsPage Error: {e}")
@@ -188,7 +207,7 @@ class DocumentsPage(BasePage):
         if generation!=self._listing_generation or active is not target_db:
             return
         if not rows:
-            self.lbl_title.configure(text=("Global Standards Library" if is_global_scope else "Project Document Center"))
+            self.lbl_title.configure(text="No matching document versions" if self.version_filter.get().strip() else ("Global Standards Library" if is_global_scope else "Project Document Center"))
             return
 
         end_idx = min(start_idx + batch_size, len(rows))
