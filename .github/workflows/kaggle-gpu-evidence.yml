@@ -1,0 +1,75 @@
+name: Kaggle private GPU model evidence
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/kaggle-gpu-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  gpu-evidence:
+    if: github.ref == 'refs/heads/task/startup-windows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install verified official CLI
+        run: python -m pip install 'kaggle==1.8.4' 'kagglesdk==0.1.15' 'certifi>=2026.10.19' 'six==1.17.0'
+      - name: Submit private synthetic model test and retrieve bounded result
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set +x
+          python -u - <<'PY'
+          import os, sys, json, pathlib, subprocess, re, contextlib, io, time
+          def cli(args,timeout=90):
+              return subprocess.run(["kaggle",*args],capture_output=True,text=True,timeout=timeout)
+          try:
+              with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                  from kaggle import api
+                  api.authenticate()
+                  username=api.get_config_value("username")
+              if not username or not re.fullmatch(r"[A-Za-z0-9_-]+",username):
+                  print("KAGGLE_ACCOUNT_ID_UNAVAILABLE");sys.exit(1)
+              slug="serapeumai-gpu-evidence-20261218"
+              ref=username+"/"+slug
+              folder=pathlib.Path("kernel"); folder.mkdir()
+              (folder/"gpu_evidence.py").write_text("import os, sys, json, pathlib, subprocess, time, hashlib\nOUT=pathlib.Path(\"/kaggle/working\")\nOUT.mkdir(exist_ok=True)\nS={\"source\":\"235ec7023be1288c77b819aea04b7133ca235b2b\",\"model\":\"Qwen2.5-1.5B-Instruct Q4_K_M\",\"stage\":\"setup\",\"test_exit\":None,\"gpu_confirmed\":False}\ndef save():\n    (OUT/\"summary.json\").write_text(json.dumps(S,indent=2))\ndef run(args,timeout=120,env=None,cwd=None):\n    subprocess.run(args,check=True,timeout=timeout,env=env,cwd=cwd)\nsave()\ntry:\n    S[\"gpu\"]=subprocess.check_output([\"nvidia-smi\",\"--query-gpu=name,memory.total\",\"--format=csv,noheader\"],text=True,timeout=30).strip()\n    save()\n    root=pathlib.Path(\"/tmp/serapeumai-test\")\n    run([\"git\",\"init\",str(root)])\n    run([\"git\",\"-C\",str(root),\"fetch\",\"--depth=1\",\"https://github.com/agaballah/SerapeumAI.git\",S[\"source\"]],120)\n    run([\"git\",\"-C\",str(root),\"checkout\",\"--detach\",\"FETCH_HEAD\"])\n    assert subprocess.check_output([\"git\",\"-C\",str(root),\"rev-parse\",\"HEAD\"],text=True).strip()==S[\"source\"]\n    S[\"stage\"]=\"dependencies\";save()\n    run([sys.executable,\"-m\",\"pip\",\"install\",\"-q\",\"pytest\",\"customtkinter\",\"pillow\",\"matplotlib\",\"numpy\",\"pandas\",\"pyyaml\",\"requests\",\"httpx\",\"openai\",\"pydantic\",\"psutil\",\"pymupdf\",\"pypdf\",\"pytesseract\",\"pdf2image\",\"python-docx\",\"python-pptx\",\"openpyxl\",\"ezdxf\",\"ifcopenshell\",\"xlrd\",\"nvidia-ml-py\"],240)\n    env=dict(os.environ,CMAKE_ARGS=\"-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=75\",CMAKE_BUILD_PARALLEL_LEVEL=\"4\",FORCE_CMAKE=\"1\")\n    run([sys.executable,\"-m\",\"pip\",\"install\",\"-q\",\"--no-cache-dir\",\"--no-binary\",\"llama-cpp-python\",\"llama-cpp-python==0.3.38\"],600,env)\n    S[\"stage\"]=\"model_download\";save()\n    model=pathlib.Path(\"/tmp/qwen2.5-1.5b-instruct-q4_k_m.gguf\")\n    run([\"curl\",\"-fL\",\"--retry\",\"1\",\"--max-time\",\"180\",\"https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf\",\"-o\",str(model)],200)\n    with model.open(\"rb\") as f:\n        assert hashlib.file_digest(f,\"sha256\").hexdigest()==\"6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e\"\n    S[\"stage\"]=\"actual_inference\";save()\n    os.environ.update(SERAPEUM_TEST_GGUF=str(model),HF_HUB_OFFLINE=\"1\",TRANSFORMERS_OFFLINE=\"1\",CUDA_VISIBLE_DEVICES=\"0\")\n    os.chdir(root);sys.path.insert(0,str(root))\n    import llama_cpp, pynvml, pytest\n    assert llama_cpp.llama_supports_gpu_offload()\n    pynvml.nvmlInit()\n    h=pynvml.nvmlDeviceGetHandleByIndex(0)\n    before=pynvml.nvmlDeviceGetMemoryInfo(h).used\n    # GPU variant of the unchanged acceptance test: only the explicit GPU flag is changed.\n    test=root/\"src/tests/test_real_mounted_model.py\"\n    original=test.read_text()\n    assert original.count(\"use_gpu=False\")==1\n    test.write_text(original.replace(\"use_gpu=False\",\"use_gpu=True\"))\n    start=time.monotonic()\n    S[\"test_exit\"]=int(pytest.main([\"-v\",\"-s\",\"--tb=short\",str(test),\"--junitxml=\"+str(OUT/\"gpu-evidence.xml\")]))\n    S[\"elapsed_seconds\"]=round(time.monotonic()-start,2)\n    after=pynvml.nvmlDeviceGetMemoryInfo(h).used\n    S[\"vram_delta_mib\"]=round((after-before)/1048576,1)\n    S[\"gpu_confirmed\"]=S[\"vram_delta_mib\"]>200\n    S[\"stage\"]=\"completed\" if S[\"test_exit\"]==0 and S[\"gpu_confirmed\"] else \"test_failed\"\nexcept Exception as e:\n    S[\"error_type\"]=type(e).__name__\n    raise\nfinally:\n    save()\n")
+              (folder/"kernel-metadata.json").write_text(json.dumps({"id":ref,"title":"SerapeumAI GPU Evidence 20261218","code_file":"gpu_evidence.py","language":"python","kernel_type":"script","is_private":True,"enable_gpu":True,"enable_internet":True,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}))
+              help=cli(["kernels","push","--help"])
+              args=["kernels","push","-p",str(folder)]
+              if "--accelerator" in help.stdout: args+=["--accelerator","NvidiaTeslaT4"]
+              if "--timeout" in help.stdout: args+=["--timeout","1500"]
+              p=cli(args,180)
+              if p.returncode:
+                  raw=(p.stdout+p.stderr).lower()
+                  for marker,phrase in (("QUOTA","quota"),("GPU_UNAVAILABLE","accelerator"),("PHONE_VERIFICATION","phone verification"),("FORBIDDEN","403"),("UNAUTHORIZED","401"),("INTERNET_RESTRICTED","internet")):
+                      if phrase in raw: print("KAGGLE_PUSH_"+marker)
+                  print("KAGGLE_PUSH_FAILED");sys.exit(1)
+              print("KAGGLE_PRIVATE_GPU_NOTEBOOK_SUBMITTED",flush=True)
+              for _ in range(38):
+                  p=cli(["kernels","status",ref])
+                  if p.returncode:
+                      print("KAGGLE_STATUS_CHECK_FAILED",flush=True);sys.exit(1)
+                  raw=(p.stdout+p.stderr).lower()
+                  if re.search(r"\b(complete|completed|error|failed|cancelled)\b",raw):
+                      print("KAGGLE_RUN_TERMINAL",flush=True)
+                      out=pathlib.Path("results");out.mkdir(exist_ok=True)
+                      o=cli(["kernels","output",ref,"-p",str(out),"--force"],120)
+                      f=out/"summary.json"
+                      if not f.is_file():
+                          print("KAGGLE_RESULT_UNAVAILABLE",flush=True);sys.exit(1)
+                      data=json.loads(f.read_text())
+                      safe={k:data[k] for k in ("source","model","stage","test_exit","gpu_confirmed","gpu","elapsed_seconds","vram_delta_mib","error_type") if k in data}
+                      print("KAGGLE_TEST_RESULT "+json.dumps(safe),flush=True)
+                      sys.exit(0 if data.get("test_exit")==0 and data.get("gpu_confirmed") else 1)
+                  time.sleep(40)
+              print("KAGGLE_RUN_STILL_PENDING",flush=True)
+          except Exception as e:
+              print("KAGGLE_LAUNCH_EXCEPTION_"+type(e).__name__,flush=True)
+              sys.exit(1)
+          
+          PY
