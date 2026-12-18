@@ -1,6 +1,11 @@
 ﻿import logging
 import re
 import json
+import os
+import sys
+import subprocess
+import tempfile
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -31,6 +36,89 @@ class IFCExtractor(BaseExtractor):
         return [".ifc"]
 
     def extract(self, file_path: str, context: Dict[str, Any] = None) -> ExtractionResult:
+        # Native IFC calls have terminated the frozen GUI worker after open().
+        # The portable app uses an independent, app-owned CPython reader. Source
+        # executions retain the exact same parser, without a second implementation.
+        if getattr(sys, "frozen", False):
+            return self._extract_isolated(file_path, Path(sys.executable).resolve().parent)
+        return self._extract_in_process(file_path, context)
+
+    @staticmethod
+    def _hold(reason):
+        return ExtractionResult(success=False, diagnostics=[reason],
+            metadata={"quantity_status":"RAW_SOURCE_NOT_VALIDATED","coverage_holds":[reason]})
+
+    def _extract_isolated(self, file_path, app_root):
+        base = (app_root / "native_readers" / "ifc").resolve()
+        python = base / "python.exe"
+        runner = base / "read_ifc.py"
+        if not base.is_relative_to(app_root.resolve()) or not all(
+            p.is_file() and p.resolve().is_relative_to(base) for p in (python,runner)
+        ):
+            return self._hold("App-local IFC reader missing; original retained for retry")
+        source = Path(file_path).resolve()
+        from src.infra.persistence.original_archive import sha256_file
+        try:
+            if source.stat().st_size > 256 * 1024 * 1024:
+                return self._hold("IFC exceeds 256 MiB reader budget; original retained")
+            digest = sha256_file(source)
+            with tempfile.TemporaryDirectory(prefix="ifc-read-") as temp:
+                output = Path(temp) / "records.json"
+                # No PATH lookup, project-controlled executable, inherited Python
+                # import paths, network, or access to the project database.
+                env = {k:v for k,v in os.environ.items()
+                       if not k.upper().startswith(("PYTHON","_PYI"))}
+                env["PATH"] = str(base) + os.pathsep + str(Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32")
+                env["PYTHONNOUSERSITE"] = "1"
+                args = [str(python), "-I", str(runner), str(source), str(output)]
+                logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
+                # PyInstaller alters DLL lookup on Windows. The independent
+                # interpreter must not inherit the frozen app's native libraries.
+                if os.name == "nt" and getattr(sys,"frozen",False):
+                    import ctypes
+                    kernel = ctypes.windll.kernel32
+                    kernel.SetDllDirectoryW(None)
+                try:
+                    proc = subprocess.Popen(args, cwd=temp, env=env,
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                finally:
+                    if os.name == "nt" and getattr(sys,"frozen",False) and getattr(sys,"_MEIPASS",None):
+                        kernel.SetDllDirectoryW(sys._MEIPASS)
+                try:
+                    proc.wait(timeout=120)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    return self._hold("IFC isolated reader timed out; original retained")
+                if proc.returncode != 0:
+                    return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
+                if not output.is_file() or output.is_symlink() or output.stat().st_size > 128 * 1024 * 1024:
+                    return self._hold("IFC reader returned no bounded evidence")
+                if sha256_file(source) != digest:
+                    return self._hold("IFC source changed during extraction")
+                payload = json.loads(output.read_text(encoding="utf-8"))
+                records = payload.get("records")
+                meta = payload.get("metadata")
+                if (not isinstance(records,list) or len(records)>100_000 or not isinstance(meta,dict)
+                    or any(not isinstance(r,dict) or not isinstance(r.get("data"),dict)
+                           or not str(r.get("type","")).startswith("ifc_") for r in records)):
+                    return self._hold("IFC reader returned invalid evidence envelope")
+                if not payload.get("success"):
+                    return self._hold("IFC parser hold: "+str(payload.get("diagnostics",[]))[:240])
+                if meta.get("ifc_reader_version") != "0.8.5" or not meta.get("ifc_schema"):
+                    return self._hold("IFC reader version or schema not verified")
+                meta.update({"ifc_execution":"ISOLATED_CPYTHON","original_sha256":digest,
+                             "quantity_status":"RAW_SOURCE_NOT_VALIDATED"})
+                logger.info("IFC isolated reader %s schema %s returned %d records",
+                    meta["ifc_reader_version"],meta["ifc_schema"],len(records))
+                return ExtractionResult(records=records, diagnostics=payload.get("diagnostics",[]),
+                                        metadata=meta,success=True)
+        except Exception as exc:
+            return self._hold("IFC isolated reader failed: "+type(exc).__name__+" "+str(exc)[:160])
+
+    def _extract_in_process(self, file_path: str, context: Dict[str, Any] = None) -> ExtractionResult:
         records = []
         diagnostics = []
         

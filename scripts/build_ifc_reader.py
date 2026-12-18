@@ -1,0 +1,43 @@
+"""Bundle a private non-frozen Python runtime for the pinned IFC reader.
+
+Run only in the Windows build environment, using the already selected CPython
+distribution. No runtime installation, PATH lookup or dependency downloads in
+the engineer's app.
+"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+def main():
+    if sys.platform != "win32":
+        raise RuntimeError("Windows portable reader build required")
+    root=Path(__file__).resolve().parents[1]
+    dest=root/"dist"/"SerapeumAI_Portable"/"native_readers"/"ifc"
+    if dest.exists():
+        raise RuntimeError("Expected fresh build output")
+    dest.mkdir(parents=True)
+    base=Path(sys.base_prefix)
+    shutil.copy2(base/"python.exe",dest/"python.exe")
+    for f in base.glob("*.dll"):
+        shutil.copy2(f,dest/f.name)
+    for name in ("LICENSE.txt","NEWS.txt"):
+        if (base/name).is_file():
+            shutil.copy2(base/name,dest/name)
+    shutil.copytree(base/"DLLs",dest/"DLLs")
+    shutil.copytree(base/"Lib",dest/"Lib",ignore=shutil.ignore_patterns(
+        "site-packages","__pycache__","test","tests","idlelib","ensurepip","tkinter","turtledemo"))
+    # The private _pth is an allowlist: no system/site/user/project imports.
+    tag=f"python{sys.version_info.major}{sys.version_info.minor}"
+    (dest/(tag+"._pth")).write_text(".\nLib\nDLLs\npackages\nimport site\n",encoding="utf-8")
+    subprocess.run([sys.executable,"-m","pip","install","--only-binary=:all:","--target",str(dest/"packages"),"ifcopenshell==0.8.5"],check=True)
+    for path in ("src/engine/extractors/base.py","src/engine/extractors/ifc_extractor.py"):
+        target=dest/path
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(root/path,target)
+    shutil.copy2(root/"scripts"/"read_ifc.py",dest/"read_ifc.py")
+    subprocess.run([str(dest/"python.exe"),"-I","-c",
+        "import ifcopenshell, ifcopenshell.util.element; assert ifcopenshell.version == '0.8.5'; from src.engine.extractors.ifc_extractor import IFCExtractor; print('ISOLATED_IFC_RUNTIME_READY', ifcopenshell.version)"],cwd=dest,check=True)
+
+if __name__=="__main__":
+    main()

@@ -40,6 +40,10 @@ if (-not (Test-Path $ExePath)) {
     exit 1
 }
 
+Write-Host "[SerapeumAI] Building independent IFC reader..."
+py -m scripts.build_ifc_reader
+if ($LASTEXITCODE -ne 0) { throw "App-local IFC reader build failed" }
+
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"
 Get-Item $ExePath | Select-Object FullName, Length, LastWriteTime

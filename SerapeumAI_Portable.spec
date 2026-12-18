@@ -13,7 +13,7 @@ Rules:
 
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules, collect_dynamic_libs
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 block_cipher = None
 
@@ -66,16 +66,14 @@ _add_tree(
 _add_file(datas, ROOT / "README.md", ".")
 
 # Some UI/runtime packages carry data files; collect when installed.
-for package_name in ("customtkinter","ifcopenshell"):
+for package_name in ("customtkinter",):
     try:
         datas += collect_data_files(package_name)
     except Exception:
         pass
 
-# The 0.8.5 reader is pinned in the Windows source/build qualification.
-# Collect package-relative native dependencies and data; the 0.9 shared-schema
-# runtime failed to open a real IFC in the frozen worker even with DLLs present.
-ifc_binaries=collect_dynamic_libs("ifcopenshell")
+# Native IFC runs in the separately built app-local interpreter.
+# Do not duplicate a failing native runtime inside the GUI.
 
 hiddenimports = []
 try:
@@ -101,7 +99,7 @@ hiddenimports += [
 a = Analysis(
     [str(ROOT / "run.py")],
     pathex=[str(ROOT)],
-    binaries=ifc_binaries,
+    binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
@@ -110,6 +108,7 @@ a = Analysis(
         str(ROOT / "packaging" / "runtime_hooks" / "serapeum_runtime_log_hygiene.py"),
     ],
     excludes=[
+        "ifcopenshell",
         "pytest",
         "_pytest",
         "src.tests",

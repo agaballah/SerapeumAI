@@ -160,3 +160,49 @@ jobs:
           path: evidence/
           retention-days: 3
           if-no-files-found: warn
+
+  exact-inspector-gui:
+    needs: [build, smoke]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+      - name: Verify identical detached candidate and prepare independent fixtures
+        shell: pwsh
+        env:
+          EXPECTED_ZIP: ${{ needs.build.outputs.zip_sha }}
+          EXPECTED_EXE: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          if ((Get-FileHash startup-candidate.zip).Hash -ne $env:EXPECTED_ZIP) { throw "ZIP hash mismatch" }
+          Expand-Archive startup-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $env:EXPECTED_EXE) { throw "EXE hash mismatch" }
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "Exact inspector fixture dependencies failed" }
+      - name: Actual multi-format exact inspector and independent restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_EXACT_INSPECTOR_GUI="1"
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Exact inspector acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-inspector-gui-evidence
+          path: evidence/
+          retention-days: 3
