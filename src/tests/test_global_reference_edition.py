@@ -149,3 +149,30 @@ def test_project_intake_classifies_without_cross_project_promotion(tmp_path):
             assert info["scope_decision"]=="NOT_PROMOTED"
     finally:
         db.close_all_connections()
+
+
+def test_actual_worker_and_mounted_reference_db_share_identity(tmp_path):
+    from src.application.jobs.manager import JobManager
+    from src.tests.test_model_independent_sync import until
+    project=DatabaseManager(str(tmp_path/"project"),project_id="A")
+    project.upsert_project(project_id="A",name="A",root=str(tmp_path))
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    worker=JobManager(project,"A",global_db=global_db)
+    worker.register_handler(IngestFileJob)
+    source=tmp_path/"synthetic-reference.txt"
+    source.write_text("Bearing test exact source.",encoding="utf-8")
+    try:
+        worker.start()
+        worker.submit(IngestFileJob("actual-global-job","A",str(source),is_global=True,
+            reference_meta={"code":"Synthetic actual worker","edition":"2026","region":"Test",
+                            "publisher":"Synthetic issuer","source_type":"CODE","share_confirmed":True}))
+        until(lambda:project.execute("SELECT status FROM job_queue WHERE job_id='actual-global-job'").fetchone()[0] in ("COMPLETED","FAILED"),timeout=30)
+        status=project.execute("SELECT status,error_text FROM job_queue WHERE job_id='actual-global-job'").fetchone()
+        assert status[0]=="COMPLETED",tuple(status)
+        found=global_db.search_standards("Bearing")
+        assert len(found)==1 and found[0]["standard_title"]=="Synthetic actual worker"
+        assert project.execute("SELECT COUNT(*) FROM file_versions").fetchone()[0]==0
+    finally:
+        worker.stop()
+        project.close_all_connections()
+        global_db.close_all_connections()

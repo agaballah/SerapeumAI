@@ -774,7 +774,7 @@ class MainApp(ctk.CTk):
             # An existing row and its original identity/name are preserved.
             if not self.db.get_project(self.active_project_id):
                 self.db.upsert_project(project_id=self.active_project_id,name=self.active_project_id,root=root_path)
-            self.job_manager = JobManager(self.db, self.active_project_id)
+            self.job_manager = JobManager(self.db, self.active_project_id, global_db=self.global_db)
 
             # Register Handlers (Essential for v02 Spine)
             self.job_manager.register_handler(IngestFileJob)

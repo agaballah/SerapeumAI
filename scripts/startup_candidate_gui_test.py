@@ -727,7 +727,14 @@ def exercise_reference_gui(proc,main,db,cycle):
             send_keys(value,with_spaces=True,pause=0.01)
             send_keys("{ENTER}")
             time.sleep(0.55)
-        wait(lambda:edition in receipts(),"reference persisted "+edition,60)
+        def reference_ready():
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                failed=conn.execute("SELECT error_text FROM job_queue WHERE status='FAILED'").fetchall()
+                if failed:
+                    raise AssertionError("Reference job failed: "+str(failed))
+            return edition in receipts()
+        wait(reference_ready,"reference persisted "+edition,60)
+        click(coords=wait(lambda:locate_text(main,"Reference library",cycle+"-library-refresh"),"refresh reference library",20))
         record("reference-source-import",cycle=cycle,edition=edition,authority=receipts()[edition][2])
     def filter_version(version):
         find=wait(lambda:locate_text(main,"Find version",cycle+"-reference-filter"),"Find version",20)

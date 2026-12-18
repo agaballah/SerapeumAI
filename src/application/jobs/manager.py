@@ -89,8 +89,9 @@ class JobManager:
     Now includes smart resource-aware scheduling via SmartScheduler.
     """
 
-    def __init__(self, db_manager, project_id: str):
+    def __init__(self, db_manager, project_id: str, global_db=None):
         self.db_manager = db_manager
+        self.global_db = global_db
         self.project_id = project_id
         self.queue = SQLiteJobQueue(db_manager)
         self.scheduler = SmartScheduler()
@@ -181,14 +182,19 @@ class JobManager:
         logger.debug(f"[JobManager] Enqueued job {job.job_id} ({job.type_name})")
 
     def _worker_loop(self):
-        import sqlite3
+        from pathlib import Path
         from src.infra.persistence.global_db_initializer import global_db_path, ensure_global_db
-        
-        # Initialize Global DB Connection for high-priority routing
-        g_path = global_db_path()
-        ensure_global_db(g_path)
-        g_conn = sqlite3.connect(g_path)
-        g_conn.row_factory = sqlite3.Row
+        from src.infra.persistence.database_manager import DatabaseManager
+
+        # The mounted GUI and worker must share the canonical database manager
+        # and its resolved path. A raw sqlite connection lacks archive and
+        # reference APIs. The manager pools a separate connection per thread.
+        global_manager=self.global_db
+        if global_manager is None:
+            g_path=Path(global_db_path()).resolve()
+            ensure_global_db(str(g_path))
+            global_manager=DatabaseManager(str(g_path.parent),db_name=g_path.name,
+                migrations_dir=str(Path(__file__).resolve().parents[2]/"infra"/"persistence"/"global_migrations"))
 
         while not self._stop_event.is_set():
             try:
@@ -218,7 +224,7 @@ class JobManager:
 
                 context = {
                     "db": self.db_manager,
-                    "global_db": g_conn,
+                    "global_db": global_manager,
                     "manager": self,
                     "stop_event": self._stop_event,
                     "interactive_event": self._interactive_event,
@@ -249,5 +255,5 @@ class JobManager:
                 logger.error(f"[JobManager] Worker loop error: {outer_e}")
                 time.sleep(5.0)
         
-        g_conn.close()
+        global_manager.close_connection()
         self.db_manager.close_connection()
