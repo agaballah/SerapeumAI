@@ -4,6 +4,8 @@ import hashlib
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import closing
+import shutil
 import subprocess
 import sys
 import time
@@ -248,4 +250,24 @@ after = inspect(second)
 if first != second or before != after or original.read_bytes() != initial_bytes:
     raise RuntimeError("Project DB path/schema or original changed across reopen")
 record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
-record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
+if sync_test:
+    # Simulate loss of the entire synthetic project after graceful shutdown.
+    # Use a consistent SQLite backup, separate from the live database.
+    backup=evidence.parent/"Independent_Backup"
+    displaced=evidence.parent/"Displaced_Project"
+    shutil.copytree(project,backup,ignore=shutil.ignore_patterns(first.name,first.name+"-wal",first.name+"-shm"))
+    saved=backup/".serapeum"/first.name
+    with closing(sqlite3.connect(first)) as live, closing(sqlite3.connect(saved)) as destination:
+        live.backup(destination)
+    project.rename(displaced)
+    assert not project.exists()
+    shutil.copytree(backup,project)
+    restored_db=project/".serapeum"/first.name
+    before_jobs=inspect_synced(restored_db)
+    assert before_jobs is not None
+    restored=one_cycle("restored")
+    assert inspect(restored)==before and inspect_synced(restored)==before_jobs
+    assert original.read_bytes()==initial_bytes
+    record("independent-project-backup-restored", database=restored.name,
+           jobs=before_jobs, originals_verified=True, no_reimport=True)
+record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; Modern Office source locations and missing-image-OCR hold verified; installed OCR, other formats and model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))

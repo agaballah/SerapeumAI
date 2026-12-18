@@ -2,6 +2,9 @@
 import hashlib
 import json
 import os
+import shutil
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -52,7 +55,14 @@ def fixtures(root):
         page=pdf.new_page(width=700,height=210)
         page.insert_image(page.rect,filename=str(root/"scan.png"))
         pdf.save(root/"mixed.pdf")
-    return [root/n for n in ("spec.docx","slides.pptx","cost.xlsx","scan.png","mixed.pdf")]
+    with fitz.open() as pdf:
+        page=pdf.new_page(width=700,height=700)
+        for i in range(8):
+            page.insert_text((40,30+i*22),"Native project requirements, materials and scope control.",fontsize=12)
+        page.insert_image(fitz.Rect(0,300,700,510),filename=str(root/"scan.png"))
+        assert len(page.get_text())>300 and len(page.get_images())==1
+        pdf.save(root/"embedded-scan.pdf")
+    return [root/n for n in ("spec.docx","slides.pptx","cost.xlsx","scan.png","mixed.pdf","embedded-scan.pdf")]
 
 
 def run_formats(root, real_ocr):
@@ -69,7 +79,7 @@ def run_formats(root, real_ocr):
             manager.start()
             for idx,p in enumerate(files):
                 manager.submit(IngestFileJob(f"scan-{idx}","offline",str(p)))
-            rows=until(lambda: completed(db,1),timeout=75)
+            rows=until(lambda: completed(db,2),timeout=90)
             assert not any(r[1] in ("FAILED","CANCELLED") for r in rows),rows
             runs={r[0]:(r[1],json.loads(r[2])) for r in db.execute(
                 "SELECT file_version_id,status,diagnostics_json FROM extraction_runs").fetchall()}
@@ -103,6 +113,17 @@ def run_formats(root, real_ocr):
                 assert not pages[1][1] and runs[mixed][1]["ocr_holds"][0]["page"]==2
             facts=FactQueryAPI(db).fact_list("document.area_approx","offline",mixed)["facts"]
             assert [f["value"]["area"] for f in facts]==[45.0],facts
+            embedded=versions["embedded-scan.pdf"]
+            page=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(embedded,)).fetchone()
+            assert "Native project requirements" in page[0]
+            assert json.loads(page[1])["composition"]=="combined"
+            assert json.loads(page[1])["evidence_quality"]==expected
+            assert runs[embedded][0]==("SUCCESS" if real_ocr else "PARTIAL")
+            if real_ocr:
+                assert "SCAN MARKER" in page[0].upper() and "875" in page[0],page
+            else:
+                assert runs[embedded][1]["ocr_holds"][0]["page"]==1
+            assert not FactQueryAPI(db).fact_list("document.area_approx","offline",embedded)["facts"]
             for p in files:
                 digest=versions[p.name]
                 row=db.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?",(digest,)).fetchone()
@@ -112,6 +133,32 @@ def run_formats(root, real_ocr):
     finally:
         manager.stop()
         db.close_all_connections()
+    # Independent recovery, not merely reopening the live DB. No original
+    # source files exist in the restored project; the archive is the evidence.
+    recovery=root/"recovery"/".serapeum"
+    recovery.mkdir(parents=True)
+    with closing(sqlite3.connect(db.db_path)) as live, closing(sqlite3.connect(recovery/Path(db.db_path).name)) as saved:
+        live.backup(saved)
+    shutil.copytree(root/".serapeum"/"originals",recovery/"originals")
+    restored=DatabaseManager(str(recovery),project_id="offline")
+    try:
+        assert restored.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        assert restored.execute("PRAGMA foreign_key_check").fetchall()==[]
+        assert until(lambda: completed(restored,2))
+        assert any(h["source_type"]=="docx" for h in restored.search_doc_blocks("limestone"))
+        recovered=FactQueryAPI(restored).fact_list("document.area_approx","offline",mixed)["facts"]
+        assert [f["value"]["area"] for f in recovered]==[45.0]
+        assert recovered[0]["lineage"]
+        assert any(Path(l["archived_source_path"]).is_relative_to(recovery)
+                   and hashlib.sha256(Path(l["archived_source_path"]).read_bytes()).hexdigest()==mixed
+                   for l in recovered[0]["lineage"] if l.get("archived_source_path"))
+        assert not FactQueryAPI(restored).fact_list("document.area_approx","offline",embedded)["facts"]
+        for digest in versions.values():
+            rel=restored.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?",(digest,)).fetchone()[0]
+            assert hashlib.sha256((recovery/rel).read_bytes()).hexdigest()==digest
+        print("Independent SQLite backup and archive recovery: facts, source hashes, FTS, deferred queue and integrity verified")
+    finally:
+        restored.close_all_connections()
 
 
 def test_office_and_missing_ocr_fail_closed(tmp_path):

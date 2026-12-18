@@ -244,25 +244,19 @@ class UniversalPdfExtractor(BaseExtractor):
         """Categorize page based on text-to-graphics ratio."""
         text = pypdf_page.extract_text() or ""
         text_len = len(text.strip())
-        img_count = len(pypdf_page.images)
+        # A single displayed image can contain an entire scanned schedule.
+        # Include inline/placed images reported by the renderer as well as
+        # pypdf image resources. Native text length cannot establish coverage.
+        img_count = max(len(pypdf_page.images), len(fitz_page.get_image_info()))
         
         # 1. EMPTY?
         if text_len == 0 and img_count == 0:
             return "scanned" if fitz_page.get_drawings() else "empty"
         
-        # 2. VECTOR? (High text-to-image ratio)
-        if text_len > 300 and img_count < 2:
-            return "vector"
-            
-        # 3. SCANNED? (Low text, high image)
-        if text_len < 100 and img_count > 0:
-            return "scanned"
-            
-        # 4. COMPLEX/COMBINED? (Lots of images + text)
-        if text_len > 0 and img_count > 0:
-            return "combined"
-            
-        return "vector" # Default
+        if img_count:
+            return "combined" if text_len else "scanned"
+
+        return "vector"
 
     def _extract_native(self, pypdf_page) -> str:
         """Handler: Native PDF text extraction."""
