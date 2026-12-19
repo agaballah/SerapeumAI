@@ -45,7 +45,12 @@ def _read(db,row):
     if any(r.get("proj_id")!=pid for r in tasks):raise ValueError("Activity scope differs from the single programme project.")
     persisted=db.execute("SELECT activity_id FROM p6_activities WHERE file_version_id=?",(row["file_version_id"],)).fetchall()
     if {r[0] for r in persisted}!=set(a):raise ValueError("Archived and persisted activity identities disagree.")
-    return pid,a,rels,c,"XER"
+    # Relationship-lag calendar basis is a schedule option, not a
+    # CALENDAR table change and not an independently verified calculation.
+    options=[r for r in tables.get("SCHEDOPTIONS",[]) if r.get("proj_id")==pid]
+    if len(options)>1:raise ValueError("Native programme scheduling options are ambiguous.")
+    lag_calendar=(options[0].get("sched_calendar_on_relationship_lag") or None) if options else None
+    return pid,a,rels,c,"XER",lag_calendar
 
 def _read_project(db,row,status,ext):
     from src.engine.extractors.mpxj_wrapper import decode_schedule
@@ -94,6 +99,11 @@ def _compare(prior,current):
     def add(kind,locator,before,after,classification):
         issues.append({"kind":kind,"location":locator,"before":before,"after":after,"classification":classification})
         if len(issues)>500:raise ValueError("Issue register exceeds bound; no truncated result.")
+    before_basis,after_basis=prior[5],current[5]
+    if before_basis!=after_basis:
+        add("RELATION_LAG_CALENDAR_BASIS_CHANGED",
+            "SCHEDOPTIONS sched_calendar_on_relationship_lag",before_basis,after_basis,
+            "OBSERVED_NATIVE_CHANGE" if before_basis and after_basis else "REVIEW_REQUIRED")
     a,b=prior[1],current[1]
     for ident in sorted(a.keys()|b.keys()):
         p=a.get(ident);q=b.get(ident)
