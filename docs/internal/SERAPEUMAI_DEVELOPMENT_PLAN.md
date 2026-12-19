@@ -1,6 +1,6 @@
 # SerapeumAI — Product Development Plan and Acceptance Register
 
-**Document ID:** SDP-001 · **Revision:** 1.118 · **Status date:** 2026-12-19, 15:50 KSA  
+**Document ID:** SDP-001 · **Revision:** 1.119 · **Status date:** 2026-12-19, 17:03 KSA  
 **Owner:** Ahmed Gaballa · **Working implementation:** `task/startup-windows`  
 **Companion:** [SERAPEUMAI_EXECUTION_PLAN.md](SERAPEUMAI_EXECUTION_PLAN.md)  
 **Historical evidence:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md) (preserved, not a parallel execution plan).
@@ -36,7 +36,7 @@ Each component communicates by explicit IDs and typed records. Every result can 
 
 Status codes: **V** = verified for the stated bounded requirement with evidence; **P** = partially implemented or partial evidence; **N** = not started/not established; **B** = blocked on a specific dependency and cannot continue that row; **D** = expressly deferred by owner, still a gate if M. A test skipped or a candidate library alone cannot make an integration V. A V acceptance does not certify all engineering judgments or broaden its fixture boundary.
 
-**Current register:** 69 requirements (57 MVP, 12 V1). V 34 / P 23 / N 11 / B 0 / D 1. MVP rows: V 32 / P 22 / N 2 / B 0 / D 1. These are a transparent count, **not a weighted percentage or a release claim**. MVP remains open. An accepted requirement may reopen if regression or stronger evidence exposes a defect.
+**Current register:** 69 requirements (57 MVP, 12 V1). V 41 / P 14 / N 11 / B 0 / D 3. MVP rows: V 39 / P 13 / N 2 / B 0 / D 3. These are a transparent count, **not a weighted percentage or a release claim**. MVP remains open. An accepted requirement may reopen if regression or stronger evidence exposes a defect.
 
 All accepted results are against explicit fixtures/oracles, not assumptions. For release, safety-critical cases must have zero unsupported governing claims or unsafe approval, and exact deterministic quantities/tests must meet documented tolerance. An insufficient evidence case must return a documented hold; a refusal on a fully supported case is a functional failure.
 
@@ -194,6 +194,8 @@ Deliver installable, free/open-source, independently testable software that work
 | H07 | M | Documentation, support and migration | User guide, limitations/format coverage, versioned project migration/backup/restore and support logs; user can run core features from docs alone. Document model/build and review process. | P | EV01–EV12 (internal plan history, complete user guide not accepted) |
 | H08 | M | MVP go/no-go and release authority | All mandatory MVP requirements accepted on agreed scope, all critical holds resolved or explicitly outside declared supported tasks, owner approves release; no automatic claims of complete engineer or all disciplines. | N | MVP not reached; release not authorized |
 | H09 | V1 | Extension and maintenance lifecycle | Replace model/readers/tools independently without breaking saved evidence; regression gates, deprecation/upgrade rollback; later plug-ins only with proven user need. | N | No final compatibility/release lifecycle qualification |
+
+**H06 checkpoint (1.119):** EV40 establishes five bounded technical paths; EV47–EV54 add distinct case evidence, not new verified requirements. See [the five-case reconciliation](SERAPEUMAI_EXECUTION_PLAN.md#x062-evidence-reconciliation-u01u05) for the exact package/source/recovery scope and residuals. H06 and D06 remain partial until representative authorized evidence, independently checked results and documented engineer applicability/review exist. G05 and H08 remain not started; no change to acceptance criteria.
 
 ## 6. Evidence register
 

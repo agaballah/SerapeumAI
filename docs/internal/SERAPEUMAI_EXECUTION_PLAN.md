@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.118 · **Status date:** 2026-12-19, 15:50 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.119 · **Status date:** 2026-12-19, 17:03 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -18,11 +18,11 @@ This is the "how and when" plan; SDP-001 defines "what and done". Follow the pac
 
 ## 2. Current checkpoint and next action
 
-**MVP not yet reached.** There are 57 mandatory requirements: V 32 / P 22 / N 2 / B 0 / D 1. Full plan: 69 rows, V 34 / P 23 / N 11 / B 0 / D 1. These counts are not a percentage-complete estimate, because different requirements have different sizes.
+**MVP not yet reached.** There are 57 mandatory requirements: V 39 / P 13 / N 2 / B 0 / D 3. Full plan: 69 rows, V 41 / P 14 / N 11 / B 0 / D 3. These counts are not a percentage-complete estimate, because different requirements have different sizes.
 
 Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
 
-**Active packet = X06.2 consolidated application verification:** EV39 closes the bounded G02 result/evidence card. Audit the five existing app journeys, exact artifact versions and unresolved negative protections together. Installer and full UI redesign remain scheduled future scope; standalone model evaluation remains deferred.
+**Active packet = X06.2 consolidated application verification:** U01–U05 evidence reconciled below. Retain proven technical coverage without rerunning it. Remaining H06 sign-off needs representative, permissioned cases and a real documented engineer review against independent expected results; incomplete scenarios or counts may not substitute. Next authorized preparation: map the five cases to the existing D06 procedure records and identify the exact governing method and independent expected result required for each acceptance case. Keep X06.3 and X06.4 gates separate. No new public fixture search without a named acceptance gap.
 
 ## 3. Delivery sequence and independent acceptance
 
@@ -160,6 +160,20 @@ Same detached executable hash for the broad and pinned real-runtime app jobs. Th
 | U03 quantity | Real local app model formed valid evidence inputs; deterministic tools calculated 30 m³ using four audit calls | No-model HOLD also tested; actual positive saved stage review and evidence recovered on reopen, independent backup for positive not demonstrated by this job | [Actual packaged GUI](https://github.com/agaballah/SerapeumAI/actions/runs/50467363431/job/155720420265) |
 | U04 BOQ comparison | 20 m² measured vs 18 m² issued, +2 m², exact DXF handle/XLSX/spec and separate workbook hash | Original workbook untouched; review and export independently restored | [BOQ GUI](https://github.com/agaballah/SerapeumAI/actions/runs/50466739409/job/155719277565) |
 | U05 schedule | XER changed Jan 10→20, float unknown, no calculated critical path | Issue workbook/dossier covered in separate EV31/32; exact source-backed programme review restored in this package | [Schedule GUI](https://github.com/agaballah/SerapeumAI/actions/runs/50466739409/job/155719277544) |
+
+### X06.2 evidence reconciliation (U01–U05)
+
+EV40 is the common Windows technical baseline (commit 63f4f68 / build 50466739409). Later targeted tests are separate evidence, not a claim that every later test ran on the same executable. EV51 and EV53 used c40b3740 for their targeted Windows package checks. The governing end-user task rubric is still the acceptance card below.
+
+| Case | Verified evidence, kept as-is | Remaining acceptance evidence |
+| --- | --- | --- |
+| U01 reference | EV53: selected official 2010 excerpt and synthetic door schedule, 800 vs 815 mm, review-only; exact saved review survived independent project restore. EV52: stale source and unselected-reference holds. | Engineer checks actual project applicability and governing edition/clause including relevant conditions; do not count excerpt mismatch as compliance. Global library was retained, not restored by the project backup. |
+| U02 revision | EV40: bounded synthetic positive. EV54: external scanned/native cover pair correctly held and retained its receipt after ordinary DB reopen. | Representative, authorized old/new native pair, independent line/sheet comparison and exact packaged review/restore proof for that case. No full PDF comparison inferred from the negative. |
+| U03 quantity | EV47: pinned app/model integration, 30 m³ and four recorded deterministic calls, exact saved stage review after independent restore without replay. | Engineer independently checks a representative measurement basis, assumptions, stage fitness and unsupported-input disposition. Existing synthetic quantity is not certified takeoff. |
+| U04 CAD/BOQ | EV50–EV51: native public DXF, independently checked units and entity; controlled BOQ, separate output workbook and review restored intact. | Representative issued drawing, BOQ and governing spec checked together by an engineer; no automatic takeoff or confirmed tender quantities implied. |
+| U05 programme | EV48: published native XER field change retained in Windows review after restore. EV49: conflict/one-sided GUID protection at source level. EV51: packaged legacy positive restoration. | Engineer validates consequence, project identity and field scope on authorized real project revisions; no all-format identity, float or CPM claim. |
+
+No new application tests were run for this reconciliation. H04 technical regression stays V, X06.2/H06 stays P; do not count preparation as G05 productivity or H08 approval.
 
 ### X06.4 readiness: engineer acceptance card (defined, not run)
 
@@ -377,3 +391,4 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-19 15:09 | EV52 published accessibility excerpt passed bounded U01 selected-reference and stale-review checks. Five-job reviewer acceptance card documented without starting a pilot. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | X06.2 remains partial; no productivity or release acceptance claimed. |
 | 2026-12-19 15:19 | EV53 publicly sourced selected reference tested on exact Windows app, including stage review and independent project restoration. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | U01 bounded acceptance recorded; human review, broader reference applicability and package release remain open. |
 | 2026-12-19 15:50 | EV54 real published scan-to-native cover pair correctly HOLD; both archived, no invented diff, DB reopen retained receipt. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Bounded negative evidence accepted. Do not count native-to-native external positive or human review. |
+| 2026-12-19 17:03 | Reconciled the five fixed case receipts with the H06 rubric and corrected stale summary counters against all 69 register rows. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Technical evidence retained; no new passes or requirement closures. Next: D06 procedure/oracle mapping for actual engineer acceptance. |
