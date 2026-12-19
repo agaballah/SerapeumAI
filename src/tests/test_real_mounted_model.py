@@ -7,6 +7,7 @@ import os
 import hashlib
 import time
 import socket
+import requests
 from urllib.parse import urlsplit
 from pathlib import Path
 from types import SimpleNamespace
@@ -46,9 +47,15 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
     class ObservedLLM(LLMService):
         def __init__(self,**kwargs):
             self.responses=[]
+            self.transport_errors=[]
             super().__init__(**kwargs)
         def chat(self,**kwargs):
-            response=super().chat(**kwargs)
+            try:
+                response=super().chat(**kwargs)
+            except Exception as exc:
+                self.transport_errors.append(f"{type(exc).__name__}: {exc}")
+                print("Actual model adapter exception:",self.transport_errors[-1],flush=True)
+                raise
             self.responses.append(response)
             return response
     try:
@@ -56,11 +63,24 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
         orch=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db))
         controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=orch,job_manager=None)
         with patch.object(socket.socket,"connect",connect_local_only):
+            if transport:
+                print("Actual configured runtime:",llm.selected_provider,llm.lm_studio.url if llm.use_lm_studio else None,flush=True)
+                assert llm.use_lm_studio and llm.lm_studio.url==transport
+                with requests.Session() as session:
+                    session.trust_env=False
+                    health=session.get(transport+"/health",timeout=5)
+                    assert health.ok and health.json()["status"]=="ok",health.text
+                    direct=session.post(transport+"/v1/chat/completions",json={
+                        "model":"startup-verified-local-smoke","temperature":0,"max_tokens":24,
+                        "messages":[{"role":"user","content":"Reply with the word READY only."}]},timeout=60)
+                    assert direct.ok and direct.json()["choices"][0]["message"]["content"].strip(),direct.text
+                    print("Verified CPU model produced an actual loopback completion.",flush=True)
+                print("Observed app runtime status:",llm.lm_studio.get_status(),flush=True)
             start=time.monotonic()
             result=run_mounted_chat_query(controller,"commissioning gate designation")
             elapsed=time.monotonic()-start
             assert result["mode"]=="answered" and result["supporting_only"]
-            assert result["source_lanes"]["ai_generated_synthesis"] and len(llm.responses)==1,llm.responses
+            assert result["source_lanes"]["ai_generated_synthesis"] and len(llm.responses)==1,(llm.responses,llm.transport_errors,result["thinking"])
             response=llm.responses[0]["choices"][0]["message"]["content"]
             assert "ORBIT-N4" in response,response
             assert result["citations"][0]["file_version_id"]==hashlib.sha256(source.read_bytes()).hexdigest()
