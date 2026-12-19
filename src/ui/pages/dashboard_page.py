@@ -27,6 +27,7 @@ class DashboardPage(BasePage):
     def __init__(self, parent, controller):
         super().__init__(parent, controller)
         self._refresh_after_id = None
+        self._diagnostics_visible = False
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -60,11 +61,28 @@ class DashboardPage(BasePage):
             btn.grid(row=1, column=col, padx=6, pady=(4, 8), sticky="ew")
             self.quick_buttons.append(btn)
         self.quick_actions.bind("<Configure>", self._resize_quick_hint, add="+")
+        self.folder_card = ctk.CTkFrame(self.scroll_body, fg_color=Theme.SURFACE,
+                                        corner_radius=10, border_width=1, border_color=Theme.BORDER_DIM)
+        self.folder_card.grid(row=2, column=0, sticky="ew", padx=22, pady=(8, 12))
+        self.folder_card.grid_columnconfigure(1, weight=1)
+        self.folder_header = ctk.CTkLabel(self.folder_card, text="Document control", font=Theme.FONT_H2, anchor="w")
+        self.folder_header.grid(row=0, column=0, columnspan=2, padx=12, pady=(10, 4), sticky="ew")
+        self.folder_links, self.folder_notes = [], []
+        for row in range(1,4):
+            link=ctk.CTkButton(self.folder_card, text="", width=120, height=30,
+                               fg_color=Theme.BG_DARKER, hover_color=Theme.ACCENT, anchor="w")
+            link.grid(row=row, column=0, sticky="ew", padx=(12, 6), pady=(3, 5))
+            note=ctk.CTkLabel(self.folder_card, text="", anchor="w", justify="left",
+                              text_color=Theme.TEXT_OFFWHITE, wraplength=390)
+            note.grid(row=row, column=1, padx=(6, 12), pady=(3, 5), sticky="ew")
+            self.folder_links.append(link)
+            self.folder_notes.append(note)
+        self.folder_card.bind("<Configure>", lambda e:[n.configure(wraplength=max(140,e.width-185)) for n in self.folder_notes], add="+")
         self.refresh_workspace_actions()
 
         # Stats Grid
         self.grid_stats = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
-        self.grid_stats.grid(row=2, column=0, sticky="ew", padx=22, pady=6)
+        self.grid_stats.grid(row=3, column=0, sticky="ew", padx=22, pady=6)
         self.grid_stats.grid_columnconfigure((0, 1, 2), weight=1)
 
         self.card_files = self._create_stat_card(self.grid_stats, "Files Ingested", "0", 0)
@@ -74,7 +92,7 @@ class DashboardPage(BasePage):
         # Activity & Diagnostics Section
         self.frame_activity = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKER, corner_radius=15,
                                          border_width=1, border_color=Theme.BG_DARK)
-        self.frame_activity.grid(row=3, column=0, sticky="nsew", padx=22, pady=(10, 18))
+        self.frame_activity.grid(row=4, column=0, sticky="nsew", padx=22, pady=(10, 18))
         self.frame_activity.grid_columnconfigure(0, weight=1)
 
         tk.Label(self.frame_activity, text="Processing and open issues",
@@ -97,6 +115,23 @@ class DashboardPage(BasePage):
         self.tree_status.column("value", width=200, minwidth=95)
         self.tree_status.column("status", width=115, minwidth=65)
         self.tree_status.grid(row=1, column=0, sticky="nsew", padx=25, pady=(0, 25))
+        self.grid_stats.grid_remove()
+        self.frame_activity.grid_remove()
+
+    def set_diagnostics_visible(self, visible):
+        if self._diagnostics_visible == visible:
+            return
+        self._diagnostics_visible = visible
+        if visible:
+            self.grid_stats.grid()
+            self.frame_activity.grid()
+            if self.controller.db:
+                self.update_stats()
+        else:
+            self._cancel_refresh()
+            self.grid_stats.grid_remove()
+            self.frame_activity.grid_remove()
+
 
     def _create_stat_card(self, master, title, value, col):
         card = ctk.CTkFrame(master, fg_color=Theme.BG_DARKER, corner_radius=12,
@@ -123,33 +158,47 @@ class DashboardPage(BasePage):
             return
         ar = int(bool(getattr(controller, "_shell_arabic", False)))
         align = "e" if ar else "w"
-        if getattr(controller, "db", None):
-            hint = ("Start with the current files, then ask or review what was extracted.",
-                    "ابدأ بالملفات الحالية، وبعدها اسأل أو راجع اللي اتقرا.")
+        loaded = bool(getattr(controller, "db", None))
+        if loaded:
+            hint = ("Run an engineering task, then review the result, its source revision and method.",
+                    "ابدأ مهمة هندسية وبعدها راجع النتيجة، إصدار المصدر وطريقة الشغل.")
             actions = (
-                (("Review project files", "راجع ملفات المشروع"), lambda: controller.show_page("documents")),
-                (("Start a request", "ابدأ طلب جديد"), lambda: controller.show_page("chat")),
-                (("Review evidence", "راجع الأدلة"), lambda: controller.show_page("facts")),
+                (("Start a task", "ابدأ مهمة"), lambda: controller.show_page("chat")),
+                (("Review saved work", "راجع الشغل المحفوظ"), controller._open_work_review),
+                (("Project files", "ملفات المشروع"), lambda: controller.show_page("documents")),
             )
         else:
-            hint = ("Choose a local folder. Your project files stay where they are.",
-                    "اختار مجلد محلي. ملفات مشروعك بتفضل في مكانها.")
+            hint = ("Open the existing project folder. Originals stay untouched; Working and Deliverables are separate.",
+                    "افتح مجلد المشروع الحالي. الأصول تفضل زي ما هي، والشغل والتسليمات في مجلدين منفصلين.")
             actions = (
                 (("Choose local folder", "اختار مجلد محلي"), controller._open_project_dialog),
                 (("Recover a workspace", "استرجع مساحة مشروع"), controller._restore_project),
                 (("Local AI setup", "إعداد الموديل المحلي"), controller._open_runtime_manager),
             )
-        self.lbl_title.configure(text=("Your workspace", "مساحة شغلك")[ar])
+        self.lbl_title.configure(text=("Engineering workspace", "مساحة العمل الهندسية")[ar])
         self.quick_hint.configure(text=hint[ar], anchor=align, justify="right" if ar else "left")
         for btn, (labels, action) in zip(self.quick_buttons, actions):
             btn.configure(text=labels[ar], command=action)
+        self.folder_header.configure(text=("Document control", "ضبط المستندات")[ar])
+        folders = (
+            (("Originals", "الأصول"), ("Read-only view. Nothing is moved or renamed.", "عرض للقراءة فقط. لا نقل ولا تغيير أسماء."),
+             lambda: controller.show_page("documents")),
+            (("Working", "Working"), ("Drafts, calculations and work in progress.", "المسودات والحسابات والشغل الجاري."),
+             lambda: controller._open_output_folder("Working")),
+            (("Deliverables", "Deliverables"), ("Reviewed outputs only. Not approval for construction.", "التسليمات المراجَعة فقط. ليست اعتمادًا للتنفيذ."),
+             lambda: controller._open_output_folder("Deliverables")),
+        )
+        for link,note,(label,explanation,action) in zip(self.folder_links,self.folder_notes,folders):
+            link.configure(text=label[ar], command=action, state="normal" if loaded else "disabled")
+            note.configure(text=explanation[ar], anchor=align, justify="right" if ar else "left")
 
     def on_show(self):
         self.refresh_workspace_actions()
         if not self.controller or not self.controller.db:
             self.reset_view()
             return
-        self.update_stats()
+        if self._diagnostics_visible:
+            self.update_stats()
 
     def on_app_close(self):
         super().on_app_close()
@@ -183,7 +232,7 @@ class DashboardPage(BasePage):
         )
 
     def update_stats(self):
-        if not self.winfo_exists():
+        if not self.winfo_exists() or not self._diagnostics_visible:
             return
         self._cancel_refresh()
         threading.Thread(target=self._fetch_stats_bg, daemon=True).start()
@@ -375,7 +424,7 @@ class DashboardPage(BasePage):
                 recent_logs,
                 latest_failure,
                 {"activity_count": p6_activity_count, "float_count": p6_float_count, "critical_count": p6_critical_count},
-            ))
+            ) if self._diagnostics_visible and self.controller.db is db else None)
         except Exception as e:
             logger.error(f"Dashboard Refresh Error: {e}")
             self._safe_after(0, self.reset_view)

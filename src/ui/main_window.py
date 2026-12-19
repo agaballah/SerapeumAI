@@ -1,5 +1,6 @@
 import os
 import sys
+import subprocess
 import threading
 import queue
 import logging
@@ -17,7 +18,7 @@ from src.infra.persistence.database_manager import DatabaseManager
 from src.infra.persistence.global_db_initializer import global_db_path
 from src.application.services.document_service import DocumentService
 from src.application.services.project_service import ProjectService
-from src.application.services.project_intake import ProjectIntake, is_link
+from src.application.services.project_intake import ProjectIntake, is_link, project_output_folders
 from src.application.services.project_backup import create_backup, restore_backup, backup_origin
 from src.infra.adapters.llm_service import LLMService
 from src.application.orchestrators.pipeline import Pipeline
@@ -393,8 +394,30 @@ class MainApp(ctk.CTk):
         self.workspace_language = ctk.CTkButton(self.workspace_bar, text="العربية", width=64, height=25,
                                                  fg_color=Theme.SURFACE, hover_color=Theme.BG_DARK,
                                                  command=self._toggle_shell_language)
-        self.workspace_language.grid(row=0, column=2, rowspan=2, padx=(0, 9))
+        self.workspace_language.grid(row=0, column=2, rowspan=2, padx=(0, 6))
         self.workspace_bar.bind("<Configure>", self._resize_workspace_guide, add="+")
+
+        self.btn_inspector = ctk.CTkButton(
+            self.workspace_bar, text="Inspector", width=76, height=25,
+            fg_color=Theme.SURFACE, hover_color=Theme.BG_DARK,
+            command=self._toggle_inspector,
+        )
+        self.btn_inspector.grid(row=0, column=3, rowspan=2, padx=(0, 9))
+        self.inspector = ctk.CTkFrame(self.frame_content, width=230, fg_color=Theme.SURFACE,
+                                      border_width=1, border_color=Theme.BORDER_DIM)
+        self.inspector_status = ctk.CTkLabel(
+            self.inspector, text="", anchor="w", justify="left",
+            font=Theme.FONT_SMALL, wraplength=205, text_color=Theme.TEXT_OFFWHITE,
+        )
+        ctk.CTkLabel(self.inspector, text="Technical Inspector", font=Theme.FONT_H3).pack(anchor="w", padx=12, pady=(12, 0))
+        self.inspector_status.pack(fill="x", padx=12, pady=(5, 8))
+        for label, action in (
+            ("Local database", lambda:self.show_page("explorer")),
+            ("Facts and sources", self._inspect_facts),
+            ("Engine diagnostics", lambda:self.show_page("dashboard")),
+        ):
+            ctk.CTkButton(self.inspector, text=label, fg_color=Theme.BG_DARKER,
+                          anchor="w", command=action).pack(fill="x", padx=10, pady=3)
 
         self.pages = {}
         self.pages["dashboard"] = DashboardPage(self.frame_content, self)
@@ -409,7 +432,57 @@ class MainApp(ctk.CTk):
             p.grid(row=1, column=0, sticky="nsew")
             p.configure(fg_color=Theme.BG_DARKEST) # Explicit enforcement
 
+        # Hide engine internals in normal navigation. Existing shortcuts still work.
+        for widget in (self.btn_facts, self.btn_truth_map, self.lbl_runtime,
+                       self.lbl_snapshot, self.combo_snapshot, self.lbl_snapshot_hint):
+            widget.grid_remove()
+        self.btn_runtime_setup.pack_forget()
         self.show_page("dashboard")
+
+    def _toggle_inspector(self):
+        if self.inspector.winfo_manager():
+            self.inspector.grid_remove()
+            if self._selected_page in ("facts","truth_map","explorer"):
+                self.show_page("dashboard")
+        else:
+            self.inspector.grid(row=1, column=1, sticky="ns", padx=(0, 12), pady=(5, 10))
+        self._refresh_inspector()
+
+    def _refresh_inspector(self):
+        if not hasattr(self, "inspector"):
+            return
+        opened = bool(self.inspector.winfo_manager())
+        state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
+        db = "Local project database" if self.db else "No project database mounted"
+        self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
+        self.btn_inspector.configure(fg_color=Theme.PRIMARY if opened else Theme.SURFACE)
+        desk = self.pages.get("dashboard")
+        if desk:
+            desk.set_diagnostics_visible(opened)
+
+    def _inspect_facts(self):
+        self.show_page("explorer")
+        if self.db:
+            page = self.pages["explorer"]
+            page.combo_tables.set("facts")
+            page._on_table_change("facts")
+
+    def _open_work_review(self):
+        if self.db:
+            self.show_page("chat")
+            self.pages["chat"].show_saved_engineering_reviews()
+
+    def _open_output_folder(self, name):
+        try:
+            if not self.project_root or not self.db:
+                return
+            path = str(project_output_folders(self.project_root)[name])
+            if sys.platform == "win32":
+                os.startfile(path)
+            else:
+                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", path])
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Project output folder unavailable", str(exc), parent=self)
 
     def _on_snapshot_change(self, value):
         # Packet A contract: mounted selector is intentionally informational and non-authoritative
@@ -417,7 +490,7 @@ class MainApp(ctk.CTk):
         logger.info("[MainApp] Ignoring imported-date selector change (informational only): %s", value)
 
     def _resize_workspace_guide(self, event):
-        self.workspace_guide.configure(wraplength=max(160, event.width - 260))
+        self.workspace_guide.configure(wraplength=max(120, event.width - 350))
 
     def _keyboard_page(self, key):
         if not getattr(self, "_is_closing", False):
@@ -519,6 +592,7 @@ class MainApp(ctk.CTk):
             self.lbl_runtime.configure(text=display_text, fg=Theme.DANGER_RED)
 
         self._update_runtime_controls()
+        self._refresh_inspector()
         logger.info("[MainApp] Runtime state %s - %s", status, message)
 
     def _apply_runtime_progress(self, payload):
@@ -837,6 +911,7 @@ class MainApp(ctk.CTk):
             workspace_state = os.path.join(root_path, ".serapeum")
             if os.path.lexists(workspace_state) and is_link(workspace_state):
                 raise ValueError("Linked project state folder is not allowed")
+            project_output_folders(root_path)
             self.project_root = root_path
             self.active_project_id = os.path.basename(root_path)
 
@@ -918,9 +993,12 @@ class MainApp(ctk.CTk):
         except Exception as e:
             logger.error("Error loading project: %s", e, exc_info=True)
             self._reset_shell_state()
-            self.lbl_status.configure(text="Error loading project", fg=Theme.DANGER_RED)
+            self.lbl_status.configure(text=f"Could not open project: {e}", fg=Theme.DANGER_RED)
 
     def _reset_shell_state(self, for_shutdown: bool = False):
+        if hasattr(self, "inspector"):
+            self.inspector.grid_remove()
+            self._refresh_inspector()
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None

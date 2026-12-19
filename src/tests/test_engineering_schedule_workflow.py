@@ -52,8 +52,23 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         proposed=export_engineering_dossier(db,None,"offline",w["run_id"])
         assert proposed["status"]=="PROPOSED_REVIEW_ONLY"
         assert proposed==export_engineering_dossier(db,None,"offline",w["run_id"])
+        with pytest.raises(ValueError,match="Review status changed"):
+            export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
+        draft=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
+        assert draft["relative_path"].startswith("Working/")
+        draft_file=tmp_path/draft["relative_path"]/"dossier.json"
+        draft_bytes=draft_file.read_bytes()
+
         assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","=Comparison only")["decision"]=="APPROVE"
         reviewed=export_engineering_dossier(db,None,"offline",w["run_id"])
+        with pytest.raises(ValueError,match="Review status changed"):
+            export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
+        delivery=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
+        assert delivery["relative_path"].startswith("Deliverables/")
+        assert delivery["sha256"]==reviewed["sha256"]
+        assert draft_file.read_bytes()==draft_bytes
+        assert path.read_bytes().decode("latin-1").splitlines()==changes.splitlines()
+
         assert reviewed["status"]=="STAGE_REVIEW_RECORDED_NOT_CERTIFIED" and reviewed["relative_path"]!=proposed["relative_path"]
         folder=Path(db.root_dir)/reviewed["relative_path"]
         raw=(folder/"dossier.json").read_bytes()

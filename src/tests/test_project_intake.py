@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from src.application.jobs.ingest_file_job import IngestFileJob
-from src.application.services.project_intake import ProjectIntake, authorized_source
+from src.application.services.project_intake import ProjectIntake, authorized_source, project_output_folders
 from src.infra.persistence.database_manager import DatabaseManager
 from src.reference_service.reference_manager import ReferenceManager
 from src.tests.test_model_independent_sync import create_manager, completed, until, statuses
@@ -129,3 +129,64 @@ def test_discovery_excludes_separate_workspaces_internal_and_links(tmp_path):
             s.close()
             m.stop()
             db.close_all_connections()
+
+def test_output_folders_keep_originals_and_never_feed_intake(tmp_path):
+    original = tmp_path / "Issued.txt"
+    original.write_bytes(b"ISSUED ONLY")
+    old_working = tmp_path / "working"
+    old_working.mkdir()
+    old_draft = old_working / "Draft.txt"
+    old_draft.write_bytes(b"KEEP EXISTING")
+    folders = project_output_folders(tmp_path)
+    assert folders["Working"] == old_working
+    assert folders["Deliverables"] == tmp_path / "Deliverables"
+    assert project_output_folders(tmp_path) == folders
+    new_product = folders["Deliverables"] / "Reviewed.txt"
+    new_product.write_bytes(b"OUTPUT ONLY")
+    # Only the project-root output directories are reserved.
+    nested = tmp_path / "Contract" / "Working"
+    nested.mkdir(parents=True)
+    nested_source = nested / "Client_Issued.txt"
+    nested_source.write_bytes(b"CLIENT ISSUED")
+    assert authorized_source(tmp_path, nested_source) == nested_source
+    for file in (old_draft,new_product):
+        with pytest.raises(ValueError,match="outputs"):
+            authorized_source(tmp_path,file)
+    with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")):
+        db,m,s=mount(tmp_path)
+        try:
+            assert s.scan()["queued"]==2
+            wait_text(db,nested_source)
+            wait_text(db,original)
+            result=db.execute("SELECT abs_path FROM documents WHERE project_id=?",(tmp_path.name,)).fetchall()
+            assert {row[0] for row in result}=={str(original),str(nested_source)}
+        finally:
+            s.close()
+            m.stop()
+            db.close_all_connections()
+    assert original.read_bytes()==b"ISSUED ONLY"
+    assert old_draft.read_bytes()==b"KEEP EXISTING"
+
+
+def test_output_name_collision_does_not_change_project(tmp_path):
+    collision=tmp_path/"Deliverables"
+    collision.write_bytes(b"keep untouched")
+    with pytest.raises(ValueError,match="occupied or unsafe"):
+        project_output_folders(tmp_path)
+    assert collision.read_bytes()==b"keep untouched"
+    assert not (tmp_path/"Working").exists()
+
+
+def test_output_link_is_never_followed(tmp_path):
+    project=tmp_path/"project"
+    outside=tmp_path/"outside"
+    project.mkdir()
+    outside.mkdir()
+    try:
+        (project/"Working").symlink_to(outside,target_is_directory=True)
+    except OSError:
+        pytest.skip("Symlinks unavailable")
+    with pytest.raises(ValueError,match="occupied or unsafe"):
+        project_output_folders(project)
+    assert list(outside.iterdir())==[]
+    assert not (project/"Deliverables").exists()

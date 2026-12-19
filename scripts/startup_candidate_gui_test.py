@@ -1769,6 +1769,17 @@ def one_cycle(cycle):
             wait(lambda:shell_text("Files & references","shell-files"),"Alt+2 reaches files and references",25)
             send_keys("%1")
             wait(lambda:shell_text("Project desk","shell-return-desk"),"Alt+1 returns to project desk",25)
+            wait(lambda:shell_text("Document control","shell-document-control"),"document control visible",25)
+            wait(lambda:shell_text("Working","shell-working"),"Working folder explained before opening",25)
+            wait(lambda:shell_text("Deliverables","shell-deliverables"),"Deliverables folder explained before opening",25)
+            if shell_text("Technical Inspector","shell-inspector-default"):
+                raise RuntimeError("Technical Inspector was open by default")
+            click(coords=wait(lambda:shell_text("Inspector","shell-inspector-toggle"),"Inspector toggle",25))
+            wait(lambda:shell_text("Technical Inspector","shell-inspector-visible"),"Inspector opens",25)
+            wait(lambda:shell_text("Local database","shell-inspector-database"),"Inspector database entry",25)
+            screenshot(main,"workspace-inspector-open")
+            click(coords=wait(lambda:shell_text("Inspector","shell-inspector-close-toggle"),"Inspector close toggle",25))
+            wait(lambda:not shell_text("Technical Inspector","shell-inspector-closed"),"Inspector closes",25)
             screenshot(main,"workspace-redesign-first-run")
             record("workspace-redesign-entry",cycle=cycle,keyboard_navigation=True)
         if cycle=="restored":
@@ -1780,6 +1791,11 @@ def one_cycle(cycle):
             record("restored-by-application-ui",database=db.name)
         else:
             db = open_project(proc, main, cycle)
+            if os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1":
+                for name in ("Working","Deliverables"):
+                    if not (project/name).is_dir():
+                        raise RuntimeError(f"Missing project output directory: {name}")
+                record("workspace-output-folders-created",cycle=cycle)
         if sync_test:
             # Context selection is independently exercised by the normal GUI
             # acceptance on the same application; this mode qualifies rich file evidence.

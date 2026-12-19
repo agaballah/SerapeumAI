@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.128 · **Status date:** 2026-12-19, 18:38 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.129 · **Status date:** 2026-12-19, 19:34 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -150,6 +150,14 @@ Owner's prior deferral was superseded on Dec 19 at 18:29 KSA by the instruction 
 **Trial is not final approval:** A controlled first trial of the existing UI can validate install, local inputs, references, one real task and restore, if a permitted candidate is available. That does not satisfy G01 and does not replace the redesigned-interface trial across U01–U05. Remain on the isolated branch; do not distribute a blocked package publicly or count a hosted job as a clean user's trial.
 
 Remaining G01 checks are an exact Windows pass from first launch through source inspection, reference selection, request, evidence and human decision, export and recovery; review dialogs and settings need end-to-end consistency, ordinary viewport and accessible keyboard checks. Run the five existing journeys without duplicating requirements. Use SerapeumAI's existing application, authorities and canonical data. No splash/theme-only substitute for the UX work. Keep the already-selected route and acceptance data separable from the visual changes. Plan flow and language/accessibility validation before one grouped implementation batch; keep release approval independent.
+
+### MVP project workspace decision (2026-12-19)
+
+- Use the folder-opening and clear project boundary from the proposal's page 5, and the technical worksheet's visible source, method and review from page 6. Lead with the result, not diagnostics. The PDF's geometric drawing overlay and batch triage are options for later, not implemented capabilities.
+- Mount the engineer-selected folder, preserve originals in place, reuse or add its top-level Working and Deliverables, and keep those output folders out of source auto-intake. Never follow linked output folders or overwrite existing files. This does not relocate the existing project state directory.
+- Separate draft dossier save from reviewed dossier save. A reviewed delivery records the engineer's stage review; it is not construction approval. Stale or rejected work cannot be exported as current. The existing review and dossier paths are retained.
+- Keep a small read-only Inspector closed by default, with project database, facts/sources and engine diagnostics backed by the app, not mock data. Existing operational workflows remain behind the ordinary project and task controls.
+- Acceptance: original bytes unchanged; pre-existing folders reused; outputs not re-indexed; proposed/reviewed dossiers correctly routed; same app/window starts, Inspector opens and closes, and mounted work remains accessible on Windows. Source tests are not Windows GUI acceptance. No default-branch merge, release, standalone model work, or new geometric engine.
 
 ### Task-first UX feature wiring
 
@@ -433,3 +441,5 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-19 18:20 | Exact installer artifact verified: Arabic and English recognition matched expected text after installation under restricted PATH; all eleven hosted lanes passed. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | H05 remains P for clean offline Windows trial and app-level representative workflow. G01 full redesign remains not started. |
 | 2026-12-19 18:34 | Started G01 implementation on the existing isolated branch: first-run/project desk, fixed project/view header, EN/AR shell guidance, keyboard navigation, compact reference actions and chat layout. Local compilation and two source checks pass. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Exact Windows shell/GUI build pending; remainder of full UX, clean offline trial, and separate distribution decisions remain open. |
 | 2026-12-19 18:38 | Mapped current features and exact workflow actions to four engineer-first views and planned cross-links for holds and review. Checked Phase 1 CI immediately: Windows build active. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | No requirement promoted or new implementation claimed; task-first feature wiring is next after the shell baseline. |
+
+| 2026-12-19 19:34 | Owner approved adopting practical MVP elements only. Implemented document-control desk, read-only Inspector and controlled Working/Deliverables dossier saves; syntax and nine focused tests passed. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Exact packaged Windows UI proof pending; G01 remains P. No wider CAD feature or release claimed. |

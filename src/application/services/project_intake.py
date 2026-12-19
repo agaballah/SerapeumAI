@@ -22,12 +22,37 @@ def is_link(path):
         getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024)
     )
 
+PROJECT_OUTPUTS = ("Working", "Deliverables")
+_OUTPUT_KEYS = frozenset(name.casefold() for name in PROJECT_OUTPUTS)
+
+
+def project_output_folders(root):
+    """Create only the two project output folders; reuse real existing folders."""
+    root = Path(root).resolve(strict=True)
+    existing = {}
+    for child in root.iterdir():
+        key = child.name.casefold()
+        if key not in _OUTPUT_KEYS:
+            continue
+        if key in existing or is_link(child) or not child.is_dir():
+            raise ValueError(f"Project output name is occupied or unsafe: {child.name}")
+        existing[key] = child
+    outputs = {name: existing.get(name.casefold(), root / name) for name in PROJECT_OUTPUTS}
+    for child in outputs.values():
+        child.mkdir(exist_ok=True)
+        if is_link(child) or child.resolve().parent != root:
+            raise ValueError(f"Unsafe project output folder: {child.name}")
+    return outputs
+
+
 def authorized_source(root, path):
     root = Path(root).resolve(strict=True)
     path = Path(os.path.abspath(path))
     relative = path.relative_to(root)
     if not relative.parts or any(p.casefold() == ".serapeum" for p in relative.parts):
         raise ValueError("Outside source scope")
+    if relative.parts[0].casefold() in _OUTPUT_KEYS:
+        raise ValueError("Project outputs are not intake sources")
     current = root
     for part in relative.parts:
         current = current / part
@@ -91,7 +116,7 @@ class ProjectIntake:
                 break
             for name in dirs[:]:
                 path = Path(parent) / name
-                if name.casefold() == ".serapeum":
+                if name.casefold() == ".serapeum" or (Path(parent) == self.root and name.casefold() in _OUTPUT_KEYS):
                     dirs.remove(name)
                     continue
                 try:

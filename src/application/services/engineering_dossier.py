@@ -64,7 +64,7 @@ def _rows(packet):
         for idx,value in enumerate(packet[section],1):rows.append([section,str(idx),_literal(value)])
     return rows
 
-def export_engineering_dossier(db,global_db,project_id,run_id):
+def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=None):
     if not isinstance(run_id,str) or not re.fullmatch(r"[a-f0-9]{32}",run_id) or db.project_id!=project_id:
         raise ValueError("Exact mounted project and saved run required.")
     row=db.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
@@ -83,21 +83,34 @@ def export_engineering_dossier(db,global_db,project_id,run_id):
         if envelope.get(lineage):packet[lineage]=envelope[lineage]
     raw=_dump(packet);digest=hashlib.sha256(raw.encode("utf-8")).hexdigest()
     rows=_rows(packet);buf=io.StringIO(newline="");csv.writer(buf,lineterminator="\r\n").writerows(rows)
-    root=Path(db.root_dir).resolve();folder=root/"engineering_work_products";folder.mkdir(exist_ok=True)
-    if folder.is_symlink() or folder.resolve().parent!=root:raise ValueError("Unsafe work-product folder.")
+    state_root=Path(db.root_dir).resolve()
+    from src.application.services.project_intake import is_link,project_output_folders
+    if project_output is not None:
+        destination="Deliverables" if review else "Working"
+        if project_output != destination:
+            raise ValueError("Review status changed. Reopen the saved result before exporting.")
+        if state_root.name != ".serapeum":
+            raise ValueError("A mounted project output folder is required.")
+        root=state_root.parent
+        folder=project_output_folders(root)[destination]
+    else:
+        root=state_root
+        folder=root/"engineering_work_products"
+        folder.mkdir(exist_ok=True)
+    if is_link(folder) or folder.resolve().parent!=root:raise ValueError("Unsafe work-product folder.")
     dest=folder/(run_id+"-"+digest[:16])
     def check(path):
-        if not path.is_dir() or path.is_symlink() or path.resolve().parent!=folder.resolve():
+        if not path.is_dir() or is_link(path) or path.resolve().parent!=folder.resolve():
             raise ValueError("Unsafe dossier destination.")
         j=path/"dossier.json";c=path/"dossier.csv"
-        if not j.is_file() or not c.is_file() or j.is_symlink() or c.is_symlink():
+        if not j.is_file() or not c.is_file() or is_link(j) or is_link(c):
             raise ValueError("Dossier incomplete or unsafe.")
         if j.read_bytes()!=raw.encode("utf-8"):raise ValueError("JSON dossier differs from saved record.")
         with c.open("r",encoding="utf-8-sig",newline="") as f:
             if list(csv.reader(f))!=rows:raise ValueError("CSV dossier differs from saved record.")
         return {"relative_path":path.relative_to(root).as_posix(),"status":packet["status"],
             "sha256":{"dossier.json":digest,"dossier.csv":hashlib.sha256(c.read_bytes()).hexdigest()}}
-    if dest.exists():return check(dest)
+    if dest.exists() or dest.is_symlink():return check(dest)
     temp=Path(tempfile.mkdtemp(prefix=".dossier-",dir=folder))
     try:
         (temp/"dossier.json").write_bytes(raw.encode("utf-8"))
@@ -107,7 +120,7 @@ def export_engineering_dossier(db,global_db,project_id,run_id):
         newer=db.execute("SELECT decision,note,created_at FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",(project_id,run_id)).fetchone()
         if (tuple(newer) if newer else None)!=(tuple(review) if review else None):
             raise ValueError("Review changed during export; retry.")
-        if dest.exists():return check(dest)
+        if dest.exists() or dest.is_symlink():return check(dest)
         temp.rename(dest)
         return check(dest)
     finally:
