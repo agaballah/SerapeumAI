@@ -1044,6 +1044,13 @@ def private_reuse_gui(proc,main,db,cycle):
         _,img=screenshot(dlg,cycle+"-private-view")
         out,_=ocr(np.array(img))
         return " ".join(str(r[1]) for r in out or []).casefold()
+    def compare_visual():
+        _,img=screenshot(dlg,cycle+"-private-comparison")
+        w,h=img.size
+        result=img.crop((int(w*.025),int(h*.84),int(w*.975),int(h*.98)))
+        result=result.resize((result.width*2,result.height*2))
+        out,_=ocr(np.array(result))
+        return " ".join(str(r[1]) for r in out or []).casefold()
     def buttons(label):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-private-"+label.replace(" ","-")),"visible "+label,20))
     def fill(label,value,right=False):
@@ -1088,8 +1095,20 @@ def private_reuse_gui(proc,main,db,cycle):
         # The native original and exact block are independently read above;
         # the selected source and quote must also be visible in the real UI.
         def visible_quote():
-            seen="".join(visual().split())
-            return "ceramictiles" in seen and ("sar50" in seen if cycle!="second_project" else "sar100" in seen)
+            # The saved second-project screenshot visibly shows the full native
+            # line including SAR 100; whole-dialog OCR missed it. Read only the
+            # actual preview, enlargement preserves exact visual evidence.
+            _,img=screenshot(dlg,cycle+"-private-view")
+            w,h=img.size
+            preview=img.crop((int(w*.025),int(h*.325),int(w*.975),int(h*.445)))
+            preview=preview.resize((preview.width*3,preview.height*3))
+            preview.save(evidence/f"{cycle}-quote-preview-zoom.png")
+            out,_=ocr(np.array(preview))
+            seen="".join(" ".join(str(r[1]) for r in out or []).casefold().split())
+            expected="sar50" if cycle!="second_project" else "sar100"
+            # OCR can confuse the two zeros in the exact visible 100.
+            seen=seen.replace("sar1oo","sar100").replace("sarl00","sar100").replace("sar10o","sar100").replace("sar1o0","sar100")
+            return "ceramictiles" in seen and expected in seen
         try:
             wait(visible_quote,"visible exact native quote",7)
         except RuntimeError:
@@ -1133,7 +1152,10 @@ def private_reuse_gui(proc,main,db,cycle):
         assert cycle=="second_project" and receipts()==[private_first_receipt]
         select_source();fill_quote("Beta","2025-01-01","100")
         buttons("Compare historical")
-        wait(lambda:"alpha" in visual() and "difference" in visual() and "50" in visual(),"actual historical price difference",25)
+        def comparison_visible():
+            rendered=compare_visual()
+            return "alpha" in rendered and "difference" in rendered and "50" in rendered
+        wait(comparison_visible,"actual historical price difference",25)
         assert receipts()==[private_first_receipt]
         record("private-quote-second-project-comparison",cycle=cycle,price="100",old_price="50",difference="50",no_adoption=True)
         buttons("Records");dropdown("Select private record","Ceramic tiles")
@@ -1145,7 +1167,7 @@ def private_reuse_gui(proc,main,db,cycle):
         assert rows[0]==private_first_receipt and rows[1][0]==rows[0][0] and rows[1][1:3]==(2,"REVOKED")
         buttons("Quotes")
         buttons("Compare historical")
-        wait(lambda:"no historical comparable" in visual(),"revoked quote excluded",25)
+        wait(lambda:"no historical comparable" in compare_visual(),"revoked quote excluded",25)
         record("private-quote-revoked",cycle=cycle,record_id=rows[1][0],history_retained=True,no_compare=True)
         buttons("Publish private quote");accept_dialog(proc,"Private reuse permission","Yes")
         rows=wait(lambda:(r if len(r:=receipts())==3 else None),"second project quote committed",25)
@@ -1171,6 +1193,12 @@ def second_private_project():
         main.post_message(0x0010);assert proc.wait(timeout=30)==0
         assert (project/"new-quotation.txt").read_text(encoding="utf-8")==quote_second
         record("private-cross-project-original-unchanged",cycle="second_project")
+    except Exception:
+        dlg=window(proc.pid,"Private reuse library")
+        if dlg:
+            _,img=screenshot(dlg,"second-project-private-failure")
+            out,_=ocr(np.array(img));record("second-project-private-ocr",labels=[str(r[1]) for r in out or []])
+        raise
     finally:
         if proc.poll() is None:
             proc.terminate();proc.wait(timeout=15)
