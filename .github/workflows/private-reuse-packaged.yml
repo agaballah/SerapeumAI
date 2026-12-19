@@ -90,7 +90,7 @@ jobs:
           retention-days: 3
 
   public-ifc-packaged:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[pdf-gui]')
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -132,5 +132,50 @@ jobs:
         if: always()
         with:
           name: public-ifc-packaged-evidence
+          path: evidence/
+          retention-days: 3
+  public-pdf-packaged:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[pdf-gui]')
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50466739409'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify pinned application and attributed public fixture
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '0CFAD18E8DFB2472C750BDBEB8578AA4A7A3F27E29ECC7E535DAED9581B80576') { throw "Candidate package mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne '7CEACB1D5E4014997D0E37C6ADA0E111192063BC780E56483B1F46071BC84256') { throw "Candidate executable mismatch" }
+          # FHWA 601-5 (2005) from National Transportation Library, public archive only.
+          $sample=Join-Path $env:RUNNER_TEMP 'FHWA6015.pdf'
+          curl.exe -fL --retry 2 --max-time 90 'https://rosap.ntl.bts.gov/view/dot/53439/dot_53439_DS1.pdf' -o $sample
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $sample).Hash -ne '262a6b5d6a69b1b2fc0357dadd5b4178bab69b793c27e1001bd23bb10cf4dd2e') { throw "Public fixture mismatch" }
+          "SERAPEUM_PUBLIC_PDF_GUI=$sample" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "Harness setup failed" }
+      - name: Actual project GUI intake, reopen and independent restore
+        shell: pwsh
+        env:
+          SERAPEUM_EXACT_INSPECTOR_GUI: '1'
+          PYTHONIOENCODING: 'utf-8'
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Packaged public drawing gate failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-pdf-packaged-evidence
           path: evidence/
           retention-days: 3

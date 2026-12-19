@@ -52,6 +52,9 @@ discovery_receipt=None
 inspector_sources={}
 inspector_job_count=None
 public_ifc_source=os.environ.get('SERAPEUM_PUBLIC_IFC_GUI')
+public_pdf_source=os.environ.get('SERAPEUM_PUBLIC_PDF_GUI')
+if public_pdf_source and not exact_inspector_gui:
+    raise AssertionError('Public PDF GUI lane requires the exact inspector')
 public_ifc_expected={}
 if public_ifc_source and not exact_inspector_gui:
     raise AssertionError('Public IFC GUI lane requires the exact inspector')
@@ -189,6 +192,13 @@ if exact_inspector_gui:
     for tag,name in (("dxf","Plan.dxf"),("ifc","Model.ifc"),("xer","Programme.xer"),("hold","Unsupported.dgn")):
         inspector_sources[tag]=(name,hashlib.sha256((project/name).read_bytes()).hexdigest())
     inspector_sources["xlsx"]=("fixture.xlsx",format_digests[".xlsx"])
+    if public_pdf_source:
+        sample=Path(public_pdf_source).read_bytes()
+        digest=hashlib.sha256(sample).hexdigest()
+        assert digest=="262a6b5d6a69b1b2fc0357dadd5b4178bab69b793c27e1001bd23bb10cf4dd2e"
+        name="FHWA6015.pdf"
+        (project/name).write_bytes(sample)
+        inspector_sources["public_pdf"]=(name,digest)
     if public_ifc_source:
         sample=Path(public_ifc_source).read_bytes()
         digest=hashlib.sha256(sample).hexdigest()
@@ -695,6 +705,15 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                 if not row or row[1] not in ("SUCCESS","PARTIAL"):
                     return None
                 assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
+                if tag=="public_pdf":
+                    assert row[1]=="SUCCESS"
+                    pages=conn.execute("""SELECT page_no,text_content FROM pdf_pages
+                                          WHERE file_version_id=? ORDER BY page_no""",(digest,)).fetchall()
+                    assert [page[0] for page in pages]==[1]
+                    txt=re.sub(r"[^a-z0-9]","",pages[0][1].lower())
+                    assert "cuyd" in txt and "uscustomarystandard" in txt and "millimeters" not in txt
+                    assert (project/name).read_bytes()==Path(public_pdf_source).read_bytes()
+                    assert conn.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]==1
                 if tag=="public_ifc":
                     assert row[1]=="SUCCESS"
                     rows=conn.execute("""SELECT element_id,lower(entity_type),spatial_container_id FROM ifc_elements
@@ -743,7 +762,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
         return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
-    tags=("public_ifc",) if public_ifc_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold")
+    tags=("public_ifc",) if public_ifc_source else (("public_pdf",) if public_pdf_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"))
     for tag in tags:
         name,digest=inspector_sources[tag]
         dlg=open_exact(name,digest)
@@ -766,6 +785,14 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
             wait(lambda:original(2),"exact archived page 2 "+tag,25)
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
+        elif tag=="public_pdf":
+            click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
+            def fhwa_original_visible():
+                txt=re.sub(r"[^a-z0-9]","",visible(dlg,cycle+"-fhwa-original-visible"))
+                # Visible title in the rendered PDF plus exact page number.
+                return "page1" in txt and ("wingwall" in txt or "pipeculvert" in txt)
+            wait(fhwa_original_visible,"rendered archived FHWA drawing and page 1",25)
+            record("public-pdf-archived-render-verified",cycle=cycle,page=1,version=digest,unit="CUYD",no_reimport=True)
         elif tag=="public_ifc":
             record("public-ifc-storeys-verified",cycle=cycle,elements=94,storeys=4,version=digest,no_reimport=True)
         elif tag!="hold":
