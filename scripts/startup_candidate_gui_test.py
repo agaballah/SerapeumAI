@@ -1961,14 +1961,22 @@ def prove_actual_packaged_model(db):
     env=dict(os.environ,SERAPEUM_LM_STUDIO_URL=endpoint,SERAPEUM_LM_STUDIO_ENABLED="1",
              SERAPEUM_MODELS_CHAT_MODEL=alias,SERAPEUM_MODELS_UNIVERSAL_MODEL=alias)
     query="Tender calculate room volume for plant room."
-    def open_chat(cycle):
-        proc=subprocess.Popen([str(exe)],cwd=root,env=env)
+    def open_chat(cycle,backup=None):
+        use_env=env if backup is None else dict(env,SERAPEUM_LM_STUDIO_ENABLED="0")
+        proc=subprocess.Popen([str(exe)],cwd=root,env=use_env)
         try:
             main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",35)
             warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
             warning.post_message(0x0010)
             wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
-            assert open_project(proc,main,cycle)==db
+            if backup is None:
+                assert open_project(proc,main,cycle)==db
+            else:
+                click(coords=wait(lambda:locate_text(main,"Restore Backup",cycle+"-restore-start"),"Restore Backup",25))
+                choose_folder(proc,"Select SerapeumAI backup folder",backup,cycle)
+                accept_dialog(proc,"Restore project","Yes")
+                accept_dialog(proc,"Restore complete","OK")
+                wait(lambda:db.is_file(),"real-model project DB restored",30)
             assert inspect_context(db)
             click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
             return proc,main
@@ -2022,6 +2030,51 @@ def prove_actual_packaged_model(db):
         record("packaged-real-model-review-recovered",alias=alias,result_m3="30",tool_calls=4,no_replay=True,run_id=run_id)
         if os.environ.get("SERAPEUM_PACKAGED_CHECKPOINT_GUI")=="1":
             checkpoint_id,continued=check_packaged_saved_checkpoint(proc,main,db,query,raw)
+        if os.environ.get("SERAPEUM_PACKAGED_U03_RESTORE")=="1":
+            assert os.environ.get("SERAPEUM_PACKAGED_CHECKPOINT_GUI")!="1"
+            def snapshot(path):
+                with closing(sqlite3.connect(path.as_uri()+"?mode=ro",uri=True)) as conn:
+                    exact_run=conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY rowid",(query,)).fetchall()
+                    approvals=conn.execute("SELECT decision,note,created_at FROM engineering_work_reviews WHERE run_id=?",(run_id,)).fetchall()
+                    facts=conn.execute("SELECT COUNT(*) FROM facts").fetchone()[0]
+                    jobs=conn.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]
+                    rel=conn.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(payload["inputs"][0]["file_version_id"],)).fetchone()[0]
+                    assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+                    assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+                digest=hashlib.sha256((path.parent/rel).read_bytes()).hexdigest()
+                assert digest==payload["inputs"][0]["file_version_id"]
+                return exact_run,approvals,facts,jobs,digest
+            baseline=snapshot(db)
+            assert baseline[0]==initial+[(run_id,state,raw)] and len(baseline[1])==1
+            destination=evidence.parent/"Real_Quantity_Backups"
+            destination.mkdir(exist_ok=True)
+            click(coords=wait(lambda:locate_text(main,"Dashboard","real-quantity-dashboard"),"Dashboard",25))
+            click(coords=wait(lambda:locate_text(main,"Backup Project","real-quantity-backup"),"Backup Project",25))
+            choose_folder(proc,"Choose backup folder outside project",destination,"real-quantity-backup")
+            accept_dialog(proc,"Backup project","Yes")
+            accept_dialog(proc,"Backup complete","OK")
+            full_backup=wait(lambda:next(iter(destination.glob(project.name+"-backup-*")),None),
+                             "named backup acquired after real quantity approval",30)
+            assert snapshot(full_backup/".serapeum"/db.name)==baseline
+            main.post_message(0x0010)
+            assert proc.wait(timeout=30)==0
+            displaced=evidence.parent/"Displaced_Real_Quantity_Project"
+            def displace_quantity():
+                try:
+                    project.rename(displaced)
+                    return not project.exists() and displaced.is_dir()
+                except PermissionError:
+                    return False
+            wait(displace_quantity,"displace real quantity project before restore",20)
+            proc,main=open_chat("real-model-independent-restore",backup=full_backup)
+            assert snapshot(db)==baseline and receipt()==("APPROVE",note)
+            dlg=open_engineering_history(proc,main,"real-model-independent-restore")
+            wait(lambda:locate_grouped_text(dlg,"30","real-restored-quantity") or
+                 locate_grouped_text(dlg,"room_volume","real-restored-formula"),"restored quantity visible",30)
+            close_engineering_history(proc,dlg)
+            assert snapshot(db)==baseline, "Application replayed or altered the restored receipt"
+            record("packaged-real-model-independent-backup-restored",result_m3="30",tool_calls=4,
+                   stage_approval=True,source_verified=True,no_replay=True,run_id=run_id)
         main.post_message(0x0010)
         assert proc.wait(timeout=30)==0
     finally:

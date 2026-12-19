@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   actual-packaged:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[u03-restore]')
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -68,6 +68,7 @@ jobs:
           $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI='1'
           $env:SERAPEUM_QUANTITY_HOLD_GUI='1'
           $env:SERAPEUM_ENGINEERING_CARD_GUI='1'
+          $env:SERAPEUM_PACKAGED_U03_RESTORE='1'
           $server=Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', $env:SERAPEUM_PACKAGED_MODEL_ALIAS, '--host', '127.0.0.1', '--port', '19493', '-ngl', '0', '-c', '3072', '-t', '4') -PassThru -RedirectStandardOutput evidence/runtime.stdout.log -RedirectStandardError evidence/runtime.stderr.log
           try {
             $ready=$false
