@@ -1,8 +1,9 @@
-name: Actual local model retrieval smoke
+name: Actual Windows CPU model retrieval smoke (loopback)
 on:
   push:
     branches: [task/startup-windows]
     paths:
+      - '.github/workflows/local-model-evidence.yml'
       - 'src/tests/test_real_mounted_model.py'
       - 'src/infra/adapters/model_manager.py'
       - 'src/infra/adapters/llm_service.py'
@@ -29,8 +30,14 @@ jobs:
         run: |
           python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Dependency install failed" }
-          python -m pip install llama-cpp-python==0.3.38 --only-binary=llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-          if ($LASTEXITCODE -ne 0) { throw "CPU wheel not available" }
+          $zip = Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne '60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f') { throw "Pinned CPU runtime unavailable or digest mismatch" }
+          $bin = Join-Path $env:RUNNER_TEMP 'llama-win-cpu-pinned'
+          Expand-Archive $zip $bin
+          $server = Get-ChildItem $bin -Filter llama-server.exe -Recurse | Select-Object -First 1
+          if (!$server) { throw "Verified archive lacked llama-server.exe" }
+          "SERAPEUM_TEST_MODEL_EXE=$($server.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $model = Join-Path $env:RUNNER_TEMP 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
           if (!(Test-Path $model)) {
             curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf' -o $model
@@ -44,11 +51,34 @@ jobs:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
         run: |
-          python -m pytest -v -s --tb=short src/tests/test_real_mounted_model.py --junitxml=local-model-evidence.xml
-          if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
+          $endpoint = 'http://127.0.0.1:19492'
+          $runtime = Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', 'startup-verified-local-smoke', '--host', '127.0.0.1', '--port', '19492', '-ngl', '0', '-c', '3072', '-t', '4') -PassThru -RedirectStandardOutput runtime.stdout.log -RedirectStandardError runtime.stderr.log
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 90; $i++) {
+              if ($runtime.HasExited) { throw "Runtime exited at startup: $($runtime.ExitCode)" }
+              try { $ready = ((Invoke-RestMethod "$endpoint/health" -TimeoutSec 2).status -eq 'ok') } catch {}
+              if ($ready) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "Local CPU runtime health deadline exceeded" }
+            $inventory = Invoke-RestMethod "$endpoint/v1/models" -TimeoutSec 5
+            if ($inventory.data.id -notcontains 'startup-verified-local-smoke') { throw "Unexpected served model identity" }
+            $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
+            $env:SERAPEUM_LM_STUDIO_URL = $endpoint
+            $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
+            python -m pytest -v -s --tb=short src/tests/test_real_mounted_model.py --junitxml=local-model-evidence.xml
+            if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
+          } finally {
+            if (!$runtime.HasExited) { Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue }
+            if (Test-Path runtime.stderr.log) { Get-Content runtime.stderr.log -Tail 100 }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: local-model-evidence-report
-          path: local-model-evidence.xml
+          path: |
+            local-model-evidence.xml
+            runtime.stdout.log
+            runtime.stderr.log
           retention-days: 3

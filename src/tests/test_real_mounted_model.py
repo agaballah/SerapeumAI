@@ -6,6 +6,8 @@ consumes current source and refuses when no evidence exists.
 import os
 import hashlib
 import time
+import socket
+from urllib.parse import urlsplit
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -24,8 +26,20 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
     assert model.is_file()
     assert hashlib.file_digest(model.open("rb"),"sha256").hexdigest()=="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
     config=get_config()
-    config.set("runtime.selected_provider","legacy_llama_cpp")
-    config.set("runtime.selected_chat_model",str(model))
+    transport=os.getenv("SERAPEUM_TEST_MODEL_SERVER")
+    config.set("runtime.selected_provider","lm_studio" if transport else "legacy_llama_cpp")
+    config.set("runtime.selected_chat_model","startup-verified-local-smoke" if transport else str(model))
+    config.set("runtime.selected_analysis_model","startup-verified-local-smoke" if transport else str(model))
+    if transport:
+        endpoint=urlsplit(transport)
+        assert endpoint.scheme=="http" and endpoint.hostname=="127.0.0.1" and endpoint.port
+        config.set("lm_studio.url",transport)
+        config.set("lm_studio.enabled",True)
+    actual_connect=socket.socket.connect
+    def connect_local_only(sock,address):
+        if transport and address==("127.0.0.1",endpoint.port):
+            return actual_connect(sock,address)
+        raise AssertionError("Outbound network forbidden during inference: "+repr(address))
     source=tmp_path/"project_designation.txt"
     source.write_text("The commissioning gate designation is ORBIT-N4. This is an exact project requirement.",encoding="utf-8")
     db=run_ingest(tmp_path,[source])
@@ -41,7 +55,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
         llm=ObservedLLM(db=db,model_path=str(model),use_gpu=False)
         orch=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db))
         controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=orch,job_manager=None)
-        with patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during inference")):
+        with patch.object(socket.socket,"connect",connect_local_only):
             start=time.monotonic()
             result=run_mounted_chat_query(controller,"commissioning gate designation")
             elapsed=time.monotonic()-start
