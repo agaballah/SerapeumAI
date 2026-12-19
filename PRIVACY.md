@@ -17,6 +17,10 @@ If a user configures external providers or non-default endpoints in the future, 
 
 The Documents UI checks selected local references first. If none matches, you can separately approve sending a public title, code or DOI to Crossref. This sends only the exact text shown in the confirmation, not project files, history, credentials or project identifiers. Do not enter confidential or personal text. Publisher-deposited metadata is recorded locally as a proposed source; the original and its terms require separate review and selection. The model-facing web tool has no automatic network access. Offline or missing responses hold the affected work rather than inventing a source.
 
+## Private historical reuse
+
+The Private reuse library is an optional installation-local collection, separate from general reference search. Publishing copies only the explicitly selected source's original bytes into a private archive and retains reviewed metadata or an approved historical outcome. No quote or decision becomes a current price or approval. Revoking excludes a record from active comparisons but retains immutable history and source evidence. These records belong to the current installation's local user; protect the installation folder and its backup separately from project backups. There is no automatic company or other-user sharing.
+
 ## Project data
 
 Users are responsible for deciding what project documents they import and for protecting confidential project files according to their own project, employer, and client requirements.

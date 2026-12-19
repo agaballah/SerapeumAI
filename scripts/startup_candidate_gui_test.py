@@ -23,7 +23,11 @@ evidence.mkdir(parents=True, exist_ok=True)
 project = evidence.parent / "Synthetic_Project"
 project.mkdir(exist_ok=True)
 original = project / "fixture.txt"
-original.write_text("Synthetic fixture. No project or customer data.\n", encoding="utf-8")
+private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
+quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
+quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
+original.write_text(quote_first if private_gui else "Synthetic fixture. No project or customer data.\n", encoding="utf-8")
+private_first_receipt=None
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
@@ -1011,6 +1015,133 @@ def exercise_discovery_gui(proc,main,db,cycle):
     wait(lambda:not window(proc.pid,"Public reference discovery"),"close discovery dialog",20)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-discovery-dashboard"),"Dashboard",25))
 
+def private_reuse_gui(proc,main,db,cycle):
+    global private_first_receipt
+    global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
+    def receipts():
+        with closing(sqlite3.connect(global_path.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert conn.execute("SELECT COUNT(*) FROM standards").fetchone()[0]==0
+            assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            return conn.execute("SELECT record_id,revision,action,payload_json,sources_json,reason FROM private_reuse_events ORDER BY revision,created_at").fetchall()
+    def local_project_id():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT DISTINCT project_id FROM file_registry").fetchone()[0]
+    def db_quote():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            rows=conn.execute("""SELECT b.text, fv.sha256, fv.archive_relpath FROM doc_blocks b JOIN file_versions fv ON fv.file_version_id=b.file_version_id
+                               WHERE b.text LIKE '%Ceramic tiles%' AND b.source_type='text'""").fetchall()
+            return rows[0] if len(rows)==1 else None
+    native=wait(db_quote,"exact current native quote fixture",45)
+    assert hashlib.sha256((db.parent/native[2]).read_bytes()).hexdigest()==native[1]
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-private-docs"),"Documents tab",25))
+    click(coords=wait(lambda:locate_grouped_text(main,"Private reuse",cycle+"-private-entry"),"Private reuse",25))
+    dlg=wait(lambda:window(proc.pid,"Private reuse library"),"private reuse dialog",25);dlg.set_focus()
+    def visual():
+        _,img=screenshot(dlg,cycle+"-private-view")
+        out,_=ocr(np.array(img))
+        return " ".join(str(r[1]) for r in out or []).casefold()
+    def buttons(label):
+        click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-private-"+label.replace(" ","-")),"visible "+label,20))
+    def fill(label,value,offset=145):
+        point=wait(lambda:locate_text(dlg,label,cycle+"-field-"+label),"visible field "+label,20)
+        click(coords=(point[0]+offset,point[1]));send_keys("^a")
+        send_keys(value,with_spaces=True,pause=0.02)
+    def dropdown(label,option):
+        point=wait(lambda:locate_grouped_text(dlg,label,cycle+"-dropdown-"+label),"dropdown "+label,20)
+        box=dlg.rectangle()
+        click(coords=(box.right-38,point[1]))
+        time.sleep(0.4)
+        item=wait(lambda:locate_grouped_text(dlg,option,cycle+"-dropdown-option"),"dropdown choice "+option,20)
+        click(coords=item)
+    def select_source():
+        point=wait(lambda:locate_grouped_text(dlg,"Find native quote",cycle+"-quote-query"),"quote evidence query",20)
+        click(coords=(point[0]+200,point[1]));send_keys("Ceramic tiles",with_spaces=True,pause=0.02)
+        buttons("Find quote source")
+        dropdown("Select source evidence","fixture.txt" if cycle!="second_project" else "new-quotation.txt")
+        wait(lambda:"ceramic tiles" in visual() and ("sar" in visual()),"visible exact native quote",20)
+    def fill_quote(vendor,date_text,price):
+        for label,val in (("Item","Ceramic tiles"),("Specification","Grade A"),("Scope","Supply only"),("Vendor",vendor),
+                          ("Location","Riyadh"),("Quote date",""+date_text),("Unit","m2"),("Currency","SAR"),("Unit price",price)):
+            if label=="Quote date":
+                point=wait(lambda:locate_grouped_text(dlg,"Quote date",cycle+"-date"),"quote date label",20)
+                click(coords=(point[0]+165,point[1]));send_keys("^a");send_keys(val,with_spaces=True,pause=0.02)
+            else: fill(label,val)
+        # Reason is immediately above the persistent correction target row.
+        point=wait(lambda:locate_grouped_text(dlg,"New record",cycle+"-reuse-reason"),"new record row",20)
+        click(coords=(point[0]+140,point[1]-34));send_keys("^a")
+        send_keys("Synthetic private reuse",with_spaces=True,pause=0.02)
+    def validate_record(row,price,source):
+        p=json.loads(row[3]);e=json.loads(row[4])[0]
+        assert p["unit_price"]==price and p["currency"]=="SAR" and p["unit"]=="m2"
+        assert p["item"]=="Ceramic tiles" and p["scope"]=="Supply only" and p["specification"]=="Grade A" and p["location"]=="Riyadh"
+        assert e["source_sha256"]==source[1] and e["source_project"]==local_project_id()
+        private=global_path.parent/"private-reuse"/e["private_archive_relpath"]
+        assert hashlib.sha256(private.read_bytes()).hexdigest()==source[1]
+        assert e["excerpt_sha256"]==hashlib.sha256(e["excerpt"].encode()).hexdigest()
+        assert row[5]=="Synthetic private reuse"
+    if cycle=="first":
+        assert not receipts()
+        select_source();fill_quote("Alpha","2024-01-01","50")
+        buttons("Publish private quote");accept_dialog(proc,"Private reuse permission","No")
+        assert not receipts()
+        record("private-reuse-declined-no-event",cycle=cycle)
+        buttons("Publish private quote");accept_dialog(proc,"Private reuse permission","Yes")
+        rows=wait(receipts,"private quote committed",30);assert len(rows)==1 and rows[0][1:3]==(1,"PUBLISHED")
+        validate_record(rows[0],"50",native);private_first_receipt=rows[0]
+        record("private-quote-published",cycle=cycle,record_id=rows[0][0],source_sha=native[1],price="50")
+    elif cycle in ("reopen","restored"):
+        assert receipts()==[private_first_receipt]
+        buttons("Records")
+        dropdown("Select private record","Ceramic tiles")
+        wait(lambda:"published" in visual() and "ceramic tiles" in visual(),"historical private record visible",20)
+        record("private-quote-persisted",cycle=cycle,record_id=private_first_receipt[0],no_republish=True)
+    else:
+        assert cycle=="second_project" and receipts()==[private_first_receipt]
+        select_source();fill_quote("Beta","2025-01-01","100")
+        buttons("Compare historical")
+        wait(lambda:"alpha" in visual() and "difference" in visual() and "50" in visual(),"actual historical price difference",25)
+        assert receipts()==[private_first_receipt]
+        record("private-quote-second-project-comparison",cycle=cycle,price="100",old_price="50",difference="50",no_adoption=True)
+        buttons("Records");dropdown("Select private record","Ceramic tiles")
+        buttons("Revoke reuse")
+        dlg_reason=wait(lambda:window(proc.pid,"Revocation reason"),"revocation reason",20)
+        dlg_reason.set_focus();send_keys("Synthetic revocation",with_spaces=True,pause=0.02);send_keys("{ENTER}")
+        accept_dialog(proc,"Revoke private reuse","Yes")
+        rows=wait(lambda:(r if len(r:=receipts())==2 else None),"revocation event committed",25)
+        assert rows[0]==private_first_receipt and rows[1][0]==rows[0][0] and rows[1][1:3]==(2,"REVOKED")
+        buttons("Quotes")
+        buttons("Compare historical")
+        wait(lambda:"no historical comparable" in visual(),"revoked quote excluded",25)
+        record("private-quote-revoked",cycle=cycle,record_id=rows[1][0],history_retained=True,no_compare=True)
+        buttons("Publish private quote");accept_dialog(proc,"Private reuse permission","Yes")
+        rows=wait(lambda:(r if len(r:=receipts())==3 else None),"second project quote committed",25)
+        new=next(r for r in rows if r[0]!=private_first_receipt[0])
+        validate_record(new,"100",native)
+        assert json.loads(new[4])[0]["source_project"]!=json.loads(private_first_receipt[4])[0]["source_project"]
+        record("private-quote-second-source-retained",cycle=cycle,record_id=new[0],source_sha=native[1],price="100")
+    dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Private reuse library"),"private panel closed",20)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-private-dashboard"),"Dashboard",25))
+
+def second_private_project():
+    global project
+    saved=project
+    project=evidence.parent/"Second_Synthetic_Project";project.mkdir()
+    (project/"new-quotation.txt").write_text(quote_second,encoding="utf-8")
+    proc=subprocess.Popen([str(exe)],cwd=root)
+    try:
+        main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"second main window")
+        warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional warning",30)
+        warning.post_message(0x0010);wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+        second=open_project(proc,main,"second_project")
+        private_reuse_gui(proc,main,second,"second_project")
+        main.post_message(0x0010);assert proc.wait(timeout=30)==0
+        assert (project/"new-quotation.txt").read_text(encoding="utf-8")==quote_second
+        record("private-cross-project-original-unchanged",cycle="second_project")
+    finally:
+        if proc.poll() is None:
+            proc.terminate();proc.wait(timeout=15)
+        project=saved
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -1048,6 +1179,9 @@ def one_cycle(cycle):
             if procedure_gui:
                 exercise_procedure_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'procedure queue settled',60)
+            if private_gui:
+                private_reuse_gui(proc,main,db,cycle)
+                jobs=inspect_synced(db)
             if discovery_gui:
                 exercise_discovery_gui(proc,main,db,cycle)
                 jobs=inspect_synced(db)
@@ -1089,7 +1223,7 @@ def one_cycle(cycle):
                     labels,_=ocr(np.array(image))
                     record("visible-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (labels or [])])
                     for visible in desktop.windows(process=proc.pid,visible_only=True):
-                        if "Project engineering context" in visible.window_text() or "Engineering methods and ethics" in visible.window_text() or "Public reference discovery" in visible.window_text():
+                        if "Project engineering context" in visible.window_text() or "Engineering methods and ethics" in visible.window_text() or "Public reference discovery" in visible.window_text() or "Private reuse library" in visible.window_text():
                             _,dialog_image=screenshot(visible,f"{cycle}-context-failure-ocr")
                             dialog_labels,_=ocr(np.array(dialog_image))
                             record("visible-context-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (dialog_labels or [])])
@@ -1133,7 +1267,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui:
+    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
@@ -1150,4 +1284,6 @@ if sync_test:
     assert original.read_bytes()==initial_bytes
     record("application-ui-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
+if private_gui:
+    second_private_project()
 record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; restore by actual GUI; context verified in standard mode, rich Office source locations and installed OCR in rich mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
