@@ -1,6 +1,6 @@
 # Install and run SerapeumAI
 
-**No current MVP trial installer has been approved for delivery.** The candidate starts on hosted Windows; [the current verification](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) passed 9 of 11 jobs. Project output and restore passed; the technical Inspector and one exact-revision GUI case remain open. See the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
+**No current MVP trial installer has been approved for delivery.** The [current Windows verification](https://github.com/agaballah/SerapeumAI/actions/runs/50536540470) passed all 11 hosted jobs, including the Technical Inspector, exact revisions, project output and recovery. This is not acceptance on a clean offline engineer laptop or distribution approval. See the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
 
 ## When a verified Windows trial is cleared
 
