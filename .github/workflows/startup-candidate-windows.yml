@@ -576,6 +576,43 @@ jobs:
           $ocr=Join-Path $dest 'optional_tools/tesseract'
           $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
           if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw "Installed OCR languages not usable" }
+          # A language list does not prove the installed renderer can read both scripts.
+          Add-Type -AssemblyName System.Drawing
+          $fixtures = @(
+            @{lang='eng'; sample='REFERENCE 875'; rtl=$false},
+            @{lang='ara'; sample='السلام عليكم'; rtl=$true}
+          )
+          $ocrChecks = @()
+          foreach ($fixture in $fixtures) {
+            $png = Join-Path $env:RUNNER_TEMP ("serapeum-setup-ocr-" + $fixture.lang + ".png")
+            $bitmap = [System.Drawing.Bitmap]::new(1600,400)
+            $bitmap.SetResolution(150,150)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $font = [System.Drawing.Font]::new('Arial',105,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+            $layout = [System.Drawing.StringFormat]::new()
+            try {
+              $graphics.Clear([System.Drawing.Color]::White)
+              $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+              $layout.Alignment = [System.Drawing.StringAlignment]::Center
+              $layout.LineAlignment = [System.Drawing.StringAlignment]::Center
+              if ($fixture.rtl) { $layout.FormatFlags = [System.Drawing.StringFormatFlags]::DirectionRightToLeft }
+              $bounds = [System.Drawing.RectangleF]::new(0,0,1600,400)
+              $graphics.DrawString($fixture.sample,$font,[System.Drawing.Brushes]::Black,$bounds,$layout)
+              $bitmap.Save($png,[System.Drawing.Imaging.ImageFormat]::Png)
+            } finally {
+              $layout.Dispose(); $font.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
+            }
+            $lines = & "$ocr/tesseract.exe" $png stdout --tessdata-dir "$ocr/tessdata" -l $fixture.lang --psm 7
+            if ($LASTEXITCODE -ne 0) { throw "Installed OCR execution failed: $($fixture.lang)" }
+            $actual = (($lines -join ' ') -replace '[\p{M}\p{Cf}\u0640]','' -replace '\s+',' ').Trim()
+            if ($actual -cne $fixture.sample) { throw "Installed OCR transcription mismatch ($($fixture.lang)): $actual" }
+            $ocrChecks += [pscustomobject]@{
+              language=$fixture.lang; expected=$fixture.sample; actual=$actual;
+              fixture_sha256=(Get-FileHash -LiteralPath $png).Hash;
+              language_data_sha256=(Get-FileHash -LiteralPath "$ocr/tessdata/$($fixture.lang).traineddata").Hash
+            }
+          }
+          $ocrChecks | ConvertTo-Json -Depth 3 | Out-File offline-setup-ocr-proof.json -Encoding utf8
           $running=Start-Process -FilePath $app -WorkingDirectory $dest -PassThru
           try {
             $deadline=(Get-Date).AddSeconds(65)
@@ -601,5 +638,6 @@ jobs:
           name: branch-only-offline-setup-proof
           path: |
             offline-setup-proof.json
+            offline-setup-ocr-proof.json
             offline-setup-startup.log
           retention-days: 5

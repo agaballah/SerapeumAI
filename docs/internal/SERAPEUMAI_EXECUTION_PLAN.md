@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.124 · **Status date:** 2026-12-19, 17:45 KSA  
+**Document ID:** SEP-001 · **Revision:** 1.125 · **Status date:** 2026-12-19, 17:48 KSA  
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -143,9 +143,11 @@ H02/H03 security/license requirements are enforced from the first relevant packe
 | X07.1 | D07 E07 E09 | Broader discipline/stage packs, commercial comparison and additional deterministic engineering tools. | Versioned professional procedure/authority, source-linked inputs, actual independent calculation tests, outputs and review. Add only requests with clear engineer value. | N | No broad pack acceptance |
 | X07.2 | G07 H09 | Personal knowledge reuse and maintainability/compatibility lifecycle. | Reopen historical context and reuse authorized evidence, never silently promote or retrain, version/deprecation/rollback and preserved evidence across provider updates. | N | Not yet established |
 
-### Planned UX redesign (MVP, not active)
+### Full UX redesign (G01, required for MVP; implementation not started)
 
 Owner added full end-to-end UI redesign to MVP and explicitly did not authorize starting it now. After the current application evidence work, redesign the user journey from setup/first run through local project/context, file intake, search/source/edition inspection, instructions and tool availability, request/progress/cancel, result/assumptions/review/export, settings and restore. Require coherent visual/interaction system, plain and accessible status, keyboard/focus, ordinary Windows viewport/scaling, readable Arabic/English and no loss of safety or existing controls. Acceptance: engineer completes all five agreed journeys and recovery from visible UI; compare manual effort/clarity without inventing metrics.
+
+**Trial is not final approval:** A controlled first trial of the existing UI can validate install, local inputs, references, one real task and restore, if a permitted candidate is available. That does not satisfy G01 and does not replace the redesigned-interface trial across U01–U05. Remain on the isolated branch; do not distribute a blocked package publicly or count a hosted job as a clean user's trial.
 
 Use SerapeumAI's existing application, authorities and canonical data. No splash/theme-only substitute for the UX work. Keep the already-selected route and acceptance data separable from the visual changes. Plan flow and language/accessibility validation before one grouped implementation batch; keep release approval independent.
 
@@ -411,3 +413,4 @@ When Ahmed asks **status / status report / وصلنا لفين**:
 | 2026-12-19 17:30 | Read exact Windows dependency artifact, identified remaining PDF/IFC notice evidence, and corrected candidate README so it no longer directs users to an old release or claims production/CPM. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | H03/H07 remain P. Clean offline user acceptance and engineering acceptance not implied. No installer or application changes in this checkpoint. |
 | 2026-12-19 17:34 | Corrected PDF dependency pin and upstream notice packaging; added exact Windows ZIP gate. Removed local application state deletion from the build script. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Windows candidate check pending. H03 remains P; no licensing decision, purchase, or release. |
 | 2026-12-19 17:45 | Exact ZIP gate matched the pinned PDF notice to the tracked upstream file; newer build and smoke green. Earlier exact hosted build completed all eleven jobs including setup. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Remaining newer GUI/installer lanes monitored; no distribution clearance, clean-machine or new full requirement acceptance. |
+| 2026-12-19 17:48 | Added a functional post-install OCR check for Arabic and English (not just language detection); clarified G01 full redesign and early controlled trial versus final redesigned-UI acceptance. | Full V41/P14/N11/D3; MVP V39/P13/N2/D3 | Windows OCR proof pending. No visual redesign or public distribution started. |
