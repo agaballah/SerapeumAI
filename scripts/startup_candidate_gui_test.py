@@ -1793,6 +1793,7 @@ def one_cycle(cycle):
                 raise RuntimeError("Technical Inspector was open by default")
             main.set_focus()
             coords=wait(lambda:locate_text(main,"Inspector","shell-inspector-toggle"),"Inspector toggle",25)
+            record("workspace-inspector-pointer", x=coords[0], y=coords[1])
             click(coords=coords)
             panel=wait(lambda:window(proc.pid,"Technical Inspector"),"owned Inspector window opens",25)
             width,height=ImageGrab.grab().size
@@ -1806,6 +1807,12 @@ def one_cycle(cycle):
             screenshot(panel,"workspace-inspector-open")
             panel.post_message(0x0010)
             wait(lambda:not window(proc.pid,"Technical Inspector"),"Inspector closes",25)
+            main.set_focus()
+            click(coords=wait(lambda:locate_text(main,"Inspector","shell-inspector-reopen"),"Inspector toggle after close",25))
+            panel=wait(lambda:window(proc.pid,"Technical Inspector"),"Inspector reopens after close",25)
+            panel.set_focus()
+            send_keys("{ESC}")
+            wait(lambda:not window(proc.pid,"Technical Inspector"),"Inspector Escape closes",25)
             screenshot(main,"workspace-redesign-first-run")
             record("workspace-redesign-entry",cycle=cycle,keyboard_navigation=True)
         if cycle=="restored":

@@ -1,7 +1,9 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.132 · **Status date:** 2026-12-19, 20:25 KSA
+**Document ID:** SEP-001 · **Revision:** 1.133 · **Status date:** 2026-12-19, 22:45 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
+
+**Current UI evidence.** [Windows run 50517286802](https://github.com/agaballah/SerapeumAI/actions/runs/50517286802) at `fbaab2a`: 10/11 passed. Real Working/Deliverables saves and ordinary reopen plus independent restore passed. The offline GUI run still timed out opening the Technical Inspector from the Project desk, before its folder-isolation gate. The repair creates a fresh owned window only after the user clicks, destroys it on close, and logs callback failure. Verify real mouse activation, all controls visible, close/reopen and Escape, then mounted folder isolation in exact Windows CI. G01 stays P until qualifying evidence. No installer or release authorization.
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
 

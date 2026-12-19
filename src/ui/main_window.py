@@ -397,41 +397,16 @@ class MainApp(ctk.CTk):
         self.workspace_language.grid(row=0, column=2, rowspan=2, padx=(0, 6))
         self.workspace_bar.bind("<Configure>", self._resize_workspace_guide, add="+")
 
-        self.btn_inspector = tk.Button(
-            self.workspace_bar, text="Inspector", width=9, font=Theme.FONT_SMALL,
-            bg=Theme.SURFACE, fg=Theme.TEXT_MAIN, activebackground=Theme.BG_DARK,
-            activeforeground=Theme.TEXT_MAIN, relief="flat", borderwidth=0,
-            takefocus=True, command=self._toggle_inspector,
+        self.btn_inspector = ctk.CTkButton(
+            self.workspace_bar, text="Inspector", width=78, height=28, font=Theme.FONT_SMALL,
+            fg_color=Theme.SURFACE, hover_color=Theme.BG_DARK, text_color=Theme.TEXT_MAIN,
+            command=self._toggle_inspector,
         )
-        self.btn_inspector.bind("<Return>", lambda _e:self._toggle_inspector())
+        self.bind("<Alt-i>", self._keyboard_inspector, add="+")
         self.btn_inspector.grid(row=0, column=3, rowspan=2, padx=(0, 9))
-        # Use an owned native window: the desktop shell's page stack must not
-        # cover the panel or reserve horizontal space for it.
-        self.inspector = tk.Toplevel(self, bg=Theme.BG_DARKEST)
-        self.inspector.withdraw()
-        self.inspector.transient(self)
-        self.inspector.title("Technical Inspector")
-        self.inspector.protocol("WM_DELETE_WINDOW", self._dismiss_inspector)
-        self.inspector.bind("<Escape>", self._dismiss_inspector)
-        inspector_body = ctk.CTkScrollableFrame(
-            self.inspector, fg_color=Theme.SURFACE, border_width=1, border_color=Theme.BORDER_DIM,
-        )
-        inspector_body.pack(fill="both", expand=True)
+        self.inspector = None
         self._inspector_open = False
-        self.bind("<Configure>", self._on_inspector_resize, add="+")
         self.bind("<Escape>", self._dismiss_inspector, add="+")
-        self.inspector_status = ctk.CTkLabel(
-            inspector_body, text="", anchor="w", justify="left",
-            font=Theme.FONT_SMALL, wraplength=238, text_color=Theme.TEXT_OFFWHITE,
-        )
-        self.inspector_status.pack(fill="x", padx=10, pady=(4, 6))
-        for label, action in (
-            ("Local database", lambda:self.show_page("explorer")),
-            ("Facts and sources", self._inspect_facts),
-            ("Engine diagnostics", lambda:self.show_page("dashboard")),
-        ):
-            ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
-                          anchor="w", command=action).pack(fill="x", padx=10, pady=3)
 
         self.pages = {}
         self.pages["dashboard"] = DashboardPage(self.frame_content, self)
@@ -453,13 +428,31 @@ class MainApp(ctk.CTk):
         self.btn_runtime_setup.pack_forget()
         self.show_page("dashboard")
 
-    def _on_inspector_resize(self, event):
-        if event.widget is self and self._inspector_open:
-            self._place_inspector()
+    def _create_inspector(self):
+        # Create only after the parent is mapped. Keep window ownership like
+        # File Inspector; do not reuse a withdrawn window made during startup.
+        self.inspector = ctk.CTkToplevel(self, fg_color=Theme.BG_DARKEST)
+        self.inspector.transient(self)
+        self.inspector.title("Technical Inspector")
+        self.inspector.protocol("WM_DELETE_WINDOW", self._dismiss_inspector)
+        self.inspector.bind("<Escape>", self._dismiss_inspector)
+        inspector_body = ctk.CTkScrollableFrame(
+            self.inspector, fg_color=Theme.SURFACE, border_width=1, border_color=Theme.BORDER_DIM,
+        )
+        inspector_body.pack(fill="both", expand=True)
+        self.inspector_status = ctk.CTkLabel(
+            inspector_body, text="", anchor="w", justify="left",
+            font=Theme.FONT_SMALL, wraplength=238, text_color=Theme.TEXT_OFFWHITE,
+        )
+        self.inspector_status.pack(fill="x", padx=10, pady=(4, 6))
+        for label, action in (
+            ("Local database", lambda:self.show_page("explorer")),
+            ("Facts and sources", self._inspect_facts),
+            ("Engine diagnostics", lambda:self.show_page("dashboard")),
+        ):
+            ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
+                          anchor="w", command=action).pack(fill="x", padx=10, pady=3)
 
-    def _place_inspector(self):
-        if not self._inspector_open:
-            return
         top = self.workspace_bar.winfo_rooty() - self.winfo_rooty() + self.workspace_bar.winfo_height()
         x, y, width, height = inspector_bounds(
             self.winfo_width(), self.winfo_height(), top,
@@ -467,36 +460,50 @@ class MainApp(ctk.CTk):
         )
         x = max(0, min(self.winfo_rootx()+x, self.winfo_screenwidth()-width-14))
         y = max(0, min(self.winfo_rooty()+y, self.winfo_screenheight()-height-55))
-        self.inspector.geometry(f"{width}x{height}+{x}+{y}")
+        # inspector_bounds returns native pixels, not logical CTk units.
+        tk.Wm.wm_geometry(self.inspector, f"{width}x{height}+{x}+{y}")
 
     def _dismiss_inspector(self, _event=None):
-        if self._inspector_open:
-            self._toggle_inspector()
-            return "break"
-        return None
+        if not self._inspector_open:
+            return None
+        self._close_inspector()
+        if self._selected_page in ("facts", "truth_map", "explorer"):
+            self.show_page("dashboard")
+        self.focus_set()
+        logger.info("Technical Inspector closed")
+        return "break"
+
+    def _close_inspector(self):
+        self._inspector_open = False
+        panel, self.inspector = self.inspector, None
+        if panel is not None:
+            panel.destroy()
+        self._refresh_inspector()
+
+    def _keyboard_inspector(self, _event):
+        self._toggle_inspector()
+        return "break"
 
     def _toggle_inspector(self):
-        self._inspector_open = not self._inspector_open
         if self._inspector_open:
-            self._place_inspector()
-            self.inspector.deiconify()
-            self.inspector.lift(self)
-            self.inspector.focus_set()
-        else:
-            self.inspector.withdraw()
-            self.btn_inspector.focus_set()
-            if self._selected_page in ("facts", "truth_map", "explorer"):
-                self.show_page("dashboard")
-        self._refresh_inspector()
-        logger.info("Technical Inspector %s", "opened" if self._inspector_open else "closed")
+            self._dismiss_inspector()
+            return
+        logger.info("Technical Inspector requested")
+        try:
+            self._create_inspector()
+            self._inspector_open = True
+            self._refresh_inspector()
+        except Exception:
+            logger.exception("Technical Inspector failed to open")
+            self._close_inspector()
+            raise
 
     def _refresh_inspector(self):
-        if not hasattr(self, "inspector"):
-            return
-        state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
-        db = "Local project database" if self.db else "No project database mounted"
-        self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
-        self.btn_inspector.configure(bg=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
+        if self.inspector is not None:
+            state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
+            db = "Local project database" if self.db else "No project database mounted"
+            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
+        self.btn_inspector.configure(fg_color=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
         desk = self.pages.get("dashboard")
         if desk:
             desk.set_diagnostics_visible(self._inspector_open)
@@ -532,8 +539,6 @@ class MainApp(ctk.CTk):
 
     def _resize_workspace_guide(self, event):
         self.workspace_guide.configure(wraplength=max(120, event.width - 350))
-        if getattr(self, "_inspector_open", False):
-            self._place_inspector()
 
     def _keyboard_page(self, key):
         if not getattr(self, "_is_closing", False):
@@ -1039,10 +1044,8 @@ class MainApp(ctk.CTk):
             self.lbl_status.configure(text=f"Could not open project: {e}", fg=Theme.DANGER_RED)
 
     def _reset_shell_state(self, for_shutdown: bool = False):
-        if hasattr(self, "inspector"):
-            self._inspector_open = False
-            self.inspector.withdraw()
-            self._refresh_inspector()
+        if self.inspector is not None:
+            self._close_inspector()
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None
