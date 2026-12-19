@@ -972,7 +972,7 @@ def exercise_discovery_gui(proc,main,db,cycle):
     if cycle=="first":
         assert not receipts()
         assert wait(lambda:state("OFFLINE DEFAULT"),"offline default visible",15)
-        label=wait(lambda:locate_grouped_text(dlg,"Public title, code or DOI",cycle+"-public-query"),"public query entry label",20)
+        label=wait(lambda:locate_grouped_text(dlg,"Public title",cycle+"-public-query"),"public query entry label",20)
         click(coords=(label[0]+240,label[1]))
         send_keys("^a")
         send_keys(public_doi,with_spaces=True,pause=0.03)
