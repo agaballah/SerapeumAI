@@ -72,6 +72,36 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
         if not archive.is_file() or sha256_file(archive)!=item["source_sha256"]:
             raise ValueError("Project source archive integrity check failed.")
 
+_FACTORS={"m":Decimal("1"),"mm":Decimal("0.001"),"cm":Decimal("0.01"),"ft":Decimal("0.3048"),"in":Decimal("0.0254")}
+
+def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formula,values,tool_results,holds,reused=None):
+    normalized={};oracle=Decimal("1");reused=reused or {}
+    for source in inputs:
+        field=source["field"];value,unit=values[field]
+        _validate_bound_inputs(db,global_db,project_id,context,inputs,ref)
+        independently_normalized=value*_FACTORS[unit]
+        if field in reused:
+            normalized[field]=reused[field]
+        else:
+            conversion=task.execute("unit_conversion.local",{"value":str(value),"from_unit":unit,"to_unit":"m","dimension":"length"})
+            tool_results.append(conversion)
+            normalized[field]=conversion["tool_response"]["result"]["converted_value"]
+        if Decimal(normalized[field])!=independently_normalized:
+            raise ValueError("Independent unit conversion check failed")
+        oracle*=independently_normalized
+        source["value_m"]=normalized[field]
+    _validate_bound_inputs(db,global_db,project_id,context,inputs,ref)
+    computed=task.execute("quantity_formula.local",{"formula_id":formula,"inputs":normalized})
+    tool_results.append(computed)
+    result=computed["tool_response"]["result"]
+    if Decimal(result["computed_result"])!=oracle or result["formula_id"]!=formula or result["can_govern_truth"] is not False:
+        raise ValueError("Independent quantity arithmetic or authority check failed")
+    _validate_bound_inputs(db,global_db,project_id,context,inputs,ref)
+    task.advance("CHECKED",checks=[{"check":"exact_current_source_and_reference","status":"PASS"},
+                 {"check":"independent_unit_and_quantity_arithmetic","status":"PASS","computed":str(oracle)},
+                 {"check":"method_applicability","status":"REVIEW_ONLY","holds":holds}])
+    return result
+
 def run_quantity_workflow(db,global_db,llm,project_id,query):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
@@ -165,7 +195,6 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
     selected_ref=references[ref_idx-1]
     selected_ref["method_quote"]=ref_quote
     references[:]=[selected_ref]
-    normalized={}
     values={}
     # Validate every required measurement before issuing any tool request.
     for field in required:
@@ -201,34 +230,76 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
                      model_proposal=plan,method_authority=method_status["state"],
                      authority_holds=method_status["holds"])
         task.advance("EXECUTING")
-        factors={"m":Decimal("1"),"mm":Decimal("0.001"),"cm":Decimal("0.01"),"ft":Decimal("0.3048"),"in":Decimal("0.0254")}
-        oracle=Decimal("1")
-        for source in source_inputs:
-            field=source["field"]
-            value,unit=values[field]
-            _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
-            conversion=task.execute("unit_conversion.local",{"value":str(value),"from_unit":unit,"to_unit":"m","dimension":"length"})
-            tool_results.append(conversion)
-            normalized[field]=conversion["tool_response"]["result"]["converted_value"]
-            independently_normalized=value*factors[unit]
-            if Decimal(normalized[field])!=independently_normalized:
-                raise ValueError("Independent unit conversion check failed")
-            oracle*=independently_normalized
-            source["value_m"]=normalized[field]
-        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
-        computed=task.execute("quantity_formula.local",{"formula_id":expected,"inputs":normalized})
-        tool_results.append(computed)
-        result=computed["tool_response"]["result"]
-        if Decimal(result["computed_result"])!=oracle or result["formula_id"]!=expected or result["can_govern_truth"] is not False:
-            raise ValueError("Independent quantity arithmetic or authority check failed")
-        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
-        task.advance("CHECKED",checks=[{"check":"exact_current_source_and_reference","status":"PASS"},
-                     {"check":"independent_unit_and_quantity_arithmetic","status":"PASS","computed":str(oracle)},
-                     {"check":"method_applicability","status":"REVIEW_ONLY","holds":method_status["holds"]}])
+        result=_run_bound_calculation(task,db,global_db,project_id,context,source_inputs,selected_ref,
+                                      expected,values,tool_results,method_status["holds"])
     except (ValueError,OSError,KeyError,ArithmeticError) as exc:
         return finish("HOLD",str(exc))
     return finish("PROPOSED","Provisional "+phase+" quantity based on retrieved source inputs and selected reference; engineer must verify method, scope, and applicability. Not a certified takeoff or execution approval.",result)
 
+
+def can_continue_quantity(work):
+    envelope=work.get("request_envelope") or {}
+    attempts=envelope.get("attempts") or []
+    return (work.get("state")=="HOLD" and envelope.get("journey")=="U03"
+            and envelope.get("classification")=="CANCELLED_BY_OPERATOR" and bool(attempts)
+            and not envelope.get("continuation_of")
+            and all(a.get("tool_id")=="unit_conversion.local" and a.get("status")=="SUCCEEDED" for a in attempts))
+
+def continue_cancelled_quantity(db,global_db,project_id,parent_id):
+    """Continue only a proven cancelled U03 conversion prefix; never crash-replay."""
+    if db.project_id!=project_id:raise ValueError("Open the original project before continuing.")
+    row=db.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,parent_id)).fetchone()
+    if not row or row[0]!="HOLD":raise ValueError("No eligible cancelled quantity checkpoint.")
+    parent=json.loads(row[2]);env=parent["request_envelope"];query=row[1];formula=intended_formula(query)
+    if not can_continue_quantity(parent) or formula not in FORMULA_CONTRACTS or env.get("method",{}).get("formula_id")!=formula:
+        raise ValueError("No eligible cancelled quantity checkpoint. Start a new request.")
+    context=env["context"];inputs=env["evidence_plan"];reference=env["reference"]
+    fields=FORMULA_CONTRACTS[formula]["required"]
+    if not validate_current_context(context) or [i.get("field") for i in inputs]!=list(fields) or len(env["attempts"])>len(fields):
+        raise ValueError("Invalid saved quantity checkpoint.")
+    _validate_bound_inputs(db,global_db,project_id,context,inputs,reference)
+    values={}
+    for source in inputs:
+        field=source["field"];match=_measurements(source["quote"],field)
+        if len(match)!=1 or match[0][0]<=0 or match[0][1]!=source["source_unit"]:
+            raise ValueError("Saved measurement no longer meets the input contract.")
+        values[field]=match[0][:2]
+        source.pop("value_m",None)
+    reused={};receipts=[];ids=[]
+    for field,attempt in zip(fields,env["attempts"]):
+        value,unit=values[field]
+        receipt=attempt.get("response",{})
+        actual=receipt.get("tool_response",{}).get("result",{}).get("converted_value")
+        if (attempt.get("arguments")!={"value":str(value),"from_unit":unit,"to_unit":"m","dimension":"length"}
+                or not receipt.get("audit_accepted") or receipt.get("response_status")!="success"
+                or not isinstance(actual,str) or Decimal(actual)!=value*_FACTORS[unit] or not attempt.get("request_id")):
+            raise ValueError("Saved conversion receipt does not match the independent check.")
+        reused[field]=actual;receipts.append(receipt);ids.append(attempt["request_id"])
+    if len(set(ids))!=len(ids):raise ValueError("Duplicate saved conversion request IDs.")
+    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",
+        deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),
+        max_calls=4-len(ids),continuation_of={"run_id":parent_id,"reused_request_ids":ids,"completed_fields":list(reused)})
+    task.advance("CONTEXT_RESOLVED",context=context)
+    task.advance("METHOD_SELECTED",method=env["method"])
+    holds=env.get("authority_holds",[])
+    task.advance("EVIDENCE_BOUND",evidence_plan=inputs,reference=reference,model_proposal=env.get("model_proposal"),
+                 method_authority=env.get("method_authority"),authority_holds=holds)
+    task.advance("EXECUTING")
+    result=None
+    try:
+        result=_run_bound_calculation(task,db,global_db,project_id,context,inputs,reference,formula,values,receipts,holds,reused)
+        state="PROPOSED"
+        reason=f"Finished from {len(ids)} verified checkpoint conversion(s) without rerunning them. Provisional {context['stage']} quantity. Engineer review required."
+    except (ValueError,OSError,KeyError,ArithmeticError) as exc:
+        state,reason="HOLD",str(exc)
+    work={"run_id":task.run_id,"project_id":project_id,"state":state,"phase":context["stage"],
+          "engineering_context":context,"formula_id":formula,"reason":reason,"inputs":inputs,"references":[reference],
+          "model_proposal":env.get("model_proposal"),"tool_results":receipts,"result":result,"can_govern_truth":False}
+    task.finish(state,work,classification="PROVISIONAL_CALCULATION" if result else "UNRESOLVED",holds=holds if result else [reason])
+    answer=reason+(f"\nCalculated result: {result['computed_result']} "+("m²" if formula=="rectangle_area" else "m³") if result else "")
+    return {"answer":answer,"engineered":True,"engineering_work_run":work,"supporting_only":True,
+            "mode":"answered" if result else "refused","citations":[{"source_path":i["source_path"],
+            "file_version_id":i["file_version_id"],"location":i["location"]} for i in inputs]}
 
 def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
     """Explicit human UI action only; never promotes an engineering fact."""

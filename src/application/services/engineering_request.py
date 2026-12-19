@@ -31,7 +31,7 @@ def engineering_control(cancel=None,progress=None):
 
 
 class EngineeringRequest:
-    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None):
+    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None,continuation_of=None):
         if db.project_id and db.project_id!=project_id:
             raise ValueError("Workflow project mismatch")
         self.db=db
@@ -50,8 +50,19 @@ class EngineeringRequest:
                    "classification":"UNRESOLVED","can_govern_truth":False}
         if revision_of is not None:
             self.data["revision_of"]=dict(revision_of)
-        db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
-                   (self.run_id,project_id,query,"IN_PROGRESS",json.dumps(self._partial(),ensure_ascii=False),db._ts()))
+        if continuation_of is not None:
+            self.data["continuation_of"]=dict(continuation_of)
+        args=(self.run_id,project_id,query,"IN_PROGRESS",json.dumps(self._partial(),ensure_ascii=False),db._ts())
+        if continuation_of is None:
+            db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",args)
+        else:
+            # One statement claims each parent once, including other windows.
+            claim=db.execute("""INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at)
+                SELECT ?,?,?,?,?,? WHERE NOT EXISTS(
+                SELECT 1 FROM engineering_work_runs WHERE project_id=?
+                  AND json_extract(payload_json,'$.request_envelope.continuation_of.run_id')=?)""",
+                args+(project_id,continuation_of["run_id"]))
+            if claim.rowcount!=1:raise ValueError("This checkpoint already has a continuation. Open the saved result.")
         db.commit()
         self._notify()
         self._checkpoint()
@@ -63,7 +74,11 @@ class EngineeringRequest:
     def _checkpoint(self):
         if not self.control or not self.control[0] or not self.control[0].is_set():
             return
-        reason="Cancelled before completing the engineering request. No result was approved. Start a new request to retry."
+        reason="Cancelled before completing the engineering request. No result was approved."
+        if self.data["journey"]=="U03" and any(a["status"]=="SUCCEEDED" for a in self.data["attempts"]):
+            reason+=" Check saved reviews for a safe continuation."
+        else:
+            reason+=" Start a new request to retry."
         payload=self._partial()
         payload.update(state="HOLD",reason=reason,result=None,engineering_context=self.data["context"],
                        inputs=self.data["evidence_plan"],references=[],tool_results=[])

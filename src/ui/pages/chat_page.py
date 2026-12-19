@@ -525,7 +525,7 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Dossier not exported",str(exc),parent=self)
 
-    def _run_saved_programme_revision(self,history,run):
+    def _run_saved_programme_revision(self,history,run,*,continue_quantity=False):
         project_id=getattr(self.controller,"active_project_id",None)
         if not project_id or project_id!=run.get("project_id"):
             messagebox.showerror("Wrong project","Open the original project before revising.",parent=history)
@@ -537,8 +537,12 @@ class ChatPage(BasePage):
         self._set_processing(True)
         def _run():
             try:
-                from src.application.services.engineering_schedule_workflow import revise_saved_schedule
-                result=revise_saved_schedule(db,global_db,project_id,run["run_id"])
+                if continue_quantity:
+                    from src.application.services.engineering_quantity_workflow import continue_cancelled_quantity
+                    result=continue_cancelled_quantity(db,global_db,project_id,run["run_id"])
+                else:
+                    from src.application.services.engineering_schedule_workflow import revise_saved_schedule
+                    result=revise_saved_schedule(db,global_db,project_id,run["run_id"])
                 def _deliver():
                     if self._is_current_chat_request(token,project_id):
                         self._set_processing(False)
@@ -579,6 +583,9 @@ class ChatPage(BasePage):
             lineage=(run.get("request_envelope") or {}).get("revision_of")
             if lineage:
                 detail+="\nRevises engineer review "+lineage["run_id"]+" | "+lineage["reason"]
+            checkpoint=(run.get("request_envelope") or {}).get("continuation_of")
+            if checkpoint:
+                detail+="\nContinued checkpoint "+checkpoint["run_id"]+" | reused "+str(len(checkpoint["reused_request_ids"]))+" verified conversion(s)"
             product=(run.get("result") or {}).get("workbook")
             if product:
                 detail+="\nSeparate review workbook: "+product["relative_path"]+" | SHA256 "+product["sha256"]
@@ -601,6 +608,9 @@ class ChatPage(BasePage):
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
             if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
                 ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r)).pack(anchor="w",padx=8,pady=5)
+            from src.application.services.engineering_quantity_workflow import can_continue_quantity
+            if can_continue_quantity(run):
+                ctk.CTkButton(box,text="Continue saved quantity",command=lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True)).pack(anchor="w",padx=8,pady=5)
             if decision=="REVISE" and (run.get("request_envelope") or {}).get("journey")=="U05":
                 ctk.CTkButton(box,text="Run revised programme comparison",command=lambda r=run:self._run_saved_programme_revision(window,r)).pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":

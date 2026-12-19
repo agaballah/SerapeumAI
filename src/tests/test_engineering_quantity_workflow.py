@@ -35,7 +35,7 @@ class Planner:
                        for name,quote in (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}
 
 
-def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
+def test_tool_calculation_pending_human_review_and_recovery(tmp_path,monkeypatch):
     source=tmp_path/"plant_room.txt"
     source.write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
     db=run_ingest(tmp_path,[source])
@@ -74,6 +74,35 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
         response=run_mounted_chat_query(controller,query)
         work=response["engineering_work_run"]
         assert work["run_id"]!=stopped["run_id"]
+
+        # Stop after one genuinely completed conversion, then explicitly
+        # continue it using its durable audit receipt, not a model or replay.
+        from src.application.services import engineering_request as req
+        from src.application.services.engineering_quantity_workflow import continue_cancelled_quantity
+        after_first=Event()
+        real_execute=req.execute_tool_with_audit
+        seen=[]
+        def audited(request,**kwargs):
+            receipt=real_execute(request,**kwargs)
+            seen.append(request.tool_id)
+            if len(seen)==1:after_first.set()
+            return receipt
+        with monkeypatch.context() as m:
+            m.setattr(req,"execute_tool_with_audit",audited)
+            part=run_mounted_chat_query(controller,query,cancel=after_first)["engineering_work_run"]
+            assert part["state"]=="HOLD" and seen==["unit_conversion.local"]
+            assert len(part["request_envelope"]["attempts"])==1
+            calls=planner.calls
+            child=continue_cancelled_quantity(db,global_db,"offline",part["run_id"])["engineering_work_run"]
+            assert child["state"]=="PROPOSED" and child["result"]["computed_result"]=="30",child
+            assert child["request_envelope"]["continuation_of"]["run_id"]==part["run_id"]
+            assert child["request_envelope"]["continuation_of"]["completed_fields"]==["length"]
+            assert len(child["request_envelope"]["attempts"])==3 and len(child["tool_results"])==4
+            assert seen==["unit_conversion.local"]*3+["quantity_formula.local"] and planner.calls==calls
+            assert (db.execute("SELECT state FROM engineering_work_runs WHERE run_id=?",(part["run_id"],)).fetchone()[0])=="HOLD"
+            with pytest.raises(ValueError,match="already has a continuation"):
+                continue_cancelled_quantity(db,global_db,"offline",part["run_id"])
+            assert len(seen)==4
         assert work["state"]=="PROPOSED",work
         assert work["engineering_context"]==ctx
         assert work["result"]["computed_result"]=="30" and work["can_govern_truth"] is False
