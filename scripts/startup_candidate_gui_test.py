@@ -28,6 +28,8 @@ document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
 document_receipts={}
+dossier_receipts={}
+dossier_gui=os.environ.get("SERAPEUM_DOSSIER_GUI")=="1"
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
 original.write_text(quote_first if private_gui else ("ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n" if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
@@ -1274,6 +1276,58 @@ def second_private_project():
             proc.terminate();proc.wait(timeout=15)
         project=saved
 
+def open_engineering_history(proc,main,tag):
+    click(coords=wait(lambda:locate_grouped_text(main,"Saved calculation reviews",tag+"-saved-reviews"),"saved engineering review records",25))
+    dlg=wait(lambda:window(proc.pid,"Saved engineering review records"),"actual saved review window",25)
+    width,height=ImageGrab.grab().size
+    dlg.move_window(x=12,y=12,width=min(880,width-28),height=min(650,height-55),repaint=True)
+    dlg.set_focus()
+    return dlg
+
+def close_engineering_history(proc,dlg):
+    dlg.post_message(0x0010)
+    wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
+
+def check_programme_dossiers(db,work,statuses):
+    import csv
+    products=db.parent/"engineering_work_products"
+    receipts={}
+    for folder in products.glob(work["run_id"]+"-*"):
+        j,c=folder/"dossier.json",folder/"dossier.csv"
+        payload=json.loads(j.read_text(encoding="utf-8"))
+        status=payload["status"]
+        assert status not in receipts
+        assert payload["format"]=="serapeum-engineering-dossier-v1"
+        assert payload["run_id"]==work["run_id"] and payload["project_id"]==work["project_id"]
+        assert payload["journey"]=="U05" and payload["can_govern_truth"] is False
+        assert payload["sources"]==work["inputs"] and payload["result"]==work["result"]
+        verify_programme_review(dict(work,result=payload["result"],inputs=payload["sources"]))
+        if status=="PROPOSED_REVIEW_ONLY":assert payload["review"] is None
+        else:
+            assert payload["review"]["decision"]=="APPROVE"
+            assert payload["review"]["reason"]=="Synthetic evidence only"
+        with c.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.reader(f))
+        assert rows[0]==["Section","Field","Value"] and ["Authority","Status",status] in rows
+        assert ["Authority","Can certify","false"] in rows
+        assert [json.loads(row[2]) for row in rows if row[0]=="sources"]==payload["sources"]
+        assert json.loads(next(row[2] for row in rows if row[:2]==["result","issues"]))==payload["result"]["issues"]
+        pair=[hashlib.sha256(x.read_bytes()).hexdigest() for x in (j,c)]
+        assert folder.name==work["run_id"]+"-"+pair[0][:16]
+        receipts[status]=pair
+    assert set(receipts)==set(statuses),receipts
+    return receipts
+
+def click_dossier(proc,dlg,tag):
+    def visible_button():
+        point=locate_grouped_text(dlg,"Export dossier",tag)
+        if not point:
+            from pywinauto.mouse import scroll
+            rect=dlg.rectangle()
+            scroll(coords=((rect.left+rect.right)//2,(rect.top+rect.bottom)//2),wheel_dist=-3)
+        return point
+    click(coords=wait(visible_button,"Export dossier",30))
+    accept_dialog(proc,"Dossier exported","OK")
+
 def document_workflow_review(proc,main,db,journey):
     query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
@@ -1323,6 +1377,11 @@ def document_workflow_review(proc,main,db,journey):
         verify_programme_review(work)
     else:raise AssertionError("Unexpected engineering journey")
     screenshot(main,journey+"-actual-result")
+    if dossier_gui and journey=="U05":
+        dlg=open_engineering_history(proc,main,"dossier-proposal")
+        click_dossier(proc,dlg,"dossier-proposal-button")
+        dossier_receipts.update(check_programme_dossiers(db,work,["PROPOSED_REVIEW_ONLY"]))
+        close_engineering_history(proc,dlg)
     def approval():
         return locate_grouped_text(main,"Approve stage review",journey+"-approve") or locate_text(main,"Approvestage review",journey+"-approve-compact")
     click(coords=wait(approval,"engineer review control",30))
@@ -1333,6 +1392,14 @@ def document_workflow_review(proc,main,db,journey):
             row=conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(work["run_id"],)).fetchone()
             return row if row else None
     assert wait(reviewed,"actual persisted review",30)==("APPROVE","Synthetic evidence only")
+    if dossier_gui and journey=="U05":
+        dlg=open_engineering_history(proc,main,"dossier-reviewed")
+        click_dossier(proc,dlg,"dossier-reviewed-button")
+        receipts=check_programme_dossiers(db,work,["PROPOSED_REVIEW_ONLY","STAGE_REVIEW_RECORDED_NOT_CERTIFIED"])
+        assert receipts["PROPOSED_REVIEW_ONLY"]==dossier_receipts["PROPOSED_REVIEW_ONLY"]
+        dossier_receipts.update(receipts)
+        record("actual-engineering-dossier-exported",versions=receipts,governing=False)
+        close_engineering_history(proc,dlg)
     document_receipts[journey]=(row[1],work["run_id"])
     record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"].get("issues",[]),review="APPROVE",governing=False)
     click(coords=wait(lambda:locate_text(main,"Dashboard",journey+"-dashboard"),"Dashboard",25))
@@ -1374,16 +1441,23 @@ def document_workflow_recovered(proc,main,db,cycle):
             row=conn.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run_id,)).fetchone()
             assert row==(payload,"APPROVE","Synthetic evidence only")
             if journey=="U04":check_boq_product(db,json.loads(payload))
-            if journey=="U05":verify_programme_review(json.loads(payload))
+            if journey=="U05":
+                verify_programme_review(json.loads(payload))
+                if dossier_gui:
+                    assert check_programme_dossiers(db,json.loads(payload),dossier_receipts)==dossier_receipts
+                    record("actual-engineering-dossiers-recovered",cycle=cycle,versions=dossier_receipts,no_replay=True)
         assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
-    click(coords=wait(lambda:locate_grouped_text(main,"Saved calculation reviews",cycle+"-saved-reviews"),"saved engineering review records",25))
-    dlg=wait(lambda:window(proc.pid,"Saved engineering review records"),"actual saved review window",25);dlg.set_focus()
+    dlg=open_engineering_history(proc,main,cycle)
     def history_text():
         _,img=screenshot(dlg,cycle+"-review-history")
         labels,_=ocr(np.array(img))
         return " ".join(str(row[1]) for row in labels or []).casefold()
-    wait(lambda:"approve" in history_text() and (("boq review" in history_text() or "boqreview" in history_text()) if boq_workflow_gui else ("programme review" in history_text() or "programmereview" in history_text()) if schedule_workflow_gui else ("revision comparison" in history_text() or "requirement review" in history_text())),"visible saved document review",25)
+    def history_visible():
+        normalized="".join(c for c in history_text() if c.isalnum())
+        marker=("boqreview",) if boq_workflow_gui else ("programmereview",) if schedule_workflow_gui else ("revisioncomparison","requirementreview")
+        return "approve" in normalized and any(word in normalized for word in marker)
+    wait(history_visible,"visible saved document review",25)
     record("actual-document-review-restored",cycle=cycle,receipts=len(expected),no_replay=True)
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))

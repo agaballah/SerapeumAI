@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [document-reference]
+        mode: [schedule-dossier]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -23,20 +23,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact compact-window production c6b28ac; procedure/private-reuse passed 50440173019; only document-reference retry.
+      # Exact X04.5 production b1329e8; verify actual schedule dossier proposal, review and restore.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: '50439445583'
+          run-id: '50449523245'
           github-token: ${{ github.token }}
           path: candidate
       - name: Verify identical detached candidate
         shell: pwsh
         run: |
-          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '3499360773B4016E9EF87FACA757803504260E6A0F6A6186109F4DD67B05D7F7') { throw "Base zip hash mismatch" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne 'CD6457BE28D9D8D17F85DEA1EC923CC87031FCE0EDCF6E012D085E3E48852F90') { throw "Base zip hash mismatch" }
           Expand-Archive candidate/startup-candidate.zip detached
           $app=(Resolve-Path detached/SerapeumAI_Portable).Path
-          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'C8E8DFCBDA156673BDA19EF7D78A60A461B25CF01FD4EADAA18A75BC347E5335') { throw "Base app hash mismatch" }
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '690CA61686DEA0ACCEF2BFE829B1920A2683F06DF2713FE45448EAA420C6D726') { throw "Base app hash mismatch" }
       - name: Prepare independent GUI and real CAD/BIM fixture dependencies
         shell: pwsh
         run: |
@@ -46,6 +46,7 @@ jobs:
         shell: pwsh
         run: |
           switch ("${{ matrix.mode }}") {
+            "schedule-dossier" { $env:SERAPEUM_SCHEDULE_WORKFLOW_GUI="1"; $env:SERAPEUM_DOSSIER_GUI="1" }
             "document-reference" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1" }
             "procedure" { $env:SERAPEUM_PROCEDURE_GUI="1" }
             "private-reuse" { $env:SERAPEUM_PRIVATE_REUSE_GUI="1" }
