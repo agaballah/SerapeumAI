@@ -456,7 +456,9 @@ class MainApp(ctk.CTk):
         top = self.workspace_bar.winfo_rooty() - self.winfo_rooty() + self.workspace_bar.winfo_height()
         x, y, width, height = inspector_bounds(
             self.winfo_width(), self.winfo_height(), top,
-            getattr(self, "_get_widget_scaling", lambda: 1.0)(),
+            # Root CTk is a window, not a CTk widget. Use the mapped
+            # display's public Tk DPI conversion instead of private widget state.
+            self.winfo_fpixels("1i") / 96.0,
         )
         x = max(0, min(self.winfo_rootx()+x, self.winfo_screenwidth()-width-14))
         y = max(0, min(self.winfo_rooty()+y, self.winfo_screenheight()-height-55))

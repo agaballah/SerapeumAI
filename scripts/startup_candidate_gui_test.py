@@ -333,6 +333,20 @@ def locate_text(w, text, stage_name):
                     r.top + int(sum(p[1] for p in quad) / 4))
     return None
 
+def visible_revision_row(label, name, digest):
+    """OCR locates the pointer only; the opened archive still needs exact proof."""
+    text = str(label).casefold().strip()
+    match = re.fullmatch(re.escape(name.casefold()) + r"\s*\[([0-9a-f]{6,8})\]", text)
+    if not match:
+        return False
+    displayed, expected = match[1], digest[:8].lower()
+    # At this font size RapidOCR can collapse adjacent identical glyphs,
+    # e.g. the actual [6a8dff49] appears as [6a8df49]. Do not accept a
+    # different hex glyph, the search box, or another filename.
+    canonical = lambda value: re.sub(r"([0-9a-f])\1+", r"\1", value)
+    return displayed == expected or canonical(displayed) == canonical(expected)
+
+
 def locate_grouped_text(w, text, stage_name):
     # Adjacent CTk segmented controls are sometimes recognized as one OCR
     # line. Target the matching phrase's center within that visible line.
@@ -793,10 +807,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             labels,_=ocr(np.array(img))
             candidates=[]
             for quad,label,score in labels or []:
-                normalized=str(label).casefold().strip()
-                # Full exact version is already entered in the visible filter.
-                # The row label may lose a repeated final hex digit in OCR.
-                if "["+digest[:6] in normalized and name.casefold().split(".")[0] in normalized and score>=0.65:
+                if visible_revision_row(label, name, digest) and score>=0.65:
                     candidates.append((r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)))
             return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))

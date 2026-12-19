@@ -1,9 +1,9 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.134 · **Status date:** 2026-12-19 KSA
+**Document ID:** SEP-001 · **Revision:** 1.135 · **Status date:** 2026-12-19 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 
-**Current UI evidence.** [Windows run 50531956416](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) at `8b4186b`: 9/11 passed. The desktop Inspector click reached the application, which then raised a CTk scaling attribute error before showing the window. The independent File Inspector lane timed out locating an exact revision row; do not equate that failure with a proven reader defect. Schedule dossier save to Working/Deliverables, reopen and independent restore passed. No MVP/trial/release qualification.
+**Current UI evidence.** [Windows run 50531956416](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) at `8b4186b`: 9/11 passed. The desktop Inspector click reached the application, which then raised a CTk scaling attribute error before showing the window. The independent File Inspector lane timed out locating an exact revision row; do not equate that failure with a proven reader defect. Schedule dossier save to Working/Deliverables, reopen and independent restore passed. No MVP/trial/release qualification. Follow-up candidate: obtain native DPI using the public Tk display API (root windows have no CTk widget scaling state). The second blocked lane did show the correct Revision.pdf row [6a8dff49]; the screenshot reader collapsed the double f. Match the complete visible filename and short digest, tolerating doubled glyph segmentation for pointer targeting only. Preserve the separate exact archived SHA, file identity, version, rendered page and restoration oracles. Verify both failures on the exact new Windows build before raising counts.
 
 ## Public repository readiness before a main merge
 
