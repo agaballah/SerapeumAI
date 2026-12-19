@@ -103,18 +103,30 @@ jobs:
           $env:SERAPEUM_PUBLIC_IFC = Join-Path $env:RUNNER_TEMP 'Duplex_A_20110907.ifc'
           curl.exe -fL --retry 2 --max-time 90 'https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/9246c02f479e39f928ce11545f89c9b53023a932/IFC%202.3.0.1%20%28IFC%202x3%29/Duplex%20Apartment/Duplex_A_20110907.ifc' -o $env:SERAPEUM_PUBLIC_IFC
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $env:SERAPEUM_PUBLIC_IFC).Hash -ne 'b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed') { throw "Pinned public IFC sample missing or different" }
-          # FHWA Federal Lands Highway Standard 601-5, source only, no redistribution.
-          $env:SERAPEUM_FHWA_DRAWING = Join-Path $env:RUNNER_TEMP 'Std601-5.pdf'
-          curl.exe -fL --retry 2 --max-time 60 'https://highways.fhwa.dot.gov/federal-lands/std-drawings/Std601-5.pdf' -o $env:SERAPEUM_FHWA_DRAWING
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path $env:SERAPEUM_FHWA_DRAWING)) { throw "FHWA drawing download failed" }
-          Write-Host "FHWA drawing SHA256 $((Get-FileHash $env:SERAPEUM_FHWA_DRAWING).Hash)"
           python -m pytest -v -s --tb=short src/tests/test_offline_document_formats.py src/tests/test_modern_office_source_coverage.py src/tests/test_model_independent_sync.py src/tests/test_project_intake.py src/tests/test_msproject_schedule.py src/tests/test_native_reader_integration.py src/tests/test_project_backup.py src/tests/test_workspace_authority.py src/tests/test_runtime_provider_discovery.py src/tests/test_runtime_consent.py src/tests/test_lm_studio_service_subprocess_windowing.py src/tests/test_chat_answer_presentation.py src/tests/test_chat_project_isolation.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_document_evidence_native_windows.py src/tests/test_exact_version_inspector.py src/tests/test_build_facts_evidence_closure.py src/tests/test_ingestion_optimization.py src/tests/test_document_builder_semantic_facts.py src/tests/test_fact_api.py src/tests/test_pdf_block_page_attribution.py src/tests/test_dxf_extractor.py src/tests/test_iter4_dxf_workflow_smoke.py src/tests/test_ifc_dependency_contract.py src/tests/test_ifc_isolated_reader.py src/tests/test_ifc_extractor_persistence_contract.py src/tests/test_real_ifc_revision_evidence.py src/tests/test_real_legacy_office.py src/tests/test_structured_evidence_recovery.py src/tests/test_p6_truth.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_p6_visualizer_click.py src/tests/test_real_xer_revisions.py src/tests/test_mounted_current_evidence.py src/tests/test_derived_page_evidence.py src/tests/test_storage_topology_vector_scope.py src/tests/test_page_analysis_cancellation_log_hygiene.py src/tests/test_retrieval_project_isolation.py src/tests/test_retrieval_workspace_isolation.py src/tests/test_mounted_chat_wiring.py src/tests/test_global_reference_edition.py src/tests/test_procedure_catalog.py src/tests/test_online_reference_discovery.py src/tests/test_private_reuse.py src/tests/test_standards_service_path_unification.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_calculator_tool_contract.py src/tests/test_quantity_formula_tool_contract.py src/tests/test_unit_conversion_tool_contract.py src/tests/test_tool_execution_orchestrator_contract.py src/tests/test_tool_execution_audit_sink_contract.py --junitxml=document-evidence-results.xml
           if ($LASTEXITCODE -ne 0) { throw "Native document evidence acceptance failed" }
+      - name: Independent field drawing check, separate from baseline results
+        if: always() && !cancelled()
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_FHWA_DRAWING = Join-Path $env:RUNNER_TEMP 'Std601-5.pdf'
+          curl.exe -fL --max-time 45 'https://highways.fhwa.dot.gov/federal-lands/std-drawings/Std601-5.pdf' -o $env:SERAPEUM_FHWA_DRAWING
+          if ($LASTEXITCODE -ne 0) {
+            # Different source edition; tests U.S. unit provenance only. Never pass it as dual-unit.
+            $env:SERAPEUM_FHWA_DRAWING_VARIANT='ARCHIVE_2005_US'
+            curl.exe -fL --retry 1 --max-time 60 'https://rosap.ntl.bts.gov/view/dot/53439/dot_53439_DS1.pdf' -o $env:SERAPEUM_FHWA_DRAWING
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $env:SERAPEUM_FHWA_DRAWING -Algorithm SHA512).Hash -ne 'f6f0beaf65c0bc574682fcb8c1295f0687b159e303bb9334fa05d645ed76b91d383dc7aad1506348276de9b3b9593e7b66defd89f93349e88b00082d4508da1d') { throw "Published 2005 archive PDF unavailable or digest mismatch" }
+          }
+          Write-Host "FHWA fixture SHA256 $((Get-FileHash $env:SERAPEUM_FHWA_DRAWING).Hash)"
+          python -m pytest -v -s --tb=short src/tests/test_exact_version_inspector.py::test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate --junitxml=fhwa-source-results.xml
+          if ($LASTEXITCODE -ne 0) { throw "Public field drawing acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: document-evidence-test-report
-          path: document-evidence-results.xml
+          path: |
+            document-evidence-results.xml
+            fhwa-source-results.xml
           retention-days: 3
           if-no-files-found: warn
   real-local-ocr:

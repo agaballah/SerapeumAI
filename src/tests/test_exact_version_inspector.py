@@ -129,6 +129,8 @@ def test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate(tmp_path):
     upstream=Path(os.environ["SERAPEUM_FHWA_DRAWING"])
     data=upstream.read_bytes()
     assert data.startswith(b"%PDF-")
+    archive_only=os.environ.get("SERAPEUM_FHWA_DRAWING_VARIANT")=="ARCHIVE_2005_US"
+    page_count=1 if archive_only else 2
     path=tmp_path/"FHWA-Standard-601-5.pdf"
     path.write_bytes(data)
     digest=hashlib.sha256(data).hexdigest()
@@ -139,18 +141,22 @@ def test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate(tmp_path):
         with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
             manager.start()
             manager.submit(IngestFileJob("fhwa-public","offline",str(path)))
-            until(lambda: completed(db,0) if db.execute("SELECT COUNT(*) FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()[0]>=2 else None,timeout=120)
+            until(lambda: completed(db,0) if db.execute("SELECT COUNT(*) FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()[0]>=page_count else None,timeout=120)
             manager.stop()
         def inspect(database):
             pages=database.execute("SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
-            assert [row[0] for row in pages]==[1,2]
+            assert [row[0] for row in pages]==list(range(1,page_count+1))
             def compact(text):
                 return re.sub(r"[^a-z0-9]","",text.lower())
-            customary,metric=[compact(row[1] or "") for row in pages]
-            assert "cuyd" in customary and "cuyd" not in metric
-            assert "millimeters" in metric and "millimeters" not in customary
-            assert "1050" in metric and "2100" in metric
-            for page_no in (1,2):
+            customary=compact(pages[0][1] or "")
+            assert "cuyd" in customary and "millimeters" not in customary
+            if archive_only:
+                assert "uscustomarystandard" in customary and "62005" in customary
+            else:
+                metric=compact(pages[1][1] or "")
+                assert "cuyd" not in metric and "millimeters" in metric
+                assert "1050" in metric and "2100" in metric
+            for page_no in range(1,page_count+1):
                 info=build_file_inspector_payload(database,file_version_id=digest,page_no=page_no)
                 assert info["file_version_id"]==digest
                 assert f"Page {page_no}" in info["consolidated_review"]
@@ -163,7 +169,8 @@ def test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate(tmp_path):
         db.close_all_connections()
         db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
         inspect(db)
-        print("FHWA_DUAL_UNIT_SHEETS page1=CUYD page2=millimeters reopen=no_reimport SHA256="+digest,flush=True)
+        coverage="FHWA_ARCHIVE_US_ONLY page1=CUYD" if archive_only else "FHWA_DUAL_UNIT_SHEETS page1=CUYD page2=millimeters"
+        print(coverage+" reopen=no_reimport SHA256="+digest,flush=True)
     finally:
         manager.stop()
         db.close_all_connections()
