@@ -1472,6 +1472,7 @@ def check_programme_dossiers(db,work,statuses,*,project_output=False):
     return receipts
 
 def click_dossier(proc,dlg,tag,label="Export dossier"):
+    dlg.set_focus()
     def visible_button():
         point=locate_grouped_text(dlg,label,tag)
         if not point:
@@ -1788,18 +1789,23 @@ def one_cycle(cycle):
             wait(lambda:shell_text("Document control","shell-document-control"),"document control visible",25)
             wait(lambda:shell_text("Working","shell-working"),"Working folder explained before opening",25)
             wait(lambda:shell_text("Deliverables","shell-deliverables"),"Deliverables folder explained before opening",25)
-            if shell_text("Technical Inspector","shell-inspector-default"):
+            if window(proc.pid,"Technical Inspector"):
                 raise RuntimeError("Technical Inspector was open by default")
-            click(coords=wait(lambda:shell_text("Inspector","shell-inspector-toggle"),"Inspector toggle",25))
-            wait(lambda:shell_text("Technical Inspector","shell-inspector-visible"),"Inspector opens",25)
+            main.set_focus()
+            coords=wait(lambda:locate_text(main,"Inspector","shell-inspector-toggle"),"Inspector toggle",25)
+            click(coords=coords)
+            panel=wait(lambda:window(proc.pid,"Technical Inspector"),"owned Inspector window opens",25)
+            width,height=ImageGrab.grab().size
+            pane=panel.rectangle()
+            if not (0 <= pane.left < pane.right <= width and 0 <= pane.top < pane.bottom <= height):
+                raise RuntimeError(f"Inspector window is outside the desktop: {pane}")
             for label in ("Read-only inspection","Local database","Facts and sources","Engine diagnostics"):
-                point=wait(lambda:shell_text(label,"drawer-"+label.replace(" ","-")),label+" visible in drawer",25)
-                width,height=ImageGrab.grab().size
-                if not (0<=point[0]<width and 0<=point[1]<height):
-                    raise RuntimeError(f"Drawer control outside visible display: {label}")
-            screenshot(main,"workspace-inspector-open")
-            click(coords=wait(lambda:shell_text("Inspector","shell-inspector-close-toggle"),"Inspector close toggle",25))
-            wait(lambda:not shell_text("Technical Inspector","shell-inspector-closed"),"Inspector closes",25)
+                point=wait(lambda:locate_grouped_text(panel,label,"drawer-"+label.replace(" ","-")),label+" visible in drawer",25)
+                if not (pane.left <= point[0] < pane.right and pane.top <= point[1] < pane.bottom):
+                    raise RuntimeError(f"Drawer control outside the panel: {label}")
+            screenshot(panel,"workspace-inspector-open")
+            panel.post_message(0x0010)
+            wait(lambda:not window(proc.pid,"Technical Inspector"),"Inspector closes",25)
             screenshot(main,"workspace-redesign-first-run")
             record("workspace-redesign-entry",cycle=cycle,keyboard_navigation=True)
         if cycle=="restored":

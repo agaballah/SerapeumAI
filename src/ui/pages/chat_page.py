@@ -514,10 +514,10 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Review not recorded",str(exc),parent=self)
 
-    def _export_engineering_dossier(self,run,*,project_output=None):
+    def _export_engineering_dossier(self,run,*,project_output=None,parent=None):
         project_id=getattr(self.controller,"active_project_id",None)
         if project_id!=run.get("project_id"):
-            messagebox.showerror("Wrong project","Open the original project before exporting.",parent=self)
+            messagebox.showerror("Wrong project","Open the original project before exporting.",parent=parent or self)
             return
         try:
             from pathlib import Path
@@ -525,9 +525,9 @@ class ChatPage(BasePage):
             receipt=export_engineering_dossier(self.controller.db,self.controller.global_db,project_id,run["run_id"],project_output=project_output)
             root=Path(self.controller.db.root_dir)
             folder=(root.parent if project_output else root)/receipt["relative_path"]
-            messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=self)
+            messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=parent or self)
         except Exception as exc:
-            messagebox.showerror("Dossier not exported",str(exc),parent=self)
+            messagebox.showerror("Dossier not exported",str(exc),parent=parent or self)
 
     def _run_saved_programme_revision(self,history,run,*,continue_quantity=False):
         project_id=getattr(self.controller,"active_project_id",None)
@@ -567,6 +567,7 @@ class ChatPage(BasePage):
             return
         window=ctk.CTkToplevel(self)
         window.title("Saved engineering review records")
+        window.transient(self.winfo_toplevel())
         scale=max(1.0,float(getattr(window,"_get_window_scaling",lambda:1.0)()))
         width=min(850,max(420,int((window.winfo_screenwidth()-30)/scale)))
         height=min(600,max(360,int((window.winfo_screenheight()-90)/scale)))
@@ -616,9 +617,9 @@ class ChatPage(BasePage):
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
             if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
-                ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r)).pack(anchor="w",padx=8,pady=5)
+                ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r,parent=window)).pack(anchor="w",padx=8,pady=5)
                 ctk.CTkButton(box,text="Save to Deliverables" if decision=="APPROVE" else "Save draft to Working",
-                              command=lambda r=run,d="Deliverables" if decision=="APPROVE" else "Working":self._export_engineering_dossier(r,project_output=d)).pack(anchor="w",padx=8,pady=5)
+                              command=lambda r=run,d="Deliverables" if decision=="APPROVE" else "Working":self._export_engineering_dossier(r,project_output=d,parent=window)).pack(anchor="w",padx=8,pady=5)
             from src.application.services.engineering_quantity_workflow import can_continue_quantity
             if can_continue_quantity(run):
                 ctk.CTkButton(box,text="Continue saved quantity",command=lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True)).pack(anchor="w",padx=8,pady=5)
