@@ -327,3 +327,71 @@ jobs:
           name: identity-xer-packaged-evidence
           path: evidence/
           retention-days: 3
+
+  public-dxf-boq-packaged:
+    if: contains(github.event.head_commit.message, '[public-dxf-boq-gui]')
+    runs-on: windows-2022
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Await exact candidate artifacts from production commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ready = $false
+          for ($i=0; $i -lt 36; $i++) {
+            $files = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/50480987808/artifacts" --jq '.artifacts[].name'
+            if (($files -contains 'branch-only-startup-candidate') -and ($files -contains 'startup-candidate-dependency-evidence')) { $ready = $true; break }
+            Start-Sleep -Seconds 15
+          }
+          if (!$ready) { throw "Exact Windows candidate artifacts unavailable" }
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50480987808'
+          github-token: ${{ github.token }}
+          path: candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-candidate-dependency-evidence
+          run-id: '50480987808'
+          github-token: ${{ github.token }}
+          path: candidate-evidence
+      - name: Verify source revision and prepare the independent published fixtures
+        shell: pwsh
+        run: |
+          $receipt = Get-Content candidate-evidence/startup-dependency-evidence.json -Raw | ConvertFrom-Json
+          if ($receipt.commit -ne 'c40b37400d21b5f4a7899286695975884f132faa') { throw "Wrong candidate commit" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne $receipt.archive_sha256) { throw "Wrong candidate ZIP" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $receipt.executable_sha256) { throw "Wrong candidate EXE" }
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness setup failed" }
+      - name: Fetch attributed public DXF concept fixture
+        shell: pwsh
+        run: |
+          $dxf = Join-Path $env:RUNNER_TEMP 'Public-Inch-Concept.dxf'
+          curl.exe -fL --retry 2 --max-time 40 'https://raw.githubusercontent.com/20vision/house-plans/45652185832bb97ccd45fd67f560263f5b5f962b/plans/300-sq-ft-adu-plans/plan-level1.dxf' -o $dxf
+          if ($LASTEXITCODE -ne 0) { throw "Pinned public DXF fixture missing" }
+          "SERAPEUM_PUBLIC_INCH_DXF_GUI=$dxf" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Actual external drawing, BOQ review and independent restore
+        shell: pwsh
+        env:
+          SERAPEUM_BOQ_WORKFLOW_GUI: '1'
+          PYTHONIOENCODING: 'utf-8'
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Packaged public DXF/BOQ review failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-dxf-boq-packaged-evidence
+          path: evidence/
+          retention-days: 3

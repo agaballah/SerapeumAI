@@ -27,6 +27,8 @@ original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
+public_dxf_gui=os.environ.get("SERAPEUM_PUBLIC_INCH_DXF_GUI")
+assert not public_dxf_gui or boq_workflow_gui
 schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
 public_xer_gui=os.environ.get("SERAPEUM_PUBLIC_XER_GUI")=="1"
 assert not public_xer_gui or schedule_workflow_gui
@@ -138,17 +140,26 @@ if schedule_workflow_gui:
 if boq_workflow_gui:
     import ezdxf
     from openpyxl import Workbook
-    drawing=ezdxf.new("R2010")
-    drawing.header["$INSUNITS"]=4
-    drawing.layers.new("A1")
-    entity=drawing.modelspace().add_lwpolyline([(0,0),(5000,0),(5000,4000),(0,4000)],close=True,dxfattribs={"layer":"A1"})
-    boq_handle=entity.dxf.handle
-    drawing.saveas(project/"BOQ-Plan.dxf")
+    plan=project/"BOQ-Plan.dxf"
+    if public_dxf_gui:
+        external=Path(public_dxf_gui).read_bytes()
+        assert hashlib.sha1(b"blob "+str(len(external)).encode()+b"\0"+external).hexdigest()=="a7bc04c63c92a8a4b237dcb07f636f32389e028a"
+        plan.write_bytes(external)
+        boq_handle,boq_item,boq_desc,boq_unit,boq_amount="BA","A-SITE-PAVE","Concept paving outline","ft2",30
+        boq_expected=("2.9000008459996112","2.7870912","0.1129096459996112")
+    else:
+        drawing=ezdxf.new("R2010")
+        drawing.header["$INSUNITS"]=4
+        drawing.layers.new("A1")
+        entity=drawing.modelspace().add_lwpolyline([(0,0),(5000,0),(5000,4000),(0,4000)],close=True,dxfattribs={"layer":"A1"})
+        boq_handle,boq_item,boq_desc,boq_unit,boq_amount=entity.dxf.handle,"A1","Ceramic tile finish","m2",18
+        drawing.saveas(plan)
+        boq_expected=("20","18","2")
     wb=Workbook();wb.active.title="BOQ"
     wb.active.append(["Item","Description","Unit","Quantity"])
-    wb.active.append(["A1","Ceramic tile finish","m2",18])
+    wb.active.append([boq_item,boq_desc,boq_unit,boq_amount])
     wb.save(project/"Issued-BOQ.xlsx");wb.close()
-    (project/"BOQ-Spec.txt").write_text("ITEM A1: Ceramic tile finish\n",encoding="utf-8")
+    (project/"BOQ-Spec.txt").write_text(f"ITEM {boq_item}: {boq_desc}\n",encoding="utf-8")
     boq_digests={name:hashlib.sha256((project/name).read_bytes()).hexdigest() for name in ("Issued-BOQ.xlsx","BOQ-Spec.txt","BOQ-Plan.dxf")}
 if exact_inspector_gui:
     import fitz
@@ -1490,7 +1501,7 @@ def run_programme_revision_gui(proc,main,db,original):
 def document_workflow_review(proc,main,db,journey):
     query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
-    if journey=="U04":query=f'Compare BOQ item "A1" in "Issued-BOQ.xlsx" sheet "BOQ" against "BOQ-Plan.dxf" handle {boq_handle} and specification "BOQ-Spec.txt".'
+    if journey=="U04":query=f'Compare BOQ item "{boq_item}" in "Issued-BOQ.xlsx" sheet "BOQ" against "BOQ-Plan.dxf" handle {boq_handle} and specification "BOQ-Spec.txt".'
     if journey=="U05":query="Compare latest and prior revisions of Programme.xer."
     main.set_focus()
     def chat_tab():
@@ -1591,7 +1602,7 @@ def prove_quantity_hold_in_chat(proc,main,db):
 def check_boq_product(db,work):
     from openpyxl import load_workbook
     result=work["result"]
-    assert (result["measured_m2"],result["issued_m2"],result["difference_m2"])==("20","18","2"),work
+    assert (result["measured_m2"],result["issued_m2"],result["difference_m2"])==boq_expected,work
     assert result["classification"]=="POTENTIAL_QUANTITY_DIFFERENCE" and not result["can_govern_truth"]
     assert [i["source_sha256"] for i in work["inputs"]]==[boq_digests[name] for name in ("Issued-BOQ.xlsx","BOQ-Spec.txt","BOQ-Plan.dxf")]
     assert all(hashlib.sha256((project/name).read_bytes()).hexdigest()==digest for name,digest in boq_digests.items())
@@ -1599,12 +1610,12 @@ def check_boq_product(db,work):
     assert hashlib.sha256(product.read_bytes()).hexdigest()==result["workbook"]["sha256"]
     wb=load_workbook(product,read_only=True,data_only=False)
     try:
-        assert list(wb["BOQ review"].values)[1][2:5]==("20","18","2")
+        assert list(wb["BOQ review"].values)[1][2:5]==boq_expected
         refs=list(wb["Source evidence"].values)
         assert [r[3] for r in refs[1:]]==list(boq_digests.values())
         assert all(r[4] for r in refs[1:])
     finally:wb.close()
-    record("actual-boq-workbook-verified",measured_m2="20",issued_m2="18",difference_m2="2",source_hashes=boq_digests,workbook_hash=result["workbook"]["sha256"])
+    record("actual-boq-workbook-verified",measured_m2=boq_expected[0],issued_m2=boq_expected[1],difference_m2=boq_expected[2],public_dxf=bool(public_dxf_gui),source_hashes=boq_digests,workbook_hash=result["workbook"]["sha256"])
 
 def verify_programme_review(work):
     result=work["result"]
@@ -1653,8 +1664,8 @@ def document_workflow_recovered(proc,main,db,cycle):
         assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)+(2 if revision_gui else 0)+(1 if quantity_hold_gui else 0)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
     dlg=open_engineering_history(proc,main,cycle)
-    def history_text():
-        _,img=screenshot(dlg,cycle+"-review-history")
+    def history_text(surface=dlg):
+        _,img=screenshot(surface,cycle+("-parent-review-history" if surface is main else "-review-history"))
         labels,_=ocr(np.array(img))
         return " ".join(str(row[1]) for row in labels or []).casefold()
     def history_visible():
@@ -1666,7 +1677,17 @@ def document_workflow_recovered(proc,main,db,cycle):
             # The persisted APPROVE decision and exact note have already
             # been checked directly. Require visible programme evidence
             # and either its decision or the exact saved note in the GUI.
-            return exact_heading and ("approve" in normalized or "syntheticevidenceonly" in normalized)
+            if exact_heading and ("approve" in normalized or "syntheticevidenceonly" in normalized):
+                return True
+            # At some runner display scales the dialog HWND rectangle is
+            # reported differently from its rendered pixels. Capture the
+            # actual screen occupied by the focused, modal parent as well.
+            parent="".join(c for c in history_text(main) if c.isalnum())
+            if (("programmereview" in parent or "programreview" in parent) and
+                "currentprogramme" in parent and ("approve" in parent or "syntheticevidenceonly" in parent)):
+                record("schedule-review-visible-on-desktop",cycle=cycle)
+                return True
+            return False
         return visibility in normalized and exact_heading
     wait(history_visible,"visible saved document review",45)
     if public_xer_gui:
