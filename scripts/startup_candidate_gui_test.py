@@ -1712,6 +1712,126 @@ if sync_test:
     assert original.read_bytes()==initial_bytes
     record("application-ui-project-backup-restored", database=restored.name,
            jobs=before_jobs, originals_verified=True, no_reimport=True)
+def exercise_engineering_interruption(db):
+    # Detached, loopback-only proof of UI/client behavior. The fixture delays
+    # the planner response; it does not demonstrate actual model capability.
+    from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+    from threading import Event,Thread
+    armed,entered,released=Event(),Event(),Event()
+    received=[]
+    model="synthetic-planner"
+    query="Tender calculate room volume for plant room."
+    class LocalPlanner(BaseHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def reply(self,code,payload):
+            data=json.dumps(payload).encode()
+            try:
+                self.send_response(code)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
+        def do_GET(self):
+            if self.path=="/v1/models":
+                self.reply(200,{"object":"list","data":[{"id":model,"object":"model"}]})
+            else:self.reply(404,{"error":"fixture exposes only OpenAI-compatible loopback"})
+        def do_POST(self):
+            if self.path!="/v1/chat/completions":
+                self.reply(404,{"error":"unsupported fixture route"});return
+            raw=self.rfile.read(int(self.headers.get("Content-Length","0")))
+            request=json.loads(raw)
+            prompt=next((m.get("content") for m in request.get("messages",[]) if m.get("role")=="user"),None)
+            if not armed.is_set() or not isinstance(prompt,str) or query not in prompt or "input_choices" not in prompt:
+                self.reply(200,{"choices":[{"index":0,"message":{"role":"assistant","content":"{}"},"finish_reason":"stop"}]})
+                return
+            received.append(request["model"]);entered.set()
+            if not released.wait(55):
+                self.reply(503,{"error":"fixture timeout"});return
+            self.reply(200,{"id":"synthetic-planner-response","object":"chat.completion","model":model,"choices":[{"index":0,"message":{"role":"assistant","content":"{}"},"finish_reason":"stop"}]})
+    fixture=ThreadingHTTPServer(("127.0.0.1",0),LocalPlanner)
+    runner=Thread(target=fixture.serve_forever,daemon=True);runner.start()
+    env=dict(os.environ,SERAPEUM_LM_STUDIO_URL="http://127.0.0.1:"+str(fixture.server_port),
+        SERAPEUM_LM_STUDIO_ENABLED="1",SERAPEUM_MODELS_CHAT_MODEL=model,SERAPEUM_MODELS_UNIVERSAL_MODEL=model)
+    def mount(tag):
+        proc=subprocess.Popen([str(exe)], cwd=root,env=env)
+        try:
+            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"engineering interruption app",35)
+            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
+            warning.post_message(0x0010)
+            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            assert open_project(proc,main,tag)==db
+            inspect_context(db)
+            click(coords=wait(lambda:locate_text(main,"Chat",tag+"-chat") or locate_grouped_text(main,"Expert Chat",tag+"-expert"),"actual Chat",25))
+            return proc,main
+        except BaseException:
+            if proc.poll() is None:proc.terminate();proc.wait(timeout=15)
+            raise
+    def send_request(main,tag):
+        attach=wait(lambda:locate_text(main,"Attach",tag+"-attach"),"Attach control",25)
+        send=wait(lambda:locate_text(main,"Send",tag+"-send"),"Send control",25)
+        point=locate_grouped_text(main,"Ask about the project",tag+"-input") or ((attach[0]+send[0])//2,attach[1])
+        click(coords=point);send_keys(query,with_spaces=True,pause=0.015);click(coords=send)
+        assert entered.wait(35), "Mounted quantity planner did not reach stalled fixture"
+    def latest():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY rowid DESC LIMIT 1",(query,)).fetchone()
+    def validate_no_tools(row,expected_state):
+        assert row[1]==expected_state
+        payload=json.loads(row[2]);envelope=payload["request_envelope"]
+        assert envelope["journey"]=="U03" and not envelope["attempts"] and not payload["can_govern_truth"]
+        return payload
+    proc=None
+    try:
+        proc,main=mount("cancel-first")
+        armed.set();send_request(main,"cancel-first")
+        first=latest();validate_no_tools(first,"IN_PROGRESS")
+        wait(lambda:locate_grouped_text(main,"Method selected","cancel-stage"),"visible stage before cancellation",20)
+        click(coords=wait(lambda:locate_grouped_text(main,"Cancel request","cancel-button"),"Cancel request button",20))
+        wait(lambda:locate_grouped_text(main,"Cancellation requested","cancel-wait"),"visible cancelling status",20)
+        released.set()
+        def completed():
+            row=latest()
+            return row if row[0]==first[0] and row[1]=="HOLD" else None
+        stopped=wait(completed,"cancelled engineering receipt",30)
+        assert validate_no_tools(stopped,"HOLD")["request_envelope"]["classification"]=="CANCELLED_BY_OPERATOR"
+        wait(lambda:locate_grouped_text(main,"Cancelled before completing","cancel-confirmed"),"cancellation receipt visibly displayed",22)
+        record("actual-engineering-cancel",run_id=stopped[0],safe_step=True,no_tools=True,no_approval=True)
+        entered.clear();released.clear()
+        send_request(main,"before-crash")
+        crashed=latest();validate_no_tools(crashed,"IN_PROGRESS")
+        assert crashed[0]!=stopped[0] and received==[model,model]
+        proc.kill();proc.wait(timeout=20)
+        armed.clear();released.set()
+        proc,main=mount("after-crash")
+        assert latest()==crashed
+        dlg=open_engineering_history(proc,main,"after-crash")
+        wait(lambda:locate_grouped_text(dlg,"Interrupted; no automatic replay","interrupted-engineering-history"),"interrupted engineering receipt visible",30)
+        close_engineering_history(proc,dlg)
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert conn.execute("SELECT state,payload_json FROM engineering_work_runs WHERE run_id=?",(stopped[0],)).fetchone()==stopped[1:]
+            assert conn.execute("SELECT COUNT(*) FROM engineering_work_reviews WHERE run_id IN (?,?)",(stopped[0],crashed[0])).fetchone()[0]==0
+            assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs WHERE query=?",(query,)).fetchone()[0]==3
+        assert len(received)==2 and inspect(db)
+        record("actual-engineering-hard-close-reopened",run_id=crashed[0],no_replay=True,no_approval=True,synthetic_provider=True)
+        main.post_message(0x0010)
+        assert proc.wait(timeout=30)==0
+    finally:
+        armed.clear();released.set()
+        if proc and proc.poll() is None:
+            try:
+                main=window(proc.pid,"Serapeum AI | Engineering Truth Engine")
+                if main:
+                    _,image=screenshot(main,"engineering-interruption-failure")
+                    labels,_=ocr(np.array(image))
+                    record("visible-ocr-labels",cycle="engineering-interruption",labels=[str(row[1]) for row in labels or []])
+            finally:
+                proc.terminate();proc.wait(timeout=15)
+        fixture.shutdown();fixture.server_close()
+
 if private_gui:
     second_private_project()
+if os.environ.get("SERAPEUM_ENGINEERING_CANCEL_GUI")=="1":
+    assert sync_test and quantity_hold_gui
+    exercise_engineering_interruption(restored)
 record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; restore by actual GUI; context verified in standard mode, rich Office source locations and installed OCR in rich mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
