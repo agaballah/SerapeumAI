@@ -399,10 +399,16 @@ def inspect_synced(db):
         if any(r[1]=='FAILED' for r in jobs):
             raise RuntimeError(f"Sync job failed: {jobs}")
         deferred = [r for r in jobs if r[0]=='ANALYZE_DOC' and r[1]=='DEFERRED']
-        extra_pdf=conn.execute("SELECT COUNT(*) FROM file_versions WHERE source_path=?",(str(project/"Revision.pdf"),)).fetchone()[0] if exact_inspector_gui else 0
-        assert len(deferred)==1+extra_pdf, jobs
-        base_deferred=next(r for r in deferred if json.loads(r[3])["file_version_id"]==pdf_digest)
-        assert 'Awaiting verified local model runtime' in base_deferred[2]
+        expected_deferred={pdf_digest}
+        if exact_inspector_gui:
+            expected_deferred.update(r[0] for r in conn.execute(
+                "SELECT file_version_id FROM file_versions WHERE source_path=?",(str(project/"Revision.pdf"),)))
+        if public_pdf_source:
+            expected_deferred.add(inspector_sources["public_pdf"][1])
+        actual_deferred=[json.loads(r[3])["file_version_id"] for r in deferred]
+        assert len(actual_deferred)==len(expected_deferred) and set(actual_deferred)==expected_deferred, (
+            "Deferred PDF evidence mismatch",actual_deferred,sorted(expected_deferred))
+        assert all(r[2] and "Awaiting verified local model runtime" in r[2] for r in deferred)
         row=conn.execute("SELECT sha256,archive_relpath,source_path FROM file_versions WHERE sha256=?", (pdf_digest,)).fetchone()
         assert row and row[0]==pdf_digest and Path(row[2]).resolve()==pdf_source.resolve()
         assert hashlib.sha256((db.parent/row[1]).read_bytes()).hexdigest()==pdf_digest
