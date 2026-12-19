@@ -27,3 +27,5 @@ Local language models are not distributed by this notice unless explicitly bundl
 ## No compliance warranty
 
 Third-party notices do not change SerapeumAI's product boundary. SerapeumAI provides review assistance and does not provide guaranteed legal, contractual, regulatory, or compliance approval.
+
+**Observed test candidate fce9a386 (not a release):** build [50464668409](https://github.com/agaballah/SerapeumAI/actions/runs/50464668409) ZIP SHA-256 `65f303926b4ec86d53562bcc60d8ef2410fcd5188800e7f2639775bfcf4d88dd`. PyMuPDF 2.3 native files and IfcOpenShell 0.8.5 companion are physically present; the portable package has root project notices, but the inventory surfaced no PyMuPDF-specific license file. Don't confuse this receipt with permission to redistribute. The IFC companion has files outside the primary PyInstaller analysis and must be audited separately.
