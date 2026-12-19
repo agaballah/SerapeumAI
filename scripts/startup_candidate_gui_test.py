@@ -1829,6 +1829,26 @@ def exercise_engineering_interruption(db):
                 proc.terminate();proc.wait(timeout=15)
         fixture.shutdown();fixture.server_close()
 
+def check_visible_engineering_card(main,payload):
+    # Copy exactly what the installed GUI offers to the engineer; numbers
+    # and disclosure must come from the same already verified saved record.
+    import tkinter as tk
+    wait(lambda:locate_grouped_text(main,"Engineering evidence","real-engineering-evidence"),
+         "engineering evidence action visible",28)
+    click(coords=wait(lambda:locate_grouped_text(main,"Copy Evidence","real-copy-engineering"),
+                      "copy evidence button visible",25))
+    clipboard=tk.Tk();clipboard.withdraw()
+    try:
+        text=wait(lambda:clipboard.clipboard_get() if "Context, method and assumptions" in clipboard.clipboard_get() else None,
+                  "real application engineering evidence on clipboard",20)
+    finally:clipboard.destroy()
+    for value in ("Review required","Calculated result: 30 m","Context, method and assumptions","Project and reference sources",
+                  "Checks and limits","plant_room.txt","2026","room_volume","No separate assumptions recorded."):
+        assert value in text,(value,text)
+    assert payload["inputs"][0]["file_version_id"] in text
+    assert payload["references"][0]["method_quote"] in text
+    record("actual-packaged-engineering-card",visible=True,verified_result="30",with_sources=True,with_method=True,with_limits=True)
+
 def prove_actual_packaged_model(db):
     # Real local inference is isolated from the preceding offline/restore
     # cycles. The workflow prefetches and verifies binary/model digests.
@@ -1880,6 +1900,8 @@ def prove_actual_packaged_model(db):
         assert all(Path(i["source_path"]).name=="plant_room.txt" for i in payload["inputs"])
         assert payload["references"][0]["edition"]=="2026"
         assert len(payload["request_envelope"]["attempts"])==4 and all(a["status"]=="SUCCEEDED" for a in payload["request_envelope"]["attempts"])
+        if os.environ.get("SERAPEUM_ENGINEERING_CARD_GUI")=="1":
+            check_visible_engineering_card(main,payload)
         def approve():
             return locate_grouped_text(main,"Approve stage quantity","real-quantity-approve")
         click(coords=wait(approve,"stage-only quantity review control",30))
