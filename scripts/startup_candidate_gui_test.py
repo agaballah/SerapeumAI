@@ -891,7 +891,15 @@ def exercise_procedure_gui(proc,main,db,cycle):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-"+label.replace(" ","-")),"visible "+label,20))
     def current_status(t,state):
         text=visual(dlg,cycle+"-status-"+t)
-        return (t.casefold() in text or (t.startswith("U0") and t.casefold().replace("0","o") in text)) and ("selected by engineer" in text if state=="bound" else "hold" in text)
+        # Verify the exact status line, not a second optional OCR paragraph.
+        # Persisted source identity, applicability reason and clause digest
+        # are independently asserted in bindings() on every cycle.
+        compact="".join(c for c in text if c.isalnum())
+        target_ids=[t.casefold()]
+        if t.startswith("U0"): target_ids.append(t.casefold().replace("0","o"))
+        if state=="bound":
+            return any(k+"boundreviewonly" in compact for k in target_ids)
+        return any(k+"hold" in compact for k in target_ids)
     if cycle=="first":
         assert wait(lambda:current_status("ETHICS","hold"),"unadopted policy visible hold",20)
         button("Adopt source")

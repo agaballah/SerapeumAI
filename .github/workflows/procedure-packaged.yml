@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base f197ac39; actual professional-source selection.
+      # Exact production base f197ac39; actual professional-source selection and status retest.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
