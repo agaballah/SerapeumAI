@@ -1250,9 +1250,15 @@ def document_workflow_review(proc,main,db,journey):
     attach=wait(lambda:locate_text(main,"Attach",journey+"-attach"),"Attach control",25)
     send=wait(lambda:locate_text(main,"Send",journey+"-send"),"Send control",25)
     assert send[0]-attach[0]>150 and abs(send[1]-attach[1])<20,(attach,send)
+    # Windows GetWindowRect includes invisible resize margins and may exceed
+    # the captured desktop even when all actual controls fit. Check the
+    # physical click targets, not the outer non-client rectangle.
     bounds=main.rectangle();screen=ImageGrab.grab()
-    assert bounds.right<=screen.width+12 and bounds.bottom<=screen.height+12,"Window exceeds visible desktop"
+    screen.save(evidence / f"{journey}-desktop-visible.png")
     point=locate_grouped_text(main,"Ask about the project",journey+"-ask") or ((attach[0]+send[0])//2,attach[1])
+    record("document-chat-visible-targets",journey=journey,window=[bounds.left,bounds.top,bounds.right,bounds.bottom],desktop=list(screen.size),attach=attach,send=send,input=point)
+    for name,(x,y) in (("attach",attach),("send",send),("input",point)):
+        assert 0<=x<screen.width and 0<=y<screen.height,(name,x,y,screen.size)
     click(coords=point);send_keys(query,with_spaces=True,pause=0.015)
     click(coords=send)
     def result():
