@@ -22,6 +22,14 @@ class Planner:
     def chat_json(self,*,user,**kwargs):
         self.calls+=1
         data=json.loads(user)
+        schema=kwargs["schema"]
+        assert kwargs["enforce_transport_schema"] and not schema["additionalProperties"]
+        assert set(schema["required"])=={"formula_id","reference","reference_quote","inputs"}
+        assert schema["properties"]["formula_id"]["enum"]==["room_volume"]
+        assert schema["properties"]["reference"]["enum"][0]==0
+        fields=schema["properties"]["inputs"]
+        assert "required" not in fields and not fields["additionalProperties"]
+        assert all(fields["properties"][name]["enum"]==list(tokens) for name,tokens in data["input_choices"].items())
         return {"formula_id":"room_volume","reference":1,"reference_quote":"Room volume = length times width times height.",
             "inputs":{name:next((key for key,item in data["input_choices"][name].items() if item["quote"]==quote),"INVALID")
                        for name,quote in (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}

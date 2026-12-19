@@ -781,6 +781,7 @@ class LMStudioService:
             "messages": payload.get("messages") or [],
             "stream": bool(payload.get("stream", False)),
             "max_tokens": int(payload.get("max_tokens") or 1024),
+            "response_format": payload.get("response_format"),
         }
         return self._prepare_openai_chatcompletions_payload(retry_payload, text_only=True)
 

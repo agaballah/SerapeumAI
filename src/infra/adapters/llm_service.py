@@ -526,6 +526,7 @@ class LLMService:
         user: str,
         schema: Optional[Dict[str, Any]] = None,
         schema_hint: str = None,
+        enforce_transport_schema: bool = False,
         max_tokens: int = 1000,
         temperature: float = 0.2,
         timeout: int = 120,
@@ -547,7 +548,7 @@ class LLMService:
                 "\n\nYou MUST respond with JSON matching this exact schema:\n"
                 f"```json\n{schema_str}\n```"
             )
-        elif schema_hint:
+        if schema_hint:
             base_system += f"\n\nJSON SCHEMA HINT:\n{schema_hint.strip()}"
 
         json_system = (
@@ -559,6 +560,10 @@ class LLMService:
             "- Do NOT add any keys outside the requested JSON shape."
         )
 
+        options = {}
+        if enforce_transport_schema and schema and self.use_lm_studio:
+            options["response_format"] = {"type":"json_schema","json_schema":{
+                "name":"engineering_result","strict":True,"schema":schema}}
         resp = self.chat(
             messages=[
                 {"role": "system", "content": json_system},
@@ -568,6 +573,7 @@ class LLMService:
             max_tokens=max_tokens,
             timeout=timeout,
             task_type=task_type,
+            **options,
         )
 
         txt = self._extract_message_content(resp)
