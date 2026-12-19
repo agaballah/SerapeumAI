@@ -1,0 +1,60 @@
+name: Kaggle private accelerator quota check
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/kaggle-quota-read.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quota:
+    if: github.ref == 'refs/heads/task/startup-windows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official quota-capable CLI
+        run: python -m pip install 'kaggle==2.2.5' 'certifi>=2026.10.19' 'six==1.17.0'
+      - name: Read quota and existing test status; encrypt report for owner
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        shell: bash
+        run: |
+          set +x
+          python - <<'PY'
+          import os, subprocess, json, zlib, base64, pathlib, contextlib, io, re
+          key="-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwq9uBeVThxWVar+yKEWX\nG212/h8nU0ur498hKbmoI+Y+qh47VsFpOMYOonkmn7N8Vk0JEGj7ot/zEIAwC5tM\nb/TP0N/TV8nq9JkuXW6idyJAbzSot6jkCsLEfKQhu3+x+rAgil/2SkxyVKOiLCOS\nM1mxopn3Zn6/dsUQ7K2NDoBeHJLOrnXYfpazGwinw1Eh0SmYTd2KO7tF3wCJgzdC\nonSJA2EWa2dv4evjuWnDkgdjrBPXYD1u33/cGxmLCP07JBNRT3Kj1z3BRmmFzLSW\nTJm2USDBm+Sxtm4WLZmQfjxKZEEgu+wUGXz6uLUQou7fEOJTEE+mDSWf9i+FaGsH\nc2rZX7z6tCNqPR5r/M8cHtBTFrweUkLX/vmfD/aSttqkL0fryUaaI/Z3RfL3k+3f\n241SrijsYqJ3N8px128V/IEP8Er/BW8e7s49azW5l94lyttYrGO2F7D1CqWGGr4I\nlf2gUYMwWxrC7MzaX+c6GiE39pO7ZnbzRDdcXjNRKp0w07LHkQ15vMzVbpw98KkG\nc0AU/BBdWB3nS+WX4WZpxzUWND/BCA6selQvv4J+ycM/qWlsEwB6D0MULAQDe34h\n6UhJv9lzHIJ+cmO+bvoXMFT9FcbxbF76ONrXVU+HgtJi+MKRkcky+SU2Ag+Z6ue/\nfAHlSzNxlHJXYUMqfSiuoukCAwEAAQ==\n-----END PUBLIC KEY-----\n"
+          pathlib.Path("quota-public.pem").write_text(key)
+          token=os.environ.get("KAGGLE_API_TOKEN","")
+          if not token:
+              print("KAGGLE_TOKEN_MISSING")
+              raise SystemExit(1)
+          def redact(s):
+              return s.replace(token,"[secret]")[:1000]
+          q=subprocess.run(["kaggle","quota"],capture_output=True,text=True,timeout=90)
+          report={"quota_exit":q.returncode,"quota":redact(q.stdout if q.returncode==0 else q.stderr)}
+          try:
+              with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                  from kaggle import api
+                  api.authenticate()
+                  name=api.get_config_value("username")
+              if name and re.fullmatch(r"[A-Za-z0-9_-]+",name):
+                  result=subprocess.run(["kaggle","kernels","status",name+"/serapeumai-gpu-evidence-20261218"],capture_output=True,text=True,timeout=60)
+                  report["test_status"]=redact(result.stdout if result.returncode==0 else result.stderr).replace(name,"[account]")
+                  report["status_exit"]=result.returncode
+          except Exception as exc:
+              report["status_error"]=type(exc).__name__
+          raw=zlib.compress(json.dumps(report).encode(),9)
+          if len(raw)>446:
+              report={"quota_exit":q.returncode,"quota":redact(q.stdout if q.returncode==0 else q.stderr)[:480],"status_exit":report.get("status_exit"),"test_status":report.get("test_status","")[:120]}
+              raw=zlib.compress(json.dumps(report).encode(),9)
+          if len(raw)>446:
+              print("ENCRYPTED_REPORT_TOO_LARGE")
+              raise SystemExit(1)
+          encrypted=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey","quota-public.pem","-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=raw,capture_output=True,check=True)
+          print("KAGGLE_QUOTA_CIPHERTEXT "+base64.b64encode(encrypted.stdout).decode())
+          print("READ_ONLY_NO_GPU_SUBMISSION")
+          PY
