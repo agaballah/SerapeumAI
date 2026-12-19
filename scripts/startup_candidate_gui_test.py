@@ -28,6 +28,8 @@ private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
+public_xer_gui=os.environ.get("SERAPEUM_PUBLIC_XER_GUI")=="1"
+assert not public_xer_gui or schedule_workflow_gui
 document_receipts={}
 quantity_hold_receipt={}
 quantity_hold_gui=os.environ.get("SERAPEUM_QUANTITY_HOLD_GUI")=="1"
@@ -125,6 +127,12 @@ if schedule_workflow_gui:
         "%R\tA2\tP1\tW1\tA-002\tSuccessor\t2026-01-06\t2026-01-10\tTK_Active\t8\n"
         "%T\tTASKPRED\n%F\tproj_id\ttask_id\tpred_task_id\tpred_type\tlag\n%R\tP1\tA2\tA1\tFS\t0\n")
     programme_new=programme_old.replace("2026-01-10","2026-01-20").replace("TK_Active\t8","TK_Active\t")
+    if public_xer_gui:
+        paths=[Path(os.environ["SERAPEUM_P6_PUBLIC_"+key]) for key in ("BEFORE","AFTER")]
+        original_xer=[p.read_bytes() for p in paths]
+        expected_git_blobs=["c5e982483752413f70960077a88d1cf89fe42220","cee1d350703c6b825aebf2bee976b32a40adb24a"]
+        assert [hashlib.sha1(b"blob "+str(len(v)).encode()+b"\0"+v).hexdigest() for v in original_xer]==expected_git_blobs
+        programme_old,programme_new=(v.decode("latin-1") for v in original_xer)
     programme.write_bytes(programme_old.encode("latin-1"))
     programme_hashes=[hashlib.sha256(v.encode("latin-1")).hexdigest() for v in (programme_old,programme_new)]
 if boq_workflow_gui:
@@ -1603,6 +1611,15 @@ def verify_programme_review(work):
     assert [i["source_sha256"] for i in work["inputs"]]==programme_hashes
     assert hashlib.sha256(programme.read_bytes()).hexdigest()==programme_hashes[1]
     assert not result["critical_path_computed"] and not work["can_govern_truth"]
+    if public_xer_gui:
+        basis=next(i for i in result["issues"] if i["kind"]=="RELATION_LAG_CALENDAR_BASIS_CHANGED")
+        assert basis["location"]=="SCHEDOPTIONS sched_calendar_on_relationship_lag"
+        assert (basis["before"],basis["after"])==("rcal_Predecessor","rcal_Successor")
+        assert not any(i["kind"]=="ACTIVITY_CHANGED" for i in result["issues"])
+        assert any(i["kind"]=="FLOAT_UNKNOWN" and i["location"]=="TASK 1338401" for i in result["issues"])
+        record("public-xer-programme-review-verified",versions=programme_hashes,basis_before=basis["before"],
+               basis_after=basis["after"],float_unknown=True,critical_path=False)
+        return
     activity=next(i for i in result["issues"] if i["kind"]=="ACTIVITY_CHANGED")
     assert activity["location"]=="TASK A2" and activity["after"]["target_end_date"]=="2026-01-20"
     assert any(i["kind"]=="FLOAT_UNKNOWN" and i["location"]=="TASK A2" for i in result["issues"])
@@ -1646,6 +1663,12 @@ def document_workflow_recovered(proc,main,db,cycle):
         visibility="revisesengineerreview" if revision_gui else "approve"
         return visibility in normalized and any(word in normalized for word in marker)
     wait(history_visible,"visible saved document review",25)
+    if public_xer_gui:
+        def basis_visible():
+            visible="".join(ch for ch in history_text() if ch.isalnum())
+            return "predecessor" in visible and "successor" in visible
+        wait(basis_visible,"public XER source lag calendar basis visible in review history",30)
+        record("public-xer-saved-basis-visible",cycle=cycle)
     record("actual-document-review-restored",cycle=cycle,receipts=len(expected),no_replay=True)
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))
