@@ -1977,6 +1977,8 @@ def prove_actual_packaged_model(db):
                 accept_dialog(proc,"Restore project","Yes")
                 accept_dialog(proc,"Restore complete","OK")
                 wait(lambda:db.is_file(),"real-model project DB restored",30)
+                wait(lambda:locate_text(main,f"Project: {project.name}",cycle+"-mounted"),
+                     "restored project mounted in local review mode",25)
             assert inspect_context(db)
             click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
             return proc,main
@@ -2066,15 +2068,27 @@ def prove_actual_packaged_model(db):
                 except PermissionError:
                     return False
             wait(displace_quantity,"displace real quantity project before restore",20)
+            # Set the packaged app's supported machine-local no-model provider.
+            # Merely disabling the legacy LM Studio flag can select embedded mode.
+            from yaml import safe_load,safe_dump
+            override=root/".serapeum"/"config.yaml"
+            override.parent.mkdir(exist_ok=True)
+            previous_config=override.read_bytes() if override.exists() else None
+            cfg=safe_load(previous_config) if previous_config else {}
+            cfg=cfg or {}
+            cfg.setdefault("runtime",{})["selected_provider"]="local_review_only"
+            override.write_text(safe_dump(cfg,sort_keys=False),encoding="utf-8")
             proc,main=open_chat("real-model-independent-restore",backup=full_backup)
             assert snapshot(db)==baseline and receipt()==("APPROVE",note)
+            app_log=project/".serapeum"/"logs"/"project.log"
+            assert "Initialized in local-only review mode" in app_log.read_text(encoding="utf-8",errors="replace"),"Local-only provider did not initialize during restore"
             dlg=open_engineering_history(proc,main,"real-model-independent-restore")
             wait(lambda:locate_grouped_text(dlg,"30","real-restored-quantity") or
                  locate_grouped_text(dlg,"room_volume","real-restored-formula"),"restored quantity visible",30)
             close_engineering_history(proc,dlg)
             assert snapshot(db)==baseline, "Application replayed or altered the restored receipt"
             record("packaged-real-model-independent-backup-restored",result_m3="30",tool_calls=4,
-                   stage_approval=True,source_verified=True,no_replay=True,run_id=run_id)
+                   stage_approval=True,source_verified=True,no_replay=True,provider="local_review_only",run_id=run_id)
         main.post_message(0x0010)
         assert proc.wait(timeout=30)==0
     finally:
