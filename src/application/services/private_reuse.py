@@ -136,6 +136,8 @@ def publish_outcome(db,global_db,project,run_id,*,confirmed=False,reason="",repl
     if not row or row["decision"]!="APPROVE":
         raise ValueError("Select an explicitly reviewed and approved historical result")
     work=json.loads(row["payload_json"])
+    if (work.get("request_envelope") or {}).get("journey","U03")!="U03":
+        raise ValueError("Private reuse of this workflow result is not yet qualified; retain it in its project.")
     if get_engineering_context(db,project)!=work.get("engineering_context"):
         raise ValueError("Source project context changed; review outcome again")
     if not work.get("result") or not work.get("inputs") or not work.get("references"):

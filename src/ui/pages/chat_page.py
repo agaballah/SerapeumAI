@@ -368,7 +368,7 @@ class ChatPage(BasePage):
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
-            for label,decision in (("Approve stage quantity","APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey")=="U02" else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         if sender == "Serapeum":
             copy_text = (answer_presentation or {}).get("copy_text") or text
@@ -435,9 +435,14 @@ class ChatPage(BasePage):
         if not note or not note.strip():
             return
         try:
-            from src.application.services.engineering_quantity_workflow import review_quantity_workflow
-            result=review_quantity_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
-            self.add_message("System",f"Review recorded: {result['decision']} for calculation {run['run_id']}. No fact was certified.")
+            journey=(run.get("request_envelope") or {}).get("journey")
+            if journey=="U02":
+                from src.application.services.engineering_document_workflow import review_revision_workflow
+                result=review_revision_workflow(self.controller.db,project_id,run["run_id"],decision,note)
+            else:
+                from src.application.services.engineering_quantity_workflow import review_quantity_workflow
+                result=review_quantity_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
+            self.add_message("System",f"Review recorded: {result['decision']} for engineering result {run['run_id']}. No fact was certified.")
         except Exception as exc:
             messagebox.showerror("Review not recorded",str(exc),parent=self)
 
@@ -447,7 +452,7 @@ class ChatPage(BasePage):
         if not project_id or not self.controller.db:
             return
         window=ctk.CTkToplevel(self)
-        window.title("Saved calculation review records")
+        window.title("Saved engineering review records")
         window.geometry("850x600")
         listings=ctk.CTkScrollableFrame(window)
         listings.pack(fill="both",expand=True,padx=10,pady=10)
@@ -459,15 +464,15 @@ class ChatPage(BasePage):
             run=json.loads(raw)
             box=ctk.CTkFrame(listings)
             box.pack(fill="x",padx=5,pady=5)
-            result=(run.get("result") or {}).get("computed_result") or "No result"
+            result=(run.get("result") or {}).get("computed_result") or (run.get("result") or {}).get("summary") or "No result"
             detail="\n".join(f"{i['field']}: {i['quote']} | {i['source_path']} | {i['file_version_id']}" for i in run.get("inputs",[]))
             refs="\n".join(f"{r['standard_title']} {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in run.get("references",[]))
-            ctk.CTkLabel(box,text=f"{run['phase']} {run['formula_id']} | {result} | {decision or run['state']}\n{note or run['reason']}",wraplength=740,justify="left").pack(anchor="w",padx=8,pady=8)
-            context=run.get("engineering_context") or {}
+            ctk.CTkLabel(box,text=f"{run.get('phase','')} {run.get('formula_id') or (run.get('request_envelope') or {}).get('deliverable','')} | {result} | {decision or run['state']}\n{note or run.get('reason','Interrupted; no automatic replay')}",wraplength=740,justify="left").pack(anchor="w",padx=8,pady=8)
+            context=run.get("engineering_context") or (run.get("request_envelope") or {}).get("context") or {}
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=740,justify="left").pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
-                for label,action in (("Approve stage quantity","APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+                for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey")=="U02" else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)
     def _render_answer_presentation(self, bubble, fallback_text: str, presentation: Dict[str, Any]):
         summary = presentation.get("summary_block") or {}

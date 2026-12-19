@@ -145,9 +145,10 @@ def open_private_reuse_panel(parent,controller):
             for r in history(g):
                 if r["action"]=="REVOKED":
                     choices[f"{r['kind']} | Revoked | {r['record_id'][:12]}"]=r["record_id"]
-            for r in db.execute("""SELECT w.run_id,w.query FROM engineering_work_runs w JOIN engineering_work_reviews v ON v.run_id=w.run_id
+            for r in db.execute("""SELECT w.run_id,w.query,w.payload_json FROM engineering_work_runs w JOIN engineering_work_reviews v ON v.run_id=w.run_id
                    WHERE w.project_id=? AND v.project_id=? AND v.decision='APPROVE' AND w.state='PROPOSED' ORDER BY w.created_at DESC LIMIT 50""",(project,project)).fetchall():
-                runs[f"{r['query'][:80]} | {r['run_id'][:12]}"]=r["run_id"]
+                if (json.loads(r["payload_json"]).get("request_envelope") or {}).get("journey","U03")=="U03":
+                    runs[f"{r['query'][:80]} | {r['run_id'][:12]}"]=r["run_id"]
             for control,vals,initial in ((replace,qtargets,"New record"),(o_replace,outcome_targets,"New record"),
                                         (choose,choices,"Select private record"),(outcome,runs,"Select reviewed result")):
                 control.configure(values=([initial]+list(vals)));control.set(initial)

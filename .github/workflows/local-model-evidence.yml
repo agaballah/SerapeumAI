@@ -3,13 +3,10 @@ on:
   push:
     branches: [task/startup-windows]
     paths:
-      - '.github/workflows/local-model-evidence.yml'
       - 'src/tests/test_real_mounted_model.py'
-      - 'src/application/orchestrators/agent_orchestrator.py'
-      - 'src/application/services/rag_service.py'
-      - 'src/application/services/engineering_quantity_workflow.py'
       - 'src/infra/adapters/model_manager.py'
       - 'src/infra/adapters/llm_service.py'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
