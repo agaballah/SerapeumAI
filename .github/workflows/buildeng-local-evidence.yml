@@ -1,0 +1,82 @@
+name: BuildEng local engineering behavior (Windows CPU)
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/buildeng-local-evidence.yml'
+      - 'src/tests/test_real_buildeng_behavior.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-cpu:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf
+          key: buildeng-olmo2-q5-a6b733f-b10b4a7a0ebe
+      - name: Prepare local-only runtime and pinned public sample model
+        shell: pwsh
+        run: |
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Dependency install failed" }
+          $zip = Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne '60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f') { throw "Pinned CPU runtime unavailable or digest mismatch" }
+          $bin = Join-Path $env:RUNNER_TEMP 'llama-win-cpu-pinned'
+          Expand-Archive $zip $bin
+          $server = Get-ChildItem $bin -Filter llama-server.exe -Recurse | Select-Object -First 1
+          if (!$server) { throw "Verified archive lacked llama-server.exe" }
+          "SERAPEUM_TEST_MODEL_EXE=$($server.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $model = Join-Path $env:RUNNER_TEMP 'OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf'
+          if (!(Test-Path $model)) {
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Irfanuruchi/OLMo-2-1124-7B-BuildEng-GGUF/resolve/a6b733f201fc5034f230c7196310c0dc4c18e8f1/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf' -o $model
+            if ($LASTEXITCODE -ne 0) { throw "Model download failed" }
+          }
+          if ((Get-FileHash $model -Algorithm SHA256).Hash -ne 'b10b4a7a0ebe9455910912c585a5fd6e8984fceb70cd42b495890365df1df4bd') { throw "Model digest mismatch" }
+          "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run real model via mounted production path
+        shell: pwsh
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          $endpoint = 'http://127.0.0.1:19493'
+          $runtime = Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', 'buildeng-olmo2-q5-verified', '--host', '127.0.0.1', '--port', '19493', '-ngl', '0', '-c', '3072', '-t', '4') -PassThru -RedirectStandardOutput runtime.stdout.log -RedirectStandardError runtime.stderr.log
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 90; $i++) {
+              if ($runtime.HasExited) { throw "Runtime exited at startup: $($runtime.ExitCode)" }
+              try { $ready = ((Invoke-RestMethod "$endpoint/health" -TimeoutSec 2).status -eq 'ok') } catch {}
+              if ($ready) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "Local CPU runtime health deadline exceeded" }
+            $inventory = Invoke-RestMethod "$endpoint/v1/models" -TimeoutSec 5
+            if ($inventory.data.id -notcontains 'buildeng-olmo2-q5-verified') { throw "Unexpected served model identity" }
+            $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
+            $env:SERAPEUM_LM_STUDIO_URL = $endpoint
+            $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
+            python -m pytest -v -s --tb=short src/tests/test_real_buildeng_behavior.py --junitxml=local-model-evidence.xml
+            if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
+          } finally {
+            if (!$runtime.HasExited) { Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue }
+            if (Test-Path runtime.stderr.log) { Get-Content runtime.stderr.log -Tail 100 }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: buildeng-local-evidence-report
+          path: |
+            local-model-evidence.xml
+            runtime.stdout.log
+            runtime.stderr.log
+          retention-days: 3
