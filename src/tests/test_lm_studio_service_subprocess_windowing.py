@@ -71,3 +71,27 @@ def test_run_cli_passes_hidden_window_options_to_subprocess(monkeypatch):
     assert captured["kwargs"]["errors"] == "replace"
     assert captured["kwargs"]["timeout"] == 9
     assert captured["kwargs"]["check"] is False
+
+
+def test_unavailable_local_provider_does_not_launch_from_legacy_config(monkeypatch):
+    # Older defaults could set autostart_server=True without user consent.
+    config=SimpleNamespace(get_section=lambda key:{"enabled":True,
+        "url":"http://127.0.0.1:1234","autostart_server":True})
+    monkeypatch.setattr(LMStudioService,"_is_server_reachable",lambda self,*a,**kw:False)
+    def unexpected(*args,**kwargs):
+        raise AssertionError("Provider executable lookup/launch must not run without consent")
+    monkeypatch.setattr(LMStudioService,"_find_lms_cli",unexpected)
+    svc=LMStudioService(config)
+    assert not svc.autostart_server and not svc._startup_attempted
+    svc._ensure_server_running()
+
+
+def test_local_autostart_requires_explicit_boolean_confirmation(monkeypatch):
+    monkeypatch.setattr(LMStudioService,"_is_server_reachable",lambda self,*a,**kw:False)
+    calls=[]
+    monkeypatch.setattr(LMStudioService,"_find_lms_cli",lambda self:calls.append("explicit") or None)
+    for confirmed in ("true",False,True):
+        svc=LMStudioService(SimpleNamespace(get_section=lambda key:{"enabled":True,
+            "url":"http://127.0.0.1:1234","autostart_server":True,"autostart_confirmed":confirmed}))
+        assert svc.autostart_server is (confirmed is True)
+    assert calls==["explicit"]

@@ -5,12 +5,12 @@ lm_studio_service.py â€” LM Studio v1 REST + OpenAI-compat integration (hea
 
 Goals for SerapeumAI:
 - Run without the user opening LM Studio UI
-- Auto-start the LM Studio local server (when possible) via `lms` CLI
+- Detect an already running local server; CLI auto-launch requires explicit opt-in
 - Use LM Studio native v1 REST endpoints (/api/v1/*) for model mgmt + stateful chat
 - Keep OpenAI-compatible streaming behavior for existing stream parsers
 
 Key behavior:
-- If server is not reachable, attempt:
+- If the server is not reachable and explicit auto-launch consent is set, attempt:
     1) `lms daemon up` (best-effort)
     2) `lms server start --port <port>` (best-effort)
   Then re-check until reachable or timeout.
@@ -22,7 +22,8 @@ Config keys (lm_studio section):
 - profiles: { qa: {...}, vision_extraction: {...} }
 
 Optional headless controls:
-- autostart_server: true|false            # default true
+- autostart_server: true|false            # default false
+- autostart_confirmed: true|false         # explicit opt-in, default false
 - start_daemon: true|false                # default true
 - start_server: true|false                # default true
 - startup_timeout_s: 45                   # default 45
@@ -89,7 +90,8 @@ class LMStudioService:
         self.profiles: Dict[str, Dict[str, Any]] = dict(lm_config.get("profiles", {}) or {})
 
         # Headless / auto-start controls
-        self.autostart_server: bool = bool(lm_config.get("autostart_server", True))
+        self.autostart_server: bool = (lm_config.get("autostart_server") is True and
+                                      lm_config.get("autostart_confirmed") is True)
         self.start_daemon: bool = bool(lm_config.get("start_daemon", True))
         self.start_server: bool = bool(lm_config.get("start_server", True))
         self.startup_timeout_s: int = int(lm_config.get("startup_timeout_s", 45))

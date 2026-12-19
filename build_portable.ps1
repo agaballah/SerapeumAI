@@ -44,6 +44,10 @@ Write-Host "[SerapeumAI] Building independent IFC reader..."
 py -m scripts.build_ifc_reader
 if ($LASTEXITCODE -ne 0) { throw "App-local IFC reader build failed" }
 
+$PackageRoot = Split-Path -Parent $ExePath
+foreach ($notice in @("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")) {
+    Copy-Item -LiteralPath (Join-Path $RepoRoot $notice) -Destination (Join-Path $PackageRoot $notice) -Force
+}
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"
 Get-Item $ExePath | Select-Object FullName, Length, LastWriteTime

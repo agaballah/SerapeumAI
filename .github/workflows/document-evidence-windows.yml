@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/document-evidence-windows.yml'
       - 'src/infra/adapters/model_router.py'
+      - 'src/infra/adapters/lm_studio_service.py'
+      - 'src/tests/test_lm_studio_service_subprocess_windowing.py'
       - 'src/tests/test_runtime_model_router_selected_model_authority.py'
       - 'src/tests/test_document_evidence_native_windows.py'
       - 'src/tests/test_exact_version_inspector.py'

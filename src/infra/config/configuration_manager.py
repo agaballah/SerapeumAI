@@ -93,7 +93,8 @@ def _builtin_defaults() -> Dict[str, Any]:
             "url": "http://127.0.0.1:1234",
 
             # Headless control defaults (service may use these)
-            "autostart_server": True,
+            "autostart_server": False,
+            "autostart_confirmed": False,
             "start_daemon": True,
             "start_server": True,
             "startup_timeout_s": 90,

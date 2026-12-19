@@ -56,6 +56,14 @@ jobs:
           $exeSha = (Get-FileHash $exe).Hash
           "zip_sha=$zipSha`nexe_sha=$exeSha" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "Commit: $env:GITHUB_SHA`nZIP: $zipSha`nEXE: $exeSha" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          py -3.12 scripts/package_dependency_inventory.py startup-candidate.zip --build-dir build --commit $env:GITHUB_SHA --output startup-dependency-evidence.json
+          if ($LASTEXITCODE -ne 0) { throw "Detached package dependency inventory failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: startup-candidate-dependency-evidence
+          path: startup-dependency-evidence.json
+          retention-days: 5
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: branch-only-startup-candidate
