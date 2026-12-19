@@ -1,0 +1,109 @@
+name: Public discovery and exact inspector packaged acceptance
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/discovery-packaged.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-public-discovery:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      # Exact production base 547cd47; public DOI metadata and immutable source regression.
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50422029994'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify identical detached candidate
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne 'E7407A9E3B55412B4680D5BD6F6F8E0A55E37FAB9D1D9A8CC9F4B934883ED445') { throw "Base zip hash mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'BE387BBBCC9F90D8092EFA3DD250E17829800C250F0AF682C6BDD518BD3DF616') { throw "Base app hash mismatch" }
+      - name: Prepare independent GUI and real CAD/BIM fixture dependencies
+        shell: pwsh
+        run: |
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
+      - name: Actual public-only query permission, source metadata, reopen and restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_DISCOVERY_GUI="1"
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Public discovery acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-discovery-packaged-evidence
+          path: evidence/
+          retention-days: 3
+  real-exact-inspector:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      # Exact production base 547cd47; public DOI metadata and immutable source regression.
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: '50422029994'
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify identical detached candidate
+        shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne 'E7407A9E3B55412B4680D5BD6F6F8E0A55E37FAB9D1D9A8CC9F4B934883ED445') { throw "Base zip hash mismatch" }
+          Expand-Archive candidate/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'BE387BBBCC9F90D8092EFA3DD250E17829800C250F0AF682C6BDD518BD3DF616') { throw "Base app hash mismatch" }
+      - name: Prepare independent GUI and real CAD/BIM fixture dependencies
+        shell: pwsh
+        run: |
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
+      - name: Actual exact source inspector and archived rendering regression
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_EXACT_INSPECTOR_GUI="1"
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "Exact inspector acceptance failed" }
+      - name: Collect project logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
+          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-inspector-packaged-evidence
+          path: evidence/
+          retention-days: 3

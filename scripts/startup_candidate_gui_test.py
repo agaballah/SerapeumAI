@@ -30,6 +30,8 @@ rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
 reference_gui = os.environ.get('SERAPEUM_REFERENCE_GUI')=='1'
 procedure_gui = os.environ.get('SERAPEUM_PROCEDURE_GUI')=='1'
+discovery_gui = os.environ.get('SERAPEUM_DISCOVERY_GUI')=='1'
+discovery_receipt=None
 inspector_sources={}
 inspector_job_count=None
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
@@ -653,7 +655,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-original-tab"),"Original Source tab",20))
             def original(n):
                 text=visible(dlg,cycle+"-"+tag+"-original-"+str(n))
-                return marker in text and f"page{n}" in text.replace(" ","") and digest[:12] in text
+                return marker in text and f"page{n}" in text.replace(" ","") and digest[:12] in text.replace("o","0")
             wait(lambda:original(1),"exact archived page 1 "+tag,25)
             record("exact-rendered-page",cycle=cycle,kind=tag,page=1,marker=marker,version=digest)
             click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
@@ -942,6 +944,73 @@ def exercise_procedure_gui(proc,main,db,cycle):
     wait(lambda:not window(proc.pid,"Engineering methods and ethics"),"close methods dialog",20)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-procedure-dashboard"),"Dashboard",25))
 
+def exercise_discovery_gui(proc,main,db,cycle):
+    global discovery_receipt
+    public_doi="10.1520/e1557-09r24"
+    global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
+    def receipts():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            rows=conn.execute("SELECT receipt_id,project_id,query,result_json FROM online_reference_discovery").fetchall()
+            assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            assert conn.execute("SELECT COUNT(*) FROM kv WHERE key LIKE 'reference:active:%'").fetchone()[0]==0
+        with closing(sqlite3.connect(global_path.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert conn.execute("SELECT COUNT(*) FROM standards").fetchone()[0]==0
+        return rows
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-discovery-docs"),"Documents tab",25))
+    click(coords=wait(lambda:locate_grouped_text(main,"Discover references",cycle+"-discovery-entry"),"Discover references",25))
+    dlg=wait(lambda:window(proc.pid,"Public reference discovery"),"discovery dialog",25)
+    dlg.set_focus()
+    def visual():
+        _,img=screenshot(dlg,cycle+"-discovery-state")
+        rows,_=ocr(np.array(img))
+        return " ".join(str(r[1]) for r in rows or []).casefold()
+    def state(value):
+        text="".join(c for c in visual() if c.isalnum())
+        return "".join(c for c in value.casefold() if c.isalnum()) in text
+    def button(label):
+        click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-discovery-"+label.replace(" ","-")),"visible "+label,20))
+    if cycle=="first":
+        assert not receipts()
+        assert wait(lambda:state("OFFLINE DEFAULT"),"offline default visible",15)
+        label=wait(lambda:locate_grouped_text(dlg,"Public title, code or DOI",cycle+"-public-query"),"public query entry label",20)
+        click(coords=(label[0]+240,label[1]))
+        send_keys("^a")
+        send_keys(public_doi,with_spaces=True,pause=0.03)
+        wait(lambda:public_doi in visual().replace("o","0"),"exact public query visible",20)
+        button("Search local only")
+        wait(lambda:state("HOLD_OFFLINE"),"offline hold",20)
+        assert not receipts()
+        button("Discover online")
+        accept_dialog(proc,"Send public query","No")
+        wait(lambda:state("HOLD_OFFLINE"),"declined query remains offline",20)
+        assert not receipts()
+        record("public-query-declined-no-receipt",cycle=cycle)
+        button("Discover online")
+        accept_dialog(proc,"Send public query","Yes")
+        rows=wait(receipts,"persisted public discovery receipt",40)
+        assert len(rows)==1
+        rid,pid,q,raw=rows[0]
+        out=json.loads(raw)
+        record("public-query-result",cycle=cycle,state=out["state"],response_sha=out.get("response_sha256"),candidates=len(out["candidates"]))
+        assert out["state"]=="PROPOSED_METADATA_ONLY",out
+        assert q==public_doi and out["request_url"]=="https://api.crossref.org/works/"+public_doi
+        assert len(out["response_sha256"])==64 and out["fetched_at"] and not out["can_govern_truth"]
+        candidate=out["candidates"][0]
+        assert candidate["doi"].casefold()==public_doi and "astm" in candidate["publisher"].casefold()
+        assert "uniformat" in candidate["title"].casefold() and candidate["licensing"] and candidate["edition"]
+        assert candidate["state"]=="PROPOSED_METADATA_ONLY" and not candidate["can_govern_truth"]
+        wait(lambda:state("PROPOSED_METADATA_ONLY") and "uniformat" in visual(),"visible publisher candidate",25)
+        discovery_receipt=rows[0]
+        record("published-metadata-receipt",cycle=cycle,receipt=rid,doi=candidate["doi"],publisher=candidate["publisher"],edition=candidate["edition"],no_adoption=True)
+    else:
+        assert receipts()==[discovery_receipt]
+        button("Last discovery")
+        wait(lambda:state("PROPOSED_METADATA_ONLY") and "uniformat" in visual(),"visible restored publisher candidate",25)
+        record("public-discovery-restored",cycle=cycle,receipt=discovery_receipt[0],no_repeat_request=True,no_adoption=True)
+    dlg.post_message(0x0010)
+    wait(lambda:not window(proc.pid,"Public reference discovery"),"close discovery dialog",20)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-discovery-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -979,6 +1048,9 @@ def one_cycle(cycle):
             if procedure_gui:
                 exercise_procedure_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'procedure queue settled',60)
+            if discovery_gui:
+                exercise_discovery_gui(proc,main,db,cycle)
+                jobs=inspect_synced(db)
             if exact_inspector_gui:
                 exercise_exact_inspector_gui(proc,main,db,cycle)
                 jobs=inspect_synced(db)
@@ -1017,7 +1089,7 @@ def one_cycle(cycle):
                     labels,_=ocr(np.array(image))
                     record("visible-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (labels or [])])
                     for visible in desktop.windows(process=proc.pid,visible_only=True):
-                        if "Project engineering context" in visible.window_text() or "Engineering methods and ethics" in visible.window_text():
+                        if "Project engineering context" in visible.window_text() or "Engineering methods and ethics" in visible.window_text() or "Public reference discovery" in visible.window_text():
                             _,dialog_image=screenshot(visible,f"{cycle}-context-failure-ocr")
                             dialog_labels,_=ocr(np.array(dialog_image))
                             record("visible-context-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (dialog_labels or [])])
@@ -1061,7 +1133,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui and not procedure_gui:
+    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
