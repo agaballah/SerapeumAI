@@ -8,7 +8,14 @@ from src.application.services.cad_chat_service import (
 )
 
 
-def run_mounted_chat_query(controller: Any, query: str) -> Dict[str, Any]:
+def is_engineering_chat_query(query: str) -> bool:
+    from src.application.services.engineering_document_workflow import revision_intent,requirement_intent
+    from src.application.services.engineering_boq_workflow import boq_intent
+    from src.application.services.engineering_schedule_workflow import schedule_revision_intent
+    from src.application.services.engineering_quantity_workflow import calculation_intent
+    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent))
+
+def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None) -> Dict[str, Any]:
     """
     Canonical mounted Expert Chat runtime path.
 
@@ -27,10 +34,7 @@ def run_mounted_chat_query(controller: Any, query: str) -> Dict[str, Any]:
     # ── CAD intent shortcut (Iter-4 desktop wiring) ─────────────────
     # CAD questions are answered deterministically from project
     # `cad_*` tables; we never invent structural facts in the LLM.
-    from src.application.services.engineering_document_workflow import revision_intent,requirement_intent
-    from src.application.services.engineering_boq_workflow import boq_intent
-    from src.application.services.engineering_schedule_workflow import schedule_revision_intent
-    if not (revision_intent(query) or requirement_intent(query) or boq_intent(query) or schedule_revision_intent(query)) and is_cad_intent(query) and project_id and db is not None:
+    if not is_engineering_chat_query(query) and is_cad_intent(query) and project_id and db is not None:
         result = answer_cad_question(db, project_id, query)
         if isinstance(result, dict) and result.get("answer"):
             return result
@@ -57,19 +61,19 @@ def run_mounted_chat_query(controller: Any, query: str) -> Dict[str, Any]:
     # Mounted imported-date selector is informational only by contract.
     # Do not pass snapshot-like UI state into the mounted sourced answer path.
     job_manager = getattr(controller, "job_manager", None)
-    if job_manager and hasattr(job_manager, "interactive_session"):
-        with job_manager.interactive_session():
-            result = orchestrator.answer_question(
-                query=query,
-                project_id=project_id,
-                snapshot_id=None,
-            )
-    else:
-        result = orchestrator.answer_question(
-            query=query,
-            project_id=project_id,
-            snapshot_id=None,
-        )
+    from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+    def answer():
+        return orchestrator.answer_question(query=query,project_id=project_id,snapshot_id=None)
+    try:
+        with engineering_control(cancel,progress):
+            if job_manager and hasattr(job_manager, "interactive_session"):
+                with job_manager.interactive_session():
+                    result=answer()
+            else:
+                result=answer()
+    except EngineeringWorkCancelled as exc:
+        result={"answer":str(exc),"citations":[],"supporting_only":True,
+                "mode":"refused","engineering_work_run":exc.payload}
 
     if not isinstance(result, dict):
         return {

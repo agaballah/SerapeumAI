@@ -2,10 +2,11 @@ import customtkinter as ctk
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 import threading
+from types import SimpleNamespace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query,is_engineering_chat_query
 from src.ui.pages.base_page import BasePage
 from src.ui.styles.theme import Theme
 from src.ui.widgets.fact_lineage_popup import FactLineagePopup
@@ -23,6 +24,7 @@ class ChatPage(BasePage):
         self.feedback_events: List[Dict[str, Any]] = []
         self._last_user_query = ""
         self._chat_session_token = 0
+        self._engineering_cancel=None
         self._wrapped_message_labels=[]
         self.bind("<Configure>", self._resize_message_text, add="+")
 
@@ -83,7 +85,10 @@ class ChatPage(BasePage):
             text_color=Theme.TEXT_MUTED,
             font=("Segoe UI", 11, "italic"),
         )
-        self.lbl_processing.grid(row=2, column=0, columnspan=3, sticky="ew", padx=12, pady=(0, 4))
+        self.lbl_processing.grid(row=2, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 4))
+        self.btn_cancel_request=ctk.CTkButton(self.frame_input,text="Cancel request",width=115,command=self._cancel_engineering_request)
+        self.btn_cancel_request.grid(row=2,column=2,sticky="e",padx=12,pady=(0,4))
+        self.btn_cancel_request.grid_remove()
         ctk.CTkButton(self.frame_input,text="Saved calculation reviews",command=self.show_saved_engineering_reviews).grid(row=3,column=0,columnspan=3,sticky="w",padx=12,pady=4)
 
         ctk.CTkButton(self.frame_input,text="Engineering context",command=self.show_engineering_context).grid(row=3,column=2,sticky="e",padx=12,pady=4)
@@ -192,6 +197,16 @@ class ChatPage(BasePage):
         else:
             self.lbl_processing.configure(text="")
 
+    def _cancel_engineering_request(self):
+        if self._engineering_cancel:
+            self._engineering_cancel.set()
+            self.lbl_processing.configure(text="Cancellation requested. Waiting for the current safe step.")
+            self.btn_cancel_request.configure(state="disabled")
+
+    def _clear_engineering_control(self):
+        self._engineering_cancel=None
+        self.btn_cancel_request.grid_remove()
+
     def _show_welcome_message(self):
         project_id = getattr(self.controller, "active_project_id", None)
         if project_id:
@@ -201,6 +216,9 @@ class ChatPage(BasePage):
         self.add_message("System", message)
 
     def reset_view(self):
+        if self._engineering_cancel:
+            self._engineering_cancel.set()
+        self._clear_engineering_control()
         self._chat_session_token += 1
         self._last_user_query = ""
         self.feedback_events = []
@@ -265,6 +283,8 @@ class ChatPage(BasePage):
         self.add_message("System", f"Error: {str(error)}")
 
     def send_message(self, event=None):
+        if self._engineering_cancel:
+            return
         msg = (self.entry_msg.get() or "").strip()
         if not msg and not self.attached_files:
             return
@@ -282,9 +302,22 @@ class ChatPage(BasePage):
         if self.controller.orchestrator:
             request_token = self._chat_session_token
             request_project_id = getattr(self.controller, "active_project_id", None)
+            mounted=SimpleNamespace(active_project_id=request_project_id,db=self.controller.db,
+                                    orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None))
+            cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
+            if cancel:
+                self._engineering_cancel=cancel
+                self.btn_cancel_request.configure(state="normal")
+                self.btn_cancel_request.grid()
+            def progress(run_id,stage):
+                def show():
+                    if self._is_current_chat_request(request_token,request_project_id) and cancel is self._engineering_cancel and not cancel.is_set():
+                        text=stage.replace("_"," ").capitalize()
+                        self.lbl_processing.configure(text="Engineering request: "+text)
+                if cancel:self.safe_ui_after(0,show)
             def _ask():
                 try:
-                    res = run_mounted_chat_query(self.controller, msg)
+                    res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None)
                     ans = res.get("answer", "No response from brain.")
                     presentation = res.get("answer_presentation")
                     candidate_fact_suggestions = res.get("candidate_fact_suggestions", [])
@@ -293,7 +326,10 @@ class ChatPage(BasePage):
                     def _deliver():
                         if not self._is_current_chat_request(request_token, request_project_id):
                             return
-                        self._set_processing(False)
+                        if cancel is not None and cancel is self._engineering_cancel:
+                            self._clear_engineering_control()
+                        if self._engineering_cancel is None:
+                            self._set_processing(False)
                         self.add_message(
                             "Serapeum",
                             ans,
@@ -306,7 +342,8 @@ class ChatPage(BasePage):
                     self.safe_ui_after(0, _deliver)
                 except Exception as e:
                     def _err(e=e):
-                        self._set_processing(False)
+                        if self._is_current_chat_request(request_token,request_project_id) and cancel is not None and cancel is self._engineering_cancel:
+                            self._clear_engineering_control()
                         self._deliver_chat_error(request_token, request_project_id, e)
                     self.safe_ui_after(0, _err)
             threading.Thread(target=_ask, daemon=True).start()
@@ -798,6 +835,8 @@ class ChatPage(BasePage):
             pass
 
     def on_app_close(self):
+        if self._engineering_cancel:
+            self._engineering_cancel.set()
         super().on_app_close()
 
     def open_citation(self, fact_id):

@@ -6,12 +6,29 @@ Domain workflows supply their own exact evidence and independent checks.
 """
 import json
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from src.application.tools.tool_invocation_contract import ToolInvocationRequest
 from src.application.tools.tool_execution_orchestrator import execute_tool_with_audit
 from src.application.tools.tool_execution_audit_sink import InMemoryToolExecutionAuditSink
 
 STAGES=("RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED")
 TERMINAL=("PROPOSED","HOLD")
+_CONTROL=ContextVar("engineering_request_control",default=None)
+
+class EngineeringWorkCancelled(Exception):
+    def __init__(self,payload):
+        super().__init__(payload["reason"])
+        self.payload=payload
+
+@contextmanager
+def engineering_control(cancel=None,progress=None):
+    token=_CONTROL.set((cancel,progress))
+    try:
+        yield
+    finally:
+        _CONTROL.reset(token)
+
 
 class EngineeringRequest:
     def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None):
@@ -26,6 +43,7 @@ class EngineeringRequest:
         self.max_calls=max_calls
         self.stage="RECEIVED"
         self.terminal=False
+        self.control=_CONTROL.get()
         self.data={"contract_version":1,"journey":journey,"intent":intent,"deliverable":deliverable,
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
@@ -35,6 +53,22 @@ class EngineeringRequest:
         db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
                    (self.run_id,project_id,query,"IN_PROGRESS",json.dumps(self._partial(),ensure_ascii=False),db._ts()))
         db.commit()
+        self._notify()
+        self._checkpoint()
+
+    def _notify(self):
+        if self.control and self.control[1]:
+            self.control[1](self.run_id,self.stage)
+
+    def _checkpoint(self):
+        if not self.control or not self.control[0] or not self.control[0].is_set():
+            return
+        reason="Cancelled before completing the engineering request. No result was approved. Start a new request to retry."
+        payload=self._partial()
+        payload.update(state="HOLD",reason=reason,result=None,engineering_context=self.data["context"],
+                       inputs=self.data["evidence_plan"],references=[],tool_results=[])
+        self._finish("HOLD",payload,classification="CANCELLED_BY_OPERATOR",holds=[reason])
+        raise EngineeringWorkCancelled(payload)
 
     def _partial(self):
         return {"run_id":self.run_id,"project_id":self.project_id,"state":"IN_PROGRESS",
@@ -46,14 +80,17 @@ class EngineeringRequest:
         self.db.commit()
 
     def advance(self,stage,**values):
+        self._checkpoint()
         if self.terminal or STAGES.index(stage)!=STAGES.index(self.stage)+1:
             raise ValueError("Invalid engineering task transition")
         self.data.update(values)
         self.stage=stage
         self.data["transitions"].append({"stage":stage,"at":self.db._ts()})
         self._save()
+        self._notify()
 
     def execute(self,tool_id,args):
+        self._checkpoint()
         if self.terminal or self.stage!="EXECUTING":
             raise ValueError("Tool execution requires bound evidence and valid stage")
         if len(self.data["attempts"])>=self.max_calls:
@@ -82,6 +119,10 @@ class EngineeringRequest:
             self._save()
 
     def finish(self,state,payload,*,classification,holds):
+        self._checkpoint()
+        return self._finish(state,payload,classification=classification,holds=holds)
+
+    def _finish(self,state,payload,*,classification,holds):
         if self.terminal or state not in TERMINAL:
             raise ValueError("Invalid terminal engineering state")
         if state=="PROPOSED" and (self.stage!="CHECKED" or not payload.get("result")):

@@ -50,8 +50,22 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
         refs.pin_standard("offline",chosen["id"],global_db,ref_id)
         conflict=run_mounted_chat_query(controller,"Construction calculate room volume for plant room.")
         assert conflict["engineering_work_run"]["state"]=="HOLD" and planner.calls==0
+        from threading import Event
+        cancel=Event()
+        stages=[]
+        def progress(run,stage):
+            stages.append((run,stage))
+            if stage=="EVIDENCE_BOUND":cancel.set()
+        stopped=run_mounted_chat_query(controller,query,cancel=cancel,progress=progress)["engineering_work_run"]
+        assert stopped["state"]=="HOLD" and stopped["result"] is None
+        assert not stopped["can_govern_truth"] and not stopped["request_envelope"]["attempts"]
+        assert [s for _,s in stages]==["RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND"]
+        assert {r for r,_ in stages}=={stopped["run_id"]}
+        assert stopped["request_envelope"]["classification"]=="CANCELLED_BY_OPERATOR"
+        assert db.execute("SELECT state FROM engineering_work_runs WHERE run_id=?",(stopped["run_id"],)).fetchone()[0]=="HOLD"
         response=run_mounted_chat_query(controller,query)
         work=response["engineering_work_run"]
+        assert work["run_id"]!=stopped["run_id"]
         assert work["state"]=="PROPOSED",work
         assert work["engineering_context"]==ctx
         assert work["result"]["computed_result"]=="30" and work["can_govern_truth"] is False
