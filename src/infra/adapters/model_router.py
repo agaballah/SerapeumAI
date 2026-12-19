@@ -455,7 +455,12 @@ class ModelRouter:
             "universal",
         }
 
-        keys = [f"models.{task}.model"]
+        keys = []
+        if task in analysis_family:
+            keys.append("runtime.selected_analysis_model")
+        if task in chat_family:
+            keys.append("runtime.selected_chat_model")
+        keys.append(f"models.{task}.model")
         if task in analysis_family:
             keys.append("models.analysis.model")
         if task in chat_family:
@@ -464,7 +469,7 @@ class ModelRouter:
 
         for key in keys:
             v = self._cfg_get(key, None)
-            if isinstance(v, str) and v.strip():
+            if isinstance(v, str) and v.strip() and v.strip().lower()!="auto":
                 return v.strip()
 
         return None

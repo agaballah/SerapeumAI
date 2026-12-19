@@ -4,6 +4,8 @@ on:
     branches: [task/startup-windows]
     paths:
       - '.github/workflows/document-evidence-windows.yml'
+      - 'src/infra/adapters/model_router.py'
+      - 'src/tests/test_runtime_model_router_selected_model_authority.py'
       - 'src/tests/test_document_evidence_native_windows.py'
       - 'src/tests/test_exact_version_inspector.py'
       - 'src/application/services/file_inspector_presentation.py'

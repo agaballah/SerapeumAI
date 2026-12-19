@@ -74,3 +74,24 @@ def test_auto_can_still_fall_back_to_publish_default_when_available():
     chosen = router.get_best_model("analysis")
 
     assert chosen == "qwen2.5-coder-7b-instruct"
+
+
+def test_explicit_runtime_selection_beats_legacy_task_and_publish_alias():
+    router = _router({
+        "runtime.selected_chat_model": "qwen/qwen3.5-9b",
+        "runtime.selected_analysis_model": "nvidia/nemotron-3-nano-4b",
+        "models.universal.model": "qwen2.5-coder-7b-instruct",
+        "models.qa.model": "qwen2.5-coder-7b-instruct",
+        "models.analysis.model": "qwen2.5-coder-7b-instruct",
+    })
+    router.cache["universal"]=("qwen2.5-coder-7b-instruct",9999999999)
+    assert router.get_best_model("universal")=="qwen/qwen3.5-9b"
+    assert router.get_best_model("qa")=="qwen/qwen3.5-9b"
+    assert router._get_configured_model("analysis")=="nvidia/nemotron-3-nano-4b"
+    assert router._get_configured_model("vision")=="qwen2.5-coder-7b-instruct"
+
+
+def test_legacy_auto_role_uses_explicit_compatible_family_value():
+    router=_router({"runtime.selected_chat_model":"auto","models.universal.model":"auto",
+                    "models.chat.model":"qwen/qwen3.5-9b"})
+    assert router.get_best_model("universal")=="qwen/qwen3.5-9b"

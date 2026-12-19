@@ -7,6 +7,7 @@ on:
       - 'src/tests/test_real_mounted_model.py'
       - 'src/infra/adapters/model_manager.py'
       - 'src/infra/adapters/llm_service.py'
+      - 'src/infra/adapters/model_router.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -67,7 +68,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --tb=short src/tests/test_real_mounted_model.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
           } finally {
             if (!$runtime.HasExited) { Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue }
