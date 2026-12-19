@@ -41,6 +41,7 @@ class DocumentsPage(BasePage):
         method_row.pack(fill="x")
         ctk.CTkButton(method_row,text="Methods & ethics",width=140,command=self._open_procedures).pack(side="left",padx=6,pady=(0,5))
         ctk.CTkButton(method_row,text="Discover references",width=150,command=self._open_discovery).pack(side="left",padx=6,pady=(0,5))
+        ctk.CTkButton(method_row,text="Private reuse",width=125,command=self._open_private_reuse).pack(side="left",padx=6,pady=(0,5))
         
         # Header Section
         self.frame_header = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
@@ -170,6 +171,10 @@ class DocumentsPage(BasePage):
         if path:
             self._submit_import(path,True,manager,project)
             self._switch_scope("Global Standards")
+
+    def _open_private_reuse(self):
+        from src.ui.pages.private_reuse_panel import open_private_reuse_panel
+        open_private_reuse_panel(self,self.controller)
 
     def _open_discovery(self):
         from src.ui.pages.online_reference_panel import open_online_reference_panel
