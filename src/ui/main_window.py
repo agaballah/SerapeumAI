@@ -56,7 +56,20 @@ class MainApp(ctk.CTk):
     def __init__(self, root_dir: str = None, app_root: str | None = None):
         super().__init__()
         self.title("Serapeum AI | Engineering Truth Engine")
-        self.geometry("1400x900")
+        # The default 1400x900 logical window used to extend beyond small
+        # laptop/CI screens, hiding the send button and review controls.
+        scale=max(1.0,float(getattr(self,"_get_window_scaling",lambda:1.0)()))
+        screen_w,screen_h=self.winfo_screenwidth(),self.winfo_screenheight()
+        if screen_w<1400*scale+20 or screen_h<900*scale+70:
+            if os.name=="nt":
+                try:
+                    self.state("zoomed")
+                except Exception:
+                    self.geometry(f"{max(640,int((screen_w-25)/scale))}x{max(460,int((screen_h-90)/scale))}+0+0")
+            else:
+                self.geometry(f"{max(640,int((screen_w-25)/scale))}x{max(460,int((screen_h-90)/scale))}+0+0")
+        else:
+            self.geometry("1400x900")
         self.protocol("WM_DELETE_WINDOW", self._on_app_close)
         self._is_closing = False
         self._after_ids: set[str] = set()

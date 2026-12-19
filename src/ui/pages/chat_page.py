@@ -23,6 +23,8 @@ class ChatPage(BasePage):
         self.feedback_events: List[Dict[str, Any]] = []
         self._last_user_query = ""
         self._chat_session_token = 0
+        self._wrapped_message_labels=[]
+        self.bind("<Configure>", self._resize_message_text, add="+")
 
         self.scroll_chat = ctk.CTkScrollableFrame(
             self,
@@ -90,8 +92,24 @@ class ChatPage(BasePage):
         self._refresh_engineering_context()
         self._show_welcome_message()
 
+    def _message_wrap(self):
+        return max(180,min(820,self.winfo_width()-100))
+
+    def _resize_message_text(self,event=None):
+        width=self._message_wrap()
+        live=[]
+        for label in self._wrapped_message_labels:
+            try:
+                if label.winfo_exists():
+                    label.configure(wraplength=width)
+                    live.append(label)
+            except tk.TclError:
+                continue
+        self._wrapped_message_labels=live
+
     def on_show(self):
         self._refresh_engineering_context()
+        self._resize_message_text()
 
     def _refresh_engineering_context(self):
         from src.application.services.engineering_context import get_engineering_context,validate_current_context
@@ -347,12 +365,13 @@ class ChatPage(BasePage):
                 bubble,
                 text=text,
                 justify="left",
-                wraplength=820,
+                wraplength=self._message_wrap(),
                 fg=Theme.TEXT_MAIN,
                 bg=bubble_bg,
                 font=Theme.FONT_BODY,
             )
             lbl_text.pack(padx=15, pady=10, anchor="w")
+            self._wrapped_message_labels.append(lbl_text)
             self._bind_copy_context(lbl_text, text)
 
         if attachments:
@@ -456,7 +475,10 @@ class ChatPage(BasePage):
             return
         window=ctk.CTkToplevel(self)
         window.title("Saved engineering review records")
-        window.geometry("850x600")
+        scale=max(1.0,float(getattr(window,"_get_window_scaling",lambda:1.0)()))
+        width=min(850,max(420,int((window.winfo_screenwidth()-30)/scale)))
+        height=min(600,max(360,int((window.winfo_screenheight()-90)/scale)))
+        window.geometry(f"{width}x{height}")
         listings=ctk.CTkScrollableFrame(window)
         listings.pack(fill="both",expand=True,padx=10,pady=10)
         rows=self.controller.db.execute("""
@@ -480,10 +502,10 @@ class ChatPage(BasePage):
                             detail+="\n"+side+": "+source_line["location"]+" | "+source_line["text"]
                 elif "project_value" in issue:
                     detail+=f"\nPotential conflict: project {issue['project_value']} {issue['unit']}; reference {issue['reference_value']} {issue['unit']}. Unresolved."
-            ctk.CTkLabel(box,text=f"{run.get('phase','')} {run.get('formula_id') or (run.get('request_envelope') or {}).get('deliverable','')} | {result} | {decision or run['state']}\n{note or run.get('reason','Interrupted; no automatic replay')}",wraplength=740,justify="left").pack(anchor="w",padx=8,pady=8)
+            ctk.CTkLabel(box,text=f"{run.get('phase','')} {run.get('formula_id') or (run.get('request_envelope') or {}).get('deliverable','')} | {result} | {decision or run['state']}\n{note or run.get('reason','Interrupted; no automatic replay')}",wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=8)
             context=run.get("engineering_context") or (run.get("request_envelope") or {}).get("context") or {}
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
-            ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=740,justify="left").pack(anchor="w",padx=8,pady=5)
+            ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
                 for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)

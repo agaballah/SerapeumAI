@@ -1226,9 +1226,16 @@ def document_workflow_review(proc,main,db,journey):
     def chat_tab():
         return locate_text(main,"Chat",journey+"-chat") or locate_grouped_text(main,"Expert Chat",journey+"-expert-chat")
     click(coords=wait(chat_tab,"actual Chat navigation",25))
-    click(coords=wait(lambda:locate_grouped_text(main,"Ask about the project",journey+"-ask"),"actual chat entry",25))
-    send_keys(query,with_spaces=True,pause=0.015)
-    click(coords=wait(lambda:locate_text(main,"Send",journey+"-send"),"Send",25))
+    # Detect the real input row using both visible adjacent controls.
+    # CTk's placeholder may be empty after focus; don't rely on OCR of it.
+    attach=wait(lambda:locate_text(main,"Attach",journey+"-attach"),"Attach control",25)
+    send=wait(lambda:locate_text(main,"Send",journey+"-send"),"Send control",25)
+    assert send[0]-attach[0]>150 and abs(send[1]-attach[1])<20,(attach,send)
+    bounds=main.rectangle();screen=ImageGrab.grab()
+    assert bounds.right<=screen.width+12 and bounds.bottom<=screen.height+12,"Window exceeds visible desktop"
+    point=locate_grouped_text(main,"Ask about the project",journey+"-ask") or ((attach[0]+send[0])//2,attach[1])
+    click(coords=point);send_keys(query,with_spaces=True,pause=0.015)
+    click(coords=send)
     def result():
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             row=conn.execute("SELECT state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY created_at DESC LIMIT 1",(query,)).fetchone()
