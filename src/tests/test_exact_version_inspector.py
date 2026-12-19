@@ -1,5 +1,7 @@
 """Actual worker source/version inspector acceptance, no model or external data."""
 import hashlib
+import os
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -113,4 +115,55 @@ def test_real_dxf_worker_raw_evidence_no_unregistered_builder(tmp_path):
         assert raw.index("WALLS")<raw.index("Full source records:")
         print("DXF_REAL_WORKER_RAW_ONLY_PASS")
     finally:
+        db.close_all_connections()
+
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_FHWA_DRAWING"), reason="Public FHWA engineering drawing not provided")
+def test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate(tmp_path):
+    """Visual reference: FHWA FLH Standard 601-5/M601-5, two sheets, approved 2/2024.
+
+    Page 1 shows customary units (concrete CUYD). Page 2 states
+    millimeters, with 1050/2100 in the metric diameter header.
+    This test qualifies source text and sheet attribution only, not table cells.
+    """
+    upstream=Path(os.environ["SERAPEUM_FHWA_DRAWING"])
+    data=upstream.read_bytes()
+    assert data.startswith(b"%PDF-")
+    path=tmp_path/"FHWA-Standard-601-5.pdf"
+    path.write_bytes(data)
+    digest=hashlib.sha256(data).hexdigest()
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Public drawing sample",root=str(tmp_path))
+    manager=create_manager(db)
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            manager.submit(IngestFileJob("fhwa-public","offline",str(path)))
+            until(lambda: completed(db,0) if db.execute("SELECT COUNT(*) FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()[0]>=2 else None,timeout=120)
+            manager.stop()
+        def inspect(database):
+            pages=database.execute("SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
+            assert [row[0] for row in pages]==[1,2]
+            def compact(text):
+                return re.sub(r"[^a-z0-9]","",text.lower())
+            customary,metric=[compact(row[1] or "") for row in pages]
+            assert "cuyd" in customary and "cuyd" not in metric
+            assert "millimeters" in metric and "millimeters" not in customary
+            assert "1050" in metric and "2100" in metric
+            for page_no in (1,2):
+                info=build_file_inspector_payload(database,file_version_id=digest,page_no=page_no)
+                assert info["file_version_id"]==digest
+                assert f"Page {page_no}" in info["consolidated_review"]
+                assert "VERIFIED_SHA256" in info["consolidated_review"]
+                assert Path(info["archive_path"]).read_bytes()==data
+            assert path.read_bytes()==data
+            assert database.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]==1
+            assert database.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        inspect(db)
+        db.close_all_connections()
+        db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+        inspect(db)
+        print("FHWA_DUAL_UNIT_SHEETS page1=CUYD page2=millimeters reopen=no_reimport SHA256="+digest,flush=True)
+    finally:
+        manager.stop()
         db.close_all_connections()
