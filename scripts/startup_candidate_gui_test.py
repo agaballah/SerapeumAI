@@ -216,6 +216,8 @@ def locate_text(w, text, stage_name):
         accepted = {text.casefold()}
         if text == "Auto-Ingest":
             accepted.add("auto-lngest")
+        if text == "Open Project Folder":
+            accepted.add("openproject folder")
         if normalized in accepted and score >= 0.75:
             return (r.left + int(sum(p[0] for p in quad) / 4),
                     r.top + int(sum(p[1] for p in quad) / 4))
@@ -436,6 +438,10 @@ def exercise_auto_intake(main, db):
     assert count()==2 and inspect_synced(db)==saved
     extra.write_text("AUTOMATICSECOND")
     record("automatic-intake-default-on-change-stop", versions=2, original_unchanged_by_app=True)
+    if not locate_text(main,"Dashboard","automatic-sidebar-top"):
+        from pywinauto.mouse import scroll
+        box=main.rectangle();scroll(coords=(box.left+120,box.top+int(box.height()*.65)),wheel_dist=8)
+        time.sleep(.4)
 
 def seed_interrupted(db):
     # Synthetic crash checkpoint: persist a running INGEST_FILE for the

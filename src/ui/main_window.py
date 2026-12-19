@@ -60,7 +60,9 @@ class MainApp(ctk.CTk):
         # laptop/CI screens, hiding the send button and review controls.
         scale=max(1.0,float(getattr(self,"_get_window_scaling",lambda:1.0)()))
         screen_w,screen_h=self.winfo_screenwidth(),self.winfo_screenheight()
-        if screen_w<1400*scale+20 or screen_h<900*scale+70:
+        self._compact_ui=screen_w<1400*scale+20 or screen_h<900*scale+70
+        self._action_pady=2 if self._compact_ui else 5
+        if self._compact_ui:
             if os.name=="nt":
                 try:
                     self.state("zoomed")
@@ -115,7 +117,7 @@ class MainApp(ctk.CTk):
             logger.error(f"MainApp: Global DB init failed: {e}")
 
         # Layout
-        self.sidebar_width = 320
+        self.sidebar_width = 270 if self._compact_ui else 320
         self.grid_columnconfigure(0, weight=0, minsize=self.sidebar_width)
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -208,19 +210,23 @@ class MainApp(ctk.CTk):
                     logger.debug("Page teardown failed during app close.", exc_info=True)
 
     def _build_sidebar(self):
-        self.frame_sidebar = ctk.CTkFrame(self, width=self.sidebar_width, corner_radius=0, fg_color=Theme.BG_DARKER, border_width=0)
-        self.frame_sidebar.grid(row=0, column=0, sticky="ns")
-        self.frame_sidebar.grid_propagate(False)
-        self.frame_sidebar.grid_columnconfigure(0, weight=1)
-        self.frame_sidebar.grid_rowconfigure(10, weight=1)
+        if self._compact_ui:
+            self.frame_sidebar=ctk.CTkScrollableFrame(self,width=self.sidebar_width-24,corner_radius=0,fg_color=Theme.BG_DARKER,border_width=0)
+            self.frame_sidebar.grid(row=0,column=0,sticky="nsew")
+        else:
+            self.frame_sidebar=ctk.CTkFrame(self,width=self.sidebar_width,corner_radius=0,fg_color=Theme.BG_DARKER,border_width=0)
+            self.frame_sidebar.grid(row=0,column=0,sticky="ns")
+            self.frame_sidebar.grid_propagate(False)
+            self.frame_sidebar.grid_rowconfigure(10,weight=1)
+        self.frame_sidebar.grid_columnconfigure(0,weight=1)
 
         # Logo using standard tk.Label to bypass CTK white-box bug
         self.frame_identity = tk.Frame(self.frame_sidebar, bg=Theme.BG_DARKER)
         self.frame_identity.grid(row=0,column=0,sticky='ew')
-        self.lbl_logo = tk.Label(self.frame_identity, text="SERAPEUM", font=Theme.FONT_H1,
+        self.lbl_logo = tk.Label(self.frame_identity, text="SERAPEUM", font=("Segoe UI",20,"bold") if self._compact_ui else Theme.FONT_H1,
                                  fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKER,
                                  padx=0, pady=0, borderwidth=0, highlightthickness=0)
-        self.lbl_logo.pack(padx=20,pady=(12,3))
+        self.lbl_logo.pack(padx=14,pady=(3,1) if self._compact_ui else (12,3))
 
         self.btn_dashboard = self._nav_btn("Dashboard", "dashboard", 1)
         self.btn_facts = self._nav_btn("Facts", "facts", 2)
@@ -231,7 +237,8 @@ class MainApp(ctk.CTk):
         self.btn_project_context = ctk.CTkButton(self.frame_sidebar,text="Project Context",command=self._open_engineering_context,
                           fg_color=Theme.BG_DARKER,bg_color=Theme.BG_DARKER,border_width=1,border_color=Theme.BG_DARK,
                           text_color=Theme.TEXT_MAIN,hover_color=Theme.BG_DARK,font=Theme.FONT_BODY,anchor="w")
-        self.btn_project_context.grid(row=7,column=0,padx=15,pady=3,sticky="ew")
+        self.btn_project_context.configure(height=24 if self._compact_ui else 28)
+        self.btn_project_context.grid(row=7,column=0,padx=10 if self._compact_ui else 15,pady=1 if self._compact_ui else 3,sticky="ew")
 
         # Primary Action
         # Packet A — State contract freeze:
@@ -311,16 +318,19 @@ class MainApp(ctk.CTk):
 
         self.btn_backup = ctk.CTkButton(self.frame_actions, text="Backup Project", command=self._backup_project)
         self.btn_restore = ctk.CTkButton(self.frame_actions, text="Restore Backup", command=self._restore_project)
-        self.btn_restore.pack(pady=5, padx=20, fill="x")
+        self.btn_restore.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
 
         self.btn_close = ctk.CTkButton(self.frame_actions, text="Close Project",
                                      fg_color=Theme.DANGER_RED, hover_color=Theme.DANGER_DARK,
                                      bg_color=Theme.BG_DARKER,
                                      command=self._close_project)
 
-        self.btn_open.pack(pady=5, padx=20, fill="x")
+        if self._compact_ui:
+            for btn in (self.btn_open,self.btn_runtime_setup,self.btn_sync,self.btn_backup,self.btn_restore,self.btn_close):
+                btn.configure(height=24)
+        self.btn_open.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
         self.lbl_project_hint.pack(pady=(0, 8), padx=20, fill="x")
-        self.btn_runtime_setup.pack(pady=5, padx=20, fill="x")
+        self.btn_runtime_setup.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
         self._update_runtime_controls()
 
         # Bottom Status
@@ -333,10 +343,10 @@ class MainApp(ctk.CTk):
                                   borderwidth=0, highlightthickness=0)
         self.lbl_intake.grid(row=9, column=0, padx=20, sticky="ew")
         self.lbl_intake.bind("<Button-1>", self._show_intake_holds)
-        self.lbl_status.pack(padx=20,pady=(0,3))
+        self.lbl_status.pack(padx=12,pady=(0,2))
         self.lbl_work_status = tk.Label(self.frame_identity,text="Work Status",fg=Theme.TEXT_MUTED,
                                         bg=Theme.BG_DARKER,cursor="hand2")
-        self.lbl_work_status.pack(pady=(0,5))
+        self.lbl_work_status.pack(pady=(0,2) if self._compact_ui else (0,5))
         self.lbl_work_status.bind("<Button-1>", self._show_intake_holds)
 
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
@@ -353,7 +363,8 @@ class MainApp(ctk.CTk):
                            border_width=1, border_color=Theme.BG_DARK,
                            text_color=Theme.TEXT_MAIN, hover_color=Theme.BG_DARK, font=Theme.FONT_BODY,
                            anchor="w")
-        btn.grid(row=row, column=0, padx=15, pady=3, sticky="ew")
+        btn.configure(height=24 if self._compact_ui else 28)
+        btn.grid(row=row,column=0,padx=10 if self._compact_ui else 15,pady=1 if self._compact_ui else 3,sticky="ew")
         return btn
 
     def _build_content_area(self):
@@ -818,11 +829,11 @@ class MainApp(ctk.CTk):
                 self.lbl_project_hint.pack_forget()
             except Exception:
                 logger.debug("Project folder hint hide failed.", exc_info=True)
-            self.btn_sync.pack(pady=5, padx=20, fill="x")
+            self.btn_sync.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
             self.btn_restore.pack_forget()
-            self.btn_backup.pack(pady=5, padx=20, fill="x")
-            self.switch_auto.pack(pady=5, padx=20, anchor="w")
-            self.btn_close.pack(pady=5, padx=20, fill="x")
+            self.btn_backup.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
+            self.switch_auto.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, anchor="w")
+            self.btn_close.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
 
             # Packet A contract: keep imported dates visible as informational
             # project timeline context only. They do not select chat, fact, or answer authority yet.
@@ -894,10 +905,10 @@ class MainApp(ctk.CTk):
             self.btn_backup.pack_forget()
             self.switch_auto.pack_forget()
             if not self.btn_restore.winfo_manager():
-                self.btn_restore.pack(pady=5, padx=20, fill="x")
+                self.btn_restore.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
             self.btn_close.pack_forget()
             if not self.btn_open.winfo_manager():
-                self.btn_open.pack(pady=5, padx=20, fill="x")
+                self.btn_open.pack(pady=self._action_pady, padx=12 if self._compact_ui else 20, fill="x")
             try:
                 if not self.lbl_project_hint.winfo_manager():
                     self.lbl_project_hint.pack(pady=(0, 8), padx=20, fill="x")
