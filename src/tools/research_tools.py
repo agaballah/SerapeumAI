@@ -148,45 +148,14 @@ class WebSearchTool(BaseTool):
 
     @property
     def description(self) -> str:
-        return (
-            "Search the internet for AECO standards, technical benchmarks, or international codes. "
-            "Use this when local project documents don't have the answer for a general technical question."
-        )
+        return "Online discovery requires the engineer's explicit public query in the Documents UI. This model-facing tool never contacts the internet."
 
     def execute(self, query: str, **kwargs) -> Dict[str, Any]:
-        try:
-            print(f"[WebSearch] Querying: {query}")
-            
-            # MOCK IMPLEMENTATION for demonstration
-            if "ANSI-TIA 942" in query:
-                return {
-                    "source": "web_search",
-                    "query": query,
-                    "results": [
-                        {
-                            "title": "ANSI/TIA-942-B (2017)",
-                            "description": "Telecommunications Infrastructure Standard for Data Centers. Specifies minimum requirements for telecommunications infrastructure."
-                        },
-                        {
-                            "title": "Tier III Requirements",
-                            "description": "Requires 'Concurrently Maintainable' infrastructure. Capacities can be serviced without disruption."
-                        },
-                        {
-                            "title": "HVAC Requirements",
-                            "description": "N+1 cooling requirements and humidity ranges (18°C to 27°C)."
-                        }
-                    ]
-                }
-            
-            return {
-                "source": "web_search",
-                "query": query,
-                "results": [],
-                "message": f"No specific online results found for '{query}'."
-            }
-
-        except Exception as e:
-            return {"error": str(e)}
+        # No simulated standards or model-supplied authorization. The separate
+        # human-controlled discovery panel accepts an exact public query.
+        return {"source":"web_search","state":"HOLD_USER_CONFIRMATION","results":[],
+                "message":"Use Discover references to check selected local sources or explicitly approve a public metadata query.",
+                "can_govern_truth":False}
 
     def get_parameters_schema(self) -> Dict[str, Any]:
         return {

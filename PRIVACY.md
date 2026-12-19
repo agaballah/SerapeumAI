@@ -13,6 +13,10 @@ SerapeumAI is designed as a local-first desktop review workspace.
 
 If a user configures external providers or non-default endpoints in the future, that provider may have its own data-handling behavior. The current release-candidate public docs do not claim external-provider privacy guarantees.
 
+## Optional public reference discovery
+
+The Documents UI checks selected local references first. If none matches, you can separately approve sending a public title, code or DOI to Crossref. This sends only the exact text shown in the confirmation, not project files, history, credentials or project identifiers. Do not enter confidential or personal text. Publisher-deposited metadata is recorded locally as a proposed source; the original and its terms require separate review and selection. The model-facing web tool has no automatic network access. Offline or missing responses hold the affected work rather than inventing a source.
+
 ## Project data
 
 Users are responsible for deciding what project documents they import and for protecting confidential project files according to their own project, employer, and client requirements.
