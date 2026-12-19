@@ -1829,8 +1829,93 @@ def exercise_engineering_interruption(db):
                 proc.terminate();proc.wait(timeout=15)
         fixture.shutdown();fixture.server_close()
 
+def prove_actual_packaged_model(db):
+    # Real local inference is isolated from the preceding offline/restore
+    # cycles. The workflow prefetches and verifies binary/model digests.
+    import urllib.request
+    endpoint=os.environ["SERAPEUM_PACKAGED_MODEL_ENDPOINT"]
+    assert endpoint=="http://127.0.0.1:19493"
+    alias=os.environ["SERAPEUM_PACKAGED_MODEL_ALIAS"]
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(endpoint+"/v1/models",timeout=5) as response:
+        assert [d["id"] for d in json.load(response)["data"]]==[alias]
+    env=dict(os.environ,SERAPEUM_LM_STUDIO_URL=endpoint,SERAPEUM_LM_STUDIO_ENABLED="1",
+             SERAPEUM_MODELS_CHAT_MODEL=alias,SERAPEUM_MODELS_UNIVERSAL_MODEL=alias)
+    query="Tender calculate room volume for plant room."
+    def open_chat(cycle):
+        proc=subprocess.Popen([str(exe)],cwd=root,env=env)
+        try:
+            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",35)
+            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
+            warning.post_message(0x0010)
+            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            assert open_project(proc,main,cycle)==db
+            assert inspect_context(db)
+            click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
+            return proc,main
+        except BaseException:
+            if proc.poll() is None:proc.terminate();proc.wait(timeout=15)
+            raise
+    def read_records():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY rowid",(query,)).fetchall()
+    proc=None
+    try:
+        initial=read_records()
+        assert len(initial)==1 and initial[0][1]=="HOLD"
+        proc,main=open_chat("real-model")
+        attach=wait(lambda:locate_text(main,"Attach","real-model-attach"),"Attach",25)
+        send=wait(lambda:locate_text(main,"Send","real-model-send"),"Send",25)
+        point=locate_grouped_text(main,"Ask about the project","real-model-input") or ((attach[0]+send[0])//2,attach[1])
+        click(coords=point);send_keys(query,with_spaces=True,pause=0.015);click(coords=send)
+        def terminal():
+            rows=read_records()
+            return rows[-1] if len(rows)==2 and rows[-1][1] in ("HOLD","PROPOSED") else None
+        run_id,state,raw=wait(terminal,"actual real model U03 result",110)
+        payload=json.loads(raw)
+        record("packaged-real-model-decision",alias=alias,status=state,reason=payload["reason"],
+               proposals=payload.get("model_proposal"),result=(payload.get("result") or {}).get("computed_result"))
+        assert state=="PROPOSED" and payload["result"]["computed_result"]=="30",payload["reason"]
+        assert not payload["can_govern_truth"] and payload["engineering_context"]["stage"]=="TENDER"
+        assert [source["field"] for source in payload["inputs"]]==["length","width","height"]
+        assert all(Path(i["source_path"]).name=="plant_room.txt" for i in payload["inputs"])
+        assert payload["references"][0]["edition"]=="2026"
+        assert len(payload["request_envelope"]["attempts"])==4 and all(a["status"]=="SUCCEEDED" for a in payload["request_envelope"]["attempts"])
+        def approve():
+            return locate_grouped_text(main,"Approve stage quantity","real-quantity-approve")
+        click(coords=wait(approve,"stage-only quantity review control",30))
+        dlg=wait(lambda:window(proc.pid,"Engineer review"),"quantity review reason",25);dlg.set_focus()
+        note="Synthetic real model review only"
+        send_keys(note,with_spaces=True,pause=0.015);send_keys("{ENTER}")
+        def receipt():
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                return conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(run_id,)).fetchone()
+        assert wait(receipt,"saved stage review actual real model",30)==("APPROVE",note)
+        main.post_message(0x0010)
+        assert proc.wait(timeout=30)==0
+        proc,main=open_chat("real-model-reopen")
+        assert read_records()==initial+[(run_id,state,raw)] and receipt()==("APPROVE",note)
+        dlg=open_engineering_history(proc,main,"real-model-recovered")
+        wait(lambda:locate_grouped_text(dlg,"30","real-model-history-quantity") or locate_grouped_text(dlg,"room_volume","real-model-history-type"),"actual quantity record visible",30)
+        close_engineering_history(proc,dlg)
+        record("packaged-real-model-review-recovered",alias=alias,result_m3="30",tool_calls=4,no_replay=True,run_id=run_id)
+        main.post_message(0x0010)
+        assert proc.wait(timeout=30)==0
+    finally:
+        if proc and proc.poll() is None:
+            try:
+                main=window(proc.pid,"Serapeum AI | Engineering Truth Engine")
+                if main:
+                    _,image=screenshot(main,"real-model-gui-failure")
+                    labels,_=ocr(np.array(image))
+                    record("visible-ocr-labels",cycle="packaged-real-model",labels=[str(row[1]) for row in labels or []])
+            finally:
+                proc.terminate();proc.wait(timeout=15)
+
 if private_gui:
     second_private_project()
+if os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"):
+    assert sync_test and quantity_hold_gui
+    prove_actual_packaged_model(restored)
 if os.environ.get("SERAPEUM_ENGINEERING_CANCEL_GUI")=="1":
     assert sync_test and quantity_hold_gui
     exercise_engineering_interruption(restored)
