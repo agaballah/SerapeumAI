@@ -465,7 +465,7 @@ def test_published_faa_revision_cover_text_keeps_both_sources(tmp_path):
 
     urls=(
         "https://www.co.marion.or.us/PW/Planning/Documents/PublicHearings/Revised%20Exhibit%2058-66.pdf",
-        "https://doav.es.virginia.gov/wp-content/uploads/Files/DocumentLibrary/eb_105a_vertiports.pdf",
+        os.environ.get("SERAPEUM_FAA_PUBLIC_2024_URL","https://www.faa.gov/airports/engineering/engineering_briefs/eb_105a_vertiports"),
     )
     variables=("SERAPEUM_FAA_PUBLIC_2022","SERAPEUM_FAA_PUBLIC_2024")
     if not all(os.environ.get(k) for k in variables):
