@@ -15,6 +15,8 @@ on:
       - '.github/workflows/procedure-packaged.yml'
       - '.github/workflows/kaggle-quota-read.yml'
       - 'scripts/startup_candidate_gui_test.py'
+      - 'src/tests/test_msproject_schedule.py'
+      - 'scripts/native_readers/mpp/prepare_fixtures.py'
   workflow_dispatch:
 permissions:
   contents: read

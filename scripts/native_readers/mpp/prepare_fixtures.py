@@ -15,3 +15,9 @@ for name,pins in PINS.items():
         assert hashlib.sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()==pins[index]
         (ROOT/(name+ext)).write_bytes(data)
         print("PINNED_MPP_FIXTURE",name+ext,hashlib.sha256(data).hexdigest())
+
+# Same published authoring case saved in a distinct binary format version.
+name="task-links-project2019-mpp12.mpp"
+data=urllib.request.urlopen(BASE+"task-links/"+name,timeout=120).read()
+assert hashlib.sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()=="1cc610f3dd9c029b35885b9e9843b96da938eb8e"
+(ROOT/"task-links-modern-variant.mpp").write_bytes(data)

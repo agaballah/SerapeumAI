@@ -186,3 +186,56 @@ def test_real_mpp_same_path_revisions_and_corruption(tmp_path):
     finally:
         manager.stop()
         db.close_all_connections()
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_MPP_FIXTURES"),reason="Pinned public binary MPP variant pair")
+def test_mounted_two_binary_mpp_versions_and_derivative_integrity(tmp_path):
+    from types import SimpleNamespace
+    from src.application.services.engineering_schedule_workflow import _read,review_schedule_workflow
+    from src.application.services.file_inspector_presentation import resolve_inspector_version
+    from src.application.services.engineering_context import set_engineering_context
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.rag_service import RAGService
+    from src.application.jobs.ingest_file_job import IngestFileJob
+    from src.application.jobs.extract_job import ExtractJob
+    from uuid import uuid4
+    fixtures=Path(os.environ["SERAPEUM_MPP_FIXTURES"])
+    source=tmp_path/"Programme.mpp"
+    a=fixtures/"task-links-modern-variant.mpp";b=fixtures/"task-links.mpp"
+    shutil.copyfile(a,source);old=sha256_file(source)
+    db=run_ingest(tmp_path,[source])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Public binary format variants")
+        shutil.copyfile(b,source);new=sha256_file(source)
+        assert old!=new
+        jobs=[];manager=SimpleNamespace(submit=jobs.append)
+        IngestFileJob(uuid4().hex,"offline",str(source)).run({"db":db,"manager":manager})
+        for job in list(jobs):
+            if isinstance(job,ExtractJob):job.run({"db":db,"manager":manager})
+        def read(digest):
+            return _read(db,resolve_inspector_version(db,file_version_id=digest))
+        p,q=read(old),read(new)
+        expected,_=decode_schedule(fixtures/"task-links.xml","MSPDI_SOURCE")
+        assert set(p[1])==set(q[1])=={uid for kind,uid,data in expected if kind=="task"}
+        def signatures(rows):
+            keys=("predecessor_uid","successor_uid","type_code","lag_raw","lag_format_code")
+            return sorted(tuple(str(row[k]) for k in keys) for row in rows)
+        assert signatures(p[2])==signatures(q[2])==signatures([v for k,_,v in expected if k=="relation"])
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        query="Compare latest and prior revisions of Programme.mpp."
+        work=run_mounted_chat_query(c,query)["engineering_work_run"]
+        if p[0]==q[0]:
+            assert work["state"]=="PROPOSED" and work["result"]["comparison_scope"]=="SAME_LOGICAL_MPP_DERIVATIVE_REVISIONS",work
+            assert [x["source_sha256"] for x in work["inputs"]]==[old,new]
+            assert not work["result"]["critical_path_computed"] and not work["can_govern_truth"]
+            assert review_schedule_workflow(db,"offline",work["run_id"],"APPROVE","Reviewed binary variants only")["decision"]=="APPROVE"
+        else:
+            assert work["state"]=="HOLD" and "identity changed" in work["reason"],work
+        print("MPP_BINARY_PAIR",work["state"],"same_native_identity",p[0]==q[0],"tasks",len(q[1]),"dependency_links",len(q[2]))
+        meta=json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(new,)).fetchone()[0])
+        derivative=Path(db.root_dir)/meta["derivative_archive_relpath"]
+        derivative.write_bytes(b"synthetic corrupt derivative")
+        corrupt=run_mounted_chat_query(c,query)["engineering_work_run"]
+        assert corrupt["state"]=="HOLD" and "derivative archive" in corrupt["reason"],corrupt
+        assert sha256_file(source)==new
+    finally:db.close_all_connections()
