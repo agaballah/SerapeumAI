@@ -1,0 +1,55 @@
+"""Mounted XER schedule review of actual native archive revisions."""
+import hashlib
+from types import SimpleNamespace
+from uuid import uuid4
+import pytest
+from src.tests.test_engineering_document_workflow import run_ingest
+from src.tests.test_p6_relation_fidelity import XER_WITH_PARALLEL_RELATIONS
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.jobs.extract_job import ExtractJob
+from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+from src.application.services.rag_service import RAGService
+from src.application.services.engineering_context import set_engineering_context
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.application.services.engineering_schedule_workflow import review_schedule_workflow
+
+def revise(db,path,text):
+    path.write_text(text,encoding="latin-1")
+    jobs=[];manager=SimpleNamespace(submit=jobs.append)
+    IngestFileJob(uuid4().hex,"offline",str(path)).run({"db":db,"manager":manager})
+    for job in list(jobs):
+        if isinstance(job,ExtractJob):job.run({"db":db,"manager":manager})
+
+def test_schedule_issue_register_and_stale_review(tmp_path):
+    path=tmp_path/"Programme.xer"
+    calendar="%T\tCALENDAR\n%F\tclndr_id\tclndr_name\n%R\tCAL1\tFive day\n"
+    initial=XER_WITH_PARALLEL_RELATIONS+calendar
+    path.write_text(initial,encoding="latin-1")
+    old=hashlib.sha256(path.read_bytes()).hexdigest()
+    db=run_ingest(tmp_path,[path])
+    try:
+        ctx=set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        q="Compare latest and prior revisions of Programme.xer."
+        held=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert held["state"]=="HOLD" and "Prior revision unavailable" in held["reason"],held
+        changes=initial.replace("2026-01-10","2026-01-20").replace("TK_Active\t8","TK_Active\t").replace("\tA1\tSS\t16","\tUNKNOWN\tSS\t16").replace("Five day","Six day")
+        revise(db,path,changes)
+        new=hashlib.sha256(path.read_bytes()).hexdigest()
+        w=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert w["state"]=="PROPOSED" and w["request_envelope"]["journey"]=="U05",w
+        assert [r["source_sha256"] for r in w["inputs"]]==[old,new]
+        issues=w["result"]["issues"]
+        update=next(i for i in issues if i["kind"]=="ACTIVITY_CHANGED")
+        assert update["location"]=="TASK A2" and update["after"]["target_end_date"]=="2026-01-20"
+        assert update["before"]["total_float_hr_cnt"]=="8" and update["after"]["total_float_hr_cnt"] is None
+        assert {"FLOAT_UNKNOWN","CALENDAR_UNRESOLVED","RELATION_COUNT_CHANGED","RELATION_UNRESOLVED","CALENDAR_RECORD_CHANGED"}<={i["kind"] for i in issues}
+        assert not w["result"]["critical_path_computed"] and not w["can_govern_truth"] and not w["tool_results"]
+        assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Comparison only")["decision"]=="APPROVE"
+        pending=run_mounted_chat_query(c,q)["engineering_work_run"]
+        revise(db,path,changes.replace("2026-01-20","2026-01-21"))
+        with pytest.raises(ValueError,match="revision changed"):
+            review_schedule_workflow(db,"offline",pending["run_id"],"APPROVE","Stale")
+        assert path.read_text(encoding="latin-1")==changes.replace("2026-01-20","2026-01-21")
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+    finally:db.close_all_connections()

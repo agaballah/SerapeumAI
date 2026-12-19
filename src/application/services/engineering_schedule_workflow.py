@@ -1,0 +1,145 @@
+"""U05 bounded, read-only evidence comparison for two revisions of one XER."""
+from collections import Counter
+from decimal import Decimal,InvalidOperation
+import json
+import re
+from pathlib import Path
+
+from src.application.services.engineering_context import get_engineering_context,validate_current_context,require_same_context
+from src.application.services.engineering_document_workflow import _versions,_identity
+from src.application.services.engineering_request import EngineeringRequest
+from src.application.services.file_inspector_presentation import verified_inspector_archive
+from src.application.services.procedure_catalog import status as procedure_status
+from src.engine.extractors.p6_extractor import P6Extractor
+
+def schedule_revision_intent(query):
+    return bool(re.search(r"\b(?:compare|review|difference)\b",query,re.I) and
+        re.search(r"\b(?:revision|revisions|baseline|prior|previous)\b",query,re.I) and
+        re.search(r"\b(?:programme|schedule)\b|\.(?:xer|mpp)\b",query,re.I))
+
+def _read(db,row):
+    status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
+                      (row["file_version_id"],)).fetchone()
+    if not status or status[0]!="SUCCESS":raise ValueError("Exact programme extraction incomplete.")
+    if Path(row["source_path"]).suffix.lower()!=".xer":raise ValueError("Native XER comparison only; MPP review must be qualified separately.")
+    archive=verified_inspector_archive(db,row)
+    if archive.stat().st_size>25*1024*1024:raise ValueError("Programme exceeds bounded comparison size.")
+    tables=P6Extractor()._parse_xer(archive.read_text(encoding="latin-1"))
+    projects=tables.get("PROJECT",[])
+    tasks=tables.get("TASK",[])
+    rels=tables.get("TASKPRED",[])
+    calendars=tables.get("CALENDAR",[])
+    if len(projects)!=1 or not projects[0].get("proj_id") or not tasks or len(tasks)+len(rels)+len(calendars)>10000:
+        raise ValueError("Programme must contain one identified project and bounded nonempty activity evidence.")
+    pid=projects[0]["proj_id"]
+    def indexed(rows,key):
+        result={}
+        for r in rows:
+            v=r.get(key)
+            if not v or v in result:raise ValueError("Missing or duplicated native "+key)
+            result[v]=r
+        return result
+    a=indexed(tasks,"task_id");c=indexed(calendars,"clndr_id")
+    if any(r.get("proj_id")!=pid for r in tasks):raise ValueError("Activity scope differs from the single programme project.")
+    persisted=db.execute("SELECT activity_id FROM p6_activities WHERE file_version_id=?",(row["file_version_id"],)).fetchall()
+    if {r[0] for r in persisted}!=set(a):raise ValueError("Archived and persisted activity identities disagree.")
+    return pid,a,rels,c
+
+FIELDS=("task_code","task_name","wbs_id","target_start_date","target_end_date","act_start_date","act_end_date",
+        "status_code","target_drtn_hr_cnt","remain_drtn_hr_cnt","total_float_hr_cnt","clndr_id")
+def _number_status(raw):
+    if not raw:return "UNKNOWN"
+    try:return "RECORDED" if Decimal(raw).is_finite() else "INVALID"
+    except InvalidOperation:return "INVALID"
+
+def _compare(prior,current):
+    if prior[0]!=current[0]:raise ValueError("Native programme project ID changed; no assumed matching.")
+    issues=[]
+    def add(kind,locator,before,after,classification):
+        issues.append({"kind":kind,"location":locator,"before":before,"after":after,"classification":classification})
+        if len(issues)>500:raise ValueError("Issue register exceeds bound; no truncated result.")
+    a,b=prior[1],current[1]
+    for ident in sorted(a.keys()|b.keys()):
+        p=a.get(ident);q=b.get(ident)
+        old={k:p.get(k) or None for k in FIELDS} if p else None
+        new={k:q.get(k) or None for k in FIELDS} if q else None
+        if old!=new:add("ACTIVITY_ADDED" if p is None else "ACTIVITY_REMOVED" if q is None else "ACTIVITY_CHANGED","TASK "+ident,old,new,"OBSERVED_NATIVE_CHANGE")
+        if q:
+            status=_number_status(q.get("total_float_hr_cnt"))
+            if status!="RECORDED":add("FLOAT_"+status,"TASK "+ident,None,q.get("total_float_hr_cnt") or None,"REVIEW_REQUIRED")
+            cal=q.get("clndr_id")
+            if not cal or cal not in current[3]:add("CALENDAR_UNRESOLVED","TASK "+ident,None,cal or None,"REVIEW_REQUIRED")
+    def keys(rows):
+        return Counter((r.get("pred_task_id",""),r.get("task_id",""),r.get("pred_type",""),
+                        r.get("lag_hr_cnt") or r.get("lag") or "") for r in rows)
+    old,new=keys(prior[2]),keys(current[2])
+    for edge in sorted(old.keys()|new.keys()):
+        pred,succ,kind,lag=edge
+        loc=f"TASKPRED {pred} → {succ} {kind}"
+        if old[edge]!=new[edge]:add("RELATION_COUNT_CHANGED",loc,{"count":old[edge],"lag_hours_raw":lag or None},{"count":new[edge],"lag_hours_raw":lag or None},"OBSERVED_NATIVE_CHANGE")
+        if new[edge] and (pred not in b or succ not in b or pred==succ or kind.removeprefix("PR_") not in ("FS","SS","FF","SF") or _number_status(lag)!="RECORDED"):
+            add("RELATION_UNRESOLVED",loc,None,{"lag_hours_raw":lag or None},"REVIEW_REQUIRED")
+    for ident in sorted(prior[3].keys()|current[3].keys()):
+        x,y=prior[3].get(ident),current[3].get(ident)
+        if x!=y:
+            def summary(r):
+                if r is None:return None
+                import hashlib
+                return {"name":r.get("clndr_name"),"native_record_sha256":hashlib.sha256(json.dumps(r,sort_keys=True).encode()).hexdigest()}
+            add("CALENDAR_RECORD_CHANGED","CALENDAR "+ident,summary(x),summary(y),"OBSERVED_NATIVE_CHANGE")
+    return issues
+
+def run_schedule_workflow(db,global_db,project_id,query):
+    task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_REVISION_COMPARISON",
+        deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0)
+    ctx=get_engineering_context(db,project_id);items=[];result=None
+    def finish(state,reason):
+        w={"run_id":task.run_id,"project_id":project_id,"phase":(ctx or {}).get("stage"),"engineering_context":ctx,
+           "formula_id":"U05 programme review","state":state,"reason":reason,"inputs":items,"references":[],"tool_results":[],
+           "result":result if state=="PROPOSED" else None,"can_govern_truth":False}
+        task.finish(state,w,classification="REVIEW_ONLY" if result else "UNRESOLVED",holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
+        answer=reason
+        if result:
+            answer+="\n"+result["summary"]
+            for x in result["issues"][:20]:answer+=f"\n{x['kind']} | {x['location']} | {x['classification']}"
+            if len(result["issues"])>20:answer+="\nFull register retained in saved review."
+        return {"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
+                "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
+    if not validate_current_context(ctx):return finish("HOLD","Configure Engineering context before reviewing programmes.")
+    task.advance("CONTEXT_RESOLVED",context=ctx)
+    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact XER activity, relationship and calendar evidence revision comparison"})
+    try:
+        p,c=_versions(db,project_id,query)
+        items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
+        before,after=_read(db,p),_read(db,c)
+        method=procedure_status(db,global_db,project_id,"U05") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
+        task.advance("EVIDENCE_BOUND",evidence_plan=items,method_authority=method["state"],authority_holds=method["holds"])
+        task.advance("EXECUTING")
+        issues=_compare(before,after)
+        _verify(db,project_id,query,ctx,items)
+        task.advance("CHECKED",checks=[{"check":"exact source revisions and activity identity","status":"PASS"},
+          {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}])
+        result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
+                "issues":issues,"comparison_scope":"SAME_LOGICAL_XER_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
+    except (ValueError,OSError,KeyError,IndexError) as exc:return finish("HOLD",str(exc))
+    return finish("PROPOSED","Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
+
+def _verify(db,project_id,query,ctx,items):
+    if get_engineering_context(db,project_id)!=ctx:raise ValueError("Engineering context changed; regenerate.")
+    rows=_versions(db,project_id,query)
+    for r,i in zip(rows,items):
+        if (r["file_version_id"],r["sha256"])!=(i["file_version_id"],i["source_sha256"]):raise ValueError("Programme revision changed; regenerate.")
+        verified_inspector_archive(db,r)
+
+def review_schedule_workflow(db,project_id,run_id,decision,note):
+    if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():raise ValueError("Specify review decision and reason.")
+    row=db.execute("SELECT state,payload_json,query FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
+    if not row or row[0]!="PROPOSED":raise ValueError("No proposed programme review.")
+    w=json.loads(row[1])
+    if w.get("request_envelope",{}).get("journey")!="U05" or (db.project_id and db.project_id!=project_id):raise ValueError("Wrong review scope.")
+    if decision=="APPROVE":_verify(db,project_id,row[2],w["engineering_context"],w["inputs"])
+    with db.transaction() as conn:
+        if decision=="APPROVE":require_same_context(conn,project_id,w["engineering_context"])
+        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
+                     (run_id,project_id,decision,str(note).strip(),db._ts()))
+    return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}

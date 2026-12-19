@@ -29,7 +29,8 @@ def run_mounted_chat_query(controller: Any, query: str) -> Dict[str, Any]:
     # `cad_*` tables; we never invent structural facts in the LLM.
     from src.application.services.engineering_document_workflow import revision_intent,requirement_intent
     from src.application.services.engineering_boq_workflow import boq_intent
-    if not (revision_intent(query) or requirement_intent(query) or boq_intent(query)) and is_cad_intent(query) and project_id and db is not None:
+    from src.application.services.engineering_schedule_workflow import schedule_revision_intent
+    if not (revision_intent(query) or requirement_intent(query) or boq_intent(query) or schedule_revision_intent(query)) and is_cad_intent(query) and project_id and db is not None:
         result = answer_cad_question(db, project_id, query)
         if isinstance(result, dict) and result.get("answer"):
             return result
