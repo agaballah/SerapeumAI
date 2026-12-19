@@ -18,10 +18,12 @@ def schedule_revision_intent(query):
         re.search(r"\b(?:programme|schedule)\b|\.(?:xer|mpp)\b",query,re.I))
 
 def _read(db,row):
-    status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
+    status=db.execute("SELECT status,run_id,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                       (row["file_version_id"],)).fetchone()
-    if not status or status[0]!="SUCCESS":raise ValueError("Exact programme extraction incomplete.")
-    if Path(row["source_path"]).suffix.lower()!=".xer":raise ValueError("Native XER comparison only; MPP review must be qualified separately.")
+    ext=Path(row["source_path"]).suffix.lower()
+    if not status:raise ValueError("Exact programme extraction incomplete.")
+    if ext in (".mpp",".xml"):return _read_project(db,row,status,ext)
+    if status[0]!="SUCCESS" or ext!=".xer":raise ValueError("Exact native programme extraction incomplete or unsupported.")
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>25*1024*1024:raise ValueError("Programme exceeds bounded comparison size.")
     tables=P6Extractor()._parse_xer(archive.read_text(encoding="latin-1"))
@@ -43,7 +45,39 @@ def _read(db,row):
     if any(r.get("proj_id")!=pid for r in tasks):raise ValueError("Activity scope differs from the single programme project.")
     persisted=db.execute("SELECT activity_id FROM p6_activities WHERE file_version_id=?",(row["file_version_id"],)).fetchall()
     if {r[0] for r in persisted}!=set(a):raise ValueError("Archived and persisted activity identities disagree.")
-    return pid,a,rels,c
+    return pid,a,rels,c,"XER"
+
+def _read_project(db,row,status,ext):
+    from src.engine.extractors.mpxj_wrapper import decode_schedule
+    from src.infra.persistence.original_archive import resolve_archive,sha256_file
+    meta=json.loads(status[2] or "{}")
+    kind="MPP_DERIVATIVE" if ext==".mpp" else "MSPDI_SOURCE"
+    if status[0] not in ("SUCCESS","PARTIAL") or meta.get("schedule_status")!="REVIEW_ONLY" or meta.get("source_kind")!=kind:
+        raise ValueError("Exact Microsoft Project schedule extraction unavailable.")
+    source=verified_inspector_archive(db,row)
+    if meta.get("original_sha256")!=row["sha256"]:raise ValueError("Microsoft Project original lineage differs.")
+    if kind=="MPP_DERIVATIVE":
+        digest=meta.get("derivative_sha256")
+        rel=meta.get("derivative_archive_relpath")
+        if not digest or not rel:raise ValueError("Exact MPP derivative identity missing.")
+        source=resolve_archive(db.root_dir,digest,rel)
+        if not source.is_file() or sha256_file(source)!=digest:raise ValueError("Exact MPP derivative archive missing or changed.")
+    decoded,diagnostics=decode_schedule(source,kind)
+    persisted=[(r[0],r[1],json.loads(r[2])) for r in db.execute(
+        "SELECT record_kind,source_uid,raw_json FROM mspdi_records WHERE file_version_id=? AND run_id=? AND source_kind=? ORDER BY ordinal",
+        (row["file_version_id"],status[1],kind)).fetchall()]
+    if decoded!=persisted or diagnostics.get("missing_or_duplicate_task_uids") or len(decoded)>10000:
+        raise ValueError("Microsoft Project persisted record lineage or coverage is incomplete.")
+    heads=[v["fields"] for k,_,v in decoded if k=="project"]
+    if len(heads)!=1:raise ValueError("Microsoft Project project record is unavailable.")
+    head=heads[0]
+    identity=head.get("GUID") or head.get("Name") or head.get("Title")
+    if not identity:raise ValueError("Microsoft Project identity unspecified; no assumed matching.")
+    tasks={uid:v for k,uid,v in decoded if k=="task"}
+    calendars={uid:v for k,uid,v in decoded if k=="calendar"}
+    if not tasks or len(calendars)!=sum(k=="calendar" for k,_,_ in decoded) or "" in calendars:
+        raise ValueError("Microsoft Project tasks or calendar identities incomplete.")
+    return identity,tasks,[v for k,_,v in decoded if k=="relation"],calendars,kind
 
 FIELDS=("task_code","task_name","wbs_id","target_start_date","target_end_date","act_start_date","act_end_date",
         "status_code","target_drtn_hr_cnt","remain_drtn_hr_cnt","total_float_hr_cnt","clndr_id")
@@ -53,6 +87,8 @@ def _number_status(raw):
     except InvalidOperation:return "INVALID"
 
 def _compare(prior,current):
+    if prior[4]!=current[4]:raise ValueError("Programme formats differ; no inferred equivalence.")
+    if current[4]!="XER":return _compare_project(prior,current)
     if prior[0]!=current[0]:raise ValueError("Native programme project ID changed; no assumed matching.")
     issues=[]
     def add(kind,locator,before,after,classification):
@@ -89,6 +125,42 @@ def _compare(prior,current):
             add("CALENDAR_RECORD_CHANGED","CALENDAR "+ident,summary(x),summary(y),"OBSERVED_NATIVE_CHANGE")
     return issues
 
+def _compare_project(prior,current):
+    if prior[0]!=current[0]:raise ValueError("Microsoft Project identity changed; no assumed matching.")
+    fields=("name","wbs","outline_number","summary","start","finish","duration_iso","duration_format_code",
+            "calendar_uid","total_slack_tenths_minute","free_slack_tenths_minute","float_status")
+    issues=[]
+    def add(kind,location,before,after,classification):
+        issues.append({"kind":kind,"location":location,"before":before,"after":after,"classification":classification})
+        if len(issues)>500:raise ValueError("Issue register exceeds bound; no truncated result.")
+    a,b=prior[1],current[1]
+    for uid in sorted(a.keys()|b.keys()):
+        p=a.get(uid);q=b.get(uid)
+        old={k:p[k] for k in fields} if p else None
+        new={k:q[k] for k in fields} if q else None
+        loc="Task UID "+uid
+        if old!=new:add("ACTIVITY_ADDED" if p is None else "ACTIVITY_REMOVED" if q is None else "ACTIVITY_CHANGED",loc,old,new,"OBSERVED_RECORDED_CHANGE")
+        if q and q["float_status"]=="UNKNOWN":add("FLOAT_UNKNOWN",loc,None,None,"REVIEW_REQUIRED")
+        if q and (not q["calendar_uid"] or q["calendar_uid"] not in current[3]):
+            add("CALENDAR_UNRESOLVED",loc,None,q["calendar_uid"],"REVIEW_REQUIRED")
+    def keys(rows):
+        return Counter(tuple(r[k] for k in ("predecessor_uid","successor_uid","type_code","lag_raw","lag_format_code","cross_project")) for r in rows)
+    p,q=keys(prior[2]),keys(current[2])
+    for edge in sorted(p.keys()|q.keys(),key=repr):
+        pred,succ,typ,lag,fmt,cross=edge
+        loc=f"PredecessorLink {pred} → {succ}, type {typ}"
+        attrs={"lag_raw":lag,"lag_format_code":fmt,"cross_project":cross}
+        if p[edge]!=q[edge]:add("RELATION_COUNT_CHANGED",loc,{"count":p[edge],**attrs},{"count":q[edge],**attrs},"OBSERVED_RECORDED_CHANGE")
+        if q[edge] and (pred not in b or succ not in b or pred==succ or typ not in (0,1,2,3) or lag is None or fmt is None or cross not in (None,"0","false")):
+            add("RELATION_UNRESOLVED",loc,None,attrs,"REVIEW_REQUIRED")
+    for uid in sorted(prior[3].keys()|current[3].keys()):
+        x,y=prior[3].get(uid),current[3].get(uid)
+        if x!=y:
+            import hashlib
+            summarize=lambda r:None if r is None else {"name":r["fields"].get("Name"),"record_sha256":hashlib.sha256(json.dumps(r,sort_keys=True).encode()).hexdigest()}
+            add("CALENDAR_RECORD_CHANGED","Calendar UID "+uid,summarize(x),summarize(y),"OBSERVED_RECORDED_CHANGE")
+    return issues
+
 def run_schedule_workflow(db,global_db,project_id,query):
     task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_REVISION_COMPARISON",
         deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0)
@@ -107,7 +179,7 @@ def run_schedule_workflow(db,global_db,project_id,query):
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
     if not validate_current_context(ctx):return finish("HOLD","Configure Engineering context before reviewing programmes.")
     task.advance("CONTEXT_RESOLVED",context=ctx)
-    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact XER activity, relationship and calendar evidence revision comparison"})
+    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact native schedule activity, relationship and calendar evidence revision comparison"})
     try:
         p,c=_versions(db,project_id,query)
         items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
@@ -120,7 +192,7 @@ def run_schedule_workflow(db,global_db,project_id,query):
         task.advance("CHECKED",checks=[{"check":"exact source revisions and activity identity","status":"PASS"},
           {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}])
         result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
-                "issues":issues,"comparison_scope":"SAME_LOGICAL_XER_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
+                "issues":issues,"comparison_scope":"SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
     except (ValueError,OSError,KeyError,IndexError) as exc:return finish("HOLD",str(exc))
     return finish("PROPOSED","Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
 
@@ -130,6 +202,7 @@ def _verify(db,project_id,query,ctx,items):
     for r,i in zip(rows,items):
         if (r["file_version_id"],r["sha256"])!=(i["file_version_id"],i["source_sha256"]):raise ValueError("Programme revision changed; regenerate.")
         verified_inspector_archive(db,r)
+        if Path(r["source_path"]).suffix.lower() in (".mpp",".xml"):_read(db,r)
 
 def review_schedule_workflow(db,project_id,run_id,decision,note):
     if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():raise ValueError("Specify review decision and reason.")

@@ -26,6 +26,7 @@ original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
+schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
 document_receipts={}
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
@@ -99,6 +100,17 @@ if sync_test:
     scan.save(project/"fixture.png")
     format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in project.glob("fixture.*")}
+if schedule_workflow_gui:
+    programme=project/"Programme.xer"
+    programme_old=("%T\tPROJECT\n%F\tproj_id\tproj_short_name\n%R\tP1\tDemo\n"
+        "%T\tPROJWBS\n%F\twbs_id\tproj_id\tparent_wbs_id\twbs_short_name\twbs_name\n%R\tW1\tP1\t\tWBS\tMain WBS\n"
+        "%T\tTASK\n%F\ttask_id\tproj_id\twbs_id\ttask_code\ttask_name\ttarget_start_date\ttarget_end_date\tstatus_code\ttotal_float_hr_cnt\n"
+        "%R\tA1\tP1\tW1\tA-001\tPredecessor\t2026-01-01\t2026-01-05\tTK_Complete\t0\n"
+        "%R\tA2\tP1\tW1\tA-002\tSuccessor\t2026-01-06\t2026-01-10\tTK_Active\t8\n"
+        "%T\tTASKPRED\n%F\tproj_id\ttask_id\tpred_task_id\tpred_type\tlag\n%R\tP1\tA2\tA1\tFS\t0\n")
+    programme_new=programme_old.replace("2026-01-10","2026-01-20").replace("TK_Active\t8","TK_Active\t")
+    programme.write_bytes(programme_old.encode("latin-1"))
+    programme_hashes=[hashlib.sha256(v.encode("latin-1")).hexdigest() for v in (programme_old,programme_new)]
 if boq_workflow_gui:
     import ezdxf
     from openpyxl import Workbook
@@ -1266,6 +1278,7 @@ def document_workflow_review(proc,main,db,journey):
     query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
     if journey=="U04":query=f'Compare BOQ item "A1" in "Issued-BOQ.xlsx" sheet "BOQ" against "BOQ-Plan.dxf" handle {boq_handle} and specification "BOQ-Spec.txt".'
+    if journey=="U05":query="Compare latest and prior revisions of Programme.xer."
     main.set_focus()
     def chat_tab():
         return locate_text(main,"Chat",journey+"-chat") or locate_grouped_text(main,"Expert Chat",journey+"-expert-chat")
@@ -1306,6 +1319,8 @@ def document_workflow_review(proc,main,db,journey):
     elif journey=="U04":
         check_boq_product(db,work)
         assert len(work["request_envelope"]["attempts"])==5
+    elif journey=="U05":
+        verify_programme_review(work)
     else:raise AssertionError("Unexpected engineering journey")
     screenshot(main,journey+"-actual-result")
     def approval():
@@ -1340,8 +1355,18 @@ def check_boq_product(db,work):
     finally:wb.close()
     record("actual-boq-workbook-verified",measured_m2="20",issued_m2="18",difference_m2="2",source_hashes=boq_digests,workbook_hash=result["workbook"]["sha256"])
 
+def verify_programme_review(work):
+    result=work["result"]
+    assert [i["source_sha256"] for i in work["inputs"]]==programme_hashes
+    assert hashlib.sha256(programme.read_bytes()).hexdigest()==programme_hashes[1]
+    assert not result["critical_path_computed"] and not work["can_govern_truth"]
+    activity=next(i for i in result["issues"] if i["kind"]=="ACTIVITY_CHANGED")
+    assert activity["location"]=="TASK A2" and activity["after"]["target_end_date"]=="2026-01-20"
+    assert any(i["kind"]=="FLOAT_UNKNOWN" and i["location"]=="TASK A2" for i in result["issues"])
+    record("actual-programme-review-verified",versions=programme_hashes,issued_finish="2026-01-20",float_unknown=True,critical_path=False)
+
 def document_workflow_recovered(proc,main,db,cycle):
-    expected={"U04"} if boq_workflow_gui else {"U01","U02"}
+    expected={"U05"} if schedule_workflow_gui else {"U04"} if boq_workflow_gui else {"U01","U02"}
     assert set(document_receipts)==expected
     with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
         assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
@@ -1349,6 +1374,7 @@ def document_workflow_recovered(proc,main,db,cycle):
             row=conn.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run_id,)).fetchone()
             assert row==(payload,"APPROVE","Synthetic evidence only")
             if journey=="U04":check_boq_product(db,json.loads(payload))
+            if journey=="U05":verify_programme_review(json.loads(payload))
         assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
     click(coords=wait(lambda:locate_grouped_text(main,"Saved calculation reviews",cycle+"-saved-reviews"),"saved engineering review records",25))
@@ -1357,7 +1383,7 @@ def document_workflow_recovered(proc,main,db,cycle):
         _,img=screenshot(dlg,cycle+"-review-history")
         labels,_=ocr(np.array(img))
         return " ".join(str(row[1]) for row in labels or []).casefold()
-    wait(lambda:"approve" in history_text() and (("boq review" in history_text() or "boqreview" in history_text()) if boq_workflow_gui else ("revision comparison" in history_text() or "requirement review" in history_text())),"visible saved document review",25)
+    wait(lambda:"approve" in history_text() and (("boq review" in history_text() or "boqreview" in history_text()) if boq_workflow_gui else ("programme review" in history_text() or "programmereview" in history_text()) if schedule_workflow_gui else ("revision comparison" in history_text() or "requirement review" in history_text())),"visible saved document review",25)
     record("actual-document-review-restored",cycle=cycle,receipts=len(expected),no_replay=True)
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))
@@ -1399,6 +1425,17 @@ def one_cycle(cycle):
                 if document_workflow_gui:
                     if cycle=="first":document_workflow_review(proc,main,db,"U01")
                     else:document_workflow_recovered(proc,main,db,cycle)
+            if schedule_workflow_gui:
+                if cycle=="first":
+                    programme.write_bytes(programme_new.encode("latin-1"))
+                    def programme_ready():
+                        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                            row=conn.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(programme_hashes[1],)).fetchone()
+                            return row and row[0]=="SUCCESS"
+                    wait(programme_ready,"automatic current XER extraction",60)
+                    document_workflow_review(proc,main,db,"U05")
+                else:document_workflow_recovered(proc,main,db,cycle)
+                jobs=wait(lambda:inspect_synced(db),"programme queue settled",60)
             if boq_workflow_gui:
                 if cycle=="first":document_workflow_review(proc,main,db,"U04")
                 else:document_workflow_recovered(proc,main,db,cycle)
@@ -1494,7 +1531,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui:
+    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui and not schedule_workflow_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.

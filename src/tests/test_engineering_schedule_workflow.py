@@ -53,3 +53,26 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         assert path.read_text(encoding="latin-1")==changes.replace("2026-01-20","2026-01-21")
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:db.close_all_connections()
+
+def test_native_mspdi_revision_and_record_lineage(tmp_path):
+    path=tmp_path/"Programme.xml"
+    original='<Project xmlns="http://schemas.microsoft.com/project"><Name>Example</Name><Tasks><Task><UID>10</UID><Name>Demo</Name><Finish>2026-01-10T16:00:00</Finish><Duration>PT8H0M0S</Duration><TotalSlack>1200</TotalSlack><PredecessorLink><PredecessorUID>7</PredecessorUID><Type>1</Type></PredecessorLink></Task></Tasks></Project>'
+    path.write_text(original,encoding="latin-1")
+    db=run_ingest(tmp_path,[path])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic XML")
+        text=original.replace("2026-01-10","2026-01-15").replace("<TotalSlack>1200</TotalSlack>","")
+        revise(db,path,text)
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        q="Compare latest and prior programme revisions of Programme.xml."
+        w=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert w["state"]=="PROPOSED" and w["result"]["comparison_scope"]=="SAME_LOGICAL_MSPDI_SOURCE_REVISIONS",w
+        issues=w["result"]["issues"]
+        changed=next(x for x in issues if x["kind"]=="ACTIVITY_CHANGED")
+        assert changed["after"]["finish"]=="2026-01-15T16:00:00" and changed["before"]["total_slack_tenths_minute"]==1200
+        assert {"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}<={i["kind"] for i in issues}
+        newer=w["inputs"][1]["file_version_id"]
+        db.execute("DELETE FROM mspdi_records WHERE file_version_id=? AND record_kind='relation'",(newer,));db.commit()
+        held=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert held["state"]=="HOLD" and "lineage" in held["reason"],held
+    finally:db.close_all_connections()
