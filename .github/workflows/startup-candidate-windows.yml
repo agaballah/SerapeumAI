@@ -39,7 +39,7 @@ jobs:
         env:
           PY_PYTHON: '3.12'
         run: |
-          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
+          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf==2.3 pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
@@ -58,6 +58,12 @@ jobs:
           "Commit: $env:GITHUB_SHA`nZIP: $zipSha`nEXE: $exeSha" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
           py -3.12 scripts/package_dependency_inventory.py startup-candidate.zip --build-dir build --commit $env:GITHUB_SHA --output startup-dependency-evidence.json
           if ($LASTEXITCODE -ne 0) { throw "Detached package dependency inventory failed" }
+          $receipt = Get-Content startup-dependency-evidence.json -Raw | ConvertFrom-Json
+          $pdfNotice = @($receipt.notice_files | Where-Object { $_.path -eq 'SerapeumAI_Portable/third_party/PyMuPDF-2.3/COPYING' })
+          $sourceNoticeHash = (Get-FileHash packaging/third_party/PyMuPDF-2.3/COPYING).Hash
+          if ($pdfNotice.Count -ne 1 -or $pdfNotice[0].sha256 -ne $sourceNoticeHash) {
+            throw "PyMuPDF notice is absent from the exact ZIP or differs from the source copy."
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: startup-candidate-dependency-evidence

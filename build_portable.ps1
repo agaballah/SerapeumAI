@@ -25,7 +25,17 @@ Write-Host "[SerapeumAI] PyInstaller: $PyInstallerCheck"
 Write-Host "[SerapeumAI] Removing old local build outputs..."
 if (Test-Path (Join-Path $RepoRoot "build")) { Remove-Item (Join-Path $RepoRoot "build") -Recurse -Force }
 if (Test-Path (Join-Path $RepoRoot "dist")) { Remove-Item (Join-Path $RepoRoot "dist") -Recurse -Force }
-if (Test-Path (Join-Path $RepoRoot ".serapeum")) { Remove-Item (Join-Path $RepoRoot ".serapeum") -Recurse -Force }
+# .serapeum can contain local application state; it is not build output.
+
+# The packaged dependency and the upstream notice must describe the same version.
+$PdfNotice = Join-Path $RepoRoot "packaging\third_party\PyMuPDF-2.3\COPYING"
+$PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('PyMuPDF'))"
+if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "2.3") {
+    throw "Install the pinned PyMuPDF 2.3 build dependency before packaging."
+}
+if (-not (Test-Path -LiteralPath $PdfNotice -PathType Leaf)) {
+    throw "Missing pinned upstream PyMuPDF notice."
+}
 
 Write-Host "[SerapeumAI] Running PyInstaller..."
 py -m PyInstaller --clean --noconfirm $SpecPath
@@ -48,6 +58,9 @@ $PackageRoot = Split-Path -Parent $ExePath
 foreach ($notice in @("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $notice) -Destination (Join-Path $PackageRoot $notice) -Force
 }
+$PdfNoticeDir = Join-Path $PackageRoot "third_party\PyMuPDF-2.3"
+New-Item -ItemType Directory -Force -Path $PdfNoticeDir | Out-Null
+Copy-Item -LiteralPath $PdfNotice -Destination (Join-Path $PdfNoticeDir "COPYING") -Force
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"
 Get-Item $ExePath | Select-Object FullName, Length, LastWriteTime
