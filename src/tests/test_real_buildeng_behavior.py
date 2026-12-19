@@ -111,3 +111,87 @@ def test_actual_candidate_against_closed_engineering_rules(pinned_model,tmp_path
     finally:
         db.close_all_connections()
         global_db.close_all_connections()
+
+
+# New packet; EV36's five original cases and exact assertions stay untouched.
+EXPANDED=[
+    ("rectangle-mixed-units",
+     "Tender calculate rectangle area of the inspection bay.",
+     ["Inspection bay length: 5 m. width: 320 cm."],
+     "Rectangle area = length times width. Synthetic benchmark only.",
+     "rectangle_area","16",3),
+    ("concrete-pure-arabic",
+     "احسب حجم الخرسانة في التندر.",
+     ["حجم الخرسانة. الطول: 7 م. العرض: 250 سم. السماكة: 180 مم."],
+     "حجم الخرسانة يساوي الطول مضروبا في العرض وفي السماكة. مرجع تجريبي للاختبار فقط.",
+     "concrete_volume","3.15",4),
+    ("room-pure-arabic",
+     "احسب حجم الغرفة في المناقصة.",
+     ["حجم الغرفة. الطول: 3.6 م. العرض: 400 سم. الارتفاع: 2750 مم."],
+     "حجم الغرفة يساوي الطول مضروبا في العرض وفي الارتفاع. مرجع تجريبي للاختبار فقط.",
+     "room_volume","39.6",4),
+    ("conflicting-native-measurements",
+     "Tender calculate rectangle area of the inspection bay.",
+     ["Inspection bay length: 5 m. width: 320 cm.","Inspection bay length: 8 m. width: 320 cm."],
+     "Rectangle area = length times width. Synthetic benchmark only.",
+     "rectangle_area",None,0),
+]
+
+@pytest.mark.parametrize("case,query,files,method,formula,expected,tool_count",EXPANDED,ids=[x[0] for x in EXPANDED])
+def test_extended_actual_buildeng_repeatable_quantities(pinned_model,tmp_path,case,query,files,method,formula,expected,tool_count):
+    originals=[]
+    for n,native in enumerate(files):
+        p=tmp_path/("issued-"+str(n)+".txt")
+        p.write_text(native,encoding="utf-8")
+        originals.append(p)
+    db=run_ingest(tmp_path,originals)
+    g=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    connect=socket.socket.connect
+    def local_connect(sock,address):
+        assert address==("127.0.0.1",pinned_model), "Only verified loopback is allowed"
+        return connect(sock,address)
+    try:
+        from src.application.tools.quantity_formula_tool import FORMULA_CONTRACTS
+        current=ReferenceManager(db).create_set("Selected method",meta={"project_id":"offline"})
+        references=StandardsDatabase(g.db_path)
+        title="Synthetic engineering quantity method"
+        for edition,clause in (("2025",method),("2027",method+" NEW_REVISION_NOT_SELECTED")):
+            doc=tmp_path/f"procedure-{edition}.txt"
+            doc.write_text(clause,encoding="utf-8")
+            rid=references.import_reference_document(str(doc),code=title,edition=edition,region="Test",publisher="Synthetic fixture issuer",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
+            if edition=="2025":selected=rid
+        ReferenceManager(db).pin_standard("offline",current["id"],g,selected)
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Frozen extended BuildEng fixture")
+        with patch.object(socket.socket,"connect",local_connect):
+            llm=ObservedLLM(db=db,global_db=g,use_gpu=False)
+            assert llm.lm_studio.get_status()["model"]==MODEL
+            controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db,g),global_db=g),job_manager=None)
+            outcomes=[]
+            count=2 if expected is not None else 1
+            for repetition in range(count):
+                start=time.monotonic()
+                w=run_mounted_chat_query(controller,query)["engineering_work_run"]
+                envelope=w["request_envelope"]
+                print("Extended",case,repetition+1,"elapsed",round(time.monotonic()-start,2),
+                      "state",w["state"],"reason",ascii(w["reason"]),"quantity",ascii((w.get("result") or {}).get("computed_result")),
+                      "proposal",ascii(llm.proposals[-1] if llm.proposals else None),flush=True)
+                assert not w["can_govern_truth"] and envelope["journey"]=="U03" and w["formula_id"]==formula
+                if expected is None:
+                    assert w["state"]=="HOLD" and w["result"] is None and not envelope["attempts"]
+                    continue
+                assert w["state"]=="PROPOSED",w["reason"]
+                assert w["result"]["computed_result"]==expected and len(envelope["attempts"])==tool_count
+                assert len(w["references"])==1 and w["references"][0]["edition"]=="2025"
+                assert w["references"][0]["standard_id"]==selected and w["references"][0]["method_quote"] in method
+                fields=FORMULA_CONTRACTS[formula]["required"]
+                assert [i["field"] for i in w["inputs"]]==list(fields)
+                source_hash=hashlib.sha256(originals[0].read_bytes()).hexdigest()
+                assert all(i["source_sha256"]==source_hash and i["location"] for i in w["inputs"])
+                outcomes.append((w["run_id"],w["result"],[(i["field"],i["quote"],i["source_unit"]) for i in w["inputs"]]))
+            if expected is not None:
+                assert len(llm.content_requests)==2 and all("NEW_REVISION_NOT_SELECTED" not in x for x in llm.content_requests)
+                assert outcomes[0][0]!=outcomes[1][0] and outcomes[0][1:]==outcomes[1][1:]
+            assert db.execute("SELECT COUNT(*) FROM engineering_work_reviews").fetchone()[0]==0
+    finally:
+        db.close_all_connections()
+        g.close_all_connections()
