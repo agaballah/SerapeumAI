@@ -43,6 +43,7 @@ on:
       - 'src/tests/test_engineering_document_workflow.py'
       - 'src/tests/test_engineering_boq_workflow.py'
       - 'src/application/services/engineering_boq_workflow.py'
+      - 'src/application/services/mounted_chat_runtime.py'
       - 'src/application/services/engineering_quantity_workflow.py'
       - 'src/application/services/engineering_request.py'
       - 'src/application/services/engineering_document_workflow.py'

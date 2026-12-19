@@ -25,6 +25,7 @@ project.mkdir(exist_ok=True)
 original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
+boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 document_receipts={}
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
@@ -98,6 +99,21 @@ if sync_test:
     scan.save(project/"fixture.png")
     format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in project.glob("fixture.*")}
+if boq_workflow_gui:
+    import ezdxf
+    from openpyxl import Workbook
+    drawing=ezdxf.new("R2010")
+    drawing.header["$INSUNITS"]=4
+    drawing.layers.new("A1")
+    entity=drawing.modelspace().add_lwpolyline([(0,0),(5000,0),(5000,4000),(0,4000)],close=True,dxfattribs={"layer":"A1"})
+    boq_handle=entity.dxf.handle
+    drawing.saveas(project/"BOQ-Plan.dxf")
+    wb=Workbook();wb.active.title="BOQ"
+    wb.active.append(["Item","Description","Unit","Quantity"])
+    wb.active.append(["A1","Ceramic tile finish","m2",18])
+    wb.save(project/"Issued-BOQ.xlsx");wb.close()
+    (project/"BOQ-Spec.txt").write_text("ITEM A1: Ceramic tile finish\n",encoding="utf-8")
+    boq_digests={name:hashlib.sha256((project/name).read_bytes()).hexdigest() for name in ("Issued-BOQ.xlsx","BOQ-Spec.txt","BOQ-Plan.dxf")}
 if exact_inspector_gui:
     import fitz
     import ezdxf
@@ -367,6 +383,14 @@ def inspect_synced(db):
             assert meta["evidence_quality"]=="OCR_UNVERIFIED" and meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
             assert any(w["text"]=="875" and 500<w["bbox_px"][0]<1300 for w in meta["ocr_regions"]["words"])
             assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(format_digests[".png"],)).fetchone()
+        if boq_workflow_gui:
+            for name,digest in boq_digests.items():
+                row=conn.execute("SELECT archive_relpath FROM file_versions WHERE source_path=? AND sha256=?",(str(project/name),digest)).fetchone()
+                if not row:return None
+                sr=conn.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
+                if not sr:return None
+                assert sr[0]=="SUCCESS", (name,sr)
+                assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
         pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
         assert len(pages)==1 and '45 square meters' in pages[0][0]
         hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b
@@ -1241,6 +1265,7 @@ def second_private_project():
 def document_workflow_review(proc,main,db,journey):
     query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
+    if journey=="U04":query=f'Compare BOQ item "A1" in "Issued-BOQ.xlsx" sheet "BOQ" against "BOQ-Plan.dxf" handle {boq_handle} and specification "BOQ-Spec.txt".'
     main.set_focus()
     def chat_tab():
         return locate_text(main,"Chat",journey+"-chat") or locate_grouped_text(main,"Expert Chat",journey+"-expert-chat")
@@ -1273,11 +1298,15 @@ def document_workflow_review(proc,main,db,journey):
         assert work["inputs"][0]["source_sha256"]==hashlib.sha256(initial_bytes).hexdigest()
         assert work["references"][0]["edition"]=="2026" and work["references"][0]["source_sha256"]==hashlib.sha256(ref_sources["2026"].read_bytes()).hexdigest()
         assert work["result"]["issues"]==[{"unit":"mpa","project_value":"25","reference_value":"35","classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
-    else:
+    elif journey=="U02":
         assert work["result"]["comparison_scope"]=="NATIVE_TEXT_ONLY"
         assert work["result"]["issues"][0]["prior"]==[{"location":"Line 1","text":"AUTOMATICFIRST"}]
         assert work["result"]["issues"][0]["current"]==[{"location":"Line 1","text":"AUTOMATICSECOND"}]
         assert [item["source_sha256"] for item in work["inputs"]]==[hashlib.sha256(x.encode()).hexdigest() for x in ("AUTOMATICFIRST","AUTOMATICSECOND")]
+    elif journey=="U04":
+        check_boq_product(db,work)
+        assert len(work["request_envelope"]["attempts"])==5
+    else:raise AssertionError("Unexpected engineering journey")
     screenshot(main,journey+"-actual-result")
     def approval():
         return locate_grouped_text(main,"Approve stage review",journey+"-approve") or locate_text(main,"Approvestage review",journey+"-approve-compact")
@@ -1290,17 +1319,37 @@ def document_workflow_review(proc,main,db,journey):
             return row if row else None
     assert wait(reviewed,"actual persisted review",30)==("APPROVE","Synthetic evidence only")
     document_receipts[journey]=(row[1],work["run_id"])
-    record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"]["issues"],review="APPROVE",governing=False)
+    record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"].get("issues",[]),review="APPROVE",governing=False)
     click(coords=wait(lambda:locate_text(main,"Dashboard",journey+"-dashboard"),"Dashboard",25))
 
+def check_boq_product(db,work):
+    from openpyxl import load_workbook
+    result=work["result"]
+    assert (result["measured_m2"],result["issued_m2"],result["difference_m2"])==("20","18","2"),work
+    assert result["classification"]=="POTENTIAL_QUANTITY_DIFFERENCE" and not result["can_govern_truth"]
+    assert [i["source_sha256"] for i in work["inputs"]]==[boq_digests[name] for name in ("Issued-BOQ.xlsx","BOQ-Spec.txt","BOQ-Plan.dxf")]
+    assert all(hashlib.sha256((project/name).read_bytes()).hexdigest()==digest for name,digest in boq_digests.items())
+    product=db.parent/result["workbook"]["relative_path"]
+    assert hashlib.sha256(product.read_bytes()).hexdigest()==result["workbook"]["sha256"]
+    wb=load_workbook(product,read_only=True,data_only=False)
+    try:
+        assert list(wb["BOQ review"].values)[1][2:5]==("20","18","2")
+        refs=list(wb["Source evidence"].values)
+        assert [r[3] for r in refs[1:]]==list(boq_digests.values())
+        assert all(r[4] for r in refs[1:])
+    finally:wb.close()
+    record("actual-boq-workbook-verified",measured_m2="20",issued_m2="18",difference_m2="2",source_hashes=boq_digests,workbook_hash=result["workbook"]["sha256"])
+
 def document_workflow_recovered(proc,main,db,cycle):
-    assert set(document_receipts)=={"U01","U02"}
+    expected={"U04"} if boq_workflow_gui else {"U01","U02"}
+    assert set(document_receipts)==expected
     with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
         assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         for journey,(payload,run_id) in document_receipts.items():
             row=conn.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run_id,)).fetchone()
             assert row==(payload,"APPROVE","Synthetic evidence only")
-        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==2
+            if journey=="U04":check_boq_product(db,json.loads(payload))
+        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
     click(coords=wait(lambda:locate_grouped_text(main,"Saved calculation reviews",cycle+"-saved-reviews"),"saved engineering review records",25))
     dlg=wait(lambda:window(proc.pid,"Saved engineering review records"),"actual saved review window",25);dlg.set_focus()
@@ -1308,8 +1357,8 @@ def document_workflow_recovered(proc,main,db,cycle):
         _,img=screenshot(dlg,cycle+"-review-history")
         labels,_=ocr(np.array(img))
         return " ".join(str(row[1]) for row in labels or []).casefold()
-    wait(lambda:"approve" in history_text() and ("revision comparison" in history_text() or "requirement review" in history_text()),"visible saved document review",25)
-    record("actual-document-review-restored",cycle=cycle,receipts=2,no_replay=True)
+    wait(lambda:"approve" in history_text() and (("boq review" in history_text() or "boqreview" in history_text()) if boq_workflow_gui else ("revision comparison" in history_text() or "requirement review" in history_text())),"visible saved document review",25)
+    record("actual-document-review-restored",cycle=cycle,receipts=len(expected),no_replay=True)
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))
 
@@ -1350,6 +1399,9 @@ def one_cycle(cycle):
                 if document_workflow_gui:
                     if cycle=="first":document_workflow_review(proc,main,db,"U01")
                     else:document_workflow_recovered(proc,main,db,cycle)
+            if boq_workflow_gui:
+                if cycle=="first":document_workflow_review(proc,main,db,"U04")
+                else:document_workflow_recovered(proc,main,db,cycle)
             if procedure_gui:
                 exercise_procedure_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'procedure queue settled',60)
@@ -1442,7 +1494,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui:
+    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.

@@ -46,7 +46,9 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
     query=f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".'
     try:
         set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
-        work=run_mounted_chat_query(controller(db),query)["engineering_work_run"]
+        response=run_mounted_chat_query(controller(db),query)
+        assert "engineering_work_run" in response,response
+        work=response["engineering_work_run"]
         assert work["state"]=="PROPOSED",work
         result=work["result"]
         assert (result["measured_m2"],result["issued_m2"],result["difference_m2"])==("20","18","2")
