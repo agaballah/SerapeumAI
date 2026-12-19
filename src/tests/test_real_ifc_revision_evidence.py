@@ -91,12 +91,34 @@ def test_duplex_public_source_matches_independent_step_guids(tmp_path):
     pairs=re.findall(rb"(?im)^\s*#\d+\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",original)
     gold={part.decode().casefold():{guid.decode() for typ,guid in pairs if typ.upper()==part}
           for part in (b"IFCDOOR",b"IFCWINDOW",b"IFCWALLSTANDARDCASE")}
-    assert all(gold.values()),gold
+    assert {typ:len(guids) for typ,guids in gold.items()} == {
+        "ifcdoor": 14, "ifcwindow": 24, "ifcwallstandardcase": 56,
+    }
+    identities = {row: (typ.decode().casefold(), guid.decode())
+                  for row, typ, guid in re.findall(
+                      rb"(?im)^[ \t]*#(\d+)\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",
+                      original)}
+    levels = {row: guid.decode() for row, guid in re.findall(
+        rb"(?im)^[ \t]*#(\d+)\s*=\s*IFCBUILDINGSTOREY\s*\(\s*\x27([^\x27]+)\x27", original)}
+    assert len(set(levels.values())) >= 2, levels
+    containment = {}
+    for children, parent in re.findall(
+        rb"(?ims)^[ \t]*#\d+\s*=\s*IFCRELCONTAINEDINSPATIALSTRUCTURE\s*\([^;]*,\s*\(([\s#0-9,]+)\)\s*,\s*#(\d+)\s*\)\s*;",
+        original,
+    ):
+        if parent not in levels:
+            continue
+        for child in re.findall(rb"#(\d+)", children):
+            if child in identities:
+                assert child not in containment, (child, parent)
+                containment[child] = levels[parent]
+    assert set(containment.values()) == set(levels.values()), containment
+    assert {identities[row][0] for row in containment} == set(gold), containment
+    expected_by_guid = {identities[row][1]: level for row, level in containment.items()}
     db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
     db.upsert_project(project_id="offline",name="Public Duplex sample",root=str(tmp_path))
     manager=create_manager(db)
     try:
-        from contextlib import closing
         with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("socket.socket.connect",side_effect=AssertionError("Offline app intake must not connect")):
             manager.start()
             manager.submit(IngestFileJob("public-ifc","offline",str(path)))
@@ -112,6 +134,20 @@ def test_duplex_public_source_matches_independent_step_guids(tmp_path):
         assert record and (Path(db.root_dir)/record[0]).read_bytes()==original and path.read_bytes()==original
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
+        # Reopen the persisted project DB, without resubmitting any import jobs.
+        db.close_all_connections()
+        db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+        rows=db.execute("""SELECT element_id, spatial_container_id FROM ifc_elements
+                           WHERE file_version_id=?""",(expected,)).fetchall()
+        actual={row[0]:row[1] for row in rows if row[0] in expected_by_guid}
+        assert actual==expected_by_guid, {
+            guid:(level,actual.get(guid)) for guid,level in expected_by_guid.items()
+            if actual.get(guid)!=level
+        }
+        assert db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status='SUCCESS'").fetchone()[0]==1
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        print("Public Duplex reopen:",len(actual),"source-bound elements in",
+              len(set(actual.values())),"explicit IFC storeys; no reimport",flush=True)
         print("Public Duplex independent STEP identity test:",{typ:len(guids) for typ,guids in gold.items()},
               "exact source SHA256",expected,"qualification=identity/count only",flush=True)
     finally:
