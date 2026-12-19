@@ -66,11 +66,15 @@ def test_public_p6_schedule_options_change_is_not_lost(tmp_path):
                 if self == path:
                     return self.write_bytes(text.encode("latin-1"))
                 return using_bytes(self,text,*args,**kwargs)
-            with patch.object(Path,"write_text",exact_write):
-                revise(db,path,versions[1].decode("latin-1"))
+            def ingest_exact(data):
+                with patch.object(Path,"write_text",exact_write):
+                    revise(db,path,data.decode("latin-1"))
+                assert path.read_bytes()==data
+            ingest_exact(versions[1])
             assert path.read_bytes() == versions[1]
             result = run_mounted_chat_query(controller, "Compare latest and prior revisions of Programme.xer.")["engineering_work_run"]
             assert result["state"] == "PROPOSED", result
+            assert result["result"]["programme_identity_basis"] == "MATCHING_NATIVE_GUID"
             assert [i["source_sha256"] for i in result["inputs"]] == digests
             issues = result["result"]["issues"]
             assert [i for i in issues if i["kind"] == "RELATION_LAG_CALENDAR_BASIS_CHANGED"] == [
@@ -82,6 +86,22 @@ def test_public_p6_schedule_options_change_is_not_lost(tmp_path):
             for digest, original in zip(digests,versions):
                 row=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(digest,)).fetchone()
                 assert (Path(db.root_dir)/row[0]).read_bytes() == original
+            # Controlled negatives derived from the public samples: keep
+            # the same filename and native numeric ID, change only its GUID.
+            query = "Compare latest and prior revisions of Programme.xer."
+            project=raw_fields(versions[1],"PROJECT")[0]
+            guid=project["guid"].encode("ascii")
+            assert raw_fields(versions[0],"PROJECT")[0]["guid"] == project["guid"]
+            assert versions[1].count(guid)==1
+            for different in (b"OtherProgrammeGUID",b""):
+                changed=versions[1].replace(guid,different,1)
+                native=raw_fields(changed,"PROJECT")[0]
+                assert native["proj_id"]==project["proj_id"]
+                ingest_exact(changed)
+                refused=run_mounted_chat_query(controller,query)["engineering_work_run"]
+                assert refused["state"]=="HOLD" and refused["result"] is None, refused
+                assert "project GUID" in refused["reason"] and not refused["can_govern_truth"]
+                assert not db.execute("SELECT 1 FROM engineering_work_reviews WHERE run_id=?",(refused["run_id"],)).fetchone()
             assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
         finally:

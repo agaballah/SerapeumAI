@@ -50,7 +50,8 @@ def _read(db,row):
     options=[r for r in tables.get("SCHEDOPTIONS",[]) if r.get("proj_id")==pid]
     if len(options)>1:raise ValueError("Native programme scheduling options are ambiguous.")
     lag_calendar=(options[0].get("sched_calendar_on_relationship_lag") or None) if options else None
-    return pid,a,rels,c,"XER",lag_calendar
+    project_guid=(projects[0].get("guid") or "").strip() or None
+    return pid,a,rels,c,"XER",lag_calendar,project_guid
 
 def _read_project(db,row,status,ext):
     from src.engine.extractors.mpxj_wrapper import decode_schedule
@@ -95,6 +96,10 @@ def _compare(prior,current):
     if prior[4]!=current[4]:raise ValueError("Programme formats differ; no inferred equivalence.")
     if current[4]!="XER":return _compare_project(prior,current)
     if prior[0]!=current[0]:raise ValueError("Native programme project ID changed; no assumed matching.")
+    # Project IDs are local to the publishing database. Preserve the case
+    # of native identifiers (some exporters use a case-sensitive encoding).
+    if prior[6]!=current[6]:
+        raise ValueError("Native programme project GUID changed or is missing in one revision; no assumed matching.")
     issues=[]
     def add(kind,locator,before,after,classification):
         issues.append({"kind":kind,"location":locator,"before":before,"after":after,"classification":classification})
@@ -203,6 +208,10 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
           {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}])
         result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
                 "issues":issues,"comparison_scope":"SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
+        if after[4]=="XER":
+            result["programme_identity_basis"]="MATCHING_NATIVE_GUID" if after[6] else "LOCAL_ID_AND_PATH_ONLY"
+            if not after[6]:
+                result["summary"]+=" Native project GUID absent from both files; same project not independently verified."
     except (ValueError,OSError,KeyError,IndexError) as exc:return finish("HOLD",str(exc))
     return finish("PROPOSED","Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
 
