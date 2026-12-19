@@ -1,4 +1,4 @@
-name: Private evidence reuse packaged acceptance
+name: Pinned Windows GUI acceptance
 on:
   push:
     branches: [task/startup-windows]
@@ -9,7 +9,11 @@ permissions:
   contents: read
   actions: read
 jobs:
-  real-private-reuse:
+  real-gui:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [document-reference, procedure, private-reuse]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -19,32 +23,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base 30f652d; private quotation and cross-project history lifecycle; stable visible dialog and native menu, exact native selected locator/hash and comparison text; handle exact joined revoke label.
+      # Exact compact-window production c6b28ac; reuse the tested ZIP/EXE for harness-only retest.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: '50425896725'
+          run-id: '50439445583'
           github-token: ${{ github.token }}
           path: candidate
       - name: Verify identical detached candidate
         shell: pwsh
         run: |
-          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne 'DA3E195B2E26F7F81B8CF4943FDFD6524DBFAACB9DB3335B54801FC4433C44D4') { throw "Base zip hash mismatch" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '3499360773B4016E9EF87FACA757803504260E6A0F6A6186109F4DD67B05D7F7') { throw "Base zip hash mismatch" }
           Expand-Archive candidate/startup-candidate.zip detached
           $app=(Resolve-Path detached/SerapeumAI_Portable).Path
-          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '5BD2AC9E0927F2F565535B41473D068C1F0EFDF9C58DC521B6F939A1380B28C5') { throw "Base app hash mismatch" }
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'C8E8DFCBDA156673BDA19EF7D78A60A461B25CF01FD4EADAA18A75BC347E5335') { throw "Base app hash mismatch" }
       - name: Prepare independent GUI and real CAD/BIM fixture dependencies
         shell: pwsh
         run: |
           python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
           if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
-      - name: Actual private source consent, cross-project comparison, revocation and restore
+      - name: Actual selected GUI acceptance and independent restore
         shell: pwsh
         run: |
-          $env:SERAPEUM_PRIVATE_REUSE_GUI="1"
+          switch ("${{ matrix.mode }}") {
+            "document-reference" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1" }
+            "procedure" { $env:SERAPEUM_PROCEDURE_GUI="1" }
+            "private-reuse" { $env:SERAPEUM_PRIVATE_REUSE_GUI="1" }
+          }
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
-          if ($LASTEXITCODE -ne 0) { throw "Private reuse acceptance failed" }
+          if ($LASTEXITCODE -ne 0) { throw "Pinned GUI acceptance failed" }
       - name: Collect project logs
         if: always()
         shell: pwsh
@@ -55,6 +63,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: private-reuse-packaged-evidence
+          name: pinned-${{ matrix.mode }}-evidence
           path: evidence/
           retention-days: 3

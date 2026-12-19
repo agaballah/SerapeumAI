@@ -218,7 +218,11 @@ def locate_text(w, text, stage_name):
             accepted.add("auto-lngest")
         if text == "Open Project Folder":
             accepted.add("openproject folder")
-        if normalized in accepted and score >= 0.75:
+        # Compact layouts can cause OCR to join spaces ("Selectedreferences",
+        # "Methods&ethics"). Accept only the entire same glyph sequence,
+        # not similar labels or arbitrary substrings.
+        compact="".join(normalized.split())
+        if (normalized in accepted or compact in {"".join(a.split()) for a in accepted}) and score >= 0.75:
             return (r.left + int(sum(p[0] for p in quad) / 4),
                     r.top + int(sum(p[1] for p in quad) / 4))
     return None
@@ -234,9 +238,18 @@ def locate_grouped_text(w, text, stage_name):
     for quad,label,score in result or []:
         label=str(label)
         index=label.casefold().find(text.casefold())
-        if index<0 or score<0.65:
-            continue
-        frac=(index+len(text)/2)/max(1,len(label))
+        end=index+len(text)
+        if index<0:
+            # Map compact OCR offsets back to the visible original line;
+            # e.g. "Find nativequoteevidence" vs "Find native quote".
+            offsets=[i for i,char in enumerate(label) if not char.isspace()]
+            joined="".join(label[i] for i in offsets).casefold()
+            wanted="".join(text.split()).casefold()
+            pos=joined.find(wanted)
+            if pos<0 or not wanted:continue
+            index=offsets[pos];end=offsets[pos+len(wanted)-1]+1
+        if score<0.65:continue
+        frac=(index+end)/2/max(1,len(label))
         left=(quad[0][0]+quad[3][0])/2
         right=(quad[1][0]+quad[2][0])/2
         return r.left+int(left+(right-left)*frac),r.top+int(sum(p[1] for p in quad)/4)
