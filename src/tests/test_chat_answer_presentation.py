@@ -208,3 +208,45 @@ def test_support_only_answer_uses_extracted_evidence_without_certified_facts():
     assert "not certified trusted facts" in presentation["main_answer_text"]
     assert presentation["details_button_label"] == "Show Evidence"
     assert "## Extracted Evidence" in presentation["details_copy_text"]
+
+
+def test_engineering_card_separates_quantity_sources_and_unresolved_items():
+    from src.application.services.chat_answer_presentation import build_engineering_presentation
+    work={"state":"PROPOSED","can_govern_truth":False,"formula_id":"room_volume",
+          "reason":"Provisional quantity; stage review required.",
+          "engineering_context":{"stage":"TENDER","revision":2},
+          "request_envelope":{"journey":"U03","method":{"formula_id":"room_volume"},
+              "checks":[{"check":"Arithmetic","status":"PASS"}],"holds":["No approved method","Units not transferable"]},
+          "inputs":[{"field":"length","quote":"length: 4 m","source_path":"drawing.txt","location":"Line 3","file_version_id":"version1"}],
+          "references":[{"standard_title":"Method","edition":"2026","method_quote":"Multiply dimensions.","path":"section 2"}],
+          "result":{"computed_result":"30"}}
+    card=build_engineering_presentation(work)
+    assert card["source_basis_banner"]=="Review required | Not certified"
+    assert card["main_answer_text"].startswith("Calculated result: 30 m²".replace("²","³"))
+    assert "No approved method" in card["main_answer_text"] and "plus 1" in card["main_answer_text"]
+    for expected in ("drawing.txt","Line 3","version1","Edition 2026","Arithmetic","Units not transferable","TENDER","room_volume"):
+        assert expected in card["details_copy_text"]
+    assert not card["candidate_fact_suggestions"]
+
+
+def test_engineering_card_does_not_surface_unaccepted_result_or_approve_hold():
+    from src.application.services.chat_answer_presentation import build_engineering_presentation
+    work={"state":"HOLD","can_govern_truth":False,"formula_id":"room_volume",
+          "reason":"No current reference","result":{"computed_result":"999","summary":"BAD100"},
+          "request_envelope":{"journey":"U03","holds":["No current reference"]}}
+    card=build_engineering_presentation(work,"999 fake fallback")
+    assert card["source_basis_banner"]=="Work on hold | Not certified"
+    assert card["main_answer_text"]=="No current reference"
+    assert "999" not in card["details_copy_text"] and "BAD100" not in card["details_copy_text"]
+
+
+def test_engineering_card_preserves_observed_issue_limits_and_output_lineage():
+    from src.application.services.chat_answer_presentation import build_engineering_presentation
+    work={"state":"PROPOSED","can_govern_truth":False,"reason":"Not approved.",
+          "request_envelope":{"journey":"U05"},
+          "result":{"summary":"Recorded date change only","issues":[{"kind":"FLOAT_UNKNOWN","location":"TASK A2"}]*14,
+                    "workbook":{"relative_path":"accepted/fixture.xlsx","sha256":"exact"}}}
+    card=build_engineering_presentation(work)
+    assert "Recorded date change only" in card["main_answer_text"]
+    assert "TASK A2" in card["details_copy_text"] and "14 issues total" in card["details_copy_text"]
+    assert "accepted/fixture.xlsx" in card["details_copy_text"] and "exact" in card["details_copy_text"]

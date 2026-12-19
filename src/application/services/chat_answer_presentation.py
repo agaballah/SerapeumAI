@@ -711,3 +711,80 @@ def build_answer_presentation(
         "candidate_fact_suggestions": candidate_fact_suggestions,
         "copy_text": main_answer_text,
     }
+
+
+def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = "") -> Dict[str, Any]:
+    """Show recorded engineering state without consulting or trusting a model."""
+    envelope=work.get("request_envelope") or {}
+    journey=envelope.get("journey")
+    state=work.get("state")
+    proposed=state=="PROPOSED" and work.get("can_govern_truth") is False and isinstance(work.get("result"),dict)
+    reason=str(work.get("reason") or "No completed engineering result is available.")
+    result=work["result"] if proposed else {}
+    summary=str(result.get("summary") or "")
+    if proposed and journey=="U03" and result.get("computed_result") is not None:
+        unit={"rectangle_area":"m²","room_volume":"m³","concrete_volume":"m³"}.get(work.get("formula_id"))
+        if unit:summary=f"Calculated result: {result['computed_result']} {unit}"
+    title="Review required" if proposed else "Work on hold" if state=="HOLD" else "Incomplete engineering work"
+    main="\n".join(part for part in (summary,reason) if part)
+    holds=list(dict.fromkeys(str(value) for value in (envelope.get("holds") or []) if value))
+    if proposed and holds:
+        main+="\nOpen checks: "+holds[0]
+        if len(holds)>1:main+=f" (plus {len(holds)-1}; see evidence)"
+    sections=[]
+    copy=[title,main]
+    def section(label,items,note=None):
+        if not items:return
+        sections.append({"title":label,"kind":"engineering","items":items,"note":note})
+        copy.extend(("",label))
+        for item in items:
+            copy.append(item["chip"]+": "+item["text"])
+            if item.get("details"):copy.append(item["details"])
+    def item(chip,text,detail=""):
+        return {"chip":chip,"text":str(text),"details":str(detail)}
+    ctx=work.get("engineering_context") or envelope.get("context") or {}
+    method=envelope.get("method") or {}
+    detail=" | ".join(str(ctx[k]) for k in ("role","discipline","stage","substage","policy_version","revision") if ctx.get(k) is not None)
+    entries=[]
+    if detail:entries.append(item("Context",detail))
+    if method:
+        description=method.get("algorithm") or method.get("formula_id") or method.get("procedure")
+        if description:entries.append(item("Method",description,"Procedure "+str(method.get("procedure") or journey or "not recorded")))
+    assumptions=work.get("assumptions") or result.get("assumptions") or []
+    if not isinstance(assumptions,(list,tuple)):assumptions=[assumptions]
+    entries.extend(item("Assumption",v) for v in assumptions if v)
+    if not assumptions:entries.append(item("Assumptions","No separate assumptions recorded."))
+    section("Context, method and assumptions",entries)
+    sources=[]
+    for source in work.get("inputs") or []:
+        if not isinstance(source,dict):continue
+        loc=" | ".join(str(source[key]) for key in ("source_path","location","file_version_id","source_sha256","classification") if source.get(key))
+        sources.append(item(str(source.get("field") or "Project source"),source.get("quote") or "Source locator only.",loc))
+    for source in work.get("references") or []:
+        if not isinstance(source,dict):continue
+        loc=" | ".join(str(source[key]) for key in ("standard_title","edition","publisher","path","file_version_id","source_sha256") if source.get(key) is not None)
+        sources.append(item("Edition "+str(source.get("edition") or "unconfirmed"),source.get("method_quote") or source.get("excerpt") or "Selected reference locator.",loc))
+    section("Project and reference sources",sources)
+    checks=[]
+    for check in envelope.get("checks") or []:
+        if isinstance(check,dict):
+            status=str(check.get("status") or "Not recorded")
+            desc=check.get("check") or check.get("name") or "Verification"
+            checks.append(item(status,desc))
+    checks.extend(item("Not resolved",h) for h in holds)
+    if not proposed and reason not in holds:checks.append(item("Blocked",reason))
+    section("Checks and limits",checks)
+    issues=result.get("issues") or []
+    detail_items=[]
+    for issue in issues[:12]:
+        if not isinstance(issue,dict):continue
+        origin=issue.get("location") or ("Change "+str(issue["issue_id"]) if issue.get("issue_id") else "Exact source comparison")
+        body=issue.get("kind") or issue.get("change") or issue.get("classification") or "Review evidence"
+        detail_items.append(item(origin,body,str(issue)))
+    if len(issues)>12:detail_items.append(item("Full record",f"{len(issues)} issues total. Open saved reviews for the full register."))
+    section("Observed differences",detail_items)
+    if result.get("workbook"):
+        section("Separate output",[item("Review workbook",result["workbook"].get("relative_path",""),result["workbook"].get("sha256",""))])
+    return {"main_answer_text":main,"source_basis_banner":title+" | Not certified",
+            "details_button_label":"Engineering evidence","sections":sections,
+            "copy_text":main,"details_copy_text":"\n".join(copy),"candidate_fact_suggestions":[]}

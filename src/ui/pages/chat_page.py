@@ -395,6 +395,9 @@ class ChatPage(BasePage):
             font=("Segoe UI", 12, "bold"),
         ).pack(side="left")
 
+        if sender == "Serapeum" and engineering_work_run:
+            from src.application.services.chat_answer_presentation import build_engineering_presentation
+            answer_presentation=build_engineering_presentation(engineering_work_run,text)
         if sender == "Serapeum" and answer_presentation:
             self._render_answer_presentation(bubble, text, answer_presentation)
         else:
@@ -637,12 +640,13 @@ class ChatPage(BasePage):
             answer_frame,
             text=main_answer,
             justify="left",
-            wraplength=820,
+            wraplength=self._message_wrap(),
             fg=Theme.TEXT_MAIN,
             bg=bubble.cget("fg_color"),
             font=Theme.FONT_BODY,
         )
         answer_label.pack(anchor="w")
+        self._wrapped_message_labels.append(answer_label)
         self._bind_copy_context(answer_label, main_answer)
 
         sections = presentation.get("sections") or []

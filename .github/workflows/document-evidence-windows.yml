@@ -59,6 +59,7 @@ on:
       - 'src/reference_service/reference_manager.py'
       - 'src/application/orchestrators/agent_orchestrator.py'
       - 'src/application/services/chat_answer_presentation.py'
+      - 'src/tests/test_chat_answer_presentation.py'
       - 'src/tests/test_real_xer_revisions.py'
       - 'src/engine/builders/schedule_builder.py'
       - 'src/tools/schedule_query_tool.py'
