@@ -28,6 +28,8 @@ document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
 document_receipts={}
+quantity_hold_receipt={}
+quantity_hold_gui=os.environ.get("SERAPEUM_QUANTITY_HOLD_GUI")=="1"
 dossier_receipts={}
 revision_receipts={}
 revision_gui=os.environ.get("SERAPEUM_REVISION_GUI")=="1"
@@ -37,6 +39,8 @@ quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 1
 original.write_text(quote_first if private_gui else ("ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n" if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
 private_first_receipt=None
 initial_bytes = original.read_bytes()
+if quantity_hold_gui:
+    (project/"plant_room.txt").write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
 sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
@@ -187,6 +191,8 @@ if reference_gui:
     for edition,marker in (("2024","BLUE-24"),("2026","GREEN-26"),("UNKNOWN","HOLD-UNKNOWN"),("PRIVATE","SECRET-FIXTURE")):
         path=refs_dir/f"reference-{edition}.txt"
         path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard."+(f" ZONEMARKER concrete strength requirement {35 if edition=='2026' else 20} MPa." if document_workflow_gui else ""),encoding="utf-8")
+        if quantity_hold_gui:
+            with path.open("a",encoding="utf-8") as out:out.write("\nPlant room volume = length times width times height. Synthetic procedure only.\n")
         ref_sources[edition]=path
 if procedure_gui:
     refs_dir=evidence.parent/"Synthetic_Refs"
@@ -1451,6 +1457,29 @@ def document_workflow_review(proc,main,db,journey):
     record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"].get("issues",[]),review="APPROVE",governing=False)
     click(coords=wait(lambda:locate_text(main,"Dashboard",journey+"-dashboard"),"Dashboard",25))
 
+def prove_quantity_hold_in_chat(proc,main,db):
+    query="Tender calculate room volume for plant room."
+    click(coords=wait(lambda:locate_text(main,"Chat","quantity-hold-chat") or locate_grouped_text(main,"Expert Chat","quantity-hold-expert-chat"),"Chat navigation",25))
+    attach=wait(lambda:locate_text(main,"Attach","quantity-hold-attach"),"Attach control",25)
+    send=wait(lambda:locate_text(main,"Send","quantity-hold-send"),"Send control",25)
+    point=locate_grouped_text(main,"Ask about the project","quantity-hold-input") or ((attach[0]+send[0])//2,attach[1])
+    click(coords=point);send_keys(query,with_spaces=True,pause=0.015);click(coords=send)
+    def held():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY rowid DESC LIMIT 1",(query,)).fetchone()
+            return row if row and row[1] in ("PROPOSED","HOLD") else None
+    row=wait(held,"actual U03 terminal response",50)
+    run=json.loads(row[2]);envelope=run["request_envelope"]
+    assert row[1]=="HOLD" and envelope["journey"]=="U03" and run["formula_id"]=="room_volume",run
+    assert run["reason"] in ("Local model unavailable for method/input selection.","Local model could not provide a validated input proposal."),run
+    assert not run["can_govern_truth"] and run["result"] is None and run["references"] and not envelope["attempts"],run
+    assert run["engineering_context"]["stage"]=="TENDER"
+    assert any(r["edition"]=="2026" for r in run["references"]),run
+    wait(lambda:locate_grouped_text(main,"Local model","visible-quantity-hold"),"visible model blocker",25)
+    quantity_hold_receipt.update(run_id=row[0],payload=row[2])
+    record("actual-quantity-no-model-hold",run_id=row[0],stage="TENDER",edition="2026",tool_calls=0)
+    click(coords=wait(lambda:locate_text(main,"Dashboard","quantity-hold-dashboard"),"Dashboard",25))
+
 def check_boq_product(db,work):
     from openpyxl import load_workbook
     result=work["result"]
@@ -1499,7 +1528,12 @@ def document_workflow_recovered(proc,main,db,cycle):
                 assert actual==(revision_receipts[name+"_raw"],)
             assert conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(revision_receipts["parent_id"],)).fetchone()==("REVISE",revision_receipts["reason"])
             record("actual-linked-programme-revision-recovered",cycle=cycle,parent=revision_receipts["parent_id"],child=revision_receipts["child_id"],no_replay=True)
-        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)+(2 if revision_gui else 0)
+        if quantity_hold_gui:
+            actual=conn.execute("SELECT state,payload_json FROM engineering_work_runs WHERE run_id=?",(quantity_hold_receipt["run_id"],)).fetchone()
+            assert actual==("HOLD",quantity_hold_receipt["payload"])
+            assert conn.execute("SELECT COUNT(*) FROM engineering_work_reviews WHERE run_id=?",(quantity_hold_receipt["run_id"],)).fetchone()[0]==0
+            record("actual-quantity-hold-recovered",cycle=cycle,unreviewed=True,no_replay=True)
+        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)+(2 if revision_gui else 0)+(1 if quantity_hold_gui else 0)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
     dlg=open_engineering_history(proc,main,cycle)
     def history_text():
@@ -1551,7 +1585,9 @@ def one_cycle(cycle):
                 exercise_reference_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'reference queue settled',60)
                 if document_workflow_gui:
-                    if cycle=="first":document_workflow_review(proc,main,db,"U01")
+                    if cycle=="first":
+                        document_workflow_review(proc,main,db,"U01")
+                        if quantity_hold_gui:prove_quantity_hold_in_chat(proc,main,db)
                     else:document_workflow_recovered(proc,main,db,cycle)
             if schedule_workflow_gui:
                 if cycle=="first":
