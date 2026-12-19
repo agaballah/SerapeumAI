@@ -141,7 +141,7 @@ def test_fhwa_real_dual_unit_pdf_keeps_sheet_evidence_separate(tmp_path):
         with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
             manager.start()
             manager.submit(IngestFileJob("fhwa-public","offline",str(path)))
-            until(lambda: completed(db,0) if db.execute("SELECT COUNT(*) FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()[0]>=page_count else None,timeout=120)
+            until(lambda: completed(db,1) if db.execute("SELECT COUNT(*) FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()[0]>=page_count else None,timeout=120)
             manager.stop()
         def inspect(database):
             pages=database.execute("SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
