@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: offline personal-engineer MVP candidate
+
+- Started a bounded engineering workspace: read-only Originals view, Working/Deliverables separation, result-first review and an optional read-only Inspector.
+- Added controlled draft/reviewed dossier saves on the development branch; stage review is not approval for construction. No automatic drawing overlay or batch triage added.
+- Exact hosted Windows build starts, but the clipped Inspector blocks trial qualification. No new release or downloadable MVP. [Status and evidence](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md).
+
 ## v0.1.0-3u - Published
 
 Authority:

@@ -1,5 +1,15 @@
 # SerapeumAI Release Notes
 
+## Release index
+
+| Tag | Scope |
+| --- | --- |
+| [v0.3-colleague-test](https://github.com/agaballah/SerapeumAI/releases/tag/v0.3-colleague-test) | Historical colleague-test ZIP, not the December MVP. |
+| [v0.2.0](https://github.com/agaballah/SerapeumAI/releases/tag/v0.2.0) | Historical portable Windows release and checksums. |
+| [v0.1.0-3u](https://github.com/agaballah/SerapeumAI/releases/tag/v0.1.0-3u) | Historical Windows candidate published as a split ZIP; its original proof record follows. |
+
+**No December MVP release.** The development-branch package is an internal CI candidate. Its user-trial and redistribution gates remain open. Do not use historical asset sizes, checksums or caveats as evidence for that candidate. Use the [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md) for current status.
+
 ## v0.1.0-3u published release
 
 Status: published.

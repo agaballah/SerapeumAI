@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**Current candidate restriction:** If the Technical Inspector appears partly off-screen, this matches the confirmed hosted Windows UI blocker. It is not a model or OCR problem. Do not use a previous release as a workaround for qualifying the MVP. Record resolution/scaling and keep the exact run evidence in the [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md).
+
 This guide covers common local runtime and release-candidate observations.
 
 ## Runtime is not ready

@@ -1,5 +1,7 @@
 ﻿# Runtime Platform Status
 
+**Current launch status:** The dependency-light read-model presenter in #157 closes narrow issue #151 only; [#136](https://github.com/agaballah/SerapeumAI/issues/136) remains future wizard/benchmark work. The active candidate proved a bounded local integration route, not a shipped model, broadly qualified CPU/GPU runtime or automatic setup. The current Windows gate is the product UI and offline setup, tracked in [SEP-001](SERAPEUMAI_EXECUTION_PLAN.md). Below are historical platform decisions and bounded proof.
+
 ## Purpose
 
 This document records the current implemented status of Runtime Platform Wave 1B.

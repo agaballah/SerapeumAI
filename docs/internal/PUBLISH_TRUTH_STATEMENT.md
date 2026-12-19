@@ -1,5 +1,7 @@
 # SerapeumAI Publish Truth Statement
 
+**Historical artifact record:** The statements below describe the earlier v0.1.0-3u publish candidate and its historical decision path, not the current MVP. For current trial authority use [the execution plan](SERAPEUMAI_EXECUTION_PLAN.md); for actual releases use [the release index](../../RELEASE_NOTES.md).
+
 Task class: release task / documentation-control artifact  
 Status: final release-candidate truth statement pending owner publish decision  
 Authority: current `main` after PR #123 and packaging proof through #125

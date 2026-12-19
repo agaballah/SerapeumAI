@@ -5,7 +5,7 @@ SerapeumAI is designed as a local-first desktop review workspace.
 ## Default posture
 
 - Project documents are processed in the local project workspace.
-- Project storage is local to the application/project `.serapeum` locations.
+- App state and archived evidence stay local in application/project `.serapeum` locations. Explicit dossier exports are separate files in the selected project's Working or Deliverables folders. Pick a non-synced folder if you need the files to remain only on this device; the app does not control OS or third-party folder sync.
 - The current release-candidate workflow uses a local runtime path for model-backed features.
 - SerapeumAI does not require a cloud service for the proven packaged workflow.
 

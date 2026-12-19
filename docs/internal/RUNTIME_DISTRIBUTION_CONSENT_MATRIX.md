@@ -1,5 +1,7 @@
 # Runtime Distribution Consent Matrix
 
+**December MVP boundary:** The consent controls below still govern. Actual local model integration remains in the workflow; standalone selection, training and benchmarking remain deferred. A hosted test, a supplied notice or a working provider neither permits silent provisioning nor authorizes bundling a runtime/model. See [runtime status](RUNTIME_PLATFORM_STATUS.md) and the [current gates](SERAPEUMAI_EXECUTION_PLAN.md).
+
 Task class: release task / post-publish runtime-distribution planning
 
 Status: authoritative planning guardrail before runtime-provider implementation

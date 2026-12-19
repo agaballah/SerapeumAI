@@ -4,8 +4,10 @@ SerapeumAI is a Windows-first, local-first AECO review workspace. Contributions 
 
 ## Repository rules
 
+Use the [repository reconciliation](docs/internal/GITHUB_AUTHORITY_CLEANUP_PLAN.md) to identify the active work branch and governing plan pair. An old tag or parked plan does not authorize a merge, build or release.
+
 - Treat `src/**` as the primary editable code surface.
-- Edit `run.py` and `run_tests.py` only when needed.
+- Edit `run.py` only for a justified launcher change; there is no tracked root `run_tests.py` in this snapshot.
 - Treat these packaging files as sensitive:
   - `SerapeumAI_Portable.spec`
   - `build_portable.ps1`

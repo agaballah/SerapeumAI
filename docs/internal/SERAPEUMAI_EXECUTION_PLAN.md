@@ -1,6 +1,6 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.129 · **Status date:** 2026-12-19, 19:34 KSA
+**Document ID:** SEP-001 · **Revision:** 1.130 · **Status date:** 2026-12-19, 19:53 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
@@ -22,7 +22,13 @@ This is the "how and when" plan; SDP-001 defines "what and done". Follow the pac
 
 Verified foundation: actual Windows contextual project save/reopen/independent recovery ([50337619181](https://github.com/agaballah/SerapeumAI/actions/runs/50337619181)), source regression [50335744673](https://github.com/agaballah/SerapeumAI/actions/runs/50335744673), native reader feasibility [50339207321](https://github.com/agaballah/SerapeumAI/actions/runs/50339207321), engineering-tuned BuildEng actual bounded tests [50328367114](https://github.com/agaballah/SerapeumAI/actions/runs/50328367114). Reader feasibility does not mean integration. BuildEng hosted test adapter does not mean shipped local-model acceptance. Current generic Windows CPU runtime remains unqualified from [50331168672](https://github.com/agaballah/SerapeumAI/actions/runs/50331168672) native error 0xc000001d. No release.
 
-**Active packet = X06.2 consolidated application verification:** U01–U05 evidence reconciled below. Retain proven technical coverage without rerunning it. Remaining H06 sign-off needs representative, permissioned cases and a real documented engineer review against independent expected results; incomplete scenarios or counts may not substitute. D06 source and expected-result criteria are now mapped for all five catalog entries. Next: bind the exact authorized case sources and record independently expected results before running representative acceptance. Existing fixtures cannot stand in for those records. Keep X06.3 and X06.4 gates separate. No new public fixture search without a named acceptance gap.
+**Current priority: pre-EXE documentation checkpoint, then G01 viewport fix.** The [repository reconciliation](GITHUB_AUTHORITY_CLEANUP_PLAN.md) records all remote branches, issues, PRs and historical releases. This checkpoint is docs-only. Do not start new packaging until the documentation commit is verified. The prior [Windows run 50512334739](https://github.com/agaballah/SerapeumAI/actions/runs/50512334739) at `f003df57` failed overall (10 of 11 jobs passed, including build and smoke); the offline UI lane opened the Inspector but text/controls were clipped, so it stopped before mounted Working/Deliverables proof. This requires a viewport/layout correction, not a relaxed OCR assertion. Exact native PDF [50512334735](https://github.com/agaballah/SerapeumAI/actions/runs/50512334735) passed; the [pinned manual lane](https://github.com/agaballah/SerapeumAI/actions/runs/50512334852) was skipped and is not evidence.
+
+1. Verify this documentation checkpoint and public-facing status copy against its exact branch and still-unchanged main.
+2. Fix only the verified clipping on the MVP branch. On compact/scaled Windows, check Inspector closed by default, complete panel content visible and reachable, and normal task navigation still visible after closing. Then exercise the mounted path through source, review and output folders; verify input bytes unchanged, drafts stay in Working, reviewed records go to Deliverables, and outputs are not taken back in as source evidence.
+3. Run the exact candidate Windows proof, then clean offline per-user setup and a controlled representative user trial with the separate review/licensing gates below. Do not claim full MVP, permission to share, or approval for construction from hosted proof. Do not expand to automatic geometric overlay, batch triage or model training here.
+
+**Separate analytical gate, X06.2 consolidated application verification:** U01–U05 evidence reconciled below. Retain proven technical coverage without rerunning it. Remaining H06 sign-off needs representative, permissioned cases and a real documented engineer review against independent expected results; incomplete scenarios or counts may not substitute. D06 source and expected-result criteria are now mapped for all five catalog entries. Next: bind the exact authorized case sources and record independently expected results before running representative acceptance. Existing fixtures cannot stand in for those records. Keep X06.3 and X06.4 gates separate. No new public fixture search without a named acceptance gap.
 
 ## 3. Delivery sequence and independent acceptance
 
@@ -161,7 +167,7 @@ Remaining G01 checks are an exact Windows pass from first launch through source 
 
 ### Task-first UX feature wiring
 
-**Primary nav: Project, Sources, Work, Review.** Settings is a secondary control. These are four surfaces of one local project, not four separate workflows or databases. Always show the active project, its stage, no-project/loading state, and a clear next action without requiring prior knowledge of engineering workflow IDs, agent names, reader choices, or the database. Keep source/review permissions and stop rules enforced by existing services rather than visual choices.
+**Historical mapping, not an approved visible layout.** The four work areas below map capabilities; the owner rejected surfacing them as four primary views. Use the compact result-first workspace and default-closed Inspector above. There is one local project and one chain of authority, not four separate workflows or databases. Always show the active project, its stage, no-project/loading state, and a clear next action without requiring prior knowledge of engineering workflow IDs, agent names, reader choices, or the database. Keep source/review permissions and stop rules enforced by existing services rather than visual choices.
 
 | Where the engineer is | What they see or do | Existing functions connected in context |
 | --- | --- | --- |

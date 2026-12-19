@@ -1,46 +1,17 @@
-# Install and Run
+# Install and run SerapeumAI
 
-SerapeumAI is currently a Windows-first local desktop application.
+**No current MVP trial installer has been approved for delivery.** The candidate starts on hosted Windows. The latest UI gate found a clipped Inspector and did not finish the mounted-project flow. Read the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
 
-## Development run
+## When a verified Windows trial is cleared
 
-From the repository root:
+1. Use the exact artifact and checksum named in its trial receipt. For a portable ZIP, extract the whole folder and keep `_internal` and companion folders beside `SerapeumAI.exe`. A detached EXE is not the portable kit. For the per-user installer, keep the complete approved offline kit together.
+2. Start on a supported Windows test installation, preferably a disposable VM first. The frozen app contains Python; do not install Python separately just to start it. If present in the approved kit, the app-local Tesseract option supplies English and Arabic OCR without a separate installer, Internet download or machine-wide PATH changes. Validate OCR on an actual document; installation alone does not prove recognition.
+3. Open a disposable project folder with copies of authorized originals. Do not use the only copy of a live project. Confirm that the originals remain in place, the candidate separates Working from Deliverables, and Inspector is readable but not needed for ordinary tasks. Keep reviewed stage records separate from any approval for construction.
+4. Test one source-to-reviewed-output workflow, then close and reopen; verify an independent backup restores into a separate folder. The backup is not a backup of the global reference library or local model.
+5. The app can ingest and inspect without a model. Model-backed work requires the supported and configured local provider/model. Use approved local assets; if unavailable, stop the affected model-backed task, not all document work. The old release's prerequisites are not proof for this candidate.
 
-```powershell
-python run.py
-```
+## Source development
 
-## Packaged executable
+Use the [developer test bootstrap](docs/internal/DEVELOPER_TEST_BOOTSTRAP.md) and candidate workflow dependency lane for the checkout. `python run.py` from the repository root starts the source app once its dependencies are installed; it neither builds nor approves an EXE. Development setup is not a trial instruction.
 
-After a successful packaging proof, the portable executable is expected at:
-
-```text
-dist\SerapeumAI_Portable\SerapeumAI.exe
-```
-
-The current release-candidate artifact recorded in #125 is:
-
-```text
-dist\SerapeumAI_Portable\SerapeumAI.exe
-size: 110206723 bytes
-commit: 51bc3280e1adf9e3cc53859cb2f99bc0b8847548
-```
-
-## Runtime expectations
-
-The current mounted runtime path expects a local LM Studio-compatible runtime to be available for model-backed analysis/chat features.
-
-The application should still surface runtime state honestly when the runtime or model is not ready.
-
-## System tools
-
-Some document-processing paths may rely on local system tools such as Tesseract OCR or Poppler/PDF utilities when installed. Missing tools should be treated as local capability limitations rather than silent success.
-
-## What this app is not
-
-SerapeumAI does not provide guaranteed legal, contractual, regulatory, or compliance approval. It provides review assistance with evidence and provenance.
-
-
-## Offline-first MVP setup (under acceptance)
-
-The start point is a per-user Windows Setup EXE, not a Python development install. The frozen core already contains Python. A selectable app-local OCR component includes Tesseract and Arabic/English data. The user can install without machine-wide PATH changes or running an upstream installer. Existing local model integration remains in scope: the final offline kit must support the currently accepted application runtime with pre-staged licensed assets or a working existing provider, not require a network login. Do not call the first installer candidate an MVP: installation, OCR workflow, runtime availability, end-to-end app review/recovery, and distribution clearance are separate gates. An Internet-assisted installer is secondary to the offline path.
+For missing tools, display scaling or runtime diagnostics, see [Troubleshooting](TROUBLESHOOTING.md). The offline kit is the MVP target; a network-assisted installer is a later option, not a prerequisite.

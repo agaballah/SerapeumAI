@@ -1,5 +1,7 @@
 # R2 - Test Environment and Dependency Baseline Audit
 
+**Historical R2 observation:** The local Windows logon error below belongs to that audit. Do not treat it as today's environment or the test authority for a new package. Record fresh source and exact Windows receipts following [developer test guidance](DEVELOPER_TEST_BOOTSTRAP.md).
+
 ## Task class
 
 test task / release hygiene task

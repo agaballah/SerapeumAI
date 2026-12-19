@@ -1,5 +1,9 @@
 # Windows Release Proof Kit
 
+## Exact December candidate gate
+
+[Candidate f003df57 / 50512334739](https://github.com/agaballah/SerapeumAI/actions/runs/50512334739): build, startup smoke, hosted offline installer/OCR and other regression lanes passed; the offline workspace GUI lane failed. A visible Inspector panel was clipped at the right edge. Do not count the mounted output folders, the full Inspector/read-only flow, a physical/offline user machine, or trial readiness as verified. Before the next exact package, fix viewport layout and test ordinary laptop sizing/scaling; verify open/close and project switch; verify real review/save output routing and source bytes. Keep the tests below as historical reuse candidates; [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md) controls live gates.
+
 This document captures the final Windows proof targets for the mounted shipped product in this repo artifact.
 
 ## Dashboard honesty

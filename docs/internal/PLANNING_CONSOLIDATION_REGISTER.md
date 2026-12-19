@@ -1,5 +1,16 @@
 # Planning Consolidation Register
 
+**Current use (2026-12-19):** strategic and historical reference only. The two MVP authorities and live branch/issue status are linked from [repository reconciliation](GITHUB_AUTHORITY_CLEANUP_PLAN.md). The two old planning branches named below are no longer remote heads; the retirement instructions are historical, not commands to run now.
+
+### Parked-plan extraction from #158
+
+| Reference at `148eebb` | Reuse without merging the parked branch |
+| --- | --- |
+| Modernization and historical knowledge reconciliation | Keep one technology status per use and distinguish dated feasibility from current run evidence. Do not let these notes become a second development plan. |
+| CAD plan | Retain units/scale, exact source/revision, derived geometry provenance and independent oracle requirements. Existing bounded DXF/BOQ and native reader evidence stands; overlay, advanced CAD semantics, universal geometry and quantity automation are not MVP commitments. |
+| Evidence-trust validation | Keep placeholder extractors, raw OCR and unverified derivatives out of authoritative decisions. Review prior exact cases before adding fixtures. |
+| Excel/IFC fixture reports and gold implementation plan | Use authorized fixtures with provenance, a separately established expected result, fixed versions and sensitivity/negative controls. Packaging, licensing and active acceptance are decided on the exact current Windows candidate, not from these historic reports. |
+
 ## Purpose
 
 This register captures planning decisions preserved from stale planning branches
