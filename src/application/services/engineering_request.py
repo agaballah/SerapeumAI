@@ -14,7 +14,7 @@ STAGES=("RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUT
 TERMINAL=("PROPOSED","HOLD")
 
 class EngineeringRequest:
-    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8):
+    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None):
         if db.project_id and db.project_id!=project_id:
             raise ValueError("Workflow project mismatch")
         self.db=db
@@ -30,6 +30,8 @@ class EngineeringRequest:
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
                    "classification":"UNRESOLVED","can_govern_truth":False}
+        if revision_of is not None:
+            self.data["revision_of"]=dict(revision_of)
         db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
                    (self.run_id,project_id,query,"IN_PROGRESS",json.dumps(self._partial(),ensure_ascii=False),db._ts()))
         db.commit()

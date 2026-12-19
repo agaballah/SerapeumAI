@@ -161,9 +161,9 @@ def _compare_project(prior,current):
             add("CALENDAR_RECORD_CHANGED","Calendar UID "+uid,summarize(x),summarize(y),"OBSERVED_RECORDED_CHANGE")
     return issues
 
-def run_schedule_workflow(db,global_db,project_id,query):
+def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
     task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_REVISION_COMPARISON",
-        deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0)
+        deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0,revision_of=revision_of)
     ctx=get_engineering_context(db,project_id);items=[];result=None
     def finish(state,reason):
         w={"run_id":task.run_id,"project_id":project_id,"phase":(ctx or {}).get("stage"),"engineering_context":ctx,
@@ -203,6 +203,32 @@ def _verify(db,project_id,query,ctx,items):
         if (r["file_version_id"],r["sha256"])!=(i["file_version_id"],i["source_sha256"]):raise ValueError("Programme revision changed; regenerate.")
         verified_inspector_archive(db,r)
         if Path(r["source_path"]).suffix.lower() in (".mpp",".xml"):_read(db,r)
+
+def revise_saved_schedule(db,global_db,project_id,run_id):
+    """Start a new, explicitly requested attempt; never rewrite the parent."""
+    if db.project_id!=project_id:
+        raise ValueError("Open the original project before revising.")
+    row=db.execute("""SELECT w.query,w.payload_json,r.note,r.created_at FROM engineering_work_runs w
+        JOIN engineering_work_reviews r ON r.run_id=w.run_id AND r.project_id=w.project_id
+        WHERE w.project_id=? AND w.run_id=? AND w.state='PROPOSED' AND r.decision='REVISE'""",
+        (project_id,run_id)).fetchone()
+    if not row:raise ValueError("A saved request for revision is required.")
+    query,raw,note,reviewed_at=row
+    parent=json.loads(raw)
+    if parent.get("request_envelope",{}).get("journey")!="U05" or not schedule_revision_intent(query):
+        raise ValueError("This revision action requires a programme comparison.")
+    if get_engineering_context(db,project_id)!=parent["engineering_context"]:
+        raise ValueError("Engineering context changed. Submit a new request in the current context.")
+    from src.application.services.file_inspector_presentation import resolve_inspector_version
+    for item in parent["inputs"]:
+        v=resolve_inspector_version(db,file_version_id=item["file_version_id"])
+        if (v["sha256"],v["source_path"])!=(item["source_sha256"],item["source_path"]):
+            raise ValueError("Prior archived source identity changed.")
+        verified_inspector_archive(db,v)
+    # A revision note requests review, not an override of sources or method.
+    # Read current native versions again and let the engineer assess the result.
+    return run_schedule_workflow(db,global_db,project_id,query,revision_of={
+        "run_id":run_id,"reason":note,"reviewed_at":reviewed_at})
 
 def review_schedule_workflow(db,project_id,run_id,decision,note):
     if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():raise ValueError("Specify review decision and reason.")

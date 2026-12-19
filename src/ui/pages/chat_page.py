@@ -488,6 +488,33 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Dossier not exported",str(exc),parent=self)
 
+    def _run_saved_programme_revision(self,history,run):
+        project_id=getattr(self.controller,"active_project_id",None)
+        if not project_id or project_id!=run.get("project_id"):
+            messagebox.showerror("Wrong project","Open the original project before revising.",parent=history)
+            return
+        db=self.controller.db
+        global_db=self.controller.global_db
+        token=self._chat_session_token
+        history.destroy()
+        self._set_processing(True)
+        def _run():
+            try:
+                from src.application.services.engineering_schedule_workflow import revise_saved_schedule
+                result=revise_saved_schedule(db,global_db,project_id,run["run_id"])
+                def _deliver():
+                    if self._is_current_chat_request(token,project_id):
+                        self._set_processing(False)
+                        self.add_message("Serapeum",result["answer"],engineering_work_run=result["engineering_work_run"])
+                self.safe_ui_after(0,_deliver)
+            except Exception as exc:
+                def _error(e=exc):
+                    if self._is_current_chat_request(token,project_id):
+                        self._set_processing(False)
+                        self._deliver_chat_error(token,project_id,e)
+                self.safe_ui_after(0,_error)
+        threading.Thread(target=_run,daemon=True).start()
+
     def show_saved_engineering_reviews(self):
         import json
         project_id=getattr(self.controller,"active_project_id",None)
@@ -512,6 +539,9 @@ class ChatPage(BasePage):
             result=(run.get("result") or {}).get("computed_result") or (run.get("result") or {}).get("summary") or "No result"
             detail="\n".join(f"{i['field']}: {i['quote']} | {i['source_path']} | {i['file_version_id']}" for i in run.get("inputs",[]))
             refs="\n".join(f"{r['standard_title']} {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in run.get("references",[]))
+            lineage=(run.get("request_envelope") or {}).get("revision_of")
+            if lineage:
+                detail+="\nRevises engineer review "+lineage["run_id"]+" | "+lineage["reason"]
             product=(run.get("result") or {}).get("workbook")
             if product:
                 detail+="\nSeparate review workbook: "+product["relative_path"]+" | SHA256 "+product["sha256"]
@@ -534,6 +564,8 @@ class ChatPage(BasePage):
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
             if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
                 ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r)).pack(anchor="w",padx=8,pady=5)
+            if decision=="REVISE" and (run.get("request_envelope") or {}).get("journey")=="U05":
+                ctk.CTkButton(box,text="Run revised programme comparison",command=lambda r=run:self._run_saved_programme_revision(window,r)).pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
                 for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)

@@ -91,6 +91,22 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
             review_schedule_workflow(db,"offline",pending["run_id"],"APPROVE","Stale")
         with pytest.raises(ValueError,match="Revision|revision"):
             export_engineering_dossier(db,None,"offline",w["run_id"])
+        from src.application.services.engineering_schedule_workflow import revise_saved_schedule
+        for invalid in (w["run_id"],pending["run_id"]):
+            with pytest.raises(ValueError,match="saved request for revision"):
+                revise_saved_schedule(db,None,"offline",invalid)
+        with pytest.raises(ValueError,match="original project"):
+            revise_saved_schedule(db,None,"other",denied["run_id"])
+        parent_before=db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(denied["run_id"],)).fetchone()[0]
+        revised=revise_saved_schedule(db,None,"offline",denied["run_id"])["engineering_work_run"]
+        assert revised["state"]=="PROPOSED" and revised["run_id"]!=denied["run_id"]
+        link=revised["request_envelope"]["revision_of"]
+        assert link["run_id"]==denied["run_id"] and link["reason"]=="Check the unverified native calendar"
+        issue=next(i for i in revised["result"]["issues"] if i["kind"]=="ACTIVITY_CHANGED")
+        assert issue["before"]["target_end_date"]=="2026-01-20" and issue["after"]["target_end_date"]=="2026-01-21"
+        assert db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(denied["run_id"],)).fetchone()[0]==parent_before
+        child=export_engineering_dossier(db,None,"offline",revised["run_id"])
+        assert json.loads((Path(db.root_dir)/child["relative_path"]/"dossier.json").read_bytes())["revision_of"]==link
         assert path.read_text(encoding="latin-1")==changes.replace("2026-01-20","2026-01-21")
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:db.close_all_connections()
