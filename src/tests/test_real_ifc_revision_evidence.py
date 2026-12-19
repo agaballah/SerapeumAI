@@ -1,6 +1,10 @@
 """Real local IFC worker: immutable source, two revisions and version-bound retrieval."""
 import hashlib
 import json
+import os
+import re
+import shutil
+import pytest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -67,6 +71,49 @@ def test_real_ifc_two_revisions_preserve_source_records_and_retrieval(tmp_path):
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
         print("Real IFC revisions: same GUID retained in both snapshots, unit metadata and unqualified properties, archived bytes, current-only retrieval including wall without PSet")
+    finally:
+        manager.stop()
+        db.close_all_connections()
+
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_PUBLIC_IFC"),reason="Pinned public buildingSMART community sample required")
+def test_duplex_public_source_matches_independent_step_guids(tmp_path):
+    """BSI (2020), Duplex Apartment Test Files, buildingSMART International (CC BY 4.0)."""
+    upstream=Path(os.environ["SERAPEUM_PUBLIC_IFC"])
+    path=tmp_path/"Duplex_A_20110907.ifc"
+    shutil.copyfile(upstream,path)
+    original=path.read_bytes()
+    expected="b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+    assert len(original)==2380763 and hashlib.sha256(original).hexdigest()==expected
+    assert b"FILE_SCHEMA(('IFC2X3'))" in original
+    # Independent oracle from exact STEP lines: type and GUID only, not
+    # IfcOpenShell geometry or the application's derived database.
+    pairs=re.findall(rb"(?im)^\s*#\d+\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",original)
+    gold={part.decode().casefold():{guid.decode() for typ,guid in pairs if typ.upper()==part}
+          for part in (b"IFCDOOR",b"IFCWINDOW",b"IFCWALLSTANDARDCASE")}
+    assert all(gold.values()),gold
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Public Duplex sample",root=str(tmp_path))
+    manager=create_manager(db)
+    try:
+        from contextlib import closing
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("socket.socket.connect",side_effect=AssertionError("Offline app intake must not connect")):
+            manager.start()
+            manager.submit(IngestFileJob("public-ifc","offline",str(path)))
+            until(lambda: completed(db,0) if db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status='SUCCESS'").fetchone()[0]==1 else None,timeout=100)
+            manager.stop()
+        for typ,guids in gold.items():
+            stored=db.execute("""SELECT element_id FROM ifc_elements WHERE file_version_id=? AND lower(entity_type)=?""",(expected,typ)).fetchall()
+            assert {row[0] for row in stored}==guids and len(stored)==len(guids),(typ,len(stored),len(guids))
+        for typ in ("IfcDoor","IfcWindow"):
+            report=BIMQueryTool(db).execute(element_type=typ,count_only=True,file_version_id=expected)
+            assert f"{len(gold[typ.casefold()])} |" in report and expected in report and "not a verified takeoff" in report,report
+        record=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(expected,)).fetchone()
+        assert record and (Path(db.root_dir)/record[0]).read_bytes()==original and path.read_bytes()==original
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
+        print("Public Duplex independent STEP identity test:",{typ:len(guids) for typ,guids in gold.items()},
+              "exact source SHA256",expected,"qualification=identity/count only",flush=True)
     finally:
         manager.stop()
         db.close_all_connections()
