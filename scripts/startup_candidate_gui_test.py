@@ -643,7 +643,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         dlg.set_focus()
         def review():
             text=visible(dlg,cycle+"-"+tag+"-review")
-            assert digest[:8] in text and "file inspector failed" not in text,text
+            # OCR can omit repeated hex digits; require two non-overlapping\n            # 12-character exact digest spans, the actual filename and archive status.\n            assert sum(digest[i:i+12] in text for i in (0,12,24,36,48))>=2 and name.casefold() in text and "file inspector failed" not in text,text
             assert "verified" in text or tag=="hold",text
             return True
         wait(review,"exact source and archive status "+tag,25)
@@ -804,13 +804,8 @@ def exercise_reference_gui(proc,main,db,cycle):
 def exercise_procedure_gui(proc,main,db,cycle):
     global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
     expected_targets=("ETHICS","PRACTICE","U01","U02","U03","U04","U05")
-    target_labels={"ETHICS":"ETHICS - Professional ethics source",
-                   "PRACTICE":"PRACTICE - Code of Practice source",
-                   "U01":"U01 - Applicable requirement review",
-                   "U02":"U02 - Document and specification revision comparison",
-                   "U03":"U03 - Bounded quantity measurement",
-                   "U04":"U04 - BOQ and specification reconciliation",
-                   "U05":"U05 - Programme evidence review"}
+    target_labels={"ETHICS":"Ethics","PRACTICE":"Practice","U01":"Requirement",
+                   "U02":"Revision","U03":"Quantities","U04":"BOQ","U05":"Programme"}
     def visual(w,stage):
         _,img=screenshot(w,stage)
         labels,_=ocr(np.array(img))
@@ -890,11 +885,7 @@ def exercise_procedure_gui(proc,main,db,cycle):
     dlg=wait(lambda:window(proc.pid,"Engineering methods and ethics"),"methods dialog",25)
     dlg.set_focus()
     def select_target(t):
-        pos=wait(lambda:locate_grouped_text(dlg,"Procedure / policy",cycle+"-target-row"),"procedure selector label",20)
-        # CTkComboBox arrow is at the visible far-right end of the row.
-        click(coords=(dlg.rectangle().right-34,pos[1]))
-        time.sleep(0.4)
-        click(coords=wait(lambda:locate_grouped_text(dlg,target_labels[t],cycle+"-target-"+t),"visible target "+t,20))
+        click(coords=wait(lambda:locate_text(dlg,target_labels[t],cycle+"-target-"+t),"visible method selector "+t,20))
         time.sleep(0.45)
     def button(label):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-"+label.replace(" ","-")),"visible "+label,20))
@@ -908,14 +899,15 @@ def exercise_procedure_gui(proc,main,db,cycle):
         assert not bindings()
         for t in expected_targets:
             if t!="ETHICS": select_target(t)
+            if t not in ("ETHICS","PRACTICE"):
+                click(coords=wait(lambda:locate_grouped_text(dlg,"Synthetic method",cycle+"-method-source-"+t),"exact selected method source "+t,20))
             button("Preview clause")
             marker=procedure_sources[t if t in ("ETHICS","PRACTICE") else "TECHNIQUE"][2]
             wait(lambda:marker.casefold() in visual(dlg,cycle+"-preview-"+t),"exact source wording "+t,20)
-            # Entry is current text after initial typing; target change retains reason.
+            point=wait(lambda:locate_grouped_text(dlg,"Why this source applies to this project",cycle+"-reason-"+t),"reason entry",20)
+            click(coords=point)
+            send_keys("Synthetic GUI applicability",with_spaces=True,pause=0.01)
             if t=="ETHICS":
-                point=wait(lambda:locate_grouped_text(dlg,"Why this source applies to this project",cycle+"-reason"),"reason entry",20)
-                click(coords=point)
-                send_keys("Synthetic GUI applicability",with_spaces=True,pause=0.01)
                 button("Adopt source")
                 accept_dialog(proc,"Confirm method source","No")
                 assert not bindings()
