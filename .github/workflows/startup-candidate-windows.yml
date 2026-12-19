@@ -492,6 +492,8 @@ jobs:
         shell: pwsh
         run: |
           $env:SERAPEUM_SCHEDULE_WORKFLOW_GUI="1"
+          $env:SERAPEUM_DOSSIER_GUI="1"
+          $env:SERAPEUM_PROJECT_OUTPUT_GUI="1"
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
           if ($LASTEXITCODE -ne 0) { throw "Programme workflow GUI acceptance failed" }

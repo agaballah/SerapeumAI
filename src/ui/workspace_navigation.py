@@ -40,3 +40,11 @@ def shell_copy(key, arabic, project=None):
     else:
         project_caption = ("No active project", "لا يوجد مشروع مفتوح")[lang]
     return route.title[lang], route.guide[lang], project_caption
+
+def inspector_bounds(client_width, client_height, toolbar_bottom, scale=1.0):
+    """Fit the drawer to the window client area, independent of page grid requests."""
+    margin = max(4, round(10 * scale))
+    top = min(max(margin, toolbar_bottom + margin), max(margin, client_height - 2 * margin))
+    width = max(1, min(round(300 * scale), client_width - 2 * margin))
+    height = max(1, min(round(264 * scale), client_height - top - margin))
+    return max(0, client_width - width - margin), top, width, height

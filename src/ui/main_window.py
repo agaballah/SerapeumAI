@@ -49,7 +49,7 @@ from src.ui.pages.project_explorer import ProjectExplorerPage
 from src.utils.hardening import safe_ui_command
 
 from src.ui.styles.theme import Theme
-from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, shell_copy
+from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, inspector_bounds, shell_copy
 
 logger = logging.getLogger(__name__)
 
@@ -403,20 +403,28 @@ class MainApp(ctk.CTk):
             command=self._toggle_inspector,
         )
         self.btn_inspector.grid(row=0, column=3, rowspan=2, padx=(0, 9))
-        self.inspector = ctk.CTkFrame(self.frame_content, width=230, fg_color=Theme.SURFACE,
-                                      border_width=1, border_color=Theme.BORDER_DIM)
-        self.inspector_status = ctk.CTkLabel(
-            self.inspector, text="", anchor="w", justify="left",
-            font=Theme.FONT_SMALL, wraplength=205, text_color=Theme.TEXT_OFFWHITE,
+        # Place the drawer relative to the actual client rectangle, not beside
+        # the negotiated grid width of hidden pages (which can exceed the screen).
+        self.inspector = tk.Frame(self, bg=Theme.BG_DARKEST, bd=0, highlightthickness=0)
+        inspector_body = ctk.CTkScrollableFrame(
+            self.inspector, fg_color=Theme.SURFACE, border_width=1, border_color=Theme.BORDER_DIM,
         )
-        ctk.CTkLabel(self.inspector, text="Technical Inspector", font=Theme.FONT_H3).pack(anchor="w", padx=12, pady=(12, 0))
-        self.inspector_status.pack(fill="x", padx=12, pady=(5, 8))
+        inspector_body.pack(fill="both", expand=True)
+        self._inspector_open = False
+        self.bind("<Configure>", self._on_inspector_resize, add="+")
+        self.bind("<Escape>", self._dismiss_inspector, add="+")
+        self.inspector_status = ctk.CTkLabel(
+            inspector_body, text="", anchor="w", justify="left",
+            font=Theme.FONT_SMALL, wraplength=238, text_color=Theme.TEXT_OFFWHITE,
+        )
+        ctk.CTkLabel(inspector_body, text="Technical Inspector", font=Theme.FONT_H3).pack(anchor="w", padx=10, pady=(9, 0))
+        self.inspector_status.pack(fill="x", padx=10, pady=(4, 6))
         for label, action in (
             ("Local database", lambda:self.show_page("explorer")),
             ("Facts and sources", self._inspect_facts),
             ("Engine diagnostics", lambda:self.show_page("dashboard")),
         ):
-            ctk.CTkButton(self.inspector, text=label, fg_color=Theme.BG_DARKER,
+            ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
                           anchor="w", command=action).pack(fill="x", padx=10, pady=3)
 
         self.pages = {}
@@ -439,26 +447,47 @@ class MainApp(ctk.CTk):
         self.btn_runtime_setup.pack_forget()
         self.show_page("dashboard")
 
+    def _on_inspector_resize(self, event):
+        if event.widget is self and self._inspector_open:
+            self._place_inspector()
+
+    def _place_inspector(self):
+        if not self._inspector_open:
+            return
+        top = self.workspace_bar.winfo_rooty() - self.winfo_rooty() + self.workspace_bar.winfo_height()
+        x, y, width, height = inspector_bounds(
+            self.winfo_width(), self.winfo_height(), top,
+            getattr(self, "_get_widget_scaling", lambda: 1.0)(),
+        )
+        self.inspector.place(x=x, y=y, width=width, height=height)
+        self.inspector.lift()
+
+    def _dismiss_inspector(self, _event=None):
+        if self._inspector_open:
+            self._toggle_inspector()
+            return "break"
+        return None
+
     def _toggle_inspector(self):
-        if self.inspector.winfo_manager():
-            self.inspector.grid_remove()
-            if self._selected_page in ("facts","truth_map","explorer"):
-                self.show_page("dashboard")
+        self._inspector_open = not self._inspector_open
+        if self._inspector_open:
+            self._place_inspector()
         else:
-            self.inspector.grid(row=1, column=1, sticky="ns", padx=(0, 12), pady=(5, 10))
+            self.inspector.place_forget()
+            if self._selected_page in ("facts", "truth_map", "explorer"):
+                self.show_page("dashboard")
         self._refresh_inspector()
 
     def _refresh_inspector(self):
         if not hasattr(self, "inspector"):
             return
-        opened = bool(self.inspector.winfo_manager())
         state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
         db = "Local project database" if self.db else "No project database mounted"
         self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
-        self.btn_inspector.configure(fg_color=Theme.PRIMARY if opened else Theme.SURFACE)
+        self.btn_inspector.configure(fg_color=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
         desk = self.pages.get("dashboard")
         if desk:
-            desk.set_diagnostics_visible(opened)
+            desk.set_diagnostics_visible(self._inspector_open)
 
     def _inspect_facts(self):
         self.show_page("explorer")
@@ -491,6 +520,8 @@ class MainApp(ctk.CTk):
 
     def _resize_workspace_guide(self, event):
         self.workspace_guide.configure(wraplength=max(120, event.width - 350))
+        if getattr(self, "_inspector_open", False):
+            self._place_inspector()
 
     def _keyboard_page(self, key):
         if not getattr(self, "_is_closing", False):
@@ -997,7 +1028,8 @@ class MainApp(ctk.CTk):
 
     def _reset_shell_state(self, for_shutdown: bool = False):
         if hasattr(self, "inspector"):
-            self.inspector.grid_remove()
+            self._inspector_open = False
+            self.inspector.place_forget()
             self._refresh_inspector()
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)

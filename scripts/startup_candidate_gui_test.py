@@ -23,6 +23,10 @@ evidence = Path(sys.argv[2]).resolve()
 evidence.mkdir(parents=True, exist_ok=True)
 project = evidence.parent / "Synthetic_Project"
 project.mkdir(exist_ok=True)
+workspace_gui = os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1"
+if workspace_gui:
+    (project/"Working").mkdir(exist_ok=True)
+    (project/"Working"/"ExistingDraft.txt").write_text("DRAFT_SENTINEL",encoding="utf-8")
 original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
@@ -42,6 +46,8 @@ dossier_receipts={}
 revision_receipts={}
 revision_gui=os.environ.get("SERAPEUM_REVISION_GUI")=="1"
 dossier_gui=os.environ.get("SERAPEUM_DOSSIER_GUI")=="1"
+project_output_gui=os.environ.get("SERAPEUM_PROJECT_OUTPUT_GUI")=="1"
+assert not project_output_gui or dossier_gui
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
 original.write_text(quote_first if private_gui else (("Door openings: D01 scheduled clear width 800 mm.\n" if public_reference_gui else "ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n") if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
@@ -1434,14 +1440,16 @@ def close_engineering_history(proc,dlg):
     dlg.post_message(0x0010)
     wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
 
-def check_programme_dossiers(db,work,statuses):
+def check_programme_dossiers(db,work,statuses,*,project_output=False):
     import csv
-    products=db.parent/"engineering_work_products"
+    roots=(db.parent.parent/"Working",db.parent.parent/"Deliverables") if project_output else (db.parent/"engineering_work_products",)
     receipts={}
-    for folder in products.glob(work["run_id"]+"-*"):
+    for folder in (f for root in roots for f in root.glob(work["run_id"]+"-*")):
         j,c=folder/"dossier.json",folder/"dossier.csv"
         payload=json.loads(j.read_text(encoding="utf-8"))
         status=payload["status"]
+        if project_output:
+            assert folder.parent.name==("Working" if status=="PROPOSED_REVIEW_ONLY" else "Deliverables")
         assert status not in receipts
         assert payload["format"]=="serapeum-engineering-dossier-v1"
         assert payload["run_id"]==work["run_id"] and payload["project_id"]==work["project_id"]
@@ -1463,15 +1471,15 @@ def check_programme_dossiers(db,work,statuses):
     assert set(receipts)==set(statuses),receipts
     return receipts
 
-def click_dossier(proc,dlg,tag):
+def click_dossier(proc,dlg,tag,label="Export dossier"):
     def visible_button():
-        point=locate_grouped_text(dlg,"Export dossier",tag)
+        point=locate_grouped_text(dlg,label,tag)
         if not point:
             from pywinauto.mouse import scroll
             rect=dlg.rectangle()
             scroll(coords=((rect.left+rect.right)//2,(rect.top+rect.bottom)//2),wheel_dist=-3)
         return point
-    click(coords=wait(visible_button,"Export dossier",30))
+    click(coords=wait(visible_button,label,30))
     accept_dialog(proc,"Dossier exported","OK")
 
 def run_programme_revision_gui(proc,main,db,original):
@@ -1575,6 +1583,9 @@ def document_workflow_review(proc,main,db,journey):
         dlg=open_engineering_history(proc,main,"dossier-proposal")
         click_dossier(proc,dlg,"dossier-proposal-button")
         dossier_receipts.update(check_programme_dossiers(db,work,["PROPOSED_REVIEW_ONLY"]))
+        if project_output_gui:
+            click_dossier(proc,dlg,"save-project-draft","Save draft to Working")
+            assert check_programme_dossiers(db,work,["PROPOSED_REVIEW_ONLY"],project_output=True)==dossier_receipts
         close_engineering_history(proc,dlg)
     def approval():
         return locate_grouped_text(main,"Approve stage review",journey+"-approve") or locate_text(main,"Approvestage review",journey+"-approve-compact")
@@ -1592,7 +1603,10 @@ def document_workflow_review(proc,main,db,journey):
         receipts=check_programme_dossiers(db,work,["PROPOSED_REVIEW_ONLY","STAGE_REVIEW_RECORDED_NOT_CERTIFIED"])
         assert receipts["PROPOSED_REVIEW_ONLY"]==dossier_receipts["PROPOSED_REVIEW_ONLY"]
         dossier_receipts.update(receipts)
-        record("actual-engineering-dossier-exported",versions=receipts,governing=False)
+        if project_output_gui:
+            click_dossier(proc,dlg,"save-project-reviewed","Save to Deliverables")
+            assert check_programme_dossiers(db,work,dossier_receipts,project_output=True)==dossier_receipts
+        record("actual-engineering-dossier-exported",versions=receipts,governing=False,project_output_folders=project_output_gui)
         close_engineering_history(proc,dlg)
     if revision_gui and journey=="U05":
         run_programme_revision_gui(proc,main,db,work)
@@ -1679,6 +1693,8 @@ def document_workflow_recovered(proc,main,db,cycle):
                 verify_programme_review(json.loads(payload))
                 if dossier_gui:
                     assert check_programme_dossiers(db,json.loads(payload),dossier_receipts)==dossier_receipts
+                    if project_output_gui:
+                        assert check_programme_dossiers(db,json.loads(payload),dossier_receipts,project_output=True)==dossier_receipts
                     record("actual-engineering-dossiers-recovered",cycle=cycle,versions=dossier_receipts,no_replay=True)
         if revision_gui:
             for name in ("parent","child"):
@@ -1776,7 +1792,11 @@ def one_cycle(cycle):
                 raise RuntimeError("Technical Inspector was open by default")
             click(coords=wait(lambda:shell_text("Inspector","shell-inspector-toggle"),"Inspector toggle",25))
             wait(lambda:shell_text("Technical Inspector","shell-inspector-visible"),"Inspector opens",25)
-            wait(lambda:shell_text("Local database","shell-inspector-database"),"Inspector database entry",25)
+            for label in ("Read-only inspection","Local database","Facts and sources","Engine diagnostics"):
+                point=wait(lambda:shell_text(label,"drawer-"+label.replace(" ","-")),label+" visible in drawer",25)
+                width,height=ImageGrab.grab().size
+                if not (0<=point[0]<width and 0<=point[1]<height):
+                    raise RuntimeError(f"Drawer control outside visible display: {label}")
             screenshot(main,"workspace-inspector-open")
             click(coords=wait(lambda:shell_text("Inspector","shell-inspector-close-toggle"),"Inspector close toggle",25))
             wait(lambda:not shell_text("Technical Inspector","shell-inspector-closed"),"Inspector closes",25)
@@ -1796,12 +1816,19 @@ def one_cycle(cycle):
                     if not (project/name).is_dir():
                         raise RuntimeError(f"Missing project output directory: {name}")
                 record("workspace-output-folders-created",cycle=cycle)
+        if workspace_gui:
+            assert (project/"Working"/"ExistingDraft.txt").read_text(encoding="utf-8")=="DRAFT_SENTINEL"
         if sync_test:
             # Context selection is independently exercised by the normal GUI
             # acceptance on the same application; this mode qualifies rich file evidence.
             if not rich_office_ocr and not exact_inspector_gui:
                 exercise_engineering_context(proc,main,db,cycle)
             jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
+            if workspace_gui:
+                with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                    assert not conn.execute("SELECT 1 FROM documents WHERE abs_path LIKE '%ExistingDraft.txt'").fetchone()
+                    assert not conn.execute("SELECT 1 FROM job_queue WHERE type_name='INGEST_FILE' AND payload_json LIKE '%ExistingDraft.txt'").fetchone()
+                record("workspace-output-excluded-from-intake",cycle=cycle)
             screenshot(main, f"{cycle}-sync-complete")
             record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if rich_office_ocr else "PARTIAL")
             if rich_office_ocr:
