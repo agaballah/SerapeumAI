@@ -2,6 +2,7 @@
 import json
 import hashlib
 import os
+import re
 from pathlib import Path
 import sqlite3
 from contextlib import closing
@@ -50,6 +51,10 @@ discovery_gui = os.environ.get('SERAPEUM_DISCOVERY_GUI')=='1'
 discovery_receipt=None
 inspector_sources={}
 inspector_job_count=None
+public_ifc_source=os.environ.get('SERAPEUM_PUBLIC_IFC_GUI')
+public_ifc_expected={}
+if public_ifc_source and not exact_inspector_gui:
+    raise AssertionError('Public IFC GUI lane requires the exact inspector')
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
 schedule_fixtures = Path(os.environ['SERAPEUM_MPP_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_MPP_GUI_FIXTURES') else None
 schedule_names={'plan-source.mpp':'task-links.mpp','plan-source.xml':'task-links.xml'}
@@ -184,6 +189,26 @@ if exact_inspector_gui:
     for tag,name in (("dxf","Plan.dxf"),("ifc","Model.ifc"),("xer","Programme.xer"),("hold","Unsupported.dgn")):
         inspector_sources[tag]=(name,hashlib.sha256((project/name).read_bytes()).hexdigest())
     inspector_sources["xlsx"]=("fixture.xlsx",format_digests[".xlsx"])
+    if public_ifc_source:
+        sample=Path(public_ifc_source).read_bytes()
+        digest=hashlib.sha256(sample).hexdigest()
+        assert digest=="b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+        name="Public-Duplex.ifc"
+        (project/name).write_bytes(sample)
+        inspector_sources["public_ifc"]=(name,digest)
+        entities={row:(typ.decode().lower(),guid.decode()) for row,typ,guid in re.findall(
+            rb"(?im)^[ \t]*#(\d+)\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",sample)}
+        storeys={row:guid.decode() for row,guid in re.findall(
+            rb"(?im)^[ \t]*#(\d+)\s*=\s*IFCBUILDINGSTOREY\s*\(\s*\x27([^\x27]+)\x27",sample)}
+        for children,parent in re.findall(
+            rb"(?ims)^[ \t]*#\d+\s*=\s*IFCRELCONTAINEDINSPATIALSTRUCTURE\s*\([^;]*,\s*\(([\s#0-9,]+)\)\s*,\s*#(\d+)\s*\)\s*;",sample):
+            if parent not in storeys: continue
+            for child in re.findall(rb"#(\d+)",children):
+                if child in entities:
+                    typ,guid=entities[child]
+                    assert guid not in public_ifc_expected
+                    public_ifc_expected[guid]=(typ,storeys[parent])
+        assert len(public_ifc_expected)==94 and len({x[1] for x in public_ifc_expected.values()})==4
 if reference_gui:
     refs_dir=evidence.parent/"Synthetic_Refs"
     refs_dir.mkdir(exist_ok=True)
@@ -670,6 +695,14 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                 if not row or row[1] not in ("SUCCESS","PARTIAL"):
                     return None
                 assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
+                if tag=="public_ifc":
+                    assert row[1]=="SUCCESS"
+                    rows=conn.execute("""SELECT element_id,lower(entity_type),spatial_container_id FROM ifc_elements
+                                         WHERE file_version_id=? AND lower(entity_type) IN
+                                         ('ifcdoor','ifcwindow','ifcwallstandardcase')""",(digest,)).fetchall()
+                    assert {guid:(typ,storey) for guid,typ,storey in rows}==public_ifc_expected
+                    assert len(rows)==94 and (project/name).read_bytes()==Path(public_ifc_source).read_bytes()
+                    assert conn.execute("PRAGMA foreign_key_check").fetchall()==[]
                 if tag=="hold":
                     assert row[1]=="PARTIAL"
                 table={"old_pdf":"pdf_pages","new_pdf":"pdf_pages","xlsx":"register_rows",
@@ -710,7 +743,8 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
         return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
-    for tag in ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"):
+    tags=("public_ifc",) if public_ifc_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold")
+    for tag in tags:
         name,digest=inspector_sources[tag]
         dlg=open_exact(name,digest)
         dlg.set_focus()
@@ -732,6 +766,8 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
             wait(lambda:original(2),"exact archived page 2 "+tag,25)
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
+        elif tag=="public_ifc":
+            record("public-ifc-storeys-verified",cycle=cycle,elements=94,storeys=4,version=digest,no_reimport=True)
         elif tag!="hold":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Raw Deterministic Extraction",cycle+"-raw-tab"),"Raw extraction tab",20))
             expected={"xlsx":"cement","dxf":"walls","ifc":"testwall","xer":"successor"}[tag]
