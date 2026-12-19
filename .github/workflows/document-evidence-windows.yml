@@ -109,6 +109,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Pinned successor fixture missing" }
           python -m pytest -v -s --tb=short src/tests/test_public_xer_schedule_options.py src/tests/test_engineering_schedule_workflow.py
           if ($LASTEXITCODE -ne 0) { throw "Public P6 comparison acceptance failed" }
+      - name: Qualify public inch DXF against a controlled BOQ
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_PUBLIC_INCH_DXF=Join-Path $env:RUNNER_TEMP 'Public-Inch-Concept.dxf'
+          # 20Vision public concept plans are available for study/research; no fixture redistribution.
+          curl.exe -fL --retry 2 --max-time 40 'https://raw.githubusercontent.com/20vision/house-plans/45652185832bb97ccd45fd67f560263f5b5f962b/plans/300-sq-ft-adu-plans/plan-level1.dxf' -o $env:SERAPEUM_PUBLIC_INCH_DXF
+          if ($LASTEXITCODE -ne 0) { throw "Pinned public DXF fixture missing" }
+          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_external_inch_dxf_area_against_explicit_workbook_item
+          if ($LASTEXITCODE -ne 0) { throw "Public DXF/BOQ application acceptance failed" }
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |

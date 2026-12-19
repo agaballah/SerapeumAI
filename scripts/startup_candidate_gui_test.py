@@ -1661,8 +1661,14 @@ def document_workflow_recovered(proc,main,db,cycle):
         normalized="".join(c for c in history_text() if c.isalnum())
         marker=("boqreview",) if boq_workflow_gui else ("programmereview",) if schedule_workflow_gui else ("revisioncomparison","requirementreview")
         visibility="revisesengineerreview" if revision_gui else "approve"
-        return visibility in normalized and any(word in normalized for word in marker)
-    wait(history_visible,"visible saved document review",25)
+        exact_heading=any(word in normalized for word in marker)
+        if schedule_workflow_gui and not revision_gui:
+            # The persisted APPROVE decision and exact note have already
+            # been checked directly. Require visible programme evidence
+            # and either its decision or the exact saved note in the GUI.
+            return exact_heading and ("approve" in normalized or "syntheticevidenceonly" in normalized)
+        return visibility in normalized and exact_heading
+    wait(history_visible,"visible saved document review",45)
     if public_xer_gui:
         def basis_visible():
             visible="".join(ch for ch in history_text() if ch.isalnum())

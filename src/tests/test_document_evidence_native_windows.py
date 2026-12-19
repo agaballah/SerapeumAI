@@ -308,3 +308,75 @@ def test_capture_rejects_replacement_during_capture(tmp_path):
         capture_original(source, root, hash_file=change_after_capture)
     assert not any(p.is_file() for p in (root / "originals").rglob("*"))
     record("replacement-during-capture-rejected", published_archive=False)
+
+
+def test_external_inch_dxf_area_against_explicit_workbook_item(tmp_path):
+    """20Vision public concept geometry; workbook/spec are controlled fixtures."""
+    import os
+    from types import SimpleNamespace
+    from openpyxl import Workbook, load_workbook
+    from src.tests.test_engineering_document_workflow import run_ingest
+    from src.application.services.engineering_context import set_engineering_context
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.engineering_boq_workflow import review_boq_workflow
+
+    sample=os.environ.get("SERAPEUM_PUBLIC_INCH_DXF")
+    if not sample:
+        pytest.skip("Requires pinned public inch DXF")
+    raw=Path(sample).read_bytes()
+    assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()=="a7bc04c63c92a8a4b237dcb07f636f32389e028a"
+    # Independent native group-code oracle, without using ezdxf or the app.
+    lines=raw.decode("latin-1").splitlines()
+    groups=[(k.strip(),v.strip()) for k,v in zip(lines[::2],lines[1::2])]
+    n=groups.index(("9","$INSUNITS"));assert groups[n+1]==("70","1")
+    entity_pos=groups.index(("5","BA"))
+    start=max(k for k in range(entity_pos) if groups[k][0]=="0")
+    end=next(k for k in range(entity_pos+1,len(groups)) if groups[k][0]=="0")
+    entity=groups[start:end]
+    assert entity[0]==("0","LWPOLYLINE") and ("8","A-SITE-PAVE") in entity and ("70","1") in entity
+    assert [v for k,v in entity if k=="10"]==["145.6693","259.8425","259.8425","145.6693"]
+    assert [v for k,v in entity if k=="20"]==["0.0","0.0","39.3701","39.3701"]
+    # Independent exact conversion: (114.1732 in × 39.3701 in) × 0.0254².
+    expected=("2.9000008459996112","2.7870912","0.1129096459996112")
+
+    dxf=tmp_path/"Concept.dxf";dxf.write_bytes(raw)
+    boq=tmp_path/"Fixture.xlsx"
+    book=Workbook();sheet=book.active;sheet.title="BOQ"
+    sheet.append(["Item","Description","Unit","Quantity"])
+    sheet.append(["A-SITE-PAVE","Concept paving outline","ft2",30]);book.save(boq);book.close()
+    spec=tmp_path/"Scope.txt";spec.write_text("ITEM A-SITE-PAVE: Concept paving outline\n",encoding="utf-8")
+    sources=(boq,spec,dxf)
+    hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
+    with patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during local comparison")):
+        db=run_ingest(tmp_path,list(sources))
+        try:
+            set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",
+                                    substage="Concept estimate",reason="Public concept and synthetic scope only")
+            controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(
+                db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+            query='Compare BOQ item "A-SITE-PAVE" in "Fixture.xlsx" sheet "BOQ" against "Concept.dxf" handle BA and specification "Scope.txt".'
+            work=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert work["state"]=="PROPOSED",work
+            result=work["result"]
+            assert tuple(result[k] for k in ("measured_m2","issued_m2","difference_m2"))==expected
+            assert [i["source_sha256"] for i in work["inputs"]]==hashes
+            assert result["classification"]=="POTENTIAL_QUANTITY_DIFFERENCE" and not work["can_govern_truth"]
+            assert len(work["request_envelope"]["attempts"])==5
+            assert review_boq_workflow(db,"offline",work["run_id"],"APPROVE","Test concept review only")["decision"]=="APPROVE"
+            output=Path(db.root_dir)/result["workbook"]["relative_path"]
+            wb=load_workbook(output,read_only=True,data_only=False)
+            try:assert tuple(list(wb["BOQ review"].values)[1][2:5])==expected
+            finally:wb.close()
+        finally:db.close_all_connections()
+        db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+        try:
+            saved=db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()
+            assert json.loads(saved[0])==work
+            assert hashlib.sha256(output.read_bytes()).hexdigest()==result["workbook"]["sha256"]
+            for evidence,original in zip(work["inputs"],sources):
+                assert (Path(db.root_dir)/evidence["archive_relpath"]).read_bytes()==original.read_bytes()
+            assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            assert not db.execute("PRAGMA foreign_key_check").fetchall()
+        finally:db.close_all_connections()
