@@ -26,6 +26,9 @@ project.mkdir(exist_ok=True)
 original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
 document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
+public_reference_gui=os.environ.get("SERAPEUM_PUBLIC_REFERENCE_GUI")=="1"
+public_reference_sentence="Door openings shall provide a clear width of 32 inches (815 mm) minimum."
+assert not public_reference_gui or document_workflow_gui
 boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 public_dxf_gui=os.environ.get("SERAPEUM_PUBLIC_INCH_DXF_GUI")
 assert not public_dxf_gui or boq_workflow_gui
@@ -41,7 +44,7 @@ revision_gui=os.environ.get("SERAPEUM_REVISION_GUI")=="1"
 dossier_gui=os.environ.get("SERAPEUM_DOSSIER_GUI")=="1"
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
-original.write_text(quote_first if private_gui else ("ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n" if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
+original.write_text(quote_first if private_gui else (("Door openings: D01 scheduled clear width 800 mm.\n" if public_reference_gui else "ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n") if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
 private_first_receipt=None
 initial_bytes = original.read_bytes()
 if quantity_hold_gui:
@@ -242,9 +245,14 @@ if reference_gui:
     refs_dir=evidence.parent/"Synthetic_Refs"
     refs_dir.mkdir(exist_ok=True)
     ref_sources={}
-    for edition,marker in (("2024","BLUE-24"),("2026","GREEN-26"),("UNKNOWN","HOLD-UNKNOWN"),("PRIVATE","SECRET-FIXTURE")):
+    reference_versions=(("2010","815 mm"),) if public_reference_gui else (("2024","BLUE-24"),("2026","GREEN-26"),("UNKNOWN","HOLD-UNKNOWN"),("PRIVATE","SECRET-FIXTURE"))
+    for edition,marker in reference_versions:
         path=refs_dir/f"reference-{edition}.txt"
         path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard."+(f" ZONEMARKER concrete strength requirement {35 if edition=='2026' else 20} MPa." if document_workflow_gui else ""),encoding="utf-8")
+        if public_reference_gui:
+            # Public US DOJ 2010 ADA Standards §404.2.3, opening sentence only.
+            # https://www.ada.gov/law-and-regs/design-standards/2010-stds/
+            path.write_text("404.2.3 Clear Width\n"+public_reference_sentence+"\n",encoding="utf-8")
         if quantity_hold_gui:
             with path.open("a",encoding="utf-8") as out:out.write("\nPlant room volume = length times width times height. Synthetic procedure only.\n")
         ref_sources[edition]=path
@@ -878,6 +886,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-exact-dashboard"),"Dashboard",25))
 
 def exercise_reference_gui(proc,main,db,cycle):
+    code,publisher,kind=("ADA Standards for Accessible Design","US Department of Justice","STANDARD") if public_reference_gui else ("Synthetic UI code","Test issuer","CODE")
     def locate_global():
         return next(iter(root.rglob("global.sqlite3")),None)
     global_path=wait(locate_global,"global database",15)
@@ -887,15 +896,15 @@ def exercise_reference_gui(proc,main,db,cycle):
             out={}
             for sid,raw in rows:
                 meta=json.loads(raw)
-                if meta.get("code")!="Synthetic UI code": continue
+                if meta.get("code")!=code: continue
                 edition=meta["edition"]
                 source=ref_sources[edition]
                 expected=hashlib.sha256(source.read_bytes()).hexdigest()
-                assert meta["source_sha256"]==expected and meta["publisher"]=="Test issuer"
+                assert meta["source_sha256"]==expected and meta["publisher"]==publisher
                 assert hashlib.sha256((global_path.parent/meta["archive_relpath"]).read_bytes()).hexdigest()==expected
-                assert meta["share_confirmed"] is True and meta["source_type"]=="CODE"
+                assert meta["share_confirmed"] is True and meta["source_type"]==kind
                 clauses=conn.execute("SELECT path,text,meta FROM clauses WHERE standard_id=?",(sid,)).fetchall()
-                assert clauses and "المساحة" in clauses[0][1] and json.loads(clauses[0][2])["source_sha256"]==expected
+                assert clauses and (public_reference_sentence if public_reference_gui else "المساحة") in clauses[0][1] and json.loads(clauses[0][2])["source_sha256"]==expected
                 out[edition]=(sid,meta["file_version_id"],meta["authority_status"],expected)
             assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
             return out
@@ -925,7 +934,7 @@ def exercise_reference_gui(proc,main,db,cycle):
         if not approve:
             record("reference-promotion-declined",cycle=cycle)
             return
-        for value in ("Synthetic UI code",edition,"UNKNOWN" if edition=="UNKNOWN" else "Test","Test issuer","CODE"):
+        for value in (code,edition,"US" if public_reference_gui else ("UNKNOWN" if edition=="UNKNOWN" else "Test"),publisher,kind):
             dlg=wait(lambda:window(proc.pid,"Reference identity"),"reference identity field",25)
             dlg.set_focus()
             send_keys(value,with_spaces=True,pause=0.01)
@@ -960,7 +969,7 @@ def exercise_reference_gui(proc,main,db,cycle):
         dlg.set_focus()
         pos=wait(lambda:locate_text(dlg,"Search selected references",cycle+"-reference-query"),"reference search field",20)
         click(coords=pos)
-        send_keys("bearing")
+        send_keys("door openings" if public_reference_gui else "bearing",with_spaces=True)
         # The real CTk entry binds Return to the same user-facing search command.
         # OCR sees the button but its score can be below the click threshold.
         send_keys("{ENTER}")
@@ -972,6 +981,16 @@ def exercise_reference_gui(proc,main,db,cycle):
         dlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"Project selected references"),"close selected references",20)
     click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-reference-docs"),"Documents tab",25))
+    if public_reference_gui:
+        if cycle=="first":
+            enter_reference("2010",True)
+            pin("2010")
+        assert check_selected("2010") and set(receipts())=={"2010"}
+        search("815")
+        assert len(selected())==1
+        record("public-ada-excerpt-pinned-and-visible",cycle=cycle,edition="2010")
+        click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-reference-dashboard"),"Dashboard",25))
+        return
     if cycle=="first":
         enter_reference("PRIVATE",False)
         assert not receipts()
@@ -1499,7 +1518,7 @@ def run_programme_revision_gui(proc,main,db,original):
     record("actual-linked-programme-revision",parent=parent_id,child=child[0],reason=reason,no_auto_replay=True,source_unchanged=True)
 
 def document_workflow_review(proc,main,db,journey):
-    query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
+    query=(("Find applicable requirement in the project and selected code: "+("door openings" if public_reference_gui else "ZONEMARKER")) if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
     if journey=="U04":query=f'Compare BOQ item "{boq_item}" in "Issued-BOQ.xlsx" sheet "BOQ" against "BOQ-Plan.dxf" handle {boq_handle} and specification "BOQ-Spec.txt".'
     if journey=="U05":query="Compare latest and prior revisions of Programme.xer."
@@ -1533,8 +1552,13 @@ def document_workflow_review(proc,main,db,journey):
     assert work["request_envelope"]["journey"]==journey and work["can_govern_truth"] is False
     if journey=="U01":
         assert work["inputs"][0]["source_sha256"]==hashlib.sha256(initial_bytes).hexdigest()
-        assert work["references"][0]["edition"]=="2026" and work["references"][0]["source_sha256"]==hashlib.sha256(ref_sources["2026"].read_bytes()).hexdigest()
-        assert work["result"]["issues"]==[{"unit":"mpa","project_value":"25","reference_value":"35","classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+        edition="2010" if public_reference_gui else "2026"
+        assert work["references"][0]["edition"]==edition and work["references"][0]["source_sha256"]==hashlib.sha256(ref_sources[edition].read_bytes()).hexdigest()
+        unit,val,refval=("mm","800","815") if public_reference_gui else ("mpa","25","35")
+        assert work["result"]["issues"]==[{"unit":unit,"project_value":val,"reference_value":refval,"classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+        if public_reference_gui:
+            assert public_reference_sentence in work["references"][0]["method_quote"]
+            assert work["result"]["decision"]=="UNRESOLVED"
     elif journey=="U02":
         assert work["result"]["comparison_scope"]=="NATIVE_TEXT_ONLY"
         assert work["result"]["issues"][0]["prior"]==[{"location":"Line 1","text":"AUTOMATICFIRST"}]
@@ -1645,6 +1669,12 @@ def document_workflow_recovered(proc,main,db,cycle):
             row=conn.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run_id,)).fetchone()
             assert row==(payload,"APPROVE","Synthetic evidence only")
             if journey=="U04":check_boq_product(db,json.loads(payload))
+            if journey=="U01" and public_reference_gui:
+                recovered=json.loads(payload)
+                assert recovered["result"]["decision"]=="UNRESOLVED" and not recovered["can_govern_truth"]
+                assert recovered["references"][0]["edition"]=="2010"
+                assert public_reference_sentence in recovered["references"][0]["method_quote"]
+                record("public-ada-review-receipt-recovered",cycle=cycle,edition="2010",no_replay=True)
             if journey=="U05":
                 verify_programme_review(json.loads(payload))
                 if dossier_gui:
