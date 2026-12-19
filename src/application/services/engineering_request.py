@@ -62,7 +62,9 @@ class EngineeringRequest:
                 SELECT 1 FROM engineering_work_runs WHERE project_id=?
                   AND json_extract(payload_json,'$.request_envelope.continuation_of.run_id')=?)""",
                 args+(project_id,continuation_of["run_id"]))
-            if claim.rowcount!=1:raise ValueError("This checkpoint already has a continuation. Open the saved result.")
+            if claim.rowcount!=1:
+                db.commit()
+                raise ValueError("This checkpoint already has a continuation. Open the saved result.")
         db.commit()
         self._notify()
         self._checkpoint()

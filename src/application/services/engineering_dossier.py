@@ -57,8 +57,9 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):rows.append([section,k,_literal(val)])
-    if packet.get("revision_of"):
-        for k,val in packet["revision_of"].items():rows.append(["revision_of",k,_literal(val)])
+    for section in ("revision_of","continuation_of"):
+        if packet.get(section):
+            for k,val in packet[section].items():rows.append([section,k,_literal(val)])
     for section in ("sources","references","checks","holds"):
         for idx,value in enumerate(packet[section],1):rows.append([section,str(idx),_literal(value)])
     return rows
@@ -78,8 +79,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id):
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
-    if envelope.get("revision_of"):
-        packet["revision_of"]=envelope["revision_of"]
+    for lineage in ("revision_of","continuation_of"):
+        if envelope.get(lineage):packet[lineage]=envelope[lineage]
     raw=_dump(packet);digest=hashlib.sha256(raw.encode("utf-8")).hexdigest()
     rows=_rows(packet);buf=io.StringIO(newline="");csv.writer(buf,lineterminator="\r\n").writerows(rows)
     root=Path(db.root_dir).resolve();folder=root/"engineering_work_products";folder.mkdir(exist_ok=True)
