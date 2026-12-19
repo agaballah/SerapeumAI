@@ -118,6 +118,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Pinned public DXF fixture missing" }
           python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_external_inch_dxf_area_against_explicit_workbook_item
           if ($LASTEXITCODE -ne 0) { throw "Public DXF/BOQ application acceptance failed" }
+      - name: Qualify public door width excerpt with explicit source selection
+        shell: pwsh
+        run: |
+          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_door_width_excerpt_is_pinned_review_only
+          if ($LASTEXITCODE -ne 0) { throw "Public requirement excerpt acceptance failed" }
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |

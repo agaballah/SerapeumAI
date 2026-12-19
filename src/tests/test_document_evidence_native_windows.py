@@ -380,3 +380,70 @@ def test_external_inch_dxf_area_against_explicit_workbook_item(tmp_path):
             assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
         finally:db.close_all_connections()
+
+
+def test_published_door_width_excerpt_is_pinned_review_only(tmp_path):
+    """U01 external published one-sentence excerpt, not a compliance verdict."""
+    from types import SimpleNamespace
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.engineering_context import set_engineering_context
+    from src.application.services.engineering_document_workflow import review_requirement_workflow
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.compliance.standards_db import StandardsDatabase
+    from src.reference_service.reference_manager import ReferenceManager
+    from src.tests.test_engineering_document_workflow import run_ingest, replace
+
+    # US Department of Justice public text, 2010 ADA Standards, §404.2.3.
+    # https://www.ada.gov/law-and-regs/design-standards/2010-stds/
+    # Only the opening sentence is used in this unit of evidence; conditions
+    # and exceptions are deliberately not inferred from the excerpt.
+    sentence="Door openings shall provide a clear width of 32 inches (815 mm) minimum."
+    excerpt=tmp_path/"reference"/"ADA-2010-404.2.3-excerpt.txt"
+    excerpt.parent.mkdir()
+    excerpt.write_text("404.2.3 Clear Width\n"+sentence+"\n",encoding="utf-8")
+    sha_ref=hashlib.sha256(excerpt.read_bytes()).hexdigest()
+    project=tmp_path/"Door-schedule.txt"
+    project.write_text("Door openings: D01 scheduled clear width 800 mm.\n",encoding="utf-8")
+    sha_old=hashlib.sha256(project.read_bytes()).hexdigest()
+    query="Find the applicable requirement in the project and selected code: door openings"
+    with patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during local requirement review")):
+        db=run_ingest(tmp_path,[project])
+        global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+        try:
+            reference=StandardsDatabase(global_db.db_path).import_reference_document(
+                excerpt,code="ADA Standards for Accessible Design",edition="2010",region="US",
+                publisher="US Department of Justice",source_type="STANDARD",share_confirmed=True)
+            refs=ReferenceManager(db)
+            set_engineering_context(db,"offline",role="Contractor",discipline="Arch",
+                                    stage="TENDER",substage="Concept estimate",reason="Public excerpt comparison only")
+            controller=SimpleNamespace(active_project_id="offline",db=db,
+                orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+            unpinned=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert unpinned["state"]=="HOLD" and not unpinned["references"] and not unpinned["result"]
+            selection=refs.create_set("Public source fixture",meta={"project_id":"offline"})
+            refs.pin_standard("offline",selection["id"],global_db,reference["standard_id"])
+            run=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert run["state"]=="PROPOSED" and not run["can_govern_truth"], run
+            assert run["references"][0]["edition"]=="2010"
+            assert run["references"][0]["source_sha256"]==sha_ref and sentence in run["references"][0]["method_quote"]
+            assert run["inputs"][0]["source_sha256"]==sha_old
+            assert run["result"]["issues"]==[{"unit":"mm","project_value":"800","reference_value":"815",
+                                              "classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+            assert run["result"]["decision"]=="UNRESOLVED"
+            assert review_requirement_workflow(db,global_db,"offline",run["run_id"],"APPROVE",
+                                               "Excerpt review only, not project compliance")["decision"]=="APPROVE"
+            stale=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert stale["state"]=="PROPOSED"
+            replace(db,project,"Door openings: D01 scheduled clear width 900 mm.\n")
+            with pytest.raises(ValueError,match="changed|not current|not eligible|not selected"):
+                review_requirement_workflow(db,global_db,"offline",stale["run_id"],"APPROVE","Superseded input")
+            newer=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert newer["state"]=="PROPOSED",newer
+            assert newer["inputs"][0]["source_sha256"]==hashlib.sha256(project.read_bytes()).hexdigest()
+            assert newer["result"]["decision"]=="UNRESOLVED" and not newer["can_govern_truth"]
+            assert newer["result"]["issues"][0]["project_value"]=="900"
+            assert hashlib.sha256(excerpt.read_bytes()).hexdigest()==sha_ref
+        finally:
+            db.close_all_connections()
+            global_db.close_all_connections()
