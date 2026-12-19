@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base 30f652d; private quotation and cross-project history lifecycle; stable visible dialog and native menu, exact native selected locator/hash and comparison text retry.
+      # Exact production base 30f652d; private quotation and cross-project history lifecycle; stable visible dialog and native menu, exact native selected locator/hash and comparison text; handle exact joined revoke label.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate

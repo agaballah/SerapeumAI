@@ -1069,7 +1069,15 @@ def private_reuse_gui(proc,main,db,cycle):
             pass
         return recognized
     def buttons(label):
-        click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-private-"+label.replace(" ","-")),"visible "+label,20))
+        def visible_button():
+            stage=cycle+"-private-"+label.replace(" ","-")
+            found=locate_grouped_text(dlg,label,stage)
+            if found:return found
+            # RapidOCR joins the two visible words on this narrow CTk button.
+            # Exact joined-label only; never select a substring of a record.
+            if label=="Revoke reuse":return locate_text(dlg,"Revokereuse",stage+"-compact")
+            return None
+        click(coords=wait(visible_button,"visible "+label,20))
     def fill(label,value,right=False):
         point=wait(lambda:locate_grouped_text(dlg,label,cycle+"-field-"+label),"visible field "+label,20)
         box=dlg.rectangle()
