@@ -387,7 +387,7 @@ class ChatPage(BasePage):
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
-            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         if sender == "Serapeum":
             copy_text = (answer_presentation or {}).get("copy_text") or text
@@ -458,6 +458,9 @@ class ChatPage(BasePage):
             if journey=="U02":
                 from src.application.services.engineering_document_workflow import review_revision_workflow
                 result=review_revision_workflow(self.controller.db,project_id,run["run_id"],decision,note)
+            elif journey=="U04":
+                from src.application.services.engineering_boq_workflow import review_boq_workflow
+                result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note)
             elif journey=="U01":
                 from src.application.services.engineering_document_workflow import review_requirement_workflow
                 result=review_requirement_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
@@ -492,6 +495,9 @@ class ChatPage(BasePage):
             result=(run.get("result") or {}).get("computed_result") or (run.get("result") or {}).get("summary") or "No result"
             detail="\n".join(f"{i['field']}: {i['quote']} | {i['source_path']} | {i['file_version_id']}" for i in run.get("inputs",[]))
             refs="\n".join(f"{r['standard_title']} {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in run.get("references",[]))
+            product=(run.get("result") or {}).get("workbook")
+            if product:
+                detail+="\nSeparate review workbook: "+product["relative_path"]+" | SHA256 "+product["sha256"]
             # Render persisted issue details, not only an old summary count.
             issues=(run.get("result") or {}).get("issues",[])
             for issue in issues:
@@ -507,7 +513,7 @@ class ChatPage(BasePage):
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
-                for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+                for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)
     def _render_answer_presentation(self, bubble, fallback_text: str, presentation: Dict[str, Any]):
         summary = presentation.get("summary_block") or {}
