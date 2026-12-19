@@ -3,6 +3,8 @@ import hashlib
 import json
 from types import SimpleNamespace
 from pathlib import Path
+from uuid import uuid4
+from unittest.mock import patch
 
 import pytest
 from src.application.jobs.ingest_file_job import IngestFileJob
@@ -14,12 +16,35 @@ from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.rag_service import RAGService
 from src.infra.persistence.database_manager import DatabaseManager
-from src.tests.test_real_legacy_office import run_ingest
+from src.tests.test_model_independent_sync import create_manager,statuses,until
+
+def run_ingest(root,files):
+    # General worker fixture: same basenames must have distinct job IDs.
+    # A native PDF can persist an intentionally DEFERRED analysis job.
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Offline",root=str(root))
+    manager=create_manager(db)
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            manager.start()
+            for f in files:
+                manager.submit(IngestFileJob(uuid4().hex,"offline",str(f)))
+            def done():
+                rows=statuses(db)
+                extracted=db.execute("SELECT status FROM extraction_runs").fetchall()
+                return rows if len(extracted)==len(files) and rows and not any(r[1] in ("PENDING","RUNNING") for r in rows) else None
+            rows=until(done,timeout=60)
+            assert not any(r[1]=="FAILED" for r in rows),rows
+            manager.stop()
+        return db
+    except Exception:
+        manager.stop();db.close_all_connections()
+        raise
 
 def replace(db,path,text):
     path.write_text(text,encoding="utf-8")
     jobs=[]
-    IngestFileJob("revision","offline",str(path)).run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
+    IngestFileJob(uuid4().hex,"offline",str(path)).run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
     for job in list(jobs):
         if isinstance(job,ExtractJob):job.run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
 
@@ -99,7 +124,7 @@ def test_native_pdf_revision_source_locator(tmp_path):
         make("Clause 8.01: Concrete strength 35 MPa.")
         new=hashlib.sha256(path.read_bytes()).hexdigest()
         jobs=[]
-        IngestFileJob("revision","offline",str(path)).run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
+        IngestFileJob(uuid4().hex,"offline",str(path)).run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
         for job in list(jobs):
             if isinstance(job,ExtractJob):job.run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
