@@ -137,3 +137,67 @@ def test_native_pdf_revision_source_locator(tmp_path):
         assert work["result"]["applicability"]=="UNRESOLVED" and not work["can_govern_truth"]
         assert hashlib.sha256(path.read_bytes()).hexdigest()==new
     finally:db.close_all_connections()
+
+
+def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path):
+    from src.compliance.standards_db import StandardsDatabase
+    from src.reference_service.reference_manager import ReferenceManager
+    from src.application.services.engineering_document_workflow import review_requirement_workflow
+    source=tmp_path/"Concrete.txt"
+    source.write_text("Concrete strength requirement: 25 MPa.",encoding="utf-8")
+    old_project=hashlib.sha256(source.read_bytes()).hexdigest()
+    db=run_ingest(tmp_path,[source])
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    class Planner:
+        def __init__(self,invalid=False):self.invalid=invalid
+        def chat_json(self,*,user,**kwargs):
+            data=json.loads(user)
+            assert len(data["project_choices"])>1
+            project_token=next(k for k,v in data["project_choices"].items() if "25 MPa" in v["text"])
+            ref_token=next(iter(data["selected_reference_choices"]))
+            return {"project_token":project_token,"reference_token":"R999" if self.invalid else ref_token}
+    try:
+        imports=[]
+        for edition,value in (("2024",20),("2026",35)):
+            path=tmp_path/f"standard-{edition}.txt"
+            path.write_text(f"Concrete strength requirement: {value} MPa. Synthetic standard.",encoding="utf-8")
+            imports.append(StandardsDatabase(global_db.db_path).import_reference_document(path,code="Synthetic concrete",edition=edition,
+                           region="Test",publisher="Synthetic issuer",source_type="CODE",share_confirmed=True))
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        def controller(llm=None):
+            return SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+        query="Find the applicable requirement for concrete strength in the project and selected code."
+        c=controller()
+        assert run_mounted_chat_query(c,query)["engineering_work_run"]["state"]=="HOLD"
+        refs=ReferenceManager(db);selection=refs.create_set("Selected references",meta={"project_id":"offline"})
+        refs.pin_standard("offline",selection["id"],global_db,imports[1]["standard_id"])
+        response=run_mounted_chat_query(c,query);work=response["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        assert work["inputs"][0]["source_sha256"]==old_project
+        assert work["references"][0]["edition"]=="2026" and "35 MPa" in work["references"][0]["method_quote"]
+        assert "20 MPa" not in response["answer"] and "25 MPa" in response["answer"]
+        assert work["result"]["issues"]==[{"unit":"mpa","project_value":"25","reference_value":"35","classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+        assert work["result"]["decision"]=="UNRESOLVED" and work["can_govern_truth"] is False
+        assert work["request_envelope"]["journey"]=="U01" and work["request_envelope"]["method_authority"]=="HOLD"
+        assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Reviewed evidence only")["decision"]=="APPROVE"
+        stale=run_mounted_chat_query(c,query)["engineering_work_run"]
+        refs.pin_standard("offline",selection["id"],global_db,imports[0]["standard_id"])
+        with pytest.raises(ValueError,match="not selected|changed"):
+            review_requirement_workflow(db,global_db,"offline",stale["run_id"],"APPROVE","Obsolete edition")
+        earlier=run_mounted_chat_query(c,query)["engineering_work_run"]
+        assert earlier["state"]=="PROPOSED" and earlier["references"][0]["edition"]=="2024"
+        # A second current project source creates ambiguity. The bounded model
+        # may select exact tokens only, never invent a reference token.
+        other=tmp_path/"Other.txt"
+        replace(db,other,"Concrete strength requirement: 50 MPa.")
+        missing=run_mounted_chat_query(c,query)["engineering_work_run"]
+        assert missing["state"]=="HOLD" and "Several source candidates" in missing["reason"]
+        invalid=run_mounted_chat_query(controller(Planner(True)),query)["engineering_work_run"]
+        assert invalid["state"]=="HOLD" and not invalid["result"] and not invalid["references"]
+        picked=run_mounted_chat_query(controller(Planner()),query)["engineering_work_run"]
+        assert picked["state"]=="PROPOSED" and picked["inputs"][0]["source_sha256"]==old_project
+        assert picked["references"][0]["edition"]=="2024"
+        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        assert source.read_text()=="Concrete strength requirement: 25 MPa."
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+    finally:db.close_all_connections();global_db.close_all_connections()

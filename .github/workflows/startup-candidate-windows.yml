@@ -239,10 +239,11 @@ jobs:
           if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $env:EXPECTED_EXE) { throw "EXE hash mismatch" }
           python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
           if ($LASTEXITCODE -ne 0) { throw "Exact inspector fixture dependencies failed" }
-      - name: Actual reference authority, selection and independent restore
+      - name: Actual reference authority, document work/review and independent restore
         shell: pwsh
         run: |
           $env:SERAPEUM_REFERENCE_GUI="1"
+          $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1"
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
           if ($LASTEXITCODE -ne 0) { throw "Reference GUI acceptance failed" }

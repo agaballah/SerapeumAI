@@ -49,10 +49,10 @@ def _measurements(text,field):
     return [(Decimal(m.group(1)),UNITS[m.group(2).lower()],m.group(0)) for m in re.finditer(pattern,text,flags=re.I)]
 
 
-def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference):
+def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,target="U03"):
     if get_engineering_context(db,project_id)!=context:
         raise ValueError("Engineering context changed during the calculation.")
-    actual=resolve_clause(db,global_db,project_id,"U03",reference["standard_id"],reference["path"])
+    actual=resolve_clause(db,global_db,project_id,target,reference["standard_id"],reference["path"])
     if (actual["source_sha256"]!=reference["source_sha256"] or
         actual["file_version_id"]!=reference["file_version_id"] or
         reference["method_quote"] not in actual["excerpt"]):

@@ -24,9 +24,11 @@ project = evidence.parent / "Synthetic_Project"
 project.mkdir(exist_ok=True)
 original = project / "fixture.txt"
 private_gui=os.environ.get("SERAPEUM_PRIVATE_REUSE_GUI")=="1"
+document_workflow_gui=os.environ.get("SERAPEUM_DOCUMENT_WORKFLOW_GUI")=="1"
+document_receipts={}
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
-original.write_text(quote_first if private_gui else "Synthetic fixture. No project or customer data.\n", encoding="utf-8")
+original.write_text(quote_first if private_gui else ("ZONEMARKER concrete strength requirement 25 MPa. Synthetic fixture.\n" if document_workflow_gui else "Synthetic fixture. No project or customer data.\n"), encoding="utf-8")
 private_first_receipt=None
 initial_bytes = original.read_bytes()
 sync_test = '--sync' in sys.argv
@@ -152,7 +154,7 @@ if reference_gui:
     ref_sources={}
     for edition,marker in (("2024","BLUE-24"),("2026","GREEN-26"),("UNKNOWN","HOLD-UNKNOWN"),("PRIVATE","SECRET-FIXTURE")):
         path=refs_dir/f"reference-{edition}.txt"
-        path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard.",encoding="utf-8")
+        path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard."+(f" ZONEMARKER concrete strength requirement {35 if edition=='2026' else 20} MPa." if document_workflow_gui else ""),encoding="utf-8")
         ref_sources[edition]=path
 if procedure_gui:
     refs_dir=evidence.parent/"Synthetic_Refs"
@@ -1217,6 +1219,68 @@ def second_private_project():
             proc.terminate();proc.wait(timeout=15)
         project=saved
 
+def document_workflow_review(proc,main,db,journey):
+    query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
+           "Compare latest and prior revisions of automatic.txt.")
+    main.set_focus()
+    def chat_tab():
+        return locate_text(main,"Chat",journey+"-chat") or locate_grouped_text(main,"Expert Chat",journey+"-expert-chat")
+    click(coords=wait(chat_tab,"actual Chat navigation",25))
+    click(coords=wait(lambda:locate_grouped_text(main,"Ask about the project",journey+"-ask"),"actual chat entry",25))
+    send_keys(query,with_spaces=True,pause=0.015)
+    click(coords=wait(lambda:locate_text(main,"Send",journey+"-send"),"Send",25))
+    def result():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("SELECT state,payload_json FROM engineering_work_runs WHERE query=? ORDER BY created_at DESC LIMIT 1",(query,)).fetchone()
+            return row if row and row[0] in ("HOLD","PROPOSED") else None
+    row=wait(result,"actual mounted terminal engineering result",60)
+    work=json.loads(row[1])
+    assert row[0]=="PROPOSED",work
+    assert work["request_envelope"]["journey"]==journey and work["can_govern_truth"] is False
+    if journey=="U01":
+        assert work["inputs"][0]["source_sha256"]==hashlib.sha256(initial_bytes).hexdigest()
+        assert work["references"][0]["edition"]=="2026" and work["references"][0]["source_sha256"]==hashlib.sha256(ref_sources["2026"].read_bytes()).hexdigest()
+        assert work["result"]["issues"]==[{"unit":"mpa","project_value":"25","reference_value":"35","classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+    else:
+        assert work["result"]["comparison_scope"]=="NATIVE_TEXT_ONLY"
+        assert work["result"]["issues"][0]["prior"]==[{"location":"Line 1","text":"AUTOMATICFIRST"}]
+        assert work["result"]["issues"][0]["current"]==[{"location":"Line 1","text":"AUTOMATICSECOND"}]
+        assert [item["source_sha256"] for item in work["inputs"]]==[hashlib.sha256(x.encode()).hexdigest() for x in ("AUTOMATICFIRST","AUTOMATICSECOND")]
+    screenshot(main,journey+"-actual-result")
+    def approval():
+        return locate_grouped_text(main,"Approve stage review",journey+"-approve") or locate_text(main,"Approvestage review",journey+"-approve-compact")
+    click(coords=wait(approval,"engineer review control",30))
+    dlg=wait(lambda:window(proc.pid,"Engineer review"),"review reason dialog",25);dlg.set_focus()
+    send_keys("Synthetic evidence only",with_spaces=True,pause=0.015);send_keys("{ENTER}")
+    def reviewed():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(work["run_id"],)).fetchone()
+            return row if row else None
+    assert wait(reviewed,"actual persisted review",30)==("APPROVE","Synthetic evidence only")
+    document_receipts[journey]=(row[1],work["run_id"])
+    record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"]["issues"],review="APPROVE",governing=False)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",journey+"-dashboard"),"Dashboard",25))
+
+def document_workflow_recovered(proc,main,db,cycle):
+    assert set(document_receipts)=={"U01","U02"}
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+        for journey,(payload,run_id) in document_receipts.items():
+            row=conn.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run_id,)).fetchone()
+            assert row==(payload,"APPROVE","Synthetic evidence only")
+        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==2
+    click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
+    click(coords=wait(lambda:locate_grouped_text(main,"Saved calculation reviews",cycle+"-saved-reviews"),"saved engineering review records",25))
+    dlg=wait(lambda:window(proc.pid,"Saved engineering review records"),"actual saved review window",25);dlg.set_focus()
+    def history_text():
+        _,img=screenshot(dlg,cycle+"-review-history")
+        labels,_=ocr(np.array(img))
+        return " ".join(str(row[1]) for row in labels or []).casefold()
+    wait(lambda:"approve" in history_text() and ("revision comparison" in history_text() or "requirement review" in history_text()),"visible saved document review",25)
+    record("actual-document-review-restored",cycle=cycle,receipts=2,no_replay=True)
+    dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -1251,6 +1315,9 @@ def one_cycle(cycle):
             if reference_gui:
                 exercise_reference_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'reference queue settled',60)
+                if document_workflow_gui:
+                    if cycle=="first":document_workflow_review(proc,main,db,"U01")
+                    else:document_workflow_recovered(proc,main,db,cycle)
             if procedure_gui:
                 exercise_procedure_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'procedure queue settled',60)
@@ -1269,6 +1336,7 @@ def one_cycle(cycle):
                 exercise_schedule_gui(proc,main,db,cycle)
             if cycle=="first":
                 exercise_auto_intake(main,db)
+                if document_workflow_gui:document_workflow_review(proc,main,db,"U02")
             else:
                 time.sleep(7)
                 assert inspect_synced(db)==jobs, "Reopening caused duplicate intake jobs"
