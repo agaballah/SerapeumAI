@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: model-cache
         with:
           path: ${{ runner.temp }}/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf
           key: buildeng-olmo2-q5-a6b733f-b10b4a7a0ebe
@@ -46,9 +47,15 @@ jobs:
           }
           if ((Get-FileHash $model -Algorithm SHA256).Hash -ne 'b10b4a7a0ebe9455910912c585a5fd6e8984fceb70cd42b495890365df1df4bd') { throw "Model digest mismatch" }
           "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - uses: actions/cache/save@v4
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf
+          key: buildeng-olmo2-q5-a6b733f-b10b4a7a0ebe
       - name: Run real model via mounted production path
         shell: pwsh
         env:
+          PYTHONIOENCODING: 'utf-8'
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
         run: |

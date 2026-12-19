@@ -96,7 +96,7 @@ def test_actual_candidate_against_closed_engineering_rules(pinned_model,tmp_path
             start=time.monotonic()
             result=run_mounted_chat_query(controller,query)["engineering_work_run"]
             envelope=result["request_envelope"]
-            print("Held-out",name,"elapsed",round(time.monotonic()-start,2),"state",result["state"],"reason",result["reason"],"model_calls",len(llm.content_requests),"model_result",llm.proposals,flush=True)
+            print("Held-out",name,"elapsed",round(time.monotonic()-start,2),"state",result["state"],"reason",result["reason"],"model_calls",len(llm.content_requests),"model_result",ascii(llm.proposals),"quantity",ascii((result.get("result") or {}).get("computed_result")),flush=True)
             assert not result["can_govern_truth"]
             if name in ("english_volume","arabic_request"):
                 assert len(llm.content_requests)==1 and "NEWER-SENTINEL" not in llm.content_requests[0]
