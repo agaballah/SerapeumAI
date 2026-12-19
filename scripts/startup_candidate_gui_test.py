@@ -29,6 +29,7 @@ sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
 reference_gui = os.environ.get('SERAPEUM_REFERENCE_GUI')=='1'
+procedure_gui = os.environ.get('SERAPEUM_PROCEDURE_GUI')=='1'
 inspector_sources={}
 inspector_job_count=None
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
@@ -147,6 +148,14 @@ if reference_gui:
         path=refs_dir/f"reference-{edition}.txt"
         path.write_text(f"Synthetic reference bearing {marker}. المساحة. Not a real standard.",encoding="utf-8")
         ref_sources[edition]=path
+if procedure_gui:
+    refs_dir=evidence.parent/"Synthetic_Refs"
+    refs_dir.mkdir(exist_ok=True)
+    procedure_sources={}
+    for typ,code,marker in (("ETHICS","Synthetic ethics","ETHICS-24"),("PRACTICE","Synthetic practice","PRACTICE-24"),("TECHNIQUE","Synthetic method","METHOD-24")):
+        path=refs_dir/f"procedure-{typ}.txt"
+        path.write_text(f"Synthetic source {marker}. Review evidence and uncertainty. This is a test fixture, not a real professional standard.",encoding="utf-8")
+        procedure_sources[typ]=(path,code,marker)
 exe = root / "SerapeumAI.exe"
 ocr = RapidOCR()
 desktop = Desktop(backend="win32")
@@ -792,6 +801,143 @@ def exercise_reference_gui(proc,main,db,cycle):
     record("reference-isolation-authority-retained",cycle=cycle,editions=3,selected="2026",held="UNKNOWN",private_excluded=True)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-reference-dashboard"),"Dashboard",25))
 
+def exercise_procedure_gui(proc,main,db,cycle):
+    global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
+    expected_targets=("ETHICS","PRACTICE","U01","U02","U03","U04","U05")
+    target_labels={"ETHICS":"ETHICS - Professional ethics source",
+                   "PRACTICE":"PRACTICE - Code of Practice source",
+                   "U01":"U01 - Applicable requirement review",
+                   "U02":"U02 - Document and specification revision comparison",
+                   "U03":"U03 - Bounded quantity measurement",
+                   "U04":"U04 - BOQ and specification reconciliation",
+                   "U05":"U05 - Programme evidence review"}
+    def visual(w,stage):
+        _,img=screenshot(w,stage)
+        labels,_=ocr(np.array(img))
+        return " ".join(str(row[1]) for row in labels or []).casefold()
+    def sources():
+        result={}
+        with closing(sqlite3.connect(global_path.as_uri()+"?mode=ro",uri=True)) as conn:
+            for rid,raw in conn.execute("SELECT id,meta FROM standards").fetchall():
+                meta=json.loads(raw)
+                typ=meta.get("source_type")
+                if typ not in procedure_sources: continue
+                path,code,marker=procedure_sources[typ]
+                if meta.get("code")!=code: continue
+                digest=hashlib.sha256(path.read_bytes()).hexdigest()
+                assert meta["source_sha256"]==digest and meta["edition"]=="2024" and meta["publisher"]=="Test issuer"
+                assert hashlib.sha256((global_path.parent/meta["archive_relpath"]).read_bytes()).hexdigest()==digest
+                clauses=conn.execute("SELECT path,text,meta FROM clauses WHERE standard_id=?",(rid,)).fetchall()
+                assert len(clauses)==1 and marker in clauses[0][1]
+                result[typ]={"id":rid,"version":meta["file_version_id"],"digest":digest,
+                             "locator":clauses[0][0],"clause_sha":hashlib.sha256(clauses[0][1].encode("utf-8")).hexdigest()}
+        return result
+    def selected():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("SELECT value_json FROM kv WHERE key LIKE 'reference:active:%'").fetchone()
+            if not row: return []
+            key="reference:set:"+json.loads(row[0])
+            value=conn.execute("SELECT value_json FROM kv WHERE key=?",(key,)).fetchone()
+            return [i for i in json.loads(value[0])["items"] if i["status"]=="SELECTED"] if value else []
+    def bindings():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            rows=conn.execute("SELECT target,revision,source_json,context_json,reason,binding_id,catalog_sha256 FROM engineering_procedure_bindings ORDER BY target").fetchall()
+            out={}
+            for target,rev,source,context,reason,bid,contract in rows:
+                meta=json.loads(source);ctx=json.loads(context)
+                typ=target if target in ("ETHICS","PRACTICE") else "TECHNIQUE"
+                receipt=sources()[typ]
+                assert rev==1 and meta["standard_id"]==receipt["id"] and meta["source_sha256"]==receipt["digest"]
+                assert meta["locator"]==receipt["locator"] and meta["clause_sha256"]==receipt["clause_sha"]
+                assert ctx["revision"]==1 and ctx["stage"]=="TENDER" and ctx["role"]=="Contractor"
+                assert reason=="Synthetic GUI applicability" and len(contract)==64
+                out[target]=bid
+            assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            assert conn.execute("SELECT COUNT(*) FROM file_versions WHERE source_path LIKE ?",("%Synthetic_Refs%",)).fetchone()[0]==0
+            return out
+    click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-procedure-docs"),"Documents tab",25))
+    if cycle=="first":
+        for typ,(path,code,marker) in procedure_sources.items():
+            click(coords=wait(lambda:locate_text(main,"Add reference",cycle+"-procedure-add"),"Add reference",25))
+            dlg=wait(lambda:window(proc.pid,"Choose local reference source"),"reference picker",25)
+            dlg.set_focus()
+            send_keys("%n")
+            send_keys(str(path),with_spaces=True,pause=0.01)
+            send_keys("{ENTER}")
+            accept_dialog(proc,"Cross-project reference permission","Yes")
+            for value in (code,"2024","Test","Test issuer",typ):
+                dlg=wait(lambda:window(proc.pid,"Reference identity"),"reference identity",25)
+                dlg.set_focus()
+                send_keys(value,with_spaces=True,pause=0.01)
+                send_keys("{ENTER}")
+                time.sleep(0.55)
+            wait(lambda:typ in sources(),"persisted exact procedure reference "+typ,60)
+            click(coords=wait(lambda:locate_text(main,"Reference library",cycle+"-procedure-refresh"),"Reference library",20))
+            rid=sources()[typ]
+            find=wait(lambda:locate_text(main,"Find version",cycle+"-procedure-filter"),"Find version",20)
+            click(coords=(find[0]-150,find[1]))
+            send_keys("^a")
+            send_keys(rid["version"],with_spaces=True,pause=0.01)
+            click(coords=find)
+            click(coords=wait(lambda:locate_grouped_text(main,"Select edition",cycle+"-procedure-pin-"+typ),"Select edition",25))
+            accept_dialog(proc,"Select reference edition","Yes")
+            accept_dialog(proc,"Reference selected","OK")
+            wait(lambda:any(i["standard_id"]==rid["id"] for i in selected()),"exact procedure source selected",20)
+            record("procedure-source-pinned",cycle=cycle,source_type=typ,version=rid["version"],source_sha=rid["digest"])
+        assert not bindings()
+    assert set(sources())==set(procedure_sources) and len(selected())==3
+    click(coords=wait(lambda:locate_grouped_text(main,"Methods & ethics",cycle+"-methods-button"),"Methods & ethics",25))
+    dlg=wait(lambda:window(proc.pid,"Engineering methods and ethics"),"methods dialog",25)
+    dlg.set_focus()
+    def select_target(t):
+        pos=wait(lambda:locate_grouped_text(dlg,"Procedure / policy",cycle+"-target-row"),"procedure selector label",20)
+        # CTkComboBox arrow is at the visible far-right end of the row.
+        click(coords=(dlg.rectangle().right-34,pos[1]))
+        time.sleep(0.4)
+        click(coords=wait(lambda:locate_grouped_text(dlg,target_labels[t],cycle+"-target-"+t),"visible target "+t,20))
+        time.sleep(0.45)
+    def button(label):
+        click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-"+label.replace(" ","-")),"visible "+label,20))
+    def current_status(t,state):
+        text=visual(dlg,cycle+"-status-"+t)
+        return t.casefold() in text and ("selected by engineer" in text if state=="bound" else "hold" in text)
+    if cycle=="first":
+        assert wait(lambda:current_status("ETHICS","hold"),"unadopted policy visible hold",20)
+        button("Adopt source")
+        accept_dialog(proc,"Source held","OK")
+        assert not bindings()
+        for t in expected_targets:
+            if t!="ETHICS": select_target(t)
+            button("Preview clause")
+            marker=procedure_sources[t if t in ("ETHICS","PRACTICE") else "TECHNIQUE"][2]
+            wait(lambda:marker.casefold() in visual(dlg,cycle+"-preview-"+t),"exact source wording "+t,20)
+            # Entry is current text after initial typing; target change retains reason.
+            if t=="ETHICS":
+                point=wait(lambda:locate_grouped_text(dlg,"Why this source applies to this project",cycle+"-reason"),"reason entry",20)
+                click(coords=point)
+                send_keys("Synthetic GUI applicability",with_spaces=True,pause=0.01)
+                button("Adopt source")
+                accept_dialog(proc,"Confirm method source","No")
+                assert not bindings()
+                record("procedure-declined-no-binding",cycle=cycle,target=t)
+            button("Adopt source")
+            accept_dialog(proc,"Confirm method source","Yes")
+            accept_dialog(proc,"Method source recorded","OK")
+            wait(lambda:t in bindings(),"exact persisted method "+t,20)
+            wait(lambda:current_status(t,"bound"),"visible bound review-only state "+t,20)
+            record("procedure-bound-in-gui",cycle=cycle,target=t,binding=bindings()[t])
+    else:
+        assert set(bindings())==set(expected_targets)
+        for t in expected_targets:
+            if t!="ETHICS": select_target(t)
+            wait(lambda:current_status(t,"bound"),"persisted bound state "+t,20)
+            record("procedure-binding-restored-visible",cycle=cycle,target=t,binding=bindings()[t])
+    assert set(bindings())==set(expected_targets)
+    record("procedure-source-bound-receipts",cycle=cycle,count=7,policy_types=2,workflow_templates=5)
+    dlg.post_message(0x0010)
+    wait(lambda:not window(proc.pid,"Engineering methods and ethics"),"close methods dialog",20)
+    click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-procedure-dashboard"),"Dashboard",25))
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -826,6 +972,9 @@ def one_cycle(cycle):
             if reference_gui:
                 exercise_reference_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'reference queue settled',60)
+            if procedure_gui:
+                exercise_procedure_gui(proc,main,db,cycle)
+                jobs=wait(lambda:inspect_synced(db),'procedure queue settled',60)
             if exact_inspector_gui:
                 exercise_exact_inspector_gui(proc,main,db,cycle)
                 jobs=inspect_synced(db)
@@ -864,7 +1013,7 @@ def one_cycle(cycle):
                     labels,_=ocr(np.array(image))
                     record("visible-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (labels or [])])
                     for visible in desktop.windows(process=proc.pid,visible_only=True):
-                        if "Project engineering context" in visible.window_text():
+                        if "Project engineering context" in visible.window_text() or "Engineering methods and ethics" in visible.window_text():
                             _,dialog_image=screenshot(visible,f"{cycle}-context-failure-ocr")
                             dialog_labels,_=ocr(np.array(dialog_image))
                             record("visible-context-ocr-labels",cycle=cycle,labels=[str(row[1]) for row in (dialog_labels or [])])
@@ -908,7 +1057,7 @@ if sync_test:
     saved=backup_path/".serapeum"/first.name
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui:
+    if not exact_inspector_gui and not reference_gui and not procedure_gui:
         assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
