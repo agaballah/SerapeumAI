@@ -1,5 +1,8 @@
 """Mounted XER schedule review of actual native archive revisions."""
 import hashlib
+import csv
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 import pytest
@@ -45,11 +48,27 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         assert update["before"]["total_float_hr_cnt"]=="8" and update["after"]["total_float_hr_cnt"] is None
         assert {"FLOAT_UNKNOWN","CALENDAR_UNRESOLVED","RELATION_COUNT_CHANGED","RELATION_UNRESOLVED","CALENDAR_RECORD_CHANGED"}<={i["kind"] for i in issues}
         assert not w["result"]["critical_path_computed"] and not w["can_govern_truth"] and not w["tool_results"]
-        assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Comparison only")["decision"]=="APPROVE"
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        proposed=export_engineering_dossier(db,None,"offline",w["run_id"])
+        assert proposed["status"]=="PROPOSED_REVIEW_ONLY"
+        assert proposed==export_engineering_dossier(db,None,"offline",w["run_id"])
+        assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","=Comparison only")["decision"]=="APPROVE"
+        reviewed=export_engineering_dossier(db,None,"offline",w["run_id"])
+        assert reviewed["status"]=="STAGE_REVIEW_RECORDED_NOT_CERTIFIED" and reviewed["relative_path"]!=proposed["relative_path"]
+        folder=Path(db.root_dir)/reviewed["relative_path"]
+        raw=(folder/"dossier.json").read_bytes()
+        packet=json.loads(raw)
+        assert hashlib.sha256(raw).hexdigest()==reviewed["sha256"]["dossier.json"]
+        assert packet["result"]==w["result"] and packet["sources"]==w["inputs"] and not packet["can_govern_truth"]
+        with (folder/"dossier.csv").open(encoding="utf-8-sig",newline="") as f:
+            assert ["review","reason","'=Comparison only"] in list(csv.reader(f))
+
         pending=run_mounted_chat_query(c,q)["engineering_work_run"]
         revise(db,path,changes.replace("2026-01-20","2026-01-21"))
         with pytest.raises(ValueError,match="revision changed"):
             review_schedule_workflow(db,"offline",pending["run_id"],"APPROVE","Stale")
+        with pytest.raises(ValueError,match="Revision|revision"):
+            export_engineering_dossier(db,None,"offline",w["run_id"])
         assert path.read_text(encoding="latin-1")==changes.replace("2026-01-20","2026-01-21")
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:db.close_all_connections()

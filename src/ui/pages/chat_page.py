@@ -474,6 +474,20 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Review not recorded",str(exc),parent=self)
 
+    def _export_engineering_dossier(self,run):
+        project_id=getattr(self.controller,"active_project_id",None)
+        if project_id!=run.get("project_id"):
+            messagebox.showerror("Wrong project","Open the original project before exporting.",parent=self)
+            return
+        try:
+            from pathlib import Path
+            from src.application.services.engineering_dossier import export_engineering_dossier
+            receipt=export_engineering_dossier(self.controller.db,self.controller.global_db,project_id,run["run_id"])
+            folder=Path(self.controller.db.root_dir)/receipt["relative_path"]
+            messagebox.showinfo("Dossier exported",f"Review-only JSON and CSV saved to:\n{folder}",parent=self)
+        except Exception as exc:
+            messagebox.showerror("Dossier not exported",str(exc),parent=self)
+
     def show_saved_engineering_reviews(self):
         import json
         project_id=getattr(self.controller,"active_project_id",None)
@@ -518,6 +532,8 @@ class ChatPage(BasePage):
             context=run.get("engineering_context") or (run.get("request_envelope") or {}).get("context") or {}
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
+            if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
+                ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r)).pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
                 for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)
