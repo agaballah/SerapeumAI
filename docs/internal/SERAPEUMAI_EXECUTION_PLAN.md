@@ -1,9 +1,23 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.133 · **Status date:** 2026-12-19, 22:45 KSA
+**Document ID:** SEP-001 · **Revision:** 1.134 · **Status date:** 2026-12-19 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
 
-**Current UI evidence.** [Windows run 50517286802](https://github.com/agaballah/SerapeumAI/actions/runs/50517286802) at `fbaab2a`: 10/11 passed. Real Working/Deliverables saves and ordinary reopen plus independent restore passed. The offline GUI run still timed out opening the Technical Inspector from the Project desk, before its folder-isolation gate. The repair creates a fresh owned window only after the user clicks, destroys it on close, and logs callback failure. Verify real mouse activation, all controls visible, close/reopen and Escape, then mounted folder isolation in exact Windows CI. G01 stays P until qualifying evidence. No installer or release authorization.
+**Current UI evidence.** [Windows run 50531956416](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) at `8b4186b`: 9/11 passed. The desktop Inspector click reached the application, which then raised a CTk scaling attribute error before showing the window. The independent File Inspector lane timed out locating an exact revision row; do not equate that failure with a proven reader defect. Schedule dossier save to Working/Deliverables, reopen and independent restore passed. No MVP/trial/release qualification.
+
+## Public repository readiness before a main merge
+
+The public repo is the project's front door. This is a merge gate, not a second roadmap. The [consolidation register](PLANNING_CONSOLIDATION_REGISTER.md#task-028-item-by-item-disposition-before-the-next-merge) accounts for every parked item. Reference practices: [GitHub repository best practices](https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories), [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [secure builds and provenance](https://docs.github.com/en/code-security/tutorials/implement-supply-chain-best-practices/securing-builds).
+
+| Gate | Evidence required |
+| --- | --- |
+| Repository identity | One short description, accurate topics and project links; public README leads with the individual engineer, one real and sanitized screenshot after GUI acceptance, first-use flow, supported Windows/format matrix, limitations and clear current status. No dead or misleading historical downloads. |
+| Release identity | One source-of-truth version, reflected in app About, manifest, artifact name and release notes. Use a prerelease label until accepted; pick the exact version only after reconciling existing tags. Require exact commit, artifact hashes, dependencies/model identity, notices and a repeatable build receipt. No release from this review. |
+| Engineering hygiene | Clear entry point and repository map; repeatable dependency installation and documented commands; synthetic/public fixtures only; issue and PR templates; supported-version/security/contact and contribution instructions. Verify links from a fresh clone and inventory all dependency/asset/model rights. |
+| Merge controls | Review effective protection for main and required PR checks; require source checks, exact Windows UI and offline setup, provenance and relevant security checks for the proposed commit. Do not assume settings are enabled; configure only with explicit authorization. No merging with unresolved gates. |
+| Release is a separate decision | Hosted checks are not the engineer's clean offline Windows trial. An actual isolated trial, redistribution clearance (including weights if bundled) and explicit approval precede tagged release/public artifacts. Do not publish or merge from this checkpoint. |
+
+**Owner requirement, runtime:** end users neither choose nor configure a model and do not sign into a cloud provider. The application manages its own versioned local coordinator within declared hardware support: CPU profile without a GPU, GPU acceleration within memory budget, safe fallback and explicit degraded status if no AI path is viable. Preserve non-model document, search and deterministic workflows. Test the same approved offline installer with the network blocked, on CPU-only and supported GPU profiles, including low-memory/failed GPU fallback. Domain sources stay outside the model. This is a release requirement, not evidence that the current build has bundled a trained model.
 **Requirement authority:** [SERAPEUMAI_DEVELOPMENT_PLAN.md](SERAPEUMAI_DEVELOPMENT_PLAN.md) (SDP-001).  
 **Prior evidence retained:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md). No other development or status plan competes with this pair.
 

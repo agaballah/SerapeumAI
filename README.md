@@ -1,8 +1,16 @@
 # SerapeumAI
 
-SerapeumAI is a Windows-first, local assistant for an individual engineer. It organizes your project documents, traces results to their sources, and helps check work. You decide what to approve. It does not replace your employer's systems, sign off engineering work, or make a procurement or construction decision.
+**A local Windows workspace for individual engineers.** Open an existing project folder, inspect the exact document revision, and review a calculation or comparison against its sources. SerapeumAI prepares the evidence; the engineer makes the decision.
 
-**Status: development candidate; not ready for a user trial.** The [latest tested Windows build](https://github.com/agaballah/SerapeumAI/actions/runs/50512334739) starts on hosted Windows, but the workspace Inspector was clipped in the offline GUI check. Clean offline setup, representative engineer acceptance and distribution review are separate gates. [Historical releases](RELEASE_NOTES.md) are not this MVP. See the [development plan](docs/internal/SERAPEUMAI_DEVELOPMENT_PLAN.md) and [current execution checkpoint](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md).
+**Current status: development candidate. No approved MVP download.** The [current Windows verification](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) passed 9 of 11 jobs. Draft/reviewed file routing and independent restore passed; two UI checks remain open. [Historical releases](RELEASE_NOTES.md) are not the current MVP. [Installation status](INSTALL.md) · [Development scope](docs/internal/SERAPEUMAI_DEVELOPMENT_PLAN.md) · [Acceptance evidence](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md)
+
+## What the app does
+
+- Opens the engineer's existing folder without moving or renaming source documents.
+- Keeps drafts in `Working` and reviewed output in `Deliverables`, separate from sources.
+- Connects supported results to original files and revisions. Makes missing evidence visible instead of interpreting it as a pass.
+
+The target is a bundled local coordinator with automatic CPU/GPU selection and no cloud account. The present candidate can inspect and manage documents without a model; model-assisted workflows still need a configured local provider. The bundled model and first-run offline experience are not yet release-qualified.
 
 ## First use on an approved Windows candidate
 
@@ -10,7 +18,7 @@ SerapeumAI is a Windows-first, local assistant for an individual engineer. It or
 2. Launch the EXE and choose **Open Project Folder**. Start with a disposable folder and copies of documents you are allowed to use. SerapeumAI does not read your email or WhatsApp. The candidate treats originals as read-only and adds or reuses `Working` for drafts and `Deliverables` for reviewed outputs. It does not automatically ingest either output folder as evidence. Files you put elsewhere under the selected project folder are eligible for automatic intake; use **Sync Project** to run a scan manually. The hosted workspace/folder flow has not passed its new end-to-end gate.
 3. In **Documents**, open a file in **File Inspector** and verify the original, revision and page, sheet or element. Check whether the content is native text, OCR or a derived result. OCR and any unsupported or incomplete extraction need review; an unreadable page is not evidence that a requirement does not exist.
 4. For a code question, use the project's **Selected references** to confirm the exact authorized edition. If the source or its applicability is missing, leave the affected result on hold. Optional public reference discovery needs your explicit permission; suggestions are not adopted automatically.
-5. Use **Expert Chat** when an enabled local model is ready. The app can ingest and inspect documents without one. Don't treat an estimate or AI suggestion as a verified fact: open the result's sources, calculation, assumptions and applicable stage before recording your decision. A reviewed result saved to Deliverables is not approval for construction. The optional, read-only Inspector exposes the technical evidence without being part of the normal workflow. No model, public code corpus or paid cloud service is required to open the candidate; model-assisted work needs a configured local model.
+5. Use **Expert Chat** when an enabled local model is ready. The app can ingest and inspect documents without one. Don't treat an estimate or AI suggestion as a verified fact: open the result's sources, calculation, assumptions and applicable stage before recording your decision. A reviewed result saved to Deliverables is not approval for construction. The small technical Inspector is intended for optional diagnostics; opening it from the desk is not accepted in this candidate. No model, public code corpus or paid cloud service is required to open the candidate; model-assisted work needs a configured local model.
 
 ## Read-only evidence you can inspect
 

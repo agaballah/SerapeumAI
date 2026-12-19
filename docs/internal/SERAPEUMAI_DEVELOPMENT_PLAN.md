@@ -1,9 +1,11 @@
 # SerapeumAI — Product Development Plan and Acceptance Register
 
-**Document ID:** SDP-001 · **Revision:** 1.133 · **Status date:** 2026-12-19, 22:45 KSA
+**Document ID:** SDP-001 · **Revision:** 1.134 · **Status date:** 2026-12-19 KSA
 **Owner:** Ahmed Gaballa · **Working implementation:** `task/startup-windows`  
 
-**Current UI evidence.** [Windows run 50517286802](https://github.com/agaballah/SerapeumAI/actions/runs/50517286802) at `fbaab2a`: 10/11 passed. Real Working/Deliverables saves and ordinary reopen plus independent restore passed. The offline GUI run still timed out opening the Technical Inspector from the Project desk, before its folder-isolation gate. The repair creates a fresh owned window only after the user clicks, destroys it on close, and logs callback failure. Verify real mouse activation, all controls visible, close/reopen and Escape, then mounted folder isolation in exact Windows CI. G01 stays P until qualifying evidence. No installer or release authorization.
+**Current UI evidence.** [Windows run 50531956416](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) at `8b4186b`: 9/11 passed. The desktop Inspector click reached the application, which then raised a CTk scaling attribute error before showing the window. The independent File Inspector lane timed out locating an exact revision row; do not equate that failure with a proven reader defect. Schedule dossier save to Working/Deliverables, reopen and independent restore passed. No MVP/trial/release qualification.
+
+**Next merge baseline:** [Public repository readiness](SERAPEUMAI_EXECUTION_PLAN.md#public-repository-readiness-before-a-main-merge) and the [TASK-028 disposition register](PLANNING_CONSOLIDATION_REGISTER.md#task-028-item-by-item-disposition-before-the-next-merge). The installed app, README, artifact and tag must agree on version, real capability and supported environments. F04/F06/H05 must cover an application-managed offline CPU and GPU path and a non-AI fallback; no mandatory provider account or end-user model setup. No existing acceptance count changes.
 **Companion:** [SERAPEUMAI_EXECUTION_PLAN.md](SERAPEUMAI_EXECUTION_PLAN.md)  
 **Historical evidence:** [POST_PUBLISH_UPGRADE_PLAN.md](POST_PUBLISH_UPGRADE_PLAN.md) (preserved, not a parallel execution plan).
 

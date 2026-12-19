@@ -2,14 +2,24 @@
 
 **Current use (2026-12-19):** strategic and historical reference only. The two MVP authorities and live branch/issue status are linked from [repository reconciliation](GITHUB_AUTHORITY_CLEANUP_PLAN.md). The two old planning branches named below are no longer remote heads; the retirement instructions are historical, not commands to run now.
 
-### Parked-plan extraction from #158
+## TASK-028: item-by-item disposition before the next merge
 
-| Reference at `148eebb` | Reuse without merging the parked branch |
-| --- | --- |
-| Modernization and historical knowledge reconciliation | Keep one technology status per use and distinguish dated feasibility from current run evidence. Do not let these notes become a second development plan. |
-| CAD plan | Retain units/scale, exact source/revision, derived geometry provenance and independent oracle requirements. Existing bounded DXF/BOQ and native reader evidence stands; overlay, advanced CAD semantics, universal geometry and quantity automation are not MVP commitments. |
-| Evidence-trust validation | Keep placeholder extractors, raw OCR and unverified derivatives out of authoritative decisions. Review prior exact cases before adding fixtures. |
-| Excel/IFC fixture reports and gold implementation plan | Use authorized fixtures with provenance, a separately established expected result, fixed versions and sensitivity/negative controls. Packaging, licensing and active acceptance are decided on the exact current Windows candidate, not from these historic reports. |
+Source: [parked PR #158](https://github.com/agaballah/SerapeumAI/pull/158/files), commit `148eebb`. Seven standalone documents plus three amendments; no executable work on that branch. The dates and outcomes in its reports apply to their historical fixtures only. Keep the branch/PR as evidence; do not merge it wholesale or copy its superseded plans into root.
+
+| Parked document or amendment | Disposition | Accepted use or remaining work |
+| --- | --- | --- |
+| Parked Plan Modernization | Superseded as an execution roadmap | Keep one disposition per technology and evidence-first gates. Use SDP/SEP only. Discard the dated instruction that external providers are the normal route for end users. |
+| Historical Plan Knowledge Impact Reconciliation | Archive as context | Current revision comparison and explicit DXF/BOQ comparison replace the earlier assertion that neither exists. General cross-domain correlation and field inspection IR/NCR remain outside the MVP. |
+| CAD Drawing Intelligence Plan | Split: bounded MVP vs future | Keep read-only native provenance, units/scale and release scope limits. Existing explicit DXF/BOQ and bounded DWG evidence counts only for covered cases. Do not promise arbitrary DWG semantics, automatic takeoff or drawing overlays. |
+| Evidence Trust Integration Validation | Adopt controls, not historical pass status | Reject placeholder facts and unverified OCR-derived values at the evidence gate; show source/edition/version. Exact current artifact must pass negative tests; the parked report is not a new acceptance receipt. |
+| Gold Fixture Implementation Plan | Adopt method, avoid duplicate suite | Use legal synthetic or public fixtures, pinned bytes/version, independent expected values and negative controls. Reuse PDF/XER/IFC/Office/DXF fixtures; add only missing release cases. |
+| Excel Gold Fixture Validation | Archive as limited evidence | Value/cell/formula provenance for tested workbooks. No blanket formula recalculation, complex template or BOQ automation claim. |
+| IFC Gold Fixture Validation | Archive as limited evidence | Source/identity/version proof on named fixtures; no IFC material takeoff guarantee. Keep negative tests for absent native dependency, partial records and revision mix-up. |
+| Post-Publish Upgrade Plan amendment | Superseded as governing sequence | Fold release-blocking workspace honesty, evidence baseline and document control into the active plans. Keep advanced OCR/vision, Revit bridge and external ecosystems as separately scoped later work. |
+| Runtime Platform Status amendment | Route to F04/F06/H05 and #136 | Discovery/presenter is not runtime management. Product target is a locally bundled coordinator, auto CPU/GPU routing, a useful no-model fallback and no required account. Fix the app UI independently; do not count a model test as runtime release proof. |
+| Runtime Distribution Consent Matrix amendment | Keep privacy, supersede baseline provider posture | An already bundled and licensed local runtime can start as part of normal app use. Adding external software, downloading weights or sending data outside the machine remains explicit. No silent cloud fallback. |
+
+`task/windows-launch` is **historical diagnostic evidence only**, not another implementation branch. Keep window-title, process-handle and log-trace checks where still useful. Do not transplant the legacy workflow, retire the branch or close #158 without a separate recorded disposition.
 
 ## Purpose
 

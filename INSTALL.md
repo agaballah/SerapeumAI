@@ -1,6 +1,6 @@
 # Install and run SerapeumAI
 
-**No current MVP trial installer has been approved for delivery.** The candidate starts on hosted Windows. The latest UI gate found a clipped Inspector and did not finish the mounted-project flow. Read the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
+**No current MVP trial installer has been approved for delivery.** The candidate starts on hosted Windows; [the current verification](https://github.com/agaballah/SerapeumAI/actions/runs/50531956416) passed 9 of 11 jobs. Project output and restore passed; the technical Inspector and one exact-revision GUI case remain open. See the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
 
 ## When a verified Windows trial is cleared
 
