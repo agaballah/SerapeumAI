@@ -1,4 +1,4 @@
-name: Pinned Windows GUI acceptance
+name: Pinned Windows application evidence card acceptance
 on:
   push:
     branches: [task/startup-windows]
@@ -9,13 +9,9 @@ permissions:
   contents: read
   actions: read
 jobs:
-  real-gui:
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [quantity-offline]
+  actual-packaged:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,48 +19,71 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact 292458d: actual cooperative cancellation and hard-close recovery with synthetic loopback provider after offline acceptance.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: '50455492928'
+          run-id: '50466739409'
           github-token: ${{ github.token }}
           path: candidate
-      - name: Verify identical detached candidate
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf
+          key: buildeng-olmo2-q5-a6b733f-b10b4a7a0ebe
+      - name: Prepare exact CPU backend, model and package
         shell: pwsh
         run: |
-          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne 'EB1CB9B9EC149AED129779E5DA02A8162C21DFBC970D48B185F06465A7E662C8') { throw "Base zip hash mismatch" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '0CFAD18E8DFB2472C750BDBEB8578AA4A7A3F27E29ECC7E535DAED9581B80576') { throw "Candidate package mismatch" }
           Expand-Archive candidate/startup-candidate.zip detached
-          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
-          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '0B6545A60978BAF0457EB7BEF257331EC0DEBB9EEF77F651DD1EF488BA58FD27') { throw "Base app hash mismatch" }
-      - name: Prepare independent GUI and real CAD/BIM fixture dependencies
-        shell: pwsh
-        run: |
-          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
-          if ($LASTEXITCODE -ne 0) { throw "GUI harness dependencies failed" }
-      - name: Actual selected GUI acceptance and independent restore
-        shell: pwsh
-        run: |
-          switch ("${{ matrix.mode }}") {
-            "quantity-offline" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1"; $env:SERAPEUM_QUANTITY_HOLD_GUI="1"; $env:SERAPEUM_ENGINEERING_CANCEL_GUI="1" }
-            "schedule-dossier" { $env:SERAPEUM_SCHEDULE_WORKFLOW_GUI="1"; $env:SERAPEUM_DOSSIER_GUI="1"; $env:SERAPEUM_REVISION_GUI="1" }
-            "document-reference" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1" }
-            "procedure" { $env:SERAPEUM_PROCEDURE_GUI="1" }
-            "private-reuse" { $env:SERAPEUM_PRIVATE_REUSE_GUI="1" }
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne '7CEACB1D5E4014997D0E37C6ADA0E111192063BC780E56483B1F46071BC84256') { throw "Candidate executable mismatch" }
+          $zip = Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip).Hash -ne '60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f') { throw "Runtime ZIP mismatch" }
+          $bin = Join-Path $env:RUNNER_TEMP 'llama-pinned'
+          Expand-Archive $zip $bin
+          $server = Get-ChildItem $bin -Filter llama-server.exe -Recurse | Select-Object -First 1
+          if (!$server) { throw "Runtime missing executable" }
+          "SERAPEUM_TEST_MODEL_EXE=$($server.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $model = Join-Path $env:RUNNER_TEMP 'OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf'
+          if (!(Test-Path $model)) {
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Irfanuruchi/OLMo-2-1124-7B-BuildEng-GGUF/resolve/a6b733f201fc5034f230c7196310c0dc4c18e8f1/OLMo-2-1124-7B-BuildEng-Q5_K_M.gguf' -o $model
+            if ($LASTEXITCODE -ne 0) { throw "Candidate model unavailable" }
           }
-          New-Item -ItemType Directory -Force -Path evidence | Out-Null
-          python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
-          if ($LASTEXITCODE -ne 0) { throw "Pinned GUI acceptance failed" }
-      - name: Collect project logs
-        if: always()
+          if ((Get-FileHash $model).Hash -ne 'b10b4a7a0ebe9455910912c585a5fd6e8984fceb70cd42b495890365df1df4bd') { throw "Model digest mismatch" }
+          "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "Test dependencies failed" }
+      - name: Real packaged local model then review after reopen
         shell: pwsh
+        env:
+          PYTHONIOENCODING: 'utf-8'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
         run: |
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
-          Get-ChildItem detached -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/serapeum.log; Get-Content $_.FullName -Tail 100 }
-          Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName evidence/project.log; Get-Content $_.FullName -Tail 100 }
+          $env:SERAPEUM_PACKAGED_MODEL_ENDPOINT='http://127.0.0.1:19493'
+          $env:SERAPEUM_PACKAGED_MODEL_ALIAS='buildeng-olmo2-q5-verified'
+          $env:SERAPEUM_REFERENCE_GUI='1'
+          $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI='1'
+          $env:SERAPEUM_QUANTITY_HOLD_GUI='1'
+          $env:SERAPEUM_ENGINEERING_CARD_GUI='1'
+          $server=Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', $env:SERAPEUM_PACKAGED_MODEL_ALIAS, '--host', '127.0.0.1', '--port', '19493', '-ngl', '0', '-c', '3072', '-t', '4') -PassThru -RedirectStandardOutput evidence/runtime.stdout.log -RedirectStandardError evidence/runtime.stderr.log
+          try {
+            $ready=$false
+            for ($i=0; $i -lt 90; $i++) {
+              if ($server.HasExited) { throw "CPU runtime exited: $($server.ExitCode)" }
+              try { $ready = ((Invoke-RestMethod "$env:SERAPEUM_PACKAGED_MODEL_ENDPOINT/health" -TimeoutSec 2).status -eq 'ok') } catch {}
+              if ($ready) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "Local model failed health check" }
+            python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+            if ($LASTEXITCODE -ne 0) { throw "Actual packaged inference gate failed" }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pinned-${{ matrix.mode }}-evidence
+          name: actual-packaged-buildeng-evidence
           path: evidence/
           retention-days: 3
