@@ -1036,39 +1036,73 @@ def private_reuse_gui(proc,main,db,cycle):
     click(coords=wait(lambda:locate_text(main,"Documents",cycle+"-private-docs"),"Documents tab",25))
     click(coords=wait(lambda:locate_grouped_text(main,"Private reuse",cycle+"-private-entry"),"Private reuse",25))
     dlg=wait(lambda:window(proc.pid,"Private reuse library"),"private reuse dialog",25);dlg.set_focus()
+    # Keep a real resizable dialog within the runner desktop, rather than OCR a clipped window.
+    screen=ImageGrab.grab();width,height=screen.size
+    dlg.move_window(x=max(0,(width-910)//2),y=max(0,(height-720)//2),width=min(910,width-12),height=min(680,height-55),repaint=True)
+    time.sleep(0.5)
     def visual():
         _,img=screenshot(dlg,cycle+"-private-view")
         out,_=ocr(np.array(img))
         return " ".join(str(r[1]) for r in out or []).casefold()
     def buttons(label):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-private-"+label.replace(" ","-")),"visible "+label,20))
-    def fill(label,value,offset=145):
-        point=wait(lambda:locate_text(dlg,label,cycle+"-field-"+label),"visible field "+label,20)
-        click(coords=(point[0]+offset,point[1]));send_keys("^a")
-        send_keys(value,with_spaces=True,pause=0.02)
+    def fill(label,value,right=False):
+        point=wait(lambda:locate_grouped_text(dlg,label,cycle+"-field-"+label),"visible field "+label,20)
+        box=dlg.rectangle()
+        # The actual form has two equally spaced label/entry pairs, not fixed
+        # offsets from variable-length label text.
+        click(coords=(box.left+int(box.width()*(0.84 if right else 0.34)),point[1]))
+        send_keys("^a");send_keys(value,with_spaces=True,pause=0.02)
+    def menu_option(option):
+        # Tk's native combo menu can extend outside the dialog's rectangle.
+        img=ImageGrab.grab();img.save(evidence/f"{cycle}-private-menu.png")
+        out,_=ocr(np.array(img))
+        box=dlg.rectangle()
+        for quad,label,score in out or []:
+            label=str(label)
+            offset=label.casefold().find(option.casefold())
+            if offset<0 or score<0.60:continue
+            x=int(quad[0][0]+(quad[1][0]-quad[0][0])*(offset+len(option)/2)/len(label))
+            y=int(sum(p[1] for p in quad)/4)
+            if box.left<=x<=box.right and box.top<=y<=box.bottom+60:
+                return x,y
+        return None
     def dropdown(label,option):
         point=wait(lambda:locate_grouped_text(dlg,label,cycle+"-dropdown-"+label),"dropdown "+label,20)
         box=dlg.rectangle()
-        click(coords=(box.right-38,point[1]))
-        time.sleep(0.4)
-        item=wait(lambda:locate_grouped_text(dlg,option,cycle+"-dropdown-option"),"dropdown choice "+option,20)
-        click(coords=item)
+        for edge in (42,32,52):
+            click(coords=(box.right-edge,point[1]));time.sleep(0.5)
+            item=menu_option(option)
+            if item:
+                click(coords=item);time.sleep(0.4);return
+            send_keys("{ESC}");time.sleep(0.2)
+        raise RuntimeError("Native dropdown choice not visible: "+option)
     def select_source():
         point=wait(lambda:locate_grouped_text(dlg,"Find native quote",cycle+"-quote-query"),"quote evidence query",20)
-        click(coords=(point[0]+200,point[1]));send_keys("Ceramic tiles",with_spaces=True,pause=0.02)
+        box=dlg.rectangle()
+        click(coords=(box.left+int(box.width()*0.39),point[1]));send_keys("^a")
+        send_keys("Ceramic tiles",with_spaces=True,pause=0.02)
         buttons("Find quote source")
-        dropdown("Select source evidence","fixture.txt" if cycle!="second_project" else "new-quotation.txt")
-        wait(lambda:"ceramic tiles" in visual() and ("sar" in visual()),"visible exact native quote",20)
+        filename="fixture.txt" if cycle!="second_project" else "new-quotation.txt"
+        dropdown("Select source evidence",filename)
+        # The native original and exact block are independently read above;
+        # the selected source and quote must also be visible in the real UI.
+        def visible_quote():
+            seen="".join(visual().split())
+            return "ceramictiles" in seen and ("sar50" in seen if cycle!="second_project" else "sar100" in seen)
+        try:
+            wait(visible_quote,"visible exact native quote",7)
+        except RuntimeError:
+            from pywinauto.mouse import scroll
+            pos=wait(lambda:locate_grouped_text(dlg,filename,cycle+"-selected-source"),"selected source",10)
+            scroll(coords=(box.left+int(box.width()*0.5),pos[1]+54),wheel_dist=-2)
+            wait(visible_quote,"visible exact native quote after preview scroll",15)
     def fill_quote(vendor,date_text,price):
-        for label,val in (("Item","Ceramic tiles"),("Specification","Grade A"),("Scope","Supply only"),("Vendor",vendor),
-                          ("Location","Riyadh"),("Quote date",""+date_text),("Unit","m2"),("Currency","SAR"),("Unit price",price)):
-            if label=="Quote date":
-                point=wait(lambda:locate_grouped_text(dlg,"Quote date",cycle+"-date"),"quote date label",20)
-                click(coords=(point[0]+165,point[1]));send_keys("^a");send_keys(val,with_spaces=True,pause=0.02)
-            else: fill(label,val)
-        # Reason is immediately above the persistent correction target row.
-        point=wait(lambda:locate_grouped_text(dlg,"New record",cycle+"-reuse-reason"),"new record row",20)
-        click(coords=(point[0]+140,point[1]-34));send_keys("^a")
+        for j,(label,val) in enumerate((("Item","Ceramic tiles"),("Specification","Grade A"),("Scope","Supply only"),("Vendor",vendor),
+                          ("Location","Riyadh"),("Quote date",date_text),("Unit","m2"),("Currency","SAR"),("Unit price",price))):
+            fill(label,val,right=bool(j%2))
+        point=wait(lambda:locate_grouped_text(dlg,"Reason for publication or correction",cycle+"-reuse-reason"),"reuse reason",20)
+        click(coords=point);send_keys("^a")
         send_keys("Synthetic private reuse",with_spaces=True,pause=0.02)
     def validate_record(row,price,source):
         p=json.loads(row[3]);e=json.loads(row[4])[0]
@@ -1086,7 +1120,7 @@ def private_reuse_gui(proc,main,db,cycle):
         assert not receipts()
         record("private-reuse-declined-no-event",cycle=cycle)
         buttons("Publish private quote");accept_dialog(proc,"Private reuse permission","Yes")
-        rows=wait(receipts,"private quote committed",30);assert len(rows)==1 and rows[0][1:3]==(1,"PUBLISHED")
+        rows=wait(lambda:(r if len(r:=receipts())==1 else None),"private quote committed",30);assert len(rows)==1 and rows[0][1:3]==(1,"PUBLISHED")
         validate_record(rows[0],"50",native);private_first_receipt=rows[0]
         record("private-quote-published",cycle=cycle,record_id=rows[0][0],source_sha=native[1],price="50")
     elif cycle in ("reopen","restored"):
