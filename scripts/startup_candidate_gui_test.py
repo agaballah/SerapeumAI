@@ -1898,6 +1898,8 @@ def prove_actual_packaged_model(db):
         wait(lambda:locate_grouped_text(dlg,"30","real-model-history-quantity") or locate_grouped_text(dlg,"room_volume","real-model-history-type"),"actual quantity record visible",30)
         close_engineering_history(proc,dlg)
         record("packaged-real-model-review-recovered",alias=alias,result_m3="30",tool_calls=4,no_replay=True,run_id=run_id)
+        if os.environ.get("SERAPEUM_PACKAGED_CHECKPOINT_GUI")=="1":
+            checkpoint_id,continued=check_packaged_saved_checkpoint(proc,main,db,query,raw)
         main.post_message(0x0010)
         assert proc.wait(timeout=30)==0
     finally:
@@ -1910,6 +1912,56 @@ def prove_actual_packaged_model(db):
                     record("visible-ocr-labels",cycle="packaged-real-model",labels=[str(row[1]) for row in labels or []])
             finally:
                 proc.terminate();proc.wait(timeout=15)
+
+def check_packaged_saved_checkpoint(proc,main,db,query,full_result):
+    # Test-only state injection: the real packaged run supplied the exact
+    # source, selected clause and first audited conversion. The source suite
+    # separately tests an actual operator cancellation after this conversion.
+    from uuid import uuid4
+    import copy
+    base=json.loads(full_result)
+    checkpoint_id=uuid4().hex
+    envelope=copy.deepcopy(base["request_envelope"])
+    first=envelope["attempts"][0]
+    assert first["status"]=="SUCCEEDED" and first["tool_id"]=="unit_conversion.local"
+    envelope.update(attempts=[first],checks=[],classification="CANCELLED_BY_OPERATOR")
+    envelope["transitions"]=envelope["transitions"][:5]+[{"stage":"HOLD","at":int(time.time())}]
+    reason="Synthetic cancellation checkpoint for installed UI test"
+    checkpoint=dict(run_id=checkpoint_id,project_id=base["project_id"],state="HOLD",reason=reason,
+        result=None,request_envelope=envelope,inputs=envelope["evidence_plan"],references=[],
+        engineering_context=base["engineering_context"],can_govern_truth=False,tool_results=[],audit_events=[])
+    checkpoint_json=json.dumps(checkpoint,ensure_ascii=False)
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
+            (checkpoint_id,base["project_id"],query,"HOLD",checkpoint_json,int(time.time())))
+        conn.commit()
+    dlg=open_engineering_history(proc,main,"resume-ready")
+    def button():
+        found=locate_grouped_text(dlg,"Continue saved quantity","continue-saved-qty")
+        if not found:
+            from pywinauto.mouse import scroll
+            rect=dlg.rectangle()
+            scroll(coords=((rect.left+rect.right)//2,(rect.top+rect.bottom)//2),wheel_dist=-3)
+        return found
+    click(coords=wait(button,"Continue saved quantity button",35))
+    wait(lambda:not window(proc.pid,"Saved engineering review records"),"continuation view closed",20)
+    def child_record():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            row=conn.execute("""SELECT run_id,state,payload_json FROM engineering_work_runs
+              WHERE json_extract(payload_json,'$.request_envelope.continuation_of.run_id')=?""",(checkpoint_id,)).fetchone()
+            return row if row and row[1] in ("HOLD","PROPOSED") else None
+    child=wait(child_record,"actual continued quantity result",55)
+    payload=json.loads(child[2]);lineage=payload["request_envelope"]["continuation_of"]
+    assert child[1]=="PROPOSED" and payload["result"]["computed_result"]=="30",payload
+    assert lineage["reused_request_ids"]==[first["request_id"]] and lineage["completed_fields"]==["length"]
+    remaining=payload["request_envelope"]["attempts"]
+    assert [a["tool_id"] for a in remaining]==["unit_conversion.local","unit_conversion.local","quantity_formula.local"]
+    assert all(a["request_id"]!=first["request_id"] and a["status"]=="SUCCEEDED" for a in remaining)
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        assert conn.execute("SELECT state,payload_json FROM engineering_work_runs WHERE run_id=?",(checkpoint_id,)).fetchone()==("HOLD",checkpoint_json)
+        assert conn.execute("SELECT COUNT(*) FROM engineering_work_reviews WHERE run_id=?",(child[0],)).fetchone()[0]==0
+    record("actual-packaged-checkpoint-continuation",parent=checkpoint_id,child=child[0],existing_calls=1,new_calls=3,fixture_injected=True,quantity_m3="30")
+    return checkpoint_id,child
 
 if private_gui:
     second_private_project()
