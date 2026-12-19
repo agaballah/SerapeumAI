@@ -794,9 +794,20 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             def fhwa_original_visible():
-                txt=re.sub(r"[^a-z0-9]","",visible(dlg,cycle+"-fhwa-original-visible"))
-                # Visible title in the rendered PDF plus exact page number.
-                return "page1" in txt and ("wingwall" in txt or "pipeculvert" in txt)
+                # Use the same desktop crop as the successful diagnostic scan:
+                # it captured the actual archived-page banner and wingwall plan.
+                # Require both within the same image; the app shell alone cannot pass.
+                for win,scope in ((main,"desktop"),(dlg,"inspector")):
+                    _,img=screenshot(win,cycle+"-fhwa-original-"+scope)
+                    rows,_=ocr(np.array(img))
+                    lines=[re.sub(r"[^a-z0-9]","",str(row[1]).lower()) for row in (rows or [])]
+                    joined="".join(lines)
+                    banner=any("verifiedarchivedpdf" in line and "fhwa6015" in line and "page11" in line for line in lines)
+                    drawing=any("wingwallplan" in line or "pipeculvert" in line for line in lines)
+                    if banner and drawing and digest[:10] in joined:
+                        record("public-pdf-rendered-ocr",cycle=cycle,scope=scope)
+                        return True
+                return False
             wait(fhwa_original_visible,"rendered archived FHWA drawing and page 1",25)
             record("public-pdf-archived-render-verified",cycle=cycle,page=1,version=digest,unit="CUYD",no_reimport=True)
         elif tag=="public_ifc":
