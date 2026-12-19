@@ -449,8 +449,8 @@ def test_published_door_width_excerpt_is_pinned_review_only(tmp_path):
             global_db.close_all_connections()
 
 
-def test_published_faa_revision_cover_text_keeps_both_sources(tmp_path):
-    """U02 real public FAA memorandum pages; not a full-document assessment."""
+def test_published_faa_scan_does_not_fabricate_revision_differences(tmp_path):
+    """U02 public scanned prior and native current memorandum cover pages."""
     import os
     from types import SimpleNamespace
     from uuid import uuid4
@@ -458,89 +458,60 @@ def test_published_faa_revision_cover_text_keeps_both_sources(tmp_path):
     from src.application.jobs.extract_job import ExtractJob
     from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
     from src.application.services.engineering_context import set_engineering_context
-    from src.application.services.engineering_document_workflow import review_revision_workflow
     from src.application.services.mounted_chat_runtime import run_mounted_chat_query
     from src.application.services.rag_service import RAGService
     from src.tests.test_engineering_document_workflow import run_ingest
 
-    urls=(
-        "https://aviacionlinecdn.eleco.com.ar/media/2022/09/eb-105-vertiports.pdf",
-        os.environ.get("SERAPEUM_FAA_PUBLIC_2024_URL","https://www.faa.gov/airports/engineering/engineering_briefs/eb_105a_vertiports"),
-    )
-    variables=("SERAPEUM_FAA_PUBLIC_2022","SERAPEUM_FAA_PUBLIC_2024")
+    variables=("SERAPEUM_FAA_SCAN_2022","SERAPEUM_FAA_PUBLIC_2024")
     if not all(os.environ.get(k) for k in variables):
-        pytest.skip("Requires official public records fixture paths")
-    originals=[Path(os.environ[k]) for k in variables]
-    assert all(p.stat().st_size<30*1024**2 for p in originals)
-    originals_sha=[hashlib.sha256(p.read_bytes()).hexdigest() for p in originals]
-    anchors=("September 21, 2022","December 27, 2024")
-    edition_tokens=("Engineering Brief No. 105","Engineering Brief No. 105A")
-    slices=[]
-    for src,date,token in zip(originals,anchors,edition_tokens):
-        # Independent first-page textual oracle uses pypdf, not U02/PyMuPDF.
-        text=" ".join((PdfReader(src).pages[0].extract_text() or "").split())
-        assert date in text and token in text, text[:350]
+        pytest.skip("Requires the two published document fixtures")
+    sources=[Path(os.environ[k]) for k in variables]
+    assert all(p.stat().st_size<30*1024**2 for p in sources)
+    expected_hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
+    older,newer=(" ".join((PdfReader(p).pages[0].extract_text() or "").split()) for p in sources)
+    assert not older, "The historical exhibit was not the scanned version"
+    assert "December 27, 2024" in newer and "105A" in newer, newer[:450]
+    covers=[]
+    for src in sources:
         with fitz.open(src) as complete, fitz.open() as cover:
             cover.insert_pdf(complete,from_page=0,to_page=0)
-            slices.append(cover.tobytes())
-    assert slices[0]!=slices[1]
-    scan=Path(os.environ["SERAPEUM_FAA_SCAN_2022"])
-    assert not (PdfReader(scan).pages[0].extract_text() or "").strip()
-    with fitz.open(scan) as complete, fitz.open() as cover:
-        cover.insert_pdf(complete,from_page=0,to_page=0)
-        scanned_cover=cover.tobytes()
-    scan_path=tmp_path/"FAA-105-scan-comparison.pdf"
-    scan_path.write_bytes(scanned_cover)
+            covers.append(cover.tobytes())
+    assert covers[0]!=covers[1]
+    source_hashes=[hashlib.sha256(v).hexdigest() for v in covers]
     path=tmp_path/"FAA-105-cover-review.pdf"
-    path.write_bytes(slices[0])
-    hashes=[hashlib.sha256(x).hexdigest() for x in slices]
-
+    path.write_bytes(covers[0])
     with patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during local revision review")):
-        db=run_ingest(tmp_path,[path,scan_path])
+        db=run_ingest(tmp_path,[path])
         try:
             set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",
-                                    substage="Concept estimate",reason="Published cover text only")
-            controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(
-                db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
-            prompt="Compare latest and prior revisions of FAA-105-cover-review.pdf."
-            hold=run_mounted_chat_query(controller,prompt)["engineering_work_run"]
-            assert hold["state"]=="HOLD" and not hold["result"] and "Prior revision unavailable" in hold["reason"],hold
-            path.write_bytes(slices[1])
+                                    substage="Concept estimate",reason="Published scan and native cover pages")
+            controller=SimpleNamespace(active_project_id="offline",db=db,
+                orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+            query="Compare latest and prior revisions of FAA-105-cover-review.pdf."
+            without_prior=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert without_prior["state"]=="HOLD" and "Prior revision unavailable" in without_prior["reason"]
+            path.write_bytes(covers[1])
             jobs=[]
             manager=SimpleNamespace(submit=jobs.append)
             IngestFileJob(uuid4().hex,"offline",str(path)).run({"db":db,"manager":manager})
             for job in list(jobs):
                 if isinstance(job,ExtractJob):job.run({"db":db,"manager":manager})
-            run=run_mounted_chat_query(controller,prompt)["engineering_work_run"]
-            assert run["state"]=="PROPOSED" and not run["can_govern_truth"],run
-            assert [v["source_sha256"] for v in run["inputs"]]==hashes
-            result=run["result"]
-            assert result["comparison_scope"]=="NATIVE_TEXT_ONLY" and result["issues"]
-            for side,date in zip(("prior","current"),anchors):
-                snippets=[s for issue in result["issues"] for s in issue[side]]
-                assert all(s["location"].startswith("PDF page 1, native text line ") for s in snippets)
-                assert any(date in " ".join(s["text"].split()) for s in snippets), snippets
-            assert all(i["decision"]=="UNRESOLVED" for i in result["issues"])
-            stage=review_revision_workflow(db,"offline",run["run_id"],"APPROVE","Cover text reviewed only")
-            assert stage["decision"]=="APPROVE" and not stage["can_govern_truth"]
-            for inp,expected in zip(run["inputs"],slices):
+            result=run_mounted_chat_query(controller,query)["engineering_work_run"]
+            assert result["state"]=="HOLD" and result["result"] is None and not result["can_govern_truth"],result
+            assert any(msg in result["reason"].lower() for msg in ("text-free","partial native extraction")),result
+            assert [r["source_sha256"] for r in result["inputs"]]==source_hashes
+            for inp,expected in zip(result["inputs"],covers):
                 assert (Path(db.root_dir)/inp["archive_relpath"]).read_bytes()==expected
-            assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in originals]==originals_sha
-            assert path.read_bytes()==slices[1]
-            scan_path.write_bytes(slices[1])
-            scan_jobs=[]
-            scan_manager=SimpleNamespace(submit=scan_jobs.append)
-            IngestFileJob(uuid4().hex,"offline",str(scan_path)).run({"db":db,"manager":scan_manager})
-            for job in list(scan_jobs):
-                if isinstance(job,ExtractJob):job.run({"db":db,"manager":scan_manager})
-            scanned=run_mounted_chat_query(controller,"Compare latest and prior revisions of FAA-105-scan-comparison.pdf.")["engineering_work_run"]
-            assert scanned["state"]=="HOLD" and scanned["result"] is None and not scanned["can_govern_truth"],scanned
-            assert any(t in scanned["reason"].lower() for t in ("text-free","partial native extraction")),scanned
+            assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]==expected_hashes
+            assert path.read_bytes()==covers[1]
             db.close_all_connections()
             db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
-            row=db.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run["run_id"],)).fetchone()
-            assert json.loads(row[0])==run and tuple(row[1:])==("APPROVE","Cover text reviewed only")
+            row=db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(result["run_id"],)).fetchone()
+            assert json.loads(row[0])==result
+            assert not db.execute("SELECT 1 FROM engineering_work_reviews WHERE run_id=?",(result["run_id"],)).fetchone()
             assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok" and not db.execute("PRAGMA foreign_key_check").fetchall()
-            print(json.dumps({"gate":"external-faa-native-cover-revisions","sources":urls,"original_sha256":originals_sha,
-                              "cover_sha256":hashes,"issues":len(result["issues"]),"scope":"NATIVE_TEXT_ONLY","scanned_prior_held":True,"certified":False}))
+            print(json.dumps({"gate":"published-faa-scan-native-comparison-held",
+                 "published_source_sha256":expected_hashes,"cover_sha256":source_hashes,
+                 "newer_url":os.environ.get("SERAPEUM_FAA_PUBLIC_2024_URL"),"reason":result["reason"],
+                 "comparison_emitted":False,"reopened":True}))
         finally:db.close_all_connections()

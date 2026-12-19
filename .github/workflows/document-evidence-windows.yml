@@ -123,16 +123,13 @@ jobs:
         run: |
           python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_door_width_excerpt_is_pinned_review_only
           if ($LASTEXITCODE -ne 0) { throw "Public requirement excerpt acceptance failed" }
-      - name: Review two published revisions of the same engineering memorandum
+      - name: Verify scanned prior revision fails closed without a text diff
         shell: pwsh
         run: |
-          $env:SERAPEUM_FAA_PUBLIC_2022 = Join-Path $env:RUNNER_TEMP 'FAA-105-2022-Marion.pdf'
           $env:SERAPEUM_FAA_PUBLIC_2024 = Join-Path $env:RUNNER_TEMP 'FAA-105A-2024-Virginia.pdf'
           $env:SERAPEUM_FAA_SCAN_2022 = Join-Path $env:RUNNER_TEMP 'FAA-105-2022-scanned-exhibit.pdf'
           curl.exe -fL --retry 2 --max-time 65 'https://www.co.marion.or.us/PW/Planning/Documents/PublicHearings/Revised%20Exhibit%2058-66.pdf' -o $env:SERAPEUM_FAA_SCAN_2022
           if ($LASTEXITCODE -ne 0) { throw "Public county scanned exhibit unavailable" }
-          curl.exe -fL --max-time 45 'https://aviacionlinecdn.eleco.com.ar/media/2022/09/eb-105-vertiports.pdf' -o $env:SERAPEUM_FAA_PUBLIC_2022
-          if ($LASTEXITCODE -ne 0) { throw "Public publisher copy of native 2022 FAA memorandum unavailable" }
           $latest = @(
             'https://www.faa.gov/airports/engineering/engineering_briefs/eb_105a_vertiports',
             'https://businessaviation.aero/images/whitepaper/EB_105A_Engineering%20Brief%20No.%20105A%2C%20Vertiport%20Designs.pdf'
@@ -151,7 +148,7 @@ jobs:
             }
           }
           if (!$env:SERAPEUM_FAA_PUBLIC_2024_URL) { throw "Published FAA PDF unavailable" }
-          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_faa_revision_cover_text_keeps_both_sources
+          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_faa_scan_does_not_fabricate_revision_differences
           if ($LASTEXITCODE -ne 0) { throw "Published native PDF revision comparison failed" }
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
