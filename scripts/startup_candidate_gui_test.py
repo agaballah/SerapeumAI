@@ -29,6 +29,8 @@ boq_workflow_gui=os.environ.get("SERAPEUM_BOQ_WORKFLOW_GUI")=="1"
 schedule_workflow_gui=os.environ.get("SERAPEUM_SCHEDULE_WORKFLOW_GUI")=="1"
 document_receipts={}
 dossier_receipts={}
+revision_receipts={}
+revision_gui=os.environ.get("SERAPEUM_REVISION_GUI")=="1"
 dossier_gui=os.environ.get("SERAPEUM_DOSSIER_GUI")=="1"
 quote_first="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 50 per m2. Vendor Alpha, 2024-01-01.\n"
 quote_second="Synthetic quote. Ceramic tiles grade A, supply only, Riyadh, SAR 100 per m2. Vendor Beta, 2025-01-01.\n"
@@ -1328,6 +1330,49 @@ def click_dossier(proc,dlg,tag):
     click(coords=wait(visible_button,"Export dossier",30))
     accept_dialog(proc,"Dossier exported","OK")
 
+def run_programme_revision_gui(proc,main,db,original):
+    query="Compare latest and prior revisions of Programme.xer."
+    send=wait(lambda:locate_text(main,"Send","rev-send"),"Send control",25)
+    attach=wait(lambda:locate_text(main,"Attach","rev-attach"),"Attach control",25)
+    point=locate_grouped_text(main,"Ask about the project","rev-input") or ((attach[0]+send[0])//2,attach[1])
+    click(coords=point);send_keys(query,with_spaces=True,pause=0.015);click(coords=send)
+    def rows():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs ORDER BY rowid").fetchall()
+    row=wait(lambda:next((r for r in rows() if r[0]!=original["run_id"] and r[1]=="PROPOSED"),None),"revision parent proposal",40)
+    parent_id,_,parent_raw=row
+    def visible_revision():
+        return locate_grouped_text(main,"Request revision","request-programme-revision")
+    click(coords=wait(visible_revision,"Request revision",25))
+    dlg=wait(lambda:window(proc.pid,"Engineer review"),"engineer revision dialog",25);dlg.set_focus()
+    reason="Check the source calendar"
+    send_keys(reason,with_spaces=True,pause=0.02);send_keys("{ENTER}")
+    def decision():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            return conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(parent_id,)).fetchone()
+    assert wait(decision,"persisted revision request",25)==("REVISE",reason)
+    assert len(rows())==2, "Requesting revision must not launch or replay work"
+    dlg=open_engineering_history(proc,main,"programme-revision")
+    def revise_button():
+        short="Run revised programme comparison"
+        point=locate_grouped_text(dlg,short,"run-revised-programme")
+        if not point:
+            from pywinauto.mouse import scroll
+            rect=dlg.rectangle()
+            scroll(coords=((rect.left+rect.right)//2,(rect.top+rect.bottom)//2),wheel_dist=-3)
+        return point
+    click(coords=wait(revise_button,"Run revised programme comparison",30))
+    wait(lambda:not window(proc.pid,"Saved engineering review records"),"revision history closed",20)
+    child=wait(lambda:next((r for r in rows() if r[0] not in (parent_id,original["run_id"]) and r[1]=="PROPOSED"),None),"terminal linked revision",45)
+    payload=json.loads(child[2])
+    assert payload["request_envelope"]["revision_of"]["run_id"]==parent_id
+    assert payload["request_envelope"]["revision_of"]["reason"]==reason
+    assert payload["result"]==json.loads(parent_raw)["result"]
+    assert next(r[2] for r in rows() if r[0]==parent_id)==parent_raw
+    assert decision()==("REVISE",reason) and len(rows())==3
+    revision_receipts.update(parent_id=parent_id,parent_raw=parent_raw,child_id=child[0],child_raw=child[2],reason=reason)
+    record("actual-linked-programme-revision",parent=parent_id,child=child[0],reason=reason,no_auto_replay=True,source_unchanged=True)
+
 def document_workflow_review(proc,main,db,journey):
     query=("Find applicable requirement in the project and selected code: ZONEMARKER" if journey=="U01" else
            "Compare latest and prior revisions of automatic.txt.")
@@ -1400,6 +1445,8 @@ def document_workflow_review(proc,main,db,journey):
         dossier_receipts.update(receipts)
         record("actual-engineering-dossier-exported",versions=receipts,governing=False)
         close_engineering_history(proc,dlg)
+    if revision_gui and journey=="U05":
+        run_programme_revision_gui(proc,main,db,work)
     document_receipts[journey]=(row[1],work["run_id"])
     record("actual-document-review",journey=journey,run_id=work["run_id"],issues=work["result"].get("issues",[]),review="APPROVE",governing=False)
     click(coords=wait(lambda:locate_text(main,"Dashboard",journey+"-dashboard"),"Dashboard",25))
@@ -1446,7 +1493,13 @@ def document_workflow_recovered(proc,main,db,cycle):
                 if dossier_gui:
                     assert check_programme_dossiers(db,json.loads(payload),dossier_receipts)==dossier_receipts
                     record("actual-engineering-dossiers-recovered",cycle=cycle,versions=dossier_receipts,no_replay=True)
-        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)
+        if revision_gui:
+            for name in ("parent","child"):
+                actual=conn.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(revision_receipts[name+"_id"],)).fetchone()
+                assert actual==(revision_receipts[name+"_raw"],)
+            assert conn.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(revision_receipts["parent_id"],)).fetchone()==("REVISE",revision_receipts["reason"])
+            record("actual-linked-programme-revision-recovered",cycle=cycle,parent=revision_receipts["parent_id"],child=revision_receipts["child_id"],no_replay=True)
+        assert conn.execute("SELECT COUNT(*) FROM engineering_work_runs").fetchone()[0]==len(expected)+(2 if revision_gui else 0)
     click(coords=wait(lambda:locate_text(main,"Chat",cycle+"-chat") or locate_grouped_text(main,"Expert Chat",cycle+"-expert-chat"),"Chat navigation",25))
     dlg=open_engineering_history(proc,main,cycle)
     def history_text():
@@ -1456,7 +1509,8 @@ def document_workflow_recovered(proc,main,db,cycle):
     def history_visible():
         normalized="".join(c for c in history_text() if c.isalnum())
         marker=("boqreview",) if boq_workflow_gui else ("programmereview",) if schedule_workflow_gui else ("revisioncomparison","requirementreview")
-        return "approve" in normalized and any(word in normalized for word in marker)
+        visibility="revisesengineerreview" if revision_gui else "approve"
+        return visibility in normalized and any(word in normalized for word in marker)
     wait(history_visible,"visible saved document review",25)
     record("actual-document-review-restored",cycle=cycle,receipts=len(expected),no_replay=True)
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
