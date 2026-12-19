@@ -63,7 +63,29 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         with (folder/"dossier.csv").open(encoding="utf-8-sig",newline="") as f:
             assert ["review","reason","'=Comparison only"] in list(csv.reader(f))
 
+        # Rejection and revision are explicit human outcomes; neither can be
+        # exported as a current result. Fresh proposals are separate attempts.
+        for decision in ("REJECT","REVISE"):
+            denied=run_mounted_chat_query(c,q)["engineering_work_run"]
+            assert denied["state"]=="PROPOSED" and denied["run_id"]!=w["run_id"]
+            preliminary=export_engineering_dossier(db,None,"offline",denied["run_id"])
+            historical=Path(db.root_dir)/preliminary["relative_path"]/"dossier.json"
+            unchanged=historical.read_bytes()
+            reason="Check the unverified native calendar"
+            with pytest.raises(ValueError,match="decision and reason"):
+                review_schedule_workflow(db,"offline",denied["run_id"],decision," ")
+            review_schedule_workflow(db,"offline",denied["run_id"],decision,reason)
+            with pytest.raises(ValueError,match="Rejected or revision-requested"):
+                export_engineering_dossier(db,None,"offline",denied["run_id"])
+            assert historical.read_bytes()==unchanged
+            assert tuple(db.execute("SELECT decision,note FROM engineering_work_reviews WHERE run_id=?",(denied["run_id"],)).fetchone())==(decision,reason)
+            assert not json.loads(unchanged)["can_govern_truth"]
+
         pending=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert pending["run_id"] not in (w["run_id"],denied["run_id"])
+        assert export_engineering_dossier(db,None,"offline",pending["run_id"])["status"]=="PROPOSED_REVIEW_ONLY"
+        with pytest.raises(ValueError,match="Exact mounted project"):
+            export_engineering_dossier(db,None,"unrelated",pending["run_id"])
         revise(db,path,changes.replace("2026-01-20","2026-01-21"))
         with pytest.raises(ValueError,match="revision changed"):
             review_schedule_workflow(db,"offline",pending["run_id"],"APPROVE","Stale")
