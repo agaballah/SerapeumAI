@@ -19,20 +19,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact production base b81de46; actual professional-source selection.
+      # Exact production base f197ac39; actual professional-source selection.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
-          run-id: '50415649580'
+          run-id: '50417747323'
           github-token: ${{ github.token }}
           path: candidate
       - name: Verify identical detached candidate
         shell: pwsh
         run: |
-          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '1819EC664BEDBB11300DDCF24CCA9C7A422B7756C1C7C4E1FF1E697585F34D78') { throw "Base zip hash mismatch" }
+          if ((Get-FileHash candidate/startup-candidate.zip).Hash -ne '27DECD68925079261EF6D87120E15383426C2B8C28C28F654744AA6510495CC2') { throw "Base zip hash mismatch" }
           Expand-Archive candidate/startup-candidate.zip detached
           $app=(Resolve-Path detached/SerapeumAI_Portable).Path
-          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne 'B4286649B33756AF6D1CE4F22A4713619ECC3E40888E2D66152CB1E18F0C5CB0') { throw "Base app hash mismatch" }
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne '5460DD45AEC36509A0A9DFF12FC2D52B3B0D5E32F1B5DBAE0C0E8BA05EAE50F9') { throw "Base app hash mismatch" }
       - name: Prepare independent GUI and real CAD/BIM fixture dependencies
         shell: pwsh
         run: |

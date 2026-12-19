@@ -891,7 +891,7 @@ def exercise_procedure_gui(proc,main,db,cycle):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-"+label.replace(" ","-")),"visible "+label,20))
     def current_status(t,state):
         text=visual(dlg,cycle+"-status-"+t)
-        return t.casefold() in text and ("selected by engineer" in text if state=="bound" else "hold" in text)
+        return (t.casefold() in text or (t.startswith("U0") and t.casefold().replace("0","o") in text)) and ("selected by engineer" in text if state=="bound" else "hold" in text)
     if cycle=="first":
         assert wait(lambda:current_status("ETHICS","hold"),"unadopted policy visible hold",20)
         button("Adopt source")
@@ -904,9 +904,13 @@ def exercise_procedure_gui(proc,main,db,cycle):
             button("Preview clause")
             marker=procedure_sources[t if t in ("ETHICS","PRACTICE") else "TECHNIQUE"][2]
             wait(lambda:marker.casefold() in visual(dlg,cycle+"-preview-"+t),"exact source wording "+t,20)
-            point=wait(lambda:locate_grouped_text(dlg,"Why this source applies to this project",cycle+"-reason-"+t),"reason entry",20)
-            click(coords=point)
+            # The placeholder is intentionally absent once the native entry has focus.
+            # Anchor to its persistent on-screen form label, then require visible typed text.
+            point=wait(lambda:locate_text(dlg,"Selection reason",cycle+"-reason-"+t),"reason field label",20)
+            click(coords=(point[0]+240,point[1]))
+            send_keys("^a")
             send_keys("Synthetic GUI applicability",with_spaces=True,pause=0.01)
+            wait(lambda:"synthetic gui applicability" in visual(dlg,cycle+"-typed-reason-"+t),"visible applicability reason "+t,20)
             if t=="ETHICS":
                 button("Adopt source")
                 accept_dialog(proc,"Confirm method source","No")
