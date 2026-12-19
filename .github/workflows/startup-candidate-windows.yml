@@ -166,6 +166,7 @@ jobs:
       - name: Native document sync, FTS and evidence reuse without model
         shell: pwsh
         run: |
+          $env:SERAPEUM_VERIFY_WORKSPACE="1"
           New-Item -ItemType Directory -Path evidence -Force | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
           if ($LASTEXITCODE -ne 0) { throw "Offline GUI acceptance failed" }

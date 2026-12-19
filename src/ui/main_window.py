@@ -48,6 +48,7 @@ from src.ui.pages.project_explorer import ProjectExplorerPage
 from src.utils.hardening import safe_ui_command
 
 from src.ui.styles.theme import Theme
+from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, shell_copy
 
 logger = logging.getLogger(__name__)
 
@@ -122,8 +123,13 @@ class MainApp(ctk.CTk):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
+        self._nav_buttons = {}
+        self._shell_arabic = False
+        self._selected_page = "dashboard"
         self._build_sidebar()
         self._build_content_area()
+        for number, page_key in KEY_ROUTES.items():
+            self.bind(f"<Alt-Key-{number}>", lambda _event, key=page_key: self._keyboard_page(key), add="+")
 
         # Load Project if provided
         if root_dir and os.path.exists(root_dir):
@@ -228,12 +234,9 @@ class MainApp(ctk.CTk):
                                  padx=0, pady=0, borderwidth=0, highlightthickness=0)
         self.lbl_logo.pack(padx=14,pady=(3,1) if self._compact_ui else (12,3))
 
-        self.btn_dashboard = self._nav_btn("Dashboard", "dashboard", 1)
-        self.btn_facts = self._nav_btn("Facts", "facts", 2)
-        self.btn_schedule = self._nav_btn("Schedule", "schedule", 3)
-        self.btn_docs = self._nav_btn("Documents", "documents", 4)
-        self.btn_chat = self._nav_btn("Expert Chat", "chat", 5)
-        self.btn_truth_map = self._nav_btn("Truth Map", "truth_map", 6)
+        attributes = ("btn_dashboard", "btn_docs", "btn_chat", "btn_facts", "btn_schedule", "btn_truth_map")
+        for row, (route, attribute) in enumerate(zip(ROUTES, attributes), 1):
+            setattr(self, attribute, self._nav_btn(route.label, route.key, row))
         self.btn_project_context = ctk.CTkButton(self.frame_sidebar,text="Project Context",command=self._open_engineering_context,
                           fg_color=Theme.BG_DARKER,bg_color=Theme.BG_DARKER,border_width=1,border_color=Theme.BG_DARK,
                           text_color=Theme.TEXT_MAIN,hover_color=Theme.BG_DARK,font=Theme.FONT_BODY,anchor="w")
@@ -365,13 +368,33 @@ class MainApp(ctk.CTk):
                            anchor="w")
         btn.configure(height=24 if self._compact_ui else 28)
         btn.grid(row=row,column=0,padx=10 if self._compact_ui else 15,pady=1 if self._compact_ui else 3,sticky="ew")
+        self._nav_buttons[page_name] = btn
         return btn
 
     def _build_content_area(self):
         self.frame_content = ctk.CTkFrame(self, corner_radius=0, fg_color=Theme.BG_DARKEST)
         self.frame_content.grid(row=0, column=1, sticky="nsew")
         self.frame_content.grid_columnconfigure(0, weight=1)
-        self.frame_content.grid_rowconfigure(0, weight=1)
+        self.frame_content.grid_rowconfigure(1, weight=1)
+
+        self.workspace_bar = ctk.CTkFrame(self.frame_content, fg_color=Theme.BG_DARKER,
+                                           corner_radius=10, border_width=1, border_color=Theme.BORDER_DIM)
+        self.workspace_bar.grid(row=0, column=0, sticky="ew", padx=12, pady=(10, 2))
+        self.workspace_bar.grid_columnconfigure(0, weight=1)
+        self.workspace_title = ctk.CTkLabel(self.workspace_bar, text="", anchor="w", font=Theme.FONT_H3)
+        self.workspace_title.grid(row=0, column=0, sticky="ew", padx=(12, 6), pady=(4, 0))
+        self.workspace_guide = ctk.CTkLabel(self.workspace_bar, text="", anchor="w", justify="left",
+                                            font=Theme.FONT_SMALL, text_color=Theme.TEXT_MUTED, wraplength=420)
+        self.workspace_guide.grid(row=1, column=0, sticky="ew", padx=(12, 6), pady=(0, 4))
+        self.workspace_caption = ctk.CTkLabel(self.workspace_bar, text="", anchor="e",
+                                              text_color=Theme.TEXT_OFFWHITE, font=Theme.FONT_SMALL,
+                                              wraplength=172, justify="right")
+        self.workspace_caption.grid(row=0, column=1, rowspan=2, sticky="e", padx=(6, 8))
+        self.workspace_language = ctk.CTkButton(self.workspace_bar, text="العربية", width=64, height=25,
+                                                 fg_color=Theme.SURFACE, hover_color=Theme.BG_DARK,
+                                                 command=self._toggle_shell_language)
+        self.workspace_language.grid(row=0, column=2, rowspan=2, padx=(0, 9))
+        self.workspace_bar.bind("<Configure>", self._resize_workspace_guide, add="+")
 
         self.pages = {}
         self.pages["dashboard"] = DashboardPage(self.frame_content, self)
@@ -383,7 +406,7 @@ class MainApp(ctk.CTk):
         self.pages["explorer"] = ProjectExplorerPage(self.frame_content, self)
 
         for p in self.pages.values():
-            p.grid(row=0, column=0, sticky="nsew")
+            p.grid(row=1, column=0, sticky="nsew")
             p.configure(fg_color=Theme.BG_DARKEST) # Explicit enforcement
 
         self.show_page("dashboard")
@@ -393,9 +416,39 @@ class MainApp(ctk.CTk):
         # until selected state is fully propagated into mounted answer/facts paths.
         logger.info("[MainApp] Ignoring imported-date selector change (informational only): %s", value)
 
+    def _resize_workspace_guide(self, event):
+        self.workspace_guide.configure(wraplength=max(160, event.width - 260))
+
+    def _keyboard_page(self, key):
+        if not getattr(self, "_is_closing", False):
+            self.show_page(key)
+        return "break"
+
+    def _toggle_shell_language(self):
+        self._shell_arabic = not self._shell_arabic
+        self._refresh_workspace_bar()
+        page = self.pages.get("dashboard")
+        if page:
+            page.refresh_workspace_actions()
+
+    def _refresh_workspace_bar(self):
+        if not hasattr(self, "workspace_title"):
+            return
+        title, guide, project = shell_copy(self._selected_page, self._shell_arabic, self.active_project_id)
+        anchor = "e" if self._shell_arabic else "w"
+        self.workspace_title.configure(text=title, anchor=anchor)
+        self.workspace_guide.configure(text=guide, anchor=anchor, justify="right" if self._shell_arabic else "left")
+        self.workspace_caption.configure(text=project)
+        self.workspace_language.configure(text="English" if self._shell_arabic else "العربية")
+
     def show_page(self, page_name):
         page = self.pages.get(page_name)
         if page:
+            self._selected_page = page_name
+            self._refresh_workspace_bar()
+            for key, button in getattr(self, "_nav_buttons", {}).items():
+                button.configure(fg_color=Theme.SURFACE if key == page_name else Theme.BG_DARKER,
+                                 border_color=Theme.ACCENT if key == page_name else Theme.BORDER_DIM)
             page.tkraise()
             page.on_show()
 
@@ -821,7 +874,8 @@ class MainApp(ctk.CTk):
                 rag=self.rag_service
             )
 
-            self.lbl_status.configure(text=f"Project: {self.active_project_id}", fg="green")
+            self.lbl_status.configure(text=f"Project: {self.active_project_id}", fg=Theme.SUCCESS)
+            self._refresh_workspace_bar()
 
             # Show Controls
             self.btn_open.pack_forget()

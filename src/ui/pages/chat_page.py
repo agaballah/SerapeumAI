@@ -33,11 +33,11 @@ class ChatPage(BasePage):
             fg_color=Theme.BG_DARKEST,
             bg_color=Theme.BG_DARKEST,
         )
-        self.scroll_chat.grid(row=0, column=0, sticky="nsew", padx=20, pady=(20, 0))
+        self.scroll_chat.grid(row=0, column=0, sticky="nsew", padx=14, pady=(8, 0))
         self.chat_container = self.scroll_chat
 
-        self.frame_input = ctk.CTkFrame(self, fg_color=Theme.BG_DARKEST)
-        self.frame_input.grid(row=1, column=0, sticky="ew", padx=20, pady=20)
+        self.frame_input = ctk.CTkFrame(self, fg_color=Theme.SURFACE, border_width=1, border_color=Theme.BORDER_DIM, corner_radius=12)
+        self.frame_input.grid(row=1, column=0, sticky="ew", padx=14, pady=(5, 10))
         self.frame_input.grid_columnconfigure(1, weight=1)
 
         self.btn_attach = ctk.CTkButton(
@@ -55,7 +55,7 @@ class ChatPage(BasePage):
             placeholder_text="Ask about the project...",
             fg_color=Theme.BG_DARKER,
             text_color=Theme.TEXT_MAIN,
-            border_color=Theme.BG_DARK,
+            border_color=Theme.BORDER_DIM,
         )
         self.entry_msg.grid(row=0, column=1, sticky="ew", padx=(0, 8), pady=10)
         self.entry_msg.bind("<Return>", self.send_message)

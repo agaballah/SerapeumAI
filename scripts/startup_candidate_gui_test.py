@@ -1759,6 +1759,18 @@ def one_cycle(cycle):
         if proc.poll() is not None:
             raise RuntimeError("Dismissing warning exited application")
         record("warning-dismissed", cycle=cycle)
+        if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1":
+            def shell_text(label, tag):
+                return locate_grouped_text(main,label,tag) or locate_text(main,label,tag)
+            wait(lambda:shell_text("Project desk","shell-first-desk"),"new Project desk visible",25)
+            wait(lambda:shell_text("Choose local folder","shell-first-intake"),"visible first-run project action",25)
+            main.set_focus()
+            send_keys("%2")
+            wait(lambda:shell_text("Files & references","shell-files"),"Alt+2 reaches files and references",25)
+            send_keys("%1")
+            wait(lambda:shell_text("Project desk","shell-return-desk"),"Alt+1 returns to project desk",25)
+            screenshot(main,"workspace-redesign-first-run")
+            record("workspace-redesign-entry",cycle=cycle,keyboard_navigation=True)
         if cycle=="restored":
             click(coords=wait(lambda:locate_text(main,"Restore Backup","restore-start"),"Restore Backup",25))
             choose_folder(proc,"Select SerapeumAI backup folder",backup_path,"restore")

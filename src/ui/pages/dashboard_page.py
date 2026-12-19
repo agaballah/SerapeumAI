@@ -38,16 +38,33 @@ class DashboardPage(BasePage):
 
         # Header Section
         self.frame_header = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
-        self.frame_header.grid(row=0, column=0, pady=(40, 20), padx=40, sticky="ew")
+        self.frame_header.grid(row=0, column=0, pady=(12, 5), padx=22, sticky="ew")
 
-        self.lbl_title = tk.Label(self.frame_header, text="Project Intelligence Dashboard",
+        self.lbl_title = tk.Label(self.frame_header, text="Your workspace",
                                   font=Theme.FONT_H1, fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKEST,
                                   borderwidth=0, highlightthickness=0)
         self.lbl_title.pack(side="left")
 
+        self.quick_actions = ctk.CTkFrame(self.scroll_body, fg_color=Theme.SURFACE,
+                                              corner_radius=12, border_width=1, border_color=Theme.BORDER_DIM)
+        self.quick_actions.grid(row=1, column=0, sticky="ew", padx=22, pady=(5, 8))
+        self.quick_actions.grid_columnconfigure((0, 1, 2), weight=1)
+        self.quick_hint = ctk.CTkLabel(self.quick_actions, text="", font=Theme.FONT_BODY,
+                                       text_color=Theme.TEXT_OFFWHITE, anchor="w", justify="left", wraplength=500)
+        self.quick_hint.grid(row=0, column=0, columnspan=3, padx=12, pady=(8, 1), sticky="ew")
+        self.quick_buttons = []
+        for col in range(3):
+            btn = ctk.CTkButton(self.quick_actions, text="", width=110, height=28,
+                                fg_color=Theme.PRIMARY if col == 0 else Theme.BG_DARKER,
+                                hover_color=Theme.ACCENT)
+            btn.grid(row=1, column=col, padx=6, pady=(4, 8), sticky="ew")
+            self.quick_buttons.append(btn)
+        self.quick_actions.bind("<Configure>", self._resize_quick_hint, add="+")
+        self.refresh_workspace_actions()
+
         # Stats Grid
         self.grid_stats = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
-        self.grid_stats.grid(row=1, column=0, sticky="ew", padx=40, pady=10)
+        self.grid_stats.grid(row=2, column=0, sticky="ew", padx=22, pady=6)
         self.grid_stats.grid_columnconfigure((0, 1, 2), weight=1)
 
         self.card_files = self._create_stat_card(self.grid_stats, "Files Ingested", "0", 0)
@@ -57,12 +74,12 @@ class DashboardPage(BasePage):
         # Activity & Diagnostics Section
         self.frame_activity = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKER, corner_radius=15,
                                          border_width=1, border_color=Theme.BG_DARK)
-        self.frame_activity.grid(row=2, column=0, sticky="nsew", padx=40, pady=30)
+        self.frame_activity.grid(row=3, column=0, sticky="nsew", padx=22, pady=(10, 18))
         self.frame_activity.grid_columnconfigure(0, weight=1)
 
-        tk.Label(self.frame_activity, text="Pipeline Diagnostics & Mission Control",
+        tk.Label(self.frame_activity, text="Processing and open issues",
                  font=Theme.FONT_H2, fg=Theme.TEXT_MAIN,
-                 bg=Theme.BG_DARKER, borderwidth=0, highlightthickness=0).grid(row=0, column=0, pady=(25, 15), padx=25, sticky="w")
+                 bg=Theme.BG_DARKER, borderwidth=0, highlightthickness=0).grid(row=0, column=0, pady=(12, 8), padx=15, sticky="w")
 
         # Three-Tier Diagnostic Tree
         style = ttk.Style()
@@ -76,9 +93,9 @@ class DashboardPage(BasePage):
         self.tree_status.heading("#0", text="Diagnostic Category")
         self.tree_status.heading("value", text="Metric")
         self.tree_status.heading("status", text="Health")
-        self.tree_status.column("#0", width=300)
-        self.tree_status.column("value", width=250)
-        self.tree_status.column("status", width=150)
+        self.tree_status.column("#0", width=220, minwidth=95)
+        self.tree_status.column("value", width=200, minwidth=95)
+        self.tree_status.column("status", width=115, minwidth=65)
         self.tree_status.grid(row=1, column=0, sticky="nsew", padx=25, pady=(0, 25))
 
     def _create_stat_card(self, master, title, value, col):
@@ -88,16 +105,47 @@ class DashboardPage(BasePage):
 
         lbl_t = tk.Label(card, text=title, font=Theme.FONT_BODY, fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
                          borderwidth=0, highlightthickness=0)
-        lbl_t.pack(pady=(20, 0), padx=20)
+        lbl_t.pack(pady=(9, 0), padx=10)
 
         lbl_v = tk.Label(card, text=value, font=Theme.FONT_H1, fg=Theme.PRIMARY, bg=Theme.BG_DARKER,
                          borderwidth=0, highlightthickness=0)
-        lbl_v.pack(pady=(5, 20), padx=20)
+        lbl_v.pack(pady=(1, 9), padx=10)
 
         card.lbl_v = lbl_v
         return card
 
+    def _resize_quick_hint(self, event):
+        self.quick_hint.configure(wraplength=max(180, event.width - 32))
+
+    def refresh_workspace_actions(self):
+        controller = self.controller
+        if not controller:
+            return
+        ar = int(bool(getattr(controller, "_shell_arabic", False)))
+        align = "e" if ar else "w"
+        if getattr(controller, "db", None):
+            hint = ("Start with the current files, then ask or review what was extracted.",
+                    "ابدأ بالملفات الحالية، وبعدها اسأل أو راجع اللي اتقرا.")
+            actions = (
+                (("Review project files", "راجع ملفات المشروع"), lambda: controller.show_page("documents")),
+                (("Start a request", "ابدأ طلب جديد"), lambda: controller.show_page("chat")),
+                (("Review evidence", "راجع الأدلة"), lambda: controller.show_page("facts")),
+            )
+        else:
+            hint = ("Choose a local folder. Your project files stay where they are.",
+                    "اختار مجلد محلي. ملفات مشروعك بتفضل في مكانها.")
+            actions = (
+                (("Choose local folder", "اختار مجلد محلي"), controller._open_project_dialog),
+                (("Recover a workspace", "استرجع مساحة مشروع"), controller._restore_project),
+                (("Local AI setup", "إعداد الموديل المحلي"), controller._open_runtime_manager),
+            )
+        self.lbl_title.configure(text=("Your workspace", "مساحة شغلك")[ar])
+        self.quick_hint.configure(text=hint[ar], anchor=align, justify="right" if ar else "left")
+        for btn, (labels, action) in zip(self.quick_buttons, actions):
+            btn.configure(text=labels[ar], command=action)
+
     def on_show(self):
+        self.refresh_workspace_actions()
         if not self.controller or not self.controller.db:
             self.reset_view()
             return

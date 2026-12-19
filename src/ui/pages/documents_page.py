@@ -23,8 +23,8 @@ class DocumentsPage(BasePage):
         # version must remain reachable even beyond the 200 recent-row view.
         filter_bar=ctk.CTkFrame(self, fg_color=Theme.BG_DARKER)
         filter_bar.grid(row=0,column=0,sticky="ew",padx=12,pady=(8,0))
-        self.version_filter=ctk.CTkEntry(filter_bar,placeholder_text="Filter file or version",width=340)
-        self.version_filter.pack(side="left",padx=10,pady=8)
+        self.version_filter=ctk.CTkEntry(filter_bar,placeholder_text="Filter file or version",width=180)
+        self.version_filter.pack(side="left",padx=8,pady=5,expand=True,fill="x")
         self.version_filter.bind("<Return>",lambda _event:self.refresh_list())
         ctk.CTkButton(filter_bar,text="Find version",width=110,command=self.refresh_list).pack(side="left",padx=8)
         ctk.CTkButton(filter_bar,text="Clear filter",width=100,command=self._clear_filter).pack(side="left",padx=8)
@@ -33,10 +33,21 @@ class DocumentsPage(BasePage):
         reference_bar.grid(row=1,column=0,sticky="ew",padx=12,pady=4)
         reference_top=ctk.CTkFrame(reference_bar,fg_color="transparent")
         reference_top.pack(fill="x")
-        ctk.CTkButton(reference_top,text="Project documents",width=125,command=lambda:self._switch_scope("Project Scope")).pack(side="left",padx=6,pady=5)
-        ctk.CTkButton(reference_top,text="Reference library",width=125,command=lambda:self._switch_scope("Global Standards")).pack(side="left",padx=6,pady=5)
-        ctk.CTkButton(reference_top,text="Add reference",width=108,command=self._add_reference).pack(side="left",padx=6,pady=5)
-        ctk.CTkButton(reference_top,text="Selected references",width=140,command=self._selected_references).pack(side="left",padx=6,pady=5)
+        # A grid shares space and wraps on compact project windows instead of
+        # pushing the reference picker beyond the viewport.
+        compact = getattr(controller, "_compact_ui", False)
+        columns = 2 if compact else 4
+        for col in range(columns):
+            reference_top.grid_columnconfigure(col, weight=1, uniform="reference_actions")
+        actions = (("Project documents",lambda:self._switch_scope("Project Scope")),
+                   ("Reference library",lambda:self._switch_scope("Global Standards")),
+                   ("Add reference",self._add_reference),
+                   ("Selected references",self._selected_references))
+        for index, (label, command) in enumerate(actions):
+            ctk.CTkButton(reference_top,text=label,width=105,height=26,command=command,
+                          fg_color=Theme.PRIMARY if index == 0 else Theme.SURFACE,
+                          hover_color=Theme.ACCENT).grid(row=index//columns,column=index%columns,
+                                                       sticky="ew",padx=4,pady=2)
         method_row=ctk.CTkFrame(reference_bar,fg_color="transparent")
         method_row.pack(fill="x")
         ctk.CTkButton(method_row,text="Methods & ethics",width=140,command=self._open_procedures).pack(side="left",padx=6,pady=(0,5))

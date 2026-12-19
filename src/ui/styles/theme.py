@@ -4,25 +4,25 @@ class Theme:
     # ---------------------------------------------------------
     # Core Palette (Noir / Professional Dark)
     # ---------------------------------------------------------
-    BG_DARKEST = "#121212"    # Main app background (Now slightly lighter for better HC compatibility)
-    BG_DARKER  = "#1A1A1A"    # Sidebars / Cards
-    BG_DARK    = "#2D2D2D"    # Hovers / Accents
+    BG_DARKEST = "#101923"    # Main app background (Now slightly lighter for better HC compatibility)
+    BG_DARKER  = "#172532"    # Sidebars / Cards
+    BG_DARK    = "#233645"    # Hovers / Accents
     
-    PRIMARY    = "#2563EB"    # Blue 600
-    ACCENT     = "#3B82F6"    # Blue 500
+    PRIMARY    = "#215E9B"    # Blue 600
+    ACCENT     = "#2975B8"    # Blue 500
     SUCCESS    = "#22C55E"    # Green 500 (Cleaner)
     WARNING    = "#EAB308"    # Yellow 500
     DANGER     = "#EF4444"    # Red 500
     
     TEXT_MAIN      = "#FFFFFF"
-    TEXT_MUTED     = "#A1A1AA"
+    TEXT_MUTED     = "#B7C8D6"
     TEXT_HIGHLIGHT = "#3B82F6"
 
     # UI Element specific
     DANGER_RED     = "#991B1B"
     DANGER_DARK    = "#7F1D1D"
-    SURFACE        = "#2B2B2B"
-    BORDER_DIM     = "#3A3A3A"
+    SURFACE        = "#203443"
+    BORDER_DIM     = "#375064"
     TEXT_OFFWHITE  = "#DCE4EE"
     
     # ---------------------------------------------------------
@@ -33,6 +33,7 @@ class Theme:
     FONT_H3 = ("Segoe UI", 16, "bold")
     FONT_BODY = ("Segoe UI", 12)
     FONT_MONO = ("Consolas", 11)
+    FONT_SMALL = ("Segoe UI", 11)
     
     @staticmethod
     def apply_to_all():
