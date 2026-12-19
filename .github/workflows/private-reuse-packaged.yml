@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [schedule-dossier]
+        mode: [quantity-offline]
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.10'
-      # Exact 14b5260: verify real linked programme revision, both dossier versions and recovery.
+      # Exact 14b5260: verify U03 no-model hold after document/reference loading, alongside U01/U02 and recovery.
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
@@ -46,6 +46,7 @@ jobs:
         shell: pwsh
         run: |
           switch ("${{ matrix.mode }}") {
+            "quantity-offline" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1"; $env:SERAPEUM_QUANTITY_HOLD_GUI="1" }
             "schedule-dossier" { $env:SERAPEUM_SCHEDULE_WORKFLOW_GUI="1"; $env:SERAPEUM_DOSSIER_GUI="1"; $env:SERAPEUM_REVISION_GUI="1" }
             "document-reference" { $env:SERAPEUM_REFERENCE_GUI="1"; $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1" }
             "procedure" { $env:SERAPEUM_PROCEDURE_GUI="1" }
