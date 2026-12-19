@@ -1673,6 +1673,23 @@ def document_workflow_recovered(proc,main,db,cycle):
         marker=("boqreview",) if boq_workflow_gui else ("programmereview",) if schedule_workflow_gui else ("revisioncomparison","requirementreview")
         visibility="revisesengineerreview" if revision_gui else "approve"
         exact_heading=any(word in normalized for word in marker)
+        if (public_dxf_gui or (schedule_workflow_gui and not public_xer_gui and not revision_gui)):
+            # Require workflow-specific evidence, not OCR recognition of the
+            # repeated title (e.g. B0Q) or of a heading clipped by DPI.
+            # The exact persisted approval, note, receipt, source hashes and
+            # workbook (for U04) were already asserted immediately above.
+            full=ImageGrab.grab()
+            full.save(evidence / (cycle+"-full-desktop-review.png"))
+            desktop_labels,_=ocr(np.array(full))
+            desktop_words="".join(ch for row in desktop_labels or [] for ch in str(row[1]).casefold() if ch.isalnum())
+            views=(normalized,desktop_words.split("taskbar")[0])
+            if public_dxf_gui:
+                markers=("asitepave","potentialquantitydifference")
+            else:
+                markers=("activitychanged","20260120")
+            if any(all(marker in view for marker in markers) for view in views):
+                record("specific-saved-review-evidence-visible",cycle=cycle,markers=markers)
+                return True
         if schedule_workflow_gui and not revision_gui:
             # The persisted APPROVE decision and exact note have already
             # been checked directly. Require visible programme evidence
