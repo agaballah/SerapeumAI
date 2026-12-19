@@ -502,3 +502,98 @@ jobs:
           path: evidence/
           retention-days: 3
 
+
+  offline-setup:
+    needs: [build, smoke]
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+      - name: Prepare exact branch-only Offline Setup payload
+        shell: pwsh
+        env:
+          EXPECTED_ZIP: ${{ needs.build.outputs.zip_sha }}
+          EXPECTED_EXE: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          if ((Get-FileHash startup-candidate.zip).Hash -ne $env:EXPECTED_ZIP) { throw "Portable ZIP mismatch" }
+          Expand-Archive startup-candidate.zip staging-app
+          $app=(Resolve-Path staging-app/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne $env:EXPECTED_EXE) { throw "Portable EXE mismatch" }
+          $installer=Join-Path $env:RUNNER_TEMP 'tesseract-official.exe'
+          curl.exe -fL --retry 2 --max-time 240 'https://github.com/tesseract-ocr/tesseract/releases/download/5.5.0/tesseract-ocr-w64-setup-5.5.0.20241111.exe' -o $installer
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $installer).Hash -ne 'F3FC4236425B690C8BE756F35793F77394EE004BE0A6460A440C754D892F68BC') { throw "Source OCR installer hash mismatch" }
+          $unpack=Join-Path $env:RUNNER_TEMP 'verified-ocr-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $installer "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract candidate OCR files" }
+          $native=Get-ChildItem $unpack -Recurse -File -Filter tesseract.exe | Select-Object -First 1
+          if (!$native) { throw "Expected OCR executable missing" }
+          $ocr=(New-Item -ItemType Directory -Force staging-ocr).FullName
+          Copy-Item -LiteralPath $native.FullName -Destination $ocr
+          Get-ChildItem $native.DirectoryName -File | Where-Object { $_.Extension -eq '.dll' -or $_.Name -match 'license|copying|notice' } | Copy-Item -Destination $ocr
+          New-Item -ItemType Directory -Force "$ocr/tessdata" | Out-Null
+          $pins=@{'eng.traineddata'='bbef4675053b5b468cdb477053e28b1c698ba08e'; 'ara.traineddata'='c8d129c67821c1592cac46836686b057ecc203dc'; 'LICENSE'='d645695673349e3947e8e5ae42332d0ac3164cd7'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path "$ocr/tessdata" $name
+            curl.exe -fL --retry 2 --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $target) -ne $pins[$name]) { throw "OCR asset does not match pinned public source: $name" }
+          }
+          Get-ChildItem $unpack -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|NOTICE)([._-].*)?$' } | ForEach-Object { Write-Host "Upstream OCR notice: $($_.Name)" }
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw "App-local OCR must enumerate both languages" }
+          $nsis='C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw "NSIS build-tool setup failed" } }
+          if (!(Test-Path $nsis)) { throw "NSIS compiler unavailable on build runner" }
+          $out=Join-Path $PWD 'SerapeumAI-Setup-Offline-Candidate.exe'
+          & $nsis "/DAPP_STAGE=$app" "/DOCR_STAGE=$ocr" "/DOUTPUT_EXE=$out" "/DPACKAGE_TAG=$($env:GITHUB_SHA.Substring(0,12))" packaging/SerapeumAI_Offline_Setup.nsi
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw "Offline setup compilation failed" }
+      - name: Exercise Offline Setup in an isolated new per-user folder
+        shell: pwsh
+        env:
+          EXPECTED_EXE: ${{ needs.build.outputs.exe_sha }}
+        run: |
+          $setup=(Resolve-Path SerapeumAI-Setup-Offline-Candidate.exe).Path
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-offline-install-evidence'
+          if (Test-Path $dest) { throw "Installer fixture must begin absent" }
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          $p=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Offline setup failed: $($p.ExitCode)" }
+          $app=Join-Path $dest 'SerapeumAI.exe'
+          if ((Get-FileHash $app).Hash -ne $env:EXPECTED_EXE) { throw "Installed EXE differs from candidate" }
+          $ocr=Join-Path $dest 'optional_tools/tesseract'
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw "Installed OCR languages not usable" }
+          $running=Start-Process -FilePath $app -WorkingDirectory $dest -PassThru
+          try {
+            $deadline=(Get-Date).AddSeconds(65)
+            $log=$null
+            do {
+              $running.Refresh()
+              if ($running.HasExited) { throw "Installed application exited at launch" }
+              $log=Get-ChildItem $dest -Force -Recurse -Filter serapeum.log -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($log -and (Get-Content $log.FullName -Raw) -match 'Startup: main window mapped' -and $running.MainWindowHandle -ne 0) { break }
+              Start-Sleep -Milliseconds 600
+            } while ((Get-Date) -lt $deadline)
+            if (!$log) { throw "Installed startup log not found" }
+            $body=Get-Content $log.FullName -Raw
+            if ($body -notmatch 'Startup: main window mapped' -or $body -notmatch 'Startup: app-local OCR enabled' -or $body -notmatch 'Global DB ready') { throw "Installed startup/OCR not proven" }
+            Get-FileHash $setup | ConvertTo-Json | Out-File offline-setup-proof.json -Encoding utf8
+            Copy-Item $log.FullName offline-setup-startup.log
+          } finally {
+            if (!$running.HasExited) { $null=$running.CloseMainWindow(); if (!$running.WaitForExit(12000)) { Stop-Process -Id $running.Id -Force } }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: branch-only-offline-setup-proof
+          path: |
+            offline-setup-proof.json
+            offline-setup-startup.log
+          retention-days: 5

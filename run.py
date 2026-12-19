@@ -35,6 +35,20 @@ def get_app_root() -> Path:
     return Path(__file__).resolve().parent
 
 
+def configure_bundled_ocr() -> bool:
+    """Use installer-supplied OCR for this app process, not system PATH."""
+    if not getattr(sys, "frozen", False):
+        return False
+    root=Path(sys.executable).resolve().parent
+    ocr=root/"optional_tools"/"tesseract"
+    data=ocr/"tessdata"
+    if not (ocr/"tesseract.exe").is_file() or not all((data/(lang+".traineddata")).is_file() for lang in ("eng","ara")):
+        return False
+    os.environ["PATH"]=str(ocr)+os.pathsep+os.environ.get("PATH","")
+    os.environ["TESSDATA_PREFIX"]=str(data)
+    return True
+
+
 def missing_pdf_tools():
     """Return human-readable names of optional PDF tools not on PATH."""
     import shutil
@@ -71,6 +85,8 @@ def main() -> int:
     setup_logging(app_root=app_root_str)
     log = logging.getLogger("run")
     log.info("Startup: logging initialized")
+    if configure_bundled_ocr():
+        log.info("Startup: app-local OCR enabled (eng+ara available in the installer directory)")
 
     try:
         from src.ui.styles.theme import Theme
