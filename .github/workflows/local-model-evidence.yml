@@ -1,13 +1,5 @@
 name: Actual Windows CPU model retrieval smoke (loopback)
 on:
-  push:
-    branches: [task/startup-windows]
-    paths:
-      - '.github/workflows/local-model-evidence.yml'
-      - 'src/tests/test_real_mounted_model.py'
-      - 'src/infra/adapters/model_manager.py'
-      - 'src/infra/adapters/llm_service.py'
-      - 'src/infra/adapters/model_router.py'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: BuildEng local engineering behavior (Windows CPU)
 on:
-  push:
-    branches: [task/startup-windows]
-    paths:
-      - '.github/workflows/buildeng-local-evidence.yml'
-      - 'src/tests/test_real_buildeng_behavior.py'
-      - 'src/application/services/engineering_quantity_workflow.py'
-      - 'src/infra/adapters/llm_service.py'
-      - 'src/infra/adapters/lm_studio_service.py'
   workflow_dispatch:
 permissions:
   contents: read
