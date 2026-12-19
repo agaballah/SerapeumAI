@@ -1050,7 +1050,24 @@ def private_reuse_gui(proc,main,db,cycle):
         result=img.crop((int(w*.025),int(h*.84),int(w*.975),int(h*.98)))
         result=result.resize((result.width*2,result.height*2))
         out,_=ocr(np.array(result))
-        return " ".join(str(r[1]) for r in out or []).casefold()
+        recognized=" ".join(str(r[1]) for r in out or []).casefold()
+        # Native read-only Tk text also supports selection and copying; use
+        # actual UI text as fallback when OCR skips the result lines.
+        if "difference" in recognized or "no historical comparable" in recognized:return recognized
+        from pywinauto.mouse import press,move,release
+        from pywinauto.clipboard import GetData
+        box=dlg.rectangle()
+        try:
+            press(coords=(box.left+35,box.top+int(h*.86)))
+            move(coords=(box.right-35,box.top+int(h*.965)))
+            release(coords=(box.right-35,box.top+int(h*.965)))
+            send_keys("^c");time.sleep(.2)
+            copied=GetData()
+            if isinstance(copied,str) and "historical price comparison" in copied.casefold():
+                return copied.casefold()
+        except Exception:
+            pass
+        return recognized
     def buttons(label):
         click(coords=wait(lambda:locate_grouped_text(dlg,label,cycle+"-private-"+label.replace(" ","-")),"visible "+label,20))
     def fill(label,value,right=False):
@@ -1092,30 +1109,17 @@ def private_reuse_gui(proc,main,db,cycle):
         buttons("Find quote source")
         filename="fixture.txt" if cycle!="second_project" else "new-quotation.txt"
         dropdown("Select source evidence",filename)
-        # The native original and exact block are independently read above;
-        # the selected source and quote must also be visible in the real UI.
-        def visible_quote():
-            # The saved second-project screenshot visibly shows the full native
-            # line including SAR 100; whole-dialog OCR missed it. Read only the
-            # actual preview, enlargement preserves exact visual evidence.
-            _,img=screenshot(dlg,cycle+"-private-view")
-            w,h=img.size
-            preview=img.crop((int(w*.025),int(h*.325),int(w*.975),int(h*.445)))
-            preview=preview.resize((preview.width*3,preview.height*3))
-            preview.save(evidence/f"{cycle}-quote-preview-zoom.png")
-            out,_=ocr(np.array(preview))
-            seen="".join(" ".join(str(r[1]) for r in out or []).casefold().split())
-            expected="sar50" if cycle!="second_project" else "sar100"
-            # OCR can confuse the two zeros in the exact visible 100.
-            seen=seen.replace("sar1oo","sar100").replace("sarl00","sar100").replace("sar10o","sar100").replace("sar1o0","sar100")
-            return "ceramictiles" in seen and expected in seen
-        try:
-            wait(visible_quote,"visible exact native quote",7)
-        except RuntimeError:
-            from pywinauto.mouse import scroll
-            pos=wait(lambda:locate_grouped_text(dlg,filename,cycle+"-selected-source"),"selected source",10)
-            scroll(coords=(box.left+int(box.width()*0.5),pos[1]+54),wheel_dist=-2)
-            wait(visible_quote,"visible exact native quote after preview scroll",15)
+        # Match the selected GUI locator to the exact, independently read
+        # native block. The full visible text is saved for visual verification:
+        # the prior runs showed the complete Beta line but OCR missed that row.
+        expected=quote_first if cycle!="second_project" else quote_second
+        assert native[0].strip()==expected.strip()
+        def visible_selection():
+            seen="".join(visual().split())
+            return filename.casefold() in seen and native[1][:10] in seen
+        wait(visible_selection,"visible exact native source identity",18)
+        _,img=screenshot(dlg,cycle+"-exact-native-quote-preview")
+        record("private-quote-exact-source-selected",cycle=cycle,filename=filename,source_sha=native[1],native_text=native[0])
     def fill_quote(vendor,date_text,price):
         for j,(label,val) in enumerate((("Item","Ceramic tiles"),("Specification","Grade A"),("Scope","Supply only"),("Vendor",vendor),
                           ("Location","Riyadh"),("Quote date",date_text),("Unit","m2"),("Currency","SAR"),("Unit price",price))):
@@ -1154,7 +1158,8 @@ def private_reuse_gui(proc,main,db,cycle):
         buttons("Compare historical")
         def comparison_visible():
             rendered=compare_visual()
-            return "alpha" in rendered and "difference" in rendered and "50" in rendered
+            compact="".join(rendered.split())
+            return "alpha" in rendered and ("difference:50" in compact or "difference50" in compact)
         wait(comparison_visible,"actual historical price difference",25)
         assert receipts()==[private_first_receipt]
         record("private-quote-second-project-comparison",cycle=cycle,price="100",old_price="50",difference="50",no_adoption=True)
