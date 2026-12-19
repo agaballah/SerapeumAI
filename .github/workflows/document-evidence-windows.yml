@@ -123,6 +123,17 @@ jobs:
         run: |
           python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_door_width_excerpt_is_pinned_review_only
           if ($LASTEXITCODE -ne 0) { throw "Public requirement excerpt acceptance failed" }
+      - name: Review two published revisions of the same engineering memorandum
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_FAA_PUBLIC_2022 = Join-Path $env:RUNNER_TEMP 'FAA-105-2022-Marion.pdf'
+          $env:SERAPEUM_FAA_PUBLIC_2024 = Join-Path $env:RUNNER_TEMP 'FAA-105A-2024-Virginia.pdf'
+          curl.exe -fL --retry 2 --max-time 65 'https://www.co.marion.or.us/PW/Planning/Documents/PublicHearings/Revised%20Exhibit%2058-66.pdf' -o $env:SERAPEUM_FAA_PUBLIC_2022
+          if ($LASTEXITCODE -ne 0) { throw "Public Marion County original unavailable" }
+          curl.exe -fL --retry 2 --max-time 65 'https://doav.es.virginia.gov/wp-content/uploads/Files/DocumentLibrary/eb_105a_vertiports.pdf' -o $env:SERAPEUM_FAA_PUBLIC_2024
+          if ($LASTEXITCODE -ne 0) { throw "Public Virginia aviation original unavailable" }
+          python -m pytest -v -s --tb=short src/tests/test_document_evidence_native_windows.py::test_published_faa_revision_cover_text_keeps_both_sources
+          if ($LASTEXITCODE -ne 0) { throw "Published native PDF revision comparison failed" }
       - name: Exercise actual production ingestion pipeline without model runtime
         shell: pwsh
         run: |

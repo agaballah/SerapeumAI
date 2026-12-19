@@ -447,3 +447,84 @@ def test_published_door_width_excerpt_is_pinned_review_only(tmp_path):
         finally:
             db.close_all_connections()
             global_db.close_all_connections()
+
+
+def test_published_faa_revision_cover_text_keeps_both_sources(tmp_path):
+    """U02 real public FAA memorandum pages; not a full-document assessment."""
+    import os
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from pypdf import PdfReader
+    from src.application.jobs.extract_job import ExtractJob
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.engineering_context import set_engineering_context
+    from src.application.services.engineering_document_workflow import review_revision_workflow
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.tests.test_engineering_document_workflow import run_ingest
+
+    urls=(
+        "https://www.co.marion.or.us/PW/Planning/Documents/PublicHearings/Revised%20Exhibit%2058-66.pdf",
+        "https://doav.es.virginia.gov/wp-content/uploads/Files/DocumentLibrary/eb_105a_vertiports.pdf",
+    )
+    variables=("SERAPEUM_FAA_PUBLIC_2022","SERAPEUM_FAA_PUBLIC_2024")
+    if not all(os.environ.get(k) for k in variables):
+        pytest.skip("Requires official public records fixture paths")
+    originals=[Path(os.environ[k]) for k in variables]
+    assert all(p.stat().st_size<30*1024**2 for p in originals)
+    originals_sha=[hashlib.sha256(p.read_bytes()).hexdigest() for p in originals]
+    anchors=("September 21, 2022","December 27, 2024")
+    edition_tokens=("Engineering Brief No. 105","Engineering Brief No. 105A")
+    slices=[]
+    for src,date,token in zip(originals,anchors,edition_tokens):
+        # Independent first-page textual oracle uses pypdf, not U02/PyMuPDF.
+        text=" ".join((PdfReader(src).pages[0].extract_text() or "").split())
+        assert date in text and token in text, text[:350]
+        with fitz.open(src) as complete, fitz.open() as cover:
+            cover.insert_pdf(complete,from_page=0,to_page=0)
+            slices.append(cover.tobytes())
+    assert slices[0]!=slices[1]
+    path=tmp_path/"FAA-105-cover-review.pdf"
+    path.write_bytes(slices[0])
+    hashes=[hashlib.sha256(x).hexdigest() for x in slices]
+
+    with patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during local revision review")):
+        db=run_ingest(tmp_path,[path])
+        try:
+            set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",
+                                    substage="Concept estimate",reason="Published cover text only")
+            controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(
+                db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+            prompt="Compare latest and prior revisions of FAA-105-cover-review.pdf."
+            hold=run_mounted_chat_query(controller,prompt)["engineering_work_run"]
+            assert hold["state"]=="HOLD" and not hold["result"] and "Prior revision unavailable" in hold["reason"],hold
+            path.write_bytes(slices[1])
+            jobs=[]
+            manager=SimpleNamespace(submit=jobs.append)
+            IngestFileJob(uuid4().hex,"offline",str(path)).run({"db":db,"manager":manager})
+            for job in list(jobs):
+                if isinstance(job,ExtractJob):job.run({"db":db,"manager":manager})
+            run=run_mounted_chat_query(controller,prompt)["engineering_work_run"]
+            assert run["state"]=="PROPOSED" and not run["can_govern_truth"],run
+            assert [v["source_sha256"] for v in run["inputs"]]==hashes
+            result=run["result"]
+            assert result["comparison_scope"]=="NATIVE_TEXT_ONLY" and result["issues"]
+            for side,date in zip(("prior","current"),anchors):
+                snippets=[s for issue in result["issues"] for s in issue[side]]
+                assert all(s["location"].startswith("PDF page 1, native text line ") for s in snippets)
+                assert any(date in " ".join(s["text"].split()) for s in snippets), snippets
+            assert all(i["decision"]=="UNRESOLVED" for i in result["issues"])
+            stage=review_revision_workflow(db,"offline",run["run_id"],"APPROVE","Cover text reviewed only")
+            assert stage["decision"]=="APPROVE" and not stage["can_govern_truth"]
+            for inp,expected in zip(run["inputs"],slices):
+                assert (Path(db.root_dir)/inp["archive_relpath"]).read_bytes()==expected
+            assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in originals]==originals_sha
+            assert path.read_bytes()==slices[1]
+            db.close_all_connections()
+            db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+            row=db.execute("SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w JOIN engineering_work_reviews r ON r.run_id=w.run_id WHERE w.run_id=?",(run["run_id"],)).fetchone()
+            assert json.loads(row[0])==run and tuple(row[1:])==("APPROVE","Cover text reviewed only")
+            assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok" and not db.execute("PRAGMA foreign_key_check").fetchall()
+            print(json.dumps({"gate":"external-faa-native-cover-revisions","sources":urls,"original_sha256":originals_sha,
+                              "cover_sha256":hashes,"issues":len(result["issues"]),"scope":"NATIVE_TEXT_ONLY","certified":False}))
+        finally:db.close_all_connections()
