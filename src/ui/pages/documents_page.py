@@ -35,6 +35,7 @@ class DocumentsPage(BasePage):
         ctk.CTkButton(reference_bar,text="Reference library",width=125,command=lambda:self._switch_scope("Global Standards")).pack(side="left",padx=6,pady=5)
         ctk.CTkButton(reference_bar,text="Add reference",width=108,command=self._add_reference).pack(side="left",padx=6,pady=5)
         ctk.CTkButton(reference_bar,text="Selected references",width=140,command=self._selected_references).pack(side="left",padx=6,pady=5)
+        ctk.CTkButton(reference_bar,text="Methods & ethics",width=125,command=self._open_procedures).pack(side="left",padx=6,pady=5)
         
         # Header Section
         self.frame_header = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKEST)
@@ -164,6 +165,10 @@ class DocumentsPage(BasePage):
         if path:
             self._submit_import(path,True,manager,project)
             self._switch_scope("Global Standards")
+
+    def _open_procedures(self):
+        from src.ui.pages.procedure_panel import open_procedure_panel
+        open_procedure_panel(self,self.controller)
 
     def _selected_references(self):
         from src.reference_service.reference_manager import ReferenceManager
