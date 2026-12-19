@@ -41,6 +41,7 @@ on:
       - 'src/application/services/procedure_catalog.py'
       - 'src/tests/test_engineering_quantity_workflow.py'
       - 'src/application/services/engineering_quantity_workflow.py'
+      - 'src/application/services/engineering_request.py'
       - 'src/compliance/standards_db.py'
       - 'src/reference_service/reference_manager.py'
       - 'src/application/orchestrators/agent_orchestrator.py'

@@ -6,13 +6,11 @@ records a provisional result for explicit human review. No fact certification.
 """
 import json
 import re
-import uuid
-from datetime import datetime,timezone
 from decimal import Decimal
 from src.application.tools.quantity_formula_tool import FORMULA_CONTRACTS
-from src.application.tools.tool_invocation_contract import ToolInvocationRequest
-from src.application.tools.tool_execution_orchestrator import execute_tool_with_audit
-from src.application.tools.tool_execution_audit_sink import InMemoryToolExecutionAuditSink
+from src.application.services.engineering_request import EngineeringRequest
+from src.application.services.procedure_catalog import resolve_clause,status as procedure_status
+from src.infra.persistence.original_archive import resolve_archive,sha256_file
 from src.reference_service.reference_manager import ReferenceManager
 from src.application.services.engineering_context import get_engineering_context,validate_current_context,require_same_context
 
@@ -51,19 +49,34 @@ def _measurements(text,field):
     return [(Decimal(m.group(1)),UNITS[m.group(2).lower()],m.group(0)) for m in re.finditer(pattern,text,flags=re.I)]
 
 
-def _execute(tool_id,args,run_id,sink):
-    request=ToolInvocationRequest(request_id=uuid.uuid4().hex,tool_id=tool_id,arguments=args,
-                                 correlation_id=run_id,requested_by="project_quantity_workflow",consent_granted=False)
-    result=execute_tool_with_audit(request,audit_sink=sink).to_dict()
-    if result["response_status"]!="success" or not result["audit_accepted"]:
-        raise ValueError("Deterministic tool rejected the request: "+str(result["tool_response"].get("error")))
-    return result
-
+def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference):
+    if get_engineering_context(db,project_id)!=context:
+        raise ValueError("Engineering context changed during the calculation.")
+    actual=resolve_clause(db,global_db,project_id,"U03",reference["standard_id"],reference["path"])
+    if (actual["source_sha256"]!=reference["source_sha256"] or
+        actual["file_version_id"]!=reference["file_version_id"] or
+        reference["method_quote"] not in actual["excerpt"]):
+        raise ValueError("Selected reference changed during the calculation.")
+    for item in inputs:
+        row=db.execute("""SELECT b.text,fv.sha256,fv.archive_relpath FROM doc_blocks b
+                    JOIN documents d ON d.doc_id=b.doc_id
+                    JOIN file_versions fv ON fv.file_version_id=b.file_version_id AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
+                    JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                    JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+                    WHERE d.project_id=? AND b.doc_id=? AND b.block_id=? AND b.file_version_id=?
+                    AND er.status='SUCCESS' AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv')""",
+                    (project_id,item["doc_id"],item["block_id"],item["file_version_id"])).fetchone()
+        if not row or row[1]!=item["source_sha256"] or row[2]!=item["archive_relpath"] or item["quote"] not in row[0]:
+            raise ValueError("Source revision changed or exact measurement changed during the calculation.")
+        archive=resolve_archive(db.root_dir,item["source_sha256"],item["archive_relpath"])
+        if not archive.is_file() or sha256_file(archive)!=item["source_sha256"]:
+            raise ValueError("Project source archive integrity check failed.")
 
 def run_quantity_workflow(db,global_db,llm,project_id,query):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
-    run_id=uuid.uuid4().hex
+    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
+    run_id=task.run_id
     context=get_engineering_context(db,project_id)
     requested_phases=project_phases(query)
     phase=context['stage'] if context else None
@@ -71,17 +84,15 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
     source_inputs=[]
     references=[]
     tool_results=[]
-    sink=InMemoryToolExecutionAuditSink()
     plan=None
     def finish(state,reason,tool_result=None):
         if state=="PROPOSED" and get_engineering_context(db,project_id)!=context:
             state,reason,tool_result="HOLD","Engineering context changed during the calculation; regenerate under the current context.",None
         payload={"run_id":run_id,"project_id":project_id,"phase":phase,"formula_id":expected,
                  "engineering_context":context,"state":state,"reason":reason,"inputs":source_inputs,"references":references,
-                 "model_proposal":plan,"tool_results":tool_results,"audit_events":list(sink.events()),"result":tool_result,"can_govern_truth":False}
-        db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
-                   (run_id,project_id,query,state,json.dumps(payload,ensure_ascii=False),db._ts()))
-        db.commit()
+                 "model_proposal":plan,"tool_results":tool_results,"audit_events":list(task.sink.events()),"result":tool_result,"can_govern_truth":False}
+        classification="PROVISIONAL_CALCULATION" if state=="PROPOSED" else "UNRESOLVED"
+        task.finish(state,payload,classification=classification,holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
         answer=reason
         if context:
             answer+="\nContext: "+context["role"]+" | "+context["discipline"]+" | "+context["stage"]+" / "+context["substage"]+" | revision "+str(context["revision"])
@@ -90,15 +101,19 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
             answer+="\nFormula: "+tool_result["formula_or_operation"]
             answer+="\nInputs: "+ "; ".join(f"{v['field']}={v['quote']} ({v['source_path']} | {v['file_version_id']})" for v in source_inputs)
             answer+="\nReference: "+"; ".join(f"{r['standard_title']} edition {r['edition']} | {r['path']} | {r.get('method_quote','')}" for r in references)
+        if tool_result and task.data.get("authority_holds"):
+            answer+="\nProfessional applicability remains review-only: "+"; ".join(task.data["authority_holds"])
         return {"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,
                 "engineering_work_run":payload,"citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],
                         "location":x.get("location"),"authority":"support_only"} for x in source_inputs]}
-    if not expected:
-        return finish("HOLD","No qualified quantity formula route matches this request. Specify rectangle area, room volume or concrete volume.")
     if not validate_current_context(context):
         return finish("HOLD","Configure Engineering context: role, discipline, stage and substage before requesting a calculation.")
     if len(requested_phases)>1 or (requested_phases and requested_phases[0]!=phase):
         return finish("HOLD","Requested stage conflicts with the saved Engineering context. Change it explicitly before calculating.")
+    task.advance("CONTEXT_RESOLVED",context=context)
+    if not expected:
+        return finish("HOLD","No qualified quantity formula route matches this request. Specify rectangle area, room volume or concrete volume.")
+    task.advance("METHOD_SELECTED",method={"formula_id":expected,"required_fields":list(FORMULA_CONTRACTS[expected]["required"]),"policy":"SELECTED_SOURCE_REVIEW_ONLY"})
     if not global_db:
         return finish("HOLD","No canonical reference library is available.")
     references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
@@ -130,7 +145,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
              task_type="universal",temperature=0,max_tokens=500)
     except Exception:
         return finish("HOLD","Local model could not provide a validated input proposal.")
-    if not isinstance(plan,dict) or plan.get("formula_id")!=expected or not isinstance(plan.get("inputs"),dict) or set(plan["inputs"])!=set(required):
+    if not isinstance(plan,dict) or set(plan)!={"formula_id","reference","reference_quote","inputs"} or plan.get("formula_id")!=expected or not isinstance(plan.get("inputs"),dict) or set(plan["inputs"])!=set(required):
         return finish("HOLD","Model proposal did not match the requested method and all required inputs.")
     ref_idx=plan.get("reference")
     if isinstance(ref_idx,str) and ref_idx.isdigit(): ref_idx=int(ref_idx)
@@ -141,6 +156,8 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
     selected_ref["method_quote"]=ref_quote
     references[:]=[selected_ref]
     normalized={}
+    values={}
+    # Validate every required measurement before issuing any tool request.
     for field in required:
         token=plan["inputs"].get(field)
         item=choices[field].get(token) if isinstance(token,str) else None
@@ -154,25 +171,53 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
         if len(vals)!=1 or vals[0][0]<=0:
             return finish("HOLD","Source measurement or unit is ambiguous for "+field)
         value,unit,_=vals[0]
-        # Verify the selected exact value against all matching native
-        # records; do not silently choose between conflicting measurements.
         competing={(v,u) for candidate in evidence for v,u,_ in _measurements(candidate["text"],field)}
         if len(competing)!=1:
             return finish("HOLD","Conflicting or ambiguous source measurements for "+field)
-        try:
-            conversion=_execute("unit_conversion.local",{"value":str(value),"from_unit":unit,"to_unit":"m","dimension":"length"},run_id,sink)
-        except ValueError as exc:
-            return finish("HOLD",str(exc))
-        tool_results.append(conversion)
-        normalized[field]=conversion["tool_response"]["result"]["converted_value"]
+        values[field]=(value,unit)
         source_inputs.append({"field":field,"quote":quote,"source_path":row["source_path"],"file_version_id":row["file_version_id"],
-               "location":row.get("location"),"archive_relpath":row.get("archive_relpath"),"source_sha256":row.get("sha256"),"source_unit":unit,"value_m":normalized[field],"classification":"NATIVE_SOURCE_UNCERTIFIED"})
+               "doc_id":row["doc_id"],"block_id":row["block_id"],"location":row.get("location"),
+               "archive_relpath":row.get("archive_relpath"),"source_sha256":row.get("sha256"),"source_unit":unit,
+               "classification":"NATIVE_SOURCE_UNCERTIFIED"})
     try:
-        computed=_execute("quantity_formula.local",{"formula_id":expected,"inputs":normalized},run_id,sink)
-    except ValueError as exc:
+        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+        method_status=procedure_status(db,global_db,project_id,"U03")
+        if method_status["state"]=="BOUND_REVIEW_ONLY":
+            bound=method_status["binding"]["source"]
+            if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or
+                bound["locator"]!=selected_ref["path"]):
+                method_status={**method_status,"state":"HOLD","holds":["Chosen method excerpt differs from the explicitly bound procedure."]}
+        task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,
+                     model_proposal=plan,method_authority=method_status["state"],
+                     authority_holds=method_status["holds"])
+        task.advance("EXECUTING")
+        factors={"m":Decimal("1"),"mm":Decimal("0.001"),"cm":Decimal("0.01"),"ft":Decimal("0.3048"),"in":Decimal("0.0254")}
+        oracle=Decimal("1")
+        for source in source_inputs:
+            field=source["field"]
+            value,unit=values[field]
+            _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+            conversion=task.execute("unit_conversion.local",{"value":str(value),"from_unit":unit,"to_unit":"m","dimension":"length"})
+            tool_results.append(conversion)
+            normalized[field]=conversion["tool_response"]["result"]["converted_value"]
+            independently_normalized=value*factors[unit]
+            if Decimal(normalized[field])!=independently_normalized:
+                raise ValueError("Independent unit conversion check failed")
+            oracle*=independently_normalized
+            source["value_m"]=normalized[field]
+        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+        computed=task.execute("quantity_formula.local",{"formula_id":expected,"inputs":normalized})
+        tool_results.append(computed)
+        result=computed["tool_response"]["result"]
+        if Decimal(result["computed_result"])!=oracle or result["formula_id"]!=expected or result["can_govern_truth"] is not False:
+            raise ValueError("Independent quantity arithmetic or authority check failed")
+        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+        task.advance("CHECKED",checks=[{"check":"exact_current_source_and_reference","status":"PASS"},
+                     {"check":"independent_unit_and_quantity_arithmetic","status":"PASS","computed":str(oracle)},
+                     {"check":"method_applicability","status":"REVIEW_ONLY","holds":method_status["holds"]}])
+    except (ValueError,OSError,KeyError,ArithmeticError) as exc:
         return finish("HOLD",str(exc))
-    tool_results.append(computed)
-    return finish("PROPOSED","Provisional "+phase+" quantity based on retrieved source inputs and selected reference; engineer must verify method, scope, and applicability. Not a certified takeoff or execution approval.",computed["tool_response"]["result"])
+    return finish("PROPOSED","Provisional "+phase+" quantity based on retrieved source inputs and selected reference; engineer must verify method, scope, and applicability. Not a certified takeoff or execution approval.",result)
 
 
 def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
@@ -188,6 +233,8 @@ def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
     if decision=="APPROVE":
         if not validate_current_context(work.get("engineering_context")) or get_engineering_context(db,project_id)!=work["engineering_context"]:
             raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
+        if work.get("request_envelope"):
+            _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
         for item in work["inputs"]:
             if not db.execute("""SELECT 1 FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
                          JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256

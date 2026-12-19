@@ -1,0 +1,94 @@
+"""Shared, durable engineering request envelope.
+
+The application, not the model, controls state transitions and allowed tool
+calls. Interrupted records remain IN_PROGRESS and are never replayed here.
+Domain workflows supply their own exact evidence and independent checks.
+"""
+import json
+import uuid
+from src.application.tools.tool_invocation_contract import ToolInvocationRequest
+from src.application.tools.tool_execution_orchestrator import execute_tool_with_audit
+from src.application.tools.tool_execution_audit_sink import InMemoryToolExecutionAuditSink
+
+STAGES=("RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED")
+TERMINAL=("PROPOSED","HOLD")
+
+class EngineeringRequest:
+    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8):
+        if db.project_id and db.project_id!=project_id:
+            raise ValueError("Workflow project mismatch")
+        self.db=db
+        self.project_id=project_id
+        self.query=query
+        self.run_id=uuid.uuid4().hex
+        self.sink=InMemoryToolExecutionAuditSink()
+        self.allowed_tools=frozenset(allowed_tools)
+        self.max_calls=max_calls
+        self.stage="RECEIVED"
+        self.terminal=False
+        self.data={"contract_version":1,"journey":journey,"intent":intent,"deliverable":deliverable,
+                   "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
+                   "transitions":[{"stage":self.stage,"at":db._ts()}],
+                   "classification":"UNRESOLVED","can_govern_truth":False}
+        db.execute("INSERT INTO engineering_work_runs(run_id,project_id,query,state,payload_json,created_at) VALUES (?,?,?,?,?,?)",
+                   (self.run_id,project_id,query,"IN_PROGRESS",json.dumps(self._partial(),ensure_ascii=False),db._ts()))
+        db.commit()
+
+    def _partial(self):
+        return {"run_id":self.run_id,"project_id":self.project_id,"state":"IN_PROGRESS",
+                "request_envelope":self.data,"audit_events":list(self.sink.events()),"can_govern_truth":False}
+
+    def _save(self,state="IN_PROGRESS",payload=None):
+        self.db.execute("UPDATE engineering_work_runs SET state=?,payload_json=? WHERE project_id=? AND run_id=?",
+                        (state,json.dumps(payload if payload is not None else self._partial(),ensure_ascii=False),self.project_id,self.run_id))
+        self.db.commit()
+
+    def advance(self,stage,**values):
+        if self.terminal or STAGES.index(stage)!=STAGES.index(self.stage)+1:
+            raise ValueError("Invalid engineering task transition")
+        self.data.update(values)
+        self.stage=stage
+        self.data["transitions"].append({"stage":stage,"at":self.db._ts()})
+        self._save()
+
+    def execute(self,tool_id,args):
+        if self.terminal or self.stage!="EXECUTING":
+            raise ValueError("Tool execution requires bound evidence and valid stage")
+        if len(self.data["attempts"])>=self.max_calls:
+            raise ValueError("Engineering task tool call limit reached")
+        req_id=uuid.uuid4().hex
+        attempt={"request_id":req_id,"tool_id":tool_id,"arguments":args,"status":"REQUESTED"}
+        self.data["attempts"].append(attempt)
+        if tool_id not in self.allowed_tools:
+            attempt["status"]="REJECTED_SCOPE"
+            self._save()
+            raise ValueError("Tool is outside the selected engineering method")
+        self._save()
+        request=ToolInvocationRequest(request_id=req_id,tool_id=tool_id,arguments=args,correlation_id=self.run_id,
+                                      requested_by="engineering_request",consent_granted=False)
+        try:
+            result=execute_tool_with_audit(request,audit_sink=self.sink).to_dict()
+            attempt["response"]=result
+            if result["response_status"]!="success" or not result["audit_accepted"]:
+                raise ValueError("Deterministic tool rejected the request: "+str(result["tool_response"].get("error")))
+            attempt["status"]="SUCCEEDED"
+            return result
+        except Exception:
+            attempt["status"]="FAILED"
+            raise
+        finally:
+            self._save()
+
+    def finish(self,state,payload,*,classification,holds):
+        if self.terminal or state not in TERMINAL:
+            raise ValueError("Invalid terminal engineering state")
+        if state=="PROPOSED" and (self.stage!="CHECKED" or not payload.get("result")):
+            raise ValueError("Proposed result requires independent checks")
+        self.data["classification"]=classification
+        self.data["holds"]=list(holds)
+        self.data["transitions"].append({"stage":state,"at":self.db._ts()})
+        payload["request_envelope"]=self.data
+        payload["audit_events"]=list(self.sink.events())
+        self._save(state,payload)
+        self.terminal=True
+        return payload

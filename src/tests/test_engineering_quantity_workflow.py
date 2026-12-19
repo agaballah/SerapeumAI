@@ -58,6 +58,13 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path):
         assert len(work["tool_results"])==len(work["audit_events"])==4
         assert all(t["audit_accepted"] for t in work["tool_results"])
         assert len(work["inputs"])==3 and work["references"][0]["method_quote"]
+        envelope=work["request_envelope"]
+        assert [event["stage"] for event in envelope["transitions"]]==["RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED","PROPOSED"]
+        assert envelope["classification"]=="PROVISIONAL_CALCULATION" and not envelope["can_govern_truth"]
+        assert envelope["method_authority"]=="HOLD" and envelope["authority_holds"]
+        assert all(attempt["status"]=="SUCCEEDED" for attempt in envelope["attempts"])
+        assert len(envelope["attempts"])==4 and all(x["block_id"] for x in work["inputs"])
+        assert {x["check"]:x["status"] for x in envelope["checks"]}=={"exact_current_source_and_reference":"PASS","independent_unit_and_quantity_arithmetic":"PASS","method_applicability":"REVIEW_ONLY"}
         run=work["run_id"]
         assert db.execute("SELECT COUNT(*) FROM engineering_work_reviews").fetchone()[0]==0
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
@@ -173,3 +180,73 @@ def test_review_payload_survives_verified_project_backup_restore(tmp_path):
     finally:
         db.close_all_connections()
         global_db.close_all_connections()
+
+def test_mounted_untrusted_plan_and_stale_context_hold_before_tools(tmp_path):
+    source=tmp_path/"plant_room.txt"
+    source.write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
+    db=run_ingest(tmp_path,[source])
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    ref=tmp_path/"rule.txt"
+    ref.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
+    class Untrusted(Planner):
+        kind="extra"
+        def chat_json(self,**kwargs):
+            answer=super().chat_json(**kwargs)
+            if self.kind=="extra":answer["tool_id"]="outside.scope"
+            elif self.kind=="token":answer["inputs"]["height"]="INVENTED"
+            elif self.kind=="method":answer["formula_id"]="rectangle_area"
+            elif self.kind=="context":
+                set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="DESIGN",substage="Detail",reason="Concurrent review fixture")
+            return answer
+    try:
+        ref_id=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test",publisher="Synthetic issuer",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        refs=ReferenceManager(db);chosen=refs.create_set("References",meta={"project_id":"offline"})
+        refs.pin_standard("offline",chosen["id"],global_db,ref_id)
+        planner=Untrusted()
+        controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=planner,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+        for kind in ("extra","token","method","context"):
+            planner.kind=kind
+            work=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+            assert work["state"]=="HOLD" and not work["result"] and not work["tool_results"]
+            assert not work["request_envelope"]["attempts"] and work["request_envelope"]["classification"]=="UNRESOLVED"
+            assert work["request_envelope"]["transitions"][-1]["stage"]=="HOLD"
+            persisted=db.execute("SELECT state,payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()
+            assert persisted[0]=="HOLD" and json.loads(persisted[1])==work
+        assert planner.calls==4
+        assert db.execute("SELECT COUNT(*) FROM engineering_work_reviews").fetchone()[0]==0
+        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+    finally:
+        db.close_all_connections();global_db.close_all_connections()
+
+
+def test_work_envelope_state_scope_and_interrupted_receipt(tmp_path):
+    from src.application.services.engineering_request import EngineeringRequest
+    db=DatabaseManager(str(tmp_path/".serapeum"),project_id="p")
+    db.upsert_project(project_id="p",name="P",root=str(tmp_path))
+    try:
+        task=EngineeringRequest(db,"p","synthetic request",journey="U03",intent="QUANTITY",deliverable="Provisional result",allowed_tools=("unit_conversion.local",))
+        with pytest.raises(ValueError,match="bound evidence"):
+            task.execute("unit_conversion.local",{})
+        with pytest.raises(ValueError,match="transition"):
+            task.advance("EXECUTING")
+        for stage in ("CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING"):
+            task.advance(stage)
+        with pytest.raises(ValueError,match="outside the selected"):
+            task.execute("quantity_formula.local",{"formula_id":"room_volume","inputs":{}})
+        with pytest.raises(ValueError,match="independent checks"):
+            task.finish("PROPOSED",{"result":{"computed_result":"1"}},classification="PROVISIONAL_CALCULATION",holds=[])
+        run=task.run_id
+        db.close_all_connections()
+        reopened=DatabaseManager(str(tmp_path/".serapeum"),project_id="p")
+        try:
+            row=reopened.execute("SELECT state,payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()
+            payload=json.loads(row[1])
+            assert row[0]=="IN_PROGRESS" and payload["request_envelope"]["attempts"][0]["status"]=="REJECTED_SCOPE"
+            assert not payload["audit_events"] and not payload["can_govern_truth"]
+            with pytest.raises(ValueError,match="No provisional calculation"):
+                review_quantity_workflow(reopened,None,"p",run,"APPROVE","Interrupted must not be approved")
+        finally:
+            reopened.close_all_connections()
+    finally:
+        db.close_all_connections()
