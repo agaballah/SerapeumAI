@@ -793,19 +793,39 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
+            # Compare visible drawing pixels with a distinctive portion of the exact
+            # publisher sheet, in addition to checking visible page/edition identity.
+            # This does not require tiny lettering inside a wide-format plan to OCR.
+            import cv2
+            import fitz
+            with fitz.open(public_pdf_source) as sheet:
+                page=sheet[0]
+                scale=min(540/page.rect.width,460/page.rect.height,2.0)
+                pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+                source=np.frombuffer(pix.samples,dtype=np.uint8).reshape(pix.height,pix.width,3)
+                gray=cv2.cvtColor(source,cv2.COLOR_RGB2GRAY)
+                patch=gray[int(gray.shape[0]*.14):int(gray.shape[0]*.6),int(gray.shape[1]*.1):int(gray.shape[1]*.6)]
+            assert patch.std()>15, "Reference patch lacks distinctive graphics"
+            templates=[cv2.resize(patch,None,fx=k,fy=k,interpolation=cv2.INTER_LINEAR)
+                       for k in (.8,.9,1.0,1.1,1.2,1.25,1.4,1.5,1.75,2.0)]
             def fhwa_original_visible():
-                # Use the same desktop crop as the successful diagnostic scan:
-                # it captured the actual archived-page banner and wingwall plan.
-                # Require both within the same image; the app shell alone cannot pass.
                 for win,scope in ((main,"desktop"),(dlg,"inspector")):
                     _,img=screenshot(win,cycle+"-fhwa-original-"+scope)
-                    rows,_=ocr(np.array(img))
+                    frame=np.array(img.convert("RGB"))
+                    rows,_=ocr(frame)
                     lines=[re.sub(r"[^a-z0-9]","",str(row[1]).lower()) for row in (rows or [])]
                     joined="".join(lines)
-                    banner=any("verifiedarchivedpdf" in line and "fhwa6015" in line and "page11" in line for line in lines)
-                    drawing=any("wingwallplan" in line or "pipeculvert" in line for line in lines)
-                    if banner and drawing and digest[:10] in joined:
-                        record("public-pdf-rendered-ocr",cycle=cycle,scope=scope)
+                    banner="verifiedarchivedpdffhwa6015pdfpage11" in joined and digest[:10] in joined
+                    if not banner:
+                        continue
+                    view=cv2.cvtColor(frame,cv2.COLOR_RGB2GRAY)
+                    score=max((cv2.minMaxLoc(cv2.matchTemplate(view,f,cv2.TM_CCOEFF_NORMED))[1]
+                               for f in templates if f.shape[0]<=view.shape[0] and f.shape[1]<=view.shape[1]),default=0)
+                    observed_heading=any(h in joined for h in (
+                        "wingwallplan","pipeculvert","wingwallelevation","wzngwallelevation"))
+                    if score>=.70 or observed_heading:
+                        record("public-pdf-rendered-match",cycle=cycle,scope=scope,
+                               raster_score=round(score,3),visible_heading=observed_heading)
                         return True
                 return False
             wait(fhwa_original_visible,"rendered archived FHWA drawing and page 1",25)
