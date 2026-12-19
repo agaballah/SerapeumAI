@@ -96,7 +96,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 for edition,marker in (("2024","LIME-77"),("2026","BROWN-66")):
                     ref=tmp_path/f"synthetic_{edition}.txt"
                     ref.write_text(f"The bearing configuration reference is {marker}. Synthetic test only.",encoding="utf-8")
-                    record=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic bearing reference",edition=edition,region="Test")
+                    record=StandardsDatabase(global_db.db_path).import_reference_document(str(ref),code="Synthetic bearing reference",edition=edition,region="Test",publisher="Synthetic fixture issuer",source_type="STANDARD",share_confirmed=True)
                     ids.append(record["standard_id"])
                 orch.global_db=global_db
                 assert run_mounted_chat_query(controller,"bearing configuration")["mode"]=="refused"
@@ -120,7 +120,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                     if isinstance(job,ExtractJob): job.run({"db":db,"manager":manager_stub})
                 rule=tmp_path/"volume_reference.txt"
                 rule.write_text("Room volume = length times width times height. Synthetic test reference.",encoding="utf-8")
-                rid=StandardsDatabase(global_db.db_path).import_reference_document(str(rule),code="Synthetic quantity method",edition="2026",region="Test")["standard_id"]
+                rid=StandardsDatabase(global_db.db_path).import_reference_document(str(rule),code="Synthetic quantity method",edition="2026",region="Test",publisher="Synthetic fixture issuer",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
                 manager.pin_standard("offline",selected["id"],global_db,rid)
                 from src.application.services.engineering_context import set_engineering_context
                 set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic actual-model fixture")
