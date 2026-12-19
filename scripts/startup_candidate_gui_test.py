@@ -2071,7 +2071,9 @@ def prove_actual_packaged_model(db):
             # Set the packaged app's supported machine-local no-model provider.
             # Merely disabling the legacy LM Studio flag can select embedded mode.
             from yaml import safe_load,safe_dump
-            override=root/".serapeum"/"config.yaml"
+            config_root = root / "_internal"
+            assert (config_root / "src").is_dir(), "Expected packaged config root not found"
+            override=config_root/".serapeum"/"config.yaml"
             override.parent.mkdir(exist_ok=True)
             previous_config=override.read_bytes() if override.exists() else None
             cfg=safe_load(previous_config) if previous_config else {}
