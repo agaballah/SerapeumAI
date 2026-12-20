@@ -1797,20 +1797,21 @@ def document_workflow_review(proc,main,db,journey):
     if journey=="U01" and os.environ.get("SERAPEUM_VERIFY_SHARED_SWITCH")=="1":
         wait(lambda:locate_grouped_text(main,"Project chat ready",journey+"-post-switch-ready"),
              "returned project chat intake ready",30)
-        def type_visible_prompt():
-            main.set_focus()
-            click(coords=((attach[0]+send[0])//2,attach[1]))
-            send_keys("^a")
-            send_keys(query,with_spaces=True,pause=0.02)
-            visible=locate_grouped_text(main,"ZONEMARKER",journey+"-post-switch-input")
-            if not visible:
-                return None
-            if not (attach[0]<visible[0]<send[0] and abs(visible[1]-attach[1])<25):
-                return None
-            return visible
-        wait(type_visible_prompt,"exact prompt visible in returned project input",25)
-        record("returned-project-chat-prompt-visible",journey=journey)
-        send_keys("{ENTER}")
+        from pywinauto import clipboard
+        main.set_focus()
+        click(coords=((attach[0]+send[0])//2,attach[1]))
+        send_keys("^a")
+        send_keys(query,with_spaces=True,pause=0.02)
+        send_keys("^a^c")
+        def copy_equals_prompt():
+            try:
+                return clipboard.GetData() == query
+            except Exception:
+                return False
+        wait(copy_equals_prompt,"exact synthetic prompt read back from returned project input",10)
+        record("returned-project-chat-prompt-visible",journey=journey, exact_entry_readback=True)
+        screenshot(main,journey+"-post-switch-exact-input")
+        send_keys("{END}{ENTER}")
     else:
         click(coords=point);send_keys(query,with_spaces=True,pause=0.015)
         click(coords=send)
