@@ -19,6 +19,7 @@ from src.infra.persistence.global_db_initializer import global_db_path
 from src.application.services.document_service import DocumentService
 from src.application.services.project_service import ProjectService
 from src.application.services.project_intake import ProjectIntake, is_link, project_output_folders
+from src.application.services.project_readiness import read_intake_readiness
 from src.application.services.project_backup import create_backup, restore_backup, backup_origin
 from src.infra.adapters.llm_service import LLMService
 from src.application.orchestrators.pipeline import Pipeline
@@ -346,7 +347,13 @@ class MainApp(ctk.CTk):
                                   bg=Theme.BG_DARKER, wraplength=self.sidebar_width - 40, justify="left",
                                   borderwidth=0, highlightthickness=0)
         self.lbl_intake.grid(row=9, column=0, padx=20, sticky="ew")
-        self.lbl_intake.bind("<Button-1>", self._show_intake_holds)
+        self.lbl_intake.bind("<Button-1>", self._show_intake_files)
+        self.intake_progress = ctk.CTkProgressBar(self.frame_sidebar, height=6, mode="determinate")
+        self.intake_progress.grid(row=10, column=0, padx=20, pady=(0, 3), sticky="ew")
+        self.intake_progress.grid_remove()
+        self._intake_progress_after = None
+        self._intake_readiness = None
+        self._initial_chat_ready = False
         self.lbl_status.pack(padx=12,pady=(0,2))
         self.lbl_work_status = tk.Label(self.frame_identity,text="Work Status",fg=Theme.TEXT_MUTED,
                                         bg=Theme.BG_DARKER,cursor="hand2")
@@ -869,6 +876,86 @@ class MainApp(ctk.CTk):
                 messagebox.showerror("Project operation blocked",result,parent=self)
         self._safe_after(250,poll)
 
+    def project_chat_block_reason(self):
+        if not self.project_root or self._initial_chat_ready:
+            return None
+        readiness = self._intake_readiness
+        if not readiness or not readiness.enumerated:
+            return ("جارٍ حصر ملفات المشروع. تفاصيل الملفات في شريط القراءة."
+                    if self._shell_arabic else "Project files are being listed. See intake progress for details.")
+        if readiness.dispositioned < len(readiness.sources):
+            return ("قراءة ملفات المشروع لسه ما خلصتش."
+                    if self._shell_arabic else "Initial project file intake is still running.")
+        return ("مفيش مصدر قابل للاستخدام. راجع حالة الملفات في شريط القراءة."
+                if self._shell_arabic else "No usable project source. Check the intake file states.")
+
+    def _refresh_intake_progress(self):
+        self._intake_progress_after = None
+        if not self._intake or not self.db or not self._last_intake_result:
+            return
+        result = self._last_intake_result
+        try:
+            readiness = read_intake_readiness(self.db, self.active_project_id,
+                result.get("inventory", {}), enumerated=result.get("enumerated", False))
+        except Exception:
+            logger.exception("Project intake state unavailable")
+            return
+        self._intake_readiness = readiness
+        if readiness.chat_ready:
+            self._initial_chat_ready = True
+        chat = self.pages.get("chat")
+        if chat:
+            chat.refresh_project_chat_readiness()
+        candidates = [row for row in readiness.sources if row.state == "extracting"]
+        total = len(readiness.sources)
+        prefix = (f"قراءة الملفات: {readiness.dispositioned}/{total}" if self._shell_arabic
+                  else f"Intake: {readiness.dispositioned}/{total} files checked")
+        if not readiness.enumerated:
+            prefix = "حصر الملفات غير مكتمل" if self._shell_arabic else "File inventory incomplete"
+        if candidates:
+            prefix += "\n" + Path(candidates[0].path).name
+        detail_hint = "اضغط للتفاصيل" if self._shell_arabic else "click for details"
+        self.lbl_intake.configure(text=f"{prefix} ({detail_hint})",
+            fg="green" if readiness.chat_ready else "orange")
+        self.intake_progress.grid()
+        self.intake_progress.stop()
+        if readiness.enumerated:
+            self.intake_progress.configure(mode="determinate")
+            self.intake_progress.set(readiness.dispositioned / total if total else 0)
+        else:
+            self.intake_progress.configure(mode="indeterminate")
+            self.intake_progress.start()
+        if readiness.dispositioned < total:
+            self._intake_progress_after = self._safe_after(900, self._refresh_intake_progress)
+
+    def _show_intake_files(self, _event=None):
+        if not self.db:
+            return
+        ar = self._shell_arabic
+        dlg = ctk.CTkToplevel(self)
+        dlg.title("حالة قراءة ملفات المشروع" if ar else "Project file intake")
+        dlg.geometry(f"{min(700, dlg.winfo_screenwidth()-60)}x{min(480, dlg.winfo_screenheight()-120)}")
+        dlg.transient(self)
+        editor = ctk.CTkTextbox(dlg, wrap="word")
+        editor.pack(fill="both", expand=True, padx=12, pady=12)
+        readiness = self._intake_readiness
+        labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تم الاستخراج",
+                     "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
+                     "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة"}
+        lines = []
+        if readiness:
+            for source in readiness.sources:
+                status = labels_ar[source.state] if ar else source.state.replace("_", " ")
+                pages = (f" ({source.observed_pages}/{source.total_pages})"
+                         if source.observed_pages is not None else "")
+                lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{pages}")
+        lines.extend((self._last_intake_result or {}).get("blocked", ()))
+        if not lines:
+            lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.")
+        editor.insert("1.0", "\n".join(lines))
+        editor.configure(state="disabled")
+        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
+
     def _show_intake_holds(self, _event=None):
         if not self.db:
             return
@@ -909,7 +996,12 @@ class MainApp(ctk.CTk):
                 self._auto_after = self._safe_after(3000, self._toggle_auto_intake)
             return
         intake = self._intake
-        self.lbl_intake.configure(text="Scanning selected project...", fg="orange")
+        if not self._last_intake_result:
+            self.lbl_intake.configure(text=("جارٍ حصر ملفات المشروع..." if self._shell_arabic
+                                            else "Scanning selected project..."), fg="orange")
+            self.intake_progress.grid()
+            self.intake_progress.configure(mode="indeterminate")
+            self.intake_progress.start()
         def scan():
             try:
                 result = intake.scan(manual=manual)
@@ -938,11 +1030,13 @@ class MainApp(ctk.CTk):
             missing = len(result["missing"])
             blocked = len(result["blocked"])
             failed = len(result["failed"])
-            self.lbl_intake.configure(
-                text=f"Intake: {count} queued | {missing} missing | {blocked} blocked | {failed} failed (click for details)",
-                fg="orange" if missing or blocked or failed else "green")
+            if self._intake_progress_after:
+                self._safe_after_cancel(self._intake_progress_after)
+                self._intake_progress_after = None
+            self._refresh_intake_progress()
             if missing or blocked or failed:
-                logger.warning("Intake holds: %s", result)
+                logger.warning("Intake holds: missing=%s blocked=%s failed=%s",
+                               result["missing"], result["blocked"], result["failed"])
             if count:
                 self._safe_after(2000, lambda: self.pages["dashboard"].on_show()
                                  if self._intake is intake else None)
@@ -1059,6 +1153,13 @@ class MainApp(ctk.CTk):
             self._intake_thread = None
         self.switch_auto.deselect()
         self._last_intake_result = None
+        if self._intake_progress_after:
+            self._safe_after_cancel(self._intake_progress_after)
+            self._intake_progress_after = None
+        self._intake_readiness = None
+        self._initial_chat_ready = False
+        self.intake_progress.stop()
+        self.intake_progress.grid_remove()
         self.lbl_intake.configure(text="")
         if self.job_manager:
             self.job_manager.stop(reason="Project closed by user", cancel_incomplete=True)

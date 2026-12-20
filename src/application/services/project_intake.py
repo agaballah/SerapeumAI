@@ -78,6 +78,7 @@ class ProjectIntake:
         self.stop_event = threading.Event()
         self.pause_event = threading.Event()
         self._seen = {}
+        self._digests = {}
 
     def close(self):
         self.stop_event.set()
@@ -108,8 +109,11 @@ class ProjectIntake:
             except (ValueError, KeyError, TypeError):
                 continue
         found, blocked = set(), []
+        inventory, walk_failed = {}, False
         count = 0
         def walk_error(exc):
+            nonlocal walk_failed
+            walk_failed = True
             blocked.append(str(exc))
         for parent, dirs, files in os.walk(self.root, followlinks=False, onerror=walk_error):
             if stopped():
@@ -124,28 +128,35 @@ class ProjectIntake:
                         dirs.remove(name)
                         blocked.append(str(path) + " (linked or separate workspace)")
                 except OSError as exc:
+                    walk_failed = True
                     dirs.remove(name)
                     blocked.append(str(exc))
             for name in files:
                 if stopped():
                     break
-                if name.startswith("~$") or Path(name).suffix.lower() not in SOURCE_EXTENSIONS:
+                if name.startswith((".", "~$")) or not Path(name).suffix:
                     continue
                 path = Path(parent) / name
                 key = str(path)
                 found.add(key)
                 try:
                     authorized_source(self.root, path)
+                    if path.suffix.lower() not in SOURCE_EXTENSIONS:
+                        inventory[key] = "unsupported"
+                        continue
                     info = path.stat()
                     signature = (info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
-                    if key in ongoing:
-                        continue
-                    if not manual and self._seen.get(key) == signature:
+                    if not manual and self._seen.get(key) == signature and key in self._digests:
+                        inventory[key] = self._digests[key]
                         continue
                     digest = sha256_file(path)
                     after = path.stat()
                     if signature != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino):
                         blocked.append(key + " (changing; retry next scan)")
+                        inventory[key] = "queued"
+                        continue
+                    inventory[key] = digest
+                    if key in ongoing:
                         continue
                     # An unchanged accepted original does not acquire another
                     # ingestion job on reopen. Failed/cancelled jobs stay visible;
@@ -166,7 +177,9 @@ class ProjectIntake:
                             str(path.relative_to(self.root)), authorized_root=str(self.root)))
                         count += 1
                     self._seen[key] = signature
+                    self._digests[key] = digest
                 except (OSError, ValueError) as exc:
+                    inventory[key] = "failed"
                     blocked.append(key + ": " + str(exc))
         # Missing is an observation, not an instruction to erase evidence.
         missing = []
@@ -178,5 +191,7 @@ class ProjectIntake:
             if key not in found and not Path(key).exists():
                 missing.append(key)
                 self._seen.pop(key, None)
+                self._digests.pop(key, None)
         return {"queued": count, "missing": sorted(missing), "blocked": blocked,
+                "inventory": inventory, "enumerated": not walk_failed and not stopped(),
                 "failed": sorted(k for k, v in last.items() if v == "FAILED")}

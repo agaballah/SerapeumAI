@@ -133,6 +133,13 @@ class ChatPage(BasePage):
     def on_show(self):
         self._refresh_engineering_context()
         self._resize_message_text()
+        self.refresh_project_chat_readiness()
+
+    def refresh_project_chat_readiness(self):
+        gate = getattr(self.controller, "project_chat_block_reason", None)
+        reason = gate() if callable(gate) else None
+        self.btn_send.configure(state="disabled" if reason else "normal")
+        self.entry_msg.configure(placeholder_text=reason or "Ask about the project...")
 
     def _refresh_engineering_context(self):
         from src.application.services.engineering_context import get_engineering_context,validate_current_context
@@ -305,6 +312,11 @@ class ChatPage(BasePage):
             return
         msg = (self.entry_msg.get() or "").strip()
         if not msg and not self.attached_files:
+            return
+        gate = getattr(self.controller, "project_chat_block_reason", None)
+        reason = gate() if callable(gate) else None
+        if reason:
+            self.add_message("System", reason)
             return
         if not msg and self.attached_files:
             self.add_message("System", "Add a prompt to use the attached files in chat.")
