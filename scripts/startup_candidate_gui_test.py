@@ -429,7 +429,8 @@ def accept_dialog(proc,title,button):
         click(coords=wait(lambda:locate_text(dlg,button,title+"-button"),button,15))
     wait(lambda:not window(proc.pid,title),"dialog closed "+title,20)
 
-def open_project(proc, main, cycle):
+def open_project(proc, main, cycle, folder=None):
+    folder = folder or project
     main.set_focus()
     # Locate the exact displayed Open Project Folder control; never guess coordinates.
     pos = wait(lambda: locate_text(main, "Open Project Folder", f"{cycle}-main"), 
@@ -440,7 +441,7 @@ def open_project(proc, main, cycle):
     screenshot(dlg, f"{cycle}-folder-dialog")
     # Windows common folder picker: enter folder in address bar and choose it.
     send_keys("%d")
-    send_keys(str(project), with_spaces=True, pause=0.01)
+    send_keys(str(folder), with_spaces=True, pause=0.01)
     send_keys("{ENTER}")
     time.sleep(1.0)
     dlg = window(proc.pid, "Select SerapeumAI Project Folder")
@@ -456,9 +457,9 @@ def open_project(proc, main, cycle):
             click(coords=point)
     wait(lambda: not window(proc.pid, "Select SerapeumAI Project Folder"),
          "folder dialog closed", 20)
-    db = wait(lambda: next(iter((project / ".serapeum").glob("serapeum_*.sqlite3")), None),
+    db = wait(lambda: next(iter((folder / ".serapeum").glob("serapeum_*.sqlite3")), None),
               "project-local database created", 45)
-    status = f"Project: {project.name}"
+    status = f"Project: {folder.name}"
     wait(lambda: locate_text(main, status, f"{cycle}-loaded"), "project-loaded status displayed", 35)
     screenshot(main, f"{cycle}-loaded-confirmed")
     record("project-selected-in-ui", cycle=cycle, database=db.name)
@@ -1946,6 +1947,73 @@ def document_workflow_recovered(proc,main,db,cycle):
     dlg.post_message(0x0010);wait(lambda:not window(proc.pid,"Saved engineering review records"),"review history closed",15)
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-document-dashboard"),"Dashboard",25))
 
+def exercise_initial_intake_gate(proc, main):
+    fixture = evidence.parent / "Readiness_Project"
+    fixture.mkdir(exist_ok=False)
+    db = open_project(proc, main, "readiness-empty", folder=fixture)
+    def visible(label, tag):
+        return locate_grouped_text(main, label, tag) or locate_text(main, label, tag)
+    click(coords=wait(lambda: locate_text(main, "Chat", "readiness-chat") or
+                      locate_grouped_text(main, "Expert Chat", "readiness-expert-chat"), "chat tab", 25))
+    wait(lambda: visible("Project chat waiting", "readiness-empty-held"), "empty project chat held", 30)
+
+    def assert_no_request(prompt):
+        attach = wait(lambda: locate_text(main, "Attach", "readiness-attach"), "Attach control", 20)
+        send = wait(lambda: locate_text(main, "Send", "readiness-send"), "Send control", 20)
+        click(coords=((attach[0]+send[0])//2, attach[1]))
+        send_keys(prompt, with_spaces=True, pause=0.01)
+        send_keys("{ENTER}")
+        wait(lambda: visible("No usable project source", "readiness-explained"), "held keyboard submission", 20)
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True)) as conn:
+            assert not conn.execute("SELECT 1 FROM engineering_work_runs WHERE query=?", (prompt,)).fetchone()
+        send_keys("^a{BACKSPACE}")
+
+    wait(lambda: visible("0/0 files checked", "readiness-enumerated-empty"), "empty inventory checked", 45)
+    assert_no_request("Tender calculate room volume for empty project.")
+    (fixture/"unsupported.zzz").write_bytes(b"unsupported synthetic source")
+    damaged = fixture/"damaged.pdf"
+    damaged.write_bytes(b"not a PDF; synthetic broken input")
+
+    def damaged_failed():
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True)) as conn:
+            return conn.execute(
+                "SELECT 1 FROM file_versions v JOIN extraction_runs r USING(file_version_id) "
+                "WHERE v.source_path=? AND r.status='FAILED'", (str(damaged),)
+            ).fetchone()
+    wait(damaged_failed, "broken source has explicit extraction failure", 45)
+    click(coords=wait(lambda: visible("2/2 files checked", "readiness-file-list"), "both exceptions dispositioned", 45))
+    pane = wait(lambda: window(proc.pid,"Project file intake"), "file status window", 20)
+    def pane_has_exceptions():
+        _, img = screenshot(pane, "readiness-two-exceptions")
+        rows, _ = ocr(np.array(img))
+        captured = " ".join(str(row[1]) for row in rows or []).casefold()
+        return all(word in captured for word in ("unsupported", "unsupported.zzz", "failed", "damaged.pdf"))
+    wait(pane_has_exceptions, "both names and exception states visible", 25)
+    pane.post_message(0x0010)
+    wait(lambda: not window(proc.pid,"Project file intake"), "file status closed", 15)
+    assert_no_request("Tender calculate room volume for damaged project.")
+
+    usable=fixture/"known-source.txt"
+    payload=b"Verified readiness fixture reference. No engineering approval."
+    usable.write_bytes(payload)
+    wait(lambda: visible("Project chat ready", "readiness-source-available"), "chat opens after usable exact source", 60)
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True)) as conn:
+        row=conn.execute(
+            "SELECT v.sha256 FROM file_versions v JOIN extraction_runs r USING(file_version_id) "
+            "WHERE v.source_path=? AND r.status='SUCCESS'", (str(usable),)
+        ).fetchone()
+        assert row and row[0] == hashlib.sha256(payload).hexdigest(), row
+        assert not conn.execute("SELECT 1 FROM file_versions WHERE source_path=?", (str(fixture/"unsupported.zzz"),)).fetchone()
+    record("project-intake-initial-chat-gate", empty_held=True, unusable_only_held=True,
+           unknown_format_disclosed=True, extraction_failure_disclosed=True,
+           exact_usable_source_unlocks=True, no_request_dispatched_while_held=True)
+    click(coords=wait(lambda: locate_text(main,"Close Project","readiness-close"),"Close Project",25))
+    picker=wait(lambda: window(proc.pid,"Select SerapeumAI Project Folder"),"project switch folder picker",25)
+    picker.set_focus()
+    send_keys("{ESC}")
+    wait(lambda: not window(proc.pid,"Select SerapeumAI Project Folder"),"close temporary picker",20)
+
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
@@ -1997,6 +2065,8 @@ def one_cycle(cycle):
             wait(lambda:not window(proc.pid,"Technical Inspector"),"Inspector Escape closes",25)
             screenshot(main,"workspace-redesign-first-run")
             record("workspace-redesign-entry",cycle=cycle,keyboard_navigation=True)
+        if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_INITIAL_INTAKE")=="1":
+            exercise_initial_intake_gate(proc, main)
         if cycle=="restored":
             click(coords=wait(lambda:locate_text(main,"Restore Backup","restore-start"),"Restore Backup",25))
             choose_folder(proc,"Select SerapeumAI backup folder",backup_path,"restore")

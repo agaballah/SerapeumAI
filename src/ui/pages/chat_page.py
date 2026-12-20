@@ -112,6 +112,8 @@ class ChatPage(BasePage):
         ctk.CTkButton(self.frame_input,text="Engineering context",command=self.show_engineering_context).grid(row=3,column=2,sticky="e",padx=12,pady=4)
         self.lbl_engineering_context=ctk.CTkLabel(self.frame_input,text="",anchor="w",text_color=Theme.TEXT_MUTED)
         self.lbl_engineering_context.grid(row=4,column=0,columnspan=3,sticky="ew",padx=12,pady=4)
+        self.lbl_intake_gate = ctk.CTkLabel(self.frame_input,text="",anchor="w",text_color=Theme.TEXT_MUTED)
+        self.lbl_intake_gate.grid(row=5,column=0,columnspan=3,sticky="ew",padx=12,pady=(0,4))
         self._refresh_engineering_context()
         self._show_welcome_message()
 
@@ -138,6 +140,10 @@ class ChatPage(BasePage):
     def refresh_project_chat_readiness(self):
         gate = getattr(self.controller, "project_chat_block_reason", None)
         reason = gate() if callable(gate) else None
+        ar = getattr(self.controller, "_shell_arabic", False)
+        label = (("الشات في الانتظار" if reason else "شات المشروع جاهز") if ar
+                 else ("Project chat waiting" if reason else "Project chat ready"))
+        self.lbl_intake_gate.configure(text=label if getattr(self.controller,"active_project_id",None) else "")
         self.btn_send.configure(state="disabled" if reason else "normal")
         self.entry_msg.configure(placeholder_text=reason or "Ask about the project...")
 
