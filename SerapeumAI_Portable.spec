@@ -13,7 +13,7 @@ Rules:
 
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 block_cipher = None
 
@@ -78,6 +78,10 @@ for package_name in ("customtkinter",):
         datas += collect_data_files(package_name)
     except Exception:
         pass
+try:
+    datas += copy_metadata("ezdgn")
+except Exception:
+    pass
 
 # Native IFC runs in the separately built app-local interpreter.
 # Do not duplicate a failing native runtime inside the GUI.

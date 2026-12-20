@@ -895,6 +895,10 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             record("public-pdf-archived-render-verified",cycle=cycle,page=1,version=digest,unit="CUYD",no_reimport=True)
         elif tag=="public_ifc":
             record("public-ifc-storeys-verified",cycle=cycle,elements=94,storeys=4,version=digest,no_reimport=True)
+        elif tag in ("dgn_v7", "dgn_v8"):
+            text=visible(dlg,cycle+"-"+tag+"-review")
+            assert "review" in text or "read" in text, text
+            record("dgn-review-only-inspector",cycle=cycle,kind=tag,version=digest)
         elif tag!="hold":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Raw Deterministic Extraction",cycle+"-raw-tab"),"Raw extraction tab",20))
             expected={"xlsx":"cement","dxf":"walls","ifc":"testwall","xer":"successor"}[tag]

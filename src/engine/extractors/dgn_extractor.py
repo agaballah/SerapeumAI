@@ -54,7 +54,8 @@ class DGNExtractor(BaseExtractor):
             update_stage("INITIALIZING", "Loading DGN processor", source_path=source_path)
 
             from src.document_processing.ezdgn_reader import read_dgn
-            result = {"status": "read_only", "meta": read_dgn(source_path)}
+            native_meta = read_dgn(source_path)
+            result = {"status": native_meta.get("status", "hold"), "meta": native_meta}
 
             status = result.get("status", "unknown")
             native_meta = result.get("meta", {})
