@@ -1062,6 +1062,9 @@ def exercise_reference_gui(proc,main,db,cycle):
 
 def exercise_procedure_gui(proc,main,db,cycle):
     global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as _conn:
+        _active_key=_conn.execute("SELECT key FROM kv WHERE key LIKE 'reference:active:%' LIMIT 1").fetchone()
+    project_id=_active_key[0].split("reference:active:",1)[1] if _active_key else ""
     expected_targets=("ETHICS","PRACTICE","U01","U02","U03","U04","U05")
     target_labels={"ETHICS":"Ethics","PRACTICE":"Practice","U01":"Requirement",
                    "U02":"Revision","U03":"Quantities","U04":"BOQ","U05":"Programme"}
@@ -1139,6 +1142,44 @@ def exercise_procedure_gui(proc,main,db,cycle):
             wait(lambda:any(i["standard_id"]==rid["id"] for i in selected()),"exact procedure source selected",20)
             record("procedure-source-pinned",cycle=cycle,source_type=typ,version=rid["version"],source_sha=rid["digest"])
         assert not bindings()
+        # Exercise the real Documents > Selected references governing-clause
+        # control.  This is deliberately a different source from the saved
+        # TECHNIQUE method; the backend EV64/EV60 tests cover the mounted U03
+        # hand-off, while this lane proves the packaged UI persists and clears
+        # the project-scoped choice.
+        gov = sources()["PRACTICE"]
+        click(coords=wait(lambda:locate_text(main,"Selected references",cycle+"-governing-open"),
+                          "selected references governing control",25))
+        govdlg=wait(lambda:window(proc.pid,"Project selected references"),
+                    "project selected references governing dialog",20)
+        govdlg.set_focus()
+        sid_label=wait(lambda:locate_text(govdlg,"Exact standard ID",cycle+"-governing-id"),
+                       "exact governing standard id field",20)
+        click(coords=(sid_label[0]+220,sid_label[1])); send_keys(gov["id"],with_spaces=True)
+        path_label=wait(lambda:locate_text(govdlg,"Exact saved clause locator",cycle+"-governing-path"),
+                        "exact governing clause locator field",20)
+        click(coords=(path_label[0]+250,path_label[1])); send_keys(gov["locator"],with_spaces=True)
+        click(coords=wait(lambda:locate_text(govdlg,"Use as governing clause",cycle+"-governing-set"),
+                          "use as governing clause",20))
+        def governing_saved():
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                rows=conn.execute("SELECT key,value_json FROM kv WHERE key LIKE 'reference:governing:%'").fetchall()
+                return any(key.endswith(project_id) and json.loads(raw).get("standard_id")==gov["id"]
+                           and json.loads(raw).get("path")==gov["locator"] for key,raw in rows)
+        wait(governing_saved,"project-scoped governing clause persisted",20)
+        record("governing-clause-selected-in-packaged-ui",cycle=cycle,project=project_id,
+               standard_id=gov["id"],locator=gov["locator"],method_source=sources()["TECHNIQUE"]["id"],
+               distinct_from_method=True,backend_contract="EV64")
+        click(coords=wait(lambda:locate_text(govdlg,"Clear governing clause",cycle+"-governing-clear"),
+                          "clear governing clause",20))
+        def governing_cleared():
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                return conn.execute("SELECT 1 FROM kv WHERE key=?",(f"reference:governing:{project_id}",)).fetchone() is None
+        wait(governing_cleared,"project-scoped governing clause cleared",20)
+        record("governing-clause-cleared-in-packaged-ui",cycle=cycle,project=project_id,
+               no_cross_project_leak=True)
+        govdlg.post_message(0x0010)
+        wait(lambda:not window(proc.pid,"Project selected references"),"close governing dialog",20)
     assert set(sources())==set(procedure_sources) and len(selected())==3
     click(coords=wait(lambda:locate_grouped_text(main,"Methods & ethics",cycle+"-methods-button"),"Methods & ethics",25))
     dlg=wait(lambda:window(proc.pid,"Engineering methods and ethics"),"methods dialog",25)
