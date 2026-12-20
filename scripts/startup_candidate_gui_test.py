@@ -1168,9 +1168,16 @@ def exercise_reference_gui(proc,main,db,cycle):
         wait(lambda:locate_grouped_text(main,"Project chat ready","shared-b-chat-ready"),"B has source, but context still missing",40)
         attach=wait(lambda:locate_text(main,"Attach","shared-b-attach"),"Attach",25)
         send=wait(lambda:locate_text(main,"Send","shared-b-send"),"Send",25)
+        from pywinauto import clipboard
+        query="Calculate room volume for project B."
+        main.set_focus()
         click(coords=((attach[0]+send[0])//2,attach[1]))
-        send_keys("Calculate room volume for project B.",with_spaces=True,pause=0.01)
-        send_keys("{ENTER}")
+        send_keys("^a")
+        send_keys(query,with_spaces=True,pause=0.02)
+        send_keys("^a^c")
+        wait(lambda: clipboard.GetData()==query,"exact B synthetic prompt entered",10)
+        record("second-project-chat-prompt-visible", exact_entry_readback=True)
+        send_keys("{END}{ENTER}")
         wait(lambda:locate_grouped_text(main,"Set Project Context","shared-b-context-held"),"missing context refuses engineering work",25)
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             assert not conn.execute("SELECT 1 FROM engineering_work_runs").fetchone()
@@ -2049,7 +2056,10 @@ def exercise_initial_intake_gate(proc, main):
             assert not conn.execute("SELECT 1 FROM engineering_work_runs WHERE query=?", (prompt,)).fetchone()
         send_keys("^a{BACKSPACE}")
 
-    wait(lambda: visible("0/0 files checked", "readiness-enumerated-empty"), "empty inventory checked", 45)
+    wait(lambda: visible("No project files", "readiness-enumerated-empty"), "empty inventory checked", 45)
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM file_versions").fetchone()[0]==0
+        assert not conn.execute("SELECT 1 FROM job_queue WHERE type_name='INGEST_FILE'").fetchone()
     assert_no_request("Tender calculate room volume for empty project.")
     (fixture/"unsupported.zzz").write_bytes(b"unsupported synthetic source")
     damaged = fixture/"damaged.pdf"

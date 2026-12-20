@@ -913,6 +913,8 @@ class MainApp(ctk.CTk):
                   else f"Intake: {readiness.dispositioned}/{total} files checked")
         if not readiness.enumerated:
             prefix = "حصر الملفات غير مكتمل" if self._shell_arabic else "File inventory incomplete"
+        elif not total:
+            prefix = "لا توجد ملفات بالمشروع" if self._shell_arabic else "No project files"
         if candidates:
             prefix += "\n" + Path(candidates[0].path).name
         paused = self._intake.pause_event.is_set()
