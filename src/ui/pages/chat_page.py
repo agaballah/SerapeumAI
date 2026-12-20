@@ -315,14 +315,21 @@ class ChatPage(BasePage):
                         text=stage.replace("_"," ").capitalize()
                         self.lbl_processing.configure(text="Engineering request: "+text)
                 if cancel:self.safe_ui_after(0,show)
+            governing_reference=None
+            if request_project_id:
+                from src.application.services.engineering_quantity_workflow import calculation_intent
+                if calculation_intent(msg):
+                    from src.reference_service.reference_manager import ReferenceManager
+                    candidate=ReferenceManager(self.controller.db).get_governing_reference(request_project_id)
+                    if candidate:
+                        try:
+                            from src.application.services.procedure_catalog import resolve_clause
+                            resolve_clause(self.controller.db,self.controller.global_db,request_project_id,"U03",candidate["standard_id"],candidate["path"])
+                            governing_reference=candidate
+                        except (ValueError,KeyError,OSError):
+                            governing_reference=None
             def _ask():
                 try:
-                    governing_reference=None
-                    if request_project_id:
-                        from src.application.services.engineering_quantity_workflow import calculation_intent
-                        if calculation_intent(msg):
-                            from src.reference_service.reference_manager import ReferenceManager
-                            governing_reference=ReferenceManager(self.controller.db).get_governing_reference(request_project_id)
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,
                                                  governing_reference=governing_reference)
                     ans = res.get("answer", "No response from brain.")

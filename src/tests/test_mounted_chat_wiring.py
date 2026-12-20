@@ -64,3 +64,5 @@ def test_chat_page_is_wired_to_mounted_runtime_helper():
     assert "self.controller.orchestrator.answer_question(" not in send_block
     assert "get_governing_reference" in send_block
     assert "governing_reference=governing_reference" in send_block
+    assert "resolve_clause" in send_block
+    assert send_block.index("governing_reference=None") < send_block.index("def _ask")
