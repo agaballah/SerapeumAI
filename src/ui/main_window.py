@@ -104,6 +104,7 @@ class MainApp(ctk.CTk):
         self._intake = None
         self._intake_thread = None
         self._intake_result = queue.Queue()
+        self._intake_scan_ticket = None
         self._auto_after = None
         self._last_intake_result = None
         self._backup_busy = False
@@ -991,11 +992,12 @@ class MainApp(ctk.CTk):
             self._auto_after = None
         if not self._intake:
             return
-        if self._runtime_setup_in_progress or (self._intake_thread and self._intake_thread.is_alive()):
+        if self._runtime_setup_in_progress or self._intake_scan_ticket is not None:
             if self.switch_auto.get() == 1:
                 self._auto_after = self._safe_after(3000, self._toggle_auto_intake)
             return
         intake = self._intake
+        ticket = self._intake_scan_ticket = object()
         if not self._last_intake_result:
             self.lbl_intake.configure(text=("جارٍ حصر ملفات المشروع..." if self._shell_arabic
                                             else "Scanning selected project..."), fg="orange")
@@ -1009,23 +1011,34 @@ class MainApp(ctk.CTk):
                 logger.exception("Project intake failed")
                 result = {"queued": 0, "missing": [], "blocked": [str(exc)], "failed": []}
             finally:
-                intake.manager.db_manager.close_connection()
-            self._intake_result.put((intake, result))
+                try:
+                    intake.manager.db_manager.close_connection()
+                except Exception:
+                    logger.exception("Closing project intake worker connection failed")
+            self._intake_result.put((intake, ticket, result))
         self._intake_thread = threading.Thread(target=scan, daemon=True)
         self._intake_thread.start()
-        self._safe_after(250, self._poll_intake_result)
+        self._safe_after(250, lambda: self._poll_intake_result(intake, ticket))
 
-    def _poll_intake_result(self):
-        if not self._intake:
+    def _poll_intake_result(self, current_intake, ticket):
+        if self._intake is not current_intake or self._intake_scan_ticket is not ticket:
             return
         while True:
             try:
-                intake, result = self._intake_result.get_nowait()
+                intake, arrived, result = self._intake_result.get_nowait()
             except queue.Empty:
-                break
-            if intake is not self._intake:
+                # A worker may publish immediately after the empty read and
+                # exit before an is_alive() check. Await the actual receipt.
+                self._safe_after(250, lambda: self._poll_intake_result(current_intake, ticket))
+                return
+            if intake is not current_intake or arrived is not ticket:
                 continue
+            self._intake_scan_ticket = None
             self._last_intake_result = result
+            # Schedule the next scan independently of view rendering, so a
+            # transient widget/DB failure cannot stop background intake.
+            if self.switch_auto.get() == 1 and not self._auto_after:
+                self._auto_after = self._safe_after(5000, self._toggle_auto_intake)
             count = result["queued"]
             missing = len(result["missing"])
             blocked = len(result["blocked"])
@@ -1040,11 +1053,7 @@ class MainApp(ctk.CTk):
             if count:
                 self._safe_after(2000, lambda: self.pages["dashboard"].on_show()
                                  if self._intake is intake else None)
-            if self.switch_auto.get() == 1 and not self._auto_after:
-                self._auto_after = self._safe_after(5000, self._toggle_auto_intake)
             return
-        if self._intake_thread and self._intake_thread.is_alive():
-            self._safe_after(250, self._poll_intake_result)
 
     @safe_ui_command("Project Load Error")
     def _load_project_env(self, root_path: str):
@@ -1145,6 +1154,7 @@ class MainApp(ctk.CTk):
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None
+        self._intake_scan_ticket = None
         if self._intake:
             self._intake.close()
             self._intake = None
