@@ -9,6 +9,7 @@ on:
       - 'src/application/services/file_inspector_presentation.py'
       - 'src/engine/extractors/pdf_extractor.py'
       - 'scripts/verify_pdfium_candidate_manifest.py'
+      - 'scripts/startup_candidate_gui_test.py'
       - 'SerapeumAI_Portable.spec'
       - 'build_portable.ps1'
   workflow_dispatch:
