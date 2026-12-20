@@ -76,26 +76,7 @@ class DGNExtractor(BaseExtractor):
 
             update_stage("EXTRACTING_TEXT", f"DGN status={status}, xrefs={len(xrefs)}")
 
-            records: List[Dict[str, Any]] = [
-                {
-                    "type": "pdf_page",
-                    "data": {
-                        "page_no": 1,
-                        "text_content": summary_text,
-                        "metadata": json.dumps(
-                            {
-                                "dgn_status": status,
-                                "xref_count": len(xrefs),
-                                "has_dxf": bool(dxf_path),
-                                "source_type": "dgn",
-                                "extractor": self.id,
-                                "native_ezdgn": native_meta,
-                            }
-                        ),
-                    },
-                    "provenance": {"source": "dgn_extractor"},
-                }
-            ]
+            records: List[Dict[str, Any]] = []
 
             update_stage("FINALIZING", "DGN extraction complete")
 
@@ -112,6 +93,8 @@ class DGNExtractor(BaseExtractor):
                     "file_name": file_name,
                     "file_size": self._safe_size(source_path),
                     "native_ezdgn": native_meta,
+                    "partial": status != "read_only",
+                    "review_only": True,
                 },
                 success=True,
             )

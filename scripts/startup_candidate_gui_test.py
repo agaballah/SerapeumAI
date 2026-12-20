@@ -784,9 +784,9 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     assert len(rows)==94 and (project/name).read_bytes()==Path(public_ifc_source).read_bytes()
                     assert conn.execute("PRAGMA foreign_key_check").fetchall()==[]
                 if tag in ("dgn_v7", "dgn_v8"):
-                    pages=conn.execute("SELECT text_content,metadata FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchall()
-                    assert len(pages)==1 and "DGN file:" in pages[0][0]
-                    native=json.loads(pages[0][1]).get("native_ezdgn", {})
+                    rowmeta=conn.execute("SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
+                    assert rowmeta and rowmeta[0]
+                    native=json.loads(rowmeta[0]).get("native_ezdgn", {})
                     assert native.get("reader") == "ezdgn" and native.get("status") == "read_only"
                     assert native.get("entity_count") == (4 if tag=="dgn_v7" else 34)
                     assert native.get("source_sha256") == digest
