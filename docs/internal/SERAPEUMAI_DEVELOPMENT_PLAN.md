@@ -292,6 +292,8 @@ Deliver installable, free/open-source, independently testable software that work
 | EV64 | Stale-choice preservation at dispatch | Local focused wiring test | Extracted production capture seam preserves an invalid/stale explicit choice as `_invalid` rather than converting it to absent; clear and non-U03 remain `None`, and project-keyed choices remain isolated. Mounted/U03 regression passed; no packaged UI acceptance. |
 
 
+| EV65 | Explicit governing-clause choice with visible reference excerpts | [Windows 50618966649](https://github.com/agaballah/SerapeumAI/actions/runs/50618966649) | Packaged Procedure UI saved the exact chosen practice clause (distinct from technique), then explicitly cleared the project-scoped choice. Reference GUI independently proved exact selected-edition excerpt and backup restore with no reimport. The wider procedure job then stopped at an OCR check of the typed selection reason; no full packaged U03 or full procedure re-acceptance claim. D06 stays partial; no adoption for a real project. |
+
 ## 7. Change control and reporting
 
 - Stable requirement IDs; no removal, scope relaxation or new major goal without owner decision. Add new subrequirements as necessary with traceable ID and agreed acceptance; no redesign just because a current tool/model fails.

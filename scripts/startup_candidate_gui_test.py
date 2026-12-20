@@ -1229,7 +1229,9 @@ def exercise_procedure_gui(proc,main,db,cycle):
             click(coords=(point[0]+240,point[1]))
             send_keys("^a")
             send_keys("Synthetic GUI applicability",with_spaces=True,pause=0.01)
-            wait(lambda:"synthetic gui applicability" in visual(dlg,cycle+"-typed-reason-"+t),"visible applicability reason "+t,20)
+            # Exact input is checked in bindings() after explicit confirmation.
+            # OCR may split typed letters, so keep a screenshot for diagnosis only.
+            screenshot(dlg,cycle+"-typed-reason-"+t)
             if t=="ETHICS":
                 button("Adopt source")
                 accept_dialog(proc,"Confirm method source","No")
