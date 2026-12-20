@@ -1,6 +1,6 @@
 # SerapeumAI — Product Development Plan and Acceptance Register
 
-**Document ID:** SDP-001 · **Revision:** 1.136 · **Status date:** 2026-12-19 KSA
+**Document ID:** SDP-001 · **Revision:** 1.137 · **Status date:** 2026-12-20 KSA
 **Owner:** Ahmed Gaballa · **Working implementation:** `task/startup-windows`  
 
 **Current UI evidence.** [Windows run 50536540470](https://github.com/agaballah/SerapeumAI/actions/runs/50536540470) at e6546bf: 11/11 hosted jobs passed. The offline desktop Inspector opened by mouse, all required controls were visible within the desktop, and native close, reopen and Escape passed. Working/Deliverables were excluded from source intake on first open, reopen and independent restore. The File Inspector showed the exact document revision, archived source and tested pages over the same cycles without reimport. This closes the two UI failures in run 50531956416, not general G01 acceptance, user trial, product runtime adoption or redistribution. Counts unchanged (full V41/P14/N11/D3; MVP V39/P13/N2/D3). Next: independent clean Windows proof, runtime/packaging and public-repo merge gates.
@@ -308,7 +308,18 @@ Deliver installable, free/open-source, independently testable software that work
 
 | EV72 | Requirement review separates governing code and review method | Local focused regression, 23 passed | U01 now receives the exact project-scoped governing choice from the existing controls. The mounted workflow preserves a separate exact saved review-method binding. Missing/stale method and invalid/stale governing source hold separately; a technique cannot fill the governing field. Review rejects a draft after method supersession. Results remain review-only, never approved facts or a compliance verdict. Legacy ungoverned preliminary review is preserved. No project-specific professional adoption or final-user test. |
 
-## 7. Change control and reporting
+## 7. Approved project entry and readiness addendum (2026-12-20)
+
+These are acceptance subcriteria of the existing MVP rows, not a third plan or newly closed rows.
+
+| ID / parent | Required product behavior and acceptance | Current |
+| --- | --- | --- |
+| G01.a / A04 G01 G04 | Opening a project scans eligible sources only, excluding Working and Deliverables. Project Desk shows a progress bar based on the discovered inventory, counts of dispositioned versus discovered files, the file(s) in progress, and a per-file status: queued, extracting, extracted, partial, needs visual review/processing, unsupported or failed. Where measured, show concrete coverage (e.g. 8/10 pages), not a fabricated extraction or answer confidence percentage. An unknown denominator stays indeterminate; newly discovered work updates the denominator. Verify mixed files with normal screens, not just Inspector. | Intake and folders exist; surfaced meter and disposition list not accepted. |
+| G01.b / D04 D05 G01 | Do not enable project chat at initial open until inventory is enumerated and every initial file has a known disposition, and an eligible source is available. A disclosed unsupported/vision-needed/failed file does not block all unrelated work. Later intake is visible and does not silently qualify affected requests. Recheck the exact current version and required evidence per request; disclose missing sources, allow sourced independent work, hold the affected conclusion and never imply that a complete scan means engineering confidence. Empty/no-usable-source projects show why chat is unavailable. | Chat currently opens before the required initial gate; coverage-based answer benchmark is not implemented or approved as a substitute. |
+| A02.a / A02 D02 D06 | Require role (PMC, contractor, consultant or owner), discipline, stage (tender, design, construction) and substage at project entry before engineering work. Persist and restore the versioned choices independently for each project. Context determines permissible methods, calculation basis, assumptions and review roles, not just labels or a model prompt. Test same inputs for contractor tender takeoff versus construction takeoff and tender design assumptions versus consultant design review. A missing applicable method yields a named HOLD, not a generic fallback. | Context is already persisted and used by some workflows; mandatory entry and contrasting applicability are open. |
+| C02.a / C01 C02 C03 C04 | Keep a separate offline general-reference database for shared codes, standards and professional procedures, with publisher, scope, exact edition and citation locator. Project database keeps its own source versions and explicit pins to governing editions; never silently share project-specific or private references or promote discoveries. Test two project databases on distinct pinned editions, shared read access, a missing-reference hold and reopen/restore isolation without reimport. | Separate local databases and scoped pins exist; cross-project acceptance per this subcriterion remains open. |
+
+## 8. Change control and reporting
 
 - Stable requirement IDs; no removal, scope relaxation or new major goal without owner decision. Add new subrequirements as necessary with traceable ID and agreed acceptance; no redesign just because a current tool/model fails.
 - Execution packets in the companion plan map every requirement. The status columns above record actual acceptance evidence; do not award progress for a new helper, launch, assertion-free demo, or repeated already accepted tests.

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 
 from PIL import ImageGrab
 from pywinauto import Desktop
@@ -302,7 +303,7 @@ def wait(predicate, desc, timeout=60):
             if result:
                 return result
         except Exception as exc:
-            last = str(exc)
+            last = traceback.format_exc(limit=4)
         time.sleep(0.4)
     raise RuntimeError(f"Timed out: {desc}; last error: {last}")
 
@@ -556,6 +557,32 @@ def inspect_synced(db):
         assert len(facts)==1 and json.loads(facts[0][0])['area']==45.0,facts
         assert hashlib.sha256(pdf_source.read_bytes()).hexdigest()==pdf_digest
         return len(jobs)
+
+def record_mixed_intake_snapshot(db):
+    # This harness only opens its own generated synthetic project. Record
+    # fixture marker presence rather than copying extracted text or user data.
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        jobs = conn.execute("SELECT type_name,status,error_text,payload_json FROM job_queue").fetchall()
+        record("mixed-intake-jobs", jobs=[
+            {"job": name, "status": status, "reason": error, "source_id": json.loads(payload or "{}").get("file_version_id")}
+            for name, status, error, payload in jobs
+        ])
+        for fixture, digest in (("native", pdf_digest), ("image", format_digests[".png"]), ("mixed", mixed_digest)):
+            versions = conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchall()
+            runs = conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid", (digest,)).fetchall()
+            pages = []
+            for number, content, raw in conn.execute("SELECT page_no,text_content,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no", (digest,)):
+                meta = json.loads(raw or "{}")
+                ocr = meta.get("ocr_regions") or {}
+                pages.append({"page": number, "native_marker": "NATIVE MIXED SOURCE MARKER" in (content or ""),
+                              "arabic_marker": "المساحة" in (content or ""), "numeric_marker": "875" in (content or ""),
+                              "backend": meta.get("pdf_page_backend"), "composition": meta.get("composition"),
+                              "method": meta.get("method"), "quality": meta.get("evidence_quality"),
+                              "space": ocr.get("coordinate_space"), "table": ocr.get("table_structure")})
+            record("mixed-intake-fixture", fixture=fixture, source_sha256=digest, versions=versions,
+                   runs=runs, pages=pages, promoted=bool(conn.execute(
+                       "SELECT 1 FROM fact_inputs WHERE file_version_id=?", (digest,)).fetchone()))
+
 
 def inspect_context(db):
     with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
@@ -1962,7 +1989,15 @@ def one_cycle(cycle):
             # acceptance on the same application; this mode qualifies rich file evidence.
             if not rich_office_ocr and not exact_inspector_gui:
                 exercise_engineering_context(proc,main,db,cycle)
-            jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
+            try:
+                jobs = wait(lambda: inspect_synced(db), "native PDF archive, FTS, fact and deferred AI", 90)
+            except RuntimeError:
+                if rich_mixed_pdf:
+                    try:
+                        record_mixed_intake_snapshot(db)
+                    except Exception as diagnostic_error:
+                        record("mixed-intake-diagnostic-error", error=repr(diagnostic_error))
+                raise
             if workspace_gui:
                 with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
                     assert not conn.execute("SELECT 1 FROM documents WHERE abs_path LIKE '%ExistingDraft.txt'").fetchone()
