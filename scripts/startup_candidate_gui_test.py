@@ -1155,10 +1155,10 @@ def exercise_procedure_gui(proc,main,db,cycle):
         govdlg.set_focus()
         sid_label=wait(lambda:locate_text(govdlg,"Exact standard ID",cycle+"-governing-id"),
                        "exact governing standard id field",20)
-        click(coords=(sid_label[0]+220,sid_label[1])); send_keys(gov["id"],with_spaces=True)
+        click(coords=(sid_label[0]+220,sid_label[1])); send_keys(str(gov["id"]),with_spaces=True)
         path_label=wait(lambda:locate_text(govdlg,"Exact saved clause locator",cycle+"-governing-path"),
                         "exact governing clause locator field",20)
-        click(coords=(path_label[0]+250,path_label[1])); send_keys(gov["locator"],with_spaces=True)
+        click(coords=(path_label[0]+250,path_label[1])); send_keys(str(gov["locator"]),with_spaces=True)
         click(coords=wait(lambda:locate_text(govdlg,"Use as governing clause",cycle+"-governing-set"),
                           "use as governing clause",20))
         def governing_saved():
@@ -1177,7 +1177,7 @@ def exercise_procedure_gui(proc,main,db,cycle):
                 return conn.execute("SELECT 1 FROM kv WHERE key=?",(f"reference:governing:{project_id}",)).fetchone() is None
         wait(governing_cleared,"project-scoped governing clause cleared",20)
         record("governing-clause-cleared-in-packaged-ui",cycle=cycle,project=project_id,
-               no_cross_project_leak=True)
+               project_scoped_key_cleared=True)
         govdlg.post_message(0x0010)
         wait(lambda:not window(proc.pid,"Project selected references"),"close governing dialog",20)
     assert set(sources())==set(procedure_sources) and len(selected())==3
