@@ -1163,13 +1163,17 @@ def exercise_procedure_gui(proc,main,db,cycle):
                          "selected reference search field",20)
         click(coords=(query_label[0]+220,query_label[1])); send_keys("Synthetic practice",with_spaces=True)
         send_keys("{ENTER}")
-        click(coords=wait(lambda:locate_text(govdlg,"Use exact result as governing clause",cycle+"-governing-set"),
-                          "use exact selected result as governing clause",20))
+        wait(lambda:locate_grouped_text(govdlg,"Choose Synthetic method",cycle+"-governing-method-option"),
+             "separate method search result",20)
+        practice_option=wait(lambda:locate_grouped_text(govdlg,"Choose Synthetic practice",cycle+"-governing-practice-option"),
+                             "explicit practice clause option",20)
         def governing_saved():
             with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
-                rows=conn.execute("SELECT key,value_json FROM kv WHERE key LIKE 'reference:governing:%'").fetchall()
-                return any(key.endswith(project_id) and json.loads(raw).get("standard_id")==gov["id"]
-                           and json.loads(raw).get("path")==gov["locator"] for key,raw in rows)
+                row=conn.execute("SELECT value_json FROM kv WHERE key=?",(f"reference:governing:{project_id}",)).fetchone()
+                value=json.loads(row[0]) if row else None
+                return value=={"standard_id":gov["id"],"path":gov["locator"]}
+        assert not governing_saved(), "search must not silently choose governing authority"
+        click(coords=practice_option)
         wait(governing_saved,"project-scoped governing clause persisted",20)
         record("governing-clause-selected-in-packaged-ui",cycle=cycle,project=project_id,
                standard_id=gov["id"],locator=gov["locator"],method_source=sources()["TECHNIQUE"]["id"],

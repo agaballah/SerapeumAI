@@ -1,11 +1,11 @@
 import os
 import customtkinter as ctk
 
-def governing_clause_from_results(rows):
-    """Return the sole verified result's identity; hold on zero/ambiguous rows."""
-    if len(rows) != 1:
+def governing_clause_from_results(rows, selected_index=None):
+    """Use only a result the engineer explicitly chose from the current search."""
+    if type(selected_index) is not int or not 0 <= selected_index < len(rows):
         return None
-    row = rows[0]
+    row = rows[selected_index]
     if not row.get("standard_id") or not row.get("path"):
         return None
     return {"standard_id": row["standard_id"], "path": row["path"],
@@ -231,33 +231,64 @@ class DocumentsPage(BasePage):
         state=ctk.CTkLabel(dlg,text="")
         state.pack(padx=12,pady=2,anchor="w")
         result_rows=[]
+        def same_project():
+            return self.controller.db is mounted and self.controller.active_project_id == project
+
         def clear_governing():
-            manager.clear_governing_reference(project); state.configure(text="Governing clause cleared.")
+            if not same_project():
+                state.configure(text="Project changed. Reopen selected references.")
+                return
+            manager.clear_governing_reference(project)
+            state.configure(text="Governing clause cleared.")
+
+        def use_result(index):
+            if not same_project():
+                state.configure(text="Project changed. Reopen selected references.")
+                return
+            selected=governing_clause_from_results(result_rows,index)
+            if selected is None:
+                state.configure(text="Choose a source-bound result first.")
+                return
+            try:
+                from src.application.services.procedure_catalog import resolve_clause
+                resolve_clause(mounted,self.controller.global_db,project,"U03",
+                               selected["standard_id"],selected["path"])
+                manager.set_governing_reference(project,selected["standard_id"],selected["path"])
+                state.configure(text=f"Governing clause selected: {selected['title']} | Edition {selected['edition']} | {selected['path']}")
+            except (ValueError, KeyError, OSError) as exc:
+                state.configure(text=f"Governing clause not selected: {exc}")
+
         btns=ctk.CTkFrame(dlg); btns.pack(padx=12,pady=2,anchor="w")
         ctk.CTkButton(btns,text="Clear governing clause",command=clear_governing).pack(side="left",padx=3)
+        picker=ctk.CTkScrollableFrame(dlg,height=115)
         def search():
             result_rows.clear()
+            for child in picker.winfo_children():
+                child.destroy()
             result.delete("1.0","end")
-            if self.controller.db is not mounted or self.controller.active_project_id!=project:
+            if not same_project():
                 result.insert("1.0","Project changed. Reopen the reference search.")
                 return
             rows=manager.retrieve_pinned_references(project,self.controller.global_db,field.get())
             result_rows.extend(rows)
+            for index,row in enumerate(rows):
+                choice=governing_clause_from_results(result_rows,index)
+                if choice is None:
+                    continue
+                line=ctk.CTkFrame(picker,fg_color="transparent")
+                line.pack(fill="x",padx=4,pady=2)
+                ctk.CTkButton(line,text=f"Choose {choice['title']}",anchor="w",
+                              command=lambda i=index:use_result(i)).pack(side="left",padx=(0,8))
+                ctk.CTkLabel(line,text=f"Edition {choice['edition']} | {choice['path']}",anchor="w").pack(side="left")
             text="\n\n".join(f"{r['standard_title']} | Edition {r['edition']} | {r['publisher']} | {r['region']}\n"
                 f"{r['path']} | {r['quality']} | {r['reference_status']}\nSHA-256: {r['source_sha256']}\n{r['text']}" for r in rows)
             result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
-        ctk.CTkButton(dlg,text="Search references",command=search).pack(pady=4)
-        def use_first_result():
-            selected=governing_clause_from_results(result_rows)
-            if selected is None:
-                state.configure(text="Select exactly one verified clause result; ambiguous or empty results are held.")
-                return
-            try:
-                manager.set_governing_reference(project,selected["standard_id"],selected["path"])
-                state.configure(text=f"Governing clause selected: {selected['title']} | Edition {selected['edition']} | {selected['path']}")
-            except Exception as exc:
-                state.configure(text=f"Governing clause not selected: {exc}")
-        ctk.CTkButton(dlg,text="Use exact result as governing clause",command=use_first_result).pack(pady=2)
+            if picker.winfo_children() and not picker.winfo_manager():
+                picker.pack(fill="x",padx=12,pady=3,before=result)
+            elif not picker.winfo_children() and picker.winfo_manager():
+                picker.pack_forget()
+
+        ctk.CTkButton(btns,text="Search references",command=search).pack(side="left",padx=3)
         field.bind("<Return>",lambda _event:search())
         result.pack(fill="both",expand=True,padx=12,pady=8)
 
