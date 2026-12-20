@@ -245,6 +245,11 @@ jobs:
         shell: pwsh
         run: |
           $env:SERAPEUM_EXACT_INSPECTOR_GUI="1"
+          $dgn = Join-Path $PWD 'dgn-fixtures'; New-Item -ItemType Directory -Force $dgn | Out-Null
+          $base = 'https://raw.githubusercontent.com/monozukuri-ai/ezdgn/088e6449503f4be3b724b122fac4d9826bea80bf/tests/data/dgn'
+          Invoke-WebRequest "$base/v7/smalltest.dgn" -OutFile "$dgn/smalltest.dgn"
+          Invoke-WebRequest "$base/v8/test_dgnv8.dgn" -OutFile "$dgn/test_dgnv8.dgn"
+          $env:SERAPEUM_DGN_GUI_FIXTURES = (Resolve-Path $dgn).Path
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
           if ($LASTEXITCODE -ne 0) { throw "Exact inspector acceptance failed" }

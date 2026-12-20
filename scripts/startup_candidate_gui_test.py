@@ -72,6 +72,7 @@ public_ifc_expected={}
 if public_ifc_source and not exact_inspector_gui:
     raise AssertionError('Public IFC GUI lane requires the exact inspector')
 native_fixtures = Path(os.environ['SERAPEUM_NATIVE_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_NATIVE_GUI_FIXTURES') else None
+dgn_fixtures = Path(os.environ['SERAPEUM_DGN_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_DGN_GUI_FIXTURES') else None
 schedule_fixtures = Path(os.environ['SERAPEUM_MPP_GUI_FIXTURES']).resolve() if os.environ.get('SERAPEUM_MPP_GUI_FIXTURES') else None
 schedule_names={'plan-source.mpp':'task-links.mpp','plan-source.xml':'task-links.xml'}
 schedule_first_receipts=None
@@ -234,6 +235,13 @@ if exact_inspector_gui:
         name="Public-Duplex.ifc"
         (project/name).write_bytes(sample)
         inspector_sources["public_ifc"]=(name,digest)
+    if dgn_fixtures:
+        for tag, name, expected in (("dgn_v7", "smalltest.dgn", 4), ("dgn_v8", "test_dgnv8.dgn", 34)):
+            src=dgn_fixtures/name
+            digest=hashlib.sha256(src.read_bytes()).hexdigest()
+            target=project/name
+            shutil.copy2(src,target)
+            inspector_sources[tag]=(name,digest)
         entities={row:(typ.decode().lower(),guid.decode()) for row,typ,guid in re.findall(
             rb"(?im)^[ \t]*#(\d+)\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",sample)}
         storeys={row:guid.decode() for row,guid in re.findall(
@@ -775,6 +783,14 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     assert {guid:(typ,storey) for guid,typ,storey in rows}==public_ifc_expected
                     assert len(rows)==94 and (project/name).read_bytes()==Path(public_ifc_source).read_bytes()
                     assert conn.execute("PRAGMA foreign_key_check").fetchall()==[]
+                if tag in ("dgn_v7", "dgn_v8"):
+                    pages=conn.execute("SELECT text_content,metadata FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchall()
+                    assert len(pages)==1 and "DGN file:" in pages[0][0]
+                    native=json.loads(pages[0][1]).get("native_ezdgn", {})
+                    assert native.get("reader") == "ezdgn" and native.get("status") == "read_only"
+                    assert native.get("entity_count") == (4 if tag=="dgn_v7" else 34)
+                    if tag=="dgn_v7": assert native.get("units") == "mu" and "Demo Text" in native.get("text", [])
+                    else: assert native.get("units") == [{"master":"m","sub":"mm"}] and "myTéxt" in native.get("text", [])
                 if tag=="hold":
                     assert row[1]=="PARTIAL"
                 table={"old_pdf":"pdf_pages","new_pdf":"pdf_pages","xlsx":"register_rows",

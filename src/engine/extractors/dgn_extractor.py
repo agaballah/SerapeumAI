@@ -63,6 +63,7 @@ class DGNExtractor(BaseExtractor):
                 )
 
             status = result.get("status", "unknown")
+            native_meta = result.get("meta", {}) if result.get("meta", {}).get("source") == "ezdgn" else {}
             xrefs: List[str] = result.get("xrefs") or []
             dxf_path: Optional[str] = result.get("dxf_path")
 
@@ -94,6 +95,7 @@ class DGNExtractor(BaseExtractor):
                                 "has_dxf": bool(dxf_path),
                                 "source_type": "dgn",
                                 "extractor": self.id,
+                                "native_ezdgn": native_meta,
                             }
                         ),
                     },
@@ -115,6 +117,7 @@ class DGNExtractor(BaseExtractor):
                     "source_path": source_path,
                     "file_name": file_name,
                     "file_size": self._safe_size(source_path),
+                    "native_ezdgn": native_meta,
                 },
                 success=True,
             )
