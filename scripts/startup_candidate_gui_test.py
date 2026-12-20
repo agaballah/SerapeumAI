@@ -678,7 +678,7 @@ def exercise_auto_intake(main, db):
         return None
     point=wait(switch_knob,"Auto-Ingest switch track",25)
     click(coords=point)
-    wait(lambda:locate_text(main,"Automatic intake paused","paused-visible"),"visible pause confirmation",15)
+    wait(lambda:locate_text(main,"Intake paused","paused-visible"),"visible pause confirmation",15)
     saved=inspect_synced(db)
     extra.write_text("AUTOMATICSTOPPED")
     time.sleep(8)
@@ -2091,7 +2091,7 @@ def exercise_initial_intake_gate(proc, main):
     # Keep the changed file intentionally unindexed to make the current-byte
     # hold deterministic, regardless of the runner's scan speed.
     click(coords=wait(lambda: locate_text(main,"Auto-Ingest","readiness-auto"),"Auto-Ingest",20))
-    wait(lambda: visible("Automatic intake paused", "readiness-paused"), "pause automatic intake", 20)
+    wait(lambda: visible("Intake paused", "readiness-paused"), "pause automatic intake", 20)
     usable.write_bytes(b"New revision of the readiness fixture; not imported.")
     query="Tender calculate room volume from known-source.txt."
     attach=wait(lambda: locate_text(main,"Attach","readiness-changed-attach"),"Attach control",20)

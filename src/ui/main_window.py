@@ -916,11 +916,11 @@ class MainApp(ctk.CTk):
         if candidates:
             prefix += "\n" + Path(candidates[0].path).name
         paused = self._intake.pause_event.is_set()
-        if paused:
-            pause_caption = "القراءة التلقائية متوقفة" if self._shell_arabic else "Automatic intake paused"
-            prefix = pause_caption + "\n" + prefix
         detail_hint = "اضغط للتفاصيل" if self._shell_arabic else "click for details"
-        self.lbl_intake.configure(text=f"{prefix} ({detail_hint})",
+        # Keep the state readable at narrow Windows widths. The progress
+        # bar and per-file details remain accessible while intake is paused.
+        label = ("القراءة متوقفة" if self._shell_arabic else "Intake paused") if paused else f"{prefix} ({detail_hint})"
+        self.lbl_intake.configure(text=label, anchor="e" if self._shell_arabic else "w",
             fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready else "orange"))
         self.intake_progress.grid()
         self.intake_progress.stop()
@@ -990,7 +990,7 @@ class MainApp(ctk.CTk):
             if self._last_intake_result:
                 self._refresh_intake_progress()
             else:
-                caption = "القراءة التلقائية متوقفة" if self._shell_arabic else "Automatic intake paused"
+                caption = "القراءة متوقفة" if self._shell_arabic else "Intake paused"
                 self.lbl_intake.configure(text=caption, fg=Theme.TEXT_MUTED)
                 self.intake_progress.stop()
 
