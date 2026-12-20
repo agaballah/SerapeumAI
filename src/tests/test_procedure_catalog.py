@@ -1,6 +1,7 @@
 """Source-bound procedure catalog and professional policy selection; synthetic only."""
 from types import SimpleNamespace
 import pytest
+import os
 from src.application.jobs.ingest_file_job import IngestFileJob
 from src.infra.persistence.database_manager import DatabaseManager
 from src.reference_service.reference_manager import ReferenceManager
@@ -90,5 +91,43 @@ def test_disposable_fhwa_fp24_u03_binding_is_review_only(tmp_path):
         assert binding["source"]["edition"]=="2024"
         assert binding["source"]["locator"]==loc
         print("FHWA_FP24_BINDING_ONLY: U03 exact issuer/edition/clause/project context bound review-only; no adoption or certification")
+    finally:
+        project.close_all_connections(); global_db.close_all_connections()
+
+
+def test_fhwa_fp24_errata_succeeds_original_source_without_silent_governance(tmp_path):
+    """Temporary official downloads prove explicit edition succession only."""
+    original=os.environ.get("FHWA_FP24_ORIGINAL")
+    errata=os.environ.get("FHWA_FP24_ERRATA")
+    if not original or not errata:
+        pytest.skip("set FHWA_FP24_ORIGINAL and FHWA_FP24_ERRATA to temporary official downloads")
+    project=DatabaseManager(str(tmp_path/"project"),project_id="FHWA-ERRATA-TEST")
+    project.upsert_project(project_id="FHWA-ERRATA-TEST",name="Errata succession",root=str(tmp_path))
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    manager=ReferenceManager(project); selected=manager.create_set("FHWA-ERRATA-TEST",meta={"project_id":"FHWA-ERRATA-TEST"})
+    ctx={"db":project,"global_db":global_db,"manager":SimpleNamespace(submit=lambda x: None)}
+    try:
+        set_engineering_context(project,"FHWA-ERRATA-TEST",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Errata succession test")
+        def ingest(path, edition):
+            result=IngestFileJob("FP-24", "FHWA-ERRATA-TEST", path, is_global=True, reference_meta={
+                "code":"FP-24","edition":edition,"region":"United States",
+                "publisher":"Federal Highway Administration","source_type":"PRACTICE","share_confirmed":True}).run(ctx)
+            rid=result["standard_id"]
+            loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=? LIMIT 1",(rid,)).fetchone()
+            assert loc, result
+            return rid,loc[0],result["source_sha256"]
+        old=ingest(original,"2024")
+        manager.pin_standard("FHWA-ERRATA-TEST",selected["id"],global_db,old[0])
+        adopt(project,global_db,"FHWA-ERRATA-TEST","U03",old[0],old[1],reason="Temporary original; awaiting errata",confirmed=True)
+        assert status(project,global_db,"FHWA-ERRATA-TEST","U03",include_policies=False)["state"]=="BOUND_REVIEW_ONLY"
+        new=ingest(errata,"2026-10-16 Errata")
+        manager.pin_standard("FHWA-ERRATA-TEST",selected["id"],global_db,new[0])
+        held=status(project,global_db,"FHWA-ERRATA-TEST","U03",include_policies=False)
+        assert held["state"]=="HOLD" and any("selected" in h.lower() for h in held["holds"])
+        adopt(project,global_db,"FHWA-ERRATA-TEST","U03",new[0],new[1],reason="Temporary errata-selected binding; applicability not adopted",confirmed=True)
+        current=status(project,global_db,"FHWA-ERRATA-TEST","U03",include_policies=False)
+        assert current["state"]=="BOUND_REVIEW_ONLY" and not current["can_certify"]
+        assert old[2]!=new[2]
+        print("FHWA_FP24_ERRATA_SUCCESSION: original archived; 2026-10-16 errata explicitly selected; old binding held, new binding review-only")
     finally:
         project.close_all_connections(); global_db.close_all_connections()
