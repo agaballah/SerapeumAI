@@ -102,7 +102,7 @@ def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formu
                  {"check":"method_applicability","status":"REVIEW_ONLY","holds":holds}])
     return result
 
-def run_quantity_workflow(db,global_db,llm,project_id,query):
+def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
     task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
@@ -224,16 +224,22 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
         _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
         method_status=procedure_status(db,global_db,project_id,"U03")
         bound=(method_status.get("binding") or {}).get("source") if isinstance(method_status,dict) else None
+        if governing_reference is not None and not isinstance(governing_reference,dict):
+            method_status={**method_status,"state":"HOLD","holds":["Explicit governing reference contract is invalid."]}
+        explicit_governing=governing_reference is not None
+        gov_ref=governing_reference if explicit_governing else {"standard_id":selected_ref["standard_id"],"path":selected_ref["path"]}
         if bound:
             try:
                 reference_roles=resolve_reference_roles(db,global_db,project_id,
-                    governing_reference={"standard_id":selected_ref["standard_id"],"path":selected_ref["path"]},
+                    governing_reference=gov_ref,
                     method_reference={"standard_id":bound["standard_id"],"path":bound["locator"]},
-                    allow_same_source=(selected_ref["standard_id"]==bound["standard_id"] and selected_ref["path"]==bound["locator"]))
+                    allow_same_source=not explicit_governing)
             except ValueError as exc:
                 method_status={**method_status,"state":"HOLD","holds":[str(exc)]}
         else:
             reference_roles={"governing":{"state":"SELECTED","source":selected_ref},"method":{"state":"MISSING"}}
+            if explicit_governing:
+                method_status={**method_status,"state":"HOLD","holds":["Explicit governing reference requires a saved method binding."]}
         if method_status["state"]=="BOUND_REVIEW_ONLY":
             bound=method_status["binding"]["source"]
             if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or

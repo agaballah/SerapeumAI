@@ -123,6 +123,7 @@ class AgentOrchestrator:
         context: Optional[str] = None,
         stream: bool = False,
         cancellation_token: Optional[Any] = None,
+        governing_reference: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         SSOT-compliant agentic pipeline (§7 Strict Chat Protocol):
@@ -147,7 +148,7 @@ class AgentOrchestrator:
             return run_requirement_workflow(self.db,self.global_db,self.llm,project_id,query)
         from src.application.services.engineering_quantity_workflow import calculation_intent,run_quantity_workflow
         if calculation_intent(query):
-            return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query)
+            return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,governing_reference=governing_reference)
         # Mounted chat is live; only an explicitly requested snapshot may
         # select historical facts. Do not freeze current revision on first query.
         # ── Step 1: Coverage Gate (informational) ─────────────────────

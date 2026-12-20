@@ -15,7 +15,7 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_quantity_workflow import calculation_intent
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent))
 
-def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None) -> Dict[str, Any]:
+def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None) -> Dict[str, Any]:
     """
     Canonical mounted Expert Chat runtime path.
 
@@ -63,7 +63,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     job_manager = getattr(controller, "job_manager", None)
     from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
     def answer():
-        return orchestrator.answer_question(query=query,project_id=project_id,snapshot_id=None)
+        return orchestrator.answer_question(query=query,project_id=project_id,snapshot_id=None,governing_reference=governing_reference)
     try:
         with engineering_control(cancel,progress):
             if job_manager and hasattr(job_manager, "interactive_session"):
