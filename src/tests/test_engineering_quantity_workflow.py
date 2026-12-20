@@ -188,6 +188,9 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         assert work["request_envelope"]["method_authority"]=="BOUND_REVIEW_ONLY"
         assert work["can_govern_truth"] is False
         assert work["references"][0]["edition"]=="fixture-2026"
+        assert set(work["reference_roles"])=={"governing","method"}
+        assert work["reference_roles"]["governing"]["standard_id"]==imported["standard_id"]
+        assert work["reference_roles"]["method"]["standard_id"]==imported["standard_id"]
         assert {x["tool_id"] for x in work["request_envelope"]["attempts"]}=={"unit_conversion.local","quantity_formula.local"}
         # The calculator is independently checked, but no facts or approval are emitted.
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0

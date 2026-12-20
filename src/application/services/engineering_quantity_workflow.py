@@ -9,7 +9,7 @@ import re
 from decimal import Decimal
 from src.application.tools.quantity_formula_tool import FORMULA_CONTRACTS
 from src.application.services.engineering_request import EngineeringRequest
-from src.application.services.procedure_catalog import resolve_clause,status as procedure_status
+from src.application.services.procedure_catalog import resolve_clause,resolve_reference_roles,status as procedure_status
 from src.infra.persistence.original_archive import resolve_archive,sha256_file
 from src.reference_service.reference_manager import ReferenceManager
 from src.application.services.engineering_context import get_engineering_context,validate_current_context,require_same_context
@@ -113,6 +113,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
     expected=intended_formula(query)
     source_inputs=[]
     references=[]
+    reference_roles={}
     tool_results=[]
     plan=None
     def finish(state,reason,tool_result=None):
@@ -120,6 +121,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
             state,reason,tool_result="HOLD","Engineering context changed during the calculation; regenerate under the current context.",None
         payload={"run_id":run_id,"project_id":project_id,"phase":phase,"formula_id":expected,
                  "engineering_context":context,"state":state,"reason":reason,"inputs":source_inputs,"references":references,
+                 "reference_roles":reference_roles,
                  "model_proposal":plan,"tool_results":tool_results,"audit_events":list(task.sink.events()),"result":tool_result,"can_govern_truth":False}
         classification="PROVISIONAL_CALCULATION" if state=="PROPOSED" else "UNRESOLVED"
         task.finish(state,payload,classification=classification,holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
@@ -221,12 +223,23 @@ def run_quantity_workflow(db,global_db,llm,project_id,query):
     try:
         _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
         method_status=procedure_status(db,global_db,project_id,"U03")
+        bound=(method_status.get("binding") or {}).get("source") if isinstance(method_status,dict) else None
+        if bound:
+            try:
+                reference_roles=resolve_reference_roles(db,global_db,project_id,
+                    governing_reference={"standard_id":selected_ref["standard_id"],"path":selected_ref["path"]},
+                    method_reference={"standard_id":bound["standard_id"],"path":bound["locator"]},
+                    allow_same_source=(selected_ref["standard_id"]==bound["standard_id"] and selected_ref["path"]==bound["locator"]))
+            except ValueError as exc:
+                method_status={**method_status,"state":"HOLD","holds":[str(exc)]}
+        else:
+            reference_roles={"governing":{"state":"SELECTED","source":selected_ref},"method":{"state":"MISSING"}}
         if method_status["state"]=="BOUND_REVIEW_ONLY":
             bound=method_status["binding"]["source"]
             if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or
                 bound["locator"]!=selected_ref["path"]):
                 method_status={**method_status,"state":"HOLD","holds":["Chosen method excerpt differs from the explicitly bound procedure."]}
-        task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,
+        task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,reference_roles=reference_roles,
                      model_proposal=plan,method_authority=method_status["state"],
                      authority_holds=method_status["holds"])
         task.advance("EXECUTING")
