@@ -7,6 +7,24 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from src.application.services.mounted_chat_runtime import run_mounted_chat_query,is_engineering_chat_query
+
+def capture_governing_reference(controller, project_id, is_calculation):
+    """Capture one project-scoped governing choice before async dispatch.
+
+    Invalid saved choices are returned unchanged so explicit U03 handling can
+    produce a role-specific HOLD; they are never silently converted to None.
+    """
+    if not project_id or not is_calculation or getattr(controller, "db", None) is None:
+        return None
+    from src.reference_service.reference_manager import ReferenceManager
+    candidate=ReferenceManager(controller.db).get_governing_reference(project_id)
+    if not candidate: return None
+    try:
+        from src.application.services.procedure_catalog import resolve_clause
+        resolve_clause(controller.db,controller.global_db,project_id,"U03",candidate["standard_id"],candidate["path"])
+        return candidate
+    except (ValueError,KeyError,OSError):
+        return {**candidate,"_invalid":True}
 from src.ui.pages.base_page import BasePage
 from src.ui.styles.theme import Theme
 from src.ui.widgets.fact_lineage_popup import FactLineagePopup
@@ -315,19 +333,8 @@ class ChatPage(BasePage):
                         text=stage.replace("_"," ").capitalize()
                         self.lbl_processing.configure(text="Engineering request: "+text)
                 if cancel:self.safe_ui_after(0,show)
-            governing_reference=None
-            if request_project_id:
-                from src.application.services.engineering_quantity_workflow import calculation_intent
-                if calculation_intent(msg):
-                    from src.reference_service.reference_manager import ReferenceManager
-                    candidate=ReferenceManager(self.controller.db).get_governing_reference(request_project_id)
-                    if candidate:
-                        try:
-                            from src.application.services.procedure_catalog import resolve_clause
-                            resolve_clause(self.controller.db,self.controller.global_db,request_project_id,"U03",candidate["standard_id"],candidate["path"])
-                            governing_reference=candidate
-                        except (ValueError,KeyError,OSError):
-                            governing_reference=None
+            from src.application.services.engineering_quantity_workflow import calculation_intent
+            governing_reference=capture_governing_reference(self.controller,request_project_id,calculation_intent(msg))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,

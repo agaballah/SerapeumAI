@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.ui.pages.chat_page import capture_governing_reference
 
 
 class _FakeOrchestrator:
@@ -62,7 +63,22 @@ def test_chat_page_is_wired_to_mounted_runtime_helper():
     assert "run_mounted_chat_query" in source
     send_block = source.split("def send_message", 1)[1].split("def add_message", 1)[0]
     assert "self.controller.orchestrator.answer_question(" not in send_block
-    assert "get_governing_reference" in send_block
+    assert "capture_governing_reference" in send_block
     assert "governing_reference=governing_reference" in send_block
-    assert "resolve_clause" in send_block
-    assert send_block.index("governing_reference=None") < send_block.index("def _ask")
+    assert "resolve_clause" in source
+    assert send_block.index("capture_governing_reference") < send_block.index("def _ask")
+
+
+def test_capture_governing_reference_preserves_stale_and_is_project_scoped(monkeypatch):
+    class Manager:
+        values={"A":{"standard_id":1,"path":"a"},"B":{"standard_id":2,"path":"b"}}
+        def __init__(self, db): self.db=db
+        def get_governing_reference(self, project): return self.values.get(project)
+    monkeypatch.setattr("src.reference_service.reference_manager.ReferenceManager",Manager)
+    class DB: pass
+    controller=type("C",(),{"db":DB(),"global_db":DB()})()
+    monkeypatch.setattr("src.application.services.procedure_catalog.resolve_clause",lambda *a,**k: (_ for _ in ()).throw(ValueError("stale")))
+    stale=capture_governing_reference(controller,"A",True)
+    assert stale["standard_id"]==1 and stale["_invalid"] is True
+    assert capture_governing_reference(controller,"B",False) is None
+    assert capture_governing_reference(controller,"missing",True) is None

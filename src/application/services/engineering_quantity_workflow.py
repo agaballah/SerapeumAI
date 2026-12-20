@@ -228,6 +228,8 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
         if governing_reference is not None and not isinstance(governing_reference,dict):
             method_status={**method_status,"state":"HOLD","holds":["Explicit governing reference contract is invalid."]}
         explicit_governing=governing_reference is not None
+        if explicit_governing and governing_reference.get("_invalid"):
+            return finish("HOLD","Explicit governing reference is stale or invalid.")
         gov_ref=governing_reference if explicit_governing else {"standard_id":selected_ref["standard_id"],"path":selected_ref["path"]}
         if bound:
             if explicit_governing:
