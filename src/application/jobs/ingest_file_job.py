@@ -182,6 +182,7 @@ class IngestFileJob(Job):
             ".mpp": "mpp",
             ".ifc": "ifc",
             ".dwg": "native_dwg",
+            ".dgn": "dgn",
             ".rvt": "native_rvt",
             ".rfa": "native_rvt",
             ".pdf": "pdf",
