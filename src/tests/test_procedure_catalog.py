@@ -113,9 +113,19 @@ def test_fhwa_fp24_errata_succeeds_original_source_without_silent_governance(tmp
                 "code":"FP-24","edition":edition,"region":"United States",
                 "publisher":"Federal Highway Administration","source_type":"PRACTICE","share_confirmed":True}).run(ctx)
             rid=result["standard_id"]
-            loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=? LIMIT 1",(rid,)).fetchone()
-            assert loc, result
-            return rid,loc[0],result["source_sha256"]
+            rows=global_db.execute("SELECT path,text FROM clauses WHERE standard_id=? AND text LIKE ?",(rid,"%Average end area method%" )).fetchall()
+            assert rows, "109.02(d)(1)(a) was not indexed in the imported document"
+            # The extractor is page-bound: require the actual clause marker and
+            # the edition-specific wording, rather than an arbitrary page entry.
+            if edition == "2024":
+                candidates=[r for r in rows if "Do not measure work outside" in r[1]]
+                expected_page="PDF page 67"
+            else:
+                candidates=[r for r in rows if "horizontal distance along" in r[1]]
+                expected_page="PDF page 2"
+            assert len(candidates)==1, [(r[0],r[1][:160]) for r in rows]
+            assert candidates[0][0].startswith(expected_page), candidates[0][0]
+            return rid,candidates[0][0],result["source_sha256"]
         old=ingest(original,"2024")
         manager.pin_standard("FHWA-ERRATA-TEST",selected["id"],global_db,old[0])
         adopt(project,global_db,"FHWA-ERRATA-TEST","U03",old[0],old[1],reason="Temporary original; awaiting errata",confirmed=True)
