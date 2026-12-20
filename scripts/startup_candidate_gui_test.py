@@ -1062,9 +1062,7 @@ def exercise_reference_gui(proc,main,db,cycle):
 
 def exercise_procedure_gui(proc,main,db,cycle):
     global_path=wait(lambda:next(iter(root.rglob("global.sqlite3")),None),"global database",15)
-    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as _conn:
-        _active_key=_conn.execute("SELECT key FROM kv WHERE key LIKE 'reference:active:%' LIMIT 1").fetchone()
-    project_id=_active_key[0].split("reference:active:",1)[1] if _active_key else ""
+    project_id=None
     expected_targets=("ETHICS","PRACTICE","U01","U02","U03","U04","U05")
     target_labels={"ETHICS":"Ethics","PRACTICE":"Practice","U01":"Requirement",
                    "U02":"Revision","U03":"Quantities","U04":"BOQ","U05":"Programme"}
@@ -1142,6 +1140,14 @@ def exercise_procedure_gui(proc,main,db,cycle):
             wait(lambda:any(i["standard_id"]==rid["id"] for i in selected()),"exact procedure source selected",20)
             record("procedure-source-pinned",cycle=cycle,source_type=typ,version=rid["version"],source_sha=rid["digest"])
         assert not bindings()
+        # Resolve the active project only after the fixture references have
+        # been pinned; never let an empty fallback make a broad key match.
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as _conn:
+            _active_keys=[row[0] for row in _conn.execute(
+                "SELECT key FROM kv WHERE key LIKE 'reference:active:%'").fetchall()]
+        assert len(_active_keys)==1 and _active_keys[0].startswith("reference:active:")
+        project_id=_active_keys[0].split("reference:active:",1)[1]
+        assert project_id
         # Exercise the real Documents > Selected references governing-clause
         # control.  This is deliberately a different source from the saved
         # TECHNIQUE method; the backend EV64/EV60 tests cover the mounted U03
@@ -1174,7 +1180,8 @@ def exercise_procedure_gui(proc,main,db,cycle):
                           "clear governing clause",20))
         def governing_cleared():
             with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
-                return conn.execute("SELECT 1 FROM kv WHERE key=?",(f"reference:governing:{project_id}",)).fetchone() is None
+                row=conn.execute("SELECT value_json FROM kv WHERE key=?",(f"reference:governing:{project_id}",)).fetchone()
+                return row is None or json.loads(row[0]) is None
         wait(governing_cleared,"project-scoped governing clause cleared",20)
         record("governing-clause-cleared-in-packaged-ui",cycle=cycle,project=project_id,
                project_scoped_key_cleared=True)
