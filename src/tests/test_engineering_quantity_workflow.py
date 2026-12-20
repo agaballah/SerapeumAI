@@ -158,6 +158,44 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path,monkeypatch
         global_db.close_all_connections()
 
 
+def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
+    """Bound U03 path proves source/method lineage without certification."""
+    source=tmp_path/"plant_room.txt"
+    source.write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
+    db=run_ingest(tmp_path,[source])
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="U03 bound method fixture")
+    method=tmp_path/"fp24-method.txt"
+    method.write_text("Room volume = length times width times height. FP-24 109.02(d)(1)(a) review-only fixture.",encoding="utf-8")
+    imported=StandardsDatabase(global_db.db_path).import_reference_document(str(method),code="FP-24",edition="2026-10-16 Errata",region="United States",publisher="Federal Highway Administration",source_type="PRACTICE",share_confirmed=True)
+    ethics_file=tmp_path/"ethics.txt"; ethics_file.write_text("Disposable ethics policy fixture.",encoding="utf-8")
+    ethics=StandardsDatabase(global_db.db_path).import_reference_document(str(ethics_file),code="ETHICS",edition="2026",region="Test",publisher="Synthetic issuer",source_type="ETHICS",share_confirmed=True)
+    refs=ReferenceManager(db); chosen=refs.create_set("References",meta={"project_id":"offline"})
+    refs.pin_standard("offline",chosen["id"],global_db,imported["standard_id"])
+    refs.pin_standard("offline",chosen["id"],global_db,ethics["standard_id"])
+    loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(imported["standard_id"],)).fetchone()[0]
+    from src.application.services.procedure_catalog import adopt,status as procedure_status
+    assert procedure_status(db,global_db,"offline","U03",include_policies=False)["state"]=="HOLD"
+    ethics_loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(ethics["standard_id"],)).fetchone()[0]
+    adopt(db,global_db,"offline","ETHICS",ethics["standard_id"],ethics_loc,reason="Disposable ethics fixture",confirmed=True)
+    adopt(db,global_db,"offline","PRACTICE",imported["standard_id"],loc,reason="Disposable practice fixture",confirmed=True)
+    adopt(db,global_db,"offline","U03",imported["standard_id"],loc,reason="Disposable review-only method gate",confirmed=True)
+    planner=Planner()
+    controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=planner,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+    try:
+        work=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+        assert work["state"]=="PROPOSED" and work["result"]["computed_result"]=="30"
+        assert work["request_envelope"]["method_authority"]=="BOUND_REVIEW_ONLY"
+        assert work["can_govern_truth"] is False
+        assert work["references"][0]["edition"]=="2026-10-16 Errata"
+        assert {x["tool_id"] for x in work["request_envelope"]["attempts"]}=={"unit_conversion.local","quantity_formula.local"}
+        # The calculator is independently checked, but no facts or approval are emitted.
+        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        print("U03_BOUND_METHOD: selected FP-24 errata fixture -> deterministic 30 m³, review-only/non-certifiable")
+    finally:
+        db.close_all_connections(); global_db.close_all_connections()
+
+
 def test_context_is_explicit_versioned_and_project_isolated(tmp_path):
     db=DatabaseManager(str(tmp_path/".serapeum"),project_id="p")
     db.upsert_project(project_id="p",name="P",root=str(tmp_path))
