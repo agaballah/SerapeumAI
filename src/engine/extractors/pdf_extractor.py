@@ -6,7 +6,10 @@ import io
 import tempfile
 from typing import List, Dict, Any, Optional
 from pypdf import PdfReader
-import fitz # PyMuPDF
+try:
+    import fitz  # Default backend, until the alternative is qualified.
+except ImportError:
+    fitz = None
 from src.engine.extractors import local_ocr
 from PIL import Image
 
@@ -23,6 +26,19 @@ class UniversalPdfExtractor(BaseExtractor):
     """
     maturity = "PRODUCTION"
 
+    def __init__(self, *, page_backend="pymupdf"):
+        if page_backend not in ("pymupdf", "pdfium"):
+            raise ValueError("Unsupported PDF page backend")
+        self._page_backend = page_backend
+
+    def _open_page_backend(self, file_path):
+        if self._page_backend == "pdfium":
+            from src.infra.adapters.pdfium_page_reader import PdfiumDocument
+            return PdfiumDocument(file_path)
+        if fitz is None:
+            raise RuntimeError("The configured PyMuPDF reader is unavailable; no silent backend switch.")
+        return fitz.open(file_path)
+
     @property
     def id(self) -> str:
         return "universal-pdf-extractor-v1"
@@ -38,6 +54,7 @@ class UniversalPdfExtractor(BaseExtractor):
     def extract(self, file_path: str, context: Dict[str, Any] = None) -> ExtractionResult:
         records = []
         diagnostics = []
+        doc = None
         
         def update_stage(stage: str, msg: str = ""):
             if context and "on_stage" in context:
@@ -46,7 +63,7 @@ class UniversalPdfExtractor(BaseExtractor):
         try:
             update_stage("INITIALIZING", "Sniffing PDF metadata and routing tools")
             reader = PdfReader(file_path)
-            doc = fitz.open(file_path) # PyMuPDF
+            doc = self._open_page_backend(file_path)
             
             full_text = ""
             page_texts = {}
@@ -169,13 +186,17 @@ class UniversalPdfExtractor(BaseExtractor):
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
             }
             metadata.update(pdf_document_metadata)
+            metadata["pdf_page_backend"] = self._page_backend
             
-            doc.close()
+
             return ExtractionResult(records=records, diagnostics=diagnostics, metadata=metadata, success=True)
             
         except Exception as e:
             logger.error(f"PDF Extraction failed: {e}")
             return ExtractionResult(success=False, diagnostics=[str(e)])
+        finally:
+            if callable(getattr(doc, "close", None)):
+                doc.close()
 
     def _extract_document_metadata(self, reader, doc) -> Dict[str, Any]:
         """
@@ -220,7 +241,7 @@ class UniversalPdfExtractor(BaseExtractor):
             "pdf_modified_date": first("/ModDate", "modDate", "mod_date"),
             "pdf_raw_metadata": {
                 "pypdf": raw_metadata,
-                "pymupdf": fitz_meta,
+                self._page_backend: fitz_meta,
             },
         }
 

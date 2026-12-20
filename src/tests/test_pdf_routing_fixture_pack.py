@@ -28,7 +28,10 @@ class FakeReader:
 
 class FakeFitzDoc:
     def __init__(self, page_count):
-        self.pages = [SimpleNamespace(page_index=i) for i in range(page_count)]
+        self.pages = [
+            SimpleNamespace(page_index=i, get_image_info=lambda: [], get_drawings=lambda: [])
+            for i in range(page_count)
+        ]
         self.metadata = {
             "title": "Routing Fixture PDF",
             "producer": "Routing Test Producer",
@@ -57,9 +60,10 @@ def _install_fake_pdf(monkeypatch):
 
     ocr_calls = []
 
-    def fake_ocr(self, fitz_page):
+    def fake_ocr(self, fitz_page, lang=None, with_regions=False):
         ocr_calls.append(fitz_page.page_index)
-        return f"OCR_TEXT_PAGE_{fitz_page.page_index + 1}"
+        text = f"OCR_TEXT_PAGE_{fitz_page.page_index + 1}"
+        return (text, {"status": "OCR_UNVERIFIED", "words": []}) if with_regions else text
 
     def fail_vlm(self, fitz_page, context=None):
         raise AssertionError("VLM routing must remain disabled for current PDF extractor routing.")

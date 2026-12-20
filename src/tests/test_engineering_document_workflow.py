@@ -107,8 +107,11 @@ def test_native_revision_mounted_exact_difference_review_and_holds(tmp_path):
     finally:
         db.close_all_connections();global_db.close_all_connections()
 
-def test_native_pdf_revision_source_locator(tmp_path):
+@pytest.mark.parametrize("backend", ["pymupdf", "pdfium"])
+def test_native_pdf_revision_source_locator(tmp_path, backend):
     import fitz
+    if backend == "pdfium":
+        pytest.importorskip("pypdfium2")
     path=tmp_path/"Specification.pdf"
     def make(text):
         if path.exists():path.unlink()
@@ -128,8 +131,17 @@ def test_native_pdf_revision_source_locator(tmp_path):
         for job in list(jobs):
             if isinstance(job,ExtractJob):job.run({"db":db,"manager":SimpleNamespace(submit=jobs.append)})
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
-        work=run_mounted_chat_query(c,"Compare latest and prior revisions of Specification.pdf.")["engineering_work_run"]
+        query="Compare latest and prior revisions of Specification.pdf."
+        if backend == "pdfium":
+            from src.application.services.engineering_document_workflow import run_revision_workflow
+            work=run_revision_workflow(db,None,"offline",query,pdf_backend="pdfium")["engineering_work_run"]
+        else:
+            work=run_mounted_chat_query(c,query)["engineering_work_run"]
         assert work["state"]=="PROPOSED",work
+        if backend == "pdfium":
+            assert work["result"]["pdf_backend"]=="pdfium"
+            result=review_revision_workflow(db,"offline",work["run_id"],"APPROVE","Review exact synthetic differences")
+            assert result["decision"]=="APPROVE" and not result["can_govern_truth"]
         first=work["result"]["issues"][0]
         assert first["prior"]==[{"location":"PDF page 1, native text line 1","text":"Clause 8.01: Concrete strength 25 MPa."}]
         assert first["current"]==[{"location":"PDF page 1, native text line 1","text":"Clause 8.01: Concrete strength 35 MPa."}]

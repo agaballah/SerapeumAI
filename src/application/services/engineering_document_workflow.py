@@ -55,7 +55,20 @@ def _versions(db,project_id,query):
         raise ValueError("Latest registered revision is not current or extraction is pending.")
     return prior,current
 
-def _read(db,row):
+def _pdf_native_pages(archive, backend):
+    if backend == "pdfium":
+        from src.infra.adapters.pdfium_page_reader import iter_native_text_pages
+        yield from iter_native_text_pages(archive)
+    elif backend == "pymupdf":
+        import fitz
+        with fitz.open(str(archive)) as doc:
+            for page in doc:
+                yield page.get_text("text")
+    else:
+        raise ValueError("Unqualified PDF revision backend")
+
+
+def _read(db,row,*,pdf_backend="pymupdf"):
     status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                       (row["file_version_id"],)).fetchone()
     if not status or status[0]!="SUCCESS":
@@ -67,10 +80,9 @@ def _read(db,row):
         for line,text in enumerate(archive.read_text(encoding="utf-8-sig").splitlines(),1):
             result.append({"location":f"Line {line}","text":text})
     elif ext=="pdf":
-        import fitz
-        with fitz.open(str(archive)) as doc:
-            for page_no,page in enumerate(doc,1):
-                text=page.get_text("text")
+        from contextlib import closing
+        with closing(_pdf_native_pages(archive,pdf_backend)) as pages:
+            for page_no,text in enumerate(pages,1):
                 if not text.strip():
                     raise ValueError("Text-free PDF page; visual comparison not qualified.")
                 for line,contents in enumerate(text.splitlines(),1):
@@ -103,7 +115,7 @@ def _compare(before,after):
         raise ValueError("Independent full text reconstruction check failed.")
     return changes
 
-def run_revision_workflow(db,global_db,project_id,query):
+def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend="pymupdf"):
     task=EngineeringRequest(db,project_id,query,journey="U02",intent="REVISION_COMPARISON",
                             deliverable="Source-linked native text change register",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None
@@ -136,7 +148,7 @@ def run_revision_workflow(db,global_db,project_id,query):
     try:
         prior,current=_versions(db,project_id,query)
         inputs.extend((_identity(prior,"previous"),_identity(current,"current")))
-        before,after=_read(db,prior),_read(db,current)
+        before,after=_read(db,prior,pdf_backend=pdf_backend),_read(db,current,pdf_backend=pdf_backend)
         method=procedure_status(db,global_db,project_id,"U02") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
         task.advance("EVIDENCE_BOUND",evidence_plan=inputs,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
@@ -152,7 +164,9 @@ def run_revision_workflow(db,global_db,project_id,query):
                      {"check":"engineering significance/visual geometry","status":"REVIEW_ONLY"}])
         result={"summary":f"{len(changes)} native text change groups","issues":changes,"prior_lines":len(before),"current_lines":len(after),
                 "comparison_scope":"NATIVE_TEXT_ONLY","can_govern_truth":False,"applicability":"UNRESOLVED"}
-    except (ValueError,OSError,KeyError,UnicodeError,RuntimeError) as exc:
+        if pdf_backend != "pymupdf" and str(prior.get("file_ext") or "").lower().lstrip(".") == "pdf":
+            result["pdf_backend"]=pdf_backend
+    except (ImportError,ValueError,OSError,KeyError,UnicodeError,RuntimeError) as exc:
         return finish("HOLD",str(exc))
     return finish("PROPOSED",result["summary"]+". Prior/current original hashes preserved; not a geometric or contractual approval.")
 
@@ -173,7 +187,8 @@ def review_revision_workflow(db,project_id,run_id,decision,note):
         prior,current=_versions(db,project_id,row[1])
         if [_identity(prior,"previous"),_identity(current,"current")]!=work["inputs"]:
             raise ValueError("Source revision changed; compare again")
-        if _compare(_read(db,prior),_read(db,current))!=work["result"]["issues"]:
+        backend=work["result"].get("pdf_backend","pymupdf")
+        if _compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))!=work["result"]["issues"]:
             raise ValueError("Revision comparison evidence changed")
     with db.transaction() as conn:
         if decision=="APPROVE":require_same_context(conn,project_id,ctx)
