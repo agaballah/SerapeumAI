@@ -6,15 +6,16 @@ This guide is for the Windows development candidate, not an approved release. Us
 
 1. Follow [Installation](../INSTALL.md) for the verified package, if you have been given one. Keep the package folders together. Opening a project and inspecting supported documents do not require an account or a model; model-assisted candidate workflows require a configured local provider. A bundled, automatically configured coordinator is the product target, not a current requirement you should set up yourself for a release.
 2. Choose **Open Project Folder** and select the folder containing the original documents. Do not import an inbox. SerapeumAI only sees files made available in that folder. It does not read email or WhatsApp.
-3. Set the role, discipline and project stage if the request needs them. A tender quantity, a design assumption and a quantity for construction are not interchangeable.
-4. Leave original files where they are. Use **Sync Project** for a manual scan if a fresh copy is not yet visible. Keep drafts in `Working` and reviewed outputs in `Deliverables`; neither is an intake source.
+3. Read **Intake** in the sidebar. Initial chat waits until the inventory has been checked and a usable source exists. Click the intake status to see files that need review, a visual read or another format. The count measures files checked, not how confident the app is in an answer.
+4. In **Project Context**, choose your role, discipline, stage and substage before submitting engineering work. A tender estimate, a design-stage check and a construction review have different purposes. The supported construction quantity route holds when its current adopted method and professional references are missing.
+5. Leave original files where they are. Use **Sync Project** for a manual scan if a fresh copy is not yet visible. Keep drafts in `Working` and reviewed outputs in `Deliverables`; neither is an intake source.
 
 ## 2. Check one document and its authority
 
 - In **Documents**, use **File Inspector** to identify the exact original version and its page, sheet, cell or supported entity. Native extraction, OCR and derived evidence have different limits. An unreadable page is not proof a requirement is absent.
-- In **Reference library**, select the actual edition authorized for the project. In **Selected references**, search and read the clause in context. A public search result is a proposal, not a project standard.
+- **Reference library** is the installation’s shared library of codes, standards and manuals. It does not switch when you switch projects. In each project, choose its own governing edition under **Selected references**; that choice is not copied to another project. The project’s originals, evidence, context and reviews stay separate. A discovery result is only a proposal.
 - Keep the two roles separate: the **governing clause** says what requirement applies; **Methods & ethics** identifies the versioned measurement or review procedure. A relevant excerpt, newer version, search match or calculated quantity does not approve either role automatically. The governing-clause choice in the candidate is for the supported requirement-review and quantity flows; it is not a universal compliance or contractual-precedence feature.
-- If the source, edition, locator or applicability is unclear, leave the affected claim on hold. Keep the evidence you do have and record what would settle it.
+- If a request names a project file that changed before the new version was read, the app holds that request rather than answering from the old copy. Other work may continue. If the source, edition, locator or applicability is unclear, specify what you still need and do not infer approval.
 
 ## 3. Review one result
 
