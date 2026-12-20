@@ -1159,14 +1159,12 @@ def exercise_procedure_gui(proc,main,db,cycle):
         govdlg=wait(lambda:window(proc.pid,"Project selected references"),
                     "project selected references governing dialog",20)
         govdlg.set_focus()
-        sid_label=wait(lambda:locate_text(govdlg,"Exact standard ID",cycle+"-governing-id"),
-                       "exact governing standard id field",20)
-        click(coords=(sid_label[0]+220,sid_label[1])); send_keys(str(gov["id"]),with_spaces=True)
-        path_label=wait(lambda:locate_text(govdlg,"Exact saved clause locator",cycle+"-governing-path"),
-                        "exact governing clause locator field",20)
-        click(coords=(path_label[0]+250,path_label[1])); send_keys(str(gov["locator"]),with_spaces=True)
-        click(coords=wait(lambda:locate_text(govdlg,"Use as governing clause",cycle+"-governing-set"),
-                          "use as governing clause",20))
+        query_label=wait(lambda:locate_text(govdlg,"Search selected references",cycle+"-governing-query"),
+                         "selected reference search field",20)
+        click(coords=(query_label[0]+220,query_label[1])); send_keys("Synthetic practice",with_spaces=True)
+        send_keys("{ENTER}")
+        click(coords=wait(lambda:locate_text(govdlg,"Use exact result as governing clause",cycle+"-governing-set"),
+                          "use exact selected result as governing clause",20))
         def governing_saved():
             with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
                 rows=conn.execute("SELECT key,value_json FROM kv WHERE key LIKE 'reference:governing:%'").fetchall()

@@ -222,6 +222,7 @@ class DocumentsPage(BasePage):
         gov_path=ctk.CTkEntry(dlg,placeholder_text="Exact saved clause locator",width=420); gov_path.pack(padx=12,pady=2,anchor="w")
         state=ctk.CTkLabel(dlg,text="")
         state.pack(padx=12,pady=2,anchor="w")
+        result_rows=[]
         def set_governing():
             try:
                 manager.set_governing_reference(project,gov_id.get(),gov_path.get())
@@ -233,15 +234,30 @@ class DocumentsPage(BasePage):
         ctk.CTkButton(btns,text="Use as governing clause",command=set_governing).pack(side="left",padx=3)
         ctk.CTkButton(btns,text="Clear governing clause",command=clear_governing).pack(side="left",padx=3)
         def search():
+            result_rows.clear()
             result.delete("1.0","end")
             if self.controller.db is not mounted or self.controller.active_project_id!=project:
                 result.insert("1.0","Project changed. Reopen the reference search.")
                 return
             rows=manager.retrieve_pinned_references(project,self.controller.global_db,field.get())
+            result_rows.extend(rows)
             text="\n\n".join(f"{r['standard_title']} | Edition {r['edition']} | {r['publisher']} | {r['region']}\n"
                 f"{r['path']} | {r['quality']} | {r['reference_status']}\nSHA-256: {r['source_sha256']}\n{r['text']}" for r in rows)
             result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
         ctk.CTkButton(dlg,text="Search references",command=search).pack(pady=4)
+        def use_first_result():
+            if not result_rows:
+                state.configure(text="Search for an exact selected clause first.")
+                return
+            row=result_rows[0]
+            try:
+                manager.set_governing_reference(project,row["standard_id"],row["path"])
+                gov_id.delete(0,"end"); gov_id.insert(0,str(row["standard_id"]))
+                gov_path.delete(0,"end"); gov_path.insert(0,str(row["path"]))
+                state.configure(text="Governing clause selected from the exact saved result.")
+            except Exception as exc:
+                state.configure(text=f"Governing clause not selected: {exc}")
+        ctk.CTkButton(dlg,text="Use exact result as governing clause",command=use_first_result).pack(pady=2)
         field.bind("<Return>",lambda _event:search())
         result.pack(fill="both",expand=True,padx=12,pady=8)
 
