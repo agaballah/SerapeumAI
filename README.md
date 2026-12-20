@@ -14,6 +14,8 @@ The target is a bundled local coordinator with automatic CPU/GPU selection and n
 
 ## First use on an approved Windows candidate
 
+[Engineer quickstart](docs/ENGINEER_QUICKSTART.md): open a project, verify a source, and review your first result.
+
 1. Extract the whole verified portable ZIP to a test folder; keep `_internal` and the other folders beside `SerapeumAI.exe`. Check the package hash against the receipt supplied with the same build. Do not substitute an older release. Embedded Python is part of the portable package; do not install Python manually for it.
 2. Launch the EXE and choose **Open Project Folder**. Start with a disposable folder and copies of documents you are allowed to use. SerapeumAI does not read your email or WhatsApp. The candidate treats originals as read-only and adds or reuses `Working` for drafts and `Deliverables` for reviewed outputs. It does not automatically ingest either output folder as evidence. Files you put elsewhere under the selected project folder are eligible for automatic intake; use **Sync Project** to run a scan manually. The hosted workspace/folder flow has not passed its new end-to-end gate.
 3. In **Documents**, open a file in **File Inspector** and verify the original, revision and page, sheet or element. Check whether the content is native text, OCR or a derived result. OCR and any unsupported or incomplete extraction need review; an unreadable page is not evidence that a requirement does not exist.

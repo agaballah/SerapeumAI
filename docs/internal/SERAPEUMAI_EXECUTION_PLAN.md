@@ -239,6 +239,10 @@ Record once per case before application execution: client-approved case ID and s
 
 ### X06.4 readiness: engineer acceptance card (defined, not run)
 
+**First-use gate for G01/G05/H07 (not run):** Give the [engineer quickstart](../ENGINEER_QUICKSTART.md) and one verified Windows candidate to an engineer unfamiliar with the app. Use a disposable authorized folder. Record whether they can complete the first-use steps without coaching: open project and set context, identify exact original/revision, identify where to check the governing clause versus method, review and correctly explain a result and a hold, save a reviewed output without changing sources, and verify the review after separate restoration. Time from open through review, record requests for help, and keep model-independent tasks separate from bundled local-model acceptance. The guide draft does not satisfy this gate.
+
+**Long-run follow-through:** Check the exact run as soon as it starts. Set the next check from the expected build and job duration, then shorten the interval around expected completion or use a completion signal. Keep one verified watcher per run, inspect terminal evidence promptly, and act or report a real blocker without waiting for the owner to ask. No fixed interval for every task and no duplicate dispatch just to refresh status.
+
 This is the record format for a future owner-approved acceptance round, not a new governing plan or release checkpoint. Use a single signed-off candidate and permissioned material; public/software fixtures can establish prior technical evidence but do not replace representative review. Keep timing and task records local. No actual user, duration, productivity gain, or approval has been recorded.
 
 | Task | Reviewer must be able to verify without coding | Negative/control and stop rule |
