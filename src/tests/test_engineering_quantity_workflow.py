@@ -166,8 +166,8 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
     global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
     set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="U03 bound method fixture")
     method=tmp_path/"fp24-method.txt"
-    method.write_text("Room volume = length times width times height. FP-24 109.02(d)(1)(a) review-only fixture.",encoding="utf-8")
-    imported=StandardsDatabase(global_db.db_path).import_reference_document(str(method),code="FP-24",edition="2026-10-16 Errata",region="United States",publisher="Federal Highway Administration",source_type="PRACTICE",share_confirmed=True)
+    method.write_text("Room volume = length times width times height. Synthetic U03 method fixture.",encoding="utf-8")
+    imported=StandardsDatabase(global_db.db_path).import_reference_document(str(method),code="SYNTH-U03",edition="fixture-2026",region="Test",publisher="Synthetic test authority",source_type="PRACTICE",share_confirmed=True)
     ethics_file=tmp_path/"ethics.txt"; ethics_file.write_text("Disposable ethics policy fixture.",encoding="utf-8")
     ethics=StandardsDatabase(global_db.db_path).import_reference_document(str(ethics_file),code="ETHICS",edition="2026",region="Test",publisher="Synthetic issuer",source_type="ETHICS",share_confirmed=True)
     refs=ReferenceManager(db); chosen=refs.create_set("References",meta={"project_id":"offline"})
@@ -187,13 +187,13 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         assert work["state"]=="PROPOSED" and work["result"]["computed_result"]=="30"
         assert work["request_envelope"]["method_authority"]=="BOUND_REVIEW_ONLY"
         assert work["can_govern_truth"] is False
-        assert work["references"][0]["edition"]=="2026-10-16 Errata"
+        assert work["references"][0]["edition"]=="fixture-2026"
         assert {x["tool_id"] for x in work["request_envelope"]["attempts"]}=={"unit_conversion.local","quantity_formula.local"}
         # The calculator is independently checked, but no facts or approval are emitted.
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
-        print("U03_BOUND_METHOD: selected FP-24 errata fixture -> deterministic 30 m³, review-only/non-certifiable")
-        newer=tmp_path/"fp24-newer.txt"; newer.write_text("Room volume = length times width times height. FP-24 revised fixture.",encoding="utf-8")
-        newer_id=StandardsDatabase(global_db.db_path).import_reference_document(str(newer),code="FP-24",edition="2027",region="United States",publisher="Federal Highway Administration",source_type="PRACTICE",share_confirmed=True)["standard_id"]
+        print("U03_BOUND_METHOD: selected synthetic fixture -> deterministic 30 m³, review-only/non-certifiable")
+        newer=tmp_path/"synthetic-newer.txt"; newer.write_text("Room volume = length times width times height. Synthetic revised fixture.",encoding="utf-8")
+        newer_id=StandardsDatabase(global_db.db_path).import_reference_document(str(newer),code="SYNTH-U03",edition="fixture-2027",region="Test",publisher="Synthetic test authority",source_type="PRACTICE",share_confirmed=True)["standard_id"]
         refs.pin_standard("offline",chosen["id"],global_db,newer_id)
         stale=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
         assert stale["state"]=="PROPOSED" and stale["request_envelope"]["method_authority"]=="HOLD"
