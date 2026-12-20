@@ -63,3 +63,32 @@ def test_project_policy_and_all_five_method_bindings(tmp_path):
     finally:
         project.close_all_connections()
         global_db.close_all_connections()
+
+
+def test_disposable_fhwa_fp24_u03_binding_is_review_only(tmp_path):
+    """Official-source provenance fixture; never adopts a production method."""
+    project=DatabaseManager(str(tmp_path/"project"),project_id="FHWA-TEST")
+    project.upsert_project(project_id="FHWA-TEST",name="Disposable U03",root=str(tmp_path))
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    manager=ReferenceManager(project); selected=manager.create_set("FHWA-TEST",meta={"project_id":"FHWA-TEST"})
+    ctx={"db":project,"global_db":global_db,"manager":SimpleNamespace(submit=lambda x: None)}
+    try:
+        set_engineering_context(project,"FHWA-TEST",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Disposable source test")
+        source=tmp_path/"fp24-excerpt.txt"
+        source.write_text("FP-24 (2024), Section 109.02(d)(1)(a), disposable excerpt for binding-only test.\n",encoding="utf-8")
+        result=IngestFileJob("fp24","FHWA-TEST",str(source),is_global=True,reference_meta={
+            "code":"FP-24","edition":"2024","region":"United States","publisher":"Federal Highway Administration",
+                "source_type":"PRACTICE","share_confirmed":True}).run(ctx)
+        rid=result["standard_id"]; loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(rid,)).fetchone()[0]
+        manager.pin_standard("FHWA-TEST",selected["id"],global_db,rid)
+        binding=adopt(project,global_db,"FHWA-TEST","U03",rid,loc,reason="Disposable binding-only authority test; applicability not adopted",confirmed=True)
+        # Isolated binding gate intentionally excludes unrelated policy
+        # prerequisites; this is not an applicability/adoption assertion.
+        out=status(project,global_db,"FHWA-TEST","U03",include_policies=False)
+        assert out["state"]=="BOUND_REVIEW_ONLY" and out["can_certify"] is False
+        assert binding["source"]["publisher"]=="Federal Highway Administration"
+        assert binding["source"]["edition"]=="2024"
+        assert binding["source"]["locator"]==loc
+        print("FHWA_FP24_BINDING_ONLY: U03 exact issuer/edition/clause/project context bound review-only; no adoption or certification")
+    finally:
+        project.close_all_connections(); global_db.close_all_connections()
