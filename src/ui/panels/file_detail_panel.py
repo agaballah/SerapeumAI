@@ -129,9 +129,14 @@ class FileDetailPanel(ctk.CTkToplevel):
             if dgn_meta is not None:
                 native_payload=dgn_meta.get('native_ezdgn', {})
                 payload=build_file_inspector_payload(self.db,file_version_id=self.file_version_id,page_no=self.page_no)
-                actual=hashlib.sha256(open(self.file_path,'rb').read()).hexdigest()
-                matched=actual == native_payload.get('source_sha256')
-                suffix=("\nDGN native reader — REVIEW ONLY; no certified quantities or fact promotion.\n" + json.dumps({k:native_payload.get(k) for k in ('reader','reader_version','status','format','entity_count','units','source_sha256')}, ensure_ascii=False, indent=2)) if matched else "\nDGN evidence HOLD: source hash does not match persisted evidence."
+                try:
+                    archive=verified_inspector_archive(self.db, version)
+                    matched=version.get('sha256') == native_payload.get('source_sha256')
+                except Exception as exc:
+                    archive=None; matched=False; hold_reason=str(exc)
+                if archive is not None:
+                    self.file_path=str(archive)
+                suffix=("\nDGN native reader — REVIEW ONLY; no certified quantities or fact promotion.\n" + json.dumps({k:native_payload.get(k) for k in ('reader','reader_version','status','format','entity_count','units','source_sha256')}, ensure_ascii=False, indent=2)) if matched else "\nDGN evidence HOLD: " + (hold_reason if 'hold_reason' in locals() else 'source hash does not match persisted evidence.')
                 payload['consolidated_review'] += suffix
                 payload['raw_deterministic_extraction'] += ("\nNative ezdgn diagnostics (version-bound; no FTS):\n" + json.dumps(native_payload, ensure_ascii=False, indent=2)) if matched else suffix
                 self._render_original(0)
