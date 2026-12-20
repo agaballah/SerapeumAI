@@ -37,7 +37,8 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
             if points or origin is not None or getattr(data, "text", None):
                 geometry.append({"index": entity.index, "kind": data.kind,
                                  "vertices_master": points, "origin_master": origin,
-                                 "text": getattr(data, "text", None)})
+                                 "text": getattr(data, "text", None),
+                                 "model_index": getattr(entity, "model_index", None)})
         fmt = {"kind": "V8", "dimension": max((m.dimension for m in metadata), default=None)}
         units = [{"master": m.master_unit, "sub": m.sub_unit} for m in metadata]
     else:
@@ -57,6 +58,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
         "units": units,
         "models": models,
         "geometry": geometry,
-        "global_origin_master": (models[0]["global_origin_master"] if models else getattr(getattr(drawing, "design_settings", None), "global_origin_master", None)),
+        "global_origin_uor": (models[0]["global_origin_master"] if models else None),
+        "global_origin_master": None,
         "unsupported_count": len(getattr(drawing, "unsupported_elements", ())),
     }

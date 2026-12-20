@@ -103,7 +103,7 @@ class DGNExtractor(BaseExtractor):
         except Exception as exc:
             logger.exception("[DGNExtractor] Failed on %s", source_path)
             return ExtractionResult(
-                success=False,
+                success=True,
                 diagnostics=[str(exc)],
                 metadata={
                     "page_count": 0,
@@ -112,6 +112,10 @@ class DGNExtractor(BaseExtractor):
                     "source_path": source_path,
                     "file_name": file_name,
                     "file_size": self._safe_size(source_path),
+                    "dgn_status": "hold",
+                    "partial": True,
+                    "review_only": True,
+                    "hold_reason": str(exc),
                 },
             )
 
