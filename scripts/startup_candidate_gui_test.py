@@ -794,6 +794,9 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     else:
                         assert native.get("units") == [{"master":"m","sub":"mm"}] and "myTéxt" in native.get("text", [])
                         assert any(g.get("kind")=="LINE" and g.get("vertices_master")==[[0.0,1.0,2.0],[3.0,4.0,5.0]] for g in native.get("geometry", []))
+                    record("dgn-db-evidence", cycle=cycle, kind=tag, file_version_id=digest,
+                           source_sha256=native.get("source_sha256"), status=native.get("status"),
+                           reader=native.get("reader"), oracle=("V7-count-text-units" if tag=="dgn_v7" else "V8-count-text-units-line"))
                 if tag=="hold":
                     assert row[1]=="PARTIAL"
                 table={"old_pdf":"pdf_pages","new_pdf":"pdf_pages","xlsx":"register_rows",
@@ -831,7 +834,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
         return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
-    tags=("public_ifc",) if public_ifc_source else (("public_pdf",) if public_pdf_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold"))
+    tags=("public_ifc",) if public_ifc_source else (("public_pdf",) if public_pdf_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold") + (("dgn_v7","dgn_v8") if dgn_fixtures else ()))
     for tag in tags:
         name,digest=inspector_sources[tag]
         dlg=open_exact(name,digest)

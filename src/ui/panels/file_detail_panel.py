@@ -124,6 +124,17 @@ class FileDetailPanel(ctk.CTkToplevel):
             native=ext in ('.dwg','.rvt','.rfa')
             import json
             row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
+            dgn_meta=json.loads(row[0] or '{}') if row and ext=='.dgn' else None
+            if dgn_meta is not None:
+                native_payload=dgn_meta.get('native_ezdgn', {})
+                self._render_original(0)
+                self.lbl_title.configure(text=f"File Inspector — {os.path.basename(self.file_path)}")
+                self._set_text(self.txt_review, "DGN native reader — REVIEW ONLY; no certified quantities or fact promotion.\n" + json.dumps({k:native_payload.get(k) for k in ('reader','reader_version','status','format','entity_count','units','source_sha256')}, ensure_ascii=False, indent=2))
+                self._set_text(self.txt_meta, json.dumps(dgn_meta, ensure_ascii=False, indent=2))
+                self._set_text(self.txt_raw, "Native ezdgn diagnostics (version-bound; no FTS):\n" + json.dumps(native_payload, ensure_ascii=False, indent=2))
+                self._set_text(self.txt_ai, "No AI output available.")
+                self._set_text(self.txt_cad, "DGN evidence is review-only; ODA conversion and quantities are not used.")
+                return
             schedule=bool(row and json.loads(row[0] or '{}').get('schedule_format'))
             if schedule:
                 payload=schedule_inspector(self.db,self.file_version_id)
