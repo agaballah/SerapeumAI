@@ -58,6 +58,8 @@ class ExtractJob(Job):
         "csv": CsvExtractor,
         "image": ImageExtractor,
         "excel": ExcelExtractor,
+        # Bounded native ezdgn reader; read-only evidence only, never ODA conversion.
+        "dgn": DGNExtractor,
     }
 
     # Independently parsed derivative evidence is review-only, never a fact builder.
@@ -68,7 +70,6 @@ class ExtractJob(Job):
     STAGING_EXTRACTORS: Dict[str, Type[BaseExtractor]] = {
         "excel_register": ExcelRegisterExtractor,
         "field": FieldExtractor,
-        "dgn": DGNExtractor,
     }
 
     # ... (existing code for init/to_dict/from_dict) ...

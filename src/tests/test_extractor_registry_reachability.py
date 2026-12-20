@@ -16,8 +16,7 @@ def test_extract_job_registry_includes_existing_reachable_document_extractors():
     assert ExtractJob.EXTRACTORS["word"] is WordExtractor
     assert "pptx" in ExtractJob.EXTRACTORS
     assert ExtractJob.EXTRACTORS["pptx"] is PPTXExtractor
-    # DGN is now in STAGING (EXPERIMENTAL maturity), not in the trusted registry.
-    assert "dgn" not in ExtractJob.EXTRACTORS
+    assert "dgn" in ExtractJob.EXTRACTORS
 
 
 def test_extract_job_trusted_registry_keeps_production_and_verified_only():
@@ -35,7 +34,7 @@ def test_extract_job_staging_registry_holds_experimental_and_placeholder():
     # EXPERIMENTAL and PLACEHOLDER extractors are isolated from the main pipeline.
     assert "field" in staging            # PLACEHOLDER
     assert "excel_register" in staging   # EXPERIMENTAL
-    assert "dgn" in staging              # EXPERIMENTAL
+    assert "dgn" not in staging           # bounded READ_ONLY adapter is trusted
 
 
 def test_extract_job_no_overlap_between_registries():
