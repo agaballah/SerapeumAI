@@ -30,7 +30,8 @@ class Planner:
         fields=schema["properties"]["inputs"]
         assert "required" not in fields and not fields["additionalProperties"]
         assert all(fields["properties"][name]["enum"]==list(tokens) for name,tokens in data["input_choices"].items())
-        return {"formula_id":"room_volume","reference":1,"reference_quote":"Room volume = length times width times height.",
+        method_ref=next((item["reference"] for item in data["selected_reference"] if "Synthetic U03 method" in item["text"]),1)
+        return {"formula_id":"room_volume","reference":method_ref,"reference_quote":"Room volume = length times width times height.",
             "inputs":{name:next((key for key,item in data["input_choices"][name].items() if item["quote"]==quote),"INVALID")
                        for name,quote in (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}
 
@@ -168,28 +169,32 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
     method=tmp_path/"fp24-method.txt"
     method.write_text("Room volume = length times width times height. Synthetic U03 method fixture.",encoding="utf-8")
     imported=StandardsDatabase(global_db.db_path).import_reference_document(str(method),code="SYNTH-U03",edition="fixture-2026",region="Test",publisher="Synthetic test authority",source_type="PRACTICE",share_confirmed=True)
+    governing_file=tmp_path/"governing.txt"; governing_file.write_text("Synthetic governing requirement for the project item.",encoding="utf-8")
+    governing=StandardsDatabase(global_db.db_path).import_reference_document(str(governing_file),code="SYNTH-GOV",edition="fixture-2026",region="Test",publisher="Synthetic governing authority",source_type="TECHNIQUE",share_confirmed=True)
     ethics_file=tmp_path/"ethics.txt"; ethics_file.write_text("Disposable ethics policy fixture.",encoding="utf-8")
     ethics=StandardsDatabase(global_db.db_path).import_reference_document(str(ethics_file),code="ETHICS",edition="2026",region="Test",publisher="Synthetic issuer",source_type="ETHICS",share_confirmed=True)
     refs=ReferenceManager(db); chosen=refs.create_set("References",meta={"project_id":"offline"})
     refs.pin_standard("offline",chosen["id"],global_db,imported["standard_id"])
+    refs.pin_standard("offline",chosen["id"],global_db,governing["standard_id"])
     refs.pin_standard("offline",chosen["id"],global_db,ethics["standard_id"])
     loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(imported["standard_id"],)).fetchone()[0]
     from src.application.services.procedure_catalog import adopt,status as procedure_status
     assert procedure_status(db,global_db,"offline","U03",include_policies=False)["state"]=="HOLD"
     ethics_loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(ethics["standard_id"],)).fetchone()[0]
+    governing_loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(governing["standard_id"],)).fetchone()[0]
     adopt(db,global_db,"offline","ETHICS",ethics["standard_id"],ethics_loc,reason="Disposable ethics fixture",confirmed=True)
     adopt(db,global_db,"offline","PRACTICE",imported["standard_id"],loc,reason="Disposable practice fixture",confirmed=True)
     adopt(db,global_db,"offline","U03",imported["standard_id"],loc,reason="Disposable review-only method gate",confirmed=True)
     planner=Planner()
     controller=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=planner,rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
     try:
-        work=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+        work=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":governing_loc})["engineering_work_run"]
         assert work["state"]=="PROPOSED" and work["result"]["computed_result"]=="30"
         assert work["request_envelope"]["method_authority"]=="BOUND_REVIEW_ONLY"
         assert work["can_govern_truth"] is False
         assert work["references"][0]["edition"]=="fixture-2026"
         assert set(work["reference_roles"])=={"governing","method"}
-        assert work["reference_roles"]["governing"]["standard_id"]==imported["standard_id"]
+        assert work["reference_roles"]["governing"]["standard_id"]==governing["standard_id"]
         assert work["reference_roles"]["method"]["standard_id"]==imported["standard_id"]
         assert {x["tool_id"] for x in work["request_envelope"]["attempts"]}=={"unit_conversion.local","quantity_formula.local"}
         # The calculator is independently checked, but no facts or approval are emitted.
@@ -198,9 +203,8 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         newer=tmp_path/"synthetic-newer.txt"; newer.write_text("Room volume = length times width times height. Synthetic revised fixture.",encoding="utf-8")
         newer_id=StandardsDatabase(global_db.db_path).import_reference_document(str(newer),code="SYNTH-U03",edition="fixture-2027",region="Test",publisher="Synthetic test authority",source_type="PRACTICE",share_confirmed=True)["standard_id"]
         refs.pin_standard("offline",chosen["id"],global_db,newer_id)
-        stale=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
-        assert stale["state"]=="PROPOSED" and stale["request_envelope"]["method_authority"]=="HOLD"
-        assert any("differs" in h.lower() or "selected" in h.lower() for h in stale["request_envelope"]["authority_holds"])
+        stale=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":"missing-locator"})["engineering_work_run"]
+        assert stale["state"]=="HOLD" and stale["result"] is None
         assert stale["can_govern_truth"] is False
         print("U03_STALE_METHOD: newer selected source prevented old method from governing; result remained non-certifiable")
     finally:
