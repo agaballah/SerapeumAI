@@ -1,0 +1,3 @@
+# Keep the exact upstream IfcOpenShell license bytes in Windows checkouts.
+/packaging/third_party/IfcOpenShell-0.8.5/COPYING text eol=lf
+/packaging/third_party/IfcOpenShell-0.8.5/COPYING.LESSER text eol=lf
