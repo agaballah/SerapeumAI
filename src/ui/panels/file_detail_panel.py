@@ -1,6 +1,7 @@
 import customtkinter as ctk
 import logging
 import os
+import hashlib
 
 from src.application.services.cad_evidence_presentation import (
     build_cad_evidence_view,
@@ -127,13 +128,19 @@ class FileDetailPanel(ctk.CTkToplevel):
             dgn_meta=json.loads(row[0] or '{}') if row and ext=='.dgn' else None
             if dgn_meta is not None:
                 native_payload=dgn_meta.get('native_ezdgn', {})
+                payload=build_file_inspector_payload(self.db,file_version_id=self.file_version_id,page_no=self.page_no)
+                actual=hashlib.sha256(open(self.file_path,'rb').read()).hexdigest()
+                matched=actual == native_payload.get('source_sha256')
+                suffix=("\nDGN native reader — REVIEW ONLY; no certified quantities or fact promotion.\n" + json.dumps({k:native_payload.get(k) for k in ('reader','reader_version','status','format','entity_count','units','source_sha256')}, ensure_ascii=False, indent=2)) if matched else "\nDGN evidence HOLD: source hash does not match persisted evidence."
+                payload['consolidated_review'] += suffix
+                payload['raw_deterministic_extraction'] += ("\nNative ezdgn diagnostics (version-bound; no FTS):\n" + json.dumps(native_payload, ensure_ascii=False, indent=2)) if matched else suffix
                 self._render_original(0)
-                self.lbl_title.configure(text=f"File Inspector — {os.path.basename(self.file_path)}")
-                self._set_text(self.txt_review, "DGN native reader — REVIEW ONLY; no certified quantities or fact promotion.\n" + json.dumps({k:native_payload.get(k) for k in ('reader','reader_version','status','format','entity_count','units','source_sha256')}, ensure_ascii=False, indent=2))
-                self._set_text(self.txt_meta, json.dumps(dgn_meta, ensure_ascii=False, indent=2))
-                self._set_text(self.txt_raw, "Native ezdgn diagnostics (version-bound; no FTS):\n" + json.dumps(native_payload, ensure_ascii=False, indent=2))
+                self.lbl_title.configure(text=payload.get('title', f"File Inspector — {os.path.basename(self.file_path)}"))
+                self._set_text(self.txt_review, payload.get('consolidated_review', ''))
+                self._set_text(self.txt_meta, payload.get('full_metadata', ''))
+                self._set_text(self.txt_raw, payload.get('raw_deterministic_extraction', ''))
                 self._set_text(self.txt_ai, "No AI output available.")
-                self._set_text(self.txt_cad, "DGN evidence is review-only; ODA conversion and quantities are not used.")
+                self._set_text(self.txt_cad, "DGN evidence is review-only; ODA conversion and quantities are not used." if matched else "DGN evidence HOLD; source mismatch.")
                 return
             schedule=bool(row and json.loads(row[0] or '{}').get('schedule_format'))
             if schedule:
