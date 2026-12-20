@@ -192,6 +192,14 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         # The calculator is independently checked, but no facts or approval are emitted.
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         print("U03_BOUND_METHOD: selected FP-24 errata fixture -> deterministic 30 m³, review-only/non-certifiable")
+        newer=tmp_path/"fp24-newer.txt"; newer.write_text("Room volume = length times width times height. FP-24 revised fixture.",encoding="utf-8")
+        newer_id=StandardsDatabase(global_db.db_path).import_reference_document(str(newer),code="FP-24",edition="2027",region="United States",publisher="Federal Highway Administration",source_type="PRACTICE",share_confirmed=True)["standard_id"]
+        refs.pin_standard("offline",chosen["id"],global_db,newer_id)
+        stale=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.")["engineering_work_run"]
+        assert stale["state"]=="PROPOSED" and stale["request_envelope"]["method_authority"]=="HOLD"
+        assert any("differs" in h.lower() or "selected" in h.lower() for h in stale["request_envelope"]["authority_holds"])
+        assert stale["can_govern_truth"] is False
+        print("U03_STALE_METHOD: newer selected source prevented old method from governing; result remained non-certifiable")
     finally:
         db.close_all_connections(); global_db.close_all_connections()
 
