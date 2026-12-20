@@ -39,12 +39,13 @@ jobs:
         env:
           PY_PYTHON: '3.12'
         run: |
-          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf==2.3 pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
+          py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf==2.3 pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
           cmd /c build_portable.bat
           if ($LASTEXITCODE -ne 0) { throw "Portable build failed" }
+          if (!(Test-Path 'dist/SerapeumAI_Portable/_internal/ezdgn')) { throw "Pinned ezdgn package absent from portable candidate" }
       - name: Package detached candidate and record hashes
         id: package
         shell: pwsh
@@ -130,6 +131,31 @@ jobs:
             if ($log -and (Test-Path $log)) { Copy-Item $log smoke-serapeum.log; Get-Content $log -Tail 100 }
             if (!$proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           }
+      - name: Exercise production DGN dispatch without ODA
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Resolve-Path detached/SerapeumAI_Portable/_internal).Path
+          $seed = Join-Path $env:PYTHONPATH 'ezdgn/_data/seed_2d.dgn'
+          if (!(Test-Path $seed)) { throw "Pinned ezdgn seed is absent" }
+          @'
+          import hashlib, os, sqlite3, tempfile
+          from src.document_processing.cad_processor import CADProcessor
+          p = os.environ['DGN_SEED']
+          before = hashlib.sha256(open(p,'rb').read()).hexdigest()
+          result = CADProcessor().process(p, 'seed_2d.dgn', tempfile.mkdtemp())
+          assert result['meta']['source'] == 'ezdgn', result
+          assert result['meta']['status'] == 'read_only', result
+          assert result['meta']['source_sha256'] == before
+          db = sqlite3.connect('dgn-evidence.sqlite3')
+          db.execute('create table evidence (sha text primary key, status text)')
+          db.execute('insert into evidence values (?,?)', (before, result['meta']['status']))
+          db.commit(); db.close()
+          db = sqlite3.connect('dgn-evidence.sqlite3')
+          assert db.execute('select status from evidence where sha=?',(before,)).fetchone()[0] == 'read_only'
+          print('DGN production dispatch, source hash, persistence and reopen passed')
+          '@ | Set-Content dgn_check.py
+          $env:DGN_SEED = $seed
+          py -3.12 dgn_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

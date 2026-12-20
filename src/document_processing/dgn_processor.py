@@ -92,6 +92,20 @@ def process(
         result["meta"] = {"error": True, "source": "dgn_processor"}
         return result
 
+    try:
+        from src.document_processing.ezdgn_reader import read_dgn
+        native = read_dgn(file_path)
+    except ModuleNotFoundError:
+        native = None
+    except Exception as exc:
+        logger.warning("[DGNProcessor] native ezdgn reader held input: %s", exc)
+        native = {"status": "hold", "reason": str(exc)}
+    if native is not None:
+        result["status"] = native.get("status", "hold")
+        result["meta"] = {"source": "ezdgn", **native}
+        result["text"] = "DGN native read-only evidence: " + result["status"]
+        return result
+
     # Step 1: Convert to DXF using ODA Converter (if available)
     if _HAS_ODA and ODAConverter:
         try:
