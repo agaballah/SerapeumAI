@@ -14,6 +14,14 @@ logger = logging.getLogger(__name__)
 class PDFProcessor:
     """PDF ingestion: extract per-page text, optionally render page images."""
 
+    def __init__(self, *, text_region_backend=None):
+        if text_region_backend is None:
+            from src.infra.config.pdf_backend import application_pdf_backend
+            text_region_backend=application_pdf_backend()
+        if text_region_backend not in ("pymupdf", "pdfium"):
+            raise ValueError("Unsupported PDF text-region backend")
+        self._text_region_backend = text_region_backend
+
     def process(self, abs_path: str, rel_path: str, export_root: str, *, doc_id_override: str | None = None) -> Dict[str, Any]:
         doc_id = doc_id_override or stable_doc_id(abs_path, prefix="pdf")
         out_dir = os.path.join(export_root, doc_id)
@@ -141,37 +149,47 @@ class PDFProcessor:
 
         full_text = "\n\n".join(full_text_parts).strip()
 
-        # Optional: capture text bounding boxes via fitz for evidence anchors
+        # Candidate rectangles have different grouping and coordinate semantics.
+        # Never return them in the legacy MuPDF span field.
+        candidate_regions = None
+        candidate_region_hold = None
         bbox_records: List[Dict[str, Any]] = []
-        try:
-            import fitz
-            fitz_doc = fitz.open(abs_path)
-            for i in range(min(len(pages), len(fitz_doc))):
-                fitz_page = fitz_doc[i]
-                text_dict = fitz_page.get_text("dict")
-                spans_with_bbox = []
-                for block in text_dict.get("blocks", []):
-                    if block.get("type") != 0:
-                        continue
-                    for line in block.get("lines", []):
-                        for span in line.get("spans", []):
-                            text = span.get("text", "").strip()
-                            if text:
-                                spans_with_bbox.append({
-                                    "text": text,
-                                    "bbox": list(span.get("bbox", [0, 0, 0, 0])),
-                                    "font": span.get("font", ""),
-                                    "size": round(span.get("size", 0), 1),
-                                })
-                if spans_with_bbox:
-                    bbox_records.append({
-                        "page_index": i,
-                        "spans": spans_with_bbox,
-                    })
-            fitz_doc.close()
-        except Exception:
-            pass  # Bbox capture is best-effort; don't break extraction
-        
+        if self._text_region_backend == "pdfium":
+            try:
+                from src.infra.adapters.pdfium_page_reader import candidate_native_text_regions
+                candidate_regions = candidate_native_text_regions(abs_path, max_pages=len(pages))
+            except (ImportError, OSError, ValueError, RuntimeError) as exc:
+                candidate_region_hold = str(exc)
+        else:
+            try:
+                import fitz
+                fitz_doc = fitz.open(abs_path)
+                for i in range(min(len(pages), len(fitz_doc))):
+                    fitz_page = fitz_doc[i]
+                    text_dict = fitz_page.get_text("dict")
+                    spans_with_bbox = []
+                    for block in text_dict.get("blocks", []):
+                        if block.get("type") != 0:
+                            continue
+                        for line in block.get("lines", []):
+                            for span in line.get("spans", []):
+                                text = span.get("text", "").strip()
+                                if text:
+                                    spans_with_bbox.append({
+                                        "text": text,
+                                        "bbox": list(span.get("bbox", [0, 0, 0, 0])),
+                                        "font": span.get("font", ""),
+                                        "size": round(span.get("size", 0), 1),
+                                    })
+                    if spans_with_bbox:
+                        bbox_records.append({
+                            "page_index": i,
+                            "spans": spans_with_bbox,
+                        })
+                fitz_doc.close()
+            except Exception:
+                pass  # Bbox capture is best-effort; don't break extraction
+
         # [P0-1] Restore blocks
         blocks = TextChunker.chunk_text(full_text, source_type="pdf")
 
@@ -183,4 +201,7 @@ class PDFProcessor:
             "structured_data": [],
             "meta": {"source": "pdf-processor", "pages": len(pages), "rel_path": rel_path},
             "bbox_records": bbox_records if bbox_records else None,
+            **({"candidate_native_text_regions": candidate_regions,
+                "candidate_region_hold": candidate_region_hold}
+               if self._text_region_backend == "pdfium" else {}),
         }

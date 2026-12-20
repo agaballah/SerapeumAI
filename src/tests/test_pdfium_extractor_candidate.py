@@ -47,7 +47,7 @@ def test_candidate_preserves_native_page_boundary_and_unverified_mixed_hold(tmp_
     from src.infra.adapters.pdfium_page_reader import render_reference_preview
     preview, count = render_reference_preview(path, 2)
     assert count == 3 and preview.width <= 540 and preview.height <= 460
-    with pytest.raises(ValueError, match="exact archived PDF has 3 pages"):
+    with pytest.raises(IndexError, match="exact archived PDF has 3 pages"):
         render_reference_preview(path, 4)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == before
 
@@ -63,3 +63,94 @@ def test_candidate_preserves_native_page_boundary_and_unverified_mixed_hold(tmp_
     held = pages(result)[1]
     assert held[2]["evidence_quality"] == "OCR_REQUIRED"
     assert "MIXED PAGE TWO" in held[1] and "SCAN MARKER" not in held[1]
+
+
+def test_inspector_preview_uses_exact_archived_revision_and_preserves_page_on_hold(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from src.infra.persistence.original_archive import capture_original, resolve_archive
+    from src.ui.panels import file_detail_panel
+
+    live = tmp_path / "drawing.pdf"
+    archive_root = tmp_path / "project-db"
+    with fitz.open() as original:
+        original.new_page(width=300, height=220).draw_rect(fitz.Rect(0, 0, 300, 220), fill=(1, 0, 0))
+        original.new_page(width=300, height=220).draw_rect(fitz.Rect(0, 0, 300, 220), fill=(0, 0, 1))
+        original.save(live)
+    digest, relative, *_ = capture_original(live, archive_root)
+    with fitz.open() as current:
+        current.new_page(width=300, height=220).draw_rect(fitz.Rect(0, 0, 300, 220), fill=(0, 1, 0))
+        current.save(live)
+    live_digest = hashlib.sha256(live.read_bytes()).hexdigest()
+    assert live_digest != digest
+
+    statuses, images = [], []
+    monkeypatch.setattr(file_detail_panel.ctk, "CTkImage", lambda **values: values["light_image"])
+    control = SimpleNamespace(
+        db=SimpleNamespace(root_dir=archive_root), file_version_id=digest,
+        _source_version={"sha256": digest, "archive_relpath": relative, "file_ext": ".pdf",
+                         "source_path": str(live)},
+        _pdf_preview_backend="pdfium", _preview_page=1,
+        original_status=SimpleNamespace(configure=lambda **values: statuses.append(values["text"])),
+        original_image=SimpleNamespace(configure=lambda **values: images.append(values.get("image"))),
+    )
+    render=file_detail_panel.FileDetailPanel._render_original
+    render(control, 1)
+    assert control._preview_page == 2 and "Page 2/2" in statuses[-1]
+    assert digest[:12] in statuses[-1] and images[-1].getpixel((60, 60)) == (0, 0, 255)
+    render(control, 1)
+    assert control._preview_page == 2 and "Page 3 unavailable" in statuses[-1]
+    assert len(images) == 1  # Out-of-range navigation does not drop the valid preview.
+    resolve_archive(archive_root, digest, relative).unlink()
+    render(control, 0)
+    assert "failed SHA-256 verification" in statuses[-1] and images[-1] is None
+    assert hashlib.sha256(live.read_bytes()).hexdigest() == live_digest
+
+
+def test_candidate_pdf_processor_keeps_native_rectangle_coordinate_space_separate(tmp_path):
+    from src.document_processing.pdf_processor import PDFProcessor
+    from src.infra.adapters.pdfium_page_reader import candidate_native_text_regions
+
+    source=tmp_path/"positions.pdf"
+    with fitz.open() as doc:
+        p=doc.new_page(width=300,height=230)
+        p.insert_text((40,60),"ANCHOR ALPHA")
+        q=doc.new_page(width=300,height=230)
+        q.insert_text((120,150),"ANCHOR BRAVO")
+        q.set_rotation(90)
+        doc.save(source)
+    digest=hashlib.sha256(source.read_bytes()).hexdigest()
+    existing=PDFProcessor().process(str(source),"positions.pdf",str(tmp_path/"existing"))
+    candidate=PDFProcessor(text_region_backend="pdfium").process(
+        str(source),"positions.pdf",str(tmp_path/"candidate"))
+    assert existing["bbox_records"] and "candidate_native_text_regions" not in existing
+    assert candidate["bbox_records"] is None and candidate["candidate_region_hold"] is None
+    pages=candidate["candidate_native_text_regions"]
+    assert [p["page_index"] for p in pages] == [0, 1]
+    assert [p["page_rotation"] for p in pages] == [0, 90]
+    assert all(p["coordinate_space"] == "pdf_user_points_bottom_left" for p in pages)
+    assert "ALPHA" in " ".join(r["text"] for r in pages[0]["regions"])
+    assert "BRAVO" in " ".join(r["text"] for r in pages[1]["regions"])
+    left, bottom, right, top=pages[0]["regions"][0]["bbox"]
+    assert 35 < left < right < 250 and 150 < bottom < top < 210
+    with pytest.raises(ValueError, match="region budget"):
+        candidate_native_text_regions(source,max_pages=2,max_regions=1)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
+
+
+def test_pdf_reader_build_marker_is_not_a_project_setting(tmp_path, monkeypatch):
+    import sys
+    from src.infra.config.pdf_backend import application_pdf_backend
+
+    monkeypatch.setenv("SERAPEUM_PDF_BACKEND", "pdfium")
+    assert application_pdf_backend() == "pymupdf"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    assert application_pdf_backend() == "pymupdf"
+    marker = tmp_path / "serapeum_pdf_backend.txt"
+    marker.write_text("pdfium\n", encoding="ascii")
+    assert application_pdf_backend() == "pdfium"
+    assert UniversalPdfExtractor()._page_backend == "pdfium"
+    marker.write_text("unknown", encoding="ascii")
+    with pytest.raises(RuntimeError, match="Invalid PDF reader"):
+        application_pdf_backend()

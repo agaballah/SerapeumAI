@@ -514,8 +514,12 @@ def inspect_synced(db):
                 if not sr:return None
                 assert sr[0]=="SUCCESS", (name,sr)
                 assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
-        pages=conn.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
+        pages=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(pdf_digest,)).fetchall()
         assert len(pages)==1 and '45 square meters' in pages[0][0]
+        expected_backend=os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")
+        if expected_backend:
+            assert json.loads(pages[0][1])["pdf_page_backend"]==expected_backend
+            record("packaged-pdf-backend-verified",reader=expected_backend,source_sha256=pdf_digest)
         hits=conn.execute("""SELECT b.text FROM doc_blocks_fts JOIN doc_blocks b
                   ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
                   WHERE doc_blocks_fts MATCH 'generator'""").fetchall()

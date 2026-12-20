@@ -26,7 +26,10 @@ class UniversalPdfExtractor(BaseExtractor):
     """
     maturity = "PRODUCTION"
 
-    def __init__(self, *, page_backend="pymupdf"):
+    def __init__(self, *, page_backend=None):
+        if page_backend is None:
+            from src.infra.config.pdf_backend import application_pdf_backend
+            page_backend = application_pdf_backend()
         if page_backend not in ("pymupdf", "pdfium"):
             raise ValueError("Unsupported PDF page backend")
         self._page_backend = page_backend
@@ -132,6 +135,7 @@ class UniversalPdfExtractor(BaseExtractor):
                         "text_content": text,
                         "metadata": json.dumps({
                             "composition": composition,
+                            "pdf_page_backend": self._page_backend,
                             "method": method,
                             "evidence_quality": page_quality[i],
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,

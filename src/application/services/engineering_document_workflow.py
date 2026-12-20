@@ -115,7 +115,7 @@ def _compare(before,after):
         raise ValueError("Independent full text reconstruction check failed.")
     return changes
 
-def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend="pymupdf"):
+def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
     task=EngineeringRequest(db,project_id,query,journey="U02",intent="REVISION_COMPARISON",
                             deliverable="Source-linked native text change register",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None
@@ -146,6 +146,9 @@ def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend="pymupdf")
     task.advance("CONTEXT_RESOLVED",context=ctx)
     task.advance("METHOD_SELECTED",method={"procedure":"U02","algorithm":"exact native line comparison v1"})
     try:
+        if pdf_backend is None:
+            from src.infra.config.pdf_backend import application_pdf_backend
+            pdf_backend=application_pdf_backend()
         prior,current=_versions(db,project_id,query)
         inputs.extend((_identity(prior,"previous"),_identity(current,"current")))
         before,after=_read(db,prior,pdf_backend=pdf_backend),_read(db,current,pdf_backend=pdf_backend)
@@ -188,7 +191,11 @@ def review_revision_workflow(db,project_id,run_id,decision,note):
         if [_identity(prior,"previous"),_identity(current,"current")]!=work["inputs"]:
             raise ValueError("Source revision changed; compare again")
         backend=work["result"].get("pdf_backend","pymupdf")
-        if _compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))!=work["result"]["issues"]:
+        try:
+            issues=_compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))
+        except ImportError as exc:
+            raise ValueError("The original comparison reader is unavailable in this build; compare the archived revisions again.") from exc
+        if issues!=work["result"]["issues"]:
             raise ValueError("Revision comparison evidence changed")
     with db.transaction() as conn:
         if decision=="APPROVE":require_same_context(conn,project_id,ctx)

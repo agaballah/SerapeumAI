@@ -103,7 +103,7 @@ def render_reference_preview(path, page_no, *, max_width=540, max_height=460):
     with pypdfium2.PdfDocument(path) as doc:
         count = len(doc)
         if page_no > count:
-            raise ValueError(f"Page {page_no} unavailable; exact archived PDF has {count} pages")
+            raise IndexError(f"Page {page_no} unavailable; exact archived PDF has {count} pages")
         page = doc[page_no - 1]
         try:
             width, height = page.get_size()
@@ -116,3 +116,42 @@ def render_reference_preview(path, page_no, *, max_width=540, max_height=460):
                 bitmap.close()
         finally:
             page.close()
+
+
+def candidate_native_text_regions(path, *, max_pages: int, max_regions: int = 100_000):
+    """Native PDFium rectangle anchors, not MuPDF glyph-run equivalents."""
+    import math
+    import pypdfium2
+
+    if max_pages < 0 or max_regions < 1:
+        raise ValueError("Invalid PDF text region bounds")
+    records = []
+    total = 0
+    with pypdfium2.PdfDocument(path) as doc:
+        for index in range(min(len(doc), max_pages)):
+            page = doc[index]
+            try:
+                text_page = page.get_textpage()
+                try:
+                    count = text_page.count_rects()
+                    total += count
+                    if count < 0 or total > max_regions:
+                        raise ValueError("Native PDF text region budget exceeded")
+                    regions = []
+                    for i in range(count):
+                        left, bottom, right, top = text_page.get_rect(i)
+                        if not all(map(math.isfinite, (left, bottom, right, top))) or not left < right or not bottom < top:
+                            continue
+                        text = text_page.get_text_bounded(left, bottom, right, top).strip()
+                        if text:
+                            regions.append({"text": text, "bbox": [left, bottom, right, top]})
+                finally:
+                    text_page.close()
+                if regions:
+                    records.append({"page_index": index, "page_rotation": page.get_rotation(),
+                                    "page_bbox": list(page.get_bbox()), "regions": regions,
+                                    "coordinate_space": "pdf_user_points_bottom_left",
+                                    "representation": "pdfium_native_text_rectangles_review_only"})
+            finally:
+                page.close()
+    return records

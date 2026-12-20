@@ -475,6 +475,35 @@ def verified_inspector_archive(db,row):
         raise ValueError("Archived original missing or failed SHA-256 verification")
     return archive
 
+class ArchivedPdfPageUnavailable(ValueError):
+    pass
+
+
+def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf"):
+    """Render one exact archived PDF page, never the current live source."""
+    archive=verified_inspector_archive(db,row)
+    if type(page_no) is not int or page_no < 1:
+        raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable.")
+    if backend == "pdfium":
+        from src.infra.adapters.pdfium_page_reader import render_reference_preview
+        try:
+            return render_reference_preview(archive, page_no)
+        except IndexError as exc:
+            raise ArchivedPdfPageUnavailable(str(exc)) from exc
+    if backend != "pymupdf":
+        raise ValueError("Unsupported archived PDF preview backend")
+    import fitz
+    from PIL import Image
+    with fitz.open(str(archive),filetype="pdf") as doc:
+        count=len(doc)
+        if page_no > count:
+            raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable; exact archived PDF has {count} pages.")
+        page=doc[page_no-1]
+        scale=min(540/page.rect.width,460/page.rect.height,2.0)
+        pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+        return Image.frombytes("RGB",(pix.width,pix.height),pix.samples),count
+
+
 def build_versioned_inspector_payload(db,version,page_no=None):
     vid=version["file_version_id"]
     source=version["source_path"]

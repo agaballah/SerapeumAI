@@ -7,7 +7,10 @@ from src.application.services.cad_evidence_presentation import (
     build_cad_evidence_view,
     render_cad_evidence_text,
 )
-from src.application.services.file_inspector_presentation import build_file_inspector_payload, build_native_reader_payload, resolve_inspector_version, verified_inspector_archive
+from src.application.services.file_inspector_presentation import (
+    ArchivedPdfPageUnavailable, build_file_inspector_payload, build_native_reader_payload,
+    render_archived_pdf_page, resolve_inspector_version, verified_inspector_archive,
+)
 from src.ui.styles.theme import Theme
 from src.application.services.msproject_evidence import schedule_inspector
 
@@ -15,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class FileDetailPanel(ctk.CTkToplevel):
-    def __init__(self, parent, db, file_id=None, file_path=None, project_id=None, page_no=None, file_version_id=None):
+    def __init__(self, parent, db, file_id=None, file_path=None, project_id=None, page_no=None, file_version_id=None, *, pdf_preview_backend=None):
         super().__init__(parent, fg_color=Theme.BG_DARKEST)
 
         self.db = db
@@ -23,6 +26,10 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.file_id = file_id
         self.file_version_id = file_version_id
         self.page_no = page_no
+        if pdf_preview_backend is None:
+            from src.infra.config.pdf_backend import application_pdf_backend
+            pdf_preview_backend=application_pdf_backend()
+        self._pdf_preview_backend = pdf_preview_backend
         # Project id may be supplied explicitly; otherwise fall back to the
         # parent controller (if it exposes one). This preserves backward
         # compatibility with callers that do not pass project_id.
@@ -184,26 +191,20 @@ class FileDetailPanel(ctk.CTkToplevel):
         if not self._source_version:
             return
         try:
-            archive=verified_inspector_archive(self.db,self._source_version)
             filename=os.path.basename(self._source_version["source_path"])
             if str(self._source_version.get("file_ext") or "").lower()!=".pdf":
-                self.original_status.configure(text=f"Verified original: {filename}\\nSHA-256: {self._source_version['sha256']}\\nArchive: {archive}\\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
+                archive=verified_inspector_archive(self.db,self._source_version)
+                self.original_status.configure(text=f"Verified original: {filename}\nSHA-256: {self._source_version['sha256']}\nArchive: {archive}\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
                 return
-            import fitz
-            from PIL import Image
-            with fitz.open(str(archive),filetype="pdf") as doc:
-                target=self._preview_page+delta
-                if not 1<=target<=len(doc):
-                    self.original_status.configure(text=f"Page {target} unavailable; exact archived PDF has {len(doc)} pages.")
-                    return
-                self._preview_page=target
-                page=doc[target-1]
-                scale=min(540/page.rect.width,460/page.rect.height,2.0)
-                pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
-                img=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
-                self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
-                self.original_image.configure(image=self._source_image,text="")
-                self.original_status.configure(text=f"Verified archived PDF — {filename} — Page {target}/{len(doc)}\\nVersion {self.file_version_id[:12]}")
+            target=self._preview_page+delta
+            img,total=render_archived_pdf_page(
+                self.db,self._source_version,target,backend=getattr(self,"_pdf_preview_backend","pymupdf"))
+            self._preview_page=target
+            self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
+            self.original_image.configure(image=self._source_image,text="")
+            self.original_status.configure(text=f"Verified archived PDF — {filename} — Page {target}/{total}\nVersion {self.file_version_id[:12]}")
+        except ArchivedPdfPageUnavailable as exc:
+            self.original_status.configure(text=str(exc))
         except Exception as exc:
             self.original_image.configure(image=None,text="")
             self.original_status.configure(text="Original source unavailable: "+str(exc))

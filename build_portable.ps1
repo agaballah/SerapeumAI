@@ -27,14 +27,23 @@ if (Test-Path (Join-Path $RepoRoot "build")) { Remove-Item (Join-Path $RepoRoot 
 if (Test-Path (Join-Path $RepoRoot "dist")) { Remove-Item (Join-Path $RepoRoot "dist") -Recurse -Force }
 # .serapeum can contain local application state; it is not build output.
 
-# The packaged dependency and the upstream notice must describe the same version.
-$PdfNotice = Join-Path $RepoRoot "packaging\third_party\PyMuPDF-2.3\COPYING"
-$PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('PyMuPDF'))"
-if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "2.3") {
-    throw "Install the pinned PyMuPDF 2.3 build dependency before packaging."
-}
-if (-not (Test-Path -LiteralPath $PdfNotice -PathType Leaf)) {
-    throw "Missing pinned upstream PyMuPDF notice."
+# The build profile is explicit; project files and runtime settings cannot override it.
+$PdfBackend = if ($env:SERAPEUM_BUILD_PDF_BACKEND) { $env:SERAPEUM_BUILD_PDF_BACKEND } else { "pymupdf" }
+if ($PdfBackend -notin @("pymupdf", "pdfium")) { throw "Unknown build PDF backend." }
+if ($PdfBackend -eq "pymupdf") {
+    $PdfNotice = Join-Path $RepoRoot "packaging\third_party\PyMuPDF-2.3\COPYING"
+    $PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('PyMuPDF'))"
+    if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "2.3") {
+        throw "Install the pinned PyMuPDF 2.3 build dependency before packaging."
+    }
+    if (-not (Test-Path -LiteralPath $PdfNotice -PathType Leaf)) {
+        throw "Missing pinned upstream PyMuPDF notice."
+    }
+} else {
+    $PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('pypdfium2'))"
+    if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "5.15.2") {
+        throw "Install the pinned pypdfium2 5.15.2 candidate wheel before packaging."
+    }
 }
 
 Write-Host "[SerapeumAI] Running PyInstaller..."
@@ -67,9 +76,13 @@ foreach ($notice in @("COPYING", "COPYING.LESSER")) {
     }
     Copy-Item -LiteralPath $source -Destination (Join-Path $IfcNoticeDir $notice) -Force
 }
-$PdfNoticeDir = Join-Path $PackageRoot "third_party\PyMuPDF-2.3"
-New-Item -ItemType Directory -Force -Path $PdfNoticeDir | Out-Null
-Copy-Item -LiteralPath $PdfNotice -Destination (Join-Path $PdfNoticeDir "COPYING") -Force
+$Marker = Join-Path $PackageRoot "_internal\serapeum_pdf_backend.txt"
+Set-Content -LiteralPath $Marker -Encoding Ascii -Value $PdfBackend
+if ($PdfBackend -eq "pymupdf") {
+    $PdfNoticeDir = Join-Path $PackageRoot "third_party\PyMuPDF-2.3"
+    New-Item -ItemType Directory -Force -Path $PdfNoticeDir | Out-Null
+    Copy-Item -LiteralPath $PdfNotice -Destination (Join-Path $PdfNoticeDir "COPYING") -Force
+}
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"
 Get-Item $ExePath | Select-Object FullName, Length, LastWriteTime

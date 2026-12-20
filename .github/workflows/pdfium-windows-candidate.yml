@@ -1,0 +1,69 @@
+name: PDFium-only Windows candidate
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/pdfium-windows-candidate.yml'
+      - 'src/infra/adapters/pdfium_page_reader.py'
+      - 'src/infra/config/pdf_backend.py'
+      - 'src/application/services/file_inspector_presentation.py'
+      - 'src/engine/extractors/pdf_extractor.py'
+      - 'scripts/verify_pdfium_candidate_manifest.py'
+      - 'SerapeumAI_Portable.spec'
+      - 'build_portable.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pdfium-case:
+    runs-on: windows-2022
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build and inspect the PDFium-only Windows application
+        shell: pwsh
+        env:
+          PY_PYTHON: '3.12'
+          SERAPEUM_BUILD_PDF_BACKEND: pdfium
+        run: |
+          py -3.12 -m pip download --only-binary=:all: --no-deps -d pdfium-wheel pypdfium2==5.15.2
+          if ($LASTEXITCODE -ne 0) { throw "PDFium wheel download failed" }
+          $wheel = Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
+          $want = '74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd'
+          if ((Get-FileHash $wheel.FullName).Hash -ne $want) { throw "PDFium wheel provenance mismatch" }
+          py -3.12 -m pip install $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "PDFium build deps failed" }
+          py -3.12 -c "import importlib.util; assert importlib.util.find_spec('fitz') is None"
+          if ($LASTEXITCODE -ne 0) { throw "PyMuPDF is installed in the builder" }
+          cmd /c build_portable.bat
+          if ($LASTEXITCODE -ne 0) { throw "PDFium candidate build failed" }
+          Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          py -3.12 scripts/verify_pdfium_candidate_manifest.py pdfium-candidate.zip $wheel.FullName > evidence/pdfium-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw "PDFium runtime/notice manifest failed" }
+          Get-Content evidence/pdfium-manifest.json
+          Expand-Archive pdfium-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne (Get-FileHash dist/SerapeumAI_Portable/SerapeumAI.exe).Hash) {
+            throw "Detached executable bytes changed"
+          }
+      - name: Read exact older and newer source pages in the detached package
+        shell: pwsh
+        run: |
+          # PyMuPDF is used only now, for independent test fixture creation, after the package inventory.
+          py -3.12 -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "GUI fixture environment setup failed" }
+          $env:SERAPEUM_EXACT_INSPECTOR_GUI = '1'
+          $env:SERAPEUM_EXPECT_PDF_BACKEND = 'pdfium'
+          py -3.12 scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
+          if ($LASTEXITCODE -ne 0) { throw "PDFium candidate GUI acceptance failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdfium-candidate-evidence-only
+          path: evidence/
+          retention-days: 3

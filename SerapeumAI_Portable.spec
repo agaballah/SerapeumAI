@@ -12,8 +12,9 @@ Rules:
 """
 
 from pathlib import Path
+import os
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules, copy_metadata
 
 block_cipher = None
 
@@ -43,6 +44,20 @@ def _add_file(datas, source_file: Path, dest_dir: str):
 
 
 datas = []
+pdf_backend = os.environ.get("SERAPEUM_BUILD_PDF_BACKEND", "pymupdf")
+if pdf_backend not in {"pymupdf", "pdfium"}:
+    raise ValueError("Unknown build PDF backend")
+pdf_binaries = []
+pdf_excludes = []
+if pdf_backend == "pdfium":
+    pdf_binaries += collect_dynamic_libs("pypdfium2_raw")
+    if not pdf_binaries:
+        raise RuntimeError("Pinned PDFium binary was not found")
+    datas += collect_data_files("pypdfium2_raw")
+    datas += copy_metadata("pypdfium2")
+    pdf_excludes += ["fitz", "pymupdf", "pymupdf4llm", "pymupdf_layout"]
+else:
+    pdf_excludes += ["pypdfium2", "pypdfium2_raw"]
 
 # Runtime data used through filesystem paths.
 _add_tree(
@@ -111,7 +126,7 @@ hiddenimports += [
 a = Analysis(
     [str(ROOT / "run.py")],
     pathex=[str(ROOT)],
-    binaries=[],
+    binaries=pdf_binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
@@ -126,7 +141,7 @@ a = Analysis(
         "src.tests",
         "setuptools.tests",
         "pip._vendor.pytest",
-    ],
+    ] + pdf_excludes,
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
     cipher=block_cipher,
