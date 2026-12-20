@@ -40,7 +40,7 @@ def test_mounted_chat_runtime_calls_orchestrator_with_active_project_and_no_snap
 
     result = run_mounted_chat_query(controller, "SCOPE")
 
-    assert orch.calls == [{"query": "SCOPE", "project_id": "ProjectA", "snapshot_id": None}]
+    assert orch.calls == [{"query": "SCOPE", "project_id": "ProjectA", "snapshot_id": None, "governing_reference": None}]
     assert result["answer"] == "This project includes demo scope work."
     assert "## Trusted Facts" in result["answer_presentation"]["details_copy_text"]
     assert "## Extracted Evidence" in result["answer_presentation"]["details_copy_text"]
@@ -62,3 +62,5 @@ def test_chat_page_is_wired_to_mounted_runtime_helper():
     assert "run_mounted_chat_query" in source
     send_block = source.split("def send_message", 1)[1].split("def add_message", 1)[0]
     assert "self.controller.orchestrator.answer_question(" not in send_block
+    assert "get_governing_reference" in send_block
+    assert "governing_reference=governing_reference" in send_block

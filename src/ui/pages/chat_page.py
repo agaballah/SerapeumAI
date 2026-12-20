@@ -317,7 +317,14 @@ class ChatPage(BasePage):
                 if cancel:self.safe_ui_after(0,show)
             def _ask():
                 try:
-                    res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None)
+                    governing_reference=None
+                    if request_project_id:
+                        from src.application.services.engineering_quantity_workflow import calculation_intent
+                        if calculation_intent(msg):
+                            from src.reference_service.reference_manager import ReferenceManager
+                            governing_reference=ReferenceManager(self.controller.db).get_governing_reference(request_project_id)
+                    res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,
+                                                 governing_reference=governing_reference)
                     ans = res.get("answer", "No response from brain.")
                     presentation = res.get("answer_presentation")
                     candidate_fact_suggestions = res.get("candidate_fact_suggestions", [])
