@@ -17,7 +17,7 @@ permissions:
 jobs:
   pdfium-case:
     runs-on: windows-2022
-    timeout-minutes: 32
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,6 +61,42 @@ jobs:
           $env:SERAPEUM_EXPECT_PDF_BACKEND = 'pdfium'
           py -3.12 scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
           if ($LASTEXITCODE -ne 0) { throw "PDFium candidate GUI acceptance failed" }
+      - name: Stage exact app-local OCR assets in the same detached build
+        shell: pwsh
+        run: |
+          $installer=Join-Path $env:RUNNER_TEMP 'tesseract-official.exe'
+          curl.exe -fL --retry 2 --max-time 240 'https://github.com/tesseract-ocr/tesseract/releases/download/5.5.0/tesseract-ocr-w64-setup-5.5.0.20241111.exe' -o $installer
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $installer).Hash -ne 'F3FC4236425B690C8BE756F35793F77394EE004BE0A6460A440C754D892F68BC') { throw "Source OCR installer hash mismatch" }
+          $unpack=Join-Path $env:RUNNER_TEMP 'pdfium-ocr-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $installer "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract OCR tools" }
+          $native=Get-ChildItem $unpack -Recurse -File -Filter tesseract.exe | Select-Object -First 1
+          if (!$native) { throw "Expected OCR executable missing" }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          $ocr=Join-Path $app 'optional_tools/tesseract'
+          New-Item -ItemType Directory -Force "$ocr/tessdata" | Out-Null
+          Copy-Item -LiteralPath $native.FullName -Destination $ocr
+          Get-ChildItem $native.DirectoryName -File | Where-Object { $_.Extension -eq '.dll' -or $_.Name -match 'license|copying|notice' } | Copy-Item -Destination $ocr
+          $pins=@{'eng.traineddata'='bbef4675053b5b468cdb477053e28b1c698ba08e'; 'ara.traineddata'='c8d129c67821c1592cac46836686b057ecc203dc'; 'LICENSE'='d645695673349e3947e8e5ae42332d0ac3164cd7'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path "$ocr/tessdata" $name
+            curl.exe -fL --retry 2 --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $target) -ne $pins[$name]) { throw "OCR asset differs from pinned source: $name" }
+          }
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw "App-local OCR languages unavailable" }
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne (Get-FileHash dist/SerapeumAI_Portable/SerapeumAI.exe).Hash) { throw "EXE identity changed" }
+      - name: Exercise native and scanned Arabic-English PDF through mounted GUI
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw "Arabic fixture dependencies failed" }
+          $env:SERAPEUM_EXPECT_PDF_BACKEND = 'pdfium'
+          $env:SERAPEUM_RICH_OFFICE_OCR = '1'
+          $env:SERAPEUM_PDF_MIXED_OCR = '1'
+          New-Item -ItemType Directory -Force evidence/ocr | Out-Null
+          py -3.12 scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence/ocr --sync
+          if ($LASTEXITCODE -ne 0) { throw "PDFium candidate bilingual mixed PDF acceptance failed" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

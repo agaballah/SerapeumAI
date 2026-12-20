@@ -57,6 +57,8 @@ if quantity_hold_gui:
     (project/"plant_room.txt").write_text("Plant room length: 4 m. width: 3000 mm. height: 2.5 m.",encoding="utf-8")
 sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
+rich_mixed_pdf = os.environ.get('SERAPEUM_PDF_MIXED_OCR')=='1'
+assert not rich_mixed_pdf or rich_office_ocr
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
 reference_gui = os.environ.get('SERAPEUM_REFERENCE_GUI')=='1'
 procedure_gui = os.environ.get('SERAPEUM_PROCEDURE_GUI')=='1'
@@ -128,6 +130,14 @@ if sync_test:
         scan=Image.new("RGB",(800,300),"white")
         ImageDraw.Draw(scan).text((40,40),"SCAN ONLY",fill="black")
     scan.save(project/"fixture.png")
+    if rich_mixed_pdf:
+        mixed_source=project/"Native-and-raster.pdf"
+        with fitz.open() as mixed:
+            page=mixed.new_page(width=650,height=440)
+            page.insert_text((38,60),"NATIVE MIXED SOURCE MARKER",fontsize=16)
+            page.insert_image(fitz.Rect(36,112,612,299.2),filename=str(project/"fixture.png"))
+            mixed.save(mixed_source)
+        mixed_digest=hashlib.sha256(mixed_source.read_bytes()).hexdigest()
     format_digests={p.suffix:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in project.glob("fixture.*")}
 if schedule_workflow_gui:
@@ -460,6 +470,8 @@ def inspect_synced(db):
             raise RuntimeError(f"Sync job failed: {jobs}")
         deferred = [r for r in jobs if r[0]=='ANALYZE_DOC' and r[1]=='DEFERRED']
         expected_deferred={pdf_digest}
+        if rich_mixed_pdf:
+            expected_deferred.add(mixed_digest)
         if exact_inspector_gui:
             expected_deferred.update(r[0] for r in conn.execute(
                 "SELECT file_version_id FROM file_versions WHERE source_path=?",(str(project/"Revision.pdf"),)))
@@ -506,6 +518,20 @@ def inspect_synced(db):
             assert meta["evidence_quality"]=="OCR_UNVERIFIED" and meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
             assert any(w["text"]=="875" and 500<w["bbox_px"][0]<1300 for w in meta["ocr_regions"]["words"])
             assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(format_digests[".png"],)).fetchone()
+        if rich_mixed_pdf:
+            source=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?",(mixed_digest,)).fetchone()
+            assert source and hashlib.sha256((db.parent/source[0]).read_bytes()).hexdigest()==mixed_digest
+            row=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=1",(mixed_digest,)).fetchone()
+            assert row and "NATIVE MIXED SOURCE MARKER" in row[0] and "المساحة" in row[0] and "875" in row[0]
+            meta=json.loads(row[1])
+            assert meta["pdf_page_backend"]=="pdfium" and meta["composition"]=="combined"
+            assert meta["method"]=="hybrid_mixed" and meta["evidence_quality"]=="OCR_UNVERIFIED"
+            assert meta["ocr_regions"]["coordinate_space"]=="rendered_image_pixels_top_left"
+            assert meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
+            assert any(w["text"]=="875" for w in meta["ocr_regions"]["words"])
+            assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(mixed_digest,)).fetchone()
+            record("packaged-mixed-pdf-bilingual-ocr",reader="pdfium",source_sha256=mixed_digest,
+                   native_marker=True,arabic_marker=True,english_numeric_marker=True,review_only=True)
         if boq_workflow_gui:
             for name,digest in boq_digests.items():
                 row=conn.execute("SELECT archive_relpath FROM file_versions WHERE source_path=? AND sha256=?",(str(project/name),digest)).fetchone()
