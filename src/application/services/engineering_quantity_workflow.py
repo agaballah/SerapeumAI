@@ -223,23 +223,39 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
     try:
         _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
         method_status=procedure_status(db,global_db,project_id,"U03")
+        governing_status={"state":"NOT_REQUESTED"}
         bound=(method_status.get("binding") or {}).get("source") if isinstance(method_status,dict) else None
         if governing_reference is not None and not isinstance(governing_reference,dict):
             method_status={**method_status,"state":"HOLD","holds":["Explicit governing reference contract is invalid."]}
         explicit_governing=governing_reference is not None
         gov_ref=governing_reference if explicit_governing else {"standard_id":selected_ref["standard_id"],"path":selected_ref["path"]}
         if bound:
+            if explicit_governing:
+                # In explicit dual-role mode the saved binding is authoritative
+                # for the method; the caller-supplied reference is governing.
+                selected_ref={**bound,"path":bound["locator"],"method_quote":bound.get("excerpt","")}
             try:
                 reference_roles=resolve_reference_roles(db,global_db,project_id,
                     governing_reference=gov_ref,
                     method_reference={"standard_id":bound["standard_id"],"path":bound["locator"]},
                     allow_same_source=not explicit_governing)
             except ValueError as exc:
-                method_status={**method_status,"state":"HOLD","holds":[str(exc)]}
+                try:
+                    governing_resolved=resolve_clause(db,global_db,project_id,"U03",gov_ref["standard_id"],gov_ref["path"])
+                    governing_status={"state":"BOUND_REVIEW_ONLY","source":governing_resolved}
+                    reference_roles={"governing":governing_status,
+                                     "method":{"state":"HOLD","holds":[str(exc)],"source":bound}}
+                except (ValueError,KeyError):
+                    governing_status={"state":"HOLD","holds":[str(exc)]}
+                    reference_roles={"governing":{"state":"HOLD","holds":[str(exc)]},
+                                     "method":{"state":method_status.get("state"),"source":bound}}
         else:
             reference_roles={"governing":{"state":"SELECTED","source":selected_ref},"method":{"state":"MISSING"}}
             if explicit_governing:
-                method_status={**method_status,"state":"HOLD","holds":["Explicit governing reference requires a saved method binding."]}
+                governing_status={"state":"HOLD","holds":["Explicit governing reference requires a saved method binding."]}
+                reference_roles["governing"]={"state":"HOLD","holds":governing_status["holds"]}
+        if explicit_governing and governing_status["state"]=="HOLD":
+            return finish("HOLD","Explicit governing reference is invalid or stale: "+"; ".join(governing_status["holds"]))
         if method_status["state"]=="BOUND_REVIEW_ONLY":
             bound=method_status["binding"]["source"]
             if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or

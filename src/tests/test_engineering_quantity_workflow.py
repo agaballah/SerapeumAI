@@ -201,14 +201,13 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         print("U03_BOUND_METHOD: selected synthetic fixture -> deterministic 30 m³, review-only/non-certifiable")
         stale_governing=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":"missing-locator"})["engineering_work_run"]
-        assert stale_governing["state"]=="PROPOSED" and stale_governing["request_envelope"]["method_authority"]=="HOLD" and stale_governing["can_govern_truth"] is False
+        assert stale_governing["state"]=="HOLD" and stale_governing["result"] is None and stale_governing["can_govern_truth"] is False
         newer=tmp_path/"synthetic-newer.txt"; newer.write_text("Room volume = length times width times height. Synthetic revised fixture.",encoding="utf-8")
         newer_id=StandardsDatabase(global_db.db_path).import_reference_document(str(newer),code="SYNTH-U03",edition="fixture-2027",region="Test",publisher="Synthetic test authority",source_type="PRACTICE",share_confirmed=True)["standard_id"]
         refs.pin_standard("offline",chosen["id"],global_db,newer_id)
         stale_method=run_mounted_chat_query(controller,"Tender calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":governing_loc})["engineering_work_run"]
         assert stale_method["can_govern_truth"] is False
-        assert stale_method["state"] in {"HOLD","PROPOSED"}
-        if stale_method["state"]=="PROPOSED": assert stale_method["request_envelope"]["method_authority"]=="HOLD"
+        assert stale_method["state"]=="HOLD" and stale_method["result"] is None
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         print("U03_STALE_ROLES: governing and method failures held independently; no approved facts")
     finally:
