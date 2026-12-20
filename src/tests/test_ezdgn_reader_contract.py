@@ -49,4 +49,6 @@ def test_pinned_public_fixtures_report_versioned_evidence(env_name, expected):
     else:
         assert result["units"] == [{"master": "m", "sub": "mm"}]
         assert "myTéxt" in result["text"]
+        assert result["models"][0]["global_origin_uor"] == (0.0, 0.0, 0.0)
+        assert "global_origin_master" not in result["models"][0]
         assert result["geometry"][2]["vertices_master"] == [(0.0, 1.0, 2.0), (3.0, 4.0, 5.0)]

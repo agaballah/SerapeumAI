@@ -26,7 +26,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
         metadata = [model.metadata for model in drawing.models]
         models = [{"name": m.name, "description": m.description, "dimension": m.dimension,
                    "master_unit": m.master_unit, "sub_unit": m.sub_unit,
-                   "global_origin_master": m.global_origin_uor,
+                   "global_origin_uor": m.global_origin_uor,
                    "extents_master": m.extents_master} for m in metadata]
         counts = Counter(getattr(entity.data, "kind", type(entity).__name__) for entity in entities)
         texts = [entity.data.text for entity in entities if getattr(entity.data, "text", None)]
@@ -58,7 +58,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
         "units": units,
         "models": models,
         "geometry": geometry,
-        "global_origin_uor": (models[0]["global_origin_master"] if models else None),
+        "global_origin_uor": (models[0]["global_origin_uor"] if models else None),
         "global_origin_master": None,
         "unsupported_count": len(getattr(drawing, "unsupported_elements", ())),
     }
