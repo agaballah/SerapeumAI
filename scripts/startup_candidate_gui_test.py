@@ -1163,6 +1163,8 @@ def exercise_procedure_gui(proc,main,db,cycle):
                          "selected reference search field",20)
         click(coords=(query_label[0]+220,query_label[1])); send_keys("Synthetic practice",with_spaces=True)
         send_keys("{ENTER}")
+        click(coords=wait(lambda:locate_grouped_text(govdlg,"Choose governing clause",cycle+"-governing-choices"),
+                          "open explicit governing clause options",20))
         wait(lambda:locate_grouped_text(govdlg,"Choose Synthetic method",cycle+"-governing-method-option"),
              "separate method search result",20)
         practice_option=wait(lambda:locate_grouped_text(govdlg,"Choose Synthetic practice",cycle+"-governing-practice-option"),

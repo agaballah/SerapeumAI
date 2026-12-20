@@ -239,6 +239,7 @@ class DocumentsPage(BasePage):
                 state.configure(text="Project changed. Reopen selected references.")
                 return
             manager.clear_governing_reference(project)
+            picker.pack_forget()
             state.configure(text="Governing clause cleared.")
 
         def use_result(index):
@@ -254,6 +255,7 @@ class DocumentsPage(BasePage):
                 resolve_clause(mounted,self.controller.global_db,project,"U03",
                                selected["standard_id"],selected["path"])
                 manager.set_governing_reference(project,selected["standard_id"],selected["path"])
+                picker.pack_forget()
                 state.configure(text=f"Governing clause selected: {selected['title']} | Edition {selected['edition']} | {selected['path']}")
             except (ValueError, KeyError, OSError) as exc:
                 state.configure(text=f"Governing clause not selected: {exc}")
@@ -261,7 +263,16 @@ class DocumentsPage(BasePage):
         btns=ctk.CTkFrame(dlg); btns.pack(padx=12,pady=2,anchor="w")
         ctk.CTkButton(btns,text="Clear governing clause",command=clear_governing).pack(side="left",padx=3)
         picker=ctk.CTkScrollableFrame(dlg,height=115)
+        def open_governing_choices():
+            if not same_project():
+                state.configure(text="Project changed. Reopen selected references.")
+            elif not picker.winfo_children():
+                state.configure(text="Search selected references before choosing a clause.")
+            else:
+                picker.pack(fill="x",padx=12,pady=3,before=result)
+
         def search():
+            picker.pack_forget()
             result_rows.clear()
             for child in picker.winfo_children():
                 child.destroy()
@@ -283,12 +294,8 @@ class DocumentsPage(BasePage):
             text="\n\n".join(f"{r['standard_title']} | Edition {r['edition']} | {r['publisher']} | {r['region']}\n"
                 f"{r['path']} | {r['quality']} | {r['reference_status']}\nSHA-256: {r['source_sha256']}\n{r['text']}" for r in rows)
             result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
-            if picker.winfo_children():
-                picker.pack(fill="x",padx=12,pady=3,before=result)
-            else:
-                picker.pack_forget()
-
         ctk.CTkButton(btns,text="Search references",command=search).pack(side="left",padx=3)
+        ctk.CTkButton(btns,text="Choose governing clause",command=open_governing_choices).pack(side="left",padx=3)
         field.bind("<Return>",lambda _event:search())
         result.pack(fill="both",expand=True,padx=12,pady=8)
 
