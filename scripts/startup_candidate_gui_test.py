@@ -347,7 +347,7 @@ def visible_revision_row(label, name, digest):
     match = re.fullmatch(r"([^\[]+)\s*\[([0-9a-f]{6,8})\]", text)
     if not match:
         return False
-    displayed, expected = match[1].strip(), digest[:8].lower()
+    displayed, row_digest, expected = match[1].strip(), match[2].lower(), digest[:8].lower()
     want = name.casefold()
     # OCR may drop one repeated glyph (e.g. smalltest -> smaltest); this is
     # locator-only tolerance, while the opened inspector proves exact identity.
@@ -357,7 +357,7 @@ def visible_revision_row(label, name, digest):
     # e.g. the actual [6a8dff49] appears as [6a8df49]. Do not accept a
     # different hex glyph, the search box, or another filename.
     canonical = lambda value: re.sub(r"([0-9a-f])\1+", r"\1", value)
-    return displayed == expected or canonical(displayed) == canonical(expected)
+    return row_digest == expected or canonical(row_digest) == canonical(expected)
 
 
 def locate_grouped_text(w, text, stage_name):
