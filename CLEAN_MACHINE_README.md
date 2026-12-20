@@ -4,20 +4,22 @@
 
 ## Entry conditions
 
-- The [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md) identifies the exact candidate, accepted GUI proof and permission to run the controlled trial. The last known candidate failed at Inspector clipping, before mounted output-folder proof.
+- The [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md) identifies the exact candidate, accepted GUI proof and permission to run the controlled trial. This is a last-stage trial and not authorized by a successful hosted job. Verify all app-owned prerequisites first.
 - Pin source commit, exact setup or portable/companion assets, hashes and dependency/license disposition. Do not mix assets from different runs or tags.
 - Use a disposable clean Windows installation without developer Python, Git, global Tesseract, or a preconfigured provider. Use a standard user, disconnected network, and a separate backup destination. If a required local model is pre-staged, record its identity and approved source separately.
 - Use synthetic/permissioned project files and a known expected engineering result. Do not upload project evidence to public CI or support records.
+
+The hosted installer proof covers occupied-target refusal and narrowly scoped uninstall, not full teardown or a clean device. Internal candidate payload remains by design.
 
 ## Checks
 
 | Order | Verify |
 | --- | --- |
 | 1. Install and launch | Verify the offline kit hash; install for the current user; start without requiring global tools or a network login. Record Windows build, resolution/scaling and package identity. |
-| 2. Workspace | Open a copy of the project. Preserve original paths and compare hashes. Check Working and Deliverables are distinct and excluded as automatic intake sources. Open and close Inspector; its contents and controls must fit without obscuring normal work. |
+| 2. Workspace | Open a copy of the project. Preserve original paths and compare hashes. Check Working and Deliverables are distinct and excluded as automatic intake sources. Disclose each unreadable source; wait for the intake gate and configure the role and stage before engineering work. Open and close Inspector; its contents and controls must fit without obscuring normal work. |
 | 3. Evidence and OCR | Read an ordinary PDF and a known Arabic/English scan with available local OCR. Open exact original/version, record correct source location, retain review-only classification where appropriate. |
 | 4. Work and review | Execute one authorized supported case through result, source, method and user decision. A draft belongs in Working; a reviewed dossier belongs in Deliverables. Reference claims need exact editions and evidence. A stage review is not construction sign-off. Record any blocked/missing/model path rather than inventing a result. |
-| 5. Reopen and restore | Verify the result and review after reopening; restore a separate backup to an empty folder and verify exact sources/output without replay. Confirm no original file changed. |
+| 5. Reopen and restore | Verify the result and review after reopening; restore a separate backup to an empty folder and verify exact sources/output without replay. Confirm no original file changed. Switch between two projects: use the same installation reference library while each project retains its own context and pins. |
 | 6. Decision | Save actual observations and expected results under the exact candidate in the execution plan. Clean-machine PASS is not a release or user/product acceptance by itself. |
 
 The older v0.3 harness, asset checksum expectations and archived release reports are available from its [tag](https://github.com/agaballah/SerapeumAI/releases/tag/v0.3-colleague-test) and [repository reconciliation](docs/internal/GITHUB_AUTHORITY_CLEANUP_PLAN.md). Keep the legacy diagnostics as evidence, not as directions to publish that build again.

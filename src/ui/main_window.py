@@ -915,9 +915,13 @@ class MainApp(ctk.CTk):
             prefix = "حصر الملفات غير مكتمل" if self._shell_arabic else "File inventory incomplete"
         if candidates:
             prefix += "\n" + Path(candidates[0].path).name
+        paused = self._intake.pause_event.is_set()
+        if paused:
+            pause_caption = "القراءة التلقائية متوقفة" if self._shell_arabic else "Automatic intake paused"
+            prefix = pause_caption + "\n" + prefix
         detail_hint = "اضغط للتفاصيل" if self._shell_arabic else "click for details"
         self.lbl_intake.configure(text=f"{prefix} ({detail_hint})",
-            fg="green" if readiness.chat_ready else "orange")
+            fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready else "orange"))
         self.intake_progress.grid()
         self.intake_progress.stop()
         if readiness.enumerated:
@@ -980,7 +984,15 @@ class MainApp(ctk.CTk):
             if self._auto_after:
                 self._safe_after_cancel(self._auto_after)
                 self._auto_after = None
-            self.lbl_intake.configure(text='Automatic intake paused', fg=Theme.TEXT_MUTED)
+            if self._intake_progress_after:
+                self._safe_after_cancel(self._intake_progress_after)
+                self._intake_progress_after = None
+            if self._last_intake_result:
+                self._refresh_intake_progress()
+            else:
+                caption = "القراءة التلقائية متوقفة" if self._shell_arabic else "Automatic intake paused"
+                self.lbl_intake.configure(text=caption, fg=Theme.TEXT_MUTED)
+                self.intake_progress.stop()
 
     @safe_ui_command("Project Sync Error")
     def _run_full_scan(self):

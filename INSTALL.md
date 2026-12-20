@@ -1,6 +1,6 @@
 # Install and run SerapeumAI
 
-**No current MVP trial installer has been approved for delivery.** The [current Windows verification](https://github.com/agaballah/SerapeumAI/actions/runs/50536540470) passed all 11 hosted jobs, including the Technical Inspector, exact revisions, project output and recovery. This is not acceptance on a clean offline engineer laptop or distribution approval. See the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
+**No current MVP trial installer has been approved for delivery.** Hosted Windows verified [project switching, selected-source review, and independent project recovery](https://github.com/agaballah/SerapeumAI/actions/runs/50644740749/job/156273898945). This is not acceptance on a clean offline engineer laptop or distribution approval. See the [current execution gate](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md). [Historical packages](RELEASE_NOTES.md) are not substitutes.
 
 ## When a verified Windows trial is cleared
 
@@ -9,6 +9,8 @@
 3. Open a disposable project folder with copies of authorized originals. Review the intake results and set Project Context before engineering work. Do not use the only copy of a live project. Confirm that the originals remain in place, the candidate separates Working from Deliverables, and Inspector is readable but not needed for ordinary tasks. Keep reviewed stage records separate from any approval for construction.
 4. Test one source-to-reviewed-output workflow, then close and reopen; verify an independent backup restores into a separate folder. The backup is not a backup of the global reference library or local model.
 5. The app can ingest and inspect without a model. Model-backed work requires the supported and configured local provider/model. Use approved local assets; if unavailable, stop the affected model-backed task, not all document work. The old release's prerequisites are not proof for this candidate.
+
+The [hosted isolated installer proof](https://github.com/agaballah/SerapeumAI/actions/runs/50646112839/job/156278310401) verifies refusal over an occupied folder and a scoped uninstall that preserves project files and app state. The candidate does not perform a full cleanup: it deliberately retains internal components and project data. No installer is cleared for redistribution.
 
 ## Source development
 
