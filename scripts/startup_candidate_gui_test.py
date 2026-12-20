@@ -236,12 +236,12 @@ if exact_inspector_gui:
         (project/name).write_bytes(sample)
         inspector_sources["public_ifc"]=(name,digest)
     if dgn_fixtures:
-        for tag, name, expected in (("dgn_v7", "smalltest.dgn", 4), ("dgn_v8", "test_dgnv8.dgn", 34)):
+        for tag, name in (("dgn_v7", "smalltest.dgn"), ("dgn_v8", "test_dgnv8.dgn")):
             src=dgn_fixtures/name
             digest=hashlib.sha256(src.read_bytes()).hexdigest()
-            target=project/name
-            shutil.copy2(src,target)
+            shutil.copy2(src,project/name)
             inspector_sources[tag]=(name,digest)
+    if public_ifc_source:
         entities={row:(typ.decode().lower(),guid.decode()) for row,typ,guid in re.findall(
             rb"(?im)^[ \t]*#(\d+)\s*=\s*(IFCDOOR|IFCWINDOW|IFCWALLSTANDARDCASE)\s*\(\s*\x27([^\x27]+)\x27",sample)}
         storeys={row:guid.decode() for row,guid in re.findall(
@@ -789,8 +789,11 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     native=json.loads(pages[0][1]).get("native_ezdgn", {})
                     assert native.get("reader") == "ezdgn" and native.get("status") == "read_only"
                     assert native.get("entity_count") == (4 if tag=="dgn_v7" else 34)
+                    assert native.get("source_sha256") == digest
                     if tag=="dgn_v7": assert native.get("units") == "mu" and "Demo Text" in native.get("text", [])
-                    else: assert native.get("units") == [{"master":"m","sub":"mm"}] and "myTéxt" in native.get("text", [])
+                    else:
+                        assert native.get("units") == [{"master":"m","sub":"mm"}] and "myTéxt" in native.get("text", [])
+                        assert any(g.get("kind")=="LINE" and g.get("vertices_master")==[[0.0,1.0,2.0],[3.0,4.0,5.0]] for g in native.get("geometry", []))
                 if tag=="hold":
                     assert row[1]=="PARTIAL"
                 table={"old_pdf":"pdf_pages","new_pdf":"pdf_pages","xlsx":"register_rows",
