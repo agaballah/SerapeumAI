@@ -2007,6 +2007,25 @@ def exercise_initial_intake_gate(proc, main):
     record("project-intake-initial-chat-gate", empty_held=True, unusable_only_held=True,
            unknown_format_disclosed=True, extraction_failure_disclosed=True,
            exact_usable_source_unlocks=True, no_request_dispatched_while_held=True)
+    # Keep the changed file intentionally unindexed to make the current-byte
+    # hold deterministic, regardless of the runner's scan speed.
+    click(coords=wait(lambda: locate_text(main,"Auto-Ingest","readiness-auto"),"Auto-Ingest",20))
+    wait(lambda: visible("Automatic intake paused", "readiness-paused"), "pause automatic intake", 20)
+    usable.write_bytes(b"New revision of the readiness fixture; not imported.")
+    query="Tender calculate room volume from known-source.txt."
+    attach=wait(lambda: locate_text(main,"Attach","readiness-changed-attach"),"Attach control",20)
+    send=wait(lambda: locate_text(main,"Send","readiness-changed-send"),"Send control",20)
+    click(coords=((attach[0]+send[0])//2,attach[1]))
+    send_keys("^a")
+    send_keys(query, with_spaces=True, pause=0.01)
+    send_keys("{ENTER}")
+    wait(lambda: visible("waiting to be read", "readiness-stale-held"), "exact changed source held", 25)
+    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+        assert not conn.execute("SELECT 1 FROM engineering_work_runs WHERE query=?", (query,)).fetchone()
+        actual=conn.execute("SELECT file_hash FROM documents WHERE abs_path=?",(str(usable),)).fetchone()
+        assert actual and actual[0]==hashlib.sha256(payload).hexdigest(),actual
+    record("project-intake-changed-source-held", old_version_retained=True,
+           exact_query_not_dispatched=True, chat_remains_open=True)
     click(coords=wait(lambda: locate_text(main,"Close Project","readiness-close"),"Close Project",25))
     picker=wait(lambda: window(proc.pid,"Select SerapeumAI Project Folder"),"project switch folder picker",25)
     picker.set_focus()

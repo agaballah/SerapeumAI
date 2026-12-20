@@ -31,6 +31,16 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     project_id = getattr(controller, "active_project_id", None)
     db = getattr(controller, "db", None)
 
+    project_root = getattr(controller, "project_root", None)
+    if project_id and db is not None and project_root:
+        from src.application.services.request_source_readiness import explicit_project_source_hold
+        reason = explicit_project_source_hold(
+            db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ())
+        )
+        if reason:
+            return {"answer": reason, "citations": [], "support_facts": [],
+                    "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
+
     # ── CAD intent shortcut (Iter-4 desktop wiring) ─────────────────
     # CAD questions are answered deterministically from project
     # `cad_*` tables; we never invent structural facts in the LLM.

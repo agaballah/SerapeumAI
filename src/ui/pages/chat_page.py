@@ -338,8 +338,11 @@ class ChatPage(BasePage):
         if self.controller.orchestrator:
             request_token = self._chat_session_token
             request_project_id = getattr(self.controller, "active_project_id", None)
+            intake = getattr(self.controller, "_last_intake_result", None) or {}
             mounted=SimpleNamespace(active_project_id=request_project_id,db=self.controller.db,
-                                    orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None))
+                                    orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None),
+                                    project_root=getattr(self.controller,"project_root",None),
+                                    intake_observed_paths=tuple(intake.get("inventory", ())))
             cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
             if cancel:
                 self._engineering_cancel=cancel

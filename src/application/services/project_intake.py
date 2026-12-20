@@ -8,7 +8,6 @@ import uuid
 import json
 from pathlib import Path
 
-from src.application.jobs.ingest_file_job import IngestFileJob
 from src.infra.persistence.original_archive import sha256_file
 
 SOURCE_EXTENSIONS = frozenset(
@@ -84,6 +83,8 @@ class ProjectIntake:
         self.stop_event.set()
 
     def scan(self, *, manual=False):
+        from src.application.jobs.ingest_file_job import IngestFileJob
+
         def stopped():
             return self.stop_event.is_set() or (not manual and self.pause_event.is_set())
         db = self.manager.db_manager
