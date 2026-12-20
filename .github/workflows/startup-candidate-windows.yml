@@ -657,6 +657,42 @@ jobs:
           } finally {
             if (!$running.HasExited) { $null=$running.CloseMainWindow(); if (!$running.WaitForExit(12000)) { Stop-Process -Id $running.Id -Force } }
           }
+      - name: Verify occupied-target refusal and scoped uninstall
+        shell: pwsh
+        run: |
+          # Disposable synthetic fixtures only. Never invoke uninstall on a real workstation or project.
+          $setup=(Resolve-Path SerapeumAI-Setup-Offline-Candidate.exe).Path
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-offline-install-evidence'
+          $project=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'serapeum-standalone-project-evidence')
+          $state=New-Item -ItemType Directory -Force (Join-Path $dest '.serapeum')
+          $projectFile=Join-Path $project.FullName 'original.txt'
+          $stateFile=Join-Path $state.FullName 'state-sentinel.txt'
+          Set-Content -LiteralPath $projectFile -Value 'synthetic original must survive'
+          Set-Content -LiteralPath $stateFile -Value 'synthetic installation state must survive'
+          $projectHash=(Get-FileHash -LiteralPath $projectFile).Hash
+          $stateHash=(Get-FileHash -LiteralPath $stateFile).Hash
+          $app=Join-Path $dest 'SerapeumAI.exe'
+          $exeHash=(Get-FileHash -LiteralPath $app).Hash
+          $refused=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($refused.ExitCode -ne 3) { throw "Occupied install folder must return 3, not $($refused.ExitCode)" }
+          if ((Get-FileHash -LiteralPath $app).Hash -ne $exeHash) { throw "Existing EXE was modified" }
+          if ((Get-FileHash -LiteralPath $stateFile).Hash -ne $stateHash) { throw "Existing local state was modified" }
+          $uninstall=Join-Path $dest 'Uninstall-SerapeumAI.exe'
+          # NSIS launches its uninstaller in a temp directory. _?= pins the
+          # disposable root so Start-Process waits for the uninstall itself.
+          $p=Start-Process -FilePath $uninstall -ArgumentList "/S _?=$dest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Scoped uninstall failed: $($p.ExitCode)" }
+          if ((Test-Path -LiteralPath $app) -or (Test-Path -LiteralPath (Join-Path $dest 'optional_tools/tesseract'))) {
+            throw "Scoped uninstall left the EXE or app-only OCR payload"
+          }
+          if ((Get-FileHash -LiteralPath $projectFile).Hash -ne $projectHash -or
+              (Get-FileHash -LiteralPath $stateFile).Hash -ne $stateHash) {
+            throw "Scoped uninstall changed project originals or local state"
+          }
+          if (!(Test-Path -LiteralPath (Join-Path $dest '_internal'))) { throw "Unexpected recursive application removal" }
+          [ordered]@{occupied_target_refused=$true;installed_exe_preserved_on_refusal=$true;scoped_uninstall=$true;
+            external_project_unchanged=$true;application_state_unchanged=$true;internal_payload_deliberately_retained=$true} |
+            ConvertTo-Json | Out-File offline-setup-safe-uninstall-proof.json -Encoding utf8
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -664,5 +700,6 @@ jobs:
           path: |
             offline-setup-proof.json
             offline-setup-ocr-proof.json
+            offline-setup-safe-uninstall-proof.json
             offline-setup-startup.log
           retention-days: 5
