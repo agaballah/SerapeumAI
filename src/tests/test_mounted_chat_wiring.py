@@ -41,7 +41,7 @@ def test_mounted_chat_runtime_calls_orchestrator_with_active_project_and_no_snap
 
     result = run_mounted_chat_query(controller, "SCOPE")
 
-    assert orch.calls == [{"query": "SCOPE", "project_id": "ProjectA", "snapshot_id": None, "governing_reference": None}]
+    assert orch.calls == [{"query": "SCOPE", "project_id": "ProjectA", "snapshot_id": None}]
     assert result["answer"] == "This project includes demo scope work."
     assert "## Trusted Facts" in result["answer_presentation"]["details_copy_text"]
     assert "## Extracted Evidence" in result["answer_presentation"]["details_copy_text"]

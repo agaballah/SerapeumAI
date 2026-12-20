@@ -283,9 +283,9 @@ class DocumentsPage(BasePage):
             text="\n\n".join(f"{r['standard_title']} | Edition {r['edition']} | {r['publisher']} | {r['region']}\n"
                 f"{r['path']} | {r['quality']} | {r['reference_status']}\nSHA-256: {r['source_sha256']}\n{r['text']}" for r in rows)
             result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
-            if picker.winfo_children() and not picker.winfo_manager():
+            if picker.winfo_children():
                 picker.pack(fill="x",padx=12,pady=3,before=result)
-            elif not picker.winfo_children() and picker.winfo_manager():
+            else:
                 picker.pack_forget()
 
         ctk.CTkButton(btns,text="Search references",command=search).pack(side="left",padx=3)

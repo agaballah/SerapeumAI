@@ -63,7 +63,10 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     job_manager = getattr(controller, "job_manager", None)
     from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
     def answer():
-        return orchestrator.answer_question(query=query,project_id=project_id,snapshot_id=None,governing_reference=governing_reference)
+        args = {"query": query, "project_id": project_id, "snapshot_id": None}
+        if governing_reference is not None:
+            args["governing_reference"] = governing_reference
+        return orchestrator.answer_question(**args)
     try:
         with engineering_control(cancel,progress):
             if job_manager and hasattr(job_manager, "interactive_session"):
