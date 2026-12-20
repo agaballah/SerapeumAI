@@ -66,6 +66,13 @@ jobs:
           if ($pdfNotice.Count -ne 1 -or $pdfNotice[0].sha256 -ne $sourceNoticeHash) {
             throw "PyMuPDF notice is absent from the exact ZIP or differs from the source copy."
           }
+          foreach ($name in @('COPYING', 'COPYING.LESSER')) {
+            $ifcNotice = @($receipt.notice_files | Where-Object { $_.path -eq "SerapeumAI_Portable/third_party/IfcOpenShell-0.8.5/$name" })
+            $ifcSourceHash = (Get-FileHash "packaging/third_party/IfcOpenShell-0.8.5/$name").Hash
+            if ($ifcNotice.Count -ne 1 -or $ifcNotice[0].sha256 -ne $ifcSourceHash) {
+              throw "IfcOpenShell notice $name is absent from the exact ZIP or differs from the source copy."
+            }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: startup-candidate-dependency-evidence

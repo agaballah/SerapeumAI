@@ -58,6 +58,15 @@ $PackageRoot = Split-Path -Parent $ExePath
 foreach ($notice in @("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $notice) -Destination (Join-Path $PackageRoot $notice) -Force
 }
+$IfcNoticeDir = Join-Path $PackageRoot "third_party\IfcOpenShell-0.8.5"
+New-Item -ItemType Directory -Force -Path $IfcNoticeDir | Out-Null
+foreach ($notice in @("COPYING", "COPYING.LESSER")) {
+    $source = Join-Path $RepoRoot "packaging\third_party\IfcOpenShell-0.8.5\$notice"
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "Missing pinned upstream IfcOpenShell notice: $notice"
+    }
+    Copy-Item -LiteralPath $source -Destination (Join-Path $IfcNoticeDir $notice) -Force
+}
 $PdfNoticeDir = Join-Path $PackageRoot "third_party\PyMuPDF-2.3"
 New-Item -ItemType Directory -Force -Path $PdfNoticeDir | Out-Null
 Copy-Item -LiteralPath $PdfNotice -Destination (Join-Path $PdfNoticeDir "COPYING") -Force
