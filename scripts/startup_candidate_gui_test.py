@@ -1145,6 +1145,68 @@ def exercise_reference_gui(proc,main,db,cycle):
     assert set(receipts())=={"2024","2026","UNKNOWN"}
     assert len(selected())==2 and [i["status"] for i in selected()]==["SUPERSEDED","SELECTED"]
     record("reference-isolation-authority-retained",cycle=cycle,editions=3,selected="2026",held="UNKNOWN",private_excluded=True)
+    if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_SHARED_SWITCH")=="1":
+        original_db=db
+        library_before=global_path.stat()
+        original_refs=receipts()
+        alternate=evidence.parent/"Reference_Project_B"
+        alternate.mkdir()
+        (alternate/"b-only.txt").write_text("Synthetic B-only project source.",encoding="utf-8")
+
+        def mount_other(folder, tag):
+            click(coords=wait(lambda:locate_text(main,"Dashboard",tag+"-dashboard"),"Dashboard before switch",25))
+            click(coords=wait(lambda:locate_text(main,"Close Project",tag+"-close"),"Close Project",25))
+            choose_folder(proc,"Select SerapeumAI Project Folder",folder,tag)
+            opened=wait(lambda:next(iter((folder/".serapeum").glob("serapeum_*.sqlite3")),None),"project database after switch",35)
+            wait(lambda:locate_text(main,"Project: "+folder.name,tag+"-opened"),"exact active project status",25)
+            return opened
+
+        db=mount_other(alternate,"shared-b")
+        assert db!=original_db and not selected(), db
+        click(coords=wait(lambda:locate_text(main,"Chat","shared-b-chat") or
+                          locate_grouped_text(main,"Expert Chat","shared-b-expert"),"B Chat",25))
+        wait(lambda:locate_grouped_text(main,"Project chat ready","shared-b-chat-ready"),"B has source, but context still missing",40)
+        attach=wait(lambda:locate_text(main,"Attach","shared-b-attach"),"Attach",25)
+        send=wait(lambda:locate_text(main,"Send","shared-b-send"),"Send",25)
+        click(coords=((attach[0]+send[0])//2,attach[1]))
+        send_keys("Calculate room volume for project B.",with_spaces=True,pause=0.01)
+        send_keys("{ENTER}")
+        wait(lambda:locate_grouped_text(main,"Set Project Context","shared-b-context-held"),"missing context refuses engineering work",25)
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert not conn.execute("SELECT 1 FROM engineering_work_runs").fetchone()
+        click(coords=wait(lambda:locate_text(main,"Dashboard","shared-b-back"),"B Dashboard",25))
+        click(coords=wait(lambda:locate_text(main,"Project Context","shared-b-context"),"B Project Context",25))
+        dlg=wait(lambda:window(proc.pid,"Project engineering context"),"B context dialog",25)
+        dlg.set_focus()
+        wait(lambda:locate_text(dlg,"No saved context","shared-b-context-empty"),"B must not inherit A context",20)
+        for name in ("Technical Consultant","Str","DESIGN"):
+            click(coords=wait(lambda:locate_grouped_text(dlg,name,"shared-b-context-option"),"B "+name,20))
+        for label,value in (("Enter project substage","Design development"),("Enter context reason","Shared library GUI fixture")):
+            click(coords=wait(lambda:locate_text(dlg,label,"shared-b-context-entry"),"B "+label,20))
+            send_keys(value,with_spaces=True,pause=0.01)
+        click(coords=wait(lambda:locate_text(dlg,"Save context revision","shared-b-context-save"),"B save context",20))
+        wait(lambda:not window(proc.pid,"Project engineering context"),"B context saved",25)
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert conn.execute("SELECT revision,role,discipline,stage,substage FROM engineering_project_contexts").fetchall()==[
+                (1,"Technical Consultant","Str","DESIGN","Design development")]
+        click(coords=wait(lambda:locate_text(main,"Documents","shared-b-docs"),"B Documents",25))
+        click(coords=wait(lambda:locate_text(main,"Reference library","shared-b-library"),"B reference library",20))
+        pin("2024")
+        search("BLUE-24")
+        assert receipts()==original_refs
+        db=mount_other(project,"shared-a-return")
+        assert db==original_db and check_selected("2026") and inspect_context(db)
+        click(coords=wait(lambda:locate_text(main,"Documents","shared-a-return-docs"),"A Documents",25))
+        search("GREEN-26")
+        stat_now=global_path.stat()
+        assert (stat_now.st_ino,stat_now.st_dev)==(library_before.st_ino,library_before.st_dev)
+        assert receipts()==original_refs
+        with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+            assert not conn.execute("SELECT 1 FROM file_versions WHERE source_path LIKE '%Reference_Project_B%'").fetchone()
+        record("mounted-shared-library-a-b-a",a_edition="2026",b_edition="2024",
+               one_installation_library=True,distinct_project_databases=True,
+               independent_engineering_contexts=True,engineering_request_without_context_held=True)
+
     click(coords=wait(lambda:locate_text(main,"Dashboard",cycle+"-reference-dashboard"),"Dashboard",25))
 
 def exercise_procedure_gui(proc,main,db,cycle):

@@ -281,6 +281,7 @@ jobs:
         shell: pwsh
         run: |
           $env:SERAPEUM_REFERENCE_GUI="1"
+          $env:SERAPEUM_VERIFY_SHARED_SWITCH="1"
           $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI="1"
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence --sync
