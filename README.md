@@ -2,7 +2,7 @@
 
 **A local Windows workspace for individual engineers.** Open an existing project folder, inspect the exact document revision, and review a calculation or comparison against its sources. SerapeumAI prepares the evidence; the engineer makes the decision.
 
-**Current status: development candidate. No approved MVP download.** The [current Windows verification](https://github.com/agaballah/SerapeumAI/actions/runs/50536540470) passed all 11 hosted jobs, including the Technical Inspector, exact-revision display, and project recovery. Independent offline engineer acceptance and redistribution are still open. [Historical releases](RELEASE_NOTES.md) are not the current MVP. [Installation status](INSTALL.md) · [Development scope](docs/internal/SERAPEUMAI_DEVELOPMENT_PLAN.md) · [Acceptance evidence](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md)
+**Current status: development candidate. No approved MVP download.** The [current Windows verification](https://github.com/agaballah/SerapeumAI/actions/runs/50620114699) passed all 11 hosted jobs, including exact-revision inspection, governing-clause selection and clear, selected-reference excerpts, five versioned workflow-method bindings and two policy bindings, and project recovery. Independent offline engineer acceptance and redistribution are still open. [Historical releases](RELEASE_NOTES.md) are not the current MVP. [Installation status](INSTALL.md) · [Development scope](docs/internal/SERAPEUMAI_DEVELOPMENT_PLAN.md) · [Acceptance evidence](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md)
 
 ## What the app does
 
