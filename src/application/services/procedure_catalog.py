@@ -109,6 +109,19 @@ def resolve_clause(db,global_db,project_id,target,standard_id,locator):
             "excerpt":text,"quality":clause.get("quality"),"authority":"ENGINEER_SELECTED_SOURCE_REVIEW_ONLY"}
 
 
+def resolve_reference_roles(db, global_db, project_id, *, governing_reference, method_reference,
+                            target="U03", allow_same_source=False):
+    """Resolve explicit governing and method roles independently."""
+    resolved={}
+    for role, ref in (("governing", governing_reference), ("method", method_reference)):
+        if not isinstance(ref, dict) or not ref.get("standard_id") or not ref.get("path"):
+            raise ValueError(f"Missing explicit {role} reference role")
+        resolved[role]=resolve_clause(db,global_db,project_id,target,ref["standard_id"],ref["path"])
+    if not allow_same_source and (resolved["governing"]["standard_id"],resolved["governing"]["locator"]) == (resolved["method"]["standard_id"],resolved["method"]["locator"]):
+        raise ValueError("Governing and method roles require separate explicit establishment")
+    return resolved
+
+
 def _decode(row):
     if not row: return None
     result=dict(row)

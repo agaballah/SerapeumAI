@@ -6,7 +6,7 @@ from src.application.jobs.ingest_file_job import IngestFileJob
 from src.infra.persistence.database_manager import DatabaseManager
 from src.reference_service.reference_manager import ReferenceManager
 from src.application.services.engineering_context import set_engineering_context
-from src.application.services.procedure_catalog import adopt,status,PROCEDURES,POLICY_TARGETS
+from src.application.services.procedure_catalog import adopt,status,resolve_reference_roles,PROCEDURES,POLICY_TARGETS
 
 
 def test_project_policy_and_all_five_method_bindings(tmp_path):
@@ -41,6 +41,12 @@ def test_project_policy_and_all_five_method_bindings(tmp_path):
         adopt(project,global_db,"A","ETHICS",*ethics,reason="fixture",confirmed=True)
         assert status(project,global_db,"A","U03")["state"]=="HOLD"
         adopt(project,global_db,"A","PRACTICE",*practice,reason="fixture",confirmed=True)
+        roles=resolve_reference_roles(project,global_db,"A",
+            governing_reference={"standard_id":practice[0],"path":practice[1]},
+            method_reference={"standard_id":method[0],"path":method[1]})
+        assert roles["governing"]["standard_id"]==practice[0] and roles["method"]["standard_id"]==method[0]
+        with pytest.raises(ValueError,match="Missing explicit governing"):
+            resolve_reference_roles(project,global_db,"A",governing_reference={},method_reference={"standard_id":method[0],"path":method[1]})
         for u,spec in PROCEDURES.items():
             assert all(spec.get(k) for k in ("purpose","inputs","tools","outputs","checks","holds","allowed_assumptions","roles","disciplines","stages"))
             row=adopt(project,global_db,"A",u,*method,reason="synthetic procedure acceptance",confirmed=True)
@@ -50,6 +56,8 @@ def test_project_policy_and_all_five_method_bindings(tmp_path):
         # Project change / reference supersession invalidates old method receipts.
         newer=import_source("METHOD","TECHNIQUE","2026","Synthetic method revised 2026.")
         assert all(status(project,global_db,"A",u)["state"]=="HOLD" for u in PROCEDURES)
+        with pytest.raises(ValueError,match="not selected"):
+            resolve_reference_roles(project,global_db,"A",governing_reference={"standard_id":practice[0],"path":practice[1]},method_reference={"standard_id":method[0],"path":method[1]})
         adopt(project,global_db,"A","U03",*newer,reason="updated synthetic method",confirmed=True)
         assert status(project,global_db,"A","U03")["state"]=="BOUND_REVIEW_ONLY"
         assert project.execute("SELECT COUNT(*) FROM engineering_procedure_bindings WHERE target='U03'").fetchone()[0]==2
