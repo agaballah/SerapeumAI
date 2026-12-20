@@ -145,7 +145,7 @@ class AgentOrchestrator:
         if revision_intent(query):
             return run_revision_workflow(self.db,self.global_db,project_id,query)
         if requirement_intent(query):
-            return run_requirement_workflow(self.db,self.global_db,self.llm,project_id,query)
+            return run_requirement_workflow(self.db,self.global_db,self.llm,project_id,query,governing_reference=governing_reference)
         from src.application.services.engineering_quantity_workflow import calculation_intent,run_quantity_workflow
         if calculation_intent(query):
             return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,governing_reference=governing_reference)

@@ -12,7 +12,7 @@ from src.application.services.engineering_request import EngineeringRequest
 from src.application.services.engineering_context import get_engineering_context,validate_current_context,require_same_context
 from src.application.services.engineering_quantity_workflow import project_phases,_validate_bound_inputs
 from src.application.services.file_inspector_presentation import verified_inspector_archive
-from src.application.services.procedure_catalog import status as procedure_status
+from src.application.services.procedure_catalog import resolve_clause,status as procedure_status
 from src.reference_service.reference_manager import ReferenceManager
 
 MAX_LINES=1500
@@ -227,14 +227,36 @@ def _requirement_issue(project_text,reference_text):
             "issues":differences,"decision":"UNRESOLVED","can_govern_truth":False,
             "comparison_scope":"LITERAL_TEXT_AND_LIKE_UNIT_NUMBERS_ONLY"}
 
-def run_requirement_workflow(db,global_db,llm,project_id,query):
+def _exact_governing_clause(db,global_db,project_id,choice):
+    if not isinstance(choice,dict) or not choice.get("standard_id") or not choice.get("path"):
+        raise ValueError("An explicit governing standard ID and clause locator are required.")
+    source=resolve_clause(db,global_db,project_id,"U01",choice["standard_id"],choice["path"])
+    if source["source_type"] not in {"CODE","STANDARD","MANUAL"}:
+        raise ValueError("The selected review method is not a governing requirement source.")
+    meta=json.loads(global_db.get_standard(source["standard_id"])["meta"])
+    return {**source,"path":source["locator"],"text":source["excerpt"],
+            "standard_title":source["code"],"source_path":meta["source_path"],
+            "reference_status":"PROJECT_SELECTED_REVIEW_ONLY"}
+
+
+def _review_method_role(method):
+    binding=method.get("binding") or {}
+    return {"state":method["state"],"binding_id":binding.get("binding_id"),
+            "source":binding.get("source"),"holds":list(method["holds"])}
+
+
+def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
     task=EngineeringRequest(db,project_id,query,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
                             deliverable="Exact current project and selected reference excerpts",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None;proposal=None
+    explicit=governing_reference is not None
+    reference_roles={}
     def finish(state,reason):
         payload={"run_id":task.run_id,"project_id":project_id,"engineering_context":ctx,"phase":(ctx or {}).get("stage"),
                  "formula_id":"U01 requirement review","state":state,"reason":reason,"inputs":inputs,"references":refs,
                  "model_proposal":proposal,"tool_results":[],"result":result if state=="PROPOSED" else None,"can_govern_truth":False}
+        if explicit:
+            payload["reference_roles"]=reference_roles
         task.finish(state,payload,classification="REQUIREMENT_EVIDENCE_REVIEW_ONLY" if state=="PROPOSED" else "UNRESOLVED",
                     holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
         answer=reason
@@ -265,7 +287,20 @@ def run_requirement_workflow(db,global_db,llm,project_id,query):
     search_query=query.split(":",1)[1].strip() if ":" in query else query
     if not search_query:return finish("HOLD","Specify the requirement or exact search identifier.")
     candidates=db.search_current_evidence(search_query,project_id=project_id,limit=8,native_only=True)
-    reference_candidates=ReferenceManager(db).retrieve_pinned_references(project_id,global_db,search_query,limit=6)
+    if explicit:
+        method=procedure_status(db,global_db,project_id,"U01")
+        reference_roles["method"]=_review_method_role(method)
+        try:
+            governing=_exact_governing_clause(db,global_db,project_id,governing_reference)
+            reference_roles["governing"]={"state":"SELECTED_REVIEW_ONLY","source":governing}
+        except (ValueError,OSError,KeyError) as exc:
+            reference_roles["governing"]={"state":"HOLD","reason":str(exc)}
+            return finish("HOLD","Governing requirement: "+str(exc))
+        if method["state"]!="BOUND_REVIEW_ONLY":
+            return finish("HOLD","Review method: "+"; ".join(method["holds"]))
+        reference_candidates=[governing]
+    else:
+        reference_candidates=ReferenceManager(db).retrieve_pinned_references(project_id,global_db,search_query,limit=6)
     if not candidates or not reference_candidates:
         return finish("HOLD","Missing current native project evidence or project-selected exact reference. No applicability conclusion.")
     project_options={f"P{i}":row for i,row in enumerate(candidates,1)}
@@ -299,7 +334,10 @@ def run_requirement_workflow(db,global_db,llm,project_id,query):
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,reference,target="U01")
         method=procedure_status(db,global_db,project_id,"U01")
         holds=list(method["holds"])
-        if method["state"]=="BOUND_REVIEW_ONLY":
+        if explicit:
+            if _review_method_role(method)!=reference_roles["method"]:
+                raise ValueError("Review method changed during the requirement check.")
+        elif method["state"]=="BOUND_REVIEW_ONLY":
             bound=method["binding"]["source"]
             if bound["standard_id"]!=reference["standard_id"] or bound["source_sha256"]!=reference["source_sha256"] or bound["locator"]!=reference["path"]:
                 holds.append("Chosen requirement differs from the explicitly bound procedure source.")
@@ -308,6 +346,8 @@ def run_requirement_workflow(db,global_db,llm,project_id,query):
         task.advance("EXECUTING")
         result=_requirement_issue(row["text"],reference["method_quote"])
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,reference,target="U01")
+        if explicit and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=reference_roles["method"]:
+            raise ValueError("Review method changed during the requirement check.")
         task.advance("CHECKED",checks=[{"check":"exact current project block/selected reference edition and hash","status":"PASS"},
                      {"check":"literal like-unit number comparison","status":"PASS"},{"check":"actual applicability/conflict resolution","status":"REVIEW_ONLY"}])
     except (ValueError,OSError,KeyError,RuntimeError) as exc:
@@ -329,6 +369,9 @@ def review_requirement_workflow(db,global_db,project_id,run_id,decision,note):
         if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
             raise ValueError("Engineering context changed; review again")
         _validate_bound_inputs(db,global_db,project_id,ctx,work["inputs"],work["references"][0],target="U01")
+        if work.get("reference_roles") and _review_method_role(
+            procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
+            raise ValueError("Review method changed; regenerate the requirement review.")
         if _requirement_issue(work["inputs"][0]["quote"],work["references"][0]["method_quote"])!=work["result"]:
             raise ValueError("Requirement comparison result changed")
     with db.transaction() as conn:

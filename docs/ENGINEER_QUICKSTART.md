@@ -13,7 +13,7 @@ This guide is for the Windows development candidate, not an approved release. Us
 
 - In **Documents**, use **File Inspector** to identify the exact original version and its page, sheet, cell or supported entity. Native extraction, OCR and derived evidence have different limits. An unreadable page is not proof a requirement is absent.
 - In **Reference library**, select the actual edition authorized for the project. In **Selected references**, search and read the clause in context. A public search result is a proposal, not a project standard.
-- Keep the two roles separate: the **governing clause** says what requirement applies; **Methods & ethics** identifies the versioned measurement or review procedure. A relevant excerpt, newer version, search match or calculated quantity does not approve either role automatically. The governing-clause choice in the candidate is for the supported quantity flow; it is not a universal compliance or contractual-precedence feature.
+- Keep the two roles separate: the **governing clause** says what requirement applies; **Methods & ethics** identifies the versioned measurement or review procedure. A relevant excerpt, newer version, search match or calculated quantity does not approve either role automatically. The governing-clause choice in the candidate is for the supported requirement-review and quantity flows; it is not a universal compliance or contractual-precedence feature.
 - If the source, edition, locator or applicability is unclear, leave the affected claim on hold. Keep the evidence you do have and record what would settle it.
 
 ## 3. Review one result

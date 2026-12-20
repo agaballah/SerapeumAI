@@ -8,13 +8,13 @@ from typing import Any, Dict, List, Optional
 
 from src.application.services.mounted_chat_runtime import run_mounted_chat_query,is_engineering_chat_query
 
-def capture_governing_reference(controller, project_id, is_calculation):
+def capture_governing_reference(controller, project_id, uses_governing):
     """Capture one project-scoped governing choice before async dispatch.
 
-    Invalid saved choices are returned unchanged so explicit U03 handling can
+    Invalid saved choices are returned unchanged so explicit U01/U03 handling can
     produce a role-specific HOLD; they are never silently converted to None.
     """
-    if not project_id or not is_calculation or getattr(controller, "db", None) is None:
+    if not project_id or not uses_governing or getattr(controller, "db", None) is None:
         return None
     from src.reference_service.reference_manager import ReferenceManager
     candidate=ReferenceManager(controller.db).get_governing_reference(project_id)
@@ -334,7 +334,9 @@ class ChatPage(BasePage):
                         self.lbl_processing.configure(text="Engineering request: "+text)
                 if cancel:self.safe_ui_after(0,show)
             from src.application.services.engineering_quantity_workflow import calculation_intent
-            governing_reference=capture_governing_reference(self.controller,request_project_id,calculation_intent(msg))
+            from src.application.services.engineering_document_workflow import requirement_intent
+            governing_reference=capture_governing_reference(
+                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,

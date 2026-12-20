@@ -10,7 +10,7 @@ import pytest
 from src.application.jobs.ingest_file_job import IngestFileJob
 from src.application.jobs.extract_job import ExtractJob
 from src.application.services.engineering_context import set_engineering_context
-from src.application.services.engineering_document_workflow import review_revision_workflow
+from src.application.services.engineering_document_workflow import review_revision_workflow, review_requirement_workflow
 from src.application.services.file_inspector_presentation import resolve_inspector_version,verified_inspector_archive
 from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
@@ -212,4 +212,72 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         assert source.read_text()=="Concrete strength requirement: 25 MPa."
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+    finally:db.close_all_connections();global_db.close_all_connections()
+
+
+def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tmp_path):
+    from src.application.services.procedure_catalog import adopt
+    from src.compliance.standards_db import StandardsDatabase
+    from src.reference_service.reference_manager import ReferenceManager
+
+    source=tmp_path/"Project.txt"
+    source.write_text("Concrete strength requirement: 25 MPa.",encoding="utf-8")
+    db=run_ingest(tmp_path,[source])
+    global_db=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",
+                            substage="Concept estimate",reason="Synthetic test")
+    manager=ReferenceManager(db)
+    selection=manager.create_set("Selected references",meta={"project_id":"offline"})
+    standards=StandardsDatabase(global_db.db_path)
+    def pin(name,edition,kind,text):
+        path=tmp_path/f"{name}-{edition}.txt"
+        path.write_text(text,encoding="utf-8")
+        standard_id=standards.import_reference_document(path,code=name,edition=edition,region="Test",
+            publisher="Synthetic authority",source_type=kind,share_confirmed=True)["standard_id"]
+        manager.pin_standard("offline",selection["id"],global_db,standard_id)
+        locator=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(standard_id,)).fetchone()[0]
+        return {"standard_id":standard_id,"path":locator}
+    def bind(target,ref):
+        return adopt(db,global_db,"offline",target,ref["standard_id"],ref["path"],
+                     reason="Explicit synthetic test binding",confirmed=True)
+    try:
+        code=pin("CODE","1","CODE","Concrete strength requirement: 35 MPa.")
+        method=pin("METHOD","1","TECHNIQUE","Compare exact units and record source conflicts.")
+        ethical=pin("ETHICS","1","ETHICS","Disclose assumptions and avoid false certification.")
+        practice=pin("PRACTICE","1","PRACTICE","Keep current sources and stop if evidence is missing.")
+        bind("ETHICS",ethical)
+        bind("PRACTICE",practice)
+        controller=SimpleNamespace(active_project_id="offline",db=db,
+            orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,global_db),global_db=global_db),
+            job_manager=None)
+        query="Find the applicable requirement in the project and selected code: concrete strength"
+        def request(ref):
+            return run_mounted_chat_query(controller,query,governing_reference=ref)["engineering_work_run"]
+        missing=request(code)
+        assert missing["state"]=="HOLD" and missing["reference_roles"]["method"]["state"]=="HOLD"
+        assert missing["reference_roles"]["governing"]["state"]=="SELECTED_REVIEW_ONLY"
+        bind("U01",method)
+        unsupported=request(method)
+        assert unsupported["state"]=="HOLD" and unsupported["reference_roles"]["governing"]["state"]=="HOLD"
+        assert unsupported["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
+        work=request(code)
+        assert work["state"]=="PROPOSED" and not work["can_govern_truth"],work
+        roles=work["reference_roles"]
+        assert roles["governing"]["source"]["standard_id"]==code["standard_id"]
+        assert roles["method"]["source"]["standard_id"]==method["standard_id"]
+        assert work["result"]["issues"]==[{"unit":"mpa","project_value":"25","reference_value":"35",
+                                           "classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
+        assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Review only")["decision"]=="APPROVE"
+        updated=pin("METHOD","2","TECHNIQUE","Revised synthetic method.")
+        with pytest.raises(ValueError,match="Review method changed"):
+            review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Stale method")
+        stale_method=request(code)
+        assert stale_method["state"]=="HOLD" and stale_method["reference_roles"]["method"]["state"]=="HOLD"
+        assert stale_method["reference_roles"]["governing"]["state"]=="SELECTED_REVIEW_ONLY"
+        bind("U01",updated)
+        pin("CODE","2","CODE","Concrete strength requirement: 38 MPa.")
+        stale_code=request(code)
+        assert stale_code["state"]=="HOLD" and stale_code["reference_roles"]["governing"]["state"]=="HOLD"
+        assert stale_code["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
+        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
     finally:db.close_all_connections();global_db.close_all_connections()
