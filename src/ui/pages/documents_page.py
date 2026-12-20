@@ -216,6 +216,22 @@ class DocumentsPage(BasePage):
         field=ctk.CTkEntry(dlg,placeholder_text="Search selected references",width=420)
         field.pack(padx=12,pady=6)
         result=ctk.CTkTextbox(dlg,wrap="word")
+        role=ctk.CTkLabel(dlg,text="Governing clause selection (explicit, project-scoped; does not adopt a method)")
+        role.pack(padx=12,pady=(4,2),anchor="w")
+        gov_id=ctk.CTkEntry(dlg,placeholder_text="Exact standard ID",width=180); gov_id.pack(padx=12,pady=2,anchor="w")
+        gov_path=ctk.CTkEntry(dlg,placeholder_text="Exact saved clause locator",width=420); gov_path.pack(padx=12,pady=2,anchor="w")
+        state=ctk.CTkLabel(dlg,text="")
+        state.pack(padx=12,pady=2,anchor="w")
+        def set_governing():
+            try:
+                manager.set_governing_reference(project,gov_id.get(),gov_path.get())
+                state.configure(text="Governing clause selected for this project and next supported U03 request.")
+            except Exception as exc: state.configure(text=f"Governing clause not selected: {exc}")
+        def clear_governing():
+            manager.clear_governing_reference(project); state.configure(text="Governing clause cleared.")
+        btns=ctk.CTkFrame(dlg); btns.pack(padx=12,pady=2,anchor="w")
+        ctk.CTkButton(btns,text="Use as governing clause",command=set_governing).pack(side="left",padx=3)
+        ctk.CTkButton(btns,text="Clear governing clause",command=clear_governing).pack(side="left",padx=3)
         def search():
             result.delete("1.0","end")
             if self.controller.db is not mounted or self.controller.active_project_id!=project:

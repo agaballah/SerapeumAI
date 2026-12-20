@@ -53,6 +53,17 @@ from src.infra.persistence.database_manager import DatabaseManager
 
 
 class ReferenceManager:
+    def set_governing_reference(self, project_id, standard_id, path):
+        if not project_id or not standard_id or not str(path or '').strip():
+            raise ValueError("Explicit governing reference requires standard_id and path")
+        self.db.set_kv(f"reference:governing:{project_id}", {"standard_id": int(standard_id), "path": str(path)})
+
+    def get_governing_reference(self, project_id):
+        value=self.db.get_kv(f"reference:governing:{project_id}")
+        return value if isinstance(value, dict) and value.get("standard_id") and value.get("path") else None
+
+    def clear_governing_reference(self, project_id):
+        self.db.set_kv(f"reference:governing:{project_id}", None)
     def __init__(self, db: DatabaseManager) -> None:
         self.db = db
 
