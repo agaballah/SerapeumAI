@@ -126,6 +126,8 @@ if sync_test:
         font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/"arial.ttf"),84,layout_engine=ImageFont.Layout.BASIC)
         draw=ImageDraw.Draw(scan)
         draw.text((80,50),"CLAUSE 7.2  AREA 875",font=font,fill="black")
+        if rich_mixed_pdf:
+            draw.text((80,142),"875 square meters",font=font,fill="black")
         draw.text((80,250),get_display(arabic_reshaper.reshape("المساحة")),font=font,fill="black")
     else:
         scan=Image.new("RGB",(800,300),"white")
@@ -462,6 +464,27 @@ def open_project(proc, main, cycle):
     record("project-selected-in-ui", cycle=cycle, database=db.name)
     return db
 
+def check_mixed_pdf_fact_boundary(conn, digest):
+    rows = set(conn.execute(
+        "SELECT f.fact_type,f.status FROM facts f JOIN fact_inputs i "
+        "ON f.fact_id=i.fact_id WHERE i.file_version_id=?", (digest,)
+    ))
+    # Native file structure is expected to remain visible. OCR can supply
+    # candidate display summaries, but never engineering facts from this page.
+    structural = {
+        ("document.page_count", "VALIDATED"),
+        ("document.has_text", "VALIDATED"),
+        ("document.profile", "VALIDATED"),
+    }
+    permitted = structural | {
+        ("document.block_count", "CANDIDATE"),
+        ("document.headings", "CANDIDATE"),
+        ("document.abstract", "CANDIDATE"),
+    }
+    assert structural <= rows <= permitted, ("Mixed PDF fact boundary", sorted(rows))
+    return len(rows)
+
+
 def inspect_synced(db):
     with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
         jobs = conn.execute("SELECT type_name,status,error_text,payload_json FROM job_queue").fetchall()
@@ -530,9 +553,13 @@ def inspect_synced(db):
             assert meta["ocr_regions"]["coordinate_space"]=="rendered_image_pixels_top_left"
             assert meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
             assert any(w["text"]=="875" for w in meta["ocr_regions"]["words"])
-            assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(mixed_digest,)).fetchone()
+            assert re.search(r"\b875\s+square\s+meters\b", row[0], re.IGNORECASE), (
+                "The numeric OCR control must be present to test non-promotion", row[0]
+            )
+            fact_count = check_mixed_pdf_fact_boundary(conn, mixed_digest)
             record("packaged-mixed-pdf-bilingual-ocr",reader="pdfium",source_sha256=mixed_digest,
-                   native_marker=True,arabic_marker=True,english_numeric_marker=True,review_only=True)
+                   native_marker=True,arabic_marker=True,english_numeric_marker=True,
+                   metadata_or_candidate_rows=fact_count,engineering_facts=0,review_only=True)
         if boq_workflow_gui:
             for name,digest in boq_digests.items():
                 row=conn.execute("SELECT archive_relpath FROM file_versions WHERE source_path=? AND sha256=?",(str(project/name),digest)).fetchone()
@@ -580,8 +607,10 @@ def record_mixed_intake_snapshot(db):
                               "method": meta.get("method"), "quality": meta.get("evidence_quality"),
                               "space": ocr.get("coordinate_space"), "table": ocr.get("table_structure")})
             record("mixed-intake-fixture", fixture=fixture, source_sha256=digest, versions=versions,
-                   runs=runs, pages=pages, promoted=bool(conn.execute(
-                       "SELECT 1 FROM fact_inputs WHERE file_version_id=?", (digest,)).fetchone()))
+                   runs=runs, pages=pages, fact_types_and_statuses=conn.execute(
+                       "SELECT f.fact_type,f.status FROM facts f JOIN fact_inputs i "
+                       "ON f.fact_id=i.fact_id WHERE i.file_version_id=? ORDER BY f.fact_type,f.status", (digest,)
+                   ).fetchall())
 
 
 def inspect_context(db):
