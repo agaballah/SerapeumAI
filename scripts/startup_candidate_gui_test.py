@@ -2151,7 +2151,15 @@ if sync_test:
     before_jobs=inspect_synced(first)
     assert before_jobs is not None and inspect(saved)==before
     if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui and not schedule_workflow_gui:
-        assert before_jobs==27+(len(native_names)*3 if native_fixtures else 0)+(len(schedule_names)*3 if schedule_fixtures else 0), before_jobs
+        # A mixed PDF adds ingest/extract/link/document-build/deferred-analysis.
+        # Keep the fixed baseline to reject duplicate jobs and retain the same
+        # exact archive/OCR assertions before and after independent restoration.
+        expected_jobs = (27 + (len(native_names) * 3 if native_fixtures else 0)
+                         + (len(schedule_names) * 3 if schedule_fixtures else 0)
+                         + (5 if rich_mixed_pdf else 0))
+        assert before_jobs == expected_jobs, (before_jobs, expected_jobs)
+        if rich_mixed_pdf:
+            assert inspect_synced(saved) == expected_jobs
     # Windows can briefly retain handles after process exit. Every SQLite
     # reader above is explicitly closed; wait only for transient sharing locks.
     def displace_project():
