@@ -41,10 +41,19 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
 
+    engineering_request = is_engineering_chat_query(query)
+    if project_id and db is not None and project_root and engineering_request:
+        from src.application.services.engineering_context import get_engineering_context, validate_current_context
+        context = get_engineering_context(db, project_id)
+        if not validate_current_context(context):
+            return {"answer": "Set Project Context: role, discipline, stage and substage before starting engineering work.",
+                    "citations": [], "support_facts": [], "mode": "refused",
+                    "compliance_status": "ENGINEERING_CONTEXT_REQUIRED"}
+
     # ── CAD intent shortcut (Iter-4 desktop wiring) ─────────────────
     # CAD questions are answered deterministically from project
     # `cad_*` tables; we never invent structural facts in the LLM.
-    if not is_engineering_chat_query(query) and is_cad_intent(query) and project_id and db is not None:
+    if not engineering_request and is_cad_intent(query) and project_id and db is not None:
         result = answer_cad_question(db, project_id, query)
         if isinstance(result, dict) and result.get("answer"):
             return result

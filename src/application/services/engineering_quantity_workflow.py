@@ -110,6 +110,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
     context=get_engineering_context(db,project_id)
     requested_phases=project_phases(query)
     phase=context['stage'] if context else None
+    use_basis=None
     expected=intended_formula(query)
     source_inputs=[]
     references=[]
@@ -120,7 +121,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
         if state=="PROPOSED" and get_engineering_context(db,project_id)!=context:
             state,reason,tool_result="HOLD","Engineering context changed during the calculation; regenerate under the current context.",None
         payload={"run_id":run_id,"project_id":project_id,"phase":phase,"formula_id":expected,
-                 "engineering_context":context,"state":state,"reason":reason,"inputs":source_inputs,"references":references,
+                 "engineering_context":context,"quantity_use_basis":use_basis,"state":state,"reason":reason,"inputs":source_inputs,"references":references,
                  "reference_roles":reference_roles,
                  "model_proposal":plan,"tool_results":tool_results,"audit_events":list(task.sink.events()),"result":tool_result,"can_govern_truth":False}
         classification="PROVISIONAL_CALCULATION" if state=="PROPOSED" else "UNRESOLVED"
@@ -142,12 +143,18 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
         return finish("HOLD","Configure Engineering context: role, discipline, stage and substage before requesting a calculation.")
     if len(requested_phases)>1 or (requested_phases and requested_phases[0]!=phase):
         return finish("HOLD","Requested stage conflicts with the saved Engineering context. Change it explicitly before calculating.")
-    task.advance("CONTEXT_RESOLVED",context=context)
+    from src.application.services.engineering_context import quantity_use_basis
+    use_basis, basis_note = quantity_use_basis(context)
+    task.advance("CONTEXT_RESOLVED",context=context,quantity_use_basis=use_basis)
     if not expected:
         return finish("HOLD","No qualified quantity formula route matches this request. Specify rectangle area, room volume or concrete volume.")
     task.advance("METHOD_SELECTED",method={"formula_id":expected,"required_fields":list(FORMULA_CONTRACTS[expected]["required"]),"policy":"SELECTED_SOURCE_REVIEW_ONLY"})
     if not global_db:
         return finish("HOLD","No canonical reference library is available.")
+    if phase == "CONSTRUCTION":
+        review_method = procedure_status(db,global_db,project_id,"U03")
+        if review_method["state"] != "BOUND_REVIEW_ONLY":
+            return finish("HOLD","Construction quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
     references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
     if not references:
         return finish("HOLD","No matching project-selected reference edition was found. Select the applicable reference before calculating.")
@@ -271,7 +278,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
                                       expected,values,tool_results,method_status["holds"])
     except (ValueError,OSError,KeyError,ArithmeticError) as exc:
         return finish("HOLD",str(exc))
-    return finish("PROPOSED","Provisional "+phase+" quantity based on retrieved source inputs and selected reference; engineer must verify method, scope, and applicability. Not a certified takeoff or execution approval.",result)
+    return finish("PROPOSED",basis_note+" Engineer must verify method, scope, and applicability. Not a certified takeoff or execution approval.",result)
 
 
 def can_continue_quantity(work):

@@ -37,7 +37,25 @@ def get_engineering_context(db,project_id):
     return _from_row(db.execute(SELECT_CONTEXT,(project_id,)).fetchone())
 
 def validate_current_context(context):
-    return bool(context and context.get("policy_version")==POLICY_VERSION and tuple(context.get("policy_rules",()))==POLICY_RULES)
+    return bool(context and context.get("policy_version")==POLICY_VERSION
+                and tuple(context.get("policy_rules") or ())==POLICY_RULES
+                and context.get("role") in ROLES and context.get("discipline") in DISCIPLINES
+                and context.get("stage") in STAGES and str(context.get("substage") or "").strip())
+
+
+def quantity_use_basis(context):
+    """Classify how a review-only calculation may be used, never sign it off."""
+    if not validate_current_context(context):
+        raise ValueError("Missing current engineering role, discipline, stage or substage")
+    stage, role = context["stage"], context["role"]
+    if stage == "TENDER":
+        return ("CONTRACTOR_TENDER_ESTIMATE_REVIEW" if role=="Contractor" else "TENDER_QUANTITY_REVIEW",
+                "Provisional tender quantity only; identify assumptions and missing tender evidence.")
+    if stage == "DESIGN":
+        return ("CONSULTANT_DESIGN_QUANTITY_REVIEW" if role=="Technical Consultant" else "DESIGN_QUANTITY_REVIEW",
+                "Design-stage quantity check only; identify design assumptions and changes.")
+    return ("CONSTRUCTION_QUANTITY_REVIEW",
+            "Construction-stage review only; verify the current issued evidence and adopted method. Not for execution.")
 
 def set_engineering_context(db,project_id,*,role,discipline,stage,substage,reason):
     _require_project(db,project_id)
