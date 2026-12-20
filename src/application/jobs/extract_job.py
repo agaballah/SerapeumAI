@@ -59,17 +59,17 @@ class ExtractJob(Job):
         "image": ImageExtractor,
         "excel": ExcelExtractor,
         # Bounded native ezdgn reader; read-only evidence only, never ODA conversion.
-        "dgn": DGNExtractor,
     }
 
     # Independently parsed derivative evidence is review-only, never a fact builder.
-    REVIEW_ONLY_EXTRACTORS = {"native_dwg": NativeDwgExtractor, "native_rvt": NativeRvtExtractor,"mpp":MPXJWrapper}
+    REVIEW_ONLY_EXTRACTORS = {"native_dwg": NativeDwgExtractor, "native_rvt": NativeRvtExtractor,"mpp":MPXJWrapper, "dgn": DGNExtractor}
 
     # Staging registry — EXPERIMENTAL and PLACEHOLDER extractors live here.
     # They are NOT triggered by the normal pipeline; they require explicit opt-in.
     STAGING_EXTRACTORS: Dict[str, Type[BaseExtractor]] = {
         "excel_register": ExcelRegisterExtractor,
         "field": FieldExtractor,
+        "dgn": DGNExtractor,
     }
 
     # ... (existing code for init/to_dict/from_dict) ...

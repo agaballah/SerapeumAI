@@ -53,19 +53,13 @@ class DGNExtractor(BaseExtractor):
 
             update_stage("INITIALIZING", "Loading DGN processor", source_path=source_path)
 
-            from src.document_processing import dgn_processor
-
-            with tempfile.TemporaryDirectory() as output_dir:
-                result = dgn_processor.process(
-                    file_path=source_path,
-                    output_dir=output_dir,
-                    extract_xrefs=True,
-                )
+            from src.document_processing.ezdgn_reader import read_dgn
+            result = {"status": "read_only", "meta": read_dgn(source_path)}
 
             status = result.get("status", "unknown")
-            native_meta = result.get("meta", {}) if result.get("meta", {}).get("source") == "ezdgn" else {}
-            xrefs: List[str] = result.get("xrefs") or []
-            dxf_path: Optional[str] = result.get("dxf_path")
+            native_meta = result.get("meta", {})
+            xrefs: List[str] = []
+            dxf_path: Optional[str] = None
 
             # Build a human-readable summary as the page text
             parts = [f"DGN file: {file_name}", f"Processing status: {status}"]
