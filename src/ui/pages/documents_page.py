@@ -1,5 +1,15 @@
 import os
 import customtkinter as ctk
+
+def governing_clause_from_results(rows):
+    """Return the sole verified result's identity; hold on zero/ambiguous rows."""
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    if not row.get("standard_id") or not row.get("path"):
+        return None
+    return {"standard_id": row["standard_id"], "path": row["path"],
+            "title": row.get("standard_title", ""), "edition": row.get("edition", "")}
 import tkinter as tk
 from tkinter import simpledialog, messagebox, filedialog
 from src.ui.pages.base_page import BasePage
@@ -218,20 +228,12 @@ class DocumentsPage(BasePage):
         result=ctk.CTkTextbox(dlg,wrap="word")
         role=ctk.CTkLabel(dlg,text="Governing clause selection (explicit, project-scoped; does not adopt a method)")
         role.pack(padx=12,pady=(4,2),anchor="w")
-        gov_id=ctk.CTkEntry(dlg,placeholder_text="Exact standard ID",width=180); gov_id.pack(padx=12,pady=2,anchor="w")
-        gov_path=ctk.CTkEntry(dlg,placeholder_text="Exact saved clause locator",width=420); gov_path.pack(padx=12,pady=2,anchor="w")
         state=ctk.CTkLabel(dlg,text="")
         state.pack(padx=12,pady=2,anchor="w")
         result_rows=[]
-        def set_governing():
-            try:
-                manager.set_governing_reference(project,gov_id.get(),gov_path.get())
-                state.configure(text="Governing clause selected for this project and next supported U03 request.")
-            except Exception as exc: state.configure(text=f"Governing clause not selected: {exc}")
         def clear_governing():
             manager.clear_governing_reference(project); state.configure(text="Governing clause cleared.")
         btns=ctk.CTkFrame(dlg); btns.pack(padx=12,pady=2,anchor="w")
-        ctk.CTkButton(btns,text="Use as governing clause",command=set_governing).pack(side="left",padx=3)
         ctk.CTkButton(btns,text="Clear governing clause",command=clear_governing).pack(side="left",padx=3)
         def search():
             result_rows.clear()
@@ -246,15 +248,13 @@ class DocumentsPage(BasePage):
             result.insert("1.0",text or "No source-bound selected reference result. Missing, unselected or unverified sources are held.")
         ctk.CTkButton(dlg,text="Search references",command=search).pack(pady=4)
         def use_first_result():
-            if not result_rows:
-                state.configure(text="Search for an exact selected clause first.")
+            selected=governing_clause_from_results(result_rows)
+            if selected is None:
+                state.configure(text="Select exactly one verified clause result; ambiguous or empty results are held.")
                 return
-            row=result_rows[0]
             try:
-                manager.set_governing_reference(project,row["standard_id"],row["path"])
-                gov_id.delete(0,"end"); gov_id.insert(0,str(row["standard_id"]))
-                gov_path.delete(0,"end"); gov_path.insert(0,str(row["path"]))
-                state.configure(text="Governing clause selected from the exact saved result.")
+                manager.set_governing_reference(project,selected["standard_id"],selected["path"])
+                state.configure(text=f"Governing clause selected: {selected['title']} | Edition {selected['edition']} | {selected['path']}")
             except Exception as exc:
                 state.configure(text=f"Governing clause not selected: {exc}")
         ctk.CTkButton(dlg,text="Use exact result as governing clause",command=use_first_result).pack(pady=2)
