@@ -132,30 +132,33 @@ jobs:
             if ($log -and (Test-Path $log)) { Copy-Item $log smoke-serapeum.log; Get-Content $log -Tail 100 }
             if (!$proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           }
-      - name: Exercise production DGN dispatch without ODA
+      - name: Exercise production DGN dispatch on pinned public fixtures
         shell: pwsh
         run: |
           $env:PYTHONPATH = (Resolve-Path detached/SerapeumAI_Portable/_internal).Path
-          $seed = Join-Path $env:PYTHONPATH 'ezdgn/_data/seed_2d.dgn'
-          if (!(Test-Path $seed)) { throw "Pinned ezdgn seed is absent" }
+          $fixtureDir = Join-Path $PWD 'dgn-fixtures'; New-Item -ItemType Directory -Force $fixtureDir | Out-Null
+          $base = 'https://raw.githubusercontent.com/monozukuri-ai/ezdgn/088e6449503f4be3b724b122fac4d9826bea80bf/tests/data/dgn'
+          Invoke-WebRequest "$base/v7/smalltest.dgn" -OutFile "$fixtureDir/smalltest.dgn"
+          Invoke-WebRequest "$base/v8/test_dgnv8.dgn" -OutFile "$fixtureDir/test_dgnv8.dgn"
+          if ((Get-FileHash "$fixtureDir/smalltest.dgn").Hash.ToLower() -ne '9d9faddb67216f9d56fc9a1027adc1a927c8c13529dfd3416b771b4dc4e9a284') { throw 'V7 fixture hash mismatch' }
+          if ((Get-FileHash "$fixtureDir/test_dgnv8.dgn").Hash.ToLower() -ne '8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0') { throw 'V8 fixture hash mismatch' }
           @'
-          import hashlib, os, sqlite3, tempfile
+          import os, hashlib
           from src.document_processing.cad_processor import CADProcessor
-          p = os.environ['DGN_SEED']
-          before = hashlib.sha256(open(p,'rb').read()).hexdigest()
-          result = CADProcessor().process(p, 'seed_2d.dgn', tempfile.mkdtemp())
-          assert result['meta']['source'] == 'ezdgn', result
-          assert result['meta']['status'] == 'read_only', result
-          assert result['meta']['source_sha256'] == before
-          db = sqlite3.connect('dgn-evidence.sqlite3')
-          db.execute('create table evidence (sha text primary key, status text)')
-          db.execute('insert into evidence values (?,?)', (before, result['meta']['status']))
-          db.commit(); db.close()
-          db = sqlite3.connect('dgn-evidence.sqlite3')
-          assert db.execute('select status from evidence where sha=?',(before,)).fetchone()[0] == 'read_only'
-          print('DGN production dispatch, source hash, persistence and reopen passed')
+          for name, kind, count in [('smalltest.dgn','V7',4), ('test_dgnv8.dgn','V8',34)]:
+              p = os.path.join(os.environ['DGN_FIXTURES'], name)
+              before = hashlib.sha256(open(p,'rb').read()).hexdigest()
+              result = CADProcessor().process(p, name, os.getcwd())
+              meta = result['meta']
+              assert meta['source'] == 'ezdgn' and meta['status'] == 'read_only', meta
+              assert meta['source_sha256'] == before and meta['format']['kind'] == kind
+              assert meta['entity_count'] == count
+              if kind == 'V7': assert meta['units'] == 'mu' and 'Demo Text' in meta['text']
+              else: assert meta['units'] == [{'master':'m','sub':'mm'}] and 'myTéxt' in meta['text']
+              assert hashlib.sha256(open(p,'rb').read()).hexdigest() == before
+          print('DGN production dispatch and immutable V7/V8 evidence passed; project DB/backup acceptance remains separate.')
           '@ | Set-Content dgn_check.py
-          $env:DGN_SEED = $seed
+          $env:DGN_FIXTURES = (Resolve-Path $fixtureDir).Path
           py -3.12 dgn_check.py
       - uses: actions/upload-artifact@v4
         if: always()
