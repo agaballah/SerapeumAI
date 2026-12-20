@@ -70,6 +70,7 @@ _add_tree(
     allowed_suffixes={".yaml", ".yml", ".json", ".txt", ".md", ".csv"},
 )
 _add_file(datas, ROOT / "README.md", ".")
+_add_file(datas, ROOT / "packaging" / "third_party" / "ezdgn-0.3.2" / "LICENSE.txt", "third_party/ezdgn-0.3.2")
 
 # Some UI/runtime packages carry data files; collect when installed.
 for package_name in ("customtkinter",):

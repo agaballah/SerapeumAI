@@ -14,7 +14,7 @@ class CADProcessor:
     """CAD document processor — V01 compatibility wrapper.
 
     Delegates all deterministic .dxf extraction to DXFExtractor (V02 registry
-    authority). DGN conversion remains handled here via ODAConverter.
+    authority). Native DGN uses the optional read-only ezdgn seam first.
 
     The V01 response contract (doc_id/text/pages/structured_data/xrefs/meta)
     is preserved for backward compatibility with callers in the document
@@ -34,9 +34,19 @@ class CADProcessor:
         ext = os.path.splitext(abs_path)[1].lower()
         found_xrefs: List[Any] = []
 
-        # ── DGN conversion path (unchanged) ────────────────────────────────
+        # ── DGN native read-only path, then ODA conversion fallback ─────────
         target_path: str | None = abs_path
         if ext == ".dgn":
+            from src.document_processing import dgn_processor
+            native = dgn_processor.process(abs_path, export_root, extract_xrefs=True)
+            if native.get("meta", {}).get("source") == "ezdgn":
+                meta = dict(native["meta"])
+                return {
+                    "doc_id": doc_id, "text": native.get("text", ""),
+                    "pages": [{"page_index": 0, "py_text": native.get("text", ""), "text_hint": rel_path, "has_vector": 1, "quality": "queued"}],
+                    "structured_data": [{"type": "dgn_native_summary", "cad_type": "dgn_native_summary", "data": meta}],
+                    "xrefs": native.get("xrefs", []), "meta": meta,
+                }
             from .oda_converter import ODAConverter
             converter = ODAConverter()
             if converter.is_available():

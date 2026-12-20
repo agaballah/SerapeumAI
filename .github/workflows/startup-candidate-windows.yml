@@ -46,6 +46,7 @@ jobs:
           cmd /c build_portable.bat
           if ($LASTEXITCODE -ne 0) { throw "Portable build failed" }
           if (!(Test-Path 'dist/SerapeumAI_Portable/_internal/ezdgn')) { throw "Pinned ezdgn package absent from portable candidate" }
+          if (!(Test-Path 'dist/SerapeumAI_Portable/third_party/ezdgn-0.3.2/LICENSE.txt')) { throw "ezdgn MIT notice absent from portable candidate" }
       - name: Package detached candidate and record hashes
         id: package
         shell: pwsh
