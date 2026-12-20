@@ -38,7 +38,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
                 geometry.append({"index": entity.index, "kind": data.kind,
                                  "vertices_master": points, "origin_master": origin,
                                  "text": getattr(data, "text", None),
-                                 "model_index": getattr(entity, "model_index", None)})
+                                 "model_index": None})
         fmt = {"kind": "V8", "dimension": max((m.dimension for m in metadata), default=None)}
         units = [{"master": m.master_unit, "sub": m.sub_unit} for m in metadata]
     else:

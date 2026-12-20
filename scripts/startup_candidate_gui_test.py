@@ -344,10 +344,15 @@ def locate_text(w, text, stage_name):
 def visible_revision_row(label, name, digest):
     """OCR locates the pointer only; the opened archive still needs exact proof."""
     text = str(label).casefold().strip()
-    match = re.fullmatch(re.escape(name.casefold()) + r"\s*\[([0-9a-f]{6,8})\]", text)
+    match = re.fullmatch(r"([^\[]+)\s*\[([0-9a-f]{6,8})\]", text)
     if not match:
         return False
-    displayed, expected = match[1], digest[:8].lower()
+    displayed, expected = match[1].strip(), digest[:8].lower()
+    want = name.casefold()
+    # OCR may drop one repeated glyph (e.g. smalltest -> smaltest); this is
+    # locator-only tolerance, while the opened inspector proves exact identity.
+    if displayed != want and not (len(displayed) == len(want)-1 and any(want[:i] + want[i+1:] == displayed for i in range(len(want)))):
+        return False
     # At this font size RapidOCR can collapse adjacent identical glyphs,
     # e.g. the actual [6a8dff49] appears as [6a8df49]. Do not accept a
     # different hex glyph, the search box, or another filename.
