@@ -14,7 +14,11 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
     def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None):
-        self.fit_size = tuple(ceil(n/3) for n in image.size)
+        native_fit=tuple(ceil(n/3) for n in image.size)
+        available_height=max(160,owner.winfo_screenheight()-205)
+        available_width=max(260,owner.winfo_screenwidth()-100)
+        fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
+        self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
         self.region_source=region_source
         self.source=version
         self.region_job=None
@@ -33,6 +37,13 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         ctk.CTkLabel(self,text=f"Page {page_no} · exact revision {self.version_id[:12]} · review only").pack(pady=(8,4))
         self.status=ctk.CTkLabel(self,text="",wraplength=520)
         self.status.pack(pady=(0,8))
+        toolbar=ctk.CTkFrame(self)
+        toolbar.pack(pady=8,padx=10,fill="x")
+        for name,action in (("Fit page",lambda:self._set_zoom(0)),("Zoom out",lambda:self._set_zoom(self.zoom-1)),
+                            ("Zoom in",lambda:self._set_zoom(self.zoom+1)),("Start over",self.reset)):
+            ctk.CTkButton(toolbar,text=name,width=72,command=action).pack(side="left",padx=3)
+        self.zoom_status=ctk.CTkLabel(toolbar,text="",width=42)
+        self.zoom_status.pack(side="left")
         viewport=tk.Frame(self)
         viewport.pack(padx=10)
         w,h=self.fit_size
@@ -49,17 +60,15 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.canvas.bind("<ButtonPress-2>",lambda ev:self.canvas.scan_mark(ev.x,ev.y))
         self.canvas.bind("<B2-Motion>",lambda ev:self.canvas.scan_dragto(ev.x,ev.y,gain=1))
         self.canvas.bind("<MouseWheel>",lambda ev:self.canvas.yview_scroll(-1 if ev.delta>0 else 1,"units"))
-        toolbar=ctk.CTkFrame(self)
-        toolbar.pack(pady=8,padx=10,fill="x")
-        for name,action in (("Fit page",lambda:self._set_zoom(0)),("Zoom out",lambda:self._set_zoom(self.zoom-1)),
-                            ("Zoom in",lambda:self._set_zoom(self.zoom+1)),("Start over",self.reset)):
-            ctk.CTkButton(toolbar,text=name,width=72,command=action).pack(side="left",padx=3)
-        self.zoom_status=ctk.CTkLabel(toolbar,text="",width=42)
-        self.zoom_status.pack(side="left")
         self.zoom=0
         self.marks=[]
         self._set_zoom(0)
         self.reset()
+        self.update_idletasks()
+        w,h=self.winfo_reqwidth(),self.winfo_reqheight()
+        x=max(8,min(owner.winfo_rootx()+(owner.winfo_width()-w)//2,self.winfo_screenwidth()-w-12))
+        y=max(8,min(owner.winfo_rooty()+(owner.winfo_height()-h)//2,self.winfo_screenheight()-h-68))
+        self.geometry(f"{w}x{h}+{x}+{y}")
         self.after(60,self.lift)
 
     def _set_zoom(self, index):
