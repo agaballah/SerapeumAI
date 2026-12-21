@@ -224,7 +224,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
                 raise ValueError("No native written dimensions on this page. Scans and bare numbers are not measured.")
             # Match the measurement image to the coordinate frame used by extraction.
-            image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf")
+            image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf",zoom=3)
             PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text=f"Measurement unavailable: {exc}")

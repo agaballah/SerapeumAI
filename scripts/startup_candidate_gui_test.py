@@ -1070,6 +1070,16 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                         (56,610,("176.39 mm" if tag=="old_pdf" else "352.78 mm"))):
                         click(coords=(round(x+sx*w/595),round(y+sy*h/842)))
                         wait(lambda:locate_grouped_text(measure,phrase,cycle+"-measure-step"),phrase,20)
+                        if phrase=="matching dimension line":
+                            click(coords=wait(lambda:locate_text(measure,"Zoom in",cycle+"-measure-zoom-in"),"Zoom in",20))
+                            wait(lambda:locate_grouped_text(measure,"150%",cycle+"-measure-zoomed"),"150 percent",20)
+                            # Fit must preserve the written selection and resume the same workflow.
+                            click(coords=wait(lambda:locate_text(measure,"Fit page",cycle+"-measure-fit"),"Fit page",20))
+                            wait(lambda:locate_grouped_text(measure,"100%",cycle+"-measure-fitted"),"100 percent",20)
+                            wait(lambda:locate_grouped_text(measure,phrase,cycle+"-measure-kept"),"anchor selection survived zoom",20)
+                            x,y,w,h=wait(page_rect,"locate fitted PDF after zoom",15)
+                            record("archived-pdf-measurement-zoom-return",cycle=cycle,kind=tag,
+                                   anchor_selected=True,levels=[100,150,100])
                     record("archived-pdf-measurement-visible",cycle=cycle,kind=tag,version=digest,
                            page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
                     measure.close()

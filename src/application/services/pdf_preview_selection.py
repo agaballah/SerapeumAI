@@ -17,8 +17,7 @@ class PageSelection:
             raise Hold("No usable native dimension and vector lines on this archived page.")
         self.w, self.h = frame["page_box"][2:]
         self.rotation = frame["rotation_degrees"]
-        dw, dh = (self.h,self.w) if self.rotation in (90,270) else (self.w,self.h)
-        self.sx, self.sy = image_size[0]/dw, image_size[1]/dh
+        self.resize(image_size)
         self.labels = frame["labels"]
         self.views = None
         raw = metadata.get("pdf_viewport_evidence")
@@ -32,6 +31,16 @@ class PageSelection:
                     raise Hold("The archived view boundaries are incomplete.")
                 x0,y0,x1,y1 = row["bbox"]
                 self.views.append((row,_box((x0+tx,ty-y0,x1+tx,ty-y1))))
+
+    def resize(self, image_size):
+        dw, dh = (self.h,self.w) if self.rotation in (90,270) else (self.w,self.h)
+        self.sx, self.sy = image_size[0]/dw, image_size[1]/dh
+
+    def centered_scroll(self, center, display_size, image_size):
+        """Tk scroll fractions keeping the same page point under the viewport center."""
+        point = self.screen(center)
+        return tuple(max(0,min(max(0,extent-visible),p-visible/2))/extent
+                     for p,visible,extent in zip(point,display_size,image_size))
 
     def screen(self, point):
         x,y = point

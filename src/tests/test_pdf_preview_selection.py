@@ -36,3 +36,23 @@ def test_no_pdf_view_does_not_create_page_wide_default(tmp_path):
     assert ui.views is None
     with pytest.raises(Hold,match="inside"):
         ui.label_hit((72,52),(110,30,250,200))
+
+
+@pytest.mark.parametrize("rotation",[0,90,180,270])
+def test_300_percent_panned_clicks_retain_original_evidence(tmp_path,rotation):
+    _,meta=sample(tmp_path,rotation=rotation)
+    visible=(240,300) if rotation in (90,270) else (300,240)
+    zoomed=tuple(3*n for n in visible)
+    ui=PageSelection(meta,visible)
+    expected=(45,100)
+    _,box=ui.view_hit((35,35))
+    ui.resize(zoomed)
+    fractions=ui.centered_scroll(expected,visible,zoomed)
+    origin=tuple(f*n for f,n in zip(fractions,zoomed))
+    fixed=ui.screen(expected)
+    visible_click=tuple(v-o for v,o in zip(fixed,origin))
+    assert all(0<=x<=b for x,b in zip(visible_click,visible))
+    raw=tuple(x+o for x,o in zip(visible_click,origin))
+    assert ui.page(raw)==pytest.approx(expected)
+    assert ui.line_hit(raw,box)[0]==(3,1)
+    assert ui.centered_scroll((0,0),visible,visible)==(0,0)

@@ -479,12 +479,16 @@ class ArchivedPdfPageUnavailable(ValueError):
     pass
 
 
-def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf"):
+def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1):
     """Render one exact archived PDF page, never the current live source."""
     archive=verified_inspector_archive(db,row)
     if type(page_no) is not int or page_no < 1:
         raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable.")
+    if type(zoom) not in (float, int) or not 1 <= zoom <= 3:
+        raise ValueError("Archived PDF preview zoom must be between 1 and 3.")
     if backend == "pdfium":
+        if zoom != 1:
+            raise ValueError("Zoom for measurement requires the native vector preview.")
         from src.infra.adapters.pdfium_page_reader import render_reference_preview
         try:
             return render_reference_preview(archive, page_no)
@@ -499,7 +503,7 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf"):
         if page_no > count:
             raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable; exact archived PDF has {count} pages.")
         page=doc[page_no-1]
-        scale=min(540/page.rect.width,460/page.rect.height,2.0)
+        scale=min(540/page.rect.width,460/page.rect.height,2.0)*zoom
         pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
         return Image.frombytes("RGB",(pix.width,pix.height),pix.samples),count
 
