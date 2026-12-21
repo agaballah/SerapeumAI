@@ -1,0 +1,107 @@
+name: Tesseract 5.5.6 in SerapeumAI Windows candidate
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/tesseract-windows-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ocr-candidate:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-only-startup-candidate
+          run-id: 50750455657
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-candidate-dependency-evidence
+          run-id: 50750455657
+          github-token: ${{ github.token }}
+          path: baseline-receipt
+      - name: Verify and detach the already-tested desktop executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          $base=Get-Content -Raw baseline-receipt/startup-dependency-evidence.json | ConvertFrom-Json
+          if ($base.commit -ne '94a600f881418f7920477ee8221f14f91ba58deb') { throw 'Unexpected baseline commit' }
+          if ((Get-FileHash baseline/startup-candidate.zip).Hash -ne $base.archive_sha256) { throw 'Baseline ZIP mismatch' }
+          Expand-Archive baseline/startup-candidate.zip detached
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          if ((Get-FileHash "$app/SerapeumAI.exe").Hash -ne $base.executable_sha256) { throw 'Baseline EXE mismatch' }
+          if (Test-Path "$app/optional_tools/tesseract") { throw 'Unexpected pre-existing OCR runtime' }
+          [ordered]@{ baseline_run=50750455657; baseline_commit=$base.commit; zip_sha256=$base.archive_sha256; exe_sha256=$base.executable_sha256 } |
+            ConvertTo-Json | Out-File evidence/baseline.json -Encoding utf8
+      - name: Bind candidate OCR files to exact upstream setup and recorded test inventory
+        shell: pwsh
+        run: |
+          $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          $upstream='https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6'
+          $setup=Join-Path $env:RUNNER_TEMP 'tesseract-556.exe'
+          $spdx=Join-Path $env:RUNNER_TEMP 'tesseract-556.spdx.json'
+          curl.exe -fL --retry 2 --max-time 180 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.exe" -o $setup
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $setup).Hash -ne $receipt.upstream_setup_sha256) { throw 'Candidate setup hash mismatch' }
+          curl.exe -fL --retry 2 --max-time 90 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.spdx.json" -o $spdx
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $spdx).Hash -ne $receipt.upstream_spdx_sha256) { throw 'Candidate SPDX hash mismatch' }
+          $unpack=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-556-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $setup "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot unpack exact OCR candidate' }
+          if ((Get-FileHash "$unpack/doc/sbom.spdx.json").Hash -ne $receipt.upstream_spdx_sha256) { throw 'Embedded SPDX differs' }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          $ocr=Join-Path $app 'optional_tools/tesseract'
+          New-Item -ItemType Directory -Force "$ocr/tessdata","$ocr/notices" | Out-Null
+          $native=@($receipt.native_files.PSObject.Properties)
+          $actual=@(Get-ChildItem $unpack -File | Where-Object { $_.Extension -eq '.dll' -or $_.Name -eq 'tesseract.exe' })
+          if ($native.Count -ne 54 -or $actual.Count -ne $native.Count) { throw 'Unexpected OCR native file count' }
+          foreach ($item in $native) {
+            $file=Join-Path $unpack $item.Name
+            if ((Get-FileHash $file).Hash -ne $item.Value.sha256) { throw "Candidate native file differs: $($item.Name)" }
+            Copy-Item -LiteralPath $file -Destination $ocr
+            if ((Get-FileHash (Join-Path $ocr $item.Name)).Hash -ne $item.Value.sha256) { throw 'Staged native file differs' }
+          }
+          Copy-Item "$unpack/doc/LICENSE" "$ocr/notices/Tesseract-LICENSE"
+          Copy-Item $spdx "$ocr/notices/upstream-windows.spdx.json"
+          $pins=@{'eng.traineddata'='7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'ara.traineddata'='e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'; 'LICENSE'='cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path "$ocr/tessdata" $name
+            curl.exe -fL --retry 2 --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $target).Hash -ne $pins[$name]) { throw "OCR language asset hash mismatch: $name" }
+          }
+          $version=& "$ocr/tesseract.exe" --version
+          if ($LASTEXITCODE -ne 0 -or ($version -join " ") -notmatch 'tesseract v?5\.5\.6') { throw 'Candidate OCR version not observed' }
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw 'Candidate OCR language startup failed' }
+          [ordered]@{ setup_sha256=$receipt.upstream_setup_sha256; spdx_sha256=$receipt.upstream_spdx_sha256; native_files=$native.Count; version=$version; languages=@('eng','ara'); distribution_status='NOT_CLEARED' } |
+             ConvertTo-Json -Depth 4 | Out-File evidence/ocr-556-native-proof.json -Encoding utf8
+      - name: Check mixed Arabic and English PDF intake, reopen and backup restore in SerapeumAI
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install pywinauto==0.6.9 rapidocr-onnxruntime==1.4.4 "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture environment setup failed' }
+          $python=py -3.12 -c 'import sys; print(sys.executable)'
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture Python unavailable' }
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:TESSDATA_PREFIX -ErrorAction SilentlyContinue
+          if (Get-Command tesseract.exe -ErrorAction SilentlyContinue) { throw 'Unexpected PATH OCR fallback' }
+          $env:SERAPEUM_RICH_OFFICE_OCR='1'
+          $env:SERAPEUM_PDF_MIXED_OCR='1'
+          New-Item -ItemType Directory -Path evidence/gui | Out-Null
+          & $python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence/gui --sync
+          if ($LASTEXITCODE -ne 0) { throw 'OCR candidate mounted-app acceptance failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tesseract-556-windows-evidence-only
+          path: evidence/
+          retention-days: 5
