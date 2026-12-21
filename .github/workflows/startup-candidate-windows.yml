@@ -228,6 +228,7 @@ jobs:
         shell: pwsh
         run: |
           $env:SERAPEUM_EXACT_INSPECTOR_GUI="1"
+          $env:SERAPEUM_EXPECT_PDF_VECTOR="1"
           $dgn = Join-Path $PWD 'dgn-fixtures'; New-Item -ItemType Directory -Force $dgn | Out-Null
           $base = 'https://raw.githubusercontent.com/monozukuri-ai/ezdgn/088e6449503f4be3b724b122fac4d9826bea80bf/tests/data/dgn'
           Invoke-WebRequest "$base/v7/smalltest.dgn" -OutFile "$dgn/smalltest.dgn"

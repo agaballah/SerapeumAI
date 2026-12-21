@@ -578,6 +578,14 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                 meta=_safe_json(row["metadata_json"]) or {}
                 if not isinstance(meta,dict): meta={"raw_metadata":meta}
                 label=meta.get("location") or f"Page {row['page_no']}"
+                vector=meta.get("native_vector_evidence")
+                if isinstance(vector,dict):
+                    paths=vector.get("paths",[])
+                    raw.append(f"PDF drawing geometry: {vector.get('status','UNKNOWN')}; "
+                               f"{len(paths)} stored paths; page points; scale unverified; review only.")
+                    meta={**meta,"native_vector_evidence":{**vector,"paths":paths[:12],
+                          "inspector_preview_paths":min(len(paths),12)}}
+
                 if page_no is not None: location=label
                 raw.extend([f"--- {label} | {meta.get('evidence_quality','UNCLASSIFIED')} ---",
                             str(row["text_content"] or ""),json.dumps(meta,indent=2,ensure_ascii=False),""])

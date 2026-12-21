@@ -197,6 +197,8 @@ if exact_inspector_gui:
             for n in (1,2):
                 page=doc.new_page()
                 page.insert_text((72,72),f"{marker} PAGE{n} INSPECTOR",fontsize=30)
+                if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR") == "1":
+                    page.draw_line((24,100+n*10),(44 if marker=="ALPHA" else 64,100+n*10))
             if path.exists():
                 path.unlink()
             doc.save(path)
@@ -912,6 +914,15 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                 if not row or row[1] not in ("SUCCESS","PARTIAL"):
                     return None
                 assert hashlib.sha256((db.parent/row[0]).read_bytes()).hexdigest()==digest
+                if tag in ("old_pdf","new_pdf") and os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
+                    pages=conn.execute("SELECT page_no,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
+                    assert [n for n,_ in pages]==[1,2], (tag,cycle)
+                    for n,meta in pages:
+                        evidence=json.loads(meta)["native_vector_evidence"]
+                        assert evidence["status"]=="CAPTURED" and evidence["calibration"]=="UNVERIFIED", evidence
+                        assert evidence["use"]=="SOURCE_REVIEW_ONLY", evidence
+                        end=44 if tag=="old_pdf" else 64
+                        assert any(["l",[24,100+n*10],[end,100+n*10]] in p["items"] for p in evidence["paths"]), (tag,n,evidence)
                 if tag=="public_pdf":
                     assert row[1]=="SUCCESS"
                     pages=conn.execute("""SELECT page_no,text_content FROM pdf_pages
@@ -1003,6 +1014,8 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
             wait(lambda:original(2),"exact archived page 2 "+tag,25)
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
+            if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
+                record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             # Compare visible drawing pixels with a distinctive portion of the exact
