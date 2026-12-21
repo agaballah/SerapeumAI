@@ -1,0 +1,85 @@
+"""Coordinate and hit-selection helpers for the exact archived PDF preview."""
+import math
+
+from src.engine.extractors.pdf_written_anchor import (
+    FRAMES, _box, _contains, _native_line, Hold,
+)
+
+
+class PageSelection:
+    def __init__(self, metadata, image_size):
+        frame = metadata.get("pdf_written_anchor_evidence") or {}
+        self.vector = metadata.get("native_vector_evidence") or {}
+        if (frame.get("status") != "CAPTURED" or not frame.get("labels")
+                or self.vector.get("status") != "CAPTURED"
+                or frame.get("coordinate_frame") != FRAMES[1]
+                or self.vector.get("coordinate_frame") != FRAMES[1]):
+            raise Hold("No usable native dimension and vector lines on this archived page.")
+        self.w, self.h = frame["page_box"][2:]
+        self.rotation = frame["rotation_degrees"]
+        dw, dh = (self.h,self.w) if self.rotation in (90,270) else (self.w,self.h)
+        self.sx, self.sy = image_size[0]/dw, image_size[1]/dh
+        self.labels = frame["labels"]
+        self.views = None
+        raw = metadata.get("pdf_viewport_evidence")
+        if raw is not None:
+            if raw["status"] != "REVIEW_REQUIRED" or raw["coordinate_frame"] != FRAMES[0]:
+                raise Hold("The archived view boundaries are incomplete.")
+            tx,ty = frame["pdf_to_unrotated"][4:]
+            self.views = []
+            for row in raw["viewports"]:
+                if "bbox" not in row:
+                    raise Hold("The archived view boundaries are incomplete.")
+                x0,y0,x1,y1 = row["bbox"]
+                self.views.append((row,_box((x0+tx,ty-y0,x1+tx,ty-y1))))
+
+    def screen(self, point):
+        x,y = point
+        x,y = {0:(x,y),90:(self.h-y,x),180:(self.w-x,self.h-y),270:(y,self.w-x)}[self.rotation]
+        return x*self.sx,y*self.sy
+
+    def page(self, point):
+        x,y = point[0]/self.sx,point[1]/self.sy
+        return {0:(x,y),90:(y,self.h-x),180:(self.w-x,self.h-y),270:(self.w-y,x)}[self.rotation]
+
+    def view_hit(self, point):
+        picks=[(v,b) for v,b in self.views or () if _contains(b,point)]
+        if len(picks)!=1 or picks[0][0]["status"]!="DECLARED_UNVERIFIED":
+            raise Hold("Click one measurable drawing view, not an overlapping or NTS area.")
+        return picks[0]
+
+    def label_hit(self, point, bounds):
+        if not _contains(bounds,point):
+            raise Hold("Click a written dimension inside the selected view.")
+        matches=[i for i in self.labels if _contains(i["bbox"],point)
+                 and all(_contains(bounds,corner) for corner in (i["bbox"][:2],i["bbox"][2:]))]
+        if len(matches)!=1:
+            raise Hold("Click one written dimension with an explicit metric unit.")
+        return matches[0]
+
+    def line_hit(self, pixel, bounds):
+        candidates=[]
+        for path in self.vector["paths"]:
+            if path.get("kind") not in ("s","fs"):
+                continue
+            for number, item in enumerate(path["items"],1):
+                if item[0]!="l":
+                    continue
+                a,b=item[1:]
+                p,q=self.screen(a),self.screen(b)
+                dx,dy=q[0]-p[0],q[1]-p[1]
+                length2=dx*dx+dy*dy
+                if length2<0.01:
+                    continue
+                t=max(0,min(1,((pixel[0]-p[0])*dx+(pixel[1]-p[1])*dy)/length2))
+                distance=math.hypot(pixel[0]-p[0]-t*dx,pixel[1]-p[1]-t*dy)
+                if distance<=5:
+                    candidates.append((distance,(path["path_order"],number)))
+        candidates.sort()
+        if not candidates or (len(candidates)>1 and candidates[1][0]-candidates[0][0]<2):
+            raise Hold("Click one unambiguous straight stroke, away from intersections.")
+        selector=candidates[0][1]
+        points=_native_line(self.vector,selector)
+        if not all(_contains(bounds,p) for p in points):
+            raise Hold("The selected stroke crosses the view boundary.")
+        return selector,points

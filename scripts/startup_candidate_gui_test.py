@@ -1049,6 +1049,31 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                 record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
                 record("pdf-viewports-exact-version-persisted",cycle=cycle,kind=tag,version=digest,views=3,nts="HOLD")
                 record("pdf-written-anchor-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,measurement="REVIEW_ONLY",length_mm=176.39 if tag=="old_pdf" else 352.78)
+                if (cycle,tag) in (("first","old_pdf"),("restored","new_pdf")):
+                    click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-measure"),"Measure on the archived page",20))
+                    measure=wait(lambda:window(proc.pid,"Measure archived PDF"),"measure window",20)
+                    measure.set_focus()
+                    def page_rect():
+                        import cv2
+                        rect,img=screenshot(measure,cycle+"-measure-page")
+                        white=(np.min(np.asarray(img),axis=-1)>246).astype("uint8")
+                        count,_,stats,_=cv2.connectedComponentsWithStats(white)
+                        for n in sorted(range(1,count),key=lambda i:stats[i][4],reverse=True):
+                            x,y,w,h,area=map(int,stats[n])
+                            if w>240 and h>340 and abs(w/h-595/842)<0.035 and area>0.8*w*h:
+                                return rect.left+x,rect.top+y,w,h
+                    x,y,w,h=wait(page_rect,"locate the exact white PDF canvas",15)
+                    for sx,sy,phrase in (
+                        (45,565,"Click the written dimension"),
+                        (62,580,"matching dimension line"),
+                        (60,590,"separate line you want"),
+                        (56,610,("176.39 mm" if tag=="old_pdf" else "352.78 mm"))):
+                        click(coords=(round(x+sx*w/595),round(y+sy*h/842)))
+                        wait(lambda:locate_grouped_text(measure,phrase,cycle+"-measure-step"),phrase,20)
+                    record("archived-pdf-measurement-visible",cycle=cycle,kind=tag,version=digest,
+                           page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
+                    measure.close()
+                    wait(lambda:not window(proc.pid,"Measure archived PDF"),"measure window closed",10)
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             # Compare visible drawing pixels with a distinctive portion of the exact

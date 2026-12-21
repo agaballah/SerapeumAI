@@ -96,6 +96,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         buttons.pack()
         ctk.CTkButton(buttons,text="Previous page",command=lambda:self._render_original(-1)).pack(side="left",padx=4)
         ctk.CTkButton(buttons,text="Next page",command=lambda:self._render_original(1)).pack(side="left",padx=4)
+        self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
         self.original_image.pack(fill="both",expand=True)
         self._source_version=None
@@ -199,6 +200,8 @@ class FileDetailPanel(ctk.CTkToplevel):
             target=self._preview_page+delta
             img,total=render_archived_pdf_page(
                 self.db,self._source_version,target,backend=getattr(self,"_pdf_preview_backend","pymupdf"))
+            if not self.measure_pdf_button.winfo_manager():
+                self.measure_pdf_button.pack(side="left",padx=4)
             self._preview_page=target
             self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
             self.original_image.configure(image=self._source_image,text="")
@@ -208,6 +211,23 @@ class FileDetailPanel(ctk.CTkToplevel):
         except Exception as exc:
             self.original_image.configure(image=None,text="")
             self.original_status.configure(text="Original source unavailable: "+str(exc))
+
+    def _measure_pdf(self):
+        import json
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            row=self.db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
+                                (self.file_version_id,self._preview_page)).fetchone()
+            if not row:
+                raise ValueError("No extracted geometry for this archived page.")
+            metadata=json.loads(row[0])
+            if not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
+                raise ValueError("No native written dimensions on this page. Scans and bare numbers are not measured.")
+            # Match the measurement image to the coordinate frame used by extraction.
+            image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf")
+            PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text=f"Measurement unavailable: {exc}")
 
     @staticmethod
     def _set_text(widget, value: str) -> None:
