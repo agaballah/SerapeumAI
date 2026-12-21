@@ -7,7 +7,15 @@ from src.engine.extractors.pdf_written_anchor import (
 
 
 class PageSelection:
-    def __init__(self, metadata, image_size):
+    def __init__(self, metadata, image_size, *, preview_frame=None):
+        if preview_frame is not None:
+            self.w,self.h=preview_frame["page_box"][2:]
+            self.rotation=preview_frame["rotation_degrees"]
+            self.resize(image_size)
+            self.labels=[]
+            self.views=None
+            self.vector={}
+            return
         frame = metadata.get("pdf_written_anchor_evidence") or {}
         self.vector = metadata.get("native_vector_evidence") or {}
         if (frame.get("status") != "CAPTURED" or not frame.get("labels")

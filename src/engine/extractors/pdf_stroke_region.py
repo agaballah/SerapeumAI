@@ -136,3 +136,12 @@ def measure_region(selection, **choices):
         result["selected_pdf_region"]=bounds
         result["evidence_scope"]="REGION_STROKES_ONLY"
     return result
+
+
+
+def run_region_worker(connection, archive, digest, page_no, rectangle):
+    """Use a separate process because the native PDF backend is not thread-safe."""
+    try:
+        connection.send(read_archived_stroke_region(archive,digest,page_no,rectangle))
+    finally:
+        connection.close()

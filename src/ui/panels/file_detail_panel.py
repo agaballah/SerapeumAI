@@ -215,17 +215,28 @@ class FileDetailPanel(ctk.CTkToplevel):
     def _measure_pdf(self):
         import json
         from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        from src.engine.extractors.pdf_stroke_region import can_recover_region
         try:
             row=self.db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
                                 (self.file_version_id,self._preview_page)).fetchone()
             if not row:
                 raise ValueError("No extracted geometry for this archived page.")
             metadata=json.loads(row[0])
-            if not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
+            regional=can_recover_region(metadata)
+            if not regional and not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
                 raise ValueError("No native written dimensions on this page. Scans and bare numbers are not measured.")
             # Match the measurement image to the coordinate frame used by extraction.
-            image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf",zoom=3)
-            PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
+            if regional:
+                if self._source_version["registry_project_id"]!=getattr(self.db,"project_id",None):
+                    raise ValueError("Regional measurement requires the active project archive.")
+                archive=verified_inspector_archive(self.db,self._source_version)
+                image,_,frame=render_archived_pdf_page(self.db,self._source_version,self._preview_page,
+                                                      backend="pymupdf",zoom=3,with_frame=True)
+                PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata,
+                                    region_source=(str(archive),frame))
+            else:
+                image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf",zoom=3)
+                PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text=f"Measurement unavailable: {exc}")
 

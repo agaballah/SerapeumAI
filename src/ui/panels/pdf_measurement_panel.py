@@ -4,15 +4,23 @@ import tkinter as tk
 import customtkinter as ctk
 from PIL import Image, ImageTk
 from math import ceil
+from multiprocessing import get_context
+from time import monotonic
 
-from src.application.services.file_inspector_presentation import measure_archived_pdf_line
+from src.application.services.file_inspector_presentation import measure_archived_pdf_line, verified_inspector_archive
+from src.engine.extractors.pdf_stroke_region import measure_region, run_region_worker
 from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None):
         self.fit_size = tuple(ceil(n/3) for n in image.size)
-        selector = PageSelection(metadata,self.fit_size)
+        self.region_source=region_source
+        self.source=version
+        self.region_job=None
+        self.region_result=None
+        self.image_size=self.fit_size
+        selector = PageSelection(metadata,self.fit_size,preview_frame=region_source[1] if region_source else None)
         super().__init__(owner)
         self.selector=selector
         self.database=database
@@ -21,6 +29,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.title("Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
+        self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
         ctk.CTkLabel(self,text=f"Page {page_no} · exact revision {self.version_id[:12]} · review only").pack(pady=(8,4))
         self.status=ctk.CTkLabel(self,text="",wraplength=520)
         self.status.pack(pady=(0,8))
@@ -65,6 +74,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.canvas.itemconfigure(self.image_item,image=self.preview)
         self.canvas.configure(scrollregion=(0,0,*image_size))
         self.selector.resize(image_size)
+        self.image_size=image_size
         x,y=self.selector.centered_scroll(center,self.fit_size,image_size)
         self.canvas.xview_moveto(x)
         self.canvas.yview_moveto(y)
@@ -73,6 +83,11 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self._redraw_marks()
 
     def reset(self):
+        if self.region_job:
+            return
+        self.region_result=None
+        if self.region_source:
+            self.selector=PageSelection({},self.image_size,preview_frame=self.region_source[1])
         self.marks.clear()
         self.canvas.delete("selection")
         self.view=None
@@ -81,8 +96,11 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.label=None
         self.anchor=None
         self.done=False
-        self._prompt("Click inside the drawing view." if self.selector.views is not None else
-                     "Mark the view: click its first corner, then the opposite corner.")
+        if self.region_source:
+            self._prompt("Full sheet incomplete. Click two corners around one small region.")
+        else:
+            self._prompt("Click inside the drawing view." if self.selector.views is not None else
+                         "Mark the view: click its first corner, then the opposite corner.")
 
     def _prompt(self,message):
         self.status.configure(text=message)
@@ -104,12 +122,91 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.marks.append(("line",points,color))
         self._redraw_marks()
 
+    def _shutdown_when_destroyed(self,event):
+        if event.widget is self:
+            self._close_worker()
+
+    def _close_worker(self):
+        if not self.region_job:
+            return
+        process,rx,_=self.region_job
+        self.region_job=None
+        rx.close()
+        if process.is_alive():
+            process.terminate()
+        process.join(timeout=0.2)
+
+    def _start_region(self,bounds):
+        self._rectangle(bounds,"#1182b5")
+        self._prompt("Reading native strokes in the selected region...")
+        ctx=get_context("spawn")
+        rx,tx=ctx.Pipe(duplex=False)
+        process=ctx.Process(target=run_region_worker,
+            args=(tx,self.region_source[0],self.source["sha256"],self.page_no,bounds),daemon=True)
+        try:
+            process.start()
+            self.region_job=(process,rx,monotonic()+25)
+        except (OSError, RuntimeError):
+            rx.close()
+            self.done=True
+            self._prompt("Regional reader did not start. Try a new selection.")
+            return
+        finally:
+            tx.close()
+        self.after(75,self._poll_region)
+
+    def _poll_region(self):
+        if not self.region_job:
+            return
+        process,rx,deadline=self.region_job
+        try:
+            if rx.poll():
+                result=rx.recv()
+            elif monotonic()>deadline or not process.is_alive():
+                result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
+            else:
+                self.after(75,self._poll_region)
+                return
+        except (OSError, EOFError):
+            result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
+        self._close_worker()
+        if result.get("status")!="REGION_STROKES_CAPTURED":
+            self.done=True
+            self._prompt("Region not measured: "+result["reason"].replace("_"," ").lower()+". Start over to retry.")
+            return
+        records=result["metadata"]["native_vector_evidence"]["paths"]
+        labels=result["metadata"]["pdf_written_anchor_evidence"]["labels"]
+        self.region_result=result
+        if not labels:
+            self.done=True
+            self._prompt(f"Region recovered ({len(records)} path records), but no explicit native metric dimension was found.")
+            return
+        try:
+            self.selector=PageSelection(result["metadata"],self.image_size)
+        except Hold as exc:
+            self.done=True
+            self._prompt(str(exc))
+            return
+        if self.selector.views is None:
+            self.bounds=result["region"]
+            self._prompt("Region recovered. Click the written dimension with its unit.")
+        else:
+            self._prompt("Region recovered. Click inside its drawing view.")
+
     def _pick(self,event):
-        if self.done:
+        if self.done or self.region_job:
             return
         pixel=(self.canvas.canvasx(event.x),self.canvas.canvasy(event.y))
         point=self.selector.page(pixel)
         try:
+            if self.region_source and self.region_result is None:
+                if self.corner is None:
+                    self.corner=point
+                    self._prompt("Click the opposite corner of the region.")
+                    return
+                x,y=self.corner
+                self._start_region((min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1])))
+                return
             if self.bounds is None:
                 if self.selector.views is None:
                     if self.corner is None:
@@ -120,6 +217,13 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
                     self.bounds=(min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1]))
                 else:
                     row,self.bounds=self.selector.view_hit(point)
+                    if self.region_result:
+                        rx0,ry0,rx1,ry1=self.region_result["region"]
+                        bx0,by0,bx1,by1=self.bounds
+                        if not (rx0<point[0]<rx1 and ry0<point[1]<ry1):
+                            self.bounds=None
+                            raise Hold("Click the drawing view inside the recovered region.")
+                        self.bounds=(max(rx0,bx0),max(ry0,by0),min(rx1,bx1),min(ry1,by1))
                     self.view=row["viewport_index"]
                 self._rectangle(self.bounds,"#1182b5")
                 self._prompt("Click the written dimension with its unit.")
@@ -137,10 +241,21 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
                 return
             if selected==self.anchor:
                 raise Hold("Click a separate line for measurement.")
-            result=measure_archived_pdf_line(self.database,file_version_id=self.version_id,
-                page_no=self.page_no,viewport_index=self.view,label_index=self.label["label_index"],
-                anchor_line=self.anchor,measured_line=selected,manual_box=self.bounds if self.view is None else None,
-                manual_view_note="Engineer marked one preview view" if self.view is None else "")
+            choices=dict(viewport_index=self.view,label_index=self.label["label_index"],
+                         anchor_line=self.anchor,measured_line=selected,
+                         manual_box=self.bounds if self.view is None else None,
+                         manual_view_note="Engineer marked one preview view" if self.view is None else "")
+            if self.region_result:
+                try:
+                    if self.source["registry_project_id"]!=getattr(self.database,"project_id",None):
+                        raise ValueError("Different project")
+                    verified_inspector_archive(self.database,self.source)
+                except (ValueError, OSError):
+                    raise Hold("Archived source is not available in this project.")
+                result=measure_region(self.region_result,**choices)
+            else:
+                result=measure_archived_pdf_line(self.database,file_version_id=self.version_id,
+                                                page_no=self.page_no,**choices)
             if result["status"]!="REVIEW_ONLY":
                 reason=result["reason"].replace("_"," ").lower()
                 self._prompt(f"Not measured: {reason}. Start over to change the selected evidence.")

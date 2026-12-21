@@ -215,6 +215,18 @@ if exact_inspector_gui:
         return hashlib.sha256(path.read_bytes()).hexdigest()
     old_inspector_version=write_revision("ALPHA")
     inspector_sources["old_pdf"]=("Revision.pdf",old_inspector_version)
+    if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
+        dense=project/"Dense-Region.pdf"
+        with fitz.open() as doc:
+            page=doc.new_page()
+            for i in range(2100):
+                y=105+i*0.08
+                page.draw_line((415,y),(535,y))
+            page.insert_text((50,585),"352.78 mm",fontsize=10)
+            page.draw_line((50,590),(70,590))
+            page.draw_line((50,610),(60,610))
+            doc.save(dense)
+        inspector_sources["dense_pdf"]=(dense.name,hashlib.sha256(dense.read_bytes()).hexdigest())
     drawing=ezdxf.new("R2010")
     drawing.layers.new("WALLS")
     drawing.modelspace().add_line((0,0),(20,10),dxfattribs={"layer":"WALLS"})
@@ -568,6 +580,8 @@ def inspect_synced(db):
                 "SELECT file_version_id FROM file_versions WHERE source_path=?",(str(project/"Revision.pdf"),)))
         if public_pdf_source:
             expected_deferred.add(inspector_sources["public_pdf"][1])
+        if "dense_pdf" in inspector_sources:
+            expected_deferred.add(inspector_sources["dense_pdf"][1])
         actual_deferred=[json.loads(r[3])["file_version_id"] for r in deferred]
         assert len(actual_deferred)==len(expected_deferred) and set(actual_deferred)==expected_deferred, (
             "Deferred PDF evidence mismatch",actual_deferred,sorted(expected_deferred))
@@ -954,6 +968,11 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                         assert evidence["use"]=="SOURCE_REVIEW_ONLY", evidence
                         end=44 if tag=="old_pdf" else 64
                         assert any(["l",[24,100+n*10],[end,100+n*10]] in p["items"] for p in evidence["paths"]), (tag,n,evidence)
+                if tag=="dense_pdf":
+                    dense_meta=conn.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=1",(digest,)).fetchone()
+                    assert dense_meta, "Dense test page absent"
+                    dense_vectors=json.loads(dense_meta[0])["native_vector_evidence"]
+                    assert dense_vectors["status"]=="PARTIAL" and dense_vectors["issues"]==["VECTOR_BUDGET"],dense_vectors["issues"]
                 if tag=="public_pdf":
                     assert row[1]=="SUCCESS"
                     pages=conn.execute("""SELECT page_no,text_content FROM pdf_pages
@@ -1023,6 +1042,8 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
         return wait(lambda:window(proc.pid,"File Inspector"),"exact-version inspector",20)
     tags=("public_ifc",) if public_ifc_source else (("public_pdf",) if public_pdf_source else ("old_pdf","new_pdf","xlsx","dxf","ifc","xer","hold") + (("dgn_v7","dgn_v8") if dgn_fixtures else ()))
+    if "dense_pdf" in inspector_sources and cycle in ("first","restored"):
+        tags+=("dense_pdf",)
     for tag in tags:
         name,digest=inspector_sources[tag]
         dlg=open_exact(name,digest)
@@ -1084,6 +1105,32 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                            page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
                     measure.close()
                     wait(lambda:not window(proc.pid,"Measure archived PDF"),"measure window closed",10)
+        elif tag=="dense_pdf":
+            click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-dense-original"),"Original Source tab",20))
+            click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-dense-measure"),"Measure dense archived page",20))
+            measure=wait(lambda:window(proc.pid,"Measure archived PDF"),"dense measure window",20)
+            measure.set_focus()
+            def dense_rect():
+                import cv2
+                rect,img=screenshot(measure,cycle+"-dense-page")
+                white=(np.min(np.asarray(img),axis=-1)>246).astype("uint8")
+                count,_,stats,_=cv2.connectedComponentsWithStats(white)
+                for k in sorted(range(1,count),key=lambda i:stats[i][4],reverse=True):
+                    x,y,w,h,area=map(int,stats[k])
+                    if w>240 and h>340 and abs(w/h-595/842)<0.035 and area>0.8*w*h:
+                        return rect.left+x,rect.top+y,w,h
+            x,y,w,h=wait(dense_rect,"exact dense archived source image",20)
+            for sx,sy,phrase in ((37,560,"opposite corner"),(108,638,"Region recovered"),
+                (62,580,"matching dimension line"),(60,590,"separate line you want"),(55,610,"176.39 mm")):
+                click(coords=(round(x+sx*w/595),round(y+sy*h/842)))
+                wait(lambda:locate_grouped_text(measure,phrase,cycle+"-region-step"),phrase,36)
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
+                md=json.loads(conn.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=1",(digest,)).fetchone()[0])
+                assert md["native_vector_evidence"]["status"]=="PARTIAL"
+            record("archived-dense-region-measurement-visible",cycle=cycle,version=digest,page=1,
+                   length_mm=176.39,whole_page="PARTIAL")
+            measure.close()
+            wait(lambda:not window(proc.pid,"Measure archived PDF"),"dense measurement closed",12)
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             # Compare visible drawing pixels with a distinctive portion of the exact

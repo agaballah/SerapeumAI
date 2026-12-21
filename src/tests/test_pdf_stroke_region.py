@@ -73,3 +73,28 @@ def test_region_does_not_assume_a_scale_on_nts_view(tmp_path):
     digest,rel,*_=capture_original(pdf,tmp_path)
     result=region.read_archived_stroke_region(resolve_archive(tmp_path,digest,rel),digest,1,[25,40,135,110])
     assert region.measure_region(result,**selection())["reason"]=="VIEW_HOLD_OR_MISSING"
+
+
+
+def test_region_worker_runs_in_separate_process_and_returns_source(tmp_path):
+    from multiprocessing import get_context
+    pdf,_=sample(tmp_path)
+    digest,rel,*_=capture_original(pdf,tmp_path)
+    archive=resolve_archive(tmp_path,digest,rel)
+    ctx=get_context("spawn")
+    rx,tx=ctx.Pipe(duplex=False)
+    child=ctx.Process(target=region.run_region_worker,args=(tx,str(archive),digest,1,(25,40,135,110)))
+    child.start()
+    tx.close()
+    try:
+        assert rx.poll(12),"Worker did not return a result"
+        result=rx.recv()
+        assert result["status"]=="REGION_STROKES_CAPTURED"
+        assert result["source_sha"]==digest
+    finally:
+        rx.close()
+        child.join(2)
+        if child.is_alive():
+            child.terminate()
+            child.join(2)
+    assert child.exitcode==0
