@@ -12,7 +12,7 @@ import sys
 import time
 import traceback
 
-from PIL import ImageGrab
+from PIL import Image, ImageGrab
 from pywinauto import Desktop
 from pywinauto.keyboard import send_keys
 from pywinauto.mouse import click
@@ -1036,7 +1036,25 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             labels,_=ocr(np.array(img))
             candidates=[]
             for quad,label,score in labels or []:
-                if visible_revision_row(label, name, digest) and score>=0.65:
+                if score<0.65:
+                    continue
+                matched=visible_revision_row(label, name, digest)
+                if not matched:
+                    # A tiny final hex glyph can vanish only in whole-window OCR.
+                    # Locate a candidate crop, but require the complete expected
+                    # bracket there and keep archive/digest verification unchanged.
+                    partial=re.fullmatch(r"([^\[]+)\s*\[([0-9a-f]{6,7})\]",str(label).strip().casefold())
+                    if partial and partial[1].strip()==name.casefold() and digest[:8].startswith(partial[2]):
+                        x0=max(0,int(min(pt[0] for pt in quad))-24)
+                        y0=max(0,int(min(pt[1] for pt in quad))-18)
+                        x1=min(img.width,int(max(pt[0] for pt in quad))+24)
+                        y1=min(img.height,int(max(pt[1] for pt in quad))+18)
+                        cropped=img.crop((x0,y0,x1,y1)).resize(((x1-x0)*3,(y1-y0)*3),Image.Resampling.LANCZOS)
+                        high,_=ocr(np.array(cropped))
+                        expected=" ".join(f"{name} [{digest[:8]}]".casefold().split())
+                        matched=any(" ".join(str(candidate).casefold().split())==expected and confidence>=0.65
+                                    for _,candidate,confidence in high or [])
+                if matched:
                     candidates.append((r.left+int(sum(p[0] for p in quad)/4),r.top+int(sum(p[1] for p in quad)/4)))
             return candidates[0] if len(candidates)==1 else None
         click(coords=wait(exact_row,"exact filtered document row "+name+" "+digest[:8],25))
