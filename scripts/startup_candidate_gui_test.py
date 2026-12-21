@@ -401,6 +401,58 @@ def locate_grouped_text(w, text, stage_name):
         return r.left+int(left+(right-left)*frac),r.top+int(sum(p[1] for p in quad)/4)
     return None
 
+def prepare_exact_chat_input(main, query, stage, attach, send):
+    """Focus the real composer and prove a fresh, exact clipboard read-back."""
+    from pywinauto import clipboard
+    import win32clipboard
+
+    def set_clipboard(text):
+        # A transient clipboard owner must not turn into a false pass.
+        for attempt in range(10):
+            try:
+                win32clipboard.OpenClipboard()
+                break
+            except Exception:
+                if attempt == 9:
+                    raise
+                time.sleep(0.05)
+        try:
+            win32clipboard.EmptyClipboard()
+            win32clipboard.SetClipboardText(text, win32clipboard.CF_UNICODETEXT)
+        finally:
+            win32clipboard.CloseClipboard()
+
+    main.set_focus()
+    visible = (locate_grouped_text(main,"Ask about the projec",stage+"-composer") or
+               locate_grouped_text(main,"Ask about",stage+"-composer-prefix"))
+    assert send[0]-attach[0]>100 and abs(send[1]-attach[1])<24,(stage,attach,send)
+    midpoint=((attach[0]+send[0])//2, (attach[1]+send[1])//2)
+    points=list(dict.fromkeys(v for v in (visible, midpoint) if v is not None))
+    for attempt, point in enumerate(points, 1):
+        main.set_focus()
+        click(coords=point)
+        set_clipboard(query)
+        send_keys("^a^v")
+        time.sleep(0.20)
+        # Copy must produce the exact prompt from the widget, not the paste buffer.
+        set_clipboard(f"SERAPEUM_COPY_WITNESS_{attempt}")
+        send_keys("^a^c")
+        for _ in range(15):
+            try:
+                exact = clipboard.GetData() == query
+            except Exception:
+                exact = False
+            if exact:
+                record("exact-composer-readback",stage=stage,attempt=attempt,
+                       target=list(point),fresh_copy=True,exact=True)
+                screenshot(main,stage+"-exact-input")
+                return
+            time.sleep(0.1)
+        record("composer-focus-attempt-not-confirmed",stage=stage,attempt=attempt,target=list(point))
+    screenshot(main,stage+"-copy-failed")
+    raise RuntimeError(f"Exact prompt not copied from composer: {stage}; targets={points}")
+
+
 def choose_folder(proc, title, folder, cycle):
     dlg=wait(lambda:window(proc.pid,title),"folder dialog "+title,25)
     dlg.set_focus()
@@ -1168,14 +1220,8 @@ def exercise_reference_gui(proc,main,db,cycle):
         wait(lambda:locate_grouped_text(main,"Project chat ready","shared-b-chat-ready"),"B has source, but context still missing",40)
         attach=wait(lambda:locate_text(main,"Attach","shared-b-attach"),"Attach",25)
         send=wait(lambda:locate_text(main,"Send","shared-b-send"),"Send",25)
-        from pywinauto import clipboard
         query="Calculate room volume for project B."
-        main.set_focus()
-        click(coords=((attach[0]+send[0])//2,attach[1]))
-        send_keys("^a")
-        send_keys(query,with_spaces=True,pause=0.02)
-        send_keys("^a^c")
-        wait(lambda: clipboard.GetData()==query,"exact B synthetic prompt entered",10)
+        prepare_exact_chat_input(main,query,"shared-b",attach,send)
         record("second-project-chat-prompt-visible", exact_entry_readback=True)
         send_keys("{END}{ENTER}")
         wait(lambda:locate_grouped_text(main,"Set Project Context","shared-b-context-held"),"missing context refuses engineering work",25)
@@ -1804,18 +1850,7 @@ def document_workflow_review(proc,main,db,journey):
     if journey=="U01" and os.environ.get("SERAPEUM_VERIFY_SHARED_SWITCH")=="1":
         wait(lambda:locate_grouped_text(main,"Project chat ready",journey+"-post-switch-ready"),
              "returned project chat intake ready",30)
-        from pywinauto import clipboard
-        main.set_focus()
-        click(coords=((attach[0]+send[0])//2,attach[1]))
-        send_keys("^a")
-        send_keys(query,with_spaces=True,pause=0.02)
-        send_keys("^a^c")
-        def copy_equals_prompt():
-            try:
-                return clipboard.GetData() == query
-            except Exception:
-                return False
-        wait(copy_equals_prompt,"exact synthetic prompt read back from returned project input",10)
+        prepare_exact_chat_input(main,query,journey+"-returned",attach,send)
         record("returned-project-chat-prompt-visible",journey=journey, exact_entry_readback=True)
         screenshot(main,journey+"-post-switch-exact-input")
         send_keys("{END}{ENTER}")
