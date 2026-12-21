@@ -1438,5 +1438,38 @@
   "tesseract_pinned_license": {
     "url": "https://github.com/tesseract-ocr/tesseract/blob/fd17c671c51d6f752f5497345b8cd789297042a6/LICENSE",
     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-  }
+  },
+  "static_notice_packages": [
+    {
+      "package": "mingw-w64-clang-x86_64-crt",
+      "version": "14.0.0.r777.g38da246f8-2",
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "archive_sha256": "01823a5b045e2da8468fd79b0a912d345c63ba7d2b0c3f325df19da3c1194e0f",
+      "source_archive": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-14.0.0.r777.g38da246f8-2.src.tar.zst",
+      "source_archive_sha256": "21652f591b9a7230b89ff0635c86eb0c9fabb90fef31527325ccea2f357b5566",
+      "source_commit": "38da246f8b5ba7bf4a8c7f01fca63febd2de53a1",
+      "pkgbuild_sha256": "934c568b286035becfce91abd3c54269f9fb42f860371d997250daefb617891f",
+      "notices": [
+        {
+          "path": "clang64/share/licenses/crt/COPYING",
+          "source_path": "COPYING",
+          "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+          "bytes": 2326
+        },
+        {
+          "path": "clang64/share/licenses/crt/COPYING.MinGW-w64.txt",
+          "source_path": "COPYING.MinGW-w64/COPYING.MinGW-w64.txt",
+          "sha256": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+          "bytes": 5905
+        },
+        {
+          "path": "clang64/share/licenses/crt/COPYING.MinGW-w64-runtime.txt",
+          "source_path": "COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt",
+          "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+          "bytes": 12155
+        }
+      ],
+      "scope": "Exact package/source link and published notices, not an independent link map or release clearance"
+    }
+  ]
 }

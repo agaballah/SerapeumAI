@@ -96,7 +96,7 @@ jobs:
           py -3.12 scripts/stage_ocr_candidate_notices.py stage $spec "$ocr/notices/verified" evidence/staged-ocr-notices.json
           if ($LASTEXITCODE -ne 0) { throw 'Cannot stage pinned notices' }
           $staged=Get-Content -Raw evidence/staged-ocr-notices.json | ConvertFrom-Json
-          if ($staged.files.Count -ne 70) { throw 'Expected exactly 70 verified notice paths' }
+          if ($staged.files.Count -ne 73) { throw 'Expected exactly 73 verified notice paths' }
           $nsis='C:\Program Files (x86)\NSIS\makensis.exe'
           if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' } }
           $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'

@@ -73,7 +73,7 @@ def stage(inventory, out):
         raise ValueError("Notice destination must be new")
     out.mkdir(parents=True)
     todo = []
-    for p in inventory["packages"]:
+    for p in inventory["packages"] + inventory.get("static_notice_packages", []):
         if p["notices"]:
             todo.append((p["package"], p["archive"], p["archive_sha256"], p["notices"]))
     for key, p in inventory["source_notice_supplements"].items():
@@ -108,7 +108,7 @@ def stage(inventory, out):
     rows.append({"path": "Tesseract-LICENSE", "sha256": entry["sha256"], "source": url})
     return {"scope": "observed notices only; distribution not cleared",
             "files": sorted(rows, key=lambda item: item["path"]),
-            "open": ["MinGW CRT complete notices and corresponding source review",
+            "open": ["Confirm exact final MinGW CRT linked components and applicable distribution obligations",
                      "component-specific source, notice and redistribution obligations",
                      "other application components are outside this OCR audit"]}
 
