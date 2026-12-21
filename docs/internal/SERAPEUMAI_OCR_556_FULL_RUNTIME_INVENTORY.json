@@ -1,0 +1,1442 @@
+{
+  "scope": "OCR 5.5.6 upstream package and notice inventory; no distribution or completeness determination",
+  "native_files": 54,
+  "packages": [
+    {
+      "package": "libtiff",
+      "version": "4.7.2",
+      "dlls": {
+        "libtiff-6.dll": {
+          "candidate_sha256": "333fddc8dc6becfac7c64e3a6df1bedd08088156a3fe98b2666e1ec02b1d1e58"
+        }
+      },
+      "notices": [],
+      "status": "upstream-built; review separately"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-brotli",
+      "version": "1.2.1-2",
+      "dlls": {
+        "libbrotlicommon.dll": {
+          "path": "clang64/bin/libbrotlicommon.dll",
+          "sha256": "dc9e7708dbc15260e32e676bee2c96dd53a2ed239ed1467ef96a8f171dc7ef4a",
+          "candidate_sha256": "dc9e7708dbc15260e32e676bee2c96dd53a2ed239ed1467ef96a8f171dc7ef4a",
+          "exact": true
+        },
+        "libbrotlidec.dll": {
+          "path": "clang64/bin/libbrotlidec.dll",
+          "sha256": "a76142ad2c522f839b21053a14a71725e55f078b2e8e1edeecbecc6da0ec1bd4",
+          "candidate_sha256": "a76142ad2c522f839b21053a14a71725e55f078b2e8e1edeecbecc6da0ec1bd4",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/brotli/LICENSE",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+          "bytes": 1084
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-brotli-1.2.1-2-any.pkg.tar.zst",
+      "archive_sha256": "82f0f2814b3c3465979d52096cdbd399e9f5def79c1601fd87a4962b7e962a12",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-brotli",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "432d25d301e36edd4fa7abde2e514bb2ccc6e13263a88593e4dbda1a28f337fa",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-bzip2",
+      "version": "1.0.8-4",
+      "dlls": {
+        "libbz2-1.dll": {
+          "path": "clang64/bin/libbz2-1.dll",
+          "sha256": "9423d22ac6e6ea4cedec5f63c194fe9809acbb8e56669e48982551313c69e3ff",
+          "candidate_sha256": "9423d22ac6e6ea4cedec5f63c194fe9809acbb8e56669e48982551313c69e3ff",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/bzip2/LICENSE",
+          "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+          "bytes": 1896
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+      "archive_sha256": "bee14f4d52c1d58b59a17eb8953f1f4361689798d15709966a3d35ef7ce52dcf",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-bzip2",
+      "declared_license": [
+        "custom"
+      ],
+      "pkgbuild_sha256": "a82348d211ec09835b8d77de2e98d3153831a9389cdaf6cb8cfadf711096aa24",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-cairo",
+      "version": "1.18.6-2",
+      "dlls": {
+        "libcairo-2.dll": {
+          "path": "clang64/bin/libcairo-2.dll",
+          "sha256": "4940a13b5095abb457ed67c597d1470b26c56519d678ee827279838c00a3ed00",
+          "candidate_sha256": "4940a13b5095abb457ed67c597d1470b26c56519d678ee827279838c00a3ed00",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/cairo/COPYING",
+          "sha256": "67228a9f7c5f9b67c58f556f1be178f62da4d9e2e6285318d8c74d567255abdf",
+          "bytes": 1576
+        },
+        {
+          "path": "clang64/share/licenses/cairo/COPYING-LGPL-2.1",
+          "sha256": "9e9e8608c4cdda51a78cc3a385f4ec9a2e4c96d5ecad74ac8bca5fca3e563b7d",
+          "bytes": 26533
+        },
+        {
+          "path": "clang64/share/licenses/cairo/COPYING-MPL-1.1",
+          "sha256": "53692a2ed6c6a2c6ec9b32dd0b820dfae91e0a1fcdf625ca9ed0bdf8705fcc4f",
+          "bytes": 25755
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-cairo-1.18.6-2-any.pkg.tar.zst",
+      "archive_sha256": "aaf9db0022f890f9907c7b6de5bcbea8802a195f8c721f033461d037b8e11045",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-cairo",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later OR MPL-1.1"
+      ],
+      "pkgbuild_sha256": "75f761a6bf7c503cd70e473df133d7708146f6a44c77b5d8e76e87f96e2d4cd4",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-curl-winssl",
+      "version": "8.24.0-1",
+      "dlls": {
+        "libcurl-4.dll": {
+          "path": "clang64/bin/libcurl-4.dll",
+          "sha256": "8775d156f76e95d854949cd607bdf1930088b10c21aea87a76318295d845d4f6",
+          "candidate_sha256": "8775d156f76e95d854949cd607bdf1930088b10c21aea87a76318295d845d4f6",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/curl/COPYING",
+          "sha256": "82f2f4427d6545ee5aaac4f0b80428da6cc8ba41c2cf5da3a03680ec327b9681",
+          "bytes": 1088
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-curl-winssl-8.24.0-1-any.pkg.tar.zst",
+      "archive_sha256": "b5a448dd92012c8d3d84b1e735d9316d5d043455b8296f8f5db636dcea3e879b",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-curl-winssl",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "6711d007c1946ea429d4c4f2a24c4c80a712a028b58e37edbe183c0f369f02b4",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-expat",
+      "version": "2.11.0-1",
+      "dlls": {
+        "libexpat-1.dll": {
+          "path": "clang64/bin/libexpat-1.dll",
+          "sha256": "20efd5815cad8a36d84c69a83dc7618abe6f569d53076c10ef7453bc52502dfc",
+          "candidate_sha256": "20efd5815cad8a36d84c69a83dc7618abe6f569d53076c10ef7453bc52502dfc",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/expat/COPYING",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+          "bytes": 1144
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-expat-2.11.0-1-any.pkg.tar.zst",
+      "archive_sha256": "38c999cf1512d5b32cbb95943d2a537e7c180ec2d3a29e8e7f69e868e1fd709c",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-expat",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "152db174c1e06c6f6a85e5823c926243b3a294cb54342b4392ef9f6aeb24eb9c",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-fontconfig",
+      "version": "2.18.4-1",
+      "dlls": {
+        "libfontconfig-1.dll": {
+          "path": "clang64/bin/libfontconfig-1.dll",
+          "sha256": "fa7e84b2d94b92213239ab9016424042c42073837e11761d2a3f1e6e41ca87f7",
+          "candidate_sha256": "fa7e84b2d94b92213239ab9016424042c42073837e11761d2a3f1e6e41ca87f7",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/fontconfig/COPYING",
+          "sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067",
+          "bytes": 8616
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-fontconfig-2.18.4-1-any.pkg.tar.zst",
+      "archive_sha256": "77c2e7002f06cd21316cfcfceee6531be7ed53e1941037ffc804b05b217be0de",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-fontconfig",
+      "declared_license": [
+        "custom"
+      ],
+      "pkgbuild_sha256": "e726524a38f9184da3f95af449072323a83f38a7586884713abbd84b804d91ea",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-freetype",
+      "version": "2.15.0-1",
+      "dlls": {
+        "libfreetype-6.dll": {
+          "path": "clang64/bin/libfreetype-6.dll",
+          "sha256": "c890a2b7cb1465b1b221124276e2e62f3930352ff6103e8f165fc184d68b989f",
+          "candidate_sha256": "c890a2b7cb1465b1b221124276e2e62f3930352ff6103e8f165fc184d68b989f",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/freetype/FTL.TXT",
+          "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+          "bytes": 6743
+        },
+        {
+          "path": "clang64/share/licenses/freetype/GPLv2.TXT",
+          "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18",
+          "bytes": 17994
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-freetype-2.15.0-1-any.pkg.tar.zst",
+      "archive_sha256": "8ed71c4dd4d7b1f99b53ed2c3cf29516a7f0a60006c9d28b0af3e10f8a2c0c3f",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-freetype",
+      "declared_license": [
+        "spdx:GPL-2.0-or-later OR FTL"
+      ],
+      "pkgbuild_sha256": "c1cd68a207ce2737a8938a9aa599bd5d78bddb7cfd410f49be8eac9f6d1e4793",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-fribidi",
+      "version": "1.0.18-1",
+      "dlls": {
+        "libfribidi-0.dll": {
+          "path": "clang64/bin/libfribidi-0.dll",
+          "sha256": "736b33828a56a7ac29e382c7849ee8feb9bab23c92c45f8e18b2d59855bd8ee8",
+          "candidate_sha256": "736b33828a56a7ac29e382c7849ee8feb9bab23c92c45f8e18b2d59855bd8ee8",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/fribidi/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-fribidi-1.0.18-1-any.pkg.tar.zst",
+      "archive_sha256": "662f476dfb0b41106f038fc0b90608ef4cb274454702c3016266d0b4b67c84ce",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-fribidi",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "pkgbuild_sha256": "bc0ae39061fa2fb8d82e9faafb51f21375769aa1f6630bb6a2f20ebe5550e713",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-gettext-runtime",
+      "version": "1.0-1",
+      "dlls": {
+        "libintl-8.dll": {
+          "path": "clang64/bin/libintl-8.dll",
+          "sha256": "b648dfd190711371bedd58f36cf7bf80cc60be0ff78e574e57f3bd81135eeff5",
+          "candidate_sha256": "b648dfd190711371bedd58f36cf7bf80cc60be0ff78e574e57f3bd81135eeff5",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/gettext-runtime/COPYING",
+          "sha256": "7ef2cdfe58e0c0460657b6598b49af29d4e03c1e41cbaf0e1da1eb8ad74b95d0",
+          "bytes": 495
+        },
+        {
+          "path": "clang64/share/licenses/gettext-runtime/intl/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        },
+        {
+          "path": "clang64/share/licenses/gettext-runtime/libasprintf/COPYING",
+          "sha256": "03133addae5b99a6148c538300e6d97074453089be1423b741bd081f18e2b298",
+          "bytes": 65
+        },
+        {
+          "path": "clang64/share/licenses/gettext-runtime/libasprintf/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst",
+      "archive_sha256": "6f22a64727816c9d9c8289bac9493a3c50691da678de22489d0545114568bb90",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-gettext-runtime",
+      "declared_license": [
+        "spdx:GPL-3.0-or-later AND LGPL-2.1-or-later"
+      ],
+      "pkgbuild_sha256": "853ef80a50588f29355722a4513f24cf1a5f8de06e0b5ee326580464db539741",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-giflib",
+      "version": "6.1.3-2",
+      "dlls": {
+        "libgif-7.dll": {
+          "path": "clang64/bin/libgif-7.dll",
+          "sha256": "6b3305e8cb40c6ae9c8fd01c7220c450f94bba27977744e9e042319a86f1a4c1",
+          "candidate_sha256": "6b3305e8cb40c6ae9c8fd01c7220c450f94bba27977744e9e042319a86f1a4c1",
+          "exact": true
+        }
+      },
+      "notices": [],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-giflib-6.1.3-2-any.pkg.tar.zst",
+      "archive_sha256": "ff35b3c47a6225cc24dea35bc33fa312eda1d4ce81c4ccb2c2341632a164557d",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-giflib",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "3426ba2026187ffe5fead694341ca01f326c20c7196920d74998f7d97692c9a5",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-glib2",
+      "version": "2.90.3-1",
+      "dlls": {
+        "libgio-2.0-0.dll": {
+          "path": "clang64/bin/libgio-2.0-0.dll",
+          "sha256": "75a2ebe24637fdef629421fbe9edb9eb9580f01a02bc7c2aa214312019b14adb",
+          "candidate_sha256": "75a2ebe24637fdef629421fbe9edb9eb9580f01a02bc7c2aa214312019b14adb",
+          "exact": true
+        },
+        "libglib-2.0-0.dll": {
+          "path": "clang64/bin/libglib-2.0-0.dll",
+          "sha256": "e79232dc51d82db0f24b89b32c158e54d0344e95a991f03a32e10b004660b09a",
+          "candidate_sha256": "e79232dc51d82db0f24b89b32c158e54d0344e95a991f03a32e10b004660b09a",
+          "exact": true
+        },
+        "libgmodule-2.0-0.dll": {
+          "path": "clang64/bin/libgmodule-2.0-0.dll",
+          "sha256": "7c4ede038b6f0a115554ca4f667eaa00143c49e63d39bcb7c36cef0490988e5e",
+          "candidate_sha256": "7c4ede038b6f0a115554ca4f667eaa00143c49e63d39bcb7c36cef0490988e5e",
+          "exact": true
+        },
+        "libgobject-2.0-0.dll": {
+          "path": "clang64/bin/libgobject-2.0-0.dll",
+          "sha256": "c36755f319c189589bf53f02bdf0919d6ea50334805f46638e4a1de9faf91336",
+          "candidate_sha256": "c36755f319c189589bf53f02bdf0919d6ea50334805f46638e4a1de9faf91336",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/glib2/COPYING",
+          "sha256": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb",
+          "bytes": 25967
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-glib2-2.90.3-1-any.pkg.tar.zst",
+      "archive_sha256": "1219e0ecb6af88c2464d4e69771f762bac9b938f2ae48499b5ec623d4ed496d6",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-glib2",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "pkgbuild_sha256": "73ed5594dc536351012dae18446108278637f557857d155d6d2f2c33aa133fb5",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-graphite2",
+      "version": "1.3.15-1",
+      "dlls": {
+        "libgraphite2.dll": {
+          "path": "clang64/bin/libgraphite2.dll",
+          "sha256": "40401e99734dc7f7887dbf7859d499d72c6bf1ff2a9ee4a94cc7d535e42ecf91",
+          "candidate_sha256": "40401e99734dc7f7887dbf7859d499d72c6bf1ff2a9ee4a94cc7d535e42ecf91",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/graphite2/COPYING",
+          "sha256": "2c272829ff23f182c8bf7ea12fedea69b0ae148663123ed5240c117cb129c9c1",
+          "bytes": 1235
+        },
+        {
+          "path": "clang64/share/licenses/graphite2/LICENSE",
+          "sha256": "cab46cd45adbfea4b1d0f14b033c70062c73074fa0b56532c2f351576ddf455e",
+          "bytes": 29228
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst",
+      "archive_sha256": "1933e839670e5c94084c2f7ec7a9c1a6c47c3cac5992a610d2dd2af0a006ad3e",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-graphite2",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "pkgbuild_sha256": "2fd68eeb0a96760c64f203506004dd0485fc588bdc0fb83684665821493df6d5",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-harfbuzz",
+      "version": "15.2.0-2",
+      "dlls": {
+        "libharfbuzz-0.dll": {
+          "path": "clang64/bin/libharfbuzz-0.dll",
+          "sha256": "405bfc8987a0be575c2d233a414892d1d7547321e1f9dd111999355ac33eae6a",
+          "candidate_sha256": "405bfc8987a0be575c2d233a414892d1d7547321e1f9dd111999355ac33eae6a",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/harfbuzz/COPYING",
+          "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+          "bytes": 1971
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-harfbuzz-15.2.0-2-any.pkg.tar.zst",
+      "archive_sha256": "ef8721ec92c68a7e5e6853f99f4254afbb6b2694be30d54c3b3ff5aad5cbc029",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-harfbuzz",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "bd92dcee0b5455f2ee3f8b3b8766f62e02b61eaa1682b2cf6b9f30534bc8f0ff",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-icu",
+      "version": "79.1-1",
+      "dlls": {
+        "libicudt79.dll": {
+          "path": "clang64/bin/libicudt79.dll",
+          "sha256": "264196c941f886c1aa226fd0b074929b7f5d79c62bb063223229f5662af177e5",
+          "candidate_sha256": "264196c941f886c1aa226fd0b074929b7f5d79c62bb063223229f5662af177e5",
+          "exact": true
+        },
+        "libicuin79.dll": {
+          "path": "clang64/bin/libicuin79.dll",
+          "sha256": "80d3eab493f8d64408dcda0799e7240258033619fafc3b3856ce87058761e356",
+          "candidate_sha256": "80d3eab493f8d64408dcda0799e7240258033619fafc3b3856ce87058761e356",
+          "exact": true
+        },
+        "libicuuc79.dll": {
+          "path": "clang64/bin/libicuuc79.dll",
+          "sha256": "62ab5311ab06da4709c4b898dae42536c03747007b01a33db606e266a5ec83d6",
+          "candidate_sha256": "62ab5311ab06da4709c4b898dae42536c03747007b01a33db606e266a5ec83d6",
+          "exact": true
+        }
+      },
+      "notices": [],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-icu-79.1-1-any.pkg.tar.zst",
+      "archive_sha256": "bfa21419a813e5fdee999b2880f404642ca2df329fc546ce3865a9953dd4f96e",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-icu",
+      "declared_license": [
+        "spdx:ICU"
+      ],
+      "pkgbuild_sha256": "63d56f904799a5fba723f2e4d8c2567b5a3bce2dfa9a53560d7dd588938baf91",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-leptonica",
+      "version": "1.87.0-2",
+      "dlls": {
+        "libleptonica-6.dll": {
+          "path": "clang64/bin/libleptonica-6.dll",
+          "sha256": "0b91c2c8d4b2d01fabd5d72a58f1ec3f18938fb5735ba2034492bd19c38c07d9",
+          "candidate_sha256": "0b91c2c8d4b2d01fabd5d72a58f1ec3f18938fb5735ba2034492bd19c38c07d9",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/leptonica/LICENSE",
+          "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
+          "bytes": 1521
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-leptonica-1.87.0-2-any.pkg.tar.zst",
+      "archive_sha256": "7c40422cc3b12d734ac30e48b8eddfaa3534a623f64e76d9835e3bd6eb8b15df",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-leptonica",
+      "declared_license": [
+        "spdx:BSD-2-Clause"
+      ],
+      "pkgbuild_sha256": "bf2d819a13c731c4aca389ffb9c4a259860e742db78f54cc6c359c9b115b82f3",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-lerc",
+      "version": "4.3.1-1",
+      "dlls": {
+        "liblerc.dll": {
+          "path": "clang64/bin/libLerc.dll",
+          "sha256": "e6a28cef222ee7f37bdf3b4476a55f28b39e3ed100d48c9315258dbf53e8ad68",
+          "candidate_sha256": "e6a28cef222ee7f37bdf3b4476a55f28b39e3ed100d48c9315258dbf53e8ad68",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/lerc/LICENSE",
+          "sha256": "77a8b761727c75e2167b15bfdf61b2c0bcf8792271228bebe80779106ad00671",
+          "bytes": 9198
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-lerc-4.3.1-1-any.pkg.tar.zst",
+      "archive_sha256": "b31a23619570191a7a53b3b2ee2d9377547333c3db6b427011935649cbe1bc1c",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-lerc",
+      "declared_license": [
+        "spdx:Apache-2.0"
+      ],
+      "pkgbuild_sha256": "dcbcf856ea4674b5162772c8d94122e54a54131ec4f261c7566e86fd072f3944",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libarchive",
+      "version": "3.8.11-3",
+      "dlls": {
+        "libarchive-13.dll": {
+          "path": "clang64/bin/libarchive-13.dll",
+          "sha256": "775b833963988bd105c46135a208b26c234416b1ba887a09a7d4d5a043545ded",
+          "candidate_sha256": "775b833963988bd105c46135a208b26c234416b1ba887a09a7d4d5a043545ded",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libarchive/LICENSE",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229",
+          "bytes": 3089
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libarchive-3.8.11-3-any.pkg.tar.zst",
+      "archive_sha256": "7346eabe2aa2d2acda8979a9d4110c49f74ac09874770335b3cfaf1b4755638b",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libarchive",
+      "declared_license": [
+        "spdx:BSD-2-Clause"
+      ],
+      "pkgbuild_sha256": "d89db7a56382f029ef072db4abd0dc94b9d7ffce098d9d6543f7c807ce36645d",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libb2",
+      "version": "0.98.1-3",
+      "dlls": {
+        "libb2-1.dll": {
+          "path": "clang64/bin/libb2-1.dll",
+          "sha256": "7fd416e76828a2b99efca3d6c3eeab22b1cd2c51df74d813699cc68dd670277f",
+          "candidate_sha256": "7fd416e76828a2b99efca3d6c3eeab22b1cd2c51df74d813699cc68dd670277f",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libb2/LICENSE",
+          "sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01",
+          "bytes": 6556
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libb2-0.98.1-3-any.pkg.tar.zst",
+      "archive_sha256": "6f2c69f1ea27abbdb84c1e991e94dadae17a5e6d6e64859dc783f5b037edc2e2",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libb2",
+      "declared_license": [
+        "custom:CC0"
+      ],
+      "pkgbuild_sha256": "4fac8e4a8ec613dd5039cfc220f501922764f4832364e77ba901ef19c81bc3f5",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libc++-runtime",
+      "version": "23.1.8-1",
+      "dlls": {
+        "libc++.dll": {
+          "path": "clang64/bin/libc++.dll",
+          "sha256": "963d8f45e3c3fbce647187b6a21ea92d1384e9af14731bf5ef0ce59c1a19874b",
+          "candidate_sha256": "963d8f45e3c3fbce647187b6a21ea92d1384e9af14731bf5ef0ce59c1a19874b",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libc++-runtime/LICENSE",
+          "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+          "bytes": 16703
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libc++-runtime-23.1.8-1-any.pkg.tar.zst",
+      "archive_sha256": "4a5930642e2763b04c2d217d2c65fd07cf803ea5e99c4c190a7f73ecc14bc7c1",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libc++-runtime",
+      "declared_license": [
+        "spdx:Apache-2.0 WITH LLVM-exception"
+      ],
+      "pkgbuild_sha256": "1fa4505f9121a2b3df8d6ceff185e044d79e3a3e9774f04142d325a547940bfb",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libdatrie",
+      "version": "0.2.14-1",
+      "dlls": {
+        "libdatrie-1.dll": {
+          "path": "clang64/bin/libdatrie-1.dll",
+          "sha256": "f2f133c99ce5eedfd7785e66d45d7ced2e01481d49678f7d1ecd27927b4cd561",
+          "candidate_sha256": "f2f133c99ce5eedfd7785e66d45d7ced2e01481d49678f7d1ecd27927b4cd561",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libdatrie/COPYING",
+          "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861",
+          "bytes": 26527
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libdatrie-0.2.14-1-any.pkg.tar.zst",
+      "archive_sha256": "6795b7c9cb5febebc35108dda37feee15d29767a6b86f24ca6286da5e808dcec",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libdatrie",
+      "declared_license": [
+        "LGPL"
+      ],
+      "pkgbuild_sha256": "5b6a0eae66edab8c902ae4668b31859a00ac09d78ff7b9dfe6cb044ea4be5af6",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libdeflate",
+      "version": "1.27-1",
+      "dlls": {
+        "libdeflate.dll": {
+          "path": "clang64/bin/libdeflate.dll",
+          "sha256": "48a934dd0603df38599408a17a840208f5eb9caf1f34ab332a21d332b92b424e",
+          "candidate_sha256": "48a934dd0603df38599408a17a840208f5eb9caf1f34ab332a21d332b92b424e",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libdeflate/COPYING",
+          "sha256": "4ad69099cb4374836fd27583d9991e2838cd86b6e4666ab26b2d32582c91e73a",
+          "bytes": 1078
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libdeflate-1.27-1-any.pkg.tar.zst",
+      "archive_sha256": "63b925b48a80e0f596816bc021729850c4520e6700e8c53e1a7509a27f5a2cd1",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libdeflate",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "920285ccfa5cbb4f1a7f695abd5ab10be3e53a2fb36b64bc09b92d94d9a44449",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libffi",
+      "version": "3.8.3-1",
+      "dlls": {
+        "libffi-8.dll": {
+          "path": "clang64/bin/libffi-8.dll",
+          "sha256": "0d2a863ca11914336432a091cfab572b72f651b359ea5084ca06431198eea480",
+          "candidate_sha256": "0d2a863ca11914336432a091cfab572b72f651b359ea5084ca06431198eea480",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libffi/LICENSE",
+          "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c",
+          "bytes": 1132
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+      "archive_sha256": "854c20a5567c631a2b8535e4cadef0a34ac2e7cd01e71dcc3101eec7f915f5ad",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libffi",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "fe405c19ec22c3d6deb97955ce04f4f09691f570378b58e5eb28f55b32d40068",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libiconv",
+      "version": "1.19.1-1",
+      "dlls": {
+        "libiconv-2.dll": {
+          "path": "clang64/bin/libiconv-2.dll",
+          "sha256": "de91a00fc21d31a7a672ab04f44cd86db05d8711e07c873a8d5c57cd4a093d7a",
+          "candidate_sha256": "de91a00fc21d31a7a672ab04f44cd86db05d8711e07c873a8d5c57cd4a093d7a",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libiconv/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "bytes": 35147
+        },
+        {
+          "path": "clang64/share/licenses/libiconv/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        },
+        {
+          "path": "clang64/share/licenses/libiconv/README",
+          "sha256": "ff0400ffb0c3dace1a64012f4125f292a3fef58c5b8486c7f9ba0c01a0637f3c",
+          "bytes": 5743
+        },
+        {
+          "path": "clang64/share/licenses/libiconv/libcharset/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+      "archive_sha256": "8d16ca846553838f36ea4098dc543e0261bc248f77228d6765f3419a2dfd48da",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libiconv",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later",
+        "documentation:spdx:GPL-3.0-or-later"
+      ],
+      "pkgbuild_sha256": "f3956b46a5197680575f1da66209e9ccec78942a7bf6aea736d015706c5a33f1",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libidn2",
+      "version": "2.3.8-5",
+      "dlls": {
+        "libidn2-0.dll": {
+          "path": "clang64/bin/libidn2-0.dll",
+          "sha256": "8e92dfa1a0cc08cc509f5c2136c9d379da5d29207827233ab3e28d5d1bdbab74",
+          "candidate_sha256": "8e92dfa1a0cc08cc509f5c2136c9d379da5d29207827233ab3e28d5d1bdbab74",
+          "exact": true
+        }
+      },
+      "notices": [],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libidn2-2.3.8-5-any.pkg.tar.zst",
+      "archive_sha256": "dad9fa7fc4381edabd51b2e098d6e5b8068439a9495a026097848a60a9dc8893",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libidn2",
+      "declared_license": [
+        "spdx:GPL-2.0-or-later",
+        "spdx:LGPL-3.0-or-later"
+      ],
+      "pkgbuild_sha256": "a2a5971e1ea9ac243e64e42a984e4ad5218dd24f5256af91000e6a6e8766b412",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libjpeg-turbo",
+      "version": "3.2.2-1",
+      "dlls": {
+        "libjpeg-8.dll": {
+          "path": "clang64/bin/libjpeg-8.dll",
+          "sha256": "fd15e68346d1c22aea87353da8806bc19a82c95e3cae59fe1ca81db54627b2f7",
+          "candidate_sha256": "fd15e68346d1c22aea87353da8806bc19a82c95e3cae59fe1ca81db54627b2f7",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/doc/libjpeg-turbo/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+          "bytes": 6077
+        },
+        {
+          "path": "clang64/share/licenses/libjpeg-turbo/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+          "bytes": 6077
+        },
+        {
+          "path": "clang64/share/licenses/libjpeg-turbo/README.ijg",
+          "sha256": "357a81da5557c265bee5306722ca22836ce79b1e0a6486c58023873fa6ce7233",
+          "bytes": 12806
+        },
+        {
+          "path": "clang64/share/licenses/libjpeg-turbo/README.md",
+          "sha256": "e1e42b12d37ab9b55ac574fd418018817478e6ab86a8133bc6d4c8db3c5bb6e2",
+          "bytes": 17829
+        },
+        {
+          "path": "clang64/share/licenses/libjpeg-turbo/simd/jsimdext.inc",
+          "sha256": "68c5d236785edf75344cebe8b9bec36568bd35c96eb72cc67ffecd66c17dbd74",
+          "bytes": 15563
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst",
+      "archive_sha256": "b154f4c7a86768888ef3f8e14326a5b3577dd6ca57af3420f27815f6a2028bed",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libjpeg-turbo",
+      "declared_license": [
+        "custom:BSD-like"
+      ],
+      "pkgbuild_sha256": "c194edfa9e4ddd5bf23284a68b3c6a90ac27994a4416589d6d1f26a95cd52c75",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libpng",
+      "version": "1.6.59-2",
+      "dlls": {
+        "libpng16-16.dll": {
+          "path": "clang64/bin/libpng16-16.dll",
+          "sha256": "b748cb5b162b2b1f2108ab5a0503caeefadb4f22fbee37b151e1b0a91f1fc52c",
+          "candidate_sha256": "b748cb5b162b2b1f2108ab5a0503caeefadb4f22fbee37b151e1b0a91f1fc52c",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libpng/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "bytes": 5345
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libpng-1.6.59-2-any.pkg.tar.zst",
+      "archive_sha256": "eea741fa4751aed64b8b2b45aec8b6107b2ef11c43293c2d326924fee82f07b2",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libpng",
+      "declared_license": [
+        "custom"
+      ],
+      "pkgbuild_sha256": "2c0415f59ed2f7b8e9430e253fa54965a041d88e73e1062c051b87d3add4b89d",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libpsl",
+      "version": "0.23.3-1",
+      "dlls": {
+        "libpsl-5.dll": {
+          "path": "clang64/bin/libpsl-5.dll",
+          "sha256": "ba71af8275bb177f14d7a35700a9462ca2e625a3d6e6aefc73ff41a8797dd986",
+          "candidate_sha256": "ba71af8275bb177f14d7a35700a9462ca2e625a3d6e6aefc73ff41a8797dd986",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libpsl/COPYING",
+          "sha256": "e7c9f0d8498d28a360a7e8293ea70fd7bd952955b636938322c13d60a03b5a45",
+          "bytes": 1126
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libpsl-0.23.3-1-any.pkg.tar.zst",
+      "archive_sha256": "a060f7058b8f27d5e95bdb977d8a5a928044c980b102b6e184eb3a09560e9f71",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libpsl",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "c84c22ca97a04d0cb12cb2abfa02c686096eff33092b5fa0db1e026940aa0b1f",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libssh2-wincng",
+      "version": "1.11.1-4",
+      "dlls": {
+        "libssh2-1.dll": {
+          "path": "clang64/bin/libssh2-1.dll",
+          "sha256": "6d93582afac88cab94e395ea9628b05bbbd28da3a6bad61bbf36f0be81ca1653",
+          "candidate_sha256": "6d93582afac88cab94e395ea9628b05bbbd28da3a6bad61bbf36f0be81ca1653",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/doc/libssh2/COPYING",
+          "sha256": "f7f9633cf9ff2f1333f3d7ce46973a8716a4d2a2815ad56f30d437d5fea7bafe",
+          "bytes": 1959
+        },
+        {
+          "path": "clang64/share/licenses/libssh2/COPYING",
+          "sha256": "f7f9633cf9ff2f1333f3d7ce46973a8716a4d2a2815ad56f30d437d5fea7bafe",
+          "bytes": 1959
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libssh2-wincng-1.11.1-4-any.pkg.tar.zst",
+      "archive_sha256": "22199686a1adf6338f447bfdb585b9d5a06e4db0e09c716af9ecd7619bb03e21",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libssh2-wincng",
+      "declared_license": [
+        "spdx:BSD-3-Clause"
+      ],
+      "pkgbuild_sha256": "9beecbdb804a28168bf1adf0e3960a39f97eaa30ea88b6ff4c920002b65e1d85",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libthai",
+      "version": "0.1.30-1",
+      "dlls": {
+        "libthai-0.dll": {
+          "path": "clang64/bin/libthai-0.dll",
+          "sha256": "b5477a13983dbc2bd867ca63b48ff64d5b2eb5ac39c462340ac6a687d05a16ce",
+          "candidate_sha256": "b5477a13983dbc2bd867ca63b48ff64d5b2eb5ac39c462340ac6a687d05a16ce",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libthai/COPYING",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libthai-0.1.30-1-any.pkg.tar.zst",
+      "archive_sha256": "4dd10fae08a1020e802eab59022fb09d676d2bc4fbac6b71bed31fcbdf38e77d",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libthai",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "pkgbuild_sha256": "31627bf6c5f307ece18670b4557f17c2fbfd9225e5395a34ccf1acc96e083501",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libunistring",
+      "version": "1.5-1",
+      "dlls": {
+        "libunistring-5.dll": {
+          "path": "clang64/bin/libunistring-5.dll",
+          "sha256": "2b6310e0635b3b8b6f00994420d609bf7bea08ad31caf15741e2ba8d0cdf6a93",
+          "candidate_sha256": "2b6310e0635b3b8b6f00994420d609bf7bea08ad31caf15741e2ba8d0cdf6a93",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libunistring/LICENSE",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+          "bytes": 35149
+        },
+        {
+          "path": "clang64/share/licenses/libunistring/LICENSE.LIB",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+          "bytes": 7639
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libunistring-1.5-1-any.pkg.tar.zst",
+      "archive_sha256": "9ca57408572ec06ad613c432bbf980bf4932da9446cafb6c9738a0fdc382f006",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libunistring",
+      "declared_license": [
+        "spdx:LGPL-3.0-or-later OR GPL-3.0-or-later"
+      ],
+      "pkgbuild_sha256": "598f522f357f09a77bc16fd6bf570be005ae0152a40d006b71c622c26081a400",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libwebp",
+      "version": "1.6.0-1",
+      "dlls": {
+        "libsharpyuv-0.dll": {
+          "path": "clang64/bin/libsharpyuv-0.dll",
+          "sha256": "1b4ec7243d2e06faa9b1deed557a6f482a216d9825da2417ae550fb6b557b523",
+          "candidate_sha256": "1b4ec7243d2e06faa9b1deed557a6f482a216d9825da2417ae550fb6b557b523",
+          "exact": true
+        },
+        "libwebp-7.dll": {
+          "path": "clang64/bin/libwebp-7.dll",
+          "sha256": "0fe2e6099115132512997de8132ef133844d11787ab0577b035e26246c1b29bf",
+          "candidate_sha256": "0fe2e6099115132512997de8132ef133844d11787ab0577b035e26246c1b29bf",
+          "exact": true
+        },
+        "libwebpmux-3.dll": {
+          "path": "clang64/bin/libwebpmux-3.dll",
+          "sha256": "2373fa7cdbd2cace3ababf7d6f4a4a806ca14ef732fd201b008b4dfaf8d5c277",
+          "candidate_sha256": "2373fa7cdbd2cace3ababf7d6f4a4a806ca14ef732fd201b008b4dfaf8d5c277",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/libwebp/COPYING",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "bytes": 1496
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst",
+      "archive_sha256": "441f8d7a5bcb9a435bf567e8414ac489e4d72e415e6ccab4d048b6e3a986571d",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libwebp",
+      "declared_license": [
+        "spdx:BSD-3-Clause"
+      ],
+      "pkgbuild_sha256": "d15596f0825cbace1453462ab406b1d1ec6ac12be21d1d5655a17c22656318e1",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-lz4",
+      "version": "1.11.1-3",
+      "dlls": {
+        "liblz4.dll": {
+          "path": "clang64/bin/liblz4.dll",
+          "sha256": "496f7c6aec7b70791318d415cf9782cc61a5cbdf05895ae3188330714c548ac6",
+          "candidate_sha256": "496f7c6aec7b70791318d415cf9782cc61a5cbdf05895ae3188330714c548ac6",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/lz4/LICENSE",
+          "sha256": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5",
+          "bytes": 646
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-lz4-1.11.1-3-any.pkg.tar.zst",
+      "archive_sha256": "41d92a60b2773ac51eab5ec7370fe7840811be1efe26c41481bb3c6d773f0830",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-lz4",
+      "declared_license": [
+        "spdx:BSD-2-Clause AND GPL-2.0-or-later"
+      ],
+      "pkgbuild_sha256": "67c04499ba7e0eb26b273ec3966e9540ceeed178aec28c0329700fcfd0325f66",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-openjpeg2",
+      "version": "2.5.4-2",
+      "dlls": {
+        "libopenjp2-7.dll": {
+          "path": "clang64/bin/libopenjp2-7.dll",
+          "sha256": "151d8c8b199e4e4b32abb9acac042513874652f69e35283f3e1d4f5ab0b290d9",
+          "candidate_sha256": "151d8c8b199e4e4b32abb9acac042513874652f69e35283f3e1d4f5ab0b290d9",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/openjpeg/LICENSE",
+          "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+          "bytes": 2112
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-openjpeg2-2.5.4-2-any.pkg.tar.zst",
+      "archive_sha256": "219a86027279bf561a1e159b3e350e0500798b112678991332f720387086b564",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-openjpeg2",
+      "declared_license": [
+        "spdx:BSD-2-Clause"
+      ],
+      "pkgbuild_sha256": "8901865f116d6eaa71bb2ff14dcaaa9a301185fd5cf62408d73dcfd2901c8334",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-pango",
+      "version": "1.59.0-1",
+      "dlls": {
+        "libpango-1.0-0.dll": {
+          "path": "clang64/bin/libpango-1.0-0.dll",
+          "sha256": "8cdfa416a394127c4f5fcc0ccbca06ac2f3f952318717c0fad01039d83dabf4c",
+          "candidate_sha256": "8cdfa416a394127c4f5fcc0ccbca06ac2f3f952318717c0fad01039d83dabf4c",
+          "exact": true
+        },
+        "libpangocairo-1.0-0.dll": {
+          "path": "clang64/bin/libpangocairo-1.0-0.dll",
+          "sha256": "9359b8d6ed1a579ce283b35adbdfc58ff8172bab31a95838331405bb9f5081e7",
+          "candidate_sha256": "9359b8d6ed1a579ce283b35adbdfc58ff8172bab31a95838331405bb9f5081e7",
+          "exact": true
+        },
+        "libpangoft2-1.0-0.dll": {
+          "path": "clang64/bin/libpangoft2-1.0-0.dll",
+          "sha256": "4099a9a9431c53f8f2bcc5f4ed1d3d9d60d03eb3939f2c6ff75f9b6ebb24ff48",
+          "candidate_sha256": "4099a9a9431c53f8f2bcc5f4ed1d3d9d60d03eb3939f2c6ff75f9b6ebb24ff48",
+          "exact": true
+        },
+        "libpangowin32-1.0-0.dll": {
+          "path": "clang64/bin/libpangowin32-1.0-0.dll",
+          "sha256": "f47b548b0781080e877eb81bfd41f1949f98a02f3a298afe0694990974647910",
+          "candidate_sha256": "f47b548b0781080e877eb81bfd41f1949f98a02f3a298afe0694990974647910",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/pango/COPYING",
+          "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5",
+          "bytes": 25292
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pango-1.59.0-1-any.pkg.tar.zst",
+      "archive_sha256": "c4e290ef71ac01bae5eb3106bf4b59c15ae6093cb357129b694092df3236c80c",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-pango",
+      "declared_license": [
+        "spdx:LGPL-2.1"
+      ],
+      "pkgbuild_sha256": "cd82c121d36d7032ce1348028ef1dc9e1b804b29f2c5a41afc7ce84ab1af965c",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-pcre2",
+      "version": "10.50-2",
+      "dlls": {
+        "libpcre2-8-0.dll": {
+          "path": "clang64/bin/libpcre2-8-0.dll",
+          "sha256": "a8092339bf66d3a3e6a4d8a7f6968e5c3f25be27ad70e526a2069eae89912066",
+          "candidate_sha256": "a8092339bf66d3a3e6a4d8a7f6968e5c3f25be27ad70e526a2069eae89912066",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/pcre2/LICENSE.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811",
+          "bytes": 4011
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+      "archive_sha256": "5a18722c26a3b6ec4a133b9df8501c334acce02817023492ce2f653dc84f1fe7",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-pcre2",
+      "declared_license": [
+        "spdx:BSD-3-Clause"
+      ],
+      "pkgbuild_sha256": "c0ee6a9f5043c7c0ca64f679b48e2aefc3eb2372ec74814ce157228ddee112f1",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-pixman",
+      "version": "0.46.4-3",
+      "dlls": {
+        "libpixman-1-0.dll": {
+          "path": "clang64/bin/libpixman-1-0.dll",
+          "sha256": "4c5428a02507d443f0f60e6220021f36b4dd0e4288014864891cb5c30526a9a5",
+          "candidate_sha256": "4c5428a02507d443f0f60e6220021f36b4dd0e4288014864891cb5c30526a9a5",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/pixman/COPYING",
+          "sha256": "fac9270f0987b96ff4533fca3548c633e02083cbba4a0172a3b149b2e4019793",
+          "bytes": 2087
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pixman-0.46.4-3-any.pkg.tar.zst",
+      "archive_sha256": "1104bac77fb10bba4ddfd83c6220149e0a7e56127f9f57c7946c2d0299c9b8a3",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-pixman",
+      "declared_license": [
+        "spdx:MIT"
+      ],
+      "pkgbuild_sha256": "b1a58a74281f8b2ab72986d745249590238dfeed1dd2fca811b362fa7d582ea4",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-xz",
+      "version": "5.8.5-1",
+      "dlls": {
+        "liblzma-5.dll": {
+          "path": "clang64/bin/liblzma-5.dll",
+          "sha256": "36e22b60759fd5e4882b97ce7af2786a1708a9ddb308d31500720b00c9852600",
+          "candidate_sha256": "36e22b60759fd5e4882b97ce7af2786a1708a9ddb308d31500720b00c9852600",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/doc/xz/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+          "bytes": 3119
+        },
+        {
+          "path": "clang64/share/doc/xz/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1",
+          "bytes": 607
+        },
+        {
+          "path": "clang64/share/doc/xz/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+          "bytes": 17984
+        },
+        {
+          "path": "clang64/share/licenses/xz/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+          "bytes": 3119
+        },
+        {
+          "path": "clang64/share/licenses/xz/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1",
+          "bytes": 607
+        },
+        {
+          "path": "clang64/share/licenses/xz/COPYING.GPLv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+          "bytes": 17984
+        },
+        {
+          "path": "clang64/share/licenses/xz/COPYING.GPLv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+          "bytes": 35149
+        },
+        {
+          "path": "clang64/share/licenses/xz/COPYING.LGPLv2.1",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+      "archive_sha256": "0003479a7aae2f2fb96b552eed266a0c68fa535af4594ccc82ea2f7f380b3f83",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-xz",
+      "declared_license": [
+        "spdx:0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later"
+      ],
+      "pkgbuild_sha256": "3c47b4b982a93b49a1e3cf24e1e52da110a79375c5217a1bef1bd5607f09fc46",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-zlib",
+      "version": "1.4-3",
+      "dlls": {
+        "libz-1.dll": {
+          "path": "clang64/bin/libz-1.dll",
+          "sha256": "c648f09bc7ed68cd92ffb300a43ab2be0c63bcb93cc8be9791ccb86c2c482ea6",
+          "candidate_sha256": "c648f09bc7ed68cd92ffb300a43ab2be0c63bcb93cc8be9791ccb86c2c482ea6",
+          "exact": true
+        },
+        "zlib1.dll": {
+          "path": "clang64/bin/zlib1.dll",
+          "sha256": "a75bf60bb041f9f2eddac798d6ec9efa1780b32d57a5c465221b8e260eb8d35a",
+          "candidate_sha256": "a75bf60bb041f9f2eddac798d6ec9efa1780b32d57a5c465221b8e260eb8d35a",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/doc/zlib/zlib/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+          "bytes": 1002
+        },
+        {
+          "path": "clang64/share/doc/zlib/zlib1-dll/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+          "bytes": 1002
+        },
+        {
+          "path": "clang64/share/licenses/zlib/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+          "bytes": 1002
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zlib-1.4-3-any.pkg.tar.zst",
+      "archive_sha256": "7aa94952f051c8fc18af1d0eb893f29935fba83fc9f1a5dc7714e77ad64dac0d",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-zlib",
+      "declared_license": [
+        "spdx:Zlib"
+      ],
+      "pkgbuild_sha256": "447cec8d6072b2eb71a5c23673a3084c79a9313388d17f4278d865d743adec7e",
+      "status": "all bytes match"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-zstd",
+      "version": "1.6.0-1",
+      "dlls": {
+        "libzstd.dll": {
+          "path": "clang64/bin/libzstd.dll",
+          "sha256": "5270c7497d3f91b4508bd66e4a30b983252dc7f78b9d6e22261782050b0bab66",
+          "candidate_sha256": "5270c7497d3f91b4508bd66e4a30b983252dc7f78b9d6e22261782050b0bab66",
+          "exact": true
+        }
+      },
+      "notices": [
+        {
+          "path": "clang64/share/licenses/zstd/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+          "bytes": 1549
+        }
+      ],
+      "archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+      "archive_sha256": "2b277df2602e6e862800c261b0bc7fd479b00cc51e20bb2123191536ab10605e",
+      "official_index": "https://packages.msys2.org/packages/mingw-w64-clang-x86_64-zstd",
+      "declared_license": [
+        "spdx:BSD-3-Clause OR GPL-2.0-or-later"
+      ],
+      "pkgbuild_sha256": "9558d19c21bf65bf624ace7b16dae56dbbbef8c48cc08ce973753491d9f9a7ab",
+      "status": "all bytes match"
+    },
+    {
+      "package": "tesseract",
+      "version": "5.5.6.20261219",
+      "dlls": {
+        "libtesseract-5.dll": {
+          "candidate_sha256": "93f11cddf761c9d271f7526dad6f9825fb64f78061c41086f616e617ff7dcc8a"
+        },
+        "tesseract.exe": {
+          "candidate_sha256": "42ed3dd8b7daabf76e08235377090c002b8991a7febe1c4bd894b6cd467d8253"
+        }
+      },
+      "notices": [],
+      "status": "upstream-built; review separately"
+    }
+  ],
+  "upstream_spdx_sha256": "a6c07334b7b1c1ace36bf34e449d35eb6425d49f344f92d506df080050ed9bc7",
+  "upstream_release": "https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.6",
+  "upstream_custom_and_static": [
+    {
+      "SPDXID": "SPDXRef-Package-tesseract",
+      "name": "tesseract",
+      "versionInfo": "5.5.6.20261219",
+      "summary": "Tesseract Open Source OCR Engine",
+      "primaryPackagePurpose": "APPLICATION",
+      "supplier": "Organization: Tesseract OCR project",
+      "homepage": "https://github.com/tesseract-ocr/tesseract",
+      "downloadLocation": "git+https://github.com/tesseract-ocr/tesseract.git@fd17c671c51d6f752f5497345b8cd789297042a6",
+      "filesAnalyzed": false,
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0 AND MIT",
+      "licenseComments": "The source code of Tesseract is licensed under Apache-2.0. The helper script nsis/find_deps.py for the Windows installer is licensed under MIT. Bundled third party code is described by separate packages.",
+      "copyrightText": "Copyright Hewlett-Packard Company, Google Inc. and other contributors (see file AUTHORS)",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/tesseract-ocr/tesseract@fd17c671c51d6f752f5497345b8cd789297042a6"
+        },
+        {
+          "referenceCategory": "SECURITY",
+          "referenceType": "cpe23Type",
+          "referenceLocator": "cpe:2.3:a:tesseract-ocr:tesseract_ocr:5.5.6:*:*:*:*:*:*:*"
+        }
+      ],
+      "sourceInfo": "Built from Git commit fd17c671c51d6f752f5497345b8cd789297042a6 (source version 5.5.6)."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-libtiff",
+      "name": "libtiff",
+      "versionInfo": "4.7.2",
+      "summary": "TIFF library",
+      "comment": "Built for the installer from the source package of MSYS2, without support for JBIG compression. The binary package of MSYS2 is not used because it needs the JBIG-KIT library, which is licensed under the GNU General Public License.",
+      "primaryPackagePurpose": "LIBRARY",
+      "homepage": "https://libtiff.gitlab.io/libtiff/",
+      "downloadLocation": "https://mirror.msys2.org/mingw/sources/mingw-w64-libtiff-4.7.2-2.src.tar.zst",
+      "filesAnalyzed": false,
+      "licenseDeclared": "libtiff",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/libtiff@4.7.2"
+        },
+        {
+          "referenceCategory": "SECURITY",
+          "referenceType": "cpe23Type",
+          "referenceLocator": "cpe:2.3:a:libtiff:libtiff:4.7.2:*:*:*:*:*:*:*"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a4d55d313764640aaa2ba7b4b377af855877d31fe6fa040d63dc3647cc45622d"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-mingw-w64-clang-x86-64-crt",
+      "name": "mingw-w64-clang-x86_64-crt",
+      "versionInfo": "14.0.0.r777.g38da246f8-2",
+      "summary": "MinGW-w64 CRT for Windows (mingw-w64)",
+      "comment": "Package from MSYS2. Code from this package is linked statically.",
+      "primaryPackagePurpose": "LIBRARY",
+      "supplier": "Organization: MSYS2",
+      "downloadLocation": "https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+      "filesAnalyzed": false,
+      "licenseDeclared": "ZPL-2.1",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:alpm/msys2/mingw-w64-clang-x86_64-crt@14.0.0.r777.g38da246f8-2?arch=any"
+        }
+      ],
+      "homepage": "https://www.mingw-w64.org/"
+    }
+  ],
+  "source_notice_supplements": {
+    "giflib": {
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-giflib-6.1.3-2.src.tar.zst",
+      "sha256": "6f19c21bacf6b7b9186ebca709dfb940844d2f73e39a940b794941190d0592e0",
+      "notices": [
+        {
+          "archive": "mingw-w64-giflib/giflib-6.1.3.tar.gz",
+          "path": "giflib-6.1.3/COPYING",
+          "sha256": "ed5d90cb4a041bddad679470a071302ab05ae5d0ec2cf8f9c97ad7b2708751e6",
+          "bytes": 1039
+        }
+      ],
+      "pkgbuild_sha256": "3426ba2026187ffe5fead694341ca01f326c20c7196920d74998f7d97692c9a5",
+      "build_recipe_matches_binary": true
+    },
+    "icu": {
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-icu-79.1-1.src.tar.zst",
+      "sha256": "1ebe5cc43635b10dedfa28e3516006e2c4be03647b9efb6c33e49a429c2bd9e3",
+      "notices": [
+        {
+          "archive": "mingw-w64-icu/icu4c-79.1-sources.tgz",
+          "path": "icu/LICENSE",
+          "sha256": "e09827667e0bb3c808b2a463548ba814a5e6249b67353234d70c8dfc2bcc417d",
+          "bytes": 27718
+        },
+        {
+          "archive": "mingw-w64-icu/icu4c-79.1-sources.tgz",
+          "path": "icu/license.html",
+          "sha256": "c62d7697c03979f5056d28b338fafc7a1152820f7b379adf4a9d88cd37160f96",
+          "bytes": 622
+        }
+      ],
+      "pkgbuild_sha256": "63d56f904799a5fba723f2e4d8c2567b5a3bce2dfa9a53560d7dd588938baf91",
+      "build_recipe_matches_binary": true
+    },
+    "libidn2": {
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libidn2-2.3.8-5.src.tar.zst",
+      "sha256": "0d8c964fc0a203bd982070c736e0fad9ca53db409c95e215b907f8a384d2e3ec",
+      "notices": [
+        {
+          "archive": "mingw-w64-libidn2/libidn2-2.3.8.tar.gz",
+          "path": "libidn2-2.3.8/COPYING",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+          "bytes": 35149
+        },
+        {
+          "archive": "mingw-w64-libidn2/libidn2-2.3.8.tar.gz",
+          "path": "libidn2-2.3.8/COPYING.LESSERv3",
+          "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+          "bytes": 7652
+        },
+        {
+          "archive": "mingw-w64-libidn2/libidn2-2.3.8.tar.gz",
+          "path": "libidn2-2.3.8/COPYING.unicode",
+          "sha256": "01d621eef165cf4d3d3dbb737aa0699178d94c6f18cf87e9dde6db3ca7790f46",
+          "bytes": 8782
+        }
+      ],
+      "pkgbuild_sha256": "a2a5971e1ea9ac243e64e42a984e4ad5218dd24f5256af91000e6a6e8766b412",
+      "build_recipe_matches_binary": true
+    },
+    "libtiff": {
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libtiff-4.7.2-2.src.tar.zst",
+      "sha256": "a4d55d313764640aaa2ba7b4b377af855877d31fe6fa040d63dc3647cc45622d",
+      "notices": [
+        {
+          "archive": "mingw-w64-libtiff/tiff-4.7.2.tar.gz",
+          "path": "tiff-4.7.2/doc/project/license.rst",
+          "sha256": "02e86af3b805e0f2075ebb5ac512831f6ab2a97ddeb186de076c418956418ba1",
+          "bytes": 1181
+        },
+        {
+          "archive": "mingw-w64-libtiff/tiff-4.7.2.tar.gz",
+          "path": "tiff-4.7.2/LICENSE.md",
+          "sha256": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade",
+          "bytes": 2416
+        }
+      ],
+      "pkgbuild_sha256": "26770df910377429bed012ce1132500319ee7ac28846f1aa0bed2fc8271fe6db"
+    },
+    "crt": {
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-14.0.0.r777.g38da246f8-2.src.tar.zst",
+      "sha256": "21652f591b9a7230b89ff0635c86eb0c9fabb90fef31527325ccea2f357b5566",
+      "notices": [],
+      "pkgbuild_sha256": "934c568b286035becfce91abd3c54269f9fb42f860371d997250daefb617891f"
+    }
+  },
+  "tesseract_pinned_license": {
+    "url": "https://github.com/tesseract-ocr/tesseract/blob/fd17c671c51d6f752f5497345b8cd789297042a6/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}
