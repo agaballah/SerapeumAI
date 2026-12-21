@@ -84,13 +84,17 @@ def test_inspector_preview_uses_exact_archived_revision_and_preserves_page_on_ho
     live_digest = hashlib.sha256(live.read_bytes()).hexdigest()
     assert live_digest != digest
 
-    statuses, images = [], []
+    statuses, images, measurement_packs = [], [], []
     monkeypatch.setattr(file_detail_panel.ctk, "CTkImage", lambda **values: values["light_image"])
     control = SimpleNamespace(
         db=SimpleNamespace(root_dir=archive_root), file_version_id=digest,
         _source_version={"sha256": digest, "archive_relpath": relative, "file_ext": ".pdf",
                          "source_path": str(live)},
         _pdf_preview_backend="pdfium", _preview_page=1,
+        measure_pdf_button=SimpleNamespace(
+            winfo_manager=lambda: "pack" if measurement_packs else "",
+            pack=lambda **values: measurement_packs.append(values),
+        ),
         original_status=SimpleNamespace(configure=lambda **values: statuses.append(values["text"])),
         original_image=SimpleNamespace(configure=lambda **values: images.append(values.get("image"))),
     )
@@ -100,6 +104,7 @@ def test_inspector_preview_uses_exact_archived_revision_and_preserves_page_on_ho
     assert digest[:12] in statuses[-1] and images[-1].getpixel((60, 60)) == (0, 0, 255)
     render(control, 1)
     assert control._preview_page == 2 and "Page 3 unavailable" in statuses[-1]
+    assert measurement_packs == [{"side": "left", "padx": 4}]
     assert len(images) == 1  # Out-of-range navigation does not drop the valid preview.
     resolve_archive(archive_root, digest, relative).unlink()
     render(control, 0)
