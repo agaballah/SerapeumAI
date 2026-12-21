@@ -40,6 +40,10 @@ jobs:
         run: |
           py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf==2.3 pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
+          py -3.12 -m pip install pytest
+          if ($LASTEXITCODE -ne 0) { throw "Region qualification test setup failed" }
+          py -3.12 -m pytest -q src/tests/test_pdf_stroke_region.py
+          if ($LASTEXITCODE -ne 0) { throw "Exact PDF region qualification failed" }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
           cmd /c build_portable.bat

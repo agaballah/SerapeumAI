@@ -508,6 +508,31 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1):
         return Image.frombytes("RGB",(pix.width,pix.height),pix.samples),count
 
 
+def recover_archived_pdf_region(db, *, file_version_id, page_no, rectangle):
+    """Read a bounded stroke region without changing the partial page record."""
+    from src.engine.extractors.pdf_stroke_region import can_recover_region, read_archived_stroke_region
+    if not getattr(db,"project_id",None) or not file_version_id or type(page_no) is not int or page_no<1:
+        return {"status":"HOLD","reason":"EXACT_PROJECT_VERSION_PAGE_REQUIRED"}
+    try:
+        version=resolve_inspector_version(db,file_version_id=file_version_id)
+        if str(version.get("file_ext","")).lower().lstrip(".")!="pdf":
+            return {"status":"HOLD","reason":"SOURCE_NOT_PDF"}
+        row=_query_one(db,"SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
+                      (file_version_id,page_no))
+        if not row or not can_recover_region(_safe_json(row["metadata_json"]) or {}):
+            return {"status":"HOLD","reason":"NO_BUDGET_LIMITED_NATIVE_PAGE"}
+        from src.infra.persistence.original_archive import resolve_archive
+        if not version.get("archive_relpath"):
+            return {"status":"HOLD","reason":"ARCHIVED_ORIGINAL_MISSING"}
+        path=resolve_archive(db.root_dir,version["sha256"],version["archive_relpath"])
+        result=read_archived_stroke_region(path,version["sha256"],page_no,rectangle)
+        if result["status"]=="REGION_STROKES_CAPTURED":
+            result.update(file_version_id=file_version_id,project_id=version["registry_project_id"])
+        return result
+    except (OSError,ValueError,TypeError,KeyError):
+        return {"status":"HOLD","reason":"SOURCE_OR_REGION_UNAVAILABLE"}
+
+
 def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
     """Read only the exact verified archived PDF; never resolve a live revision."""
     from src.engine.extractors.pdf_written_anchor import measure_from_page
