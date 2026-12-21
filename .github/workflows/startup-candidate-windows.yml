@@ -598,6 +598,8 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Offline setup failed: $($p.ExitCode)" }
           $app=Join-Path $dest 'SerapeumAI.exe'
           if ((Get-FileHash $app).Hash -ne $env:EXPECTED_EXE) { throw "Installed EXE differs from candidate" }
+          py -3.12 scripts/verify_offline_setup_payload.py staging-app/SerapeumAI_Portable staging-ocr (Join-Path $env:RUNNER_TEMP 'verified-ocr-unpacked') (Join-Path $env:RUNNER_TEMP 'tesseract-official.exe') $setup $dest offline-setup-payload-proof.json
+          if ($LASTEXITCODE -ne 0) { throw "Installed setup payload did not match staged sources" }
           $ocr=Join-Path $dest 'optional_tools/tesseract'
           $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
           if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw "Installed OCR languages not usable" }
@@ -700,6 +702,7 @@ jobs:
           path: |
             offline-setup-proof.json
             offline-setup-ocr-proof.json
+            offline-setup-payload-proof.json
             offline-setup-safe-uninstall-proof.json
             offline-setup-startup.log
           retention-days: 5
