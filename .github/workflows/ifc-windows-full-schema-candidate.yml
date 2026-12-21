@@ -1,0 +1,43 @@
+name: IFC full-schema Windows candidate
+on:
+  push:
+    branches: [task/startup-windows]
+    paths:
+      - '.github/workflows/ifc-windows-full-schema-candidate.yml'
+      - 'scripts/check_ifc_full_schema_candidate.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-runtime:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Verify eight schema parsers and an unchanged buildingSMART example
+        shell: pwsh
+        run: |
+          python -m pip install "numpy==2.2.6" "isodate==0.7.2" "python-dateutil==2.9.0.post0" "typing-extensions==4.13.2" "lark==1.2.2" "shapely==2.1.1"
+          if ($LASTEXITCODE -ne 0) { throw 'Probe dependencies failed' }
+          $zip = Join-Path $env:RUNNER_TEMP 'ifc-staging-win.zip'
+          $source = Join-Path $env:RUNNER_TEMP 'buildingSMART-example.ifc'
+          curl.exe -fLsS --retry 2 --max-time 120 'https://s3.amazonaws.com/ifcopenshell-builds/ifcopenshell-python-312-v0.9.1-e1c61d7-win64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate ZIP unavailable' }
+          curl.exe -fLsS --retry 2 --max-time 60 'https://raw.githubusercontent.com/buildingSMART/IFC4.x-specification-models/56660530270b5b4b778362719ba6db5ecc9846c1/models/alignment-geometries-and-linear-positioning/sectioned-solid-horizontal/sectioned-solid-horizontal.ifc' -o $source
+          if ($LASTEXITCODE -ne 0) { throw 'Publisher example unavailable' }
+          python -I 'scripts/check_ifc_full_schema_candidate.py' $zip $source evidence/ifc-runtime.json
+          if ($LASTEXITCODE -ne 0) { throw 'IFC Windows runtime check failed' }
+          Get-Content evidence/ifc-runtime.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ifc-full-schema-windows-evidence
+          path: evidence/ifc-runtime.json
+          if-no-files-found: ignore
+          retention-days: 14
