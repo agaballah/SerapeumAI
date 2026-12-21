@@ -1120,7 +1120,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     if w>240 and h>340 and abs(w/h-595/842)<0.035 and area>0.8*w*h:
                         return rect.left+x,rect.top+y,w,h
             x,y,w,h=wait(dense_rect,"exact dense archived source image",20)
-            for sx,sy,phrase in ((37,560,"opposite corner"),(108,638,"Region recovered"),
+            for sx,sy,phrase in ((37,560,"of the region"),(108,638,"Region recovered"),
                 (62,580,"matching dimension line"),(60,590,"separate line you want"),(55,610,"176.39 mm")):
                 click(coords=(round(x+sx*w/595),round(y+sy*h/842)))
                 wait(lambda:locate_grouped_text(measure,phrase,cycle+"-region-step"),phrase,36)
