@@ -1132,7 +1132,9 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
                     def written_visible():
                         contents=visible(measure,cycle+"-written-result")
-                        return written in contents and "review only" in contents and "not measured" in contents
+                        # OCR can elide the space after the rendered colon ("Written:352.78 mm").
+                        exact_value = re.search(r"\bwritten\s*:\s*" + re.escape(written) + r"\b", contents)
+                        return bool(exact_value and "review only, not measured" in contents)
                     wait(written_visible,"written value is visible and explicitly not measured",25)
                     record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
                            page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
