@@ -60,6 +60,8 @@ sync_test = '--sync' in sys.argv
 rich_office_ocr = os.environ.get('SERAPEUM_RICH_OFFICE_OCR')=='1'
 rich_mixed_pdf = os.environ.get('SERAPEUM_PDF_MIXED_OCR')=='1'
 assert not rich_mixed_pdf or rich_office_ocr
+mixed_expected_backend = os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND", "pdfium")
+assert not rich_mixed_pdf or mixed_expected_backend in {"pymupdf", "pdfium"}
 exact_inspector_gui = os.environ.get('SERAPEUM_EXACT_INSPECTOR_GUI')=='1'
 reference_gui = os.environ.get('SERAPEUM_REFERENCE_GUI')=='1'
 procedure_gui = os.environ.get('SERAPEUM_PROCEDURE_GUI')=='1'
@@ -601,7 +603,7 @@ def inspect_synced(db):
             row=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=1",(mixed_digest,)).fetchone()
             assert row and "NATIVE MIXED SOURCE MARKER" in row[0] and "المساحة" in row[0] and "875" in row[0]
             meta=json.loads(row[1])
-            assert meta["pdf_page_backend"]=="pdfium" and meta["composition"]=="combined"
+            assert meta["pdf_page_backend"]==mixed_expected_backend and meta["composition"]=="combined", meta
             assert meta["method"]=="hybrid_mixed" and meta["evidence_quality"]=="OCR_UNVERIFIED"
             assert meta["ocr_regions"]["coordinate_space"]=="rendered_image_pixels_top_left"
             assert meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
@@ -610,7 +612,7 @@ def inspect_synced(db):
                 "The numeric OCR control must be present to test non-promotion", row[0]
             )
             fact_count = check_mixed_pdf_fact_boundary(conn, mixed_digest)
-            record("packaged-mixed-pdf-bilingual-ocr",reader="pdfium",source_sha256=mixed_digest,
+            record("packaged-mixed-pdf-bilingual-ocr",reader=mixed_expected_backend,source_sha256=mixed_digest,
                    native_marker=True,arabic_marker=True,english_numeric_marker=True,
                    metadata_or_candidate_rows=fact_count,engineering_facts=0,review_only=True)
         if boq_workflow_gui:

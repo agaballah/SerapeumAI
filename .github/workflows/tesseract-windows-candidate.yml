@@ -96,6 +96,7 @@ jobs:
           if (Get-Command tesseract.exe -ErrorAction SilentlyContinue) { throw 'Unexpected PATH OCR fallback' }
           $env:SERAPEUM_RICH_OFFICE_OCR='1'
           $env:SERAPEUM_PDF_MIXED_OCR='1'
+          $env:SERAPEUM_EXPECT_PDF_BACKEND='pymupdf'
           New-Item -ItemType Directory -Path evidence/gui | Out-Null
           & $python scripts/startup_candidate_gui_test.py detached/SerapeumAI_Portable evidence/gui --sync
           if ($LASTEXITCODE -ne 0) { throw 'OCR candidate mounted-app acceptance failed' }
