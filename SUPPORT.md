@@ -16,7 +16,7 @@ Please include:
 
 ## Good issue evidence
 
-For release and runtime issues, include:
+For a packaged-user report, include the candidate version or setup hash from the candidate receipt; don't ask an engineer to install Git or run a terminal just to report a problem. Use the [clean offline acceptance checklist](CLEAN_MACHINE_README.md) only when an authorized trial is ready. For developer source checkouts, include:
 
 ```text
 git status --short

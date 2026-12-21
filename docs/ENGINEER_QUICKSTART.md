@@ -29,4 +29,6 @@ Record **accept**, **reject**, or **request revision** as appropriate in the rev
 
 Use **Backup Project** and restore to a separate test location, not over the live folder. Check the original revision and saved review after reopening. The separately maintained global reference library and local model need their own approved backup, not the project backup alone.
 
+For a controlled installer trial, use the [clean offline acceptance checklist](../CLEAN_MACHINE_README.md). A successful OCR check or document review does not prove the local model was supplied or used.
+
 If blocked, record the action, expected result, visible status and build version. Keep client files, credentials and sensitive logs out of public issues. [Support](../SUPPORT.md) · [Format coverage and limitations](../README.md#read-only-evidence-you-can-inspect)

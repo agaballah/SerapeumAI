@@ -19,7 +19,25 @@ The hosted installer proof covers occupied-target refusal and narrowly scoped un
 | 2. Workspace | Open a copy of the project. Preserve original paths and compare hashes. Check Working and Deliverables are distinct and excluded as automatic intake sources. Disclose each unreadable source; wait for the intake gate and configure the role and stage before engineering work. Open and close Inspector; its contents and controls must fit without obscuring normal work. |
 | 3. Evidence and OCR | Read an ordinary PDF and a known Arabic/English scan with available local OCR. Open exact original/version, record correct source location, retain review-only classification where appropriate. |
 | 4. Work and review | Execute one authorized supported case through result, source, method and user decision. A draft belongs in Working; a reviewed dossier belongs in Deliverables. Reference claims need exact editions and evidence. A stage review is not construction sign-off. Record any blocked/missing/model path rather than inventing a result. |
-| 5. Reopen and restore | Verify the result and review after reopening; restore a separate backup to an empty folder and verify exact sources/output without replay. Confirm no original file changed. Switch between two projects: use the same installation reference library while each project retains its own context and pins. |
-| 6. Decision | Save actual observations and expected results under the exact candidate in the execution plan. Clean-machine PASS is not a release or user/product acceptance by itself. |
+| 5. Real local coordinator | Disconnect networking; ensure no global provider is running and no account is configured. From the actual application, submit the approved fixture request and compare the result against the independent expected quantity. Require a recorded local model session, exact source/revision, deterministic tool execution and review-only decision. A fixed response or arithmetic-only run does not count. Temporarily make the local model unavailable in this disposable test and confirm the affected request visibly holds rather than switching to the internet or inventing an answer. If the candidate does not supply the approved local runtime and model as part of its offline setup, record FAIL rather than installing a provider manually to pass the gate. |
+| 6. Reopen and restore | Verify the result and review after reopening; restore a separate backup to an empty folder and verify exact sources/output without replay. Confirm no original file changed. Switch between two projects: use the same installation reference library while each project retains its own context and pins. |
+| 7. Decision | Save actual observations and expected results under the exact candidate in the execution plan. Clean-machine PASS is not a release or user/product acceptance by itself. |
+
+## Record one verdict per check
+
+Copy this record into the approved trial report. Use synthetic filenames or case IDs; keep any logs and private project evidence in the authorized workspace.
+
+```text
+Candidate commit / installer SHA-256:
+Windows version / Windows user type / display scaling:
+Initial state: network disconnected; no global OCR, Python or provider:
+Local model/runtime identifier and digests (or NOT SUPPLIED):
+Approved fixture ID / independent expected result and units:
+01 install | 02 intake | 03 OCR | 04 review | 05 local coordinator | 06 restore:
+For each: PASS / FAIL / NOT RUN, observed behavior, exact evidence ID.
+First blocking failure and next action:
+```
+
+PASS for any hosted Actions job may be listed as supporting evidence only. It cannot fill in a clean-machine PASS. The separate engineer productivity trial is not recorded as part of this checklist.
 
 The older v0.3 harness, asset checksum expectations and archived release reports are available from its [tag](https://github.com/agaballah/SerapeumAI/releases/tag/v0.3-colleague-test) and [repository reconciliation](docs/internal/GITHUB_AUTHORITY_CLEANUP_PLAN.md). Keep the legacy diagnostics as evidence, not as directions to publish that build again.
