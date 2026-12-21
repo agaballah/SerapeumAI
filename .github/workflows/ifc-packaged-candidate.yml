@@ -1,8 +1,8 @@
-name: IFC candidate in Windows application
+name: IFC full-schema candidate in Windows application
 on:
   push:
     branches: [task/startup-windows]
-    paths: ['.github/workflows/ifc-packaged-candidate.yml', 'scripts/prepare_ifc_packaged_candidate.py']
+    paths: ['scripts/prepare_ifc_full_schema_app.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,14 +23,14 @@ jobs:
           PY_PYTHON: '3.12'
         run: |
           New-Item -ItemType Directory -Force evidence | Out-Null
-          py -3.12 scripts/prepare_ifc_packaged_candidate.py prepare
+          py -3.12 scripts/prepare_ifc_full_schema_app.py prepare
           if ($LASTEXITCODE -ne 0) { throw 'Candidate preparation failed' }
           py -3.12 -m pip install "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf==2.3 pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ezdgn==0.3.2 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw 'Build dependencies failed' }
           cmd /c build_portable.bat
           if ($LASTEXITCODE -ne 0) { throw 'Isolated Windows build failed' }
           Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath ifc-app-test.zip
-          py -3.12 scripts/prepare_ifc_packaged_candidate.py verify ifc-app-test.zip evidence/ifc-package-receipt.json
+          py -3.12 scripts/prepare_ifc_full_schema_app.py verify ifc-app-test.zip evidence/ifc-package-receipt.json
           if ($LASTEXITCODE -ne 0) { throw 'Detached IFC archive verification failed' }
           Expand-Archive ifc-app-test.zip detached
           $receipt=Get-Content evidence/ifc-package-receipt.json -Raw | ConvertFrom-Json
