@@ -4,6 +4,8 @@ from pathlib import Path
 from prepare_ifc_full_schema_app import ROOT, replace_once
 
 gui = ROOT / "scripts/startup_candidate_gui_test.py"
+# Git checkout uses CRLF on Windows; the disposable harness may be mixed.
+gui.write_bytes(gui.read_bytes().replace(b"\r\n", b"\n"))
 replace_once(gui, b"public_ifc_expected={}", b"""public_ifc_expected={}
 public_ifc_case=os.environ["SERAPEUM_PUBLIC_IFC_CASE"]
 public_ifc_cases={

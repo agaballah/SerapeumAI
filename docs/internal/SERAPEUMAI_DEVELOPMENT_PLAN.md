@@ -372,6 +372,8 @@ Deliver installable, free/open-source, independently testable software that work
 
 | EV106 | Advance exact Windows application qualification to IFC4 and IFC4X3 | [Existing lane](../../.github/workflows/ifc-packaged-candidate.yml) | Replaced the repeated Duplex run in the isolated EV105 lane with two distinct pinned buildingSMART authored fixtures: IFC4 wall/opening/window and IFC4X3_ADD2 alignment/segment. The actual detached candidate must show exact named file in Inspector and retain oracle element IDs, original bytes, isolated reader provenance and exactly one extraction at intake, reopen and independent backup restore. Cases use separate projects and receipts; no rewrite of IFC headers. Hosted result pending. This is not production legacy-export, geometry, takeoff or redistribution acceptance; incumbent unchanged. |
 
+| EV106r | Correct Windows line endings in test-only fixture adapter | [Initial job](https://github.com/agaballah/SerapeumAI/actions/runs/50797294770/job/156762289538) | [Hosted job 156762289538](https://github.com/agaballah/SerapeumAI/actions/runs/50797294770/job/156762289538) passed candidate build and detached native file verification, then stopped in the test-only fixture adapter before either app run because the multiline test anchor assumed LF on a Windows checkout. Normalize only the disposable GUI harness to LF before asserting/replacing anchors. Both fixture acceptance gates stay mandatory; no application changes or acceptance credit for the failed run. |
+
 ## 7. Approved project entry and readiness addendum (2026-12-20)
 
 These are acceptance subcriteria of the existing MVP rows, not a third plan or newly closed rows.
