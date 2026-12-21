@@ -1,0 +1,149 @@
+name: Combined PDFium and OCR Windows installer candidate
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/combined-pdf-ocr-installer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pdf-ocr-install:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build and inspect the PDFium-only Windows application
+        shell: pwsh
+        env:
+          PY_PYTHON: '3.12'
+          SERAPEUM_BUILD_PDF_BACKEND: pdfium
+        run: |
+          py -3.12 -m pip download --only-binary=:all: --no-deps -d pdfium-wheel pypdfium2==5.15.2
+          if ($LASTEXITCODE -ne 0) { throw "PDFium wheel download failed" }
+          $wheel = Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
+          $want = '74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd'
+          if ((Get-FileHash $wheel.FullName).Hash -ne $want) { throw "PDFium wheel provenance mismatch" }
+          py -3.12 -m pip install $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "PDFium build deps failed" }
+          py -3.12 -c "import importlib.util; assert importlib.util.find_spec('fitz') is None"
+          if ($LASTEXITCODE -ne 0) { throw "PyMuPDF is installed in the builder" }
+          cmd /c build_portable.bat
+          if ($LASTEXITCODE -ne 0) { throw "PDFium candidate build failed" }
+          Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          py -3.12 scripts/verify_pdfium_candidate_manifest.py pdfium-candidate.zip $wheel.FullName > evidence/pdfium-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw "PDFium runtime/notice manifest failed" }
+          Get-Content evidence/pdfium-manifest.json
+          Expand-Archive pdfium-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne (Get-FileHash dist/SerapeumAI_Portable/SerapeumAI.exe).Hash) {
+            throw "Detached executable bytes changed"
+          }
+      - name: Bind candidate OCR files to exact upstream setup and recorded test inventory
+        shell: pwsh
+        run: |
+          $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          $upstream='https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6'
+          $setup=Join-Path $env:RUNNER_TEMP 'tesseract-556.exe'
+          $spdx=Join-Path $env:RUNNER_TEMP 'tesseract-556.spdx.json'
+          curl.exe -fL --retry 2 --max-time 180 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.exe" -o $setup
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $setup).Hash -ne $receipt.upstream_setup_sha256) { throw 'Candidate setup hash mismatch' }
+          curl.exe -fL --retry 2 --max-time 90 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.spdx.json" -o $spdx
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $spdx).Hash -ne $receipt.upstream_spdx_sha256) { throw 'Candidate SPDX hash mismatch' }
+          $unpack=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-556-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $setup "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot unpack exact OCR candidate' }
+          if ((Get-FileHash "$unpack/doc/sbom.spdx.json").Hash -ne $receipt.upstream_spdx_sha256) { throw 'Embedded SPDX differs' }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          $ocr=Join-Path $app 'optional_tools/tesseract'
+          New-Item -ItemType Directory -Force "$ocr/tessdata","$ocr/notices" | Out-Null
+          $native=@($receipt.native_files.PSObject.Properties)
+          $actual=@(Get-ChildItem $unpack -File | Where-Object { $_.Extension -eq '.dll' -or $_.Name -eq 'tesseract.exe' })
+          if ($native.Count -ne 54 -or $actual.Count -ne $native.Count) { throw 'Unexpected OCR native file count' }
+          foreach ($item in $native) {
+            $file=Join-Path $unpack $item.Name
+            if ((Get-FileHash $file).Hash -ne $item.Value.sha256) { throw "Candidate native file differs: $($item.Name)" }
+            Copy-Item -LiteralPath $file -Destination $ocr
+            if ((Get-FileHash (Join-Path $ocr $item.Name)).Hash -ne $item.Value.sha256) { throw 'Staged native file differs' }
+          }
+          Copy-Item "$unpack/doc/LICENSE" "$ocr/notices/Tesseract-LICENSE"
+          Copy-Item $spdx "$ocr/notices/upstream-windows.spdx.json"
+          $pins=@{'eng.traineddata'='7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'ara.traineddata'='e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'; 'LICENSE'='cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path "$ocr/tessdata" $name
+            curl.exe -fL --retry 2 --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $target).Hash -ne $pins[$name]) { throw "OCR language asset hash mismatch: $name" }
+          }
+          $version=& "$ocr/tesseract.exe" --version
+          if ($LASTEXITCODE -ne 0 -or ($version -join " ") -notmatch 'tesseract v?5\.5\.6') { throw 'Candidate OCR version not observed' }
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw 'Candidate OCR language startup failed' }
+          [ordered]@{ setup_sha256=$receipt.upstream_setup_sha256; spdx_sha256=$receipt.upstream_spdx_sha256; native_files=$native.Count; version=$version; languages=@('eng','ara'); distribution_status='NOT_CLEARED' } |
+             ConvertTo-Json -Depth 4 | Out-File evidence/ocr-556-native-proof.json -Encoding utf8
+      - name: Stage, install and verify the exact candidate notices
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { throw 'Notice audit dependencies failed' }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          Move-Item "$app/optional_tools/tesseract" staged-ocr
+          $ocr=(Resolve-Path staged-ocr).Path
+          $spec='docs/internal/SERAPEUMAI_OCR_556_FULL_RUNTIME_INVENTORY.json'
+          py -3.12 scripts/stage_ocr_candidate_notices.py stage $spec "$ocr/notices/verified" evidence/staged-ocr-notices.json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot stage pinned notices' }
+          $staged=Get-Content -Raw evidence/staged-ocr-notices.json | ConvertFrom-Json
+          if ($staged.files.Count -ne 73) { throw 'Expected exactly 73 verified notice paths' }
+          $nsis='C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' } }
+          $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'
+          & $nsis "/DAPP_STAGE=$app" "/DOCR_STAGE=$ocr" "/DOUTPUT_EXE=$setup" "/DPACKAGE_TAG=ocr-notice-test" packaging/SerapeumAI_Offline_Setup.nsi
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $setup)) { throw 'Hosted installer build failed' }
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          if (Test-Path $dest) { throw 'Expected an empty test destination' }
+          $p=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Hosted installation failed: $($p.ExitCode)" }
+          $installed=Join-Path $dest 'optional_tools/tesseract'
+          if ((Get-FileHash "$dest/SerapeumAI.exe").Hash -ne (Get-FileHash "$app/SerapeumAI.exe").Hash) { throw 'Installed platform EXE changed' }
+          py -3.12 scripts/stage_ocr_candidate_notices.py verify evidence/staged-ocr-notices.json "$installed/notices/verified" evidence/installed-ocr-notices.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed notices did not match the source evidence' }
+          $runtime=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          foreach ($item in $runtime.native_files.PSObject.Properties) {
+            if ((Get-FileHash (Join-Path $installed $item.Name)).Hash -ne $item.Value.sha256) { throw "Installed OCR differs: $($item.Name)" }
+          }
+          foreach ($file in @('tessdata/LICENSE','tessdata/ara.traineddata','tessdata/eng.traineddata','notices/Tesseract-LICENSE','notices/upstream-windows.spdx.json')) {
+            if ((Get-FileHash (Join-Path $installed $file)).Hash -ne (Get-FileHash (Join-Path $ocr $file)).Hash) { throw "Installed OCR asset differs: $file" }
+          }
+          $langs=& "$installed/tesseract.exe" --tessdata-dir "$installed/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw 'Installed OCR languages not usable' }
+          [ordered]@{ setup_sha256=(Get-FileHash $setup).Hash; native_files_verified=54; language_data_verified=@('ara','eng'); distribution_status='NOT_CLEARED' } |
+            ConvertTo-Json | Out-File evidence/installed-ocr-candidate.json -Encoding utf8
+          $wheel=Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
+          py -3.12 scripts/verify_pdfium_candidate_manifest.py $dest $wheel.FullName > evidence/installed-pdfium-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed PDFium DLL or notice manifest differs' }
+      - name: Verify mixed PDF intake and independent recovery in the actual installation
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install pywinauto==0.6.9 rapidocr-onnxruntime==1.4.4 "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture environment setup failed' }
+          $python=py -3.12 -c 'import sys; print(sys.executable)'
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture Python unavailable' }
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:TESSDATA_PREFIX -ErrorAction SilentlyContinue
+          if (Get-Command tesseract.exe -ErrorAction SilentlyContinue) { throw 'Unexpected PATH OCR fallback' }
+          $env:SERAPEUM_RICH_OFFICE_OCR='1'
+          $env:SERAPEUM_PDF_MIXED_OCR='1'
+          $env:SERAPEUM_EXPECT_PDF_BACKEND='pdfium'
+          New-Item -ItemType Directory -Path evidence/gui | Out-Null
+          & $python scripts/startup_candidate_gui_test.py $dest evidence/gui --sync
+          if ($LASTEXITCODE -ne 0) { throw 'Combined installed OCR/PDFium acceptance failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-pdf-ocr-install-evidence-only
+          path: evidence/
+          retention-days: 5
