@@ -539,19 +539,35 @@ def recover_archived_pdf_region(db, *, file_version_id, page_no, rectangle):
 
 def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
     """Read only the exact verified archived PDF; never resolve a live revision."""
-    from src.engine.extractors.pdf_written_anchor import measure_from_page
+    from src.engine.extractors.pdf_written_anchor import MAX_WORDS, measure_from_page, scaling_restriction
     if not getattr(db,"project_id",None) or not file_version_id or type(page_no) is not int or page_no<1:
         return {"status":"HOLD","reason":"EXACT_PROJECT_VERSION_PAGE_REQUIRED"}
     try:
         version=resolve_inspector_version(db,file_version_id=file_version_id)
         if str(version.get("file_ext","")).lower().lstrip(".")!="pdf":
             return {"status":"HOLD","reason":"SOURCE_NOT_PDF"}
-        verified_inspector_archive(db,version)
+        archive=verified_inspector_archive(db,version)
         row=_query_one(db,"SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
                        (file_version_id,page_no))
         if not row:
             return {"status":"HOLD","reason":"EXACT_PAGE_NOT_AVAILABLE"}
-        result=measure_from_page(_safe_json(row["metadata_json"]) or {},
+        meta=_safe_json(row["metadata_json"])
+        if not isinstance(meta,dict):
+            return {"status":"HOLD","reason":"EXACT_PAGE_NOT_AVAILABLE"}
+        frame=meta.get("pdf_written_anchor_evidence")
+        if isinstance(frame,dict) and frame.get("status")=="CAPTURED" and "scaling_restriction" not in frame:
+            # Backups made before the restriction was stored can still be used.
+            # Check the exact archived text instead of requiring re-import.
+            try:
+                import fitz
+                with fitz.open(str(archive),filetype="pdf") as doc:
+                    words=doc[page_no-1].get_text("words")
+                if len(words)>MAX_WORDS:
+                    return {"status":"HOLD","reason":"ARCHIVED_SCALE_NOTICE_UNVERIFIED"}
+                frame["scaling_restriction"]=scaling_restriction(words)
+            except (ImportError, OSError, ValueError, IndexError, RuntimeError):
+                return {"status":"HOLD","reason":"ARCHIVED_SCALE_NOTICE_UNVERIFIED"}
+        result=measure_from_page(meta,
                                  source_sha=version["sha256"],page_no=page_no,**selection)
         if result["status"]=="REVIEW_ONLY":
             result["file_version_id"]=file_version_id

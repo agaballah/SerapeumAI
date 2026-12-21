@@ -99,6 +99,8 @@ def read_archived_stroke_region(archive, digest, page_no, rectangle):
             anchor = capture_written_anchors(page,pdf_page)
             if anchor["status"]!="CAPTURED":
                 raise Hold(anchor.get("reason","REGION_FRAME_UNAVAILABLE"))
+            if anchor.get("scaling_restriction"):
+                raise Hold("SOURCE_PROHIBITS_SCALING")
             if not all(_contains(anchor["page_box"],p) for p in (bounds[:2],bounds[2:])):
                 raise Hold("REGION_OUTSIDE_PAGE")
             if (bounds[2]-bounds[0])*(bounds[3]-bounds[1]) > anchor["page_box"][2]*anchor["page_box"][3]*0.25:

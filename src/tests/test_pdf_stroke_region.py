@@ -75,6 +75,13 @@ def test_region_does_not_assume_a_scale_on_nts_view(tmp_path):
     assert region.measure_region(result,**selection())["reason"]=="VIEW_HOLD_OR_MISSING"
 
 
+def test_region_cannot_bypass_source_scaling_instruction_outside_selection(tmp_path):
+    pdf,_=sample(tmp_path,"written_only")
+    digest,rel,*_=capture_original(pdf,tmp_path)
+    result=region.read_archived_stroke_region(resolve_archive(tmp_path,digest,rel),digest,1,[25,40,135,110])
+    assert result=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
+
+
 
 def test_region_worker_runs_in_separate_process_and_returns_source(tmp_path):
     from multiprocessing import get_context

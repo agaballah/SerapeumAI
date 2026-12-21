@@ -21,6 +21,9 @@ def sample(tmp_path, mode="normal", rotation=0):
         page.insert_text((110,84),"70.56 mm",fontsize=10)
         if mode=="visible_nts":
             page.insert_text((95,154),"NOT TO SCALE",fontsize=10)
+        if mode=="written_only":
+            # Title block note is outside the selected viewport and on two lines.
+            page.insert_text((245,190),"Do Not\nScale this sheet.",fontsize=10)
         page.draw_line((80,90),(180,90))
         page.draw_line((80,130),(130 if mode!="cross" else 260,130))
         doc.save(src)
@@ -62,6 +65,7 @@ def test_rotated_cropped_native_page_extraction_and_measurement(tmp_path,rotatio
     ("nts","VIEW_HOLD_OR_MISSING"),("conflict","DECLARED_SCALE_CONFLICT"),
     ("cross","LINE_OR_LABEL_OUTSIDE_VIEW"),("overlap","OVERLAPPING_VIEWPORTS"),
     ("userunit","PAGE_GEOMETRY_OR_LABELS_INCOMPLETE"),("visible_nts","VISIBLE_NOT_TO_SCALE"),
+    ("written_only","SOURCE_PROHIBITS_SCALING"),
 ])
 def test_refuse_uncertain_native_measurements(tmp_path,mode,reason):
     _,meta=sample(tmp_path,mode)
@@ -82,8 +86,10 @@ def test_no_default_pagewide_scale_without_view_declaration(tmp_path):
     assert yes["length_mm"]==pytest.approx(35.28) and yes["view_origin"]=="USER_SELECTED"
 
 
-def test_exact_archive_service_rejects_other_projects_and_changed_original(tmp_path):
-    pdf,meta=sample(tmp_path)
+@pytest.mark.parametrize("mode",["normal","written_only"])
+def test_exact_archive_service_rejects_other_projects_and_changed_original(tmp_path,mode):
+    pdf,meta=sample(tmp_path,mode)
+    meta["pdf_written_anchor_evidence"].pop("scaling_restriction")
     digest,rel,*_=capture_original(pdf,tmp_path)
     class Db:
         project_id="Project_A"
@@ -106,8 +112,11 @@ def test_exact_archive_service_rejects_other_projects_and_changed_original(tmp_p
     # Changing the live source must not affect an exact-version measurement.
     pdf.write_bytes(b"replaced live original")
     result=run("v1")
-    assert result["length_mm"]==pytest.approx(35.28)
-    assert (result["file_version_id"],result["page_no"],result["source_sha"])==("v1",1,digest)
+    if mode=="written_only":
+        assert result=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
+    else:
+        assert result["length_mm"]==pytest.approx(35.28)
+        assert (result["file_version_id"],result["page_no"],result["source_sha"])==("v1",1,digest)
     assert run("v2")["status"]=="HOLD"
     assert run("v1",2)["reason"]=="EXACT_PAGE_NOT_AVAILABLE"
     resolve_archive(tmp_path,digest,rel).write_bytes(b"not the archived original")

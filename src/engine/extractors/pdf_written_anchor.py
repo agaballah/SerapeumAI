@@ -9,6 +9,7 @@ DIMENSION = re.compile(r"([0-9]{1,9}(?:\.[0-9]{1,4})?)\s*(mm|cm|m)\Z", re.I)
 UNITS = {"mm": 1, "cm": 10, "m": 1000}
 FRAMES = ("pdf_default_user_space", "pymupdf_unrotated_page_points")
 NTS = re.compile(r"\bN\s*\.?\s*T\s*\.?\s*S\b|NOT\s+TO\s+SCALE", re.I)
+NO_SCALING = re.compile(r"\b(?:DO\s+NOT\s+SCALE|(?:USE\s+)?(?:WRITTEN|FIGURED)\s+DIMENSIONS\s+ONLY)\b", re.I)
 REL_TOL = 0.02
 
 
@@ -39,6 +40,19 @@ def _overlap(a,b):
     return not (a[2] <= b[0] or a[0] >= b[2] or a[3] <= b[1] or a[1] >= b[3])
 
 
+def scaling_restriction(words):
+    """Look for native instructions in their own PDF text block, not OCR."""
+    blocks = {}
+    for word in words:
+        if len(word) >= 8:
+            blocks.setdefault(word[5], []).append(str(word[4]))
+    for tokens in blocks.values():
+        match = NO_SCALING.search(" ".join(tokens))
+        if match:
+            return match.group(0)
+    return None
+
+
 def capture_written_anchors(fitz_page, pdf_page):
     """Keep literal native metric labels and crop mapping, not inferred anchors."""
     frame = {"schema": SCHEMA, "coordinate_frame": FRAMES[1], "status": "HOLD", "labels": []}
@@ -67,6 +81,7 @@ def capture_written_anchors(fitz_page, pdf_page):
         words = fitz_page.get_text("words")
         if len(words) > MAX_WORDS:
             return {**frame, "status": "PARTIAL", "reason": "NATIVE_WORD_BUDGET"}
+        frame["scaling_restriction"] = scaling_restriction(words)
         frame["nts_regions"] = []
         for i, word in enumerate(words):
             for count in (1,3):
@@ -169,6 +184,8 @@ def measure_from_page(meta, *, source_sha, page_no, viewport_index, label_index,
             raise Hold("INVALID_SOURCE_IDENTITY")
         frame = meta.get("pdf_written_anchor_evidence") or {}
         vector = meta.get("native_vector_evidence") or {}
+        if frame.get("scaling_restriction"):
+            raise Hold("SOURCE_PROHIBITS_SCALING")
         if frame.get("status")!="CAPTURED" or vector.get("status")!="CAPTURED":
             raise Hold("PAGE_GEOMETRY_OR_LABELS_INCOMPLETE")
         if frame.get("coordinate_frame")!=FRAMES[1] or vector.get("coordinate_frame")!=FRAMES[1]:
