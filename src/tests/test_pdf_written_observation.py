@@ -91,7 +91,7 @@ def test_engineer_click_path_labels_result_without_adoption(tmp_path,monkeypatch
     panel.PdfMeasurementPanel._pick_written(ctl,number)
     assert not ctl.done and ctl.written_point==number
     panel.PdfMeasurementPanel._pick_written(ctl,note)
-    assert ctl.done and len(rects)==2 and "review only, not measured" in messages[-1]
+    assert ctl.done and len(rects)==2 and messages[-1].splitlines()==["Written: 6000 mm","Review only, not measured."]
     assert ctl.written_result["source_sha"]==digest
     ctl.database.project_id="B"
     with pytest.raises(Hold,match="active project changed"):

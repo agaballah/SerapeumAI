@@ -38,7 +38,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
         ctk.CTkLabel(self,text=f"Page {page_no} · exact revision {self.version_id[:12]} · review only").pack(pady=(8,4))
-        self.status=ctk.CTkLabel(self,text="",wraplength=520)
+        self.status=ctk.CTkLabel(self,text="",wraplength=min(520,self.fit_size[0]+18) if written_source else 520)
         self.status.pack(pady=(0,8))
         toolbar=ctk.CTkFrame(self)
         toolbar.pack(pady=8,padx=10,fill="x")
@@ -228,8 +228,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self._rectangle(result["unit_note"]["bbox"],"#498326")
         self.written_result=result
         self.done=True
-        self._prompt(f"Written: {result['value']} {result['unit']} · review only, not measured. "
-                     f"Page {self.page_no} · source {result['source_sha'][:12]}.")
+        self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.")
 
     def _pick(self,event):
         if self.done or self.region_job:
