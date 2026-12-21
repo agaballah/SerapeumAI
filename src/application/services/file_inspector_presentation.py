@@ -504,6 +504,30 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf"):
         return Image.frombytes("RGB",(pix.width,pix.height),pix.samples),count
 
 
+def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
+    """Read only the exact verified archived PDF; never resolve a live revision."""
+    from src.engine.extractors.pdf_written_anchor import measure_from_page
+    if not getattr(db,"project_id",None) or not file_version_id or type(page_no) is not int or page_no<1:
+        return {"status":"HOLD","reason":"EXACT_PROJECT_VERSION_PAGE_REQUIRED"}
+    try:
+        version=resolve_inspector_version(db,file_version_id=file_version_id)
+        if str(version.get("file_ext","")).lower().lstrip(".")!="pdf":
+            return {"status":"HOLD","reason":"SOURCE_NOT_PDF"}
+        verified_inspector_archive(db,version)
+        row=_query_one(db,"SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
+                       (file_version_id,page_no))
+        if not row:
+            return {"status":"HOLD","reason":"EXACT_PAGE_NOT_AVAILABLE"}
+        result=measure_from_page(_safe_json(row["metadata_json"]) or {},
+                                 source_sha=version["sha256"],page_no=page_no,**selection)
+        if result["status"]=="REVIEW_ONLY":
+            result["file_version_id"]=file_version_id
+            result["project_id"]=version["registry_project_id"]
+        return result
+    except (OSError,ValueError,TypeError,KeyError):
+        return {"status":"HOLD","reason":"SOURCE_OR_SELECTION_UNAVAILABLE"}
+
+
 def build_versioned_inspector_payload(db,version,page_no=None):
     vid=version["file_version_id"]
     source=version["source_path"]
@@ -592,6 +616,14 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                                f"{len(paths)} stored paths; page points; scale unverified; review only.")
                     meta={**meta,"native_vector_evidence":{**vector,"paths":paths[:12],
                           "inspector_preview_paths":min(len(paths),12)}}
+
+                anchors=meta.get("pdf_written_anchor_evidence")
+                if isinstance(anchors,dict):
+                    labels=anchors.get("labels", [])
+                    raw.append(f"PDF written dimension candidates: {len(labels)} native; "
+                               f"{anchors.get('status','HOLD')}; selection and review required.")
+                    meta={**meta,"pdf_written_anchor_evidence":{**anchors,"labels":labels[:12],
+                          "inspector_preview_labels":min(len(labels),12)}}
 
                 if page_no is not None: location=label
                 raw.extend([f"--- {label} | {meta.get('evidence_quality','UNCLASSIFIED')} ---",

@@ -199,11 +199,15 @@ if exact_inspector_gui:
                 page.insert_text((72,72),f"{marker} PAGE{n} INSPECTOR",fontsize=30)
                 if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR") == "1":
                     page.draw_line((24,100+n*10),(44 if marker=="ALPHA" else 64,100+n*10))
+                    written = "352.78 mm" if marker=="ALPHA" else "705.56 mm"
+                    page.insert_text((50,585),written,fontsize=10)
+                    page.draw_line((50,590),(70,590))
+                    page.draw_line((50,610),(60,610))
                     ratio = "1:50" if marker=="ALPHA" else "1:100"
                     doc.xref_set_key(page.xref, "VP",
                         f"[<< /Type /Viewport /BBox [0 0 250 300] /Name (Plan) /Measure << /Type /Measure /Subtype /RL /R ({ratio}) >> >> "
                         "<< /Type /Viewport /BBox [250 0 500 300] /Name (Detail) /Measure << /Type /Measure /Subtype /RL /R (1:20) >> >> "
-                        "<< /Type /Viewport /BBox [10 10 30 30] /Name (Sketch NTS) /Measure << /Type /Measure /Subtype /RL /R (1:25) >> >>]")
+                        "<< /Type /Viewport /BBox [510 10 550 50] /Name (Sketch NTS) /Measure << /Type /Measure /Subtype /RL /R (1:25) >> >>]")
 
             if path.exists():
                 path.unlink()
@@ -931,6 +935,21 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                             ("1:50" if tag=="old_pdf" else "1:100","DECLARED_UNVERIFIED"),
                             ("1:20","DECLARED_UNVERIFIED"),("1:25","HOLD")]
                         assert viewports[2]["reason"]=="EXPLICIT_NOT_TO_SCALE"
+                        written=meta["pdf_written_anchor_evidence"]
+                        assert written["status"]=="CAPTURED"
+                        assert written["labels"][0]["literal"]==("352.78 mm" if tag=="old_pdf" else "705.56 mm")
+                        sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+                        from src.engine.extractors.pdf_written_anchor import measure_from_page
+                        def selector(y,x):
+                            return next((p["path_order"],i) for p in evidence["paths"]
+                                        for i,item in enumerate(p["items"],1)
+                                        if item==["l",[50,y],[x,y]])
+                        fields=dict(source_sha=digest,page_no=n,label_index=1,
+                                    anchor_line=selector(590,70),measured_line=selector(610,60))
+                        measured=measure_from_page(meta,viewport_index=1,**fields)
+                        assert measured["status"]=="REVIEW_ONLY", measured
+                        assert abs(measured["length_mm"]-(176.39 if tag=="old_pdf" else 352.78))<0.001
+                        assert measure_from_page(meta,viewport_index=3,**fields)["status"]=="HOLD"
                         assert evidence["status"]=="CAPTURED" and evidence["calibration"]=="UNVERIFIED", evidence
                         assert evidence["use"]=="SOURCE_REVIEW_ONLY", evidence
                         end=44 if tag=="old_pdf" else 64
@@ -1029,6 +1048,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
                 record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
                 record("pdf-viewports-exact-version-persisted",cycle=cycle,kind=tag,version=digest,views=3,nts="HOLD")
+                record("pdf-written-anchor-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,measurement="REVIEW_ONLY",length_mm=176.39 if tag=="old_pdf" else 352.78)
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             # Compare visible drawing pixels with a distinctive portion of the exact

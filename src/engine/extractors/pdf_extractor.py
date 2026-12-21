@@ -16,6 +16,7 @@ from PIL import Image
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
 from src.engine.extractors.pdf_vector_evidence import MAX_DOCUMENT_ITEMS, capture_page_vectors
 from src.engine.extractors.pdf_viewport_evidence import read_viewport_declarations
+from src.engine.extractors.pdf_written_anchor import capture_written_anchors
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +134,8 @@ class UniversalPdfExtractor(BaseExtractor):
                 vector, consumed = capture_page_vectors(p_fitz, self._page_backend, vector_budget)
                 vector_budget -= consumed
                 viewports = read_viewport_declarations(p_pypdf)
+                written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
+                                   if vector and vector.get('status') == 'CAPTURED' else None)
 
                 # Register Page Record
                 records.append({
@@ -149,7 +152,8 @@ class UniversalPdfExtractor(BaseExtractor):
                             "is_visual": composition in ("scanned", "combined"),
                             "ocr_regions":ocr_regions,
                             **({"native_vector_evidence": vector} if vector is not None else {}),
-                            **({"pdf_viewport_evidence": viewports} if viewports is not None else {})
+                            **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
+                            **({"pdf_written_anchor_evidence": written_anchors} if written_anchors is not None else {})
                         })
                     },
                     "provenance": {"page": i + 1, "method": method, "composition": composition}
