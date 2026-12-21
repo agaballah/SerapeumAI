@@ -578,6 +578,13 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                 meta=_safe_json(row["metadata_json"]) or {}
                 if not isinstance(meta,dict): meta={"raw_metadata":meta}
                 label=meta.get("location") or f"Page {row['page_no']}"
+                viewports=meta.get("pdf_viewport_evidence")
+                if isinstance(viewports,dict):
+                    for view in viewports.get("viewports", []):
+                        name=_trim(view.get("name") or f"View {view.get('viewport_index')}",80)
+                        ratio=_trim(view.get("declared_ratio") or "not supplied",60)
+                        raw.append(f"PDF view {name}: declared scale {ratio}; "
+                                   f"{view.get('status','HOLD')} ({view.get('reason','unverified')}).")
                 vector=meta.get("native_vector_evidence")
                 if isinstance(vector,dict):
                     paths=vector.get("paths",[])

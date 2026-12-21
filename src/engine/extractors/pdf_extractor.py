@@ -15,6 +15,7 @@ from PIL import Image
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
 from src.engine.extractors.pdf_vector_evidence import MAX_DOCUMENT_ITEMS, capture_page_vectors
+from src.engine.extractors.pdf_viewport_evidence import read_viewport_declarations
 
 logger = logging.getLogger(__name__)
 
@@ -131,6 +132,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 
                 vector, consumed = capture_page_vectors(p_fitz, self._page_backend, vector_budget)
                 vector_budget -= consumed
+                viewports = read_viewport_declarations(p_pypdf)
 
                 # Register Page Record
                 records.append({
@@ -146,7 +148,8 @@ class UniversalPdfExtractor(BaseExtractor):
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined"),
                             "ocr_regions":ocr_regions,
-                            **({"native_vector_evidence": vector} if vector is not None else {})
+                            **({"native_vector_evidence": vector} if vector is not None else {}),
+                            **({"pdf_viewport_evidence": viewports} if viewports is not None else {})
                         })
                     },
                     "provenance": {"page": i + 1, "method": method, "composition": composition}

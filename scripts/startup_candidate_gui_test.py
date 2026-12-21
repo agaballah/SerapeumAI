@@ -199,6 +199,12 @@ if exact_inspector_gui:
                 page.insert_text((72,72),f"{marker} PAGE{n} INSPECTOR",fontsize=30)
                 if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR") == "1":
                     page.draw_line((24,100+n*10),(44 if marker=="ALPHA" else 64,100+n*10))
+                    ratio = "1:50" if marker=="ALPHA" else "1:100"
+                    doc.xref_set_key(page.xref, "VP",
+                        f"[<< /Type /Viewport /BBox [0 0 250 300] /Name (Plan) /Measure << /Type /Measure /Subtype /RL /R ({ratio}) >> >> "
+                        "<< /Type /Viewport /BBox [250 0 500 300] /Name (Detail) /Measure << /Type /Measure /Subtype /RL /R (1:20) >> >> "
+                        "<< /Type /Viewport /BBox [10 10 30 30] /Name (Sketch NTS) /Measure << /Type /Measure /Subtype /RL /R (1:25) >> >>]")
+
             if path.exists():
                 path.unlink()
             doc.save(path)
@@ -918,7 +924,13 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     pages=conn.execute("SELECT page_no,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
                     assert [n for n,_ in pages]==[1,2], (tag,cycle)
                     for n,meta in pages:
-                        evidence=json.loads(meta)["native_vector_evidence"]
+                        meta=json.loads(meta)
+                        evidence=meta["native_vector_evidence"]
+                        viewports=meta["pdf_viewport_evidence"]["viewports"]
+                        assert [(v["declared_ratio"],v["status"]) for v in viewports]==[
+                            ("1:50" if tag=="old_pdf" else "1:100","DECLARED_UNVERIFIED"),
+                            ("1:20","DECLARED_UNVERIFIED"),("1:25","HOLD")]
+                        assert viewports[2]["reason"]=="EXPLICIT_NOT_TO_SCALE"
                         assert evidence["status"]=="CAPTURED" and evidence["calibration"]=="UNVERIFIED", evidence
                         assert evidence["use"]=="SOURCE_REVIEW_ONLY", evidence
                         end=44 if tag=="old_pdf" else 64
@@ -1016,6 +1028,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
             if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
                 record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
+                record("pdf-viewports-exact-version-persisted",cycle=cycle,kind=tag,version=digest,views=3,nts="HOLD")
         elif tag=="public_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-fhwa-original"),"Original Source tab",20))
             # Compare visible drawing pixels with a distinctive portion of the exact
