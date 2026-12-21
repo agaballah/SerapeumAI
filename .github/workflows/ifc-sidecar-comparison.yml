@@ -1,0 +1,31 @@
+name: IFC read-only sidecar comparison
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/ifc-sidecar-comparison.yml', 'scripts/check_ifc_sidecar_candidate.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Compare exact baseline and reduced candidate
+        shell: pwsh
+        run: |
+          python scripts/check_ifc_sidecar_candidate.py --work "$env:RUNNER_TEMP/ifc-sidecar-evidence"
+          if ($LASTEXITCODE -ne 0) { throw 'IFC sidecar comparison failed' }
+      - name: Upload comparison evidence only, not a candidate installer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ifc-sidecar-windows-report
+          path: ${{ runner.temp }}/ifc-sidecar-evidence/report.json
+          if-no-files-found: ignore
