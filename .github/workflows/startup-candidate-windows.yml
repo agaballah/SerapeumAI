@@ -42,7 +42,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Build dependency setup failed" }
           py -3.12 -m pip install pytest
           if ($LASTEXITCODE -ne 0) { throw "Region qualification test setup failed" }
-          py -3.12 -m pytest -q src/tests/test_pdf_stroke_region.py
+          py -3.12 -m pytest -q src/tests/test_pdf_stroke_region.py src/tests/test_pdf_written_observation.py
           if ($LASTEXITCODE -ne 0) { throw "Exact PDF region qualification failed" }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }

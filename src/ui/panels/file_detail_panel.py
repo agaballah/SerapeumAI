@@ -97,6 +97,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         ctk.CTkButton(buttons,text="Previous page",command=lambda:self._render_original(-1)).pack(side="left",padx=4)
         ctk.CTkButton(buttons,text="Next page",command=lambda:self._render_original(1)).pack(side="left",padx=4)
         self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
+        self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
         self.original_image.pack(fill="both",expand=True)
         self._source_version=None
@@ -202,6 +203,8 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.db,self._source_version,target,backend=getattr(self,"_pdf_preview_backend","pymupdf"))
             if not self.measure_pdf_button.winfo_manager():
                 self.measure_pdf_button.pack(side="left",padx=4)
+            if not self.written_pdf_button.winfo_manager():
+                self.written_pdf_button.pack(side="left",padx=4)
             self._preview_page=target
             self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
             self.original_image.configure(image=self._source_image,text="")
@@ -211,6 +214,24 @@ class FileDetailPanel(ctk.CTkToplevel):
         except Exception as exc:
             self.original_image.configure(image=None,text="")
             self.original_status.configure(text="Original source unavailable: "+str(exc))
+
+    def _read_pdf_size(self):
+        from src.engine.extractors.pdf_written_observation import read_archived_written_page
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            version=self._source_version
+            project=getattr(self.db,"project_id",None)
+            if not project or version["registry_project_id"]!=project:
+                raise ValueError("Written sizes require the active project archive.")
+            archive=verified_inspector_archive(self.db,version)
+            written=read_archived_written_page(archive,version["sha256"],self._preview_page)
+            image,_,frame=render_archived_pdf_page(self.db,version,self._preview_page,
+                                                   backend="pymupdf",zoom=3,with_frame=True)
+            if written["page_frame"]!=frame:
+                raise ValueError("Written text does not match this archive preview.")
+            PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written)
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text=f"Written size unavailable: {exc}")
 
     def _measure_pdf(self):
         import json

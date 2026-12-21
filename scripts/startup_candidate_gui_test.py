@@ -1105,6 +1105,21 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                            page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
                     measure.close()
                     wait(lambda:not window(proc.pid,"Measure archived PDF"),"measure window closed",10)
+                    click(coords=wait(lambda:locate_grouped_text(dlg,"Written size",cycle+"-written-button"),
+                                      "Written size on exact archived page",20))
+                    measure=wait(lambda:window(proc.pid,"Read written size"),"written size window",20)
+                    measure.set_focus()
+                    x,y,w,h=wait(page_rect,"locate written-size PDF canvas",15)
+                    click(coords=(round(x+62*w/595),round(y+580*h/842)))
+                    written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
+                    def written_visible():
+                        contents=visible(measure,cycle+"-written-result")
+                        return written in contents and "review only" in contents and "not measured" in contents
+                    wait(written_visible,"written value is visible and explicitly not measured",25)
+                    record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
+                           page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
+                    measure.close()
+                    wait(lambda:not window(proc.pid,"Read written size"),"written size window closed",10)
         elif tag=="dense_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-dense-original"),"Original Source tab",20))
             click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-dense-measure"),"Measure dense archived page",20))

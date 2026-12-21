@@ -95,6 +95,7 @@ def test_inspector_preview_uses_exact_archived_revision_and_preserves_page_on_ho
             winfo_manager=lambda: "pack" if measurement_packs else "",
             pack=lambda **values: measurement_packs.append(values),
         ),
+        written_pdf_button=SimpleNamespace(winfo_manager=lambda: "pack"),
         original_status=SimpleNamespace(configure=lambda **values: statuses.append(values["text"])),
         original_image=SimpleNamespace(configure=lambda **values: images.append(values.get("image"))),
     )

@@ -9,28 +9,31 @@ from time import monotonic
 
 from src.application.services.file_inspector_presentation import measure_archived_pdf_line, verified_inspector_archive
 from src.engine.extractors.pdf_stroke_region import measure_region, run_region_worker
+from src.engine.extractors.pdf_written_observation import select_written_text
 from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None):
         native_fit=tuple(ceil(n/3) for n in image.size)
         available_height=max(160,owner.winfo_screenheight()-205)
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
         self.region_source=region_source
+        self.written_source=written_source
         self.source=version
         self.region_job=None
         self.region_result=None
         self.image_size=self.fit_size
-        selector = PageSelection(metadata,self.fit_size,preview_frame=region_source[1] if region_source else None)
+        frame = written_source["page_frame"] if written_source else region_source[1] if region_source else None
+        selector = PageSelection(metadata,self.fit_size,preview_frame=frame)
         super().__init__(owner)
         self.selector=selector
         self.database=database
         self.version_id=version["file_version_id"]
         self.page_no=page_no
-        self.title("Measure archived PDF")
+        self.title("Read written size" if written_source else "Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
@@ -105,7 +108,11 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.label=None
         self.anchor=None
         self.done=False
-        if self.region_source:
+        self.written_point=None
+        self.written_result=None
+        if self.written_source:
+            self._prompt("Click the written dimension, not a drawing tag. No drawing scale is used.")
+        elif self.region_source:
             self._prompt("Full sheet incomplete. Click two corners around one small region.")
         else:
             self._prompt("Click inside the drawing view." if self.selector.views is not None else
@@ -202,12 +209,37 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         else:
             self._prompt("Region recovered. Click inside its drawing view.")
 
+    def _pick_written(self,point):
+        if self.source["registry_project_id"]!=getattr(self.database,"project_id",None):
+            raise Hold("The active project changed. Reopen this archived drawing.")
+        try:
+            verified_inspector_archive(self.database,self.source)
+        except (ValueError,OSError) as exc:
+            raise Hold("The exact archived drawing is no longer verified.") from exc
+        result=select_written_text(self.written_source,self.written_point or point,
+                                   point if self.written_point is not None else None)
+        if self.written_point is None:
+            self._rectangle(result["number"]["bbox"],"#1182b5")
+        if result["status"]=="SELECT_UNIT_NOTE":
+            self.written_point=point
+            self._prompt("Click the note that explicitly states the dimension unit.")
+            return
+        if result["unit_note"]:
+            self._rectangle(result["unit_note"]["bbox"],"#498326")
+        self.written_result=result
+        self.done=True
+        self._prompt(f"Written: {result['value']} {result['unit']} · review only, not measured. "
+                     f"Page {self.page_no} · source {result['source_sha'][:12]}.")
+
     def _pick(self,event):
         if self.done or self.region_job:
             return
         pixel=(self.canvas.canvasx(event.x),self.canvas.canvasy(event.y))
         point=self.selector.page(pixel)
         try:
+            if self.written_source:
+                self._pick_written(point)
+                return
             if self.region_source and self.region_result is None:
                 if self.corner is None:
                     self.corner=point
