@@ -1,0 +1,103 @@
+{
+  "scope": "EV150 install/raw IFC and real managed model/recovery PASS; dedicated IFC GUI and uninstall remain",
+  "run": 51093769946,
+  "job": 157770379185,
+  "commit": "21551770d80e52df509ee9e2a5831b58d5eec67d",
+  "artifact": {
+    "id": 17568974054,
+    "sha256": "8325bd8152ac6743ede32728b34674c60583e003d8c1c70df21f8bf0899d568e",
+    "bytes": 4477748,
+    "verified_members": 288,
+    "hidden_members_not_uploaded": [
+      "Displaced_Real_Quantity_Project/.serapeum/config.yaml",
+      "Displaced_Real_Quantity_Project/.serapeum/logs/project.log",
+      "ifc-installed/Synthetic_Project/.serapeum/config.yaml",
+      "ifc-installed/Synthetic_Project/.serapeum/logs/project.log",
+      "Real_Quantity_Backups/Synthetic_Project-backup-20261222-163147-093299/.serapeum/config.yaml",
+      "Synthetic_Project/.serapeum/config.yaml",
+      "Synthetic_Project/.serapeum/logs/project.log"
+    ],
+    "omitted": 145,
+    "forbidden_binary_names": 0
+  },
+  "setup": {
+    "bytes": 1247384153,
+    "sha256": "ebfd29c4d8546cdebb022786fe7b500284e41e79f2f593e18c9ba5158abb4d6a"
+  },
+  "exact_installed_files": 6476,
+  "source_bundle": {
+    "source_archive_count": 76,
+    "source_bytes": 369401662,
+    "bundle_bytes": 369435734,
+    "bundle_sha256": "74e2402d10d27ef49d056850a9ddd785d84f4bbb91d489ef6094f066ea982130",
+    "status": "INTERNAL_SOURCE_BUILT_CANDIDATE_NOT_DISTRIBUTED"
+  },
+  "ifc_parity": {
+    "version": "0.0.0",
+    "schemas": {
+      "IFC2X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X2": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_TC1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD2": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    "publisher_example": "PASS",
+    "status": "PASS",
+    "records": 2540,
+    "independent_ids": 94,
+    "scope": "source-built raw IFC parity only; not product installation or legal clearance",
+    "fixture_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+  },
+  "installed_ifc_records": 2540,
+  "installed_ifc_raw_sha256": "9f38ea7bbb81ffe2b84c0e0f83958c98b47b1825b7d59b7ae060c41e688c7450",
+  "actual_managed_quantity": {
+    "result_m3": 30,
+    "tool_calls": 4,
+    "stage": "TENDER",
+    "review_and_independent_model_absent_backup_restore": true,
+    "no_replay": true,
+    "run_id": "978853a3bc644d5cb0a5028958704ba4",
+    "log_gate_at": "2026-12-22T16:32:21.6568669Z"
+  },
+  "remaining_ifc_gui": {
+    "status": "TEST_FIXTURE_EXPECTATION_FAIL",
+    "detail": "Twelve files checked; PNG returned SUCCESS/OCR_UNVERIFIED with no holds, but portable fixture expected PARTIAL. Independent IFC persisted oracle not reached. No model-absent switch in this particular lane. Test-only correction planned."
+  },
+  "uninstall": "SKIPPED",
+  "clean_physical_windows_trial": "NOT_RUN"
+}
