@@ -1,0 +1,135 @@
+"""One currentness guard for engineer review, saved history and export.
+
+Historical decisions are never altered by checking current sources. This
+read-only guard does not call a model, create work, or certify engineering truth.
+"""
+import json
+import sqlite3
+from pathlib import Path
+from src.application.services.engineering_context import get_engineering_context,validate_current_context
+from src.application.services.file_inspector_presentation import verified_inspector_archive,resolve_inspector_version
+
+def validate_current_work(db,global_db,project_id,query,work):
+    if db.project_id!=project_id or work.get("project_id")!=project_id:
+        raise ValueError("Wrong project for saved engineering work.")
+    if work.get("can_govern_truth") is not False or work.get("state")!="PROPOSED" and not can_draft_clarification(work):
+        raise ValueError("No complete review-only proposal or verified clarification.")
+    ctx=work["engineering_context"]
+    if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
+        raise ValueError("Engineering context changed. Run the task again before export.")
+    journey=work["request_envelope"]["journey"]
+    inputs=work["inputs"]
+    snapshot=(work.get("request_envelope") or {}).get("procedure_bindings")
+    from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
+    if snapshot is not None:
+        verify_review_bindings(db,global_db,project_id,journey,snapshot)
+    elif any(review_binding_snapshot(db,project_id,journey).values()) or (work.get("request_envelope") or {}).get("method_authority")=="BOUND_REVIEW_ONLY":
+        raise ValueError("Historical work did not record the full method/policy binding. Regenerate under current references.")
+    if journey=="U03":
+        from src.application.services.engineering_quantity_workflow import validate_saved_quantity
+        validate_saved_quantity(db,global_db,project_id,work,query)
+        return
+    if journey=="U01":
+        from src.application.services.engineering_quantity_workflow import _validate_bound_inputs
+        if not work["references"]:raise ValueError("Exact selected reference is missing.")
+        _validate_bound_inputs(db,global_db,project_id,ctx,inputs,work["references"][0],target=journey)
+        from src.application.services.fact_source_review import compare_selected_block
+        from src.application.services.engineering_document_workflow import _requirement_issue,_review_method_role,procedure_status
+        actual=compare_selected_block(db,project_id,inputs[0])
+        expected=work.get("project_source_review")
+        if actual!=expected:
+            raise ValueError("Related project source evidence changed; run the review again before export.")
+        if work["state"]=="HOLD":
+            if not can_draft_clarification(work):
+                raise ValueError("No complete source disagreement to clarify.")
+        elif actual["status"]!="REVIEW_ONLY" or _requirement_issue(inputs[0]["quote"],work["references"][0]["method_quote"])!=work["result"]:
+            raise ValueError("No current complete requirement comparison to export.")
+        if work.get("reference_roles") and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
+            raise ValueError("Review method changed; run the review again before export.")
+    elif journey=="U02":
+        from src.application.services.engineering_document_workflow import _versions,_identity,_compare,_read
+        prior,current=_versions(db,project_id,query)
+        if [_identity(prior,"previous"),_identity(current,"current")]!=inputs:
+            raise ValueError("Source revision changed; compare again.")
+        backend=work["result"].get("pdf_backend","pymupdf")
+        try:
+            compared=_compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))
+        except ImportError as exc:
+            raise ValueError("Original comparison reader unavailable; compare again.") from exc
+        if compared!=work["result"]["issues"]:
+            raise ValueError("Revision comparison evidence changed.")
+    elif journey=="U04":
+        from src.application.services.engineering_boq_workflow import _current_check
+        from src.infra.persistence.original_archive import sha256_file
+        _current_check(db,project_id,ctx,inputs)
+        root=Path(db.root_dir).resolve();p=root/work["result"]["workbook"]["relative_path"]
+        if not p.resolve().is_relative_to(root) or not p.is_file() or sha256_file(p)!=work["result"]["workbook"]["sha256"]:
+            raise ValueError("Separate verified BOQ workbook is missing or changed.")
+    elif journey=="U05":
+        from src.application.services.engineering_schedule_workflow import _verify,_versions,_compare,_read
+        if len(inputs)!=2:
+            raise ValueError("Saved programme source pair incomplete.")
+        _verify(db,project_id,query,ctx,inputs)
+        prior,current=_versions(db,project_id,query)
+        if _compare(_read(db,prior),_read(db,current))!=work["result"]["issues"]:
+            raise ValueError("Programme comparison evidence changed.")
+    else:raise ValueError("This saved route is not qualified for dossier export.")
+    for item in inputs:
+        v=resolve_inspector_version(db,file_version_id=item["file_version_id"])
+        if (v["sha256"],v["source_path"])!=(item["source_sha256"],item["source_path"]):
+            raise ValueError("Saved source identity changed.")
+        verified_inspector_archive(db,v)
+
+def can_draft_clarification(work):
+    """Only a fully source-bound U01 HOLD for an actual possible discrepancy."""
+    review=work.get("project_source_review") or {}
+    return (work.get("state")=="HOLD"
+            and (work.get("request_envelope") or {}).get("journey")=="U01"
+            and review.get("reason")=="POSSIBLE_PROJECT_SOURCE_DISAGREEMENT"
+            and review.get("status")=="HOLD"
+            and any(m.get("relation")=="POSSIBLE_DIFFERING_VALUE"
+                    for a in review.get("assertions",[]) for m in a.get("matches",[]))
+            and all(a.get("status")=="REVIEW_ONLY" and not a.get("truncated")
+                    and not a.get("coverage_holds") for a in review.get("assertions",[]))
+            and bool(work.get("inputs")) and bool(work.get("references")))
+
+
+def require_approval_eligible(conn,project_id,run_id):
+    latest=conn.execute("SELECT decision FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",
+                        (project_id,run_id)).fetchone()
+    if latest and latest[0] in ("REJECT","REVISE"):
+        raise ValueError("Rejected or revision-requested work requires a new engineering request.")
+
+
+def saved_review_currentness(db,global_db,project_id,run_id):
+    """Return explicit currentness and historical decision, never mutate it."""
+    result={"state":"REVIEW_REQUIRED","reason":"Saved work unavailable in this project.",
+            "historical_decision":None,"can_approve":False,"can_export":False,"can_clarify":False}
+    if db.project_id!=project_id:
+        return result
+    row=db.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",
+                   (project_id,run_id)).fetchone()
+    if not row:return result
+    latest=db.execute("SELECT decision FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",
+                      (project_id,run_id)).fetchone()
+    result["historical_decision"]=latest[0] if latest else None
+    if result["historical_decision"] in ("REJECT","REVISE"):
+        result.update(state="HISTORICAL",reason="Rejected or revision-requested. Start a new engineering request.")
+        return result
+    try:
+        work=json.loads(row["payload_json"])
+        if work.get("state")!=row["state"]:
+            raise ValueError("Saved state does not match its payload.")
+        if work["state"]!="PROPOSED" and not can_draft_clarification(work):
+            result.update(state="UNRESOLVED",reason=str(work.get("reason") or "Incomplete work."))
+            return result
+        validate_current_work(db,global_db,project_id,row["query"],work)
+        if work["state"]=="HOLD":
+            result.update(state="CURRENT_CLARIFICATION",reason="Current source disagreement. Draft only; no approval.",can_clarify=True)
+        else:
+            result.update(state="CURRENT",reason="Current recorded evidence. Stage review only; not engineering certification.",
+                          can_approve=not latest,can_export=True,
+                          can_save_working=not latest,can_save_deliverables=bool(latest and latest[0]=="APPROVE"))
+    except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError,sqlite3.Error) as exc:
+        result.update(state="REVIEW_REQUIRED",reason=str(exc) or "Current evidence could not be verified.")
+    return result

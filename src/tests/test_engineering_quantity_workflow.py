@@ -12,6 +12,7 @@ from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.rag_service import RAGService
 from src.infra.persistence.database_manager import DatabaseManager
+from src.application.services.engineering_review_state import saved_review_currentness
 from src.compliance.standards_db import StandardsDatabase
 from src.reference_service.reference_manager import ReferenceManager
 from src.tests.test_real_legacy_office import run_ingest
@@ -128,13 +129,27 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path,monkeypatch
             persisted=json.loads(reopened.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0])
             assert persisted==work
             assert get_engineering_context(reopened,"offline")==ctx
+            assert saved_review_currentness(reopened,global_db,"offline",run)["can_approve"]
             result=review_quantity_workflow(reopened,global_db,"offline",run,"APPROVE","Checked conceptual tender quantity")
+            assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
             assert result["decision"]=="APPROVE" and not result["can_govern_truth"]
             assert reopened.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+            # A second current source introduces a competing dimension without
+            # modifying the original selected source.
+            from src.tests.test_engineering_document_workflow import replace
+            other=tmp_path/"separate_scope.txt"
+            replace(reopened,other,"Plant room length: 6 m. width: 3000 mm. height: 2.5 m.")
+            conflict=saved_review_currentness(reopened,global_db,"offline",run)
+            assert conflict["state"]=="REVIEW_REQUIRED" and "Conflicting" in conflict["reason"]
+            assert conflict["historical_decision"]=="APPROVE"
+            replace(reopened,other,"Plant room note: coordinate with existing schedule.")
+            assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
             second=run_mounted_chat_query(controller,query)["engineering_work_run"]
             assert second["state"]=="PROPOSED"
             newer=set_engineering_context(reopened,"offline",role="Contractor",discipline="Arch",stage="DESIGN",substage="30 percent design",reason="Synthetic stage change")
             assert newer["revision"]==2
+            state=saved_review_currentness(reopened,global_db,"offline",run)
+            assert state["state"]=="REVIEW_REQUIRED" and state["historical_decision"]=="APPROVE" and not state["can_export"]
             with pytest.raises(ValueError,match="Engineering context changed"):
                 review_quantity_workflow(reopened,global_db,"offline",second["run_id"],"APPROVE","Should not be accepted")
             new_query="Calculate room volume for plant room."

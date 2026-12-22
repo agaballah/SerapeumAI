@@ -547,13 +547,13 @@ class ChatPage(BasePage):
             journey=(run.get("request_envelope") or {}).get("journey")
             if journey=="U02":
                 from src.application.services.engineering_document_workflow import review_revision_workflow
-                result=review_revision_workflow(self.controller.db,project_id,run["run_id"],decision,note)
+                result=review_revision_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
             elif journey=="U05":
                 from src.application.services.engineering_schedule_workflow import review_schedule_workflow
-                result=review_schedule_workflow(self.controller.db,project_id,run["run_id"],decision,note)
+                result=review_schedule_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
             elif journey=="U04":
                 from src.application.services.engineering_boq_workflow import review_boq_workflow
-                result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note)
+                result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
             elif journey=="U01":
                 from src.application.services.engineering_document_workflow import review_requirement_workflow
                 result=review_requirement_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
@@ -634,6 +634,59 @@ class ChatPage(BasePage):
           WHERE w.project_id=? ORDER BY w.created_at DESC LIMIT 100""",(project_id,)).fetchall()
         if not rows:
             ctk.CTkLabel(listings, text="No saved reviews yet. Start an engineering task first.").pack(padx=12,pady=12)
+        # Exact source checks may hash large archives, so use one project-
+        # scoped background reader. Tk widgets are touched only by the UI.
+        import queue
+        from src.application.services.engineering_review_state import saved_review_currentness
+        requests,results=queue.Queue(),queue.Queue()
+        stop=threading.Event()
+        cards={}
+        db=self.controller.db
+        global_db=self.controller.global_db
+        def active():
+            return not stop.is_set() and self.controller.db is db and getattr(self.controller,"active_project_id",None)==project_id
+        def worker():
+            try:
+                while active():
+                    try: run_id=requests.get(timeout=.2)
+                    except queue.Empty:continue
+                    try:
+                        status=saved_review_currentness(db,global_db,project_id,run_id)
+                    except Exception:
+                        status={"state":"REVIEW_REQUIRED","reason":"Unable to verify current evidence. Try checking again."}
+                    results.put((run_id,status))
+            finally:
+                db.close_connection()
+                if global_db:global_db.close_connection()
+        def request_check(run_id):
+            if not active():return
+            label,buttons,refresh=cards[run_id]
+            label.configure(text="Checking current source evidence…")
+            refresh.configure(state="disabled")
+            for btn,_ in buttons:btn.configure(state="disabled")
+            requests.put(run_id)
+        def drain():
+            if not window.winfo_exists():return
+            if not active():
+                for label,buttons,refresh in cards.values():
+                    label.configure(text="Project changed — open original project to review.")
+                    refresh.configure(state="disabled")
+                    for btn,_ in buttons:btn.configure(state="disabled")
+                stop.set();return
+            while True:
+                try:run_id,status=results.get_nowait()
+                except queue.Empty:break
+                label,buttons,refresh=cards[run_id]
+                text={"CURRENT":"Current at last check","CURRENT_CLARIFICATION":"Current discrepancy — draft only",
+                      "REVIEW_REQUIRED":"Re-review required","HISTORICAL":"Historical decision",
+                      "UNRESOLVED":"Unresolved work"}.get(status["state"],"Re-review required")
+                latest=status.get("historical_decision")
+                label.configure(text=text+" | "+status["reason"]+(f" | Recorded decision: {latest}" if latest else ""))
+                for btn,permission in buttons:
+                    btn.configure(state="normal" if status.get(permission) else "disabled")
+                refresh.configure(state="normal")
+            window.after(100,drain)
+        window.bind("<Destroy>",lambda e:stop.set() if e.widget==window else None,add="+")
         for raw,decision,note in rows:
             run=json.loads(raw)
             box=ctk.CTkFrame(listings)
@@ -671,29 +724,48 @@ class ChatPage(BasePage):
             if len(matches)>30:
                 detail+=f"\n{len(matches)-30} further occurrences in the full exported evidence."
             ctk.CTkLabel(box,text=f"{run.get('phase','')} {run.get('formula_id') or (run.get('request_envelope') or {}).get('deliverable','')} | {result} | {decision or run['state']}\n{note or run.get('reason','Interrupted; no automatic replay')}",wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=8)
+            status_label=ctk.CTkLabel(box,text="Currentness not yet checked",wraplength=max(280,width-85),justify="left")
+            status_label.pack(anchor="w",padx=8,pady=5)
+            controls=[]
+            refresh=ctk.CTkButton(box,text="Recheck current evidence",command=lambda rid=run["run_id"]:request_check(rid))
+            refresh.pack(anchor="w",padx=8,pady=5)
             context=run.get("engineering_context") or (run.get("request_envelope") or {}).get("context") or {}
             method=(run.get("request_envelope") or {}).get("method")
             if method:
                 detail="Method: "+str(method)+"\n"+detail
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
+            def add_control(text,permission,command):
+                button=ctk.CTkButton(box,text=text,state="disabled",command=command)
+                button.pack(anchor="w",padx=8,pady=5)
+                controls.append((button,permission))
             if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
-                ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r,parent=window)).pack(anchor="w",padx=8,pady=5)
-                ctk.CTkButton(box,text="Save to Deliverables" if decision=="APPROVE" else "Save draft to Working",
-                              command=lambda r=run,d="Deliverables" if decision=="APPROVE" else "Working":self._export_engineering_dossier(r,project_output=d,parent=window)).pack(anchor="w",padx=8,pady=5)
-            from src.application.services.engineering_dossier import can_draft_clarification
+                add_control("Export dossier","can_export",lambda r=run:self._export_engineering_dossier(r,parent=window))
+                add_control("Save draft to Working","can_save_working",lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window))
+                add_control("Save to Deliverables","can_save_deliverables",lambda r=run:self._export_engineering_dossier(r,project_output="Deliverables",parent=window))
+            from src.application.services.engineering_review_state import can_draft_clarification
             if not decision and can_draft_clarification(run):
-                ctk.CTkButton(box,text="Save clarification draft to Working",
-                    command=lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window,clarification=True)
-                    ).pack(anchor="w",padx=8,pady=5)
+                add_control("Save clarification draft to Working","can_clarify",
+                            lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window,clarification=True))
             from src.application.services.engineering_quantity_workflow import can_continue_quantity
             if can_continue_quantity(run):
                 ctk.CTkButton(box,text="Continue saved quantity",command=lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True)).pack(anchor="w",padx=8,pady=5)
             if decision=="REVISE" and (run.get("request_envelope") or {}).get("journey")=="U05":
                 ctk.CTkButton(box,text="Run revised programme comparison",command=lambda r=run:self._run_saved_programme_revision(window,r)).pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
-                for label,action in ((("Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
-                    ctk.CTkButton(box,text=label,command=lambda a=action,r=run:self._review_engineering_run(r,a)).pack(side="left",padx=4,pady=6)
+                def review_and_check(action,r):
+                    self._review_engineering_run(r,action)
+                    request_check(r["run_id"])
+                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"
+                add_control(label,"can_approve",lambda r=run:review_and_check("APPROVE",r))
+                for label,action in (("Reject","REJECT"),("Request revision","REVISE")):
+                    ctk.CTkButton(box,text=label,command=lambda a=action,r=run:review_and_check(a,r)).pack(side="left",padx=4,pady=6)
+            cards[run["run_id"]]=(status_label,controls,refresh)
+            request_check(run["run_id"])
+        if cards:
+            threading.Thread(target=worker,daemon=True).start()
+            window.after(100,drain)
+
     def _render_answer_presentation(self, bubble, fallback_text: str, presentation: Dict[str, Any]):
         summary = presentation.get("summary_block") or {}
         main_answer = presentation.get("main_answer_text") or summary.get("text") or fallback_text

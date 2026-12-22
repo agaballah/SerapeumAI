@@ -16,6 +16,7 @@ from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.rag_service import RAGService
 from src.infra.persistence.database_manager import DatabaseManager
+from src.application.services.engineering_review_state import saved_review_currentness
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -63,9 +64,13 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
         db.close_all_connections()
         db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
         assert json.loads(db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0])==work
+        assert saved_review_currentness(db,None,"offline",run)["can_approve"]
         assert review_boq_workflow(db,"offline",run,"APPROVE","Synthetic evidence only")["decision"]=="APPROVE"
+        assert saved_review_currentness(db,None,"offline",run)["can_save_deliverables"]
         new=run_mounted_chat_query(controller(db),query)["engineering_work_run"];assert new["state"]=="PROPOSED"
         write_boq(boq,19);reingest(db,boq)
+        past=saved_review_currentness(db,None,"offline",run)
+        assert past["state"]=="REVIEW_REQUIRED" and past["historical_decision"]=="APPROVE" and not past["can_export"]
         with pytest.raises(ValueError,match="revision changed"):
             review_boq_workflow(db,"offline",new["run_id"],"APPROVE","Old issue")
         next_work=run_mounted_chat_query(controller(db),query)["engineering_work_run"]

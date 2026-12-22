@@ -194,18 +194,18 @@ def run_boq_workflow(db,global_db,project_id,query):
         return finish("HOLD",str(exc))
     return finish("PROPOSED","Explicit item comparison only. Engineer must verify scope, measurement technique and applicability; no original BOQ modification.")
 
-def review_boq_workflow(db,project_id,run_id,decision,note):
+def review_boq_workflow(db,project_id,run_id,decision,note,*,global_db=None):
     if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():raise ValueError("Specify review decision and reason.")
     if db.project_id and db.project_id!=project_id:raise ValueError("Wrong project.")
     row=db.execute("SELECT state,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
     if not row or row[0]!="PROPOSED":raise ValueError("No proposed BOQ comparison.")
     work=json.loads(row[1])
     if work.get("request_envelope",{}).get("journey")!="U04":raise ValueError("Wrong review route.")
-    if decision=="APPROVE":
-        _current_check(db,project_id,work["engineering_context"],work["inputs"])
-        product=work["result"]["workbook"];root=Path(db.root_dir).resolve();path=root/product["relative_path"]
-        if not path.resolve().is_relative_to(root) or not path.is_file() or sha256_file(path)!=product["sha256"]:raise ValueError("Review workbook is missing or changed.")
     with db.transaction() as conn:
-        if decision=="APPROVE":require_same_context(conn,project_id,work["engineering_context"])
+        if decision=="APPROVE":
+            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
+            require_approval_eligible(conn,project_id,run_id)
+            validate_current_work(db,global_db,project_id,"",work)
+            require_same_context(conn,project_id,work["engineering_context"])
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",(run_id,project_id,decision,str(note).strip(),db._ts()))
     return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}

@@ -361,6 +361,9 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
             raise ValueError("Saved conversion receipt does not match the independent check.")
         reused[field]=actual;receipts.append(receipt);ids.append(attempt["request_id"])
     if len(set(ids))!=len(ids):raise ValueError("Duplicate saved conversion request IDs.")
+    if env.get("procedure_bindings") is not None:
+        from src.application.services.procedure_catalog import verify_review_bindings
+        verify_review_bindings(db,global_db,project_id,"U03",env["procedure_bindings"])
     task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",
         deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),
         max_calls=4-len(ids),continuation_of={"run_id":parent_id,"reused_request_ids":ids,"completed_fields":list(reused)})
@@ -386,63 +389,110 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
             "mode":"answered" if result else "refused","citations":[{"source_path":i["source_path"],
             "file_version_id":i["file_version_id"],"location":i["location"]} for i in inputs]}
 
+def validate_saved_quantity(db,global_db,project_id,work,query):
+    """Read-only verification shared by review, currentness and export."""
+    if (work.get("request_envelope") or {}).get("journey")!="U03":
+        raise ValueError("Wrong or unbound quantity review route.")
+    if not validate_current_context(work.get("engineering_context")) or get_engineering_context(db,project_id)!=work["engineering_context"]:
+        raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
+    if work.get("request_envelope"):
+        _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
+    if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):
+        from src.application.services.drawing_quantity_inputs import validate_rectangle,revalidate_input
+        validate_rectangle(work["inputs"])
+        method_status=procedure_status(db,global_db,project_id,"U03")
+        if method_status["state"]!="BOUND_REVIEW_ONLY":
+            raise ValueError("Drawing measurement procedure or professional policy changed.")
+        method=method_status["binding"]["source"]
+        ref=work["references"][0]
+        if method["standard_id"]!=ref["standard_id"] or method["locator"]!=ref["path"] or method["source_sha256"]!=ref["source_sha256"]:
+            raise ValueError("Drawing measurement method changed.")
+        roles=work["reference_roles"]
+        for role in ("governing","method"):
+            saved=roles[role]
+            if resolve_clause(db,global_db,project_id,"U03",saved["standard_id"],saved["locator"])!=saved:
+                raise ValueError("Drawing reference role changed.")
+        product=Decimal("1")
+        for item in work["inputs"]:
+            value,unit=revalidate_input(db,project_id,item)
+            product*=value*_FACTORS[unit]
+        if work.get("formula_id")!="rectangle_area" or Decimal(work["result"]["computed_result"])!=product:
+            raise ValueError("Saved drawing quantity differs from independently recomputed source quantity.")
+    for item in work["inputs"]:
+        if not db.execute("""SELECT 1 FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
+                     JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
+                     WHERE fr.project_id=? AND fv.file_version_id=?""",(project_id,item["file_version_id"])).fetchone():
+            raise ValueError("Source revision changed; regenerate the calculation before approval")
+        from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        source=resolve_archive(db.root_dir,item["source_sha256"],item["archive_relpath"])
+        if sha256_file(source)!=item["source_sha256"]:
+            raise ValueError("Project source archive integrity check failed")
+    selected=ReferenceManager(db).get_active(project_id) or {}
+    active={(it.get("standard_id"),it.get("source_sha256")) for it in selected.get("items",[]) if it.get("status")=="SELECTED"}
+    for ref in work["references"]:
+        if (ref["standard_id"],ref["source_sha256"]) not in active:
+            raise ValueError("Selected reference changed; regenerate before approval")
+        from src.infra.persistence.original_archive import resolve_archive,sha256_file
+        meta=json.loads(global_db.get_standard(ref["standard_id"])["meta"])
+        source=resolve_archive(global_db.root_dir,ref["source_sha256"],meta["archive_relpath"])
+        if sha256_file(source)!=ref["source_sha256"]:
+            raise ValueError("Reference archive integrity check failed")
+    # For all supported deterministic formulas, re-read persisted quote
+    # tokens and recompute without calling the model or tool runner again.
+    formula=work["formula_id"]
+    required=FORMULA_CONTRACTS[formula]["required"]
+    if len(work["inputs"])!=len(required) or {i["field"] for i in work["inputs"]}!=set(required):
+        raise ValueError("Saved quantity input fields changed.")
+    product=Decimal("1")
+    native_inputs=not any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"])
+    current_evidence=db.search_current_evidence(query+" length width height thickness",project_id=project_id,limit=8,native_only=True) if native_inputs and query else []
+    if native_inputs and not current_evidence:
+        raise ValueError("Current native quantity evidence is unavailable; regenerate.")
+    for item in work["inputs"]:
+        if item.get("input_kind")=="DRAWING_MEASUREMENT":
+            from src.application.services.drawing_quantity_inputs import revalidate_input
+            value,unit=revalidate_input(db,project_id,item)
+        else:
+            values=_measurements(item["quote"],item["field"])
+            if len(values)!=1:
+                raise ValueError("Saved quantity literal or unit changed.")
+            value,unit,_=values[0]
+            if item.get("source_unit")!=unit:
+                raise ValueError("Saved quantity unit changed.")
+            competing={(v,u) for candidate in current_evidence for v,u,_ in _measurements(candidate["text"],item["field"])}
+            if competing!={(value,unit)}:
+                raise ValueError("Conflicting or changed current source measurements; regenerate before approval.")
+        normalized=value*_FACTORS[unit]
+        if normalized<=0 or Decimal(item["value_m"])!=normalized:
+            raise ValueError("Saved normalized quantity changed.")
+        product*=normalized
+    if (Decimal(work["result"]["computed_result"])!=product or work["result"]["formula_id"]!=formula
+            or work["result"]["can_govern_truth"] is not False):
+        raise ValueError("Saved quantity differs from independently recomputed source quantity.")
+    # A distinctly resolved governing/method reference must still be that
+    # exact selected clause, even when not reproduced in the primary reference.
+    for role,value in (work.get("reference_roles") or {}).items():
+        if isinstance(value,dict) and value.get("standard_id") and value.get("locator"):
+            if resolve_clause(db,global_db,project_id,"U03",value["standard_id"],value["locator"])!=value:
+                raise ValueError("Selected "+role+" reference changed.")
+    return True
+
+
 def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
     """Explicit human UI action only; never promotes an engineering fact."""
     if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():
         raise ValueError("Specify review decision and reason")
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Project mismatch")
-    row=db.execute("SELECT state,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
+    row=db.execute("SELECT state,payload_json,query FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
     if not row or row[0]!="PROPOSED":
         raise ValueError("No provisional calculation to review")
     work=json.loads(row[1])
-    if decision=="APPROVE":
-        if not validate_current_context(work.get("engineering_context")) or get_engineering_context(db,project_id)!=work["engineering_context"]:
-            raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
-        if work.get("request_envelope"):
-            _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
-        if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):
-            from src.application.services.drawing_quantity_inputs import validate_rectangle,revalidate_input
-            validate_rectangle(work["inputs"])
-            method_status=procedure_status(db,global_db,project_id,"U03")
-            if method_status["state"]!="BOUND_REVIEW_ONLY":
-                raise ValueError("Drawing measurement procedure or professional policy changed.")
-            method=method_status["binding"]["source"]
-            ref=work["references"][0]
-            if method["standard_id"]!=ref["standard_id"] or method["locator"]!=ref["path"] or method["source_sha256"]!=ref["source_sha256"]:
-                raise ValueError("Drawing measurement method changed.")
-            roles=work["reference_roles"]
-            for role in ("governing","method"):
-                saved=roles[role]
-                if resolve_clause(db,global_db,project_id,"U03",saved["standard_id"],saved["locator"])!=saved:
-                    raise ValueError("Drawing reference role changed.")
-            product=Decimal("1")
-            for item in work["inputs"]:
-                value,unit=revalidate_input(db,project_id,item)
-                product*=value*_FACTORS[unit]
-            if work.get("formula_id")!="rectangle_area" or Decimal(work["result"]["computed_result"])!=product:
-                raise ValueError("Saved drawing quantity differs from independently recomputed source quantity.")
-        for item in work["inputs"]:
-            if not db.execute("""SELECT 1 FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
-                         JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
-                         WHERE fr.project_id=? AND fv.file_version_id=?""",(project_id,item["file_version_id"])).fetchone():
-                raise ValueError("Source revision changed; regenerate the calculation before approval")
-            from src.infra.persistence.original_archive import resolve_archive,sha256_file
-            source=resolve_archive(db.root_dir,item["source_sha256"],item["archive_relpath"])
-            if sha256_file(source)!=item["source_sha256"]:
-                raise ValueError("Project source archive integrity check failed")
-        selected=ReferenceManager(db).get_active(project_id) or {}
-        active={(it.get("standard_id"),it.get("source_sha256")) for it in selected.get("items",[]) if it.get("status")=="SELECTED"}
-        for ref in work["references"]:
-            if (ref["standard_id"],ref["source_sha256"]) not in active:
-                raise ValueError("Selected reference changed; regenerate before approval")
-            from src.infra.persistence.original_archive import resolve_archive,sha256_file
-            meta=json.loads(global_db.get_standard(ref["standard_id"])["meta"])
-            source=resolve_archive(global_db.root_dir,ref["source_sha256"],meta["archive_relpath"])
-            if sha256_file(source)!=ref["source_sha256"]:
-                raise ValueError("Reference archive integrity check failed")
     with db.transaction() as conn:
         if decision=="APPROVE":
+            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
+            require_approval_eligible(conn,project_id,run_id)
+            validate_current_work(db,global_db,project_id,row[2],work)
             require_same_context(conn,project_id,work.get("engineering_context"))
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
                      (run_id,project_id,decision,str(note).strip(),db._ts()))

@@ -1,3 +1,4 @@
+from src.application.services.engineering_review_state import saved_review_currentness
 """Mounted XER schedule review of actual native archive revisions."""
 import hashlib
 import csv
@@ -59,7 +60,9 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         draft_file=tmp_path/draft["relative_path"]/"dossier.json"
         draft_bytes=draft_file.read_bytes()
 
+        assert saved_review_currentness(db,None,"offline",w["run_id"])["can_approve"]
         assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","=Comparison only")["decision"]=="APPROVE"
+        assert saved_review_currentness(db,None,"offline",w["run_id"])["can_save_deliverables"]
         reviewed=export_engineering_dossier(db,None,"offline",w["run_id"])
         with pytest.raises(ValueError,match="Review status changed"):
             export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
@@ -90,6 +93,10 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
             with pytest.raises(ValueError,match="decision and reason"):
                 review_schedule_workflow(db,"offline",denied["run_id"],decision," ")
             review_schedule_workflow(db,"offline",denied["run_id"],decision,reason)
+            state=saved_review_currentness(db,None,"offline",denied["run_id"])
+            assert state["state"]=="HISTORICAL" and state["historical_decision"]==decision and not state["can_approve"]
+            with pytest.raises(ValueError,match="new engineering request"):
+                review_schedule_workflow(db,"offline",denied["run_id"],"APPROVE","Do not revive a rejected review")
             with pytest.raises(ValueError,match="Rejected or revision-requested"):
                 export_engineering_dossier(db,None,"offline",denied["run_id"])
             assert historical.read_bytes()==unchanged
@@ -102,6 +109,9 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         with pytest.raises(ValueError,match="Exact mounted project"):
             export_engineering_dossier(db,None,"unrelated",pending["run_id"])
         revise(db,path,changes.replace("2026-01-20","2026-01-21"))
+        old_state=saved_review_currentness(db,None,"offline",w["run_id"])
+        assert old_state["state"]=="REVIEW_REQUIRED" and old_state["historical_decision"]=="APPROVE" and not old_state["can_export"]
+        assert saved_review_currentness(db,None,"other",w["run_id"])["state"]=="REVIEW_REQUIRED"
         with pytest.raises(ValueError,match="revision changed"):
             review_schedule_workflow(db,"offline",pending["run_id"],"APPROVE","Stale")
         with pytest.raises(ValueError,match="Revision|revision"):

@@ -16,6 +16,7 @@ from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.rag_service import RAGService
 from src.infra.persistence.database_manager import DatabaseManager
+from src.application.services.engineering_review_state import saved_review_currentness
 from src.tests.test_model_independent_sync import create_manager,statuses,until
 
 def run_ingest(root,files):
@@ -86,10 +87,14 @@ def test_native_revision_mounted_exact_difference_review_and_holds(tmp_path):
         reopened=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline");c=controller(reopened)
         try:
             assert json.loads(reopened.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(run,)).fetchone()[0])==work
+            assert saved_review_currentness(reopened,global_db,"offline",run)["can_approve"]
             assert review_revision_workflow(reopened,"offline",run,"APPROVE","Text differences reviewed, engineering decision unresolved")["decision"]=="APPROVE"
+            assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
             second=run_mounted_chat_query(c,query)["engineering_work_run"]
             assert second["state"]=="PROPOSED"
             replace(reopened,source,updated+"\nClause 5: Third issue.")
+            historical=saved_review_currentness(reopened,global_db,"offline",run)
+            assert historical["state"]=="REVIEW_REQUIRED" and historical["historical_decision"]=="APPROVE" and not historical["can_export"]
             with pytest.raises(ValueError,match="Source revision changed"):
                 review_revision_workflow(reopened,"offline",second["run_id"],"APPROVE","Obsolete comparison")
             # Corrupt only a synthetic historical archive: never fall back to
@@ -282,6 +287,7 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
                                            "classification":"POTENTIAL_NUMERIC_CONFLICT_REVIEW_ONLY"}]
         assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Review only")["decision"]=="APPROVE"
         updated=pin("METHOD","2","TECHNIQUE","Revised synthetic method.")
+        assert saved_review_currentness(db,global_db,"offline",work["run_id"])["state"]=="REVIEW_REQUIRED"
         with pytest.raises(ValueError,match="Review method changed"):
             review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Stale method")
         stale_method=request(code)
@@ -337,7 +343,9 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
         import csv
         proposed=export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Working")
         assert json.loads((root/proposed["relative_path"]/"dossier.json").read_bytes())["project_source_review"]==work["project_source_review"]
+        assert saved_review_currentness(db,global_db,"offline",work["run_id"])["can_approve"]
         assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Evidence reviewed")["decision"]=="APPROVE"
+        assert saved_review_currentness(db,global_db,"offline",work["run_id"])["can_save_deliverables"]
         delivered=export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Deliverables")
         with (root/delivered["relative_path"]/"dossier.csv").open(encoding="utf-8-sig",newline="") as f:
             exported=[json.loads(r[2]) for r in csv.reader(f) if r[0]=="project_source_review" and r[1] in ("1.1","1.2")]
@@ -368,6 +376,10 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
         assert "900 mm" in card["main_answer_text"] and "1000 mm" in card["main_answer_text"]
         assert any(s["title"]=="Current related source assertions" for s in card["sections"])
         assert can_draft_clarification(held_work)
+        status=saved_review_currentness(db,global_db,"offline",held_work["run_id"])
+        assert status["state"]=="CURRENT_CLARIFICATION" and status["can_clarify"] and not status["can_approve"]
+        past=saved_review_currentness(db,global_db,"offline",work["run_id"])
+        assert past["state"]=="REVIEW_REQUIRED" and past["historical_decision"]=="APPROVE" and not past["can_export"]
         with pytest.raises(ValueError,match="Working"):
             export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Deliverables",clarification=True)
         with pytest.raises(ValueError,match="proposed"):

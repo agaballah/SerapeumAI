@@ -174,7 +174,7 @@ def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
         return finish("HOLD",str(exc))
     return finish("PROPOSED",result["summary"]+". Prior/current original hashes preserved; not a geometric or contractual approval.")
 
-def review_revision_workflow(db,project_id,run_id,decision,note):
+def review_revision_workflow(db,project_id,run_id,decision,note,*,global_db=None):
     if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():
         raise ValueError("Specify review decision and reason")
     if db.project_id and db.project_id!=project_id:
@@ -185,21 +185,12 @@ def review_revision_workflow(db,project_id,run_id,decision,note):
     work=json.loads(row[2]);ctx=work.get("engineering_context")
     if work.get("request_envelope",{}).get("journey")!="U02":
         raise ValueError("Wrong workflow")
-    if decision=="APPROVE":
-        if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
-            raise ValueError("Engineering context changed; compare again")
-        prior,current=_versions(db,project_id,row[1])
-        if [_identity(prior,"previous"),_identity(current,"current")]!=work["inputs"]:
-            raise ValueError("Source revision changed; compare again")
-        backend=work["result"].get("pdf_backend","pymupdf")
-        try:
-            issues=_compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))
-        except ImportError as exc:
-            raise ValueError("The original comparison reader is unavailable in this build; compare the archived revisions again.") from exc
-        if issues!=work["result"]["issues"]:
-            raise ValueError("Revision comparison evidence changed")
     with db.transaction() as conn:
-        if decision=="APPROVE":require_same_context(conn,project_id,ctx)
+        if decision=="APPROVE":
+            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
+            require_approval_eligible(conn,project_id,run_id)
+            validate_current_work(db,global_db,project_id,row[1],work)
+            require_same_context(conn,project_id,ctx)
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
                      (run_id,project_id,decision,str(note).strip(),db._ts()))
     return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
@@ -360,6 +351,8 @@ def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_refer
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,reference,target="U01")
         source_review=compare_selected_block(db,project_id,inputs[0])
         if source_review["status"]!="REVIEW_ONLY":
+            from src.application.services.procedure_catalog import review_binding_snapshot
+            task.data["procedure_bindings"]=review_binding_snapshot(db,project_id,"U01")
             reasons={"POSSIBLE_PROJECT_SOURCE_DISAGREEMENT":"Project sources contain a possible differing value. Resolve scope, revision and authority before using the requirement.",
                      "RELATED_SOURCE_COMPARISON_INCOMPLETE":"Related current native source comparison is incomplete. Review the sources before using the requirement."}
             return finish("HOLD",reasons.get(source_review["reason"],"Select a narrower, exact current native project assertion before reviewing the requirement."))
@@ -400,18 +393,10 @@ def review_requirement_workflow(db,global_db,project_id,run_id,decision,note):
         raise ValueError("Wrong workflow")
     with db.transaction() as conn:
         if decision=="APPROVE":
-            if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
-                raise ValueError("Engineering context changed; review again")
-            _validate_bound_inputs(db,global_db,project_id,ctx,work["inputs"],work["references"][0],target="U01")
-            if work.get("reference_roles") and _review_method_role(
-                procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
-                raise ValueError("Review method changed; regenerate the requirement review.")
-            current=compare_selected_block(db,project_id,work["inputs"][0])
-            if current["status"]!="REVIEW_ONLY" or current!=work.get("project_source_review"):
-                raise ValueError("Related project source evidence changed or is incomplete; regenerate the requirement review.")
-            if _requirement_issue(work["inputs"][0]["quote"],work["references"][0]["method_quote"])!=work["result"]:
-                raise ValueError("Requirement comparison result changed")
-        if decision=="APPROVE":require_same_context(conn,project_id,ctx)
+            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
+            require_approval_eligible(conn,project_id,run_id)
+            validate_current_work(db,global_db,project_id,"",work)
+            require_same_context(conn,project_id,ctx)
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
                      (run_id,project_id,decision,str(note).strip(),db._ts()))
     return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}

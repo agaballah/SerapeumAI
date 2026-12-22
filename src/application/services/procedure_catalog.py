@@ -135,6 +135,28 @@ def current_binding(db,project_id,target):
                               (project_id,target)).fetchone())
 
 
+def review_binding_snapshot(db,project_id,journey):
+    """Exact local procedure/policy choices bound to a review attempt."""
+    return {target:current_binding(db,project_id,target)
+            for target in (journey,*POLICY_TARGETS)}
+
+
+def verify_review_bindings(db,global_db,project_id,journey,snapshot):
+    if review_binding_snapshot(db,project_id,journey)!=snapshot:
+        raise ValueError("Review method changed or professional policy changed; regenerate.")
+    for target,record in snapshot.items():
+        if record is None:continue
+        if global_db is None:
+            raise ValueError("Bound professional reference library unavailable; regenerate or open the library.")
+        source=record["source"]
+        try:
+            current=resolve_clause(db,global_db,project_id,target,source["standard_id"],source["locator"])
+        except (ValueError,OSError,KeyError) as exc:
+            raise ValueError("Review method changed or professional reference source changed: "+str(exc)) from exc
+        if record["catalog_sha256"]!=_sha(_contract(target)) or current!=source:
+            raise ValueError("Review method changed or professional reference source changed.")
+
+
 def adopt(db,global_db,project_id,target,standard_id,locator,*,reason,confirmed=False):
     if confirmed is not True or not str(reason or "").strip() or len(str(reason))>1000:
         raise ValueError("Explicit engineer confirmation and selection reason are required")
