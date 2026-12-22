@@ -1,0 +1,207 @@
+"""Application-owned, pinned offline CPU runtime candidate.
+
+This is an internal installation test model, not a trained engineering model.
+No discovery/download, external provider, user account or system mutation. The
+installer marker makes missing or altered assets fail closed to local review.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import time
+
+RUNTIME_ZIP_SHA="60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f"
+MODEL_NAME="qwen2.5-1.5b-instruct-q4_k_m.gguf"
+MODEL_SHA="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+ALIAS="serapeum-managed-offline-candidate"
+MARKER="managed-runtime.required"
+RUNTIME_DIR="managed_runtime"
+LICENSE_PINS={
+    "llama-LICENSE":"94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "qwen-LICENSE":"832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+}
+# Exact members from verified llama.cpp b13494 Windows CPU archive.
+RUNTIME_PINS={
+    "LICENSE-LLVM-OpenMP":"fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4",
+    "ggml-base.dll":"6101e831e01acdc7a85f28fde632290602d1c682fb7b9d407ffc4f32bdd2fefd",
+    "ggml-cpu-alderlake.dll":"ea07624779eafc5d992b3cc09cc55ce64f545b8b36af862c5be148684e967ace",
+    "ggml-cpu-cannonlake.dll":"c7210c4d162285d7f1bfb2612f21849ee8136ad286afa8404ad2c3f14c640374",
+    "ggml-cpu-cascadelake.dll":"5269f1b1661702ccc246b722e2d9849b4991fd10191cae40be34ff800c7e2d68",
+    "ggml-cpu-cooperlake.dll":"9029c3921f67287d2b191f2ca3fc06f62056b527dae663d6aaa96e960305a1b5",
+    "ggml-cpu-haswell.dll":"9eb4433412f66d6afc4ccbac7be02b18c9d5b1fc103a69019110511fe500e3a7",
+    "ggml-cpu-icelake.dll":"4aeeee34caaaa208a57d1235660c37714941cdc1a2c15b122560f5a23a0c85db",
+    "ggml-cpu-ivybridge.dll":"aa1bbff9f98ac0ba2b78066c4a109922536531511ce1386464ca313b8f402b55",
+    "ggml-cpu-piledriver.dll":"8eec469039929741d42be562de04430c07f727b28345390950a847b1f3168420",
+    "ggml-cpu-sandybridge.dll":"f416fa3d0f99b2948e1fe0d0aeb4b94746f69900994c69e04774252786ac0204",
+    "ggml-cpu-sapphirerapids.dll":"a2a0c23a55a7fa34d14f01e1507d055f506744cd5dfb92e230f9af8275fa76c1",
+    "ggml-cpu-skylakex.dll":"9606e42ed76d5cf470932bcf6d8a8b857046068be746829e8234cecefb3e2346",
+    "ggml-cpu-sse42.dll":"f517ce22bce69011f44182133aa00237ca3e9812c8e6700a2a2c6628ddeac2fe",
+    "ggml-cpu-x64.dll":"3559483e736a19e1b5ace6920041ac24f8a442c89e2239133c9e5d545925bf7a",
+    "ggml-cpu-zen4.dll":"32387a9d13c3be363238145b73803024e399227da151daaeb519b36c3adc998e",
+    "ggml.dll":"4c5c05f5a6182753fa0758b89b9396cc89877aa7fc5f1cce2322b67ecb91310c",
+    "libomp.dll":"1e4222f195d84e7355109d778e751dfe3c085e42c947f7fe3d7853181329dd40",
+    "llama-common.dll":"021c80605d734d359ed1f75b221a4bab62f4ecb0747b7634cd11a60da5a104e1",
+    "llama-server-impl.dll":"97ad01b2e2a49758edaa405e858d03426d8b3003c11682bb132408018be71b5e",
+    "llama-server.exe":"b714cd757417b45d1a1f000fdf5846e8a6db426705e8de958c96209d78ceb743",
+    "llama.dll":"7b9f17d1c4c14f1266b5118bf4f3413c65adff461ffa375599fb2a405dd55bc3",
+    "mtmd.dll":"0fbdc041237ae070987f9b39a9ca67308f2c040bb058d1116f9414ef0e190314",
+}
+
+
+def _sha(path):
+    h=hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda:stream.read(1024*1024),b""):h.update(block)
+    return h.hexdigest()
+
+
+def _verify_file(root,relative,digest):
+    path=root/relative
+    if path.is_symlink() or not path.is_file() or path.resolve().parent!=root.resolve():
+        raise ValueError(f"Offline asset missing or unsafe: {relative}")
+    if _sha(path)!=digest:
+        raise ValueError(f"Offline asset failed integrity check: {relative}")
+    return path
+
+
+def verify_payload(root):
+    """Verify pinned runtime, model and notices before any child is started."""
+    root=Path(root)
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Verified local runtime payload is missing.")
+    expected=set(RUNTIME_PINS)|set(LICENSE_PINS)|{MODEL_NAME}
+    if {p.name for p in root.iterdir()}!=expected:
+        raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
+    for name,digest in {**RUNTIME_PINS,**LICENSE_PINS,MODEL_NAME:MODEL_SHA}.items():
+        _verify_file(root,name,digest)
+    return root/"llama-server.exe",root/MODEL_NAME
+
+
+class ManagedRuntime:
+    def __init__(self,install_root):
+        self.root=Path(install_root).resolve()
+        self.process=None
+        self.url=None
+        self.token=None
+        self.reason="Offline runtime not started."
+        self.ready=False
+
+    def start(self,timeout=120):
+        from src.infra.services.local_http import local_get
+        try:
+            exe,model=verify_payload(self.root/RUNTIME_DIR)
+            if os.name!="nt":
+                raise ValueError("The pinned CPU payload is Windows-only.")
+            with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as sock:
+                sock.bind(("127.0.0.1",0))
+                port=sock.getsockname()[1]
+            self.url=f"http://127.0.0.1:{port}"
+            self.token=secrets.token_urlsafe(32)
+            # Do not inherit any LLAMA_ARG_* from a workstation or an external
+            # runtime configuration; retain only the app-local/system DLL path.
+            env={k:v for k,v in os.environ.items() if not k.upper().startswith("LLAMA_")}
+            system=env.get("SystemRoot",r"C:\Windows")
+            env["PATH"]=os.pathsep.join([str(exe.parent),str(self.root/"_internal"),str(Path(system)/"System32"),system])
+            env.update(LLAMA_API_KEY=self.token,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1")
+            self.process=subprocess.Popen([str(exe),"-m",str(model),"--alias",ALIAS,
+                "--host","127.0.0.1","--port",str(port),"--no-webui","-ngl","0","-c","3072","-t","4"],
+                cwd=str(exe.parent),env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            deadline=time.monotonic()+timeout
+            headers={"Authorization":"Bearer "+self.token}
+            while time.monotonic()<deadline:
+                if self.process.poll() is not None:
+                    raise ValueError(f"Local CPU runtime exited ({self.process.returncode}).")
+                try:
+                    with local_get(self.url+"/health",headers=headers,timeout=2) as response:
+                        healthy=response.status_code==200 and response.json().get("status")=="ok"
+                    if healthy:
+                        with local_get(self.url+"/v1/models",headers=headers,timeout=2) as response:
+                            aliases=[v.get("id") for v in response.json().get("data",[])] if response.status_code==200 else []
+                        with local_get(self.url+"/v1/models",timeout=2) as response:
+                            protected=response.status_code in (401,403)
+                        if aliases==[ALIAS] and protected:
+                            self.ready=True
+                            self.reason="App-owned local CPU runtime ready (candidate model)."
+                            return
+                        raise ValueError("Local runtime identity or authentication check failed.")
+                except (OSError,TimeoutError):
+                    pass
+                # requests exceptions derive from OSError; an invalid
+                # identity/authorization must not be retried as another server.
+                time.sleep(.5)
+            raise ValueError("Local runtime readiness timed out.")
+        except Exception as exc:
+            self.reason=str(exc)
+            self.stop()
+
+    def is_live(self):
+        return bool(self.ready and self.process is not None and self.process.poll() is None)
+
+    def require_live(self):
+        if not self.is_live():raise RuntimeError("App-local runtime unavailable; inference held. No external fallback.")
+
+    def stop(self):
+        self.ready=False
+        proc=self.process
+        if proc and proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+        self.process=None
+        self.token=None
+
+
+_SESSION=None
+
+def start_if_required(install_root):
+    global _SESSION
+    if not ((Path(install_root)/MARKER).exists() or (Path(install_root)/RUNTIME_DIR).exists()):
+        return None
+    if _SESSION is not None:
+        return _SESSION
+    _SESSION=ManagedRuntime(install_root)
+    _SESSION.start()
+    return _SESSION
+
+
+def session():
+    return _SESSION
+
+
+def stop_session():
+    if _SESSION is not None:
+        _SESSION.stop()
+
+
+def apply_config(config):
+    """Process-only highest priority; never persist endpoint or key."""
+    active=session()
+    if active is None:return config
+    out=dict(config)
+    runtime=dict(out.get("runtime") or {})
+    lm=dict(out.get("lm_studio") or {})
+    if active.is_live():
+        runtime.update(selected_provider="lm_studio",selected_provider_mode="LM_STUDIO_MANUAL_OPENAI_COMPAT",
+                       selected_chat_model=ALIAS,selected_analysis_model=ALIAS)
+        lm.update(enabled=True,url=active.url,autostart_server=False,autostart_confirmed=False,
+                  tokens={})
+        models=dict(out.get("models") or {})
+        models["n_ctx"]=3072
+        models["auto_select"]={"enabled":False}
+        for role in ("chat","analysis","universal","summarization","vision"):
+            models[role]={"backend":"lm_studio","model":ALIAS}
+        out["models"]=models
+    else:
+        runtime.update(selected_provider="local_review_only",selected_provider_mode="DISABLED_LOCAL_REVIEW_ONLY",
+                       selected_chat_model="",selected_analysis_model="")
+        lm.update(enabled=False,autostart_server=False,autostart_confirmed=False,tokens={})
+    out.update(runtime=runtime,lm_studio=lm)
+    return out

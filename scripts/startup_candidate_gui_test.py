@@ -22,6 +22,13 @@ import numpy as np
 root = Path(sys.argv[1]).resolve()
 evidence = Path(sys.argv[2]).resolve()
 evidence.mkdir(parents=True, exist_ok=True)
+managed_gui=os.environ.get("SERAPEUM_MANAGED_RUNTIME_GUI")=="1"
+if managed_gui:
+    managed_model=root/"managed_runtime"/"qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    managed_held_model=evidence.parent/"held-offline-candidate.gguf"
+    assert (root/"managed-runtime.required").is_file() and managed_model.is_file() and not managed_held_model.exists()
+    managed_model.rename(managed_held_model)
+
 project = evidence.parent / "Synthetic_Project"
 project.mkdir(exist_ok=True)
 workspace_gui = os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1"
@@ -2709,19 +2716,26 @@ def prove_actual_packaged_model(db):
     # Real local inference is isolated from the preceding offline/restore
     # cycles. The workflow prefetches and verifies binary/model digests.
     import urllib.request
-    endpoint=os.environ["SERAPEUM_PACKAGED_MODEL_ENDPOINT"]
-    assert endpoint=="http://127.0.0.1:19493"
-    alias=os.environ["SERAPEUM_PACKAGED_MODEL_ALIAS"]
-    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(endpoint+"/v1/models",timeout=5) as response:
-        assert [d["id"] for d in json.load(response)["data"]]==[alias]
-    env=dict(os.environ,SERAPEUM_LM_STUDIO_URL=endpoint,SERAPEUM_LM_STUDIO_ENABLED="1",
-             SERAPEUM_MODELS_CHAT_MODEL=alias,SERAPEUM_MODELS_UNIVERSAL_MODEL=alias)
+    if managed_gui:
+        assert managed_held_model.is_file() and not managed_model.exists()
+        managed_held_model.rename(managed_model)
+        alias="serapeum-managed-offline-candidate"
+        # No manual endpoint, external server or staged config is supplied.
+        env=dict(os.environ)
+    else:
+        endpoint=os.environ["SERAPEUM_PACKAGED_MODEL_ENDPOINT"]
+        assert endpoint=="http://127.0.0.1:19493"
+        alias=os.environ["SERAPEUM_PACKAGED_MODEL_ALIAS"]
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(endpoint+"/v1/models",timeout=5) as response:
+            assert [d["id"] for d in json.load(response)["data"]]==[alias]
+        env=dict(os.environ,SERAPEUM_LM_STUDIO_URL=endpoint,SERAPEUM_LM_STUDIO_ENABLED="1",
+                 SERAPEUM_MODELS_CHAT_MODEL=alias,SERAPEUM_MODELS_UNIVERSAL_MODEL=alias)
     query="Tender calculate room volume for plant room."
     def open_chat(cycle,backup=None):
         use_env=env if backup is None else dict(env,SERAPEUM_LM_STUDIO_ENABLED="0")
         proc=subprocess.Popen([str(exe)],cwd=root,env=use_env)
         try:
-            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",35)
+            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",150 if managed_gui else 35)
             warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
             warning.post_message(0x0010)
             wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
@@ -2760,6 +2774,10 @@ def prove_actual_packaged_model(db):
         payload=json.loads(raw)
         record("packaged-real-model-decision",alias=alias,status=state,reason=payload["reason"],
                proposals=payload.get("model_proposal"),result=(payload.get("result") or {}).get("computed_result"))
+        if managed_gui:
+            logs=list(root.rglob("serapeum.log"))
+            assert any("App-owned local CPU runtime ready" in log.read_text(encoding="utf-8",errors="replace") for log in logs), "App-owned local session not evidenced"
+            record("app-owned-local-runtime-proof",alias=alias,provider="app_owned_offline",external_provider=False)
         assert state=="PROPOSED" and payload["result"]["computed_result"]=="30",payload["reason"]
         assert not payload["can_govern_truth"] and payload["engineering_context"]["stage"]=="TENDER"
         assert [source["field"] for source in payload["inputs"]]==["length","width","height"]
@@ -2836,6 +2854,8 @@ def prove_actual_packaged_model(db):
             cfg=cfg or {}
             cfg.setdefault("runtime",{})["selected_provider"]="local_review_only"
             override.write_text(safe_dump(cfg,sort_keys=False),encoding="utf-8")
+            if managed_gui:
+                managed_model.rename(managed_held_model)
             proc,main=open_chat("real-model-independent-restore",backup=full_backup)
             assert snapshot(db)==baseline and receipt()==("APPROVE",note)
             app_log=project/".serapeum"/"logs"/"project.log"
@@ -2912,9 +2932,13 @@ def check_packaged_saved_checkpoint(proc,main,db,query,full_result):
 
 if private_gui:
     second_private_project()
-if os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"):
+if managed_gui or os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"):
     assert sync_test and quantity_hold_gui
-    prove_actual_packaged_model(restored)
+    try:
+        prove_actual_packaged_model(restored)
+    finally:
+        if managed_gui and managed_held_model.exists():
+            managed_held_model.rename(managed_model)
 if os.environ.get("SERAPEUM_ENGINEERING_CANCEL_GUI")=="1":
     assert sync_test and quantity_hold_gui
     exercise_engineering_interruption(restored)

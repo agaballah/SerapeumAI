@@ -80,13 +80,20 @@ class LMStudioService:
     def __init__(self, config, db=None):
         lm_config = (config.get_section("lm_studio") or {}) if config else {}
 
+        from src.infra.services.managed_runtime import session
+        self._managed_session=session()
         self.enabled: bool = bool(lm_config.get("enabled", False))
         self.url: str = str(lm_config.get("url", "http://127.0.0.1:1234")).rstrip("/")
+        if self._managed_session is not None and (not self._managed_session.is_live() or self.url!=self._managed_session.url):
+            self.enabled=False
         if not is_local_http(self.url):
             self.enabled = False
             logger.warning("Non-local model endpoint blocked; local document processing remains available.")
 
         self.tokens: Dict[str, str] = dict(lm_config.get("tokens", {}) or {})
+        if self._managed_session is not None:
+            secret=self._managed_session.token if self._managed_session.is_live() else None
+            self.tokens={k:secret for k in ("chat","analysis","vision","universal","summarization","embedding")} if secret else {}
         self.profiles: Dict[str, Dict[str, Any]] = dict(lm_config.get("profiles", {}) or {})
 
         # Headless / auto-start controls
@@ -526,6 +533,8 @@ class LMStudioService:
         stream: bool = False,
         timeout: int = 120,
     ) -> requests.Response:
+        if getattr(self,"_managed_session",None) is not None:
+            self._managed_session.require_live()
         if not self.enabled:
             raise RuntimeError("LM Studio integration is disabled")
 

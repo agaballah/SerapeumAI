@@ -459,6 +459,8 @@ class ConfigurationManager:
                         if section in allowed and isinstance(values,dict)}
         merged = _deep_merge(merged, project_safe)
         merged = self._apply_env_overrides(merged)
+        from src.infra.services.managed_runtime import apply_config
+        merged = apply_config(merged)
 
         self._merged = merged
         self._dirty = False

@@ -31,7 +31,7 @@ def receipt(path):
     return {"bytes": path.stat().st_size, "sha256": digest(path)}
 
 
-def inventory(app, ocr, upstream, upstream_setup, setup, installed):
+def inventory(app, ocr, upstream, upstream_setup, setup, installed, runtime=None):
     app_files, ocr_files = files(app), files(ocr)
     required = {"tesseract.exe", "tessdata/eng.traineddata",
                 "tessdata/ara.traineddata", "tessdata/LICENSE"}
@@ -44,9 +44,25 @@ def inventory(app, ocr, upstream, upstream_setup, setup, installed):
         if target.casefold() in {n.casefold() for n in expected}:
             raise ValueError(f"Overlapping staged payload: {target}")
         expected[target] = path
+    marker="managed-runtime.required"
+    extra={marker} if runtime is not None else set()
+    runtime_files={}
+    if runtime is not None:
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+        from src.infra.services.managed_runtime import verify_payload
+        verify_payload(runtime)
+        verify_payload(installed/"managed_runtime")
+        runtime_files=files(runtime)
+        for name,path in runtime_files.items():
+            target="managed_runtime/"+name
+            if target.casefold() in {n.casefold() for n in expected}:raise ValueError("Overlapping staged runtime")
+            expected[target]=path
     uninstaller = "Uninstall-SerapeumAI.exe"
     actual = files(installed)
-    if set(actual) != expected.keys() | {uninstaller} or uninstaller in expected:
+    if runtime is not None and (marker not in actual or "Pinned offline candidate" not in actual[marker].read_text(encoding="utf-8")):
+        raise ValueError("Required local runtime marker missing")
+    if set(actual) != expected.keys() | {uninstaller} | extra or uninstaller in expected:
         raise ValueError(f"Installed paths differ: missing {sorted(expected.keys()-actual.keys())}; "
                          f"unexpected {sorted(actual.keys()-expected.keys()-{uninstaller})}")
     checked = {}
@@ -74,6 +90,7 @@ def inventory(app, ocr, upstream, upstream_setup, setup, installed):
         "setup": receipt(setup),
         "upstream_tesseract_setup": receipt(upstream_setup),
         "matched_application_files": len(app_files),
+        "installed_managed_runtime": {name:checked["managed_runtime/"+name] for name in runtime_files},
         "generated_uninstaller": receipt(actual[uninstaller]),
         "installed_ocr_files": ocr_rows,
         "upstream_ocr_notice_files": [
@@ -89,8 +106,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for arg in ("app", "ocr", "upstream", "upstream_setup", "setup", "installed", "output"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--runtime-stage",type=Path,default=None)
     args = parser.parse_args()
-    result = inventory(args.app, args.ocr, args.upstream, args.upstream_setup, args.setup, args.installed)
+    result = inventory(args.app, args.ocr, args.upstream, args.upstream_setup, args.setup, args.installed,args.runtime_stage)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"Installed payload matched: {result['matched_application_files']} app files, "
           f"{len(result['installed_ocr_files'])} OCR files; redistribution review remains open.")

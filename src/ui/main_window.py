@@ -606,7 +606,8 @@ class MainApp(ctk.CTk):
         runtime_ready = self._runtime_status_code == STATUS_READY
         sync_allowed = project_loaded and not self._runtime_setup_in_progress
         if self.job_manager:
-            self.job_manager.set_model_ready(runtime_ready and not self._runtime_setup_in_progress)
+            from src.infra.services.managed_runtime import session
+            self.job_manager.set_model_ready(runtime_ready and not self._runtime_setup_in_progress and session() is None)
         setup_allowed = not self._runtime_setup_in_progress
 
         try:
@@ -640,6 +641,9 @@ class MainApp(ctk.CTk):
             "MODEL_NOT_LOADED": "Runtime: selected model not loaded",
         }
         display_text = friendly.get(status, f"Runtime: {status}")
+        from src.infra.services.managed_runtime import session
+        if session() is not None:
+            display_text="Local assistant: ready" if status==STATUS_READY else "Local assistant unavailable — review mode"
         if status == STATUS_READY:
             self.lbl_runtime.configure(text=display_text, fg=Theme.SUCCESS)
         elif status in ("LMSTUDIO_NOT_INSTALLED", "CLI_NOT_AVAILABLE"):
@@ -699,6 +703,9 @@ class MainApp(ctk.CTk):
         self.lbl_runtime.configure(text=text, fg=fg)
 
     def _refresh_runtime_platform_sidebar(self):
+        from src.infra.services.managed_runtime import session
+        if session() is not None:
+            return
         def _worker():
             try:
                 read_model = self.runtime_platform_read_model_service.build_read_model()
@@ -720,12 +727,20 @@ class MainApp(ctk.CTk):
         threading.Thread(target=_worker, daemon=True).start()
 
     def _prompt_runtime_setup(self, state):
-        self._open_runtime_manager()
+        from src.infra.services.managed_runtime import session
+        if session() is None:
+            self._open_runtime_manager()
 
     def _run_runtime_setup_flow(self, skip_consent: bool = False):
         self._open_runtime_manager()
 
     def _open_runtime_manager(self):
+        from src.infra.services.managed_runtime import session
+        if session() is not None:
+            from tkinter import messagebox
+            state=self.runtime_setup_service.detect_state()
+            messagebox.showinfo("Local application runtime",state["message"]+"\n"+state["guidance"],parent=self)
+            return
         try:
             if self.runtime_dialog and self.runtime_dialog.winfo_exists():
                 self.runtime_dialog.focus()

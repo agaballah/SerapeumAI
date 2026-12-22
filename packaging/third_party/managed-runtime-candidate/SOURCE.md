@@ -1,0 +1,5 @@
+# Internal offline CPU runtime candidate — not a release
+
+- Engine: ggml-org/llama.cpp tag b13494, exact commit 22089e2be17c78565b3a63f3d3a2285ff008f83e. Windows CPU x64 ZIP SHA256 60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f. MIT license exact source; LLVM OpenMP upstream notice retained. Only CPU DLLs, server and direct dependencies staged; command-line/network helpers and optional RPC backend excluded.
+- Existing internal CPU test model: Qwen/Qwen2.5-1.5B-Instruct-GGUF qwen2.5-1.5b-instruct-q4_k_m.gguf SHA256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e; model license Apache 2.0. This is an unchanged previously exercised sample, not the future custom Serapeum model and not general engineering qualification.
+- No binary/model payload in repository. Staging verifies both upstream artifacts and exact selected member hashes. No public distribution/redistribution approval. Native MSVC/UCRT prerequisites and physical clean-machine acceptance remain separate.

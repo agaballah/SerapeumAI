@@ -22,7 +22,11 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ShowInstDetails show
 !define MUI_ABORTWARNING
+!ifdef LOCAL_RUNTIME_STAGE
+!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI and its verified app-local CPU runtime and internal candidate model without internet. Python is included. OCR installs Tesseract and Arabic/English data only in this app folder. No external provider, account or project changes."
+!else
 !define MUI_WELCOMEPAGE_TEXT "Installs the SerapeumAI application locally without internet. Python is already included in the app. Optional OCR installs Tesseract and Arabic/English data only in this app folder. No shared system settings or project files are changed."
+!endif
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
@@ -48,6 +52,18 @@ Section "SerapeumAI desktop application" SEC_APP
   File /r "${APP_STAGE}\*"
   WriteUninstaller "$INSTDIR\Uninstall-SerapeumAI.exe"
 SectionEnd
+
+!ifdef LOCAL_RUNTIME_STAGE
+Section "App-owned offline CPU runtime (internal candidate)" SEC_RUNTIME
+  SectionIn RO
+  SetOutPath "$INSTDIR\managed_runtime"
+  File /r "${LOCAL_RUNTIME_STAGE}\*"
+  ; Persistent requirement marker remains even if an asset is removed.
+  FileOpen $0 "$INSTDIR\managed-runtime.required" w
+  FileWrite $0 "Pinned offline candidate; model development deferred.$\r$\n"
+  FileClose $0
+SectionEnd
+!endif
 
 Section "OCR for scanned files (English and Arabic)" SEC_OCR
   SetOutPath "$INSTDIR\optional_tools\tesseract"

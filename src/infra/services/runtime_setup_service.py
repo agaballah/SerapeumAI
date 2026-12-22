@@ -473,6 +473,17 @@ class LocalRuntimeSetupService:
     # Runtime state detection
     # ------------------------------------------------------------------
     def detect_state(self) -> Dict[str, Any]:
+        from src.infra.services.managed_runtime import session,ALIAS
+        managed=session()
+        if managed is not None:
+            ready=managed.is_live()
+            return {"status": STATUS_READY if ready else STATUS_RUNTIME_UNREACHABLE,
+                    "message": managed.reason if ready or not managed.ready else "App-local runtime stopped. Inference is held.",
+                    "required_models":{"chat":ALIAS,"analysis":ALIAS},
+                    "inventory":{"provider":"app_owned_offline","server_running":ready,"downloaded_llms":[],"loaded_models":[ALIAS] if ready else [],
+                                 "selected_models":{"chat":ALIAS,"analysis":ALIAS},
+                                 "loaded_roles":{"chat":ready,"analysis":ready}},
+                    "guidance":"App-owned offline candidate. Missing or altered assets require the verified offline kit; document review remains available."}
         required = self.get_required_models()
 
         # Check active provider

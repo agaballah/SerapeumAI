@@ -93,7 +93,12 @@ def main() -> int:
     if configure_bundled_ocr():
         log.info("Startup: app-local OCR enabled (eng+ara available in the installer directory)")
 
+    from src.infra.services.managed_runtime import start_if_required,stop_session
     try:
+        if getattr(sys,"frozen",False):
+            managed=start_if_required(Path(sys.executable).resolve().parent)
+            if managed is not None:
+                log.info("App-local runtime: %s", managed.reason)
         from src.ui.styles.theme import Theme
         Theme.apply_to_all()
 
@@ -133,6 +138,8 @@ def main() -> int:
     except Exception:
         log.exception("UI launch failed")
         return 2
+    finally:
+        stop_session()
 
 
 if __name__ == "__main__":

@@ -17,6 +17,11 @@ on:
       - 'src/tests/test_msproject_schedule.py'
       - 'scripts/native_readers/mpp/prepare_fixtures.py'
   workflow_dispatch:
+    inputs:
+      managed_runtime:
+        description: "Exercise app-owned staged CPU runtime candidate (internal evidence only)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -542,7 +547,9 @@ jobs:
   offline-setup:
     needs: [build, smoke]
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 50
+    env:
+      LOCAL_RUNTIME_PROOF: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[offline-runtime-proof]')) || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -553,6 +560,27 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: branch-only-startup-candidate
+      - uses: actions/cache/restore@v4
+        if: env.LOCAL_RUNTIME_PROOF == 'true'
+        with:
+          path: ${{ runner.temp }}/qwen2.5-1.5b-instruct-q4_k_m.gguf
+          key: qwen25-15b-q4km-6a1a2eb6d156
+      - name: Prepare existing pinned app-local CPU runtime and internal test model
+        if: env.LOCAL_RUNTIME_PROOF == 'true'
+        shell: pwsh
+        run: |
+          $zip=Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0) { throw "Pinned runtime unavailable" }
+          $model=Join-Path $env:RUNNER_TEMP 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
+          if (!(Test-Path $model)) {
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf' -o $model
+            if ($LASTEXITCODE -ne 0) { throw "Pinned internal candidate model unavailable" }
+          }
+          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/managed-runtime-candidate/qwen-LICENSE staging-runtime
+          if ($LASTEXITCODE -ne 0) { throw "Exact offline runtime staging failed" }
+          py -3.12 -m pip install "pywinauto==0.6.9" "rapidocr-onnxruntime==1.4.4" "Pillow>=10,<12" "numpy<2" pymupdf python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5
+          if ($LASTEXITCODE -ne 0) { throw "GUI acceptance test dependencies failed" }
       - name: Prepare exact branch-only Offline Setup payload
         shell: pwsh
         env:
@@ -588,7 +616,9 @@ jobs:
           if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw "NSIS build-tool setup failed" } }
           if (!(Test-Path $nsis)) { throw "NSIS compiler unavailable on build runner" }
           $out=Join-Path $PWD 'SerapeumAI-Setup-Offline-Candidate.exe'
-          & $nsis "/DAPP_STAGE=$app" "/DOCR_STAGE=$ocr" "/DOUTPUT_EXE=$out" "/DPACKAGE_TAG=$($env:GITHUB_SHA.Substring(0,12))" packaging/SerapeumAI_Offline_Setup.nsi
+          $nsisArgs=@("/DAPP_STAGE=$app","/DOCR_STAGE=$ocr","/DOUTPUT_EXE=$out","/DPACKAGE_TAG=$($env:GITHUB_SHA.Substring(0,12))")
+          if ($env:LOCAL_RUNTIME_PROOF -eq 'true') { $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path) }
+          & $nsis @nsisArgs packaging/SerapeumAI_Offline_Setup.nsi
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw "Offline setup compilation failed" }
       - name: Exercise Offline Setup in an isolated new per-user folder
         shell: pwsh
@@ -603,7 +633,9 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Offline setup failed: $($p.ExitCode)" }
           $app=Join-Path $dest 'SerapeumAI.exe'
           if ((Get-FileHash $app).Hash -ne $env:EXPECTED_EXE) { throw "Installed EXE differs from candidate" }
-          py -3.12 scripts/verify_offline_setup_payload.py staging-app/SerapeumAI_Portable staging-ocr (Join-Path $env:RUNNER_TEMP 'verified-ocr-unpacked') (Join-Path $env:RUNNER_TEMP 'tesseract-official.exe') $setup $dest offline-setup-payload-proof.json
+          $extra=@()
+          if ($env:LOCAL_RUNTIME_PROOF -eq 'true') { $extra=@('--runtime-stage','staging-runtime') }
+          py -3.12 scripts/verify_offline_setup_payload.py staging-app/SerapeumAI_Portable staging-ocr (Join-Path $env:RUNNER_TEMP 'verified-ocr-unpacked') (Join-Path $env:RUNNER_TEMP 'tesseract-official.exe') $setup $dest offline-setup-payload-proof.json @extra
           if ($LASTEXITCODE -ne 0) { throw "Installed setup payload did not match staged sources" }
           $ocr=Join-Path $dest 'optional_tools/tesseract'
           $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
@@ -647,7 +679,7 @@ jobs:
           $ocrChecks | ConvertTo-Json -Depth 3 | Out-File offline-setup-ocr-proof.json -Encoding utf8
           $running=Start-Process -FilePath $app -WorkingDirectory $dest -PassThru
           try {
-            $deadline=(Get-Date).AddSeconds(65)
+            $deadline=(Get-Date).AddSeconds($(if ($env:LOCAL_RUNTIME_PROOF -eq 'true') { 150 } else { 65 }))
             $log=$null
             do {
               $running.Refresh()
@@ -659,11 +691,32 @@ jobs:
             if (!$log) { throw "Installed startup log not found" }
             $body=Get-Content $log.FullName -Raw
             if ($body -notmatch 'Startup: main window mapped' -or $body -notmatch 'Startup: app-local OCR enabled' -or $body -notmatch 'Global DB ready') { throw "Installed startup/OCR not proven" }
+            if ($env:LOCAL_RUNTIME_PROOF -eq 'true' -and $body -notmatch 'App-owned local CPU runtime ready') { throw "Installed app-owned runtime did not become ready" }
             Get-FileHash $setup | ConvertTo-Json | Out-File offline-setup-proof.json -Encoding utf8
             Copy-Item $log.FullName offline-setup-startup.log
           } finally {
             if (!$running.HasExited) { $null=$running.CloseMainWindow(); if (!$running.WaitForExit(12000)) { Stop-Process -Id $running.Id -Force } }
           }
+      - name: Exercise actual installed offline coordinator and independent restore
+        if: env.LOCAL_RUNTIME_PROOF == 'true'
+        shell: pwsh
+        env:
+          SERAPEUM_MANAGED_RUNTIME_GUI: '1'
+          SERAPEUM_REFERENCE_GUI: '1'
+          SERAPEUM_DOCUMENT_WORKFLOW_GUI: '1'
+          SERAPEUM_QUANTITY_HOLD_GUI: '1'
+          SERAPEUM_PACKAGED_U03_RESTORE: '1'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-offline-install-evidence'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          py -3.12 scripts/startup_candidate_gui_test.py $dest (Join-Path $PWD 'managed-runtime-evidence') --sync
+          if ($LASTEXITCODE -ne 0) { throw "Installed actual local coordinator or independent restore failed" }
+          $owned=(Join-Path $dest 'managed_runtime\llama-server.exe')
+          $left=@(Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -eq $owned })
+          if ($left.Count -ne 0) { throw "App-owned server remained after actual application exit" }
       - name: Verify occupied-target refusal and scoped uninstall
         shell: pwsh
         run: |
@@ -710,4 +763,5 @@ jobs:
             offline-setup-payload-proof.json
             offline-setup-safe-uninstall-proof.json
             offline-setup-startup.log
+            managed-runtime-evidence/
           retention-days: 5
