@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: '3.12.10'
       - name: Build Windows portable candidate
-        if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+        if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
         shell: pwsh
         env:
           PY_PYTHON: '3.12'
@@ -59,13 +59,13 @@ jobs:
           # One-folder PyInstaller places spec `datas` below the onedir _internal root.
           if (!(Test-Path 'dist/SerapeumAI_Portable/_internal/third_party/ezdgn-0.3.2/LICENSE.txt')) { throw "ezdgn MIT notice absent from portable candidate _internal data path" }
       - uses: actions/download-artifact@v4
-        if: contains(github.event.head_commit.message, '[offline-runtime-retry]')
+        if: (contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]'))
         with:
           name: branch-only-startup-candidate
           run-id: '51044424477'
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
-        if: contains(github.event.head_commit.message, '[offline-runtime-retry]')
+        if: (contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]'))
         with:
           name: startup-candidate-dependency-evidence
           run-id: '51044424477'
@@ -74,8 +74,8 @@ jobs:
         id: package
         shell: pwsh
         run: |
-          if ('${{ contains(github.event.head_commit.message, '[offline-runtime-retry]') }}' -eq 'true') {
-            # Exact existing EV133 app; only checkout treatment of installer notices changed.
+          if ('${{ (contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}' -eq 'true') {
+            # Exact existing EV133 app; only installer notices or GUI evidence harness changed.
             $receipt=Get-Content startup-dependency-evidence.json -Raw | ConvertFrom-Json
             $expectedZip='83211c3f8a51d8ba6a5d13cb7d74813821f1f9337215464ef5bd4222ce529d63'
             $expectedExe='035a88907911a982f16b4657161ce5199f1696dcb42fc44e28e2ab13f93c7a58'
@@ -188,7 +188,7 @@ jobs:
           retention-days: 2
           if-no-files-found: ignore
   offline-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 12
@@ -238,7 +238,7 @@ jobs:
           if-no-files-found: warn
 
   exact-inspector-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -342,7 +342,7 @@ jobs:
           retention-days: 3
 
   procedure-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -389,7 +389,7 @@ jobs:
           retention-days: 3
 
   discovery-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -436,7 +436,7 @@ jobs:
           retention-days: 3
 
   private-reuse-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -483,7 +483,7 @@ jobs:
           retention-days: 3
 
   boq-workflow-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -531,7 +531,7 @@ jobs:
 
 
   schedule-workflow-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -581,6 +581,7 @@ jobs:
 
 
   offline-setup:
+    if: ${{ !contains(github.event.head_commit.message, '[reference-only-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 50

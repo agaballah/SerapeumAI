@@ -1408,7 +1408,10 @@ def exercise_reference_gui(proc,main,db,cycle):
         query="Calculate room volume for project B."
         prepare_exact_chat_input(main,query,"shared-b",attach,send)
         record("second-project-chat-prompt-visible", exact_entry_readback=True)
-        send_keys("{END}{ENTER}")
+        # The tiny selected composer was proven exact. Use the actual Send
+        # control, rather than assuming keyboard focus survived screenshot/OCR.
+        click(coords=send)
+        wait(lambda:locate_grouped_text(main,query,"shared-b-submitted"),"B submitted exact prompt",20)
         wait(lambda:locate_grouped_text(main,"Set Project Context","shared-b-context-held"),"missing context refuses engineering work",25)
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             assert not conn.execute("SELECT 1 FROM engineering_work_runs").fetchone()
@@ -2038,7 +2041,7 @@ def document_workflow_review(proc,main,db,journey):
         prepare_exact_chat_input(main,query,journey+"-returned",attach,send)
         record("returned-project-chat-prompt-visible",journey=journey, exact_entry_readback=True)
         screenshot(main,journey+"-post-switch-exact-input")
-        send_keys("{END}{ENTER}")
+        click(coords=send)
     else:
         click(coords=point);send_keys(query,with_spaces=True,pause=0.015)
         click(coords=send)
