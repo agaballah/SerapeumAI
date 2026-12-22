@@ -24,6 +24,7 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: windows-2022
@@ -39,6 +40,7 @@ jobs:
         with:
           python-version: '3.12.10'
       - name: Build Windows portable candidate
+        if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
         shell: pwsh
         env:
           PY_PYTHON: '3.12'
@@ -56,10 +58,36 @@ jobs:
           if (!(Test-Path 'dist/SerapeumAI_Portable/_internal/ezdgn')) { throw "Pinned ezdgn package absent from portable candidate" }
           # One-folder PyInstaller places spec `datas` below the onedir _internal root.
           if (!(Test-Path 'dist/SerapeumAI_Portable/_internal/third_party/ezdgn-0.3.2/LICENSE.txt')) { throw "ezdgn MIT notice absent from portable candidate _internal data path" }
+      - uses: actions/download-artifact@v4
+        if: contains(github.event.head_commit.message, '[offline-runtime-retry]')
+        with:
+          name: branch-only-startup-candidate
+          run-id: '51044424477'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: contains(github.event.head_commit.message, '[offline-runtime-retry]')
+        with:
+          name: startup-candidate-dependency-evidence
+          run-id: '51044424477'
+          github-token: ${{ github.token }}
       - name: Package detached candidate and record hashes
         id: package
         shell: pwsh
         run: |
+          if ('${{ contains(github.event.head_commit.message, '[offline-runtime-retry]') }}' -eq 'true') {
+            # Exact existing EV133 app; only checkout treatment of installer notices changed.
+            $receipt=Get-Content startup-dependency-evidence.json -Raw | ConvertFrom-Json
+            $expectedZip='83211c3f8a51d8ba6a5d13cb7d74813821f1f9337215464ef5bd4222ce529d63'
+            $expectedExe='035a88907911a982f16b4657161ce5199f1696dcb42fc44e28e2ab13f93c7a58'
+            $source='fcf328cdb93ecfa8b1625ca14c069ffb05e90488'
+            if ($receipt.commit -ne $source -or $receipt.archive_sha256 -ne $expectedZip -or $receipt.executable_sha256 -ne $expectedExe) { throw "Pinned candidate receipt identity changed" }
+            if ((Get-FileHash startup-candidate.zip).Hash -ne $expectedZip) { throw "Pinned portable ZIP mismatch" }
+            Expand-Archive startup-candidate.zip reused-check
+            if ((Get-FileHash reused-check/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne $expectedExe) { throw "Pinned portable EXE mismatch" }
+            "zip_sha=$expectedZip`nexe_sha=$expectedExe" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            "Reused EV133 app source: $source`nInstaller/evidence revision: $env:GITHUB_SHA`nZIP: $expectedZip`nEXE: $expectedExe" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            exit 0
+          }
           $exe = 'dist/SerapeumAI_Portable/SerapeumAI.exe'
           if (!(Test-Path $exe)) { throw "Portable EXE missing" }
           Compress-Archive -Path 'dist/SerapeumAI_Portable' -DestinationPath 'startup-candidate.zip'
@@ -160,6 +188,7 @@ jobs:
           retention-days: 2
           if-no-files-found: ignore
   offline-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 12
@@ -209,6 +238,7 @@ jobs:
           if-no-files-found: warn
 
   exact-inspector-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -263,6 +293,7 @@ jobs:
           retention-days: 3
 
   reference-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -311,6 +342,7 @@ jobs:
           retention-days: 3
 
   procedure-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -357,6 +389,7 @@ jobs:
           retention-days: 3
 
   discovery-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -403,6 +436,7 @@ jobs:
           retention-days: 3
 
   private-reuse-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -449,6 +483,7 @@ jobs:
           retention-days: 3
 
   boq-workflow-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -496,6 +531,7 @@ jobs:
 
 
   schedule-workflow-gui:
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -549,7 +585,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 50
     env:
-      LOCAL_RUNTIME_PROOF: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[offline-runtime-proof]')) || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
+      LOCAL_RUNTIME_PROOF: ${{ (github.event_name == 'push' && (contains(github.event.head_commit.message, '[offline-runtime-proof]') || contains(github.event.head_commit.message, '[offline-runtime-retry]'))) || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
     steps:
       - uses: actions/checkout@v4
         with:

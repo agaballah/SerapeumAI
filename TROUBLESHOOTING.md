@@ -1,19 +1,14 @@
 # Troubleshooting
 
-**Current candidate restriction:** If the Technical Inspector appears partly off-screen, this matches the confirmed hosted Windows UI blocker. It is not a model or OCR problem. Do not use a previous release as a workaround for qualifying the MVP. Record resolution/scaling and keep the exact run evidence in the [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md).
+**Current candidate restriction:** The earlier clipped Technical Inspector issue was corrected and the EV132 hosted Windows package passed its exact Inspector lane. If clipping recurs on another display, record the observed resolution/scaling; it is not a model or OCR problem. Do not use a previous release as a workaround for qualifying the MVP. Record resolution/scaling and keep the exact run evidence in the [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md).
 
 This guide covers common local runtime and release-candidate observations.
 
 ## Runtime is not ready
 
-If model-backed analysis or chat is unavailable:
+For the full managed offline test kit, check the **Local assistant** indicator. If it reports unavailable/review mode, the app did not verify or start its supplied local runtime/model. Do not connect a cloud account, start LM Studio/Ollama or download a substitute model. Continue supported document review and report the exact status, candidate receipt, and whether the app-local files were changed. A missing runtime needed for an approved trial is an installer failure. The older explicit-provider diagnostic lane is for developers only; third-party provider setup must not satisfy the full offline kit gate.
 
-- confirm the local runtime is open;
-- confirm the expected local endpoint is reachable;
-- confirm the expected model is loaded;
-- use **Re-check Runtime** inside the app.
-
-The app should report runtime state honestly rather than presenting unavailable model paths as ready.
+If a result says **Re-review required**, use the exact older source for audit, not as a current result. Sync the changed source, check project context and selected editions/method, and make a new request. **Recheck current evidence** verifies the saved record without rerunning the model. A possible source discrepancy can be saved only as an unissued clarification to Working; it is not an approved Deliverable.
 
 ## GPU, VRAM, or thermal warnings
 

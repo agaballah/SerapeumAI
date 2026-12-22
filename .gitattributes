@@ -1,3 +1,6 @@
 # Keep the exact upstream IfcOpenShell license bytes in Windows checkouts.
 /packaging/third_party/IfcOpenShell-0.8.5/COPYING text eol=lf
 /packaging/third_party/IfcOpenShell-0.8.5/COPYING.LESSER text eol=lf
+# Keep the exact upstream CPU runtime/model license bytes on Windows checkout.
+/packaging/third_party/managed-runtime-candidate/llama-LICENSE text eol=lf
+/packaging/third_party/managed-runtime-candidate/qwen-LICENSE text eol=lf

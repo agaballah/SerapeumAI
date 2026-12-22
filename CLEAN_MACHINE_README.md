@@ -6,7 +6,7 @@
 
 - The [execution plan](docs/internal/SERAPEUMAI_EXECUTION_PLAN.md) identifies the exact candidate, accepted GUI proof and permission to run the controlled trial. This is a last-stage trial and not authorized by a successful hosted job. Verify all app-owned prerequisites first.
 - Pin source commit, exact setup or portable/companion assets, hashes and dependency/license disposition. Do not mix assets from different runs or tags.
-- Use a disposable clean Windows installation without developer Python, Git, global Tesseract, or a preconfigured provider. Use a standard user, disconnected network, and a separate backup destination. If a required local model is pre-staged, record its identity and approved source separately.
+- Use a disposable clean Windows installation without developer Python, Git, global Tesseract, or a preconfigured provider. Use a standard user, disconnected network, and a separate backup destination. For the full offline kit, confirm the authorized runtime and model are installer-supplied; record exact identity/digests and current disposition separately. If either is absent, record FAIL for the model gate instead of installing a separate provider.
 - Use synthetic/permissioned project files and a known expected engineering result. Do not upload project evidence to public CI or support records.
 
 The hosted installer proof covers occupied-target refusal and narrowly scoped uninstall, not full teardown or a clean device. Internal candidate payload remains by design.
@@ -15,12 +15,12 @@ The hosted installer proof covers occupied-target refusal and narrowly scoped un
 
 | Order | Verify |
 | --- | --- |
-| 1. Install and launch | Verify the offline kit hash; install for the current user; start without requiring global tools or a network login. Record Windows build, resolution/scaling and package identity. |
+| 1. Install and launch | Verify the offline kit hash; install for the current user; start without requiring global tools, external provider or a network login. Record local-assistant readiness or its exact HOLD; do not treat an app+OCR-only installation as full kit success. Record Windows build, resolution/scaling and package identity. |
 | 2. Workspace | Open a copy of the project. Preserve original paths and compare hashes. Check Working and Deliverables are distinct and excluded as automatic intake sources. Disclose each unreadable source; wait for the intake gate and configure the role and stage before engineering work. Open and close Inspector; its contents and controls must fit without obscuring normal work. |
 | 3. Evidence and OCR | Read an ordinary PDF and a known Arabic/English scan with available local OCR. Open exact original/version, record correct source location, retain review-only classification where appropriate. |
 | 4. Work and review | Execute one authorized supported case through result, source, method and user decision. A draft belongs in Working; a reviewed dossier belongs in Deliverables. Reference claims need exact editions and evidence. A stage review is not construction sign-off. Record any blocked/missing/model path rather than inventing a result. |
 | 5. Real local coordinator | Disconnect networking; ensure no global provider is running and no account is configured. From the actual application, submit the approved fixture request and compare the result against the independent expected quantity. Require a recorded local model session, exact source/revision, deterministic tool execution and review-only decision. A fixed response or arithmetic-only run does not count. Temporarily make the local model unavailable in this disposable test and confirm the affected request visibly holds rather than switching to the internet or inventing an answer. If the candidate does not supply the approved local runtime and model as part of its offline setup, record FAIL rather than installing a provider manually to pass the gate. |
-| 6. Reopen and restore | Verify the result and review after reopening; restore a separate backup to an empty folder and verify exact sources/output without replay. Confirm no original file changed. Switch between two projects: use the same installation reference library while each project retains its own context and pins. |
+| 6. Reopen and restore | Verify the result and review after reopening; for the disposable trial only, close and displace the test project into a preserved alternate folder, then restore the backup to the recorded original now-empty path (relocation/overwrite refused) and verify exact sources/output without replay. Confirm no original file changed. Switch between two projects: use the same installation reference library while each project retains its own context and pins. |
 | 7. Decision | Save actual observations and expected results under the exact candidate in the execution plan. Clean-machine PASS is not a release or user/product acceptance by itself. |
 
 ## Record one verdict per check
@@ -38,6 +38,6 @@ For each: PASS / FAIL / NOT RUN, observed behavior, exact evidence ID.
 First blocking failure and next action:
 ```
 
-PASS for any hosted Actions job may be listed as supporting evidence only. It cannot fill in a clean-machine PASS. The separate engineer productivity trial is not recorded as part of this checklist.
+PASS for any hosted Actions job may be listed as supporting evidence only. It cannot fill in a clean-machine PASS. The separate [five-task first engineer trial](docs/ENGINEER_QUICKSTART.md#5-first-engineer-trial-not-yet-authorized-or-run) is not recorded as part of this checklist.
 
 The older v0.3 harness, asset checksum expectations and archived release reports are available from its [tag](https://github.com/agaballah/SerapeumAI/releases/tag/v0.3-colleague-test) and [repository reconciliation](docs/internal/GITHUB_AUTHORITY_CLEANUP_PLAN.md). Keep the legacy diagnostics as evidence, not as directions to publish that build again.
