@@ -1,0 +1,460 @@
+name: Internal distribution candidate - source and installed proof
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/distribution-installed-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  distribution:
+    if: ${{ contains(github.event.head_commit.message, '[distribution-delivery-proof]') || github.event_name == 'workflow_dispatch' }}
+    runs-on: windows-2022
+    timeout-minutes: 240
+    env:
+      DISTRIBUTION_AUDIT: 'false'
+      DISTRIBUTION_INPUT_LOCK: 'true'
+      COMBINED_MANAGED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Require previously qualified controlled IFC build evidence
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; from scripts.stage_controlled_ifc_package import verify_parity; verify_parity(Path('docs/internal/SERAPEUMAI_IFC_CONTROLLED_SOURCE_ACCEPTANCE.json'))"
+          if ($LASTEXITCODE -ne 0) { throw 'Source comparison not previously qualified' }
+      - name: Download and verify immutable source archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=Join-Path $env:RUNNER_TEMP 'ifc-controlled'
+          New-Item -ItemType Directory -Force $base,evidence | Out-Null
+          "IFC_BUILD_ROOT=$base" >> $env:GITHUB_ENV
+          $spec=Get-Content -Raw packaging/ifc-controlled-source-inputs.json | ConvertFrom-Json
+          foreach ($item in $spec.archives.PSObject.Properties) {
+            $archive=Join-Path $base $item.Value.filename
+            curl.exe -fsSL --retry 2 --max-time 300 $item.Value.url -o $archive
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive).Hash -ne $item.Value.sha256) {throw "Source hash mismatch: $($item.Name)"}
+            $unpack=Join-Path $base $item.Name
+            New-Item -ItemType Directory -Force $unpack | Out-Null
+            if ($archive.EndsWith('.7z')) {
+              & 'C:\Program Files\7-Zip\7z.exe' x $archive "-o$unpack" -y | Out-Null
+            } else {
+              tar.exe -xzf $archive -C $unpack
+            }
+            if ($LASTEXITCODE -ne 0) {throw "Source extraction failed: $($item.Name)"}
+            $dir=@(Get-ChildItem $unpack -Directory)
+            if ($dir.Count -ne 1) {throw "Missing single source root: $($item.Name)"}
+            "$($item.Name.ToUpperInvariant())_SRC=$($dir[0].FullName)" >> $env:GITHUB_ENV
+          }
+          Copy-Item packaging/ifc-controlled-source-inputs.json evidence/source-inputs.json
+      - name: Compile pinned dependency sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $boost=Join-Path $base boost-install
+          $eigen=Join-Path $base eigen-install
+          $zstd=Join-Path $base zstd-install
+          $env:BOOST_ROOT=$boost
+          Push-Location $env:BOOST_SRC
+          cmd /c bootstrap.bat
+          if ($LASTEXITCODE -ne 0) {throw 'Boost bootstrap failed'}
+          & .\b2.exe --with-program_options --with-regex --with-container toolset=msvc-14.3 architecture=x86 address-model=64 variant=release link=shared runtime-link=shared threading=multi "-j2" "--prefix=$boost" install
+          if ($LASTEXITCODE -ne 0) {throw 'Boost compile failed'}
+          Pop-Location
+          cmake -S $env:EIGEN_SRC -B "$base/eigen-build" -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_INSTALL_PREFIX=$eigen" -DBUILD_TESTING=OFF -DEIGEN_BUILD_DOC=OFF
+          if ($LASTEXITCODE -ne 0) {throw 'Eigen configure failed'}
+          cmake --install "$base/eigen-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'Eigen install failed'}
+          cmake -S "$env:ZSTD_SRC/build/cmake" -B "$base/zstd-build" -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_INSTALL_PREFIX=$zstd" -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_PROGRAMS=OFF -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF
+          if ($LASTEXITCODE -ne 0) {throw 'zstd configure failed'}
+          cmake --build "$base/zstd-build" --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) {throw 'zstd compile failed'}
+          cmake --install "$base/zstd-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'zstd install failed'}
+          "IFC_PREFIX_PATH=$boost;$eigen;$zstd" >> $env:GITHUB_ENV
+          "BOOST_ROOT=$boost" >> $env:GITHUB_ENV
+      - name: Configure and build all IFC schemas from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $src=$env:IFC_SRC
+          foreach ($component in @('mvd','simple_spf')) {
+            $target=Join-Path $src "src/ifcopenshell-python/ifcopenshell/$component"
+            New-Item -ItemType Directory -Force $target | Out-Null
+            $origin=[Environment]::GetEnvironmentVariable($component.ToUpperInvariant()+'_SRC')
+            Copy-Item "$origin/*" $target -Recurse -Force
+          }
+          if (!(Get-Command swig -ErrorAction SilentlyContinue)) {
+            choco install swig --version 4.3.1 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) {throw 'SWIG build tool unavailable'}
+          }
+          swig -version | Tee-Object -FilePath evidence/swig-version.txt
+          cmake --version | Out-File evidence/cmake-version.txt
+          $python=(Get-Command python.exe).Source
+          $candidate=Join-Path $base candidate
+          $opts=@('-DBUILD_IFCPYTHON=ON','-DBUILD_IFCGEOM=ON','-DBUILD_ONLY_COMMON_SCHEMAS=OFF','-DMINIMAL_BUILD=OFF','-DBUILD_CONVERT=OFF','-DBUILD_GEOMSERVER=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_DOCUMENTATION=OFF','-DBUILD_IFCAPI=OFF','-DWITH_OPENCASCADE=OFF','-DWITH_CGAL=OFF','-DWITH_MANIFOLD=OFF','-DCOLLADA_SUPPORT=OFF','-DGLTF_SUPPORT=OFF','-DWITH_ROCKSDB=OFF','-DWITH_ZSTD=OFF','-DWITH_PROJ=OFF','-DUSD_SUPPORT=OFF','-DBUILD_BONSAIVIEWER=OFF','-DWITH_MESH_OPTIMIZER=OFF','-DBUILD_SHARED_LIBS=ON',"-DCMAKE_PREFIX_PATH=$env:IFC_PREFIX_PATH","-DBOOST_ROOT=$env:BOOST_ROOT","-DPython_EXECUTABLE=$python","-DPYTHON_MODULE_INSTALL_DIR=$candidate","-DCMAKE_INSTALL_PREFIX=$base/ifc-install")
+          cmake -S "$src/cmake" -B "$base/ifc-build" -G 'Visual Studio 17 2022' -A x64 @opts
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source configure failed'}
+          Copy-Item "$base/ifc-build/CMakeCache.txt" evidence/CMakeCache.txt
+          cmake --build "$base/ifc-build" --config Release --parallel 2 --verbose
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source build failed'}
+          cmake --install "$base/ifc-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source install failed'}
+          Copy-Item "$src/COPYING","$src/COPYING.LESSER" evidence
+          Get-ChildItem "$candidate/ifcopenshell" -Recurse -File | Where-Object { $_.Extension -in '.dll','.pyd' } | ForEach-Object {
+            [ordered]@{path=$_.FullName.Substring($candidate.Length+1);sha256=(Get-FileHash $_.FullName).Hash.ToLowerInvariant();bytes=$_.Length}
+          } | ConvertTo-Json -Depth 4 | Out-File evidence/source-native-inventory.json
+          "IFC_CANDIDATE=$candidate" >> $env:GITHUB_ENV
+      - name: Compare source-built raw reader with incumbent and independent schema oracles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $baseline=Join-Path $base baseline
+          python -m pip install --only-binary=:all: --require-hashes --target $baseline -r packaging/distribution-ifc-win-py312.lock
+          if ($LASTEXITCODE -ne 0) {throw 'Baseline setup failed'}
+          Get-Content packaging/distribution-ifc-win-py312.lock | Where-Object {$_ -notmatch '^ifcopenshell=='} | Set-Content "$base/candidate-deps.lock"
+          Get-Content packaging/distribution-build-win-py312.lock | Where-Object {$_ -match '^pyparsing=='} | Add-Content "$base/candidate-deps.lock"
+          python -m pip install --only-binary=:all: --require-hashes --target $env:IFC_CANDIDATE -r "$base/candidate-deps.lock"
+          if ($LASTEXITCODE -ne 0) {throw 'Candidate Python dependencies failed'}
+          python scripts/check_ifc_controlled_source.py --baseline $baseline --candidate $env:IFC_CANDIDATE --work "$base/parity"
+          if ($LASTEXITCODE -ne 0) {throw 'Source reader parity failed'}
+          Copy-Item "$base/parity/report.json" evidence/ifc-source-parity.json
+      - name: Bind qualified IFC package and complete source index
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $notice=Join-Path $base source-notices
+          python scripts/collect_controlled_ifc_notices.py $notice --ifc $env:IFC_SRC --boost $env:BOOST_SRC --eigen $env:EIGEN_SRC --zstd $env:ZSTD_SRC --mvd $env:MVD_SRC --simple_spf $env:SIMPLE_SPF_SRC > evidence/ifc-source-notices.json
+          if ($LASTEXITCODE -ne 0) { throw 'Source notices missing' }
+          python scripts/prepare_controlled_ifc_app.py evidence/ifc-source-parity.json
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated product reader version binding failed' }
+          python scripts/prepare_distribution_source_manifest.py docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json evidence/source-inputs.json packaging/ifc-controlled-source-inputs.json evidence/ifc-source-parity.json $base "$env:RUNNER_TEMP/distribution-source-cache" "$env:RUNNER_TEMP/internal-candidate-sources.zip" evidence/final-candidate-source-manifest.json > evidence/final-candidate-source-receipt.json
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source archive reconstruction failed' }
+          "SERAPEUM_IFC_SOURCE_PACKAGE=$env:IFC_CANDIDATE" >> $env:GITHUB_ENV
+          "SERAPEUM_IFC_SOURCE_PARITY=$((Resolve-Path evidence/ifc-source-parity.json).Path)" >> $env:GITHUB_ENV
+          "SERAPEUM_IFC_SOURCE_NATIVE_INVENTORY=$((Resolve-Path evidence/source-native-inventory.json).Path)" >> $env:GITHUB_ENV
+          "SERAPEUM_IFC_SOURCE_INPUTS=$((Resolve-Path evidence/source-inputs.json).Path)" >> $env:GITHUB_ENV
+          "SERAPEUM_IFC_SOURCE_NOTICES=$notice" >> $env:GITHUB_ENV
+      - name: Build and inspect the PDFium-only Windows application
+        shell: pwsh
+        env:
+          PY_PYTHON: '3.12'
+          SERAPEUM_BUILD_PDF_BACKEND: pdfium
+        run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          $reportArgs=@()
+          if ($env:DISTRIBUTION_INPUT_LOCK -eq 'true') {
+            $env:SERAPEUM_IFC_HASH_LOCK=(Resolve-Path packaging/distribution-ifc-source-win-py312.lock).Path
+            $env:SERAPEUM_IFC_PIP_REPORT=(Join-Path $PWD 'evidence/ifc-pip-report.json')
+            $reportArgs=@('--report',(Join-Path $PWD 'evidence/build-pip-report.json'))
+          }
+          py -3.12 -m pip download --only-binary=:all: --no-deps -d pdfium-wheel pypdfium2==5.15.2
+          if ($LASTEXITCODE -ne 0) { throw "PDFium wheel download failed" }
+          $wheel = Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
+          $want = '74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd'
+          if ((Get-FileHash $wheel.FullName).Hash -ne $want) { throw "PDFium wheel provenance mismatch" }
+          if ($env:DISTRIBUTION_INPUT_LOCK -eq 'true') {
+            py -3.12 -m pip install --force-reinstall --only-binary=:all: --require-hashes @reportArgs -r packaging/distribution-build-win-py312.lock
+          } else {
+            py -3.12 -m pip install @reportArgs $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          }
+          if ($LASTEXITCODE -ne 0) { throw "PDFium build deps failed" }
+          py -3.12 -c "import importlib.util; assert importlib.util.find_spec('fitz') is None"
+          if ($LASTEXITCODE -ne 0) { throw "PyMuPDF is installed in the builder" }
+          if ($env:DISTRIBUTION_INPUT_LOCK -eq 'true') { $env:PIP_REPORT=$env:SERAPEUM_IFC_PIP_REPORT }
+          cmd /c build_portable.bat
+          if ($LASTEXITCODE -ne 0) { throw "PDFium candidate build failed" }
+          if ($env:DISTRIBUTION_INPUT_LOCK -eq 'true') {
+            py -3.12 scripts/stage_distribution_notices.py build dist/SerapeumAI_Portable dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/python-notice-receipt.json
+            if ($LASTEXITCODE -ne 0) { throw 'Distribution source notices staging failed' }
+            py -3.12 scripts/verify_distribution_lock.py packaging/distribution-build-win-py312.lock evidence/build-pip-report.json packaging/distribution-ifc-source-win-py312.lock evidence/ifc-pip-report.json evidence/python-notice-receipt.json
+            if ($LASTEXITCODE -ne 0) { throw 'Exact lock or package notice verification failed' }
+            Copy-Item dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/notices -Recurse
+            py -3.12 -m pip freeze --all > evidence/build-pip-freeze.txt
+          }
+          $app=(Resolve-Path dist/SerapeumAI_Portable).Path
+          py -3.12 scripts/stage_ezdgn_crate_notices.py docs/internal/SERAPEUMAI_EZDGN_CRATE_SOURCE_RECEIPT.json "$env:RUNNER_TEMP/dgn-notice-cache" "$app/third_party/ezdgn-crates" --download-missing
+          if ($LASTEXITCODE -ne 0) { throw 'DGN crate notices failed' }
+          py -3.12 scripts/stage_modern_windows_runtime.py $app docs/internal/SERAPEUMAI_MS_RUNTIME_PROVENANCE_RECEIPT.json evidence/modern-windows-runtime.json
+          if ($LASTEXITCODE -ne 0) { throw 'Modern Windows app-local system copy audit failed' }
+          $sourceNotices=Join-Path $app 'third_party/IfcOpenShell-e1c61d7'
+          Copy-Item evidence/final-candidate-source-manifest.json,evidence/final-candidate-source-receipt.json,evidence/ifc-source-parity.json -Destination $sourceNotices
+          Copy-Item .github/workflows/ifc-controlled-source.yml -Destination $sourceNotices
+          if ((Test-Path "$app/third_party/IfcOpenShell-0.8.5") -or (Get-ChildItem "$app/native_readers/ifc/packages" -Filter 'ifcopenshell-0.8.5*')) { throw 'Incumbent IFC wheel leaked into candidate' }
+          Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          py -3.12 scripts/verify_pdfium_candidate_manifest.py pdfium-candidate.zip $wheel.FullName > evidence/pdfium-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw "PDFium runtime/notice manifest failed" }
+          Get-Content evidence/pdfium-manifest.json
+          if ($env:DISTRIBUTION_INPUT_LOCK -eq 'true') {
+            py -3.12 scripts/package_dependency_inventory.py pdfium-candidate.zip --build-dir build --commit $env:GITHUB_SHA --output evidence/distribution-dependencies.json
+            if ($LASTEXITCODE -ne 0) { throw 'Exact candidate inventory failed' }
+          }
+          Expand-Archive pdfium-candidate.zip detached
+          if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne (Get-FileHash dist/SerapeumAI_Portable/SerapeumAI.exe).Hash) {
+            throw "Detached executable bytes changed"
+          }
+      - name: Bind candidate OCR files to exact upstream setup and recorded test inventory
+        if: env.DISTRIBUTION_AUDIT != 'true'
+        shell: pwsh
+        run: |
+          $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          $upstream='https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6'
+          $setup=Join-Path $env:RUNNER_TEMP 'tesseract-556.exe'
+          $spdx=Join-Path $env:RUNNER_TEMP 'tesseract-556.spdx.json'
+          curl.exe -fL --retry 2 --max-time 180 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.exe" -o $setup
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $setup).Hash -ne $receipt.upstream_setup_sha256) { throw 'Candidate setup hash mismatch' }
+          curl.exe -fL --retry 2 --max-time 90 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.spdx.json" -o $spdx
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $spdx).Hash -ne $receipt.upstream_spdx_sha256) { throw 'Candidate SPDX hash mismatch' }
+          $unpack=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-556-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $setup "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot unpack exact OCR candidate' }
+          if ((Get-FileHash "$unpack/doc/sbom.spdx.json").Hash -ne $receipt.upstream_spdx_sha256) { throw 'Embedded SPDX differs' }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          $ocr=Join-Path $app 'optional_tools/tesseract'
+          New-Item -ItemType Directory -Force "$ocr/tessdata","$ocr/notices" | Out-Null
+          $native=@($receipt.native_files.PSObject.Properties)
+          $actual=@(Get-ChildItem $unpack -File | Where-Object { $_.Extension -eq '.dll' -or $_.Name -eq 'tesseract.exe' })
+          if ($native.Count -ne 54 -or $actual.Count -ne $native.Count) { throw 'Unexpected OCR native file count' }
+          foreach ($item in $native) {
+            $file=Join-Path $unpack $item.Name
+            if ((Get-FileHash $file).Hash -ne $item.Value.sha256) { throw "Candidate native file differs: $($item.Name)" }
+            Copy-Item -LiteralPath $file -Destination $ocr
+            if ((Get-FileHash (Join-Path $ocr $item.Name)).Hash -ne $item.Value.sha256) { throw 'Staged native file differs' }
+          }
+          Copy-Item "$unpack/doc/LICENSE" "$ocr/notices/Tesseract-LICENSE"
+          Copy-Item $spdx "$ocr/notices/upstream-windows.spdx.json"
+          $pins=@{'eng.traineddata'='7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'ara.traineddata'='e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'; 'LICENSE'='cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path "$ocr/tessdata" $name
+            curl.exe -fL --retry 2 --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $target).Hash -ne $pins[$name]) { throw "OCR language asset hash mismatch: $name" }
+          }
+          $version=& "$ocr/tesseract.exe" --version
+          if ($LASTEXITCODE -ne 0 -or ($version -join " ") -notmatch 'tesseract v?5\.5\.6') { throw 'Candidate OCR version not observed' }
+          $langs=& "$ocr/tesseract.exe" --tessdata-dir "$ocr/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw 'Candidate OCR language startup failed' }
+          [ordered]@{ setup_sha256=$receipt.upstream_setup_sha256; spdx_sha256=$receipt.upstream_spdx_sha256; native_files=$native.Count; version=$version; languages=@('eng','ara'); distribution_status='NOT_CLEARED' } |
+             ConvertTo-Json -Depth 4 | Out-File evidence/ocr-556-native-proof.json -Encoding utf8
+      - uses: actions/cache/restore@v4
+        if: env.COMBINED_MANAGED == 'true'
+        with:
+          path: ${{ runner.temp }}/qwen2.5-1.5b-instruct-q4_k_m.gguf
+          key: qwen25-15b-q4km-6a1a2eb6d156
+      - name: Stage exact existing app-owned CPU runtime and model
+        if: env.COMBINED_MANAGED == 'true'
+        shell: pwsh
+        run: |
+          $zip=Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime unavailable' }
+          $model=Join-Path $env:RUNNER_TEMP 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
+          if (!(Test-Path $model)) {
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf' -o $model
+            if ($LASTEXITCODE -ne 0) { throw 'Pinned internal model unavailable' }
+          }
+          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/managed-runtime-candidate/qwen-LICENSE staging-runtime
+          if ($LASTEXITCODE -ne 0) { throw 'Exact runtime staging failed' }
+      - name: Stage, install and verify the exact candidate notices
+        if: env.DISTRIBUTION_AUDIT != 'true'
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { throw 'Notice audit dependencies failed' }
+          $app=(Resolve-Path detached/SerapeumAI_Portable).Path
+          Move-Item "$app/optional_tools/tesseract" staged-ocr
+          $ocr=(Resolve-Path staged-ocr).Path
+          $spec='docs/internal/SERAPEUMAI_OCR_556_FULL_RUNTIME_INVENTORY.json'
+          py -3.12 scripts/stage_ocr_candidate_notices.py stage $spec "$ocr/notices/verified" evidence/staged-ocr-notices.json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot stage pinned notices' }
+          $staged=Get-Content -Raw evidence/staged-ocr-notices.json | ConvertFrom-Json
+          if ($staged.files.Count -ne 73) { throw 'Expected exactly 73 verified notice paths' }
+          $nsis='C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' } }
+          $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'
+          $nsisArgs=@("/DAPP_STAGE=$app","/DOCR_STAGE=$ocr","/DOUTPUT_EXE=$setup","/DPACKAGE_TAG=ocr-notice-test")
+          if ($env:COMBINED_MANAGED -eq 'true') { $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path) }
+          & $nsis @nsisArgs packaging/SerapeumAI_Offline_Setup.nsi
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $setup)) { throw 'Hosted installer build failed' }
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          if (Test-Path $dest) { throw 'Expected an empty test destination' }
+          $p=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Hosted installation failed: $($p.ExitCode)" }
+          $installed=Join-Path $dest 'optional_tools/tesseract'
+          if ((Get-FileHash "$dest/SerapeumAI.exe").Hash -ne (Get-FileHash "$app/SerapeumAI.exe").Hash) { throw 'Installed platform EXE changed' }
+          py -3.12 scripts/stage_ocr_candidate_notices.py verify evidence/staged-ocr-notices.json "$installed/notices/verified" evidence/installed-ocr-notices.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed notices did not match the source evidence' }
+          $runtime=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          foreach ($item in $runtime.native_files.PSObject.Properties) {
+            if ((Get-FileHash (Join-Path $installed $item.Name)).Hash -ne $item.Value.sha256) { throw "Installed OCR differs: $($item.Name)" }
+          }
+          foreach ($file in @('tessdata/LICENSE','tessdata/ara.traineddata','tessdata/eng.traineddata','notices/Tesseract-LICENSE','notices/upstream-windows.spdx.json')) {
+            if ((Get-FileHash (Join-Path $installed $file)).Hash -ne (Get-FileHash (Join-Path $ocr $file)).Hash) { throw "Installed OCR asset differs: $file" }
+          }
+          $langs=& "$installed/tesseract.exe" --tessdata-dir "$installed/tessdata" --list-langs
+          if ($LASTEXITCODE -ne 0 -or $langs -notcontains 'eng' -or $langs -notcontains 'ara') { throw 'Installed OCR languages not usable' }
+          [ordered]@{ setup_sha256=(Get-FileHash $setup).Hash; native_files_verified=54; language_data_verified=@('ara','eng'); distribution_status='NOT_CLEARED' } |
+            ConvertTo-Json | Out-File evidence/installed-ocr-candidate.json -Encoding utf8
+          $wheel=Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
+          py -3.12 scripts/verify_pdfium_candidate_manifest.py $dest $wheel.FullName > evidence/installed-pdfium-manifest.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed PDFium DLL or notice manifest differs' }
+          if ($env:COMBINED_MANAGED -eq 'true') {
+            py -3.12 scripts/verify_combined_managed_payload.py $app $ocr staging-runtime $dest $setup evidence/combined-managed-payload.json
+            if ($LASTEXITCODE -ne 0) { throw 'Full installed exact payload verification failed' }
+          }
+          $ocr=$installed
+          Add-Type -AssemblyName System.Drawing
+          $fixtures = @(
+            @{lang='eng'; sample='REFERENCE 875'; rtl=$false},
+            @{lang='ara'; sample='السلام عليكم'; rtl=$true}
+          )
+          $ocrChecks = @()
+          foreach ($fixture in $fixtures) {
+            $png = Join-Path $env:RUNNER_TEMP ("serapeum-setup-ocr-" + $fixture.lang + ".png")
+            $bitmap = [System.Drawing.Bitmap]::new(1600,400)
+            $bitmap.SetResolution(150,150)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $font = [System.Drawing.Font]::new('Arial',105,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+            $layout = [System.Drawing.StringFormat]::new()
+            try {
+              $graphics.Clear([System.Drawing.Color]::White)
+              $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+              $layout.Alignment = [System.Drawing.StringAlignment]::Center
+              $layout.LineAlignment = [System.Drawing.StringAlignment]::Center
+              if ($fixture.rtl) { $layout.FormatFlags = [System.Drawing.StringFormatFlags]::DirectionRightToLeft }
+              $bounds = [System.Drawing.RectangleF]::new(0,0,1600,400)
+              $graphics.DrawString($fixture.sample,$font,[System.Drawing.Brushes]::Black,$bounds,$layout)
+              $bitmap.Save($png,[System.Drawing.Imaging.ImageFormat]::Png)
+            } finally {
+              $layout.Dispose(); $font.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
+            }
+            $lines = & "$ocr/tesseract.exe" $png stdout --tessdata-dir "$ocr/tessdata" -l $fixture.lang --psm 7
+            if ($LASTEXITCODE -ne 0) { throw "Installed OCR execution failed: $($fixture.lang)" }
+            $actual = (($lines -join ' ') -replace '[\p{M}\p{Cf}\u0640]','' -replace '\s+',' ').Trim()
+            if ($actual -cne $fixture.sample) { throw "Installed OCR transcription mismatch ($($fixture.lang)): $actual" }
+            $ocrChecks += [pscustomobject]@{
+              language=$fixture.lang; expected=$fixture.sample; actual=$actual;
+              fixture_sha256=(Get-FileHash -LiteralPath $png).Hash;
+              language_data_sha256=(Get-FileHash -LiteralPath "$ocr/tessdata/$($fixture.lang).traineddata").Hash
+            }
+          }
+          $ocrChecks | ConvertTo-Json -Depth 3 | Out-File evidence/combined-ocr-transcription.json -Encoding utf8
+      - name: Verify mixed PDF intake and independent recovery in the actual installation
+        if: env.DISTRIBUTION_AUDIT != 'true'
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          py -3.12 -m pip install pywinauto==0.6.9 rapidocr-onnxruntime==1.4.4 "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture environment setup failed' }
+          $python=py -3.12 -c 'import sys; print(sys.executable)'
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture Python unavailable' }
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:TESSDATA_PREFIX -ErrorAction SilentlyContinue
+          if (Get-Command tesseract.exe -ErrorAction SilentlyContinue) { throw 'Unexpected PATH OCR fallback' }
+          $env:SERAPEUM_EXPECT_PDF_BACKEND='pdfium'
+          if ($env:COMBINED_MANAGED -eq 'true') {
+            $env:SERAPEUM_MANAGED_RUNTIME_GUI='1'
+            $env:SERAPEUM_REFERENCE_GUI='1'
+            $env:SERAPEUM_DOCUMENT_WORKFLOW_GUI='1'
+            $env:SERAPEUM_QUANTITY_HOLD_GUI='1'
+            $env:SERAPEUM_PACKAGED_U03_RESTORE='1'
+          } else {
+            $env:SERAPEUM_RICH_OFFICE_OCR='1'
+            $env:SERAPEUM_PDF_MIXED_OCR='1'
+          }
+          New-Item -ItemType Directory -Path evidence/gui | Out-Null
+          & $python scripts/startup_candidate_gui_test.py $dest evidence/gui --sync
+          $guiExit=$LASTEXITCODE
+          $logs=@(Get-ChildItem $dest -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue)
+          $logs+=@(Get-ChildItem evidence/Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue)
+          foreach ($log in $logs) {
+            Get-Content $log.FullName | Where-Object { $_ -match '\[LLMService\]|\[LMStudio\]|App-local runtime|Runtime state|CircuitBreaker' -and $_ -notmatch 'Authorization|Bearer|API.?[Kk]ey|token=' } | Select-Object -Last 80 | Add-Content evidence/runtime-diagnostics.txt
+          }
+          if ($guiExit -ne 0) { throw 'Combined installed OCR/PDFium acceptance failed' }
+          if ($env:COMBINED_MANAGED -eq 'true') {
+            $owned=Join-Path $dest 'managed_runtime\llama-server.exe'
+            $left=@(Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -eq $owned })
+            if ($left.Count -ne 0) { throw 'App-owned server remained after application exit' }
+          }
+      - name: Verify installed source-built IFC package and persisted independent public IFC oracle
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          $ErrorActionPreference='Stop'
+          $python=py -3.12 -c 'import sys; print(sys.executable)'
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          $reader=Join-Path $dest 'native_readers/ifc'
+          $version=(Get-Content -Raw evidence/ifc-source-parity.json | ConvertFrom-Json).version
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          & "$reader/python.exe" -I -c "import sys, pathlib, ifcopenshell; assert ifcopenshell.version==sys.argv[1]; assert pathlib.Path(ifcopenshell.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[2]).resolve()); print(ifcopenshell.version)" $version "$reader/packages"
+          if ($LASTEXITCODE -ne 0) { throw 'Installed source IFC import failed' }
+          & "$reader/python.exe" -I "$reader/read_ifc.py" "$env:IFC_BUILD_ROOT/parity/duplex.ifc" evidence/installed-ifc-raw.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC raw output failed' }
+          & $python -c "import json,sys; from collections import Counter; from pathlib import Path; a,b=[json.loads(Path(x).read_text(encoding='utf-8')) for x in sys.argv[1:3]]; assert a['success'] and a['metadata']['ifc_reader_version']==sys.argv[3] and a['metadata']['quantity_status']=='RAW_SOURCE_NOT_VALIDATED'; assert len(a['records'])==2540; assert Counter(json.dumps(r,sort_keys=True) for r in a['records'])==Counter(json.dumps(r,sort_keys=True) for r in b['records']); print('Installed IFC raw record parity: 2540')" evidence/installed-ifc-raw.json "$env:IFC_BUILD_ROOT/parity/source-build.json" $version
+          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC does not match source comparison' }
+          $env:SERAPEUM_EXPECT_PDF_BACKEND='pdfium'
+          $env:SERAPEUM_EXACT_INSPECTOR_GUI='1'
+          $env:SERAPEUM_PUBLIC_IFC_GUI="$env:IFC_BUILD_ROOT/parity/duplex.ifc"
+          New-Item -ItemType Directory -Force evidence/ifc-installed/gui | Out-Null
+          & $python scripts/startup_candidate_gui_test.py $dest evidence/ifc-installed/gui --sync
+          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC independent persisted source check failed' }
+      - name: Verify occupied-target refusal and scoped uninstall
+        if: env.COMBINED_MANAGED == 'true'
+        shell: pwsh
+        run: |
+          # Disposable synthetic fixtures only. Never invoke uninstall on a real workstation or project.
+          $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          $project=New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'serapeum-standalone-project-evidence')
+          $state=New-Item -ItemType Directory -Force (Join-Path $dest '.serapeum')
+          $projectFile=Join-Path $project.FullName 'original.txt'
+          $stateFile=Join-Path $state.FullName 'state-sentinel.txt'
+          Set-Content -LiteralPath $projectFile -Value 'synthetic original must survive'
+          Set-Content -LiteralPath $stateFile -Value 'synthetic installation state must survive'
+          $projectHash=(Get-FileHash -LiteralPath $projectFile).Hash
+          $stateHash=(Get-FileHash -LiteralPath $stateFile).Hash
+          $app=Join-Path $dest 'SerapeumAI.exe'
+          $exeHash=(Get-FileHash -LiteralPath $app).Hash
+          $refused=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($refused.ExitCode -ne 3) { throw "Occupied install folder must return 3, not $($refused.ExitCode)" }
+          if ((Get-FileHash -LiteralPath $app).Hash -ne $exeHash) { throw "Existing EXE was modified" }
+          if ((Get-FileHash -LiteralPath $stateFile).Hash -ne $stateHash) { throw "Existing local state was modified" }
+          $uninstall=Join-Path $dest 'Uninstall-SerapeumAI.exe'
+          # NSIS launches its uninstaller in a temp directory. _?= pins the
+          # disposable root so Start-Process waits for the uninstall itself.
+          $p=Start-Process -FilePath $uninstall -ArgumentList "/S _?=$dest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Scoped uninstall failed: $($p.ExitCode)" }
+          if ((Test-Path -LiteralPath $app) -or (Test-Path -LiteralPath (Join-Path $dest 'optional_tools/tesseract'))) {
+            throw "Scoped uninstall left the EXE or app-only OCR payload"
+          }
+          if ((Get-FileHash -LiteralPath $projectFile).Hash -ne $projectHash -or
+              (Get-FileHash -LiteralPath $stateFile).Hash -ne $stateHash) {
+            throw "Scoped uninstall changed project originals or local state"
+          }
+          if (!(Test-Path -LiteralPath (Join-Path $dest '_internal'))) { throw "Unexpected recursive application removal" }
+          [ordered]@{occupied_target_refused=$true;installed_exe_preserved_on_refusal=$true;scoped_uninstall=$true;
+            external_project_unchanged=$true;application_state_unchanged=$true;internal_payload_deliberately_retained=$true} |
+            ConvertTo-Json | Out-File evidence/offline-setup-safe-uninstall-proof.json -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distribution-installed-evidence-only
+          path: evidence/
+          retention-days: 14
