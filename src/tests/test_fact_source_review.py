@@ -1,0 +1,144 @@
+"""Project-level source comparison using actual offline intake and persisted evidence."""
+import hashlib
+import shutil
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch, MagicMock
+
+from docx import Document
+from reportlab.pdfgen import canvas
+
+from src.application.jobs.ingest_file_job import IngestFileJob
+from src.application.jobs.extract_job import ExtractJob
+from src.application.jobs.build_facts_job import BuildFactsJob
+from src.application.services.fact_source_review import fact_source_review
+from src.application.services.file_inspector_presentation import build_file_inspector_payload
+from src.infra.persistence.database_manager import DatabaseManager
+from src.infra.persistence.original_archive import resolve_archive
+
+LINE = "Door D-01 clear width: shall be 900 mm."
+DIFFERENT = "Door D-01 clear width: shall be 1000 mm."
+
+
+def pdf(path, *pages):
+    out = canvas.Canvas(str(path))
+    for lines in pages:
+        for i, line in enumerate(lines):
+            out.drawString(45, 760 - 20*i, line)
+        out.showPage()
+    out.save()
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def docx(path, *lines):
+    doc = Document()
+    for line in lines:
+        doc.add_paragraph(line)
+    doc.save(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def intake(db, path, project="offline", extract=True):
+    jobs = []
+    ctx = {"db": db, "manager": SimpleNamespace(submit=jobs.append)}
+    IngestFileJob("ingest-"+path.name, project, str(path)).run(ctx)
+    if extract:
+        for job in jobs:
+            if isinstance(job, (ExtractJob, BuildFactsJob)):
+                job.run(ctx)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_project_fact_cross_document_evidence_and_exact_source_restore(tmp_path):
+    root = tmp_path/"project"
+    root.mkdir()
+    drawing = root/"DoorSchedule.pdf"
+    spec = root/"Specification.docx"
+    variation = root/"Variation.pdf"
+    other = root/"DifferentDoor.pdf"
+    old = pdf(drawing, ["DOOR SCHEDULE", LINE], ["SECOND VIEW", LINE])
+    specification = docx(spec, "Architectural specification", LINE)
+    conflict = pdf(variation, ["REVISION INSTRUCTION", DIFFERENT])
+    pdf(other, ["Door D-02 clear width: shall be 900 mm."])
+    db = DatabaseManager(str(root/".serapeum"), project_id="offline")
+    db.upsert_project(project_id="offline", name="Project", root=str(root))
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")), patch("socket.socket.connect", side_effect=AssertionError("Network forbidden")):
+            for path in (drawing, spec, variation, other):
+                intake(db,path)
+            # Chosen fact comes from actual existing deterministic builder.
+            fact = db.execute("SELECT fact_id FROM facts WHERE project_id='offline' AND fact_type='document.requirement' AND json_extract(as_of_json,'$.file_version_id')=?", (old,)).fetchone()[0]
+            result = fact_source_review(db,fact)
+            assert result["status"] == "REVIEW_ONLY", result
+            assert result["unique_matching_hashes"] == 2
+            exact = [m for m in result["matches"] if m["relation"]=="EXACT_TEXT"]
+            assert {(m["file_version_id"],m["page_no"]) for m in exact} == {(old,1),(old,2),(specification,2)}
+            assert next(m for m in exact if m["file_version_id"]==specification)["location_label"] == "Paragraph 2"
+            differed = [m for m in result["matches"] if m["relation"]=="POSSIBLE_DIFFERING_VALUE"]
+            assert len(differed)==1 and differed[0]["file_version_id"]==conflict and DIFFERENT in differed[0]["literal"]
+            for m in result["matches"]:
+                raw=db.execute("SELECT text_content FROM pdf_pages WHERE page_id=?",(m["record_id"],)).fetchone()[0]
+                assert raw[m["char_start"]:m["char_end"]]==m["literal"]
+                payload = build_file_inspector_payload(db,file_version_id=m["file_version_id"],page_no=m["page_no"])
+                assert m["literal"].strip() in payload["raw_deterministic_extraction"]
+            # Changing the selected file on disk does not alter archived source;
+            # once the revision is registered, it cannot seed current comparison.
+            pdf(drawing, ["NEW ISSUE", DIFFERENT])
+            assert fact_source_review(db,fact)["matches"]==result["matches"]
+            archived=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(old,)).fetchone()[0]
+            path=resolve_archive(db.root_dir,old,archived)
+            preserved=path.read_bytes()
+            path.write_bytes(b"deliberate corruption")
+            assert fact_source_review(db,fact)["status"]=="HOLD"
+            path.write_bytes(preserved)
+            # Foreign project cannot pollute the mounted source review.
+            db.upsert_project(project_id="foreign",name="Foreign",root=str(tmp_path))
+            foreign=tmp_path/"foreign.pdf"
+            pdf(foreign,["FOREIGN",LINE])
+            intake(db,foreign,"foreign")
+            assert fact_source_review(db,fact)["matches"]==result["matches"]
+            # Backup independently, then restore all versioned source records.
+            restored=tmp_path/"restore"/".serapeum"
+            restored.mkdir(parents=True)
+            with closing(sqlite3.connect(db.db_path)) as live, closing(sqlite3.connect(restored/Path(db.db_path).name)) as saved:
+                live.backup(saved)
+            shutil.copytree(Path(db.root_dir)/"originals",restored/"originals")
+            copy=DatabaseManager(str(restored),project_id="offline")
+            try:
+                assert fact_source_review(copy,fact)["matches"]==result["matches"]
+                assert copy.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            finally:
+                copy.close_all_connections()
+            intake(db,drawing,extract=False)
+            held=fact_source_review(db,fact)
+            assert held["status"]=="HOLD" and held["sources"][0]["verified_archive"] and not held["sources"][0]["is_current"]
+            assert db.execute("SELECT status FROM facts WHERE fact_id=?",(fact,)).fetchone()[0]==result["fact"]["status"]
+    finally:
+        db.close_all_connections()
+
+
+def test_fact_open_source_uses_review_not_live_file():
+    from src.ui.widgets.fact_table import FactTable
+    table=SimpleNamespace(_open_lineage=MagicMock())
+    FactTable._open_source_file(table)
+    table._open_lineage.assert_called_once_with()
+
+
+def test_source_button_passes_exact_version_and_refuses_corruption():
+    from src.ui.widgets.fact_lineage_popup import FactLineagePopup
+    fake=SimpleNamespace(db=object())
+    with patch("src.application.services.file_inspector_presentation.resolve_inspector_version",return_value={"file_ext":".pdf"}) as resolve, patch("src.application.services.file_inspector_presentation.verified_inspector_archive") as verify, patch("src.ui.panels.file_detail_panel.FileDetailPanel") as panel:
+        FactLineagePopup._open_inspector(fake,"original.pdf",3,"exact-version")
+        resolve.assert_called_once_with(fake.db,file_path="original.pdf",file_version_id="exact-version")
+        verify.assert_called_once()
+        assert panel.call_args.kwargs["page_no"]==3
+        assert panel.call_args.kwargs["file_version_id"]=="exact-version"
+        panel.return_value.tabview.set.assert_called_once_with("Original Source")
+        panel.reset_mock()
+        verify.side_effect=ValueError("Corrupt archive")
+        with patch("tkinter.messagebox.showwarning") as warning:
+            assert FactLineagePopup._open_inspector(fake,"original.pdf",3,"exact-version") is None
+            warning.assert_called_once()
+        panel.assert_not_called()

@@ -1,127 +1,85 @@
-
+"""Selected fact and source comparison, always against archived originals."""
 import customtkinter as ctk
 import os
+
+from src.application.services.fact_source_review import fact_source_review
+from src.application.services.fact_review_presentation import format_evidence_citation
+
 
 class FactLineagePopup(ctk.CTkToplevel):
     def __init__(self, parent, db, fact_id):
         super().__init__(parent)
-        self.title(f"Lineage: {fact_id}")
-        self.geometry("700x500")
+        self.title("Fact sources and related evidence")
+        self.geometry("800x650")
         self.db = db
         self.fact_id = fact_id
-        self.geometry("700x500")
-
         self.draw_lineage()
 
     def draw_lineage(self):
-        # 1. Get Fact Info (Correct Schema)
-        row = self.db.execute("""
-            SELECT fact_type, subject_id, COALESCE(value_text, CAST(value_num AS TEXT), value_json), as_of_json, created_at, method_id, location_json
-            FROM facts WHERE fact_id=? AND project_id=?
-        """, (self.fact_id,getattr(self.db,"project_id",None))).fetchone()
-
-        if not row:
-            ctk.CTkLabel(self, text="Fact not found", text_color="red").pack(pady=20)
+        try:
+            review = fact_source_review(self.db, self.fact_id)
+        except Exception:
+            review = {"sources": [], "matches": [], "reason": "SOURCE_REVIEW_UNAVAILABLE"}
+        canvas = ctk.CTkScrollableFrame(self)
+        canvas.pack(fill="both", expand=True, padx=15, pady=10)
+        fact = review.get("fact")
+        if not fact:
+            self._label(canvas, "Fact or exact project source unavailable.", "#eab25d")
             return
+        self._label(canvas, f"{fact['fact_type']} | {fact['status']}")
+        self._label(canvas, str(fact.get("value_json") or ""))
+        self._label(canvas, "Recorded source inputs — review the original before use.")
+        for source in review["sources"]:
+            location = format_evidence_citation(source["location"])
+            state = "Current registered source" if source["is_current"] else "Historical source (not current)"
+            text = f"{os.path.basename(source['source_path'])} | {state}\n{location}"
+            snippet = source["location"].get("snippet")
+            if snippet:
+                text += f"\n{snippet}"
+            self._source_card(canvas, source, text, source["verified_archive"])
+        if not review["sources"]:
+            self._label(canvas, "No exact source input is recorded. Do not approve.", "#eab25d")
+        self._label(canvas, "Related current sources — review only")
+        self._label(canvas, "Same wording is not proof of identical scope. Different values may require reconciliation; no fact or approval is changed.")
+        if review.get("status") != "REVIEW_ONLY":
+            self._label(canvas, "Matching unavailable for this fact: " + review["reason"], "#eab25d")
+            return
+        count = review["unique_matching_hashes"]
+        self._label(canvas, f"Exact wording in {count} distinct source contents (copied files are not independent evidence).")
+        if review["truncated"]:
+            self._label(canvas, "Review limit reached. Results are not exhaustive.", "#eab25d")
+        for match in review["matches"]:
+            relation = ("Exact wording" if match["relation"] == "EXACT_TEXT" else
+                        "Possible differing value — check scope and units")
+            text = (f"{relation}\n{os.path.basename(match['source_path'])} | "
+                    f"{match['location_label']}\n{match['literal']}")
+            self._source_card(canvas, match, text, True)
 
-        fact_type, subject_id, val_str, as_of_json, created_at, method_id, location_json = row
-        val_str = str(val_str)[:50]
+    def _label(self, parent, text, color=None):
+        kwargs = {"text_color": color} if color else {}
+        ctk.CTkLabel(parent, text=text, wraplength=680, justify="left", anchor="w", **kwargs).pack(fill="x", padx=8, pady=5)
 
-        # Parse evidence location from location_json
-        import json
-        page_no = None
-        bbox = None
-        try:
-            loc = json.loads(location_json) if isinstance(location_json, str) else (location_json or {})
-            if isinstance(loc, dict):
-                page_no = loc.get("page") or loc.get("page_or_slide")
-                bbox = loc.get("bbox")
-        except Exception:
-            pass
+    def _source_card(self, parent, source, text, verified):
+        frame = ctk.CTkFrame(parent)
+        frame.pack(fill="x", padx=8, pady=5)
+        self._label(frame, text)
+        if not verified:
+            self._label(frame, "HOLD: archived original missing or unverified.", "#eab25d")
+            return
+        ctk.CTkButton(frame, text="Open exact archived source",
+            command=lambda s=source: self._open_inspector(s["source_path"], s["page_no"], s["file_version_id"])
+            ).pack(anchor="w", padx=8, pady=(2,8))
 
-        location_label = ""
-        if page_no:
-            location_label = f" page {page_no}"
-            if bbox and isinstance(bbox, (list, tuple)) and len(bbox) >= 4:
-                location_label += f" [{int(bbox[0])},{int(bbox[1])}-{int(bbox[2])},{int(bbox[3])}]"
-
-        # Main Container
-        canvas = ctk.CTkScrollableFrame(self, fg_color="#1a1a1a")
-        canvas.pack(fill="both", expand=True, padx=20, pady=10)
-
-        # --- Node 1: The Fact ---
-        self._draw_node(canvas, "Recorded fact (review lineage)", f"{fact_type}\n{subject_id}\nValue: {val_str}", "green")
-
-        self._draw_arrow(canvas, f"Generated by {method_id}")
-
-        # --- Node 2: The Context (As-Of) ---
-        file_ver_id = None
-        try:
-            as_of = json.loads(as_of_json)
-            if as_of.get("type") == "file":
-                file_ver_id = as_of.get("snapshot_id")
-        except Exception:
-            pass
-
-        if file_ver_id:
-            f_row = self.db.execute("SELECT fv.source_path,fv.file_ext,fv.size_bytes FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=? AND fr.project_id=?", (file_ver_id,getattr(self.db,"project_id",None))).fetchone()
-            if f_row:
-                fname = os.path.basename(f_row[0])
-                content_lines = [f"{fname}", f"{f_row[1]} | {f_row[2]} bytes"]
-                if location_label:
-                    content_lines.append(f"Location:{location_label}")
-                self._draw_node(canvas, "SOURCE FILE (Evidence)", "\n".join(content_lines), "#1f538d")
-
-                # Show full path
-                ctk.CTkLabel(canvas, text=f"Source path: {f_row[0]} | Version: {file_ver_id[:12]}", text_color="gray", font=("Consolas", 10)).pack(pady=(0, 5))
-
-                # Buttons to open source
-                btn_frame = ctk.CTkFrame(canvas, fg_color="transparent")
-                btn_frame.pack(pady=(5, 10))
-
-                btn_open_source = ctk.CTkButton(
-                    btn_frame,
-                    text="Open exact archived source",
-                    height=26,
-                    width=140,
-                    command=lambda fp=f_row[0], p=page_no, v=file_ver_id: self._open_source_file(fp,p,v),
-                )
-                btn_open_source.pack(side="left", padx=5)
-
-                btn_inspector = ctk.CTkButton(
-                    btn_frame,
-                    text=f"File Inspector (p.{page_no})",
-                    height=26,
-                    width=170,
-                    command=lambda fp=f_row[0], p=page_no, v=file_ver_id: self._open_inspector(fp,p,v),
-                )
-                btn_inspector.pack(side="left", padx=5)
-            else:
-                self._draw_node(canvas, "Unknown Source", f"ID: {file_ver_id}", "gray")
-        else:
-             self._draw_node(canvas, "System / Inferred", "No direct file source", "gray")
-
-    def _open_source_file(self, file_path: str, page_no, file_version_id):
-        """Open verified archived evidence, never mutable source path."""
-        panel=self._open_inspector(file_path,page_no,file_version_id)
-        panel.tabview.set("Original Source")
-
-    def _open_inspector(self, file_path: str, page_no, file_version_id):
+    def _open_inspector(self, file_path, page_no, file_version_id):
         from src.ui.panels.file_detail_panel import FileDetailPanel
-        if page_no is not None:
-            try:
-                page_no=int(page_no)
-            except (ValueError,TypeError):
-                page_no=-1
-        return FileDetailPanel(self,self.db,file_path=file_path,page_no=page_no,file_version_id=file_version_id)
-
-    def _draw_node(self, parent, title, content, color):
-        f = ctk.CTkFrame(parent, fg_color=color, corner_radius=10)
-        f.pack(fill="x", padx=50, pady=5)
-
-        ctk.CTkLabel(f, text=title, font=("Arial", 12, "bold"), text_color="white").pack(pady=(10, 5))
-        ctk.CTkLabel(f, text=content, font=("Consolas", 12), text_color="white").pack(pady=(0, 10))
-
-    def _draw_arrow(self, parent, label):
-        ctk.CTkLabel(parent, text="|", font=("Arial", 20, "bold"), text_color="gray").pack()
-        ctk.CTkLabel(parent, text=label, font=("Arial", 10), text_color="gray").pack(pady=(0, 10))
+        from src.application.services.file_inspector_presentation import resolve_inspector_version, verified_inspector_archive
+        from tkinter import messagebox
+        try:
+            row = resolve_inspector_version(self.db, file_path=file_path, file_version_id=file_version_id)
+            verified_inspector_archive(self.db, row)
+        except (ValueError, OSError) as exc:
+            messagebox.showwarning("Source unavailable", str(exc), parent=self)
+            return None
+        panel = FileDetailPanel(self, self.db, file_path=file_path, page_no=page_no, file_version_id=file_version_id)
+        panel.tabview.set("Original Source" if row["file_ext"].lower() == ".pdf" else "Raw Deterministic Extraction")
+        return panel

@@ -22,118 +22,27 @@ import pytest
 SRC_ROOT = Path(__file__).resolve().parent.parent.parent / "src"
 
 
-class TestOpenSourceFilePageAware:
-    """_open_source_file must extract and use EvidenceAnchor page/bbox."""
-
-    def test_extracts_page_from_location_json_string(self):
+class TestExactSourceReview:
+    """The source action now opens exact-version comparison, not live paths."""
+    def test_source_action_uses_exact_review(self):
         from src.ui.widgets.fact_table import FactTable
-        src = inspect.getsource(FactTable._open_source_file)
-        assert 'loc.get("page")' in src or 'loc.get(\'page\')' in src, (
-            "_open_source_file must read page_or_slide from location_json."
-        )
-        assert 'loc.get("page_or_slide")' in src or 'loc.get(\'page_or_slide\')' in src, (
-            "_open_source_file must read page_or_slide alias from location_json."
-        )
+        table = MagicMock()
+        FactTable._open_source_file(table)
+        table._open_lineage.assert_called_once_with()
 
-    def test_extracts_bbox_from_location_json(self):
-        from src.ui.widgets.fact_table import FactTable
-        src = inspect.getsource(FactTable._open_source_file)
-        assert 'loc.get("bbox")' in src or 'loc.get(\'bbox\')' in src, (
-            "_open_source_file must read bbox from location_json for region citations."
-        )
-
-    def test_citation_text_includes_page_and_bbox(self):
-        from src.ui.widgets.fact_table import FactTable
-        src = inspect.getsource(FactTable._open_source_file)
-        assert "cited:" in src.lower() or "citation" in src.lower(), (
-            "_open_source_file status message must include the cited location."
-        )
-
-    def test_pdf_acroread32_page_navigation_attempted(self):
-        from src.ui.widgets.fact_table import FactTable
-        src = inspect.getsource(FactTable._open_source_file)
-        # The method should call _open_pdf_with_page for PDFs with a page number
-        assert "_open_pdf_with_page" in src, (
-            "_open_source_file must delegate PDF page navigation to _open_pdf_with_page."
-        )
-
-    def test_fallback_to_startfile_on_no_pdf_page(self):
-        from src.ui.widgets.fact_table import FactTable
-        src = inspect.getsource(FactTable._open_source_file)
-        assert "os.startfile" in src, (
-            "_open_source_file must fall back to os.startfile when no page nav is applicable."
-        )
-
-
-class TestPdfWithPageHelper:
-    """_open_pdf_with_page must locate Acrobat Reader and attempt page navigation."""
-
-    def test_method_exists(self):
-        from src.ui.widgets.fact_table import FactTable
-        assert hasattr(FactTable, "_open_pdf_with_page"), (
-            "FactTable must expose a static _open_pdf_with_page helper."
-        )
-
-    def test_returns_false_when_no_reader(self):
-        from src.ui.widgets.fact_table import FactTable
-        with patch("src.ui.widgets.fact_table.os.path.isfile", return_value=False):
-            with patch("shutil.which", return_value=None):
-                result = FactTable._open_pdf_with_page("/fake/path.pdf", 3)
-                assert result is False
-
-    def test_calls_acrord32_with_page_flag(self):
-        from src.ui.widgets.fact_table import FactTable
-        fake_reader = r"C:\Fake\AcroRd32.exe"
-        with patch("src.ui.widgets.fact_table.os.path.isfile", return_value=True):
-            with patch("src.ui.widgets.fact_table.subprocess.Popen") as mock_popen:
-                mock_popen.return_value = MagicMock()
-                result = FactTable._open_pdf_with_page(fake_reader, 7)
-                assert result is True
-                mock_popen.assert_called_once()
-                call_args = mock_popen.call_args
-                args_list = call_args[0][0] if call_args[0] else call_args[1].get("args", [])
-                assert "/A" in args_list, "Must pass /A flag for page navigation"
-                assert "page=7" in args_list, "Must pass page number in /A argument"
-
-    def test_returns_false_on_subprocess_exception(self):
-        from src.ui.widgets.fact_table import FactTable
-        fake_reader = r"C:\Fake\AcroRd32.exe"
-        with patch("src.ui.widgets.fact_table.os.path.isfile", return_value=True):
-            with patch("src.ui.widgets.fact_table.subprocess.Popen", side_effect=Exception("boom")):
-                result = FactTable._open_pdf_with_page(fake_reader, 1)
-                assert result is False
-
-
-class TestLineagePopupLocationDisplay:
-    """Lineage popup must show evidence location and provide File Inspector button."""
-
-    def test_lineage_query_selects_location_json(self):
+    def test_lineage_popup_renders_all_recorded_inputs(self):
         from src.ui.widgets.fact_lineage_popup import FactLineagePopup
         src = inspect.getsource(FactLineagePopup.draw_lineage)
-        assert "location_json" in src, (
-            "draw_lineage must SELECT location_json from facts table."
-        )
-
-    def test_lineage_shows_page_in_location_label(self):
-        from src.ui.widgets.fact_lineage_popup import FactLineagePopup
-        src = inspect.getsource(FactLineagePopup.draw_lineage)
-        assert "page_no" in src, (
-            "draw_lineage must parse and display page_no from location_json."
-        )
-
-    def test_lineage_has_inspector_button(self):
-        from src.ui.widgets.fact_lineage_popup import FactLineagePopup
-        src = inspect.getsource(FactLineagePopup.draw_lineage)
-        assert "_open_inspector" in src or "FileDetailPanel" in src, (
-            "draw_lineage must provide a button or callback to open FileDetailPanel."
-        )
+        assert 'review["sources"]' in src
+        assert 'source["location"]' in src
+        assert 'source["verified_archive"]' in src
 
     def test_open_inspector_passes_page_no(self):
         from src.ui.widgets.fact_lineage_popup import FactLineagePopup
         src = inspect.getsource(FactLineagePopup._open_inspector)
-        assert "page_no" in src, (
-            "_open_inspector must accept and forward page_no to FileDetailPanel."
-        )
+        assert "page_no=page_no" in src
+        assert "file_version_id=file_version_id" in src
+        assert "verified_inspector_archive" in src
 
 
 class TestFileDetailPanelPageContext:
@@ -173,6 +82,6 @@ class TestBackwardCompatibility:
         from src.ui.widgets.fact_lineage_popup import FactLineagePopup
         # draw_lineage must handle missing location_json gracefully
         src = inspect.getsource(FactLineagePopup.draw_lineage)
-        assert "except" in src or "location_json" in src, (
+        assert "except" in src or "location" in src, (
             "draw_lineage must handle cases where location_json is missing/None."
         )

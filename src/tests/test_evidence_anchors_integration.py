@@ -438,75 +438,8 @@ class TestHonestMissingAnchorHandling:
 # ---------------------------------------------------------------------------
 
 class TestSourceNavigation:
-    def test_open_source_file_succeeds_for_valid_local_file(self, tmp_path):
-        test_file = tmp_path / "test_spec.pdf"
-        test_file.write_text("dummy pdf content")
-
-        fake_parent = type("Parent", (), {})()
-        fake_db = MagicMock()
-        table = type("FactTable", (), {})()
-        table.selected_fact_id = "fact-1"
-        table.row_by_fact_id = {
-            "fact-1": {"source_path": str(test_file), "location_json": "{}"}
-        }
-        table.lbl_selected = MagicMock()
-
-        with patch("os.startfile") as mock_startfile:
-            from src.ui.widgets.fact_table import FactTable
-            FactTable._open_source_file(table)
-            mock_startfile.assert_called_once_with(str(test_file))
-
-    def test_open_source_file_fails_honestly_for_missing_file(self):
-        fake_parent = type("Parent", (), {})()
-        fake_db = MagicMock()
-        table = type("FactTable", (), {})()
-        table.selected_fact_id = "fact-1"
-        table.row_by_fact_id = {
-            "fact-1": {"source_path": r"C:\nonexistent\file.pdf", "location_json": "{}"}
-        }
-        table.lbl_selected = MagicMock()
-
+    def test_fact_source_action_uses_versioned_review(self):
+        table = MagicMock()
         from src.ui.widgets.fact_table import FactTable
         FactTable._open_source_file(table)
-        assert "not found" in table.lbl_selected.configure.call_args[1]["text"].lower()
-
-    def test_open_source_file_handles_missing_source_path(self):
-        fake_parent = type("Parent", (), {})()
-        fake_db = MagicMock()
-        table = type("FactTable", (), {})()
-        table.selected_fact_id = "fact-1"
-        table.row_by_fact_id = {
-            "fact-1": {"source_path": None, "location_json": "{}"}
-        }
-        table.lbl_selected = MagicMock()
-
-        from src.ui.widgets.fact_table import FactTable
-        FactTable._open_source_file(table)
-        assert "not recorded" in table.lbl_selected.configure.call_args[1]["text"].lower()
-
-    def test_open_source_file_parses_location_json_string(self, tmp_path):
-        test_file = tmp_path / "test.pdf"
-        test_file.write_text("dummy")
-
-        fake_parent = type("Parent", (), {})()
-        fake_db = MagicMock()
-        table = type("FactTable", (), {})()
-        table.selected_fact_id = "fact-1"
-        table.row_by_fact_id = {
-            "fact-1": {
-                "source_path": str(test_file),
-                "location_json": json.dumps({"page": 3}),
-            }
-        }
-        table.lbl_selected = MagicMock()
-        # Provide _open_pdf_with_page so the fake object can call it;
-        # return True to simulate Acrobat Reader page navigation succeeding.
-        from src.ui.widgets.fact_table import FactTable
-        table._open_pdf_with_page = lambda fp, pn: True
-
-        with patch("os.startfile") as mock_startfile:
-            FactTable._open_source_file(table)
-            # When _open_pdf_with_page succeeds, os.startfile must NOT be called
-            mock_startfile.assert_not_called()
-        # Verify the status message includes the cited page
-        assert "page 3" in table.lbl_selected.configure.call_args[1]["text"]
+        table._open_lineage.assert_called_once_with()
