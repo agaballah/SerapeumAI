@@ -473,6 +473,12 @@ class ChatPage(BasePage):
             review_row.pack(fill="x",padx=12,pady=8)
             for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
+        elif sender == "Serapeum" and engineering_work_run:
+            from src.application.services.engineering_dossier import can_draft_clarification
+            if can_draft_clarification(engineering_work_run):
+                ctk.CTkButton(bubble,text="Save clarification draft to Working",
+                    command=lambda r=engineering_work_run:self._export_engineering_dossier(r,project_output="Working",clarification=True)
+                    ).pack(anchor="w",padx=15,pady=8)
         if sender == "Serapeum":
             copy_text = (answer_presentation or {}).get("copy_text") or text
             footer = ctk.CTkFrame(frame, fg_color=Theme.BG_DARKEST)
@@ -558,7 +564,7 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Review not recorded",str(exc),parent=self)
 
-    def _export_engineering_dossier(self,run,*,project_output=None,parent=None):
+    def _export_engineering_dossier(self,run,*,project_output=None,parent=None,clarification=False):
         project_id=getattr(self.controller,"active_project_id",None)
         if project_id!=run.get("project_id"):
             messagebox.showerror("Wrong project","Open the original project before exporting.",parent=parent or self)
@@ -566,10 +572,13 @@ class ChatPage(BasePage):
         try:
             from pathlib import Path
             from src.application.services.engineering_dossier import export_engineering_dossier
-            receipt=export_engineering_dossier(self.controller.db,self.controller.global_db,project_id,run["run_id"],project_output=project_output)
+            receipt=export_engineering_dossier(self.controller.db,self.controller.global_db,project_id,run["run_id"],project_output=project_output,clarification=clarification)
             root=Path(self.controller.db.root_dir)
             folder=(root.parent if project_output else root)/receipt["relative_path"]
-            messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=parent or self)
+            if clarification:
+                messagebox.showinfo("Clarification draft saved",f"Unissued draft, exact sources and evidence saved to:\n{folder/'clarification.txt'}",parent=parent or self)
+            else:
+                messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=parent or self)
         except Exception as exc:
             messagebox.showerror("Dossier not exported",str(exc),parent=parent or self)
 
@@ -620,7 +629,8 @@ class ChatPage(BasePage):
         listings.pack(fill="both",expand=True,padx=10,pady=10)
         rows=self.controller.db.execute("""
           SELECT w.payload_json,r.decision,r.note FROM engineering_work_runs w
-          LEFT JOIN engineering_work_reviews r ON r.run_id=w.run_id
+          LEFT JOIN engineering_work_reviews r ON r.rowid=(SELECT MAX(rr.rowid) FROM engineering_work_reviews rr
+              WHERE rr.run_id=w.run_id AND rr.project_id=w.project_id)
           WHERE w.project_id=? ORDER BY w.created_at DESC LIMIT 100""",(project_id,)).fetchall()
         if not rows:
             ctk.CTkLabel(listings, text="No saved reviews yet. Start an engineering task first.").pack(padx=12,pady=12)
@@ -653,6 +663,13 @@ class ChatPage(BasePage):
                     detail+="\nBefore: "+str(issue.get("before"))+" | After: "+str(issue.get("after"))
                 elif "project_value" in issue:
                     detail+=f"\nPotential conflict: project {issue['project_value']} {issue['unit']}; reference {issue['reference_value']} {issue['unit']}. Unresolved."
+            comparison=run.get("project_source_review") or {}
+            matches=[m for assertion in comparison.get("assertions",[]) for m in assertion.get("matches",[])]
+            matches.sort(key=lambda m:m["relation"]!="POSSIBLE_DIFFERING_VALUE")
+            for m in matches[:30]:
+                detail+=f"\n{m['relation']}: {m['literal']} | {m['source_path']} | {m['location_label']} | {m['file_version_id']} | {m['record_id']}"
+            if len(matches)>30:
+                detail+=f"\n{len(matches)-30} further occurrences in the full exported evidence."
             ctk.CTkLabel(box,text=f"{run.get('phase','')} {run.get('formula_id') or (run.get('request_envelope') or {}).get('deliverable','')} | {result} | {decision or run['state']}\n{note or run.get('reason','Interrupted; no automatic replay')}",wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=8)
             context=run.get("engineering_context") or (run.get("request_envelope") or {}).get("context") or {}
             method=(run.get("request_envelope") or {}).get("method")
@@ -664,6 +681,11 @@ class ChatPage(BasePage):
                 ctk.CTkButton(box,text="Export dossier",command=lambda r=run:self._export_engineering_dossier(r,parent=window)).pack(anchor="w",padx=8,pady=5)
                 ctk.CTkButton(box,text="Save to Deliverables" if decision=="APPROVE" else "Save draft to Working",
                               command=lambda r=run,d="Deliverables" if decision=="APPROVE" else "Working":self._export_engineering_dossier(r,project_output=d,parent=window)).pack(anchor="w",padx=8,pady=5)
+            from src.application.services.engineering_dossier import can_draft_clarification
+            if not decision and can_draft_clarification(run):
+                ctk.CTkButton(box,text="Save clarification draft to Working",
+                    command=lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window,clarification=True)
+                    ).pack(anchor="w",padx=8,pady=5)
             from src.application.services.engineering_quantity_workflow import can_continue_quantity
             if can_continue_quantity(run):
                 ctk.CTkButton(box,text="Continue saved quantity",command=lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True)).pack(anchor="w",padx=8,pady=5)

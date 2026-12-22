@@ -727,6 +727,26 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
         if unit:summary=f"Calculated result: {result['computed_result']} {unit}"
     title="Review required" if proposed else "Work on hold" if state=="HOLD" else "Incomplete engineering work"
     main="\n".join(part for part in (summary,reason) if part)
+    comparison=work.get("project_source_review") or {}
+    related=[]
+    seen=set()
+    for assertion in comparison.get("assertions",[]):
+        for match in assertion.get("matches",[]):
+            key=(match.get("file_version_id"),match.get("record_id"),match.get("char_start"),match.get("relation"))
+            if key not in seen:
+                related.append(match);seen.add(key)
+    if comparison.get("reason")=="POSSIBLE_PROJECT_SOURCE_DISAGREEMENT":
+        group=next((a["matches"] for a in comparison.get("assertions",[])
+                    if any(m.get("relation")=="POSSIBLE_DIFFERING_VALUE" for m in a.get("matches",[]))),[])
+        different=next((m for m in group if m.get("relation")=="POSSIBLE_DIFFERING_VALUE"),None)
+        exact=next((m for m in group if m.get("relation")=="EXACT_TEXT"),None)
+        if exact and different:
+            # Show opposing literal evidence in the main card: fallback text
+            # is otherwise replaced by the structured engineering view.
+            from pathlib import PurePosixPath
+            def location(m):
+                return PurePosixPath(str(m["source_path"]).replace("\\","/")).name+" | "+m["location_label"]
+            main+=f"\n{exact['literal']} ({location(exact)})\n{different['literal']} ({location(different)})"
     holds=list(dict.fromkeys(str(value) for value in (envelope.get("holds") or []) if value))
     if proposed and holds:
         main+="\nOpen checks: "+holds[0]
@@ -765,6 +785,14 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
         loc=" | ".join(str(source[key]) for key in ("standard_title","edition","publisher","path","file_version_id","source_sha256") if source.get(key) is not None)
         sources.append(item("Edition "+str(source.get("edition") or "unconfirmed"),source.get("method_quote") or source.get("excerpt") or "Selected reference locator.",loc))
     section("Project and reference sources",sources)
+    if related:
+        related.sort(key=lambda m:m.get("relation")!="POSSIBLE_DIFFERING_VALUE")
+        detail_items=[item("Possible differing value" if m.get("relation")=="POSSIBLE_DIFFERING_VALUE" else "Exact wording",
+            m.get("literal",""), " | ".join(str(m.get(k,"")) for k in
+            ("source_path","location_label","file_version_id","record_id","char_start","char_end"))) for m in related[:20]]
+        if len(related)>20:detail_items.append(item("Full saved record",f"{len(related)} occurrences. Open saved review for full evidence."))
+        section("Current related source assertions",detail_items,"Review only; shared wording does not establish scope or governing authority.")
+
     checks=[]
     for check in envelope.get("checks") or []:
         if isinstance(check,dict):

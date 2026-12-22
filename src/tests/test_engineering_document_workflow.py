@@ -331,7 +331,17 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
         assert "Exact wording" in response["answer"]
         saved=json.loads(db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()[0])
         assert saved["project_source_review"]==work["project_source_review"]
+        from src.application.services.engineering_dossier import export_engineering_dossier,can_draft_clarification
+        from src.application.services.chat_answer_presentation import build_engineering_presentation
+        from src.application.services.project_backup import create_backup,restore_backup
+        import csv
+        proposed=export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Working")
+        assert json.loads((root/proposed["relative_path"]/"dossier.json").read_bytes())["project_source_review"]==work["project_source_review"]
         assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Evidence reviewed")["decision"]=="APPROVE"
+        delivered=export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Deliverables")
+        with (root/delivered["relative_path"]/"dossier.csv").open(encoding="utf-8-sig",newline="") as f:
+            exported=[json.loads(r[2]) for r in csv.reader(f) if r[0]=="project_source_review" and r[1] in ("1.1","1.2")]
+        assert {m["file_version_id"] for m in exported}=={first,second}
         # Corruption in the other matching source prevents approval even
         # though the selected source's hash remains intact.
         selected=work["inputs"][0]["file_version_id"]
@@ -351,5 +361,43 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
         matches=held["engineering_work_run"]["project_source_review"]["assertions"][0]["matches"]
         assert {m["file_version_id"] for m in matches}=={first,changed}
         assert len(db.execute("SELECT * FROM engineering_work_reviews").fetchall())==1
+        with pytest.raises(ValueError,match="changed"):
+            export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Deliverables")
+        held_work=held["engineering_work_run"]
+        card=build_engineering_presentation(held_work,held["answer"])
+        assert "900 mm" in card["main_answer_text"] and "1000 mm" in card["main_answer_text"]
+        assert any(s["title"]=="Current related source assertions" for s in card["sections"])
+        assert can_draft_clarification(held_work)
+        with pytest.raises(ValueError,match="Working"):
+            export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Deliverables",clarification=True)
+        with pytest.raises(ValueError,match="proposed"):
+            export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working")
+        draft=export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)
+        assert draft["status"]=="DRAFT_CLARIFICATION_NOT_ISSUED" and draft["relative_path"].startswith("Working/")
+        path=root/draft["relative_path"]
+        text=(path/"clarification.txt").read_text(encoding="utf-8")
+        assert "900 mm" in text and "1000 mm" in text and "NOT ISSUED" in text
+        assert "Page 1" in text and "Paragraph 1" in text and first in text and changed in text
+        assert hashlib.sha256((path/"clarification.txt").read_bytes()).hexdigest()==draft["sha256"]["clarification.txt"]
+        assert json.loads((path/"dossier.json").read_bytes())["project_source_review"]==held_work["project_source_review"]
+        assert export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)==draft
+        # Exact saved project backup, displaced original folder, and restore:
+        # no re-import, no added approval, same draft identity.
+        backups=tmp_path/"backups";backups.mkdir()
+        saved=create_backup(root,db.db_path,backups)
+        db.close_all_connections()
+        root.rename(tmp_path/"displaced")
+        restore_backup(saved,root)
+        restored=DatabaseManager(str(root/".serapeum"),project_id="offline")
+        try:
+            assert export_engineering_dossier(restored,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)==draft
+            assert (root/draft["relative_path"]/"clarification.txt").read_text(encoding="utf-8")==text
+            docx(spec,"Door D-01 clear width: shall be 1100 mm.")
+            intake(restored,spec)
+            with pytest.raises(ValueError,match="changed"):
+                export_engineering_dossier(restored,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)
+            assert (root/draft["relative_path"]/"clarification.txt").read_text(encoding="utf-8")==text
+        finally:
+            restored.close_all_connections()
     finally:
         db.close_all_connections();global_db.close_all_connections()

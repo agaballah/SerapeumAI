@@ -87,11 +87,18 @@ def test_exact_version_inspector_worker(tmp_path):
         db.close_all_connections()
 
 def test_lineage_clickthrough_has_exact_version_contract():
-    source=Path("src/ui/widgets/fact_lineage_popup.py").read_text(encoding="utf-8")
-    assert "file_version_id=file_version_id" in source
-    assert "v=file_ver_id" in source
-    assert "os.startfile" not in source
-    assert 'panel.tabview.set("Original Source")' in source
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock,patch
+    from src.ui.widgets.fact_lineage_popup import FactLineagePopup
+    popup=SimpleNamespace(_label=MagicMock(),_open_inspector=MagicMock())
+    record={"source_path":"drawing.pdf","page_no":3,"file_version_id":"exact-version"}
+    with patch("src.ui.widgets.fact_lineage_popup.ctk.CTkFrame"), patch("src.ui.widgets.fact_lineage_popup.ctk.CTkButton") as button:
+        FactLineagePopup._source_card(popup,object(),record,"Source",True)
+        button.call_args.kwargs["command"]()
+        popup._open_inspector.assert_called_once_with("drawing.pdf",3,"exact-version")
+        button.reset_mock()
+        FactLineagePopup._source_card(popup,object(),record,"Missing source",False)
+        button.assert_not_called()
 
 
 def test_real_dxf_worker_raw_evidence_no_unregistered_builder(tmp_path):
