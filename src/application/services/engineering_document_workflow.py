@@ -12,6 +12,7 @@ from src.application.services.engineering_request import EngineeringRequest
 from src.application.services.engineering_context import get_engineering_context,validate_current_context,require_same_context
 from src.application.services.engineering_quantity_workflow import project_phases,_validate_bound_inputs
 from src.application.services.file_inspector_presentation import verified_inspector_archive
+from src.application.services.fact_source_review import compare_selected_block
 from src.application.services.procedure_catalog import resolve_clause,status as procedure_status
 from src.reference_service.reference_manager import ReferenceManager
 
@@ -248,13 +249,15 @@ def _review_method_role(method):
 def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
     task=EngineeringRequest(db,project_id,query,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
                             deliverable="Exact current project and selected reference excerpts",allowed_tools=(),max_calls=0)
-    ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None;proposal=None
+    ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None;proposal=None;source_review=None
     explicit=governing_reference is not None
     reference_roles={}
     def finish(state,reason):
         payload={"run_id":task.run_id,"project_id":project_id,"engineering_context":ctx,"phase":(ctx or {}).get("stage"),
                  "formula_id":"U01 requirement review","state":state,"reason":reason,"inputs":inputs,"references":refs,
                  "model_proposal":proposal,"tool_results":[],"result":result if state=="PROPOSED" else None,"can_govern_truth":False}
+        if source_review is not None:
+            payload["project_source_review"]=source_review
         if explicit:
             payload["reference_roles"]=reference_roles
         task.finish(state,payload,classification="REQUIREMENT_EVIDENCE_REVIEW_ONLY" if state=="PROPOSED" else "UNRESOLVED",
@@ -269,6 +272,29 @@ def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_refer
             if task.data.get("authority_holds"):
                 answer+="\nProfessional applicability unresolved: "+"; ".join(task.data["authority_holds"])
         citations=[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"],"authority":"support_only"} for x in inputs]
+        if source_review is not None:
+            # The HOLD is itself useful: expose the conflicting observation
+            # and both source locations rather than hiding the evidence.
+            answer+="\n\nNative source comparison (review only; not proof of identical scope):"
+            seen=set()
+            matches=[]
+            for assertion in source_review["assertions"]:
+                for m in assertion["matches"]:
+                    key=(m["file_version_id"],m["record_id"],m["char_start"],m["relation"])
+                    if key not in seen:
+                        seen.add(key);matches.append(m)
+            matches.sort(key=lambda m:m["relation"]!="POSSIBLE_DIFFERING_VALUE")
+            for m in matches[:20]:
+                label="Possible different value" if m["relation"]=="POSSIBLE_DIFFERING_VALUE" else "Exact wording"
+                answer+=f"\n{label}: {m['literal']} | {m['source_path']} | {m['location_label']}"
+                citations.append({"source_path":m["source_path"],"file_version_id":m["file_version_id"],
+                    "location":m["location_label"],"page_no":m["page_no"],"record_id":m["record_id"],
+                    "authority":"support_only"})
+            if len(matches)>20:
+                answer+=f"\n{len(matches)-20} further occurrences in the saved review."
+            unavailable=list(dict.fromkeys(h["source_path"] for a in source_review["assertions"] for h in a.get("coverage_holds",[])))
+            if unavailable:
+                answer+="\nRelated source unavailable or unverified: "+"; ".join(unavailable[:10])
         citations.extend({"source_path":r["source_path"],"file_version_id":r["file_version_id"],"location":r["path"],
                           "edition":r["edition"],"authority":"support_only"} for r in refs)
         return {"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,
@@ -332,6 +358,11 @@ def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_refer
                    "archive_relpath":row["archive_relpath"],"source_sha256":row["sha256"],"classification":"NATIVE_SOURCE_UNCERTIFIED"})
     try:
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,reference,target="U01")
+        source_review=compare_selected_block(db,project_id,inputs[0])
+        if source_review["status"]!="REVIEW_ONLY":
+            reasons={"POSSIBLE_PROJECT_SOURCE_DISAGREEMENT":"Project sources contain a possible differing value. Resolve scope, revision and authority before using the requirement.",
+                     "RELATED_SOURCE_COMPARISON_INCOMPLETE":"Related current native source comparison is incomplete. Review the sources before using the requirement."}
+            return finish("HOLD",reasons.get(source_review["reason"],"Select a narrower, exact current native project assertion before reviewing the requirement."))
         method=procedure_status(db,global_db,project_id,"U01")
         holds=list(method["holds"])
         if explicit:
@@ -346,6 +377,8 @@ def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_refer
         task.advance("EXECUTING")
         result=_requirement_issue(row["text"],reference["method_quote"])
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,reference,target="U01")
+        if compare_selected_block(db,project_id,inputs[0])!=source_review:
+            raise ValueError("Related project source evidence changed during requirement review.")
         if explicit and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=reference_roles["method"]:
             raise ValueError("Review method changed during the requirement check.")
         task.advance("CHECKED",checks=[{"check":"exact current project block/selected reference edition and hash","status":"PASS"},
@@ -365,16 +398,19 @@ def review_requirement_workflow(db,global_db,project_id,run_id,decision,note):
     work=json.loads(row[1]);ctx=work.get("engineering_context")
     if work.get("request_envelope",{}).get("journey")!="U01":
         raise ValueError("Wrong workflow")
-    if decision=="APPROVE":
-        if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
-            raise ValueError("Engineering context changed; review again")
-        _validate_bound_inputs(db,global_db,project_id,ctx,work["inputs"],work["references"][0],target="U01")
-        if work.get("reference_roles") and _review_method_role(
-            procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
-            raise ValueError("Review method changed; regenerate the requirement review.")
-        if _requirement_issue(work["inputs"][0]["quote"],work["references"][0]["method_quote"])!=work["result"]:
-            raise ValueError("Requirement comparison result changed")
     with db.transaction() as conn:
+        if decision=="APPROVE":
+            if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
+                raise ValueError("Engineering context changed; review again")
+            _validate_bound_inputs(db,global_db,project_id,ctx,work["inputs"],work["references"][0],target="U01")
+            if work.get("reference_roles") and _review_method_role(
+                procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
+                raise ValueError("Review method changed; regenerate the requirement review.")
+            current=compare_selected_block(db,project_id,work["inputs"][0])
+            if current["status"]!="REVIEW_ONLY" or current!=work.get("project_source_review"):
+                raise ValueError("Related project source evidence changed or is incomplete; regenerate the requirement review.")
+            if _requirement_issue(work["inputs"][0]["quote"],work["references"][0]["method_quote"])!=work["result"]:
+                raise ValueError("Requirement comparison result changed")
         if decision=="APPROVE":require_same_context(conn,project_id,ctx)
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
                      (run_id,project_id,decision,str(note).strip(),db._ts()))

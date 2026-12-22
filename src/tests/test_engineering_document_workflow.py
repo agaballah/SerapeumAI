@@ -206,9 +206,22 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         assert missing["state"]=="HOLD" and "Several source candidates" in missing["reason"]
         invalid=run_mounted_chat_query(controller(Planner(True)),query)["engineering_work_run"]
         assert invalid["state"]=="HOLD" and not invalid["result"] and not invalid["references"]
-        picked=run_mounted_chat_query(controller(Planner()),query)["engineering_work_run"]
-        assert picked["state"]=="PROPOSED" and picked["inputs"][0]["source_sha256"]==old_project
+        response=run_mounted_chat_query(controller(Planner()),query)
+        picked=response["engineering_work_run"]
+        assert picked["state"]=="HOLD" and picked["inputs"][0]["source_sha256"]==old_project
         assert picked["references"][0]["edition"]=="2024"
+        assert picked["project_source_review"]["reason"]=="POSSIBLE_PROJECT_SOURCE_DISAGREEMENT"
+        related=picked["project_source_review"]["assertions"][0]["matches"]
+        assert {m["relation"] for m in related}=={"EXACT_TEXT","POSSIBLE_DIFFERING_VALUE"}
+        assert "50 MPa" in response["answer"] and "25 MPa" in response["answer"]
+        with pytest.raises(ValueError,match="Related project source evidence changed"):
+            review_requirement_workflow(db,global_db,"offline",earlier["run_id"],"APPROVE","Old comparison")
+        with pytest.raises(ValueError,match="No proposed"):
+            review_requirement_workflow(db,global_db,"offline",picked["run_id"],"APPROVE","Ignore disagreement")
+        replace(db,other,"Concrete strength requirement: 25 MPa.")
+        resolved=run_mounted_chat_query(controller(Planner()),query)["engineering_work_run"]
+        assert resolved["state"]=="PROPOSED" and resolved["project_source_review"]["status"]=="REVIEW_ONLY"
+        assert review_requirement_workflow(db,global_db,"offline",resolved["run_id"],"APPROVE","Reviewed matching source evidence")["decision"]=="APPROVE"
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         assert source.read_text()=="Concrete strength requirement: 25 MPa."
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
@@ -281,3 +294,62 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
         assert stale_code["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
     finally:db.close_all_connections();global_db.close_all_connections()
+
+
+def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_path):
+    from src.tests.test_fact_source_review import pdf,docx,intake,LINE,DIFFERENT
+    from src.compliance.standards_db import StandardsDatabase
+    from src.reference_service.reference_manager import ReferenceManager
+    root=tmp_path/"project";root.mkdir()
+    drawing=root/"Door schedule.pdf"
+    spec=root/"Specification.docx"
+    first=pdf(drawing,[LINE])
+    second=docx(spec,LINE)
+    db=run_ingest(root,[drawing,spec])
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    class Planner:
+        def chat_json(self,*,user,**kwargs):
+            data=json.loads(user)
+            key=next(k for k,v in data["project_choices"].items() if LINE in v["text"])
+            return {"project_token":key,"reference_token":next(iter(data["selected_reference_choices"]))}
+    try:
+        standard=tmp_path/"standard.txt";standard.write_text(LINE,encoding="utf-8")
+        ref=StandardsDatabase(global_db.db_path).import_reference_document(standard,
+            code="Synthetic door requirement",edition="1",region="Test",publisher="Synthetic issuer",source_type="CODE",share_confirmed=True)
+        refs=ReferenceManager(db);selection=refs.create_set("Selected",meta={"project_id":"offline"})
+        refs.pin_standard("offline",selection["id"],global_db,ref["standard_id"])
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        controller=SimpleNamespace(active_project_id="offline",db=db,
+            orchestrator=AgentOrchestrator(db=db,llm=Planner(),rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+        query="Find applicable requirement in the project and selected code: Door D-01 clear width"
+        response=run_mounted_chat_query(controller,query)
+        work=response["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        sources=work["project_source_review"]["assertions"][0]["matches"]
+        assert {m["file_version_id"] for m in sources}=={first,second}
+        assert {m["location_label"] for m in sources}=={"Page 1","Paragraph 1"}
+        assert "Exact wording" in response["answer"]
+        saved=json.loads(db.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()[0])
+        assert saved["project_source_review"]==work["project_source_review"]
+        assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Evidence reviewed")["decision"]=="APPROVE"
+        # Corruption in the other matching source prevents approval even
+        # though the selected source's hash remains intact.
+        selected=work["inputs"][0]["file_version_id"]
+        counterpart=second if selected==first else first
+        archived=verified_inspector_archive(db,resolve_inspector_version(db,file_version_id=counterpart))
+        preserved=archived.read_bytes();archived.write_bytes(b"corrupt")
+        with pytest.raises(ValueError,match="Related project source evidence changed"):
+            review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Ignore missing source")
+        archived.write_bytes(preserved)
+        changed=docx(spec,DIFFERENT)
+        intake(db,spec)
+        with pytest.raises(ValueError,match="changed"):
+            review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Obsolete comparison")
+        held=run_mounted_chat_query(controller,query)
+        assert held["engineering_work_run"]["state"]=="HOLD",held
+        assert "900 mm" in held["answer"] and "1000 mm" in held["answer"]
+        matches=held["engineering_work_run"]["project_source_review"]["assertions"][0]["matches"]
+        assert {m["file_version_id"] for m in matches}=={first,changed}
+        assert len(db.execute("SELECT * FROM engineering_work_reviews").fetchall())==1
+    finally:
+        db.close_all_connections();global_db.close_all_connections()

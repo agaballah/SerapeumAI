@@ -142,3 +142,39 @@ def test_source_button_passes_exact_version_and_refuses_corruption():
             assert FactLineagePopup._open_inspector(fake,"original.pdf",3,"exact-version") is None
             warning.assert_called_once()
         panel.assert_not_called()
+
+
+def test_rebuild_retains_exact_human_decision_and_changed_evidence_requires_review(tmp_path):
+    from src.domain.facts.repository import FactRepository
+    from src.engine.builders.document_builder import DocumentBuilder
+    from src.domain.facts.models import FactStatus
+    root=tmp_path/"project"
+    root.mkdir()
+    p=root/"Spec.pdf"
+    digest=pdf(p,["SCHEDULE",LINE])
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Project",root=str(root))
+    try:
+        intake(db,p)
+        repo=FactRepository(db)
+        def claim():
+            return next(f for f in DocumentBuilder(db).build("offline",digest)
+                        if f.fact_type=="document.requirement")
+        original=claim()
+        fid=original.fact_id
+        assert repo.certify_fact(fid)
+        repo.save_facts([claim()])
+        assert db.execute("SELECT status FROM facts WHERE fact_id=?",(fid,)).fetchone()[0]=="HUMAN_CERTIFIED"
+        assert repo.reject_fact(fid)
+        repo.save_facts([claim()])
+        assert db.execute("SELECT status FROM facts WHERE fact_id=?",(fid,)).fetchone()[0]=="REJECTED"
+        changed=claim()
+        changed.inputs[0].location["snippet"]="Different exact input"
+        assert changed.status==FactStatus.VALIDATED
+        repo.save_facts([changed])
+        assert db.execute("SELECT status FROM facts WHERE fact_id=?",(fid,)).fetchone()[0]=="CANDIDATE"
+        repo.save_facts([changed])
+        assert db.execute("SELECT status FROM facts WHERE fact_id=?",(fid,)).fetchone()[0]=="CANDIDATE"
+        assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+    finally:
+        db.close_all_connections()

@@ -1086,7 +1086,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
             if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1" or os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium":
                 if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium":
-                    with sqlite3.connect(db) as check:
+                    with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as check:
                         raw=check.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
                         assert len(raw)==2
                         for (md,) in raw:

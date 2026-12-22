@@ -48,6 +48,8 @@ class FactLineagePopup(ctk.CTkToplevel):
         self._label(canvas, f"Exact wording in {count} distinct source contents (copied files are not independent evidence).")
         if review["truncated"]:
             self._label(canvas, "Review limit reached. Results are not exhaustive.", "#eab25d")
+        for hold in review.get("coverage_holds",[]):
+            self._label(canvas, f"HOLD: related source unavailable or unverified — {os.path.basename(hold['source_path'])}", "#eab25d")
         for match in review["matches"]:
             relation = ("Exact wording" if match["relation"] == "EXACT_TEXT" else
                         "Possible differing value — check scope and units")

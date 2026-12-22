@@ -43,6 +43,8 @@ def _native_location(row):
         return f"Page {row['page_no']}"
     if ext == ".docx" and meta.get("evidence_quality") == "NATIVE_LOGICAL" and meta.get("location_kind") == "paragraph":
         return meta.get("location") or None
+    if ext in (".txt", ".md", ".log") and meta.get("source_type") == "text" and meta.get("extractor") == "text-extractor-v1":
+        return "Native text"
     return None
 
 
@@ -130,6 +132,10 @@ def fact_source_review(db, fact_id):
         result["reason"] = "NO_CURRENT_EXACT_NATIVE_ASSERTION"
         return result
 
+    return _compare_assertion(db, project, seed, result, cache)
+
+
+def _compare_assertion(db, project, seed, result, cache):
     numeric = _NUMERIC.fullmatch(seed)
     label = numeric.group("label") if numeric else seed
     # A search prefilter only; final matching is exact on full line.
@@ -138,21 +144,20 @@ def fact_source_review(db, fact_id):
         result["reason"] = "NO_SEARCHABLE_LITERAL"
         return result
     rows = db.execute("""
-        SELECT p.*, fv.source_path, fv.file_ext, fv.sha256, fv.archive_relpath, fr.file_id
+        SELECT p.*, fv.source_path, fv.file_ext, fv.sha256, fv.archive_relpath, fr.file_id, er.status AS extraction_status
         FROM pdf_pages p JOIN file_versions fv ON fv.file_version_id=p.file_version_id
         JOIN file_registry fr ON fr.file_id=fv.file_id
         JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
-        JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs
+        LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs
                                              WHERE file_version_id=fv.file_version_id)
-        WHERE fr.project_id=? AND er.status='SUCCESS' AND fv.file_ext IN ('.pdf','.docx')
+        WHERE fr.project_id=? AND fv.file_ext IN ('.pdf','.docx','.txt','.md','.log')
           AND instr(p.text_content,?)>0 ORDER BY fv.source_path,p.page_no LIMIT ?
         """, (project, token, _MAX_RECORDS + 1)).fetchall()
     result["truncated"] = len(rows) > _MAX_RECORDS
+    coverage_holds = []
     for raw in rows[:_MAX_RECORDS]:
         row = dict(raw)
         loc = _native_location(row)
-        if not loc:
-            continue
         for literal, start, end in _lines(row["text_content"]):
             line = _normal(literal)
             relation = None
@@ -164,19 +169,91 @@ def fact_source_review(db, fact_id):
                         and other.group("unit") == numeric.group("unit")
                         and Decimal(other.group("number")) != Decimal(numeric.group("number"))):
                     relation = "POSSIBLE_DIFFERING_VALUE"
-            if not relation or not _verified(db, row, cache):
+            if not relation:
+                continue
+            if not loc or row["extraction_status"] != "SUCCESS" or not _verified(db, row, cache):
+                hold={"source_path": row["source_path"],
+                      "file_version_id": row["file_version_id"],
+                      "record_id": row["page_id"],
+                      "reason": "RELATED_SOURCE_NOT_VERIFIED_NATIVE"}
+                if len(coverage_holds)<_MAX_MATCHES and hold not in coverage_holds:
+                    coverage_holds.append(hold)
+                elif hold not in coverage_holds:
+                    result["truncated"]=True
                 continue
             if len(result["matches"]) >= _MAX_MATCHES:
                 result["truncated"] = True
                 break
             result["matches"].append({
                 "relation": relation, "literal": literal, "char_start": start, "char_end": end,
-                "record_id": row["page_id"], "page_no": row["page_no"], "location_label": loc,
+                "record_id": row["page_id"], "page_no": row["page_no"],
+                "location_label": (f"Line {row['text_content'].count(chr(10),0,start)+1}"
+                                   if loc == "Native text" else loc),
                 "file_version_id": row["file_version_id"], "source_path": row["source_path"],
                 "sha256": row["sha256"], "file_id": row["file_id"],
             })
         if result["truncated"] and len(result["matches"]) >= _MAX_MATCHES:
             break
     result.update(status="REVIEW_ONLY", reason="SOURCE_ASSERTIONS_NOT_PROJECT_APPROVAL",
+                  coverage_holds=coverage_holds,
                   unique_matching_hashes=len({r["sha256"] for r in result["matches"] if r["relation"] == "EXACT_TEXT"}))
     return result
+
+
+def compare_selected_block(db, project_id, selected):
+    """Reconcile only full literals in the exact current selected native block.
+
+    A selected FTS block is not itself a source identity: require the bound
+    current native record and exact archived version before comparing. This
+    result is persisted and re-derived before a requirement review is approved.
+    """
+    out = {"status": "HOLD", "reason": "NO_EXACT_CURRENT_NATIVE_ASSERTION",
+           "assertions": [], "review_only": True}
+    if not project_id or getattr(db, "project_id", None) != project_id:
+        return out
+    row = db.execute("""
+        SELECT b.text AS block_text,b.page_index,p.*,fv.source_path,fv.file_ext,
+               fv.sha256,fv.archive_relpath,fr.file_id,er.status AS extraction_status
+        FROM doc_blocks b JOIN documents d ON d.doc_id=b.doc_id
+        JOIN file_versions fv ON fv.file_version_id=b.file_version_id
+            AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
+        JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+        JOIN pdf_pages p ON p.file_version_id=fv.file_version_id AND p.page_no=b.page_index+1
+        JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs
+                                             WHERE file_version_id=fv.file_version_id)
+        WHERE d.project_id=? AND b.doc_id=? AND b.block_id=? AND b.file_version_id=?
+        AND er.status='SUCCESS'
+        """, (project_id, selected["doc_id"], selected["block_id"], selected["file_version_id"])).fetchone()
+    if not row:
+        return out
+    row = dict(row)
+    cache = {}
+    quote = selected["quote"]
+    if (row["block_text"] != quote or row["sha256"] != selected["source_sha256"]
+            or row["archive_relpath"] != selected["archive_relpath"]
+            or not _native_location(row) or not _verified(db, row, cache)):
+        return out
+    source_lines = {_normal(literal) for literal, _, _ in _lines(row["text_content"])}
+    # Every selected substantive line must be traceable to the native record;
+    # do not reconstruct an assertion from joined fragments or pick just one
+    # favorable line in a multi-clause block.
+    chosen = list(dict.fromkeys(_normal(literal) for literal, _, _ in _lines(quote)
+                                if len(_normal(literal)) >= 12))
+    if not chosen or len(chosen) > 20 or any(line not in source_lines or len(line) >= 500 for line in chosen):
+        out["reason"] = "SELECT_NARROWER_EXACT_NATIVE_CLAUSE"
+        return out
+    for seed in chosen:
+        compared = _compare_assertion(db, project_id, seed,
+            {"status": "HOLD", "matches": [], "review_only": True, "truncated": False}, cache)
+        out["assertions"].append({"assertion": seed, **compared})
+    if any(a["status"] != "REVIEW_ONLY" or a["truncated"] or a.get("coverage_holds")
+           or not any(m["relation"] == "EXACT_TEXT" and m["file_version_id"] == selected["file_version_id"]
+                      and m["record_id"] == row["page_id"] for m in a["matches"])
+           for a in out["assertions"]):
+        out["reason"] = "RELATED_SOURCE_COMPARISON_INCOMPLETE"
+        return out
+    if any(m["relation"] == "POSSIBLE_DIFFERING_VALUE" for a in out["assertions"] for m in a["matches"]):
+        out["reason"] = "POSSIBLE_PROJECT_SOURCE_DISAGREEMENT"
+        return out
+    out.update(status="REVIEW_ONLY", reason="EXACT_TEXT_REVIEW_NO_DETECTED_DIFFERING_VALUE")
+    return out

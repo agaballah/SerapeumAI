@@ -52,30 +52,67 @@ class FactRepository:
 
         with self.db.transaction():
             for fact in facts:
-                # 1. Upsert Fact
-                # We overwrite if ID exists? V02 says immutable? 
-                # Schema has fact_id PK. 
-                # If builder runs twice, it produces same IDs?
-                # Usually we want consistent IDs for same subject.
-                # Let's assume UPSERT for Candidate/Draft status.
-                
-                val_json = None
-                if isinstance(fact.value, (dict, list)):
-                    val_json = json.dumps(fact.value)
-                else:
-                    val_json = str(fact.value) # Fallback?
-                
+                # Rebuilding the exact same source-derived fact must not
+                # erase a human review. A changed assertion or lineage must
+                # return to candidate status rather than inherit a decision.
+                val_json = json.dumps(fact.value) if isinstance(fact.value, (dict, list)) else str(fact.value)
+                as_of_json = json.dumps(fact.as_of)
+                scope_json = json.dumps(fact.scope) if fact.scope is not None else None
+                existing = self.db.execute(
+                    "SELECT * FROM facts WHERE fact_id=?", (fact.fact_id,)).fetchone()
+                status = fact.status.value
+                if existing:
+                    if existing["project_id"] != fact.project_id:
+                        raise ValueError("Fact ID belongs to another project")
+                    reviewed = normalize_rejection_status(existing["status"]) in ("HUMAN_CERTIFIED", "REJECTED")
+                    if reviewed:
+                        def canonical(raw):
+                            try:
+                                return json.dumps(json.loads(raw), sort_keys=True, ensure_ascii=False)
+                            except (ValueError, TypeError):
+                                return raw
+
+                        old_inputs = {(r[0], canonical(r[1]), r[2]) for r in self.db.execute(
+                            "SELECT file_version_id,location_json,input_kind FROM fact_inputs WHERE fact_id=?",
+                            (fact.fact_id,)).fetchall()}
+                        new_inputs = {(i.file_version_id, canonical(json.dumps(i.location)), i.input_kind) for i in fact.inputs}
+                        unchanged = (
+                            existing["fact_type"] == fact.fact_type
+                            and existing["subject_kind"] == fact.subject_kind
+                            and existing["subject_id"] == fact.subject_id
+                            and existing["value_type"] == fact.value_type.value
+                            and canonical(existing["value_json"]) == canonical(val_json)
+                            and existing["method_id"] == fact.method_id
+                            and canonical(existing["as_of_json"]) == canonical(as_of_json)
+                            and canonical(existing["scope_json"]) == canonical(scope_json)
+                            and existing["unit"] == fact.unit
+                            and old_inputs == new_inputs
+                        )
+                        if unchanged:
+                            continue
+                        status = FactStatus.CANDIDATE.value
+                    elif existing["status"] == FactStatus.CANDIDATE.value:
+                        # Re-running a builder is not an explicit validation
+                        # or engineer decision for an existing candidate.
+                        status = FactStatus.CANDIDATE.value
+
                 self.db.execute(
                     """
-                    INSERT OR REPLACE INTO facts 
-                    (fact_id, project_id, fact_type, subject_kind, subject_id, 
-                     value_type, value_json, status, method_id, created_at, updated_at, as_of_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO facts
+                    (fact_id, project_id, fact_type, subject_kind, subject_id,
+                     value_type, value_json, status, method_id, created_at, updated_at, as_of_json,scope_json,unit)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(fact_id) DO UPDATE SET
+                    fact_type=excluded.fact_type,subject_kind=excluded.subject_kind,
+                    subject_id=excluded.subject_id,value_type=excluded.value_type,
+                    value_json=excluded.value_json,value_num=NULL,value_text=NULL,value_bool=NULL,
+                    status=excluded.status,method_id=excluded.method_id,updated_at=excluded.updated_at,
+                    as_of_json=excluded.as_of_json,scope_json=excluded.scope_json,unit=excluded.unit
                     """,
                     (
                         fact.fact_id, fact.project_id, fact.fact_type, fact.subject_kind, fact.subject_id,
-                        fact.value_type.value, val_json, fact.status.value, fact.method_id, 
-                        fact.created_at, fact.updated_at, json.dumps(fact.as_of)
+                        fact.value_type.value, val_json, status, fact.method_id,
+                        fact.created_at, fact.updated_at, as_of_json,scope_json,fact.unit
                     )
                 )
 
