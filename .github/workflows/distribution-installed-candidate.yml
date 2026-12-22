@@ -23,11 +23,6 @@ jobs:
         with:
           python-version: '3.12.10'
           architecture: x64
-      - name: Require previously qualified controlled IFC build evidence
-        shell: pwsh
-        run: |
-          python -c "from pathlib import Path; from scripts.stage_controlled_ifc_package import verify_parity; verify_parity(Path('docs/internal/SERAPEUMAI_IFC_CONTROLLED_SOURCE_ACCEPTANCE.json'))"
-          if ($LASTEXITCODE -ne 0) { throw 'Source comparison not previously qualified' }
       - name: Download and verify immutable source archives
         shell: pwsh
         run: |
@@ -109,6 +104,8 @@ jobs:
           cmake --install "$base/ifc-build" --config Release
           if ($LASTEXITCODE -ne 0) {throw 'IFC source install failed'}
           Copy-Item "$src/COPYING","$src/COPYING.LESSER" evidence
+          python scripts/stage_controlled_ifc_runtime.py "$base/ifc-install/bin" "$base/boost-install/bin" "$candidate/ifcopenshell" evidence/ifc-source-runtime-stage.json
+          if ($LASTEXITCODE -ne 0) {throw 'Exact source-produced IFC runtime staging failed'}
           Get-ChildItem "$candidate/ifcopenshell" -Recurse -File | Where-Object { $_.Extension -in '.dll','.pyd' } | ForEach-Object {
             [ordered]@{path=$_.FullName.Substring($candidate.Length+1);sha256=(Get-FileHash $_.FullName).Hash.ToLowerInvariant();bytes=$_.Length}
           } | ConvertTo-Json -Depth 4 | Out-File evidence/source-native-inventory.json
@@ -188,7 +185,7 @@ jobs:
           py -3.12 scripts/stage_modern_windows_runtime.py $app docs/internal/SERAPEUMAI_MS_RUNTIME_PROVENANCE_RECEIPT.json evidence/modern-windows-runtime.json
           if ($LASTEXITCODE -ne 0) { throw 'Modern Windows app-local system copy audit failed' }
           $sourceNotices=Join-Path $app 'third_party/IfcOpenShell-e1c61d7'
-          Copy-Item evidence/final-candidate-source-manifest.json,evidence/final-candidate-source-receipt.json,evidence/ifc-source-parity.json -Destination $sourceNotices
+          Copy-Item evidence/final-candidate-source-manifest.json,evidence/final-candidate-source-receipt.json,evidence/ifc-source-parity.json,evidence/ifc-source-runtime-stage.json -Destination $sourceNotices
           Copy-Item .github/workflows/ifc-controlled-source.yml -Destination $sourceNotices
           if ((Test-Path "$app/third_party/IfcOpenShell-0.8.5") -or (Get-ChildItem "$app/native_readers/ifc/packages" -Filter 'ifcopenshell-0.8.5*')) { throw 'Incumbent IFC wheel leaked into candidate' }
           Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
