@@ -1,0 +1,124 @@
+{
+  "scope": "EV149 qualified source reader, exact installed package and notices, not GUI/release acceptance",
+  "run": 51083100750,
+  "job": 157733100795,
+  "commit": "e393ffe88d9f124283a5a1d9d0854074315369bd",
+  "original_artifact": {
+    "id": 17561646432,
+    "sha256": "bb5c6337f1bcfc34ea1210d267c811c8dd141d08eef0a1e5764cffe26a2fe446",
+    "bytes": 1094183998,
+    "status": "owner removal requested; contains unchanged public test-model file, not installer"
+  },
+  "replacement_artifact": {
+    "run": 51093769946,
+    "job": 157770378509,
+    "id": 17561573858,
+    "sha256": "b6c40b8466b611b78187726d284c4dd1e74fb49cf2c069c0bf78a958d3d43d17",
+    "bytes": 1259460,
+    "verified_reports": 206,
+    "omitted": 87,
+    "omitted_test_model_bytes": 1117320736
+  },
+  "ifc_parity": {
+    "version": "0.0.0",
+    "schemas": {
+      "IFC2X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X2": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_TC1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD2": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    "publisher_example": "PASS",
+    "status": "PASS",
+    "records": 2540,
+    "independent_ids": 94,
+    "scope": "source-built raw IFC parity only; not product installation or legal clearance",
+    "fixture_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+  },
+  "ifc_native_member_count": 35,
+  "source_bundle": {
+    "source_archive_count": 76,
+    "source_bytes": 369401662,
+    "bundle_bytes": 369435734,
+    "bundle_sha256": "74e2402d10d27ef49d056850a9ddd785d84f4bbb91d489ef6094f066ea982130",
+    "status": "INTERNAL_SOURCE_BUILT_CANDIDATE_NOT_DISTRIBUTED"
+  },
+  "setup": {
+    "bytes": 1247384341,
+    "sha256": "31397391540d032f85596ac2ce6c75309d00da5ded59965bc45b7ac094f06ef7"
+  },
+  "exact_installed_files": 6476,
+  "app_files": 6318,
+  "ocr_files": 132,
+  "runtime_files": 26,
+  "python_notice_scope_rows": 46,
+  "python_missing_notices": 0,
+  "python_unmapped_inputs": 0,
+  "system_copies_omitted": 44,
+  "ocr_transcription": [
+    {
+      "language": "eng",
+      "expected": "REFERENCE 875",
+      "actual": "REFERENCE 875",
+      "fixture_sha256": "4D010D4E2BD7103AD5E7C0BBF1A74A2F747B94BA9173F8F6F87603C113D0E8E6",
+      "language_data_sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2"
+    },
+    {
+      "language": "ara",
+      "expected": "السلام عليكم",
+      "actual": "السلام عليكم",
+      "fixture_sha256": "4B4F688F4914A3747DDDC21DD93795433010C9C8616522094906FDC8271F749F",
+      "language_data_sha256": "E3206D3DC87FD50C24A0FB9F01838615911D25168F4E64415244B67D2BB3E729"
+    }
+  ],
+  "evidence_members": {
+    "ifc-source-parity.json": "2e53a95a3d50fdf2383ad2845c7ad15650294d3a798902dc0f256adb255551a5",
+    "source-native-inventory.json": "2c00f30433e64747fed4c80cca3f0b247576dba56fe5e4fd30f3a413a0708d46",
+    "final-candidate-source-manifest.json": "b66bdb00add5325e2233a667ecfbf9e8db1bd7e9f27cabd2f23929ab628b680e",
+    "combined-managed-payload.json": "4595ed8a467f616634af8c28e6a5979b58826751ca76babe7aae5f0be81d6fba",
+    "python-notice-receipt.json": "ee35d27c2e612c7af3660d1c69f1ed07f5ee4276fd210071bcf33dcac4cb1e56",
+    "modern-windows-runtime.json": "1b15ec6a9b45a6e17178cf3dffc66446fa9d540e8cb6b56a09a51275083a0d58",
+    "combined-ocr-transcription.json": "96e2eca646b04c99c4df1f7bd548924d953fadc769e6c5bda5cbf31ffd5e3658"
+  },
+  "open": [
+    "Actual installed source-reader raw/UI and independent recovery",
+    "Combined local model engineering journey and scoped uninstall in this candidate",
+    "Clean disconnected engineer Windows trial",
+    "Owner license terms/release authorization"
+  ]
+}

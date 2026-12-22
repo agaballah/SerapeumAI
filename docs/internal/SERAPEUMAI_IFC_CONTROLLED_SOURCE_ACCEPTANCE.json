@@ -1,0 +1,51 @@
+{
+  "version": "0.0.0",
+  "schemas": {
+    "IFC2X3": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X1": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X2": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X3_TC1": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X3_ADD1": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X3": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "IFC4X3_ADD2": [
+      1.0,
+      2.0,
+      3.0
+    ]
+  },
+  "publisher_example": "PASS",
+  "status": "PASS",
+  "records": 2540,
+  "independent_ids": 94,
+  "scope": "source-built raw IFC parity only; not product installation or legal clearance",
+  "fixture_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+}
