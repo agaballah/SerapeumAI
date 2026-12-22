@@ -1,6 +1,6 @@
 # Clean offline Windows acceptance
 
-**Current MVP status: pending.** A hosted Windows build, portable smoke, installed OCR probe or historic v0.3 colleague test does not prove a clean offline user machine. The historical frozen v0.3 workflow and its package are separate from this gate. Do not dispatch the historical workflow or rebuild an EXE just to refresh documentation.
+**Current MVP status: pending.** The full [hosted Windows installed runtime and quantity/restore proof](https://github.com/agaballah/SerapeumAI/actions/runs/51055882748) passed with actual local CPU inference, exact source, four tool calls and stage review; it does not prove a physically clean disconnected user machine. A historic v0.3 colleague test is not current acceptance. The historical frozen v0.3 workflow and its package are separate from this gate. Do not dispatch the historical workflow or rebuild an EXE just to refresh documentation.
 
 ## Entry conditions
 
