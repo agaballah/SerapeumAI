@@ -1,0 +1,11 @@
+{
+  "source_archive_count": 70,
+  "source_bytes": 173338807,
+  "bundle_bytes": 173370081,
+  "bundle_sha256": "2b8194fb8720949f809459f802304a9fdd2bbe0508da7e786c1a7e4d0fa6f999",
+  "status": "INCOMPLETE_INTERNAL_CANDIDATE_NOT_DISTRIBUTED",
+  "scope": "After disposable cloud cache reset, fetched all 70 exact source archives from repository manifest; every archive validated, ZIP read back. Built second ZIP from restored cache; byte hash identical. Not a final source package or public upload.",
+  "repeat_sha256": "2b8194fb8720949f809459f802304a9fdd2bbe0508da7e786c1a7e4d0fa6f999",
+  "prior_ev145_bundle_sha256": "b3a57d26f2a7422c86eee3f3921a708ed57cfd27ce8ee15998e281b53014bc21",
+  "reason_for_new_zip_hash": "Fixed ZIP timestamp/file metadata now deterministic; all exact archive member inputs unchanged."
+}

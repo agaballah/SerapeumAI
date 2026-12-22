@@ -6,6 +6,11 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import zipfile
+import urllib.request
+import tempfile
+import shutil
+from urllib.parse import urlparse
+from concurrent.futures import ThreadPoolExecutor
 
 def sha(p):
     with p.open("rb") as f:
@@ -17,21 +22,61 @@ def checked_relative(name):
         raise ValueError(f"Unsafe path {name!r}")
     return Path(*p.parts)
 
-def build(manifest,cache,output):
+def restore_input(row,cache):
+    """Reconstruct a disposable build cache from the exact public source manifest."""
+    p=cache/checked_relative(row["path"])
+    if p.exists():
+        return
+    url=row["url"]
+    parsed=urlparse(url)
+    if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError(f"Unexpected source origin: {url}")
+    p.parent.mkdir(parents=True,exist_ok=True)
+    temp=None
+    try:
+        with tempfile.NamedTemporaryFile(dir=p.parent,prefix=".source-",delete=False) as f:
+            temp=Path(f.name)
+            count=0
+            with urllib.request.urlopen(url,timeout=90) as response:
+                if urlparse(response.geturl()).scheme!="https":
+                    raise ValueError("Unexpected non-HTTPS source redirect")
+                while chunk:=response.read(1024*1024):
+                    count+=len(chunk)
+                    if count>row["bytes"]:raise ValueError("Source exceeds manifest size")
+                    f.write(chunk)
+        if temp.stat().st_size!=row["bytes"] or sha(temp)!=row["sha256"]:
+            raise ValueError(f"Restored source mismatch: {row['path']}")
+        temp.replace(p)
+    finally:
+        if temp is not None and temp.exists():temp.unlink()
+
+
+def build(manifest,cache,output,*,download_missing=False):
     data=json.loads(manifest.read_text(encoding="utf-8"))
     rows=data["archives"]
     if not rows or len({r["path"] for r in rows})!=len(rows):
         raise ValueError("Empty or duplicate archive manifest")
     if output.exists(): raise FileExistsError(output)
+    if download_missing:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(lambda row:restore_input(row,cache),rows))
     for row in rows:
         p=cache/checked_relative(row["path"])
         if not p.is_file() or p.is_symlink() or p.stat().st_size!=row["bytes"] or sha(p)!=row["sha256"]:
             raise ValueError(f"Source archive missing or mismatched: {row['path']}")
+    def member(name):
+        # Fixed metadata makes rebuilds of identical source inputs deterministic.
+        info=zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0))
+        info.compress_type=zipfile.ZIP_STORED
+        info.create_system=3
+        info.external_attr=0o100644<<16
+        return info
     with zipfile.ZipFile(output,"x",compression=zipfile.ZIP_STORED,allowZip64=True) as archive:
-        archive.writestr("SOURCE_MANIFEST.json",manifest.read_bytes())
-        archive.writestr("README.txt","Internal candidate source bundle. Review SOURCE_MANIFEST.json for exact supplier sources, scope, open items and status. Not approved for delivery or distribution.\n")
+        archive.writestr(member("SOURCE_MANIFEST.json"),manifest.read_bytes())
+        archive.writestr(member("README.txt"),"Internal candidate source bundle. Review SOURCE_MANIFEST.json for exact supplier sources, scope, open items and status. Not approved for delivery or distribution.\n")
         for row in rows:
-            archive.write(cache/checked_relative(row["path"]),row["path"])
+            with archive.open(member(row["path"]),"w",force_zip64=True) as dst,(cache/checked_relative(row["path"])).open("rb") as src:
+                shutil.copyfileobj(src,dst,1024*1024)
     # Read back every member's exact bytes, no assumption based on zip success.
     with zipfile.ZipFile(output) as archive:
         for row in rows:
@@ -43,5 +88,6 @@ def build(manifest,cache,output):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for v in ("manifest","cache","output"):p.add_argument(v,type=Path)
+    p.add_argument("--download-missing",action="store_true",help="Developer/build environment only; reconstruct source cache from manifest")
     args=p.parse_args()
-    print(json.dumps(build(args.manifest,args.cache,args.output),indent=2))
+    print(json.dumps(build(args.manifest,args.cache,args.output,download_missing=args.download_missing),indent=2))
