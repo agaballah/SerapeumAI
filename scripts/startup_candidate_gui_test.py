@@ -2459,7 +2459,13 @@ def one_cycle(cycle):
             if reference_gui:
                 exercise_reference_gui(proc,main,db,cycle)
                 jobs=wait(lambda:inspect_synced(db),'reference queue settled',60)
-                if document_workflow_gui:
+                if managed_gui:
+                    # The previous installed run already proved U01/U02, intake
+                    # and exact persisted receipts. Focus this lane on the one
+                    # missing capability: no-model HOLD -> real model -> restore.
+                    assert cycle=="first" and quantity_hold_gui
+                    prove_quantity_hold_in_chat(proc,main,db)
+                elif document_workflow_gui:
                     if cycle=="first":
                         document_workflow_review(proc,main,db,"U01")
                         if quantity_hold_gui:prove_quantity_hold_in_chat(proc,main,db)
@@ -2495,8 +2501,9 @@ def one_cycle(cycle):
             if schedule_fixtures:
                 exercise_schedule_gui(proc,main,db,cycle)
             if cycle=="first":
-                exercise_auto_intake(main,db)
-                if document_workflow_gui:document_workflow_review(proc,main,db,"U02")
+                if not managed_gui:
+                    exercise_auto_intake(main,db)
+                    if document_workflow_gui:document_workflow_review(proc,main,db,"U02")
             else:
                 time.sleep(7)
                 assert inspect_synced(db)==jobs, "Reopening caused duplicate intake jobs"
@@ -2556,45 +2563,56 @@ backup_parent=evidence.parent/"UI_Backups"
 backup_parent.mkdir(exist_ok=True)
 first = one_cycle("first")
 before = inspect(first)
-if sync_test:
-    seed_interrupted(first)
-second = one_cycle("reopen")
-after = inspect(second)
-if first != second or before != after or original.read_bytes() != initial_bytes:
-    raise RuntimeError("Project DB path/schema or original changed across reopen")
-record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
-if sync_test:
-    # Simulate loss after the actual program created the named backup.
-    backup_path=next(iter(backup_parent.glob(project.name+"-backup-*")))
-    displaced=evidence.parent/"Displaced_Project"
-    saved=backup_path/".serapeum"/first.name
-    before_jobs=inspect_synced(first)
-    assert before_jobs is not None and inspect(saved)==before
-    if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui and not schedule_workflow_gui:
-        # A mixed PDF adds ingest/extract/link/document-build/deferred-analysis.
-        # Keep the fixed baseline to reject duplicate jobs and retain the same
-        # exact archive/OCR assertions before and after independent restoration.
-        expected_jobs = (27 + (len(native_names) * 3 if native_fixtures else 0)
-                         + (len(schedule_names) * 3 if schedule_fixtures else 0)
-                         + (5 if rich_mixed_pdf else 0))
-        assert before_jobs == expected_jobs, (before_jobs, expected_jobs)
-        if rich_mixed_pdf:
-            assert inspect_synced(saved) == expected_jobs
-    # Windows can briefly retain handles after process exit. Every SQLite
-    # reader above is explicitly closed; wait only for transient sharing locks.
-    def displace_project():
-        try:
-            project.rename(displaced)
-            return True
-        except PermissionError:
-            return False
-    wait(displace_project, "release synthetic project handles after clean exit", 20)
-    assert not project.exists() and displaced.is_dir()
-    restored=one_cycle("restored")
-    assert inspect(restored)==before and inspect_synced(restored)==before_jobs and (rich_office_ocr or exact_inspector_gui or inspect_context(restored))
-    assert original.read_bytes()==initial_bytes
-    record("application-ui-project-backup-restored", database=restored.name,
-           jobs=before_jobs, originals_verified=True, no_reimport=True)
+if managed_gui:
+    assert sync_test and reference_gui and quantity_hold_gui
+    assert inspect_context(first) and inspect_synced(first)
+    assert quantity_hold_receipt and original.read_bytes()==initial_bytes
+    restored=first
+    # The focused installed proof below explicitly reopens the project with
+    # the model, records a reviewed result, then independently restores its
+    # entire database and archived sources with the model absent. The generic
+    # portable baseline (including interruption and backup) remains unchanged.
+    record("managed-focused-quantity-proof-start",no_model_hold=True,source_intake_verified=True)
+else:
+    if sync_test:
+        seed_interrupted(first)
+    second = one_cycle("reopen")
+    after = inspect(second)
+    if first != second or before != after or original.read_bytes() != initial_bytes:
+        raise RuntimeError("Project DB path/schema or original changed across reopen")
+    record("project-reopen-and-integrity", database=second.name, tables=len(after), original_unchanged=True)
+    if sync_test:
+        # Simulate loss after the actual program created the named backup.
+        backup_path=next(iter(backup_parent.glob(project.name+"-backup-*")))
+        displaced=evidence.parent/"Displaced_Project"
+        saved=backup_path/".serapeum"/first.name
+        before_jobs=inspect_synced(first)
+        assert before_jobs is not None and inspect(saved)==before
+        if not exact_inspector_gui and not reference_gui and not procedure_gui and not discovery_gui and not private_gui and not boq_workflow_gui and not schedule_workflow_gui:
+            # A mixed PDF adds ingest/extract/link/document-build/deferred-analysis.
+            # Keep the fixed baseline to reject duplicate jobs and retain the same
+            # exact archive/OCR assertions before and after independent restoration.
+            expected_jobs = (27 + (len(native_names) * 3 if native_fixtures else 0)
+                             + (len(schedule_names) * 3 if schedule_fixtures else 0)
+                             + (5 if rich_mixed_pdf else 0))
+            assert before_jobs == expected_jobs, (before_jobs, expected_jobs)
+            if rich_mixed_pdf:
+                assert inspect_synced(saved) == expected_jobs
+        # Windows can briefly retain handles after process exit. Every SQLite
+        # reader above is explicitly closed; wait only for transient sharing locks.
+        def displace_project():
+            try:
+                project.rename(displaced)
+                return True
+            except PermissionError:
+                return False
+        wait(displace_project, "release synthetic project handles after clean exit", 20)
+        assert not project.exists() and displaced.is_dir()
+        restored=one_cycle("restored")
+        assert inspect(restored)==before and inspect_synced(restored)==before_jobs and (rich_office_ocr or exact_inspector_gui or inspect_context(restored))
+        assert original.read_bytes()==initial_bytes
+        record("application-ui-project-backup-restored", database=restored.name,
+               jobs=before_jobs, originals_verified=True, no_reimport=True)
 def exercise_engineering_interruption(db):
     # Detached, loopback-only proof of UI/client behavior. The fixture delays
     # the planner response; it does not demonstrate actual model capability.
@@ -2786,7 +2804,11 @@ def prove_actual_packaged_model(db):
         attach=wait(lambda:locate_text(main,"Attach","real-model-attach"),"Attach",25)
         send=wait(lambda:locate_text(main,"Send","real-model-send"),"Send",25)
         point=locate_grouped_text(main,"Ask about the project","real-model-input") or ((attach[0]+send[0])//2,attach[1])
-        click(coords=point);send_keys(query,with_spaces=True,pause=0.015);click(coords=send)
+        if managed_gui:
+            prepare_exact_chat_input(main,query,"real-model-managed",attach,send)
+        else:
+            click(coords=point);send_keys(query,with_spaces=True,pause=0.015)
+        click(coords=send)
         def terminal():
             rows=read_records()
             return rows[-1] if len(rows)==2 and rows[-1][1] in ("HOLD","PROPOSED") else None
@@ -2835,11 +2857,16 @@ def prove_actual_packaged_model(db):
                     facts=conn.execute("SELECT COUNT(*) FROM facts").fetchone()[0]
                     jobs=conn.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]
                     rel=conn.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(payload["inputs"][0]["file_version_id"],)).fetchone()[0]
+                    all_runs=conn.execute("SELECT run_id,state,payload_json FROM engineering_work_runs ORDER BY rowid").fetchall()
+                    all_reviews=conn.execute("SELECT run_id,decision,note,created_at FROM engineering_work_reviews ORDER BY rowid").fetchall()
+                    versions=conn.execute("SELECT file_version_id,sha256,archive_relpath FROM file_versions ORDER BY file_version_id").fetchall()
                     assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
                     assert not conn.execute("PRAGMA foreign_key_check").fetchall()
                 digest=hashlib.sha256((path.parent/rel).read_bytes()).hexdigest()
                 assert digest==payload["inputs"][0]["file_version_id"]
-                return exact_run,approvals,facts,jobs,digest
+                if managed_gui:
+                    assert versions and all(hashlib.sha256((path.parent/arc).read_bytes()).hexdigest()==sha for _,sha,arc in versions)
+                return exact_run,approvals,facts,jobs,digest,all_runs,all_reviews,versions
             baseline=snapshot(db)
             assert baseline[0]==initial+[(run_id,state,raw)] and len(baseline[1])==1
             destination=evidence.parent/"Real_Quantity_Backups"
@@ -2962,4 +2989,4 @@ if managed_gui or os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"):
 if os.environ.get("SERAPEUM_ENGINEERING_CANCEL_GUI")=="1":
     assert sync_test and quantity_hold_gui
     exercise_engineering_interruption(restored)
-record("scope", status="PASS", limitation=("Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; restore by actual GUI; context verified in standard mode, rich Office source locations and installed OCR in rich mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
+record("scope", status="PASS", limitation=("Hosted Windows full installed CPU candidate: explicit actual quantity, stage review, independent model-absent restore; not a physically clean machine, released model or engineer acceptance." if managed_gui else "Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; restore by actual GUI; context verified in standard mode, rich Office source locations and installed OCR in rich mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))
