@@ -554,6 +554,16 @@ def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
         meta=_safe_json(row["metadata_json"])
         if not isinstance(meta,dict):
             return {"status":"HOLD","reason":"EXACT_PAGE_NOT_AVAILABLE"}
+        if meta.get("pdfium_raw_vector_manifest") is not None:
+            from src.application.services.pdfium_measurement_evidence import build_review_metadata
+            from src.engine.extractors.pdf_written_anchor import Hold
+            try:
+                meta=build_review_metadata(db,file_version_id,page_no)
+                expected_manifest=selection.pop("expected_vector_manifest",None)
+                if expected_manifest!=meta["native_vector_evidence"]["source_manifest_sha256"]:
+                    return {"status":"HOLD","reason":"VECTOR_SELECTION_SOURCE_CHANGED"}
+            except Hold as exc:
+                return {"status":"HOLD","reason":str(exc)}
         frame=meta.get("pdf_written_anchor_evidence")
         if isinstance(frame,dict) and frame.get("status")=="CAPTURED" and "scaling_restriction" not in frame:
             # Backups made before the restriction was stored can still be used.

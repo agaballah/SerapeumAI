@@ -20,8 +20,8 @@ class PageSelection:
         self.vector = metadata.get("native_vector_evidence") or {}
         if (frame.get("status") != "CAPTURED" or not frame.get("labels")
                 or self.vector.get("status") != "CAPTURED"
-                or frame.get("coordinate_frame") != FRAMES[1]
-                or self.vector.get("coordinate_frame") != FRAMES[1]):
+                or frame.get("coordinate_frame") not in FRAMES[1:]
+                or self.vector.get("coordinate_frame") != frame.get("coordinate_frame")):
             raise Hold("No usable native dimension and vector lines on this archived page.")
         self.w, self.h = frame["page_box"][2:]
         self.rotation = frame["rotation_degrees"]

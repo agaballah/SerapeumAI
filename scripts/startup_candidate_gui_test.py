@@ -1132,9 +1132,12 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
                     def written_visible():
                         contents=visible(measure,cycle+"-written-result")
-                        # OCR can elide the space after the rendered colon ("Written:352.78 mm").
-                        exact_value = re.search(r"\bwritten\s*:\s*" + re.escape(written) + r"\b", contents)
-                        return bool(exact_value and "review only, not measured" in contents)
+                        # OCR/UIA may split words across lines, omit punctuation or join the unit.
+                        # Still require the exact number/unit and the explicit not-measured qualifier.
+                        number=written.split()[0]
+                        exact_value=re.search(r"\bwritten\s*[:;]?\s*"+re.escape(number)+r"\s*mm\b",contents)
+                        qualifier=re.search(r"\breview\s+only\s*[,;:.]?\s*not\s+measured\b",contents)
+                        return bool(exact_value and qualifier)
                     wait(written_visible,"written value is visible and explicitly not measured",25)
                     record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
                            page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")

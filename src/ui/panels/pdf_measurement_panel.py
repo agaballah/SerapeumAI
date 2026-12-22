@@ -285,6 +285,8 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
                          anchor_line=self.anchor,measured_line=selected,
                          manual_box=self.bounds if self.view is None else None,
                          manual_view_note="Engineer marked one preview view" if self.view is None else "")
+            if self.selector.vector.get("source_manifest_sha256"):
+                choices["expected_vector_manifest"]=self.selector.vector["source_manifest_sha256"]
             if self.region_result:
                 try:
                     if self.source["registry_project_id"]!=getattr(self.database,"project_id",None):

@@ -406,8 +406,13 @@ class ExtractJob(Job):
         if rtype == "mspdi_record":
             db.execute("INSERT INTO mspdi_records(run_id,file_version_id,ordinal,record_kind,source_uid,source_kind,raw_json) VALUES (?,?,?,?,?,?,?)", (data["run_id"],vid,data["ordinal"],data["record_kind"],data["source_uid"],data["source_kind"],json.dumps(data["raw"],ensure_ascii=False,default=str)))
         elif rtype == "native_reader_record":
+            if data["record_type"]=="pdf_raw_vector_chunk":
+                from src.engine.extractors.pdfium_vector_evidence import canonical
+                encoded=canonical(data["raw"])
+            else:
+                encoded=json.dumps(data["raw"],ensure_ascii=False,default=str)
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
-                       (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],json.dumps(data["raw"],ensure_ascii=False,default=str),data["derivative_sha256"]))
+                       (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],encoded,data["derivative_sha256"]))
         # P6 Logic
         elif rtype.startswith("p6_"):
             if rtype == "p6_project":

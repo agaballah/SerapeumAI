@@ -7,7 +7,7 @@ MAX_LABELS = 256
 MAX_WORDS = 8000
 DIMENSION = re.compile(r"([0-9]{1,9}(?:\.[0-9]{1,4})?)\s*(mm|cm|m)\Z", re.I)
 UNITS = {"mm": 1, "cm": 10, "m": 1000}
-FRAMES = ("pdf_default_user_space", "pymupdf_unrotated_page_points")
+FRAMES = ("pdf_default_user_space", "pymupdf_unrotated_page_points", "pdfium_unrotated_crop_relative_points")
 NTS = re.compile(r"\bN\s*\.?\s*T\s*\.?\s*S\b|NOT\s+TO\s+SCALE", re.I)
 NO_SCALING = re.compile(r"\b(?:DO\s+NOT\s+SCALE|(?:USE\s+)?(?:WRITTEN|FIGURED)\s+DIMENSIONS\s+ONLY)\b", re.I)
 REL_TOL = 0.02
@@ -188,7 +188,7 @@ def measure_from_page(meta, *, source_sha, page_no, viewport_index, label_index,
             raise Hold("SOURCE_PROHIBITS_SCALING")
         if frame.get("status")!="CAPTURED" or vector.get("status")!="CAPTURED":
             raise Hold("PAGE_GEOMETRY_OR_LABELS_INCOMPLETE")
-        if frame.get("coordinate_frame")!=FRAMES[1] or vector.get("coordinate_frame")!=FRAMES[1]:
+        if frame.get("coordinate_frame") not in FRAMES[1:] or vector.get("coordinate_frame")!=frame.get("coordinate_frame"):
             raise Hold("UNSUPPORTED_COORDINATE_FRAME")
         page_box = _box(frame["page_box"])
         viewport = meta.get("pdf_viewport_evidence")
@@ -255,10 +255,14 @@ def measure_from_page(meta, *, source_sha, page_no, viewport_index, label_index,
             raise Hold("DECLARED_SCALE_CONFLICT")
         return {"status":"REVIEW_ONLY","source_sha":source_sha,"page_no":page_no,
                 "viewport_index":viewport_index,"view_bbox":list(box),
-                "coordinate_frame":FRAMES[1],"view_origin":"PDF_DECLARED" if ratio else "USER_SELECTED",
+                "coordinate_frame":frame["coordinate_frame"],"view_origin":"PDF_DECLARED" if ratio else "USER_SELECTED",
                 "label":label,"anchor_line":list(anchor_line),"anchor_points":anchor,
                 "measured_line":list(measured_line),"measured_points":target,
-                "mm_per_page_point":mm_per_pt,"length_mm":_length(*target)*mm_per_pt}
+                "mm_per_page_point":mm_per_pt,"length_mm":_length(*target)*mm_per_pt,
+                **({"source_manifest_sha256":vector["source_manifest_sha256"],
+                    "anchor_occurrence":next(p["source_occurrence"] for p in vector["paths"] if p["path_order"]==anchor_line[0]),
+                    "measured_occurrence":next(p["source_occurrence"] for p in vector["paths"] if p["path_order"]==measured_line[0])}
+                   if frame["coordinate_frame"]==FRAMES[2] else {})}
     except Hold as exc:
         return {"status":"HOLD","reason":str(exc)}
     except (AttributeError,TypeError,ValueError,IndexError,KeyError,OverflowError):

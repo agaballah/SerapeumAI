@@ -243,6 +243,13 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not row:
                 raise ValueError("No extracted geometry for this archived page.")
             metadata=json.loads(row[0])
+            if metadata.get("pdfium_raw_vector_manifest") is not None:
+                from src.application.services.pdfium_measurement_evidence import build_review_metadata, render_review_image
+                metadata=build_review_metadata(self.db,self.file_version_id,self._preview_page)
+                archive=verified_inspector_archive(self.db,self._source_version)
+                image=render_review_image(archive,self._preview_page)
+                PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
+                return
             regional=can_recover_region(metadata)
             if not regional and not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
                 raise ValueError("No native written dimensions on this page. Scans and bare numbers are not measured.")
