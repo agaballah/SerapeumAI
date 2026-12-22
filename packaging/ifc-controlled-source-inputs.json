@@ -1,0 +1,14 @@
+{
+  "scope": "Internal Windows IFC source-build comparison; no candidate adoption or distribution",
+  "source_revision": "e1c61d7328bcc5b98282c68d2b0492b5fa415ac1",
+  "archives": {
+    "ifc": {"filename": "ifcopenshell.tar.gz", "url": "https://codeload.github.com/IfcOpenShell/IfcOpenShell/tar.gz/e1c61d7328bcc5b98282c68d2b0492b5fa415ac1", "sha256": "887b50e23cbccc2823116476e84934c0e3b4d767d9a8157b46bc962eabf4c484"},
+    "boost": {"filename": "boost-1.92.0-b2-nodocs.7z", "url": "https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.7z", "sha256": "4d04137cc06b117701063f1e5e42875c52389158a8050f2845988f9871e04046"},
+    "eigen": {"filename": "eigen.tar.gz", "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz", "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"},
+    "zstd": {"filename": "zstd.tar.gz", "url": "https://codeload.github.com/facebook/zstd/tar.gz/refs/tags/v1.5.7", "sha256": "37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3"},
+    "mvd": {"filename": "mvd.tar.gz", "url": "https://codeload.github.com/opensourceBIM/python-mvdxml/tar.gz/83c12fa494b9d6a5a370d8525dc1f76aa5c89d8d", "sha256": "3a332aae707967e609dcab44a118a88ec270c551e7222eb53fc8ba809e9e7a0d"},
+    "simple_spf": {"filename": "simple_spf.tar.gz", "url": "https://codeload.github.com/IfcOpenShell/step-file-parser/tar.gz/9400d243d880dace57490949d74ab1932ce99a09", "sha256": "db5331988f1fb2889e1c11b4ba017408bb90df68ddec7a42afb3a93e8102fd37"}
+  },
+  "compiler": "Windows hosted Visual Studio 2022 x64; actual compiler and SWIG versions captured in log; toolchain license not inferred",
+  "geometry_scope": "All 8 raw IFC schemas; no CGAL, OpenCASCADE or manifold kernels. zstd required by upstream ifcview serializer even with RocksDB disabled. Existing Serapeum extractor only consumes raw open/get_psets, but acceptance requires comparative proof."
+}

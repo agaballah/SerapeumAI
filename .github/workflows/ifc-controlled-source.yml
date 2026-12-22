@@ -1,0 +1,127 @@
+name: Controlled IFC source build and raw-reader parity
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/ifc-controlled-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-build:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Download and verify immutable source archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=Join-Path $env:RUNNER_TEMP 'ifc-controlled'
+          New-Item -ItemType Directory -Force $base,evidence | Out-Null
+          "IFC_BUILD_ROOT=$base" >> $env:GITHUB_ENV
+          $spec=Get-Content -Raw packaging/ifc-controlled-source-inputs.json | ConvertFrom-Json
+          foreach ($item in $spec.archives.PSObject.Properties) {
+            $archive=Join-Path $base $item.Value.filename
+            curl.exe -fsSL --retry 2 --max-time 300 $item.Value.url -o $archive
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $archive).Hash -ne $item.Value.sha256) {throw "Source hash mismatch: $($item.Name)"}
+            $unpack=Join-Path $base $item.Name
+            New-Item -ItemType Directory -Force $unpack | Out-Null
+            if ($archive.EndsWith('.7z')) {
+              & 'C:\Program Files\7-Zip\7z.exe' x $archive "-o$unpack" -y | Out-Null
+            } else {
+              tar.exe -xzf $archive -C $unpack
+            }
+            if ($LASTEXITCODE -ne 0) {throw "Source extraction failed: $($item.Name)"}
+            $dir=@(Get-ChildItem $unpack -Directory)
+            if ($dir.Count -ne 1) {throw "Missing single source root: $($item.Name)"}
+            "$($item.Name.ToUpperInvariant())_SRC=$($dir[0].FullName)" >> $env:GITHUB_ENV
+          }
+          Copy-Item packaging/ifc-controlled-source-inputs.json evidence/source-inputs.json
+      - name: Compile pinned dependency sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $boost=Join-Path $base boost-install
+          $eigen=Join-Path $base eigen-install
+          $zstd=Join-Path $base zstd-install
+          $env:BOOST_ROOT=$boost
+          Push-Location $env:BOOST_SRC
+          cmd /c bootstrap.bat
+          if ($LASTEXITCODE -ne 0) {throw 'Boost bootstrap failed'}
+          & .\b2.exe --with-program_options --with-regex --with-container toolset=msvc-14.3 architecture=x86 address-model=64 variant=release link=shared runtime-link=shared threading=multi "-j2" "--prefix=$boost" install
+          if ($LASTEXITCODE -ne 0) {throw 'Boost compile failed'}
+          Pop-Location
+          cmake -S $env:EIGEN_SRC -B "$base/eigen-build" -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_INSTALL_PREFIX=$eigen" -DBUILD_TESTING=OFF -DEIGEN_BUILD_DOC=OFF
+          if ($LASTEXITCODE -ne 0) {throw 'Eigen configure failed'}
+          cmake --install "$base/eigen-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'Eigen install failed'}
+          cmake -S "$env:ZSTD_SRC/build/cmake" -B "$base/zstd-build" -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_INSTALL_PREFIX=$zstd" -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_PROGRAMS=OFF -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF
+          if ($LASTEXITCODE -ne 0) {throw 'zstd configure failed'}
+          cmake --build "$base/zstd-build" --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) {throw 'zstd compile failed'}
+          cmake --install "$base/zstd-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'zstd install failed'}
+          "IFC_PREFIX_PATH=$boost;$eigen;$zstd" >> $env:GITHUB_ENV
+          "BOOST_ROOT=$boost" >> $env:GITHUB_ENV
+      - name: Configure and build all IFC schemas from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $src=$env:IFC_SRC
+          foreach ($component in @('mvd','simple_spf')) {
+            $target=Join-Path $src "src/ifcopenshell-python/ifcopenshell/$component"
+            New-Item -ItemType Directory -Force $target | Out-Null
+            $origin=[Environment]::GetEnvironmentVariable($component.ToUpperInvariant()+'_SRC')
+            Copy-Item "$origin/*" $target -Recurse -Force
+          }
+          if (!(Get-Command swig -ErrorAction SilentlyContinue)) {
+            choco install swig --version 4.3.1 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) {throw 'SWIG build tool unavailable'}
+          }
+          swig -version | Tee-Object -FilePath evidence/swig-version.txt
+          cmake --version | Out-File evidence/cmake-version.txt
+          $python=(Get-Command python.exe).Source
+          $candidate=Join-Path $base candidate
+          $opts=@('-DBUILD_IFCPYTHON=ON','-DBUILD_IFCGEOM=ON','-DBUILD_ONLY_COMMON_SCHEMAS=OFF','-DMINIMAL_BUILD=OFF','-DBUILD_CONVERT=OFF','-DBUILD_GEOMSERVER=OFF','-DBUILD_EXAMPLES=OFF','-DBUILD_DOCUMENTATION=OFF','-DBUILD_IFCAPI=OFF','-DWITH_OPENCASCADE=OFF','-DWITH_CGAL=OFF','-DWITH_MANIFOLD=OFF','-DCOLLADA_SUPPORT=OFF','-DGLTF_SUPPORT=OFF','-DWITH_ROCKSDB=OFF','-DWITH_ZSTD=OFF','-DWITH_PROJ=OFF','-DUSD_SUPPORT=OFF','-DBUILD_BONSAIVIEWER=OFF','-DWITH_MESH_OPTIMIZER=OFF','-DBUILD_SHARED_LIBS=ON',"-DCMAKE_PREFIX_PATH=$env:IFC_PREFIX_PATH","-DBOOST_ROOT=$env:BOOST_ROOT","-DPython_EXECUTABLE=$python","-DPYTHON_MODULE_INSTALL_DIR=$candidate","-DCMAKE_INSTALL_PREFIX=$base/ifc-install")
+          cmake -S "$src/cmake" -B "$base/ifc-build" -G 'Visual Studio 17 2022' -A x64 @opts
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source configure failed'}
+          Copy-Item "$base/ifc-build/CMakeCache.txt" evidence/CMakeCache.txt
+          cmake --build "$base/ifc-build" --config Release --parallel 2 --verbose
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source build failed'}
+          cmake --install "$base/ifc-build" --config Release
+          if ($LASTEXITCODE -ne 0) {throw 'IFC source install failed'}
+          Copy-Item "$src/COPYING","$src/COPYING.LESSER" evidence
+          Get-ChildItem "$candidate/ifcopenshell" -Recurse -File | Where-Object { $_.Extension -in '.dll','.pyd' } | ForEach-Object {
+            [ordered]@{path=$_.FullName.Substring($candidate.Length+1);sha256=(Get-FileHash $_.FullName).Hash.ToLowerInvariant();bytes=$_.Length}
+          } | ConvertTo-Json -Depth 4 | Out-File evidence/source-native-inventory.json
+          "IFC_CANDIDATE=$candidate" >> $env:GITHUB_ENV
+      - name: Compare source-built raw reader with incumbent and independent schema oracles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=$env:IFC_BUILD_ROOT
+          $baseline=Join-Path $base baseline
+          python -m pip install --only-binary=:all: --require-hashes --target $baseline -r packaging/distribution-ifc-win-py312.lock
+          if ($LASTEXITCODE -ne 0) {throw 'Baseline setup failed'}
+          Get-Content packaging/distribution-ifc-win-py312.lock | Where-Object {$_ -notmatch '^ifcopenshell=='} | Set-Content "$base/candidate-deps.lock"
+          Get-Content packaging/distribution-build-win-py312.lock | Where-Object {$_ -match '^pyparsing=='} | Add-Content "$base/candidate-deps.lock"
+          python -m pip install --only-binary=:all: --require-hashes --target $env:IFC_CANDIDATE -r "$base/candidate-deps.lock"
+          if ($LASTEXITCODE -ne 0) {throw 'Candidate Python dependencies failed'}
+          python scripts/check_ifc_controlled_source.py --baseline $baseline --candidate $env:IFC_CANDIDATE --work "$base/parity"
+          if ($LASTEXITCODE -ne 0) {throw 'Source reader parity failed'}
+          Copy-Item "$base/parity/report.json" evidence/ifc-source-parity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ifc-controlled-source-evidence-only
+          path: evidence
+          if-no-files-found: warn
+          retention-days: 14

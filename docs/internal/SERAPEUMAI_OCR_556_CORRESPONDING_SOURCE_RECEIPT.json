@@ -1,0 +1,667 @@
+{
+  "scope": "Exact source archives retained locally for OCR 5.5.6 candidate; no legal clearance. For LGPL/GPL/MPL-family packages, exact published source recipe hash matched already verified binary PKGBUILD. Core CRT/Tesseract/libtiff source pins from publisher inventory. Source bundle accompanies any authorized binary redistribution after final review. Does not claim compiler link-map evidence.",
+  "baseline": "EV141",
+  "source_archive_count": 18,
+  "source_total_bytes": 156543740,
+  "source_archives": [
+    {
+      "package": "mingw-w64-clang-x86_64-cairo",
+      "version": "1.18.6-2",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later OR MPL-1.1"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-cairo-1.18.6-2-any.pkg.tar.zst",
+      "binary_archive_sha256": "aaf9db0022f890f9907c7b6de5bcbea8802a195f8c721f033461d037b8e11045",
+      "expected_pkgbuild_sha256": "75f761a6bf7c503cd70e473df133d7708146f6a44c77b5d8e76e87f96e2d4cd4",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-cairo-1.18.6-2.src.tar.zst",
+      "source_archive_sha256": "ff7124c2155b1169fe102a1dcba1cd7a21f69dace3adf88f1dd8f85ef7ad1e19",
+      "source_archive_bytes": 32721088,
+      "actual_pkgbuild_sha256": "75f761a6bf7c503cd70e473df133d7708146f6a44c77b5d8e76e87f96e2d4cd4",
+      "source_members": [
+        {
+          "name": "mingw-w64-cairo/.SRCINFO",
+          "bytes": 1443
+        },
+        {
+          "name": "mingw-w64-cairo/0001-DWrite-Get-glyph-bitmap-with-D2D-in-selected-cases.patch",
+          "bytes": 16947
+        },
+        {
+          "name": "mingw-w64-cairo/673.patch",
+          "bytes": 2684
+        },
+        {
+          "name": "mingw-w64-cairo/cairo-1.18.6.tar.xz",
+          "bytes": 32725456
+        },
+        {
+          "name": "mingw-w64-cairo/PKGBUILD",
+          "bytes": 3892
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-cairo-1.18.6-2.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-freetype",
+      "version": "2.15.0-1",
+      "declared_license": [
+        "spdx:GPL-2.0-or-later OR FTL"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-freetype-2.15.0-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "8ed71c4dd4d7b1f99b53ed2c3cf29516a7f0a60006c9d28b0af3e10f8a2c0c3f",
+      "expected_pkgbuild_sha256": "c1cd68a207ce2737a8938a9aa599bd5d78bddb7cfd410f49be8eac9f6d1e4793",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-freetype-2.15.0-1.src.tar.zst",
+      "source_archive_sha256": "2f09c60b72bd249642d055aa5a34edf2577392e592415f3f4730dd37990b47ad",
+      "source_archive_bytes": 2720468,
+      "actual_pkgbuild_sha256": "c1cd68a207ce2737a8938a9aa599bd5d78bddb7cfd410f49be8eac9f6d1e4793",
+      "source_members": [
+        {
+          "name": "mingw-w64-freetype/.SRCINFO",
+          "bytes": 1300
+        },
+        {
+          "name": "mingw-w64-freetype/freetype-2.10.0-enable-spr.patch",
+          "bytes": 652
+        },
+        {
+          "name": "mingw-w64-freetype/freetype-2.10.0-enable-valid.patch",
+          "bytes": 624
+        },
+        {
+          "name": "mingw-w64-freetype/freetype-2.15.0.tar.xz",
+          "bytes": 2716928
+        },
+        {
+          "name": "mingw-w64-freetype/freetype-2.15.0.tar.xz.sig",
+          "bytes": 833
+        },
+        {
+          "name": "mingw-w64-freetype/PKGBUILD",
+          "bytes": 3300
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-freetype-2.15.0-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-fribidi",
+      "version": "1.0.18-1",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-fribidi-1.0.18-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "662f476dfb0b41106f038fc0b90608ef4cb274454702c3016266d0b4b67c84ce",
+      "expected_pkgbuild_sha256": "bc0ae39061fa2fb8d82e9faafb51f21375769aa1f6630bb6a2f20ebe5550e713",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-fribidi-1.0.18-1.src.tar.zst",
+      "source_archive_sha256": "7cd0b6290516a7d61b1508d79c18d2661170a0e3189582ded99bd9879cc159b2",
+      "source_archive_bytes": 1224214,
+      "actual_pkgbuild_sha256": "bc0ae39061fa2fb8d82e9faafb51f21375769aa1f6630bb6a2f20ebe5550e713",
+      "source_members": [
+        {
+          "name": "mingw-w64-fribidi/.SRCINFO",
+          "bytes": 673
+        },
+        {
+          "name": "mingw-w64-fribidi/fribidi-1.0.18.tar.xz",
+          "bytes": 1222656
+        },
+        {
+          "name": "mingw-w64-fribidi/PKGBUILD",
+          "bytes": 1881
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-fribidi-1.0.18-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-gettext-runtime",
+      "version": "1.0-1",
+      "declared_license": [
+        "spdx:GPL-3.0-or-later AND LGPL-2.1-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "6f22a64727816c9d9c8289bac9493a3c50691da678de22489d0545114568bb90",
+      "expected_pkgbuild_sha256": "853ef80a50588f29355722a4513f24cf1a5f8de06e0b5ee326580464db539741",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-gettext-1.0-1.src.tar.zst",
+      "source_archive_sha256": "cca0d0c8f60353faccc5ad40405240014e4a7ccc8b1c6ca9f4626aef3097d26e",
+      "source_archive_bytes": 10267655,
+      "actual_pkgbuild_sha256": "853ef80a50588f29355722a4513f24cf1a5f8de06e0b5ee326580464db539741",
+      "source_members": [
+        {
+          "name": "mingw-w64-gettext/.SRCINFO",
+          "bytes": 2530
+        },
+        {
+          "name": "mingw-w64-gettext/0005-Fix-compilation-of-pthread_sigmask.c.patch",
+          "bytes": 453
+        },
+        {
+          "name": "mingw-w64-gettext/0021-replace-fsync.patch",
+          "bytes": 551
+        },
+        {
+          "name": "mingw-w64-gettext/0022-libasprintf.patch",
+          "bytes": 983
+        },
+        {
+          "name": "mingw-w64-gettext/0024-disable-gnu-format.patch",
+          "bytes": 704
+        },
+        {
+          "name": "mingw-w64-gettext/0030-fix-build-with-mingw-w64-clang.patch",
+          "bytes": 367
+        },
+        {
+          "name": "mingw-w64-gettext/122-Use-LF-as-newline-in-envsubst.patch",
+          "bytes": 863
+        },
+        {
+          "name": "mingw-w64-gettext/gettext-1.0.tar.lz",
+          "bytes": 10261665
+        },
+        {
+          "name": "mingw-w64-gettext/gettext-1.0.tar.lz.sig",
+          "bytes": 228
+        },
+        {
+          "name": "mingw-w64-gettext/PKGBUILD",
+          "bytes": 8260
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-gettext-1.0-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-glib2",
+      "version": "2.90.3-1",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-glib2-2.90.3-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "1219e0ecb6af88c2464d4e69771f762bac9b938f2ae48499b5ec623d4ed496d6",
+      "expected_pkgbuild_sha256": "73ed5594dc536351012dae18446108278637f557857d155d6d2f2c33aa133fb5",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-glib2-2.90.3-1.src.tar.zst",
+      "source_archive_sha256": "36e77695c1eae8ea6c507b4121004e040c1adc754f5965e3a051b6da84dd86b4",
+      "source_archive_bytes": 5883056,
+      "actual_pkgbuild_sha256": "73ed5594dc536351012dae18446108278637f557857d155d6d2f2c33aa133fb5",
+      "source_members": [
+        {
+          "name": "mingw-w64-glib2/.SRCINFO",
+          "bytes": 1835
+        },
+        {
+          "name": "mingw-w64-glib2/0002-disable_glib_compile_schemas_warning.patch",
+          "bytes": 1299
+        },
+        {
+          "name": "mingw-w64-glib2/0004-disable-explicit-ms-bitfields.patch",
+          "bytes": 494
+        },
+        {
+          "name": "mingw-w64-glib2/gio-querymodules.hook.in",
+          "bytes": 293
+        },
+        {
+          "name": "mingw-w64-glib2/glib-2.90.3.tar.xz",
+          "bytes": 5874344
+        },
+        {
+          "name": "mingw-w64-glib2/glib-compile-schemas.hook.in",
+          "bytes": 408
+        },
+        {
+          "name": "mingw-w64-glib2/PKGBUILD",
+          "bytes": 4864
+        },
+        {
+          "name": "mingw-w64-glib2/pyscript2exe.py",
+          "bytes": 600
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-glib2-2.90.3-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-graphite2",
+      "version": "1.3.15-1",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "1933e839670e5c94084c2f7ec7a9c1a6c47c3cac5992a610d2dd2af0a006ad3e",
+      "expected_pkgbuild_sha256": "2fd68eeb0a96760c64f203506004dd0485fc588bdc0fb83684665821493df6d5",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-graphite2-1.3.15-1.src.tar.zst",
+      "source_archive_sha256": "eb76ce274c68ea6bad0883144c21e44a803ec94fed9dc0f6584feb0a8415a1d6",
+      "source_archive_bytes": 13317053,
+      "actual_pkgbuild_sha256": "2fd68eeb0a96760c64f203506004dd0485fc588bdc0fb83684665821493df6d5",
+      "source_members": [
+        {
+          "name": "mingw-w64-graphite2/.SRCINFO",
+          "bytes": 1345
+        },
+        {
+          "name": "mingw-w64-graphite2/001-graphite2-1.3.12-win64.patch",
+          "bytes": 1629
+        },
+        {
+          "name": "mingw-w64-graphite2/002-graphite2-1.2.1-pkgconfig.patch",
+          "bytes": 999
+        },
+        {
+          "name": "mingw-w64-graphite2/003-graphite2-1.3.12-staticbuild.patch",
+          "bytes": 2717
+        },
+        {
+          "name": "mingw-w64-graphite2/004-graphite2-1.3.12-dllimport-fix.patch",
+          "bytes": 3626
+        },
+        {
+          "name": "mingw-w64-graphite2/005-remove-unknown-dep.patch",
+          "bytes": 762
+        },
+        {
+          "name": "mingw-w64-graphite2/graphite2-1.3.15.tgz",
+          "bytes": 13674849
+        },
+        {
+          "name": "mingw-w64-graphite2/PKGBUILD",
+          "bytes": 3934
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-graphite2-1.3.15-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libdatrie",
+      "version": "0.2.14-1",
+      "declared_license": [
+        "LGPL"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libdatrie-0.2.14-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "6795b7c9cb5febebc35108dda37feee15d29767a6b86f24ca6286da5e808dcec",
+      "expected_pkgbuild_sha256": "5b6a0eae66edab8c902ae4668b31859a00ac09d78ff7b9dfe6cb044ea4be5af6",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-libdatrie-0.2.14-1.src.tar.zst",
+      "source_archive_sha256": "da58ca439051a8cfb1d7f15cdd82af104e1ea1eeefdb090e608d2305a747df7d",
+      "source_archive_bytes": 327473,
+      "actual_pkgbuild_sha256": "5b6a0eae66edab8c902ae4668b31859a00ac09d78ff7b9dfe6cb044ea4be5af6",
+      "source_members": [
+        {
+          "name": "mingw-w64-libdatrie/.SRCINFO",
+          "bytes": 949
+        },
+        {
+          "name": "mingw-w64-libdatrie/libdatrie-0.2.14.tar.xz",
+          "bytes": 325696
+        },
+        {
+          "name": "mingw-w64-libdatrie/PKGBUILD",
+          "bytes": 2293
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-libdatrie-0.2.14-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libiconv",
+      "version": "1.19.1-1",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later",
+        "documentation:spdx:GPL-3.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "8d16ca846553838f36ea4098dc543e0261bc248f77228d6765f3419a2dfd48da",
+      "expected_pkgbuild_sha256": "f3956b46a5197680575f1da66209e9ccec78942a7bf6aea736d015706c5a33f1",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-libiconv-1.19.1-1.src.tar.zst",
+      "source_archive_sha256": "ed46bb1b524ad9bd9d843091bf7b18ab23e5cd21fef6de743c8c943bdc11dabe",
+      "source_archive_bytes": 5104269,
+      "actual_pkgbuild_sha256": "f3956b46a5197680575f1da66209e9ccec78942a7bf6aea736d015706c5a33f1",
+      "source_members": [
+        {
+          "name": "mingw-w64-libiconv/.SRCINFO",
+          "bytes": 1535
+        },
+        {
+          "name": "mingw-w64-libiconv/0002-fix-cr-for-awk-in-configure.all.patch",
+          "bytes": 415
+        },
+        {
+          "name": "mingw-w64-libiconv/0003-add-cp65001-as-utf8-alias.patch",
+          "bytes": 518
+        },
+        {
+          "name": "mingw-w64-libiconv/iconv.pc",
+          "bytes": 240
+        },
+        {
+          "name": "mingw-w64-libiconv/libiconv-1.19.1.tar.gz",
+          "bytes": 5895620
+        },
+        {
+          "name": "mingw-w64-libiconv/libiconv-1.19.1.tar.gz.sig",
+          "bytes": 228
+        },
+        {
+          "name": "mingw-w64-libiconv/PKGBUILD",
+          "bytes": 4771
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-libiconv-1.19.1-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libidn2",
+      "version": "2.3.8-5",
+      "declared_license": [
+        "spdx:GPL-2.0-or-later",
+        "spdx:LGPL-3.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libidn2-2.3.8-5-any.pkg.tar.zst",
+      "binary_archive_sha256": "dad9fa7fc4381edabd51b2e098d6e5b8068439a9495a026097848a60a9dc8893",
+      "expected_pkgbuild_sha256": "a2a5971e1ea9ac243e64e42a984e4ad5218dd24f5256af91000e6a6e8766b412",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-libidn2-2.3.8-5.src.tar.zst",
+      "source_archive_sha256": "0d8c964fc0a203bd982070c736e0fad9ca53db409c95e215b907f8a384d2e3ec",
+      "source_archive_bytes": 2147264,
+      "actual_pkgbuild_sha256": "a2a5971e1ea9ac243e64e42a984e4ad5218dd24f5256af91000e6a6e8766b412",
+      "source_members": [
+        {
+          "name": "mingw-w64-libidn2/.SRCINFO",
+          "bytes": 936
+        },
+        {
+          "name": "mingw-w64-libidn2/libidn2-2.3.8.tar.gz",
+          "bytes": 2234804
+        },
+        {
+          "name": "mingw-w64-libidn2/libidn2-2.3.8.tar.gz.sig",
+          "bytes": 1223
+        },
+        {
+          "name": "mingw-w64-libidn2/PKGBUILD",
+          "bytes": 2177
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-libidn2-2.3.8-5.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libthai",
+      "version": "0.1.30-1",
+      "declared_license": [
+        "spdx:LGPL-2.1-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libthai-0.1.30-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "4dd10fae08a1020e802eab59022fb09d676d2bc4fbac6b71bed31fcbdf38e77d",
+      "expected_pkgbuild_sha256": "31627bf6c5f307ece18670b4557f17c2fbfd9225e5395a34ccf1acc96e083501",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-libthai-0.1.30-1.src.tar.zst",
+      "source_archive_sha256": "e4f8d840fca132eb47aed311fc2c36dc59604b9ecd0aa310161b9d1e2cee4d03",
+      "source_archive_bytes": 438909,
+      "actual_pkgbuild_sha256": "31627bf6c5f307ece18670b4557f17c2fbfd9225e5395a34ccf1acc96e083501",
+      "source_members": [
+        {
+          "name": "mingw-w64-libthai/.SRCINFO",
+          "bytes": 976
+        },
+        {
+          "name": "mingw-w64-libthai/libthai-0.1.30.tar.xz",
+          "bytes": 436044
+        },
+        {
+          "name": "mingw-w64-libthai/PKGBUILD",
+          "bytes": 2256
+        },
+        {
+          "name": "mingw-w64-libthai/relocatable.patch",
+          "bytes": 2256
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-libthai-0.1.30-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-libunistring",
+      "version": "1.5-1",
+      "declared_license": [
+        "spdx:LGPL-3.0-or-later OR GPL-3.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libunistring-1.5-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "9ca57408572ec06ad613c432bbf980bf4932da9446cafb6c9738a0fdc382f006",
+      "expected_pkgbuild_sha256": "598f522f357f09a77bc16fd6bf570be005ae0152a40d006b71c622c26081a400",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-libunistring-1.5-1.src.tar.zst",
+      "source_archive_sha256": "fb3b29814966cc85ae2e44a4e66f59336d38fa597f3262de960d20e3984756ea",
+      "source_archive_bytes": 4869845,
+      "actual_pkgbuild_sha256": "598f522f357f09a77bc16fd6bf570be005ae0152a40d006b71c622c26081a400",
+      "source_members": [
+        {
+          "name": "mingw-w64-libunistring/.SRCINFO",
+          "bytes": 789
+        },
+        {
+          "name": "mingw-w64-libunistring/libunistring-1.5.tar.gz",
+          "bytes": 5144661
+        },
+        {
+          "name": "mingw-w64-libunistring/libunistring-1.5.tar.gz.sig",
+          "bytes": 228
+        },
+        {
+          "name": "mingw-w64-libunistring/PKGBUILD",
+          "bytes": 2181
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-libunistring-1.5-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-lz4",
+      "version": "1.11.1-3",
+      "declared_license": [
+        "spdx:BSD-2-Clause AND GPL-2.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-lz4-1.11.1-3-any.pkg.tar.zst",
+      "binary_archive_sha256": "41d92a60b2773ac51eab5ec7370fe7840811be1efe26c41481bb3c6d773f0830",
+      "expected_pkgbuild_sha256": "67c04499ba7e0eb26b273ec3966e9540ceeed178aec28c0329700fcfd0325f66",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-lz4-1.11.1-3.src.tar.zst",
+      "source_archive_sha256": "e2cf26dbb3163198e0dc24966fc8ab1b7265ed052256675931a9f961da17d512",
+      "source_archive_bytes": 556285,
+      "actual_pkgbuild_sha256": "67c04499ba7e0eb26b273ec3966e9540ceeed178aec28c0329700fcfd0325f66",
+      "source_members": [
+        {
+          "name": "mingw-w64-lz4/.SRCINFO",
+          "bytes": 736
+        },
+        {
+          "name": "mingw-w64-lz4/001-fix-cmake-build-on-mingw.patch",
+          "bytes": 1754
+        },
+        {
+          "name": "mingw-w64-lz4/lz4-1.11.1.tar.gz",
+          "bytes": 553363
+        },
+        {
+          "name": "mingw-w64-lz4/PKGBUILD",
+          "bytes": 2132
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-lz4-1.11.1-3.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-pango",
+      "version": "1.59.0-1",
+      "declared_license": [
+        "spdx:LGPL-2.1"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pango-1.59.0-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "c4e290ef71ac01bae5eb3106bf4b59c15ae6093cb357129b694092df3236c80c",
+      "expected_pkgbuild_sha256": "cd82c121d36d7032ce1348028ef1dc9e1b804b29f2c5a41afc7ce84ab1af965c",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-pango-1.59.0-1.src.tar.zst",
+      "source_archive_sha256": "99421bcb6c201325352833da83685fb94ffcab52073646ba9fcdb060ef808e31",
+      "source_archive_bytes": 1937704,
+      "actual_pkgbuild_sha256": "cd82c121d36d7032ce1348028ef1dc9e1b804b29f2c5a41afc7ce84ab1af965c",
+      "source_members": [
+        {
+          "name": "mingw-w64-pango/.SRCINFO",
+          "bytes": 1155
+        },
+        {
+          "name": "mingw-w64-pango/pango-1.59.0.tar.xz",
+          "bytes": 1934464
+        },
+        {
+          "name": "mingw-w64-pango/PKGBUILD",
+          "bytes": 3688
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-pango-1.59.0-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-xz",
+      "version": "5.8.5-1",
+      "declared_license": [
+        "spdx:0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "0003479a7aae2f2fb96b552eed266a0c68fa535af4594ccc82ea2f7f380b3f83",
+      "expected_pkgbuild_sha256": "3c47b4b982a93b49a1e3cf24e1e52da110a79375c5217a1bef1bd5607f09fc46",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-xz-5.8.5-1.src.tar.zst",
+      "source_archive_sha256": "6282f600288c6bcc476881abe892b47f3f8a5b17bec0f78eef4e17978a4935bc",
+      "source_archive_bytes": 1681546,
+      "actual_pkgbuild_sha256": "3c47b4b982a93b49a1e3cf24e1e52da110a79375c5217a1bef1bd5607f09fc46",
+      "source_members": [
+        {
+          "name": "mingw-w64-xz/.SRCINFO",
+          "bytes": 929
+        },
+        {
+          "name": "mingw-w64-xz/PKGBUILD",
+          "bytes": 2198
+        },
+        {
+          "name": "mingw-w64-xz/xz-5.8.5.tar.xz",
+          "bytes": 1677716
+        },
+        {
+          "name": "mingw-w64-xz/xz-5.8.5.tar.xz.sig",
+          "bytes": 566
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-xz-5.8.5-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-clang-x86_64-zstd",
+      "version": "1.6.0-1",
+      "declared_license": [
+        "spdx:BSD-3-Clause OR GPL-2.0-or-later"
+      ],
+      "binary_archive": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+      "binary_archive_sha256": "2b277df2602e6e862800c261b0bc7fd479b00cc51e20bb2123191536ab10605e",
+      "expected_pkgbuild_sha256": "9558d19c21bf65bf624ace7b16dae56dbbbef8c48cc08ce973753491d9f9a7ab",
+      "source_url": "https://mirror.msys2.org/mingw/sources/mingw-w64-zstd-1.6.0-1.src.tar.zst",
+      "source_archive_sha256": "cbb7c46ed61864321b58e272f7330d8c9926d19697d79398d24c91c05e8d459d",
+      "source_archive_bytes": 2530643,
+      "actual_pkgbuild_sha256": "9558d19c21bf65bf624ace7b16dae56dbbbef8c48cc08ce973753491d9f9a7ab",
+      "source_members": [
+        {
+          "name": "mingw-w64-zstd/.SRCINFO",
+          "bytes": 972
+        },
+        {
+          "name": "mingw-w64-zstd/PKGBUILD",
+          "bytes": 2199
+        },
+        {
+          "name": "mingw-w64-zstd/zstd-1.4.0-fileio-mingw.patch",
+          "bytes": 1166
+        },
+        {
+          "name": "mingw-w64-zstd/zstd-1.6.0.tar.gz",
+          "bytes": 2564432
+        },
+        {
+          "name": "mingw-w64-zstd/zstd-1.6.0.tar.gz.sig",
+          "bytes": 858
+        }
+      ],
+      "exact_recipe": true,
+      "status": "MATCHED_SOURCE_RECIPE",
+      "source_filename": "mingw-w64-zstd-1.6.0-1.src.tar.zst"
+    },
+    {
+      "package": "mingw-w64-crt",
+      "source_filename": "mingw-w64-crt-14.0.0.r777.g38da246f8-2.src.tar.zst",
+      "source_url": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-14.0.0.r777.g38da246f8-2.src.tar.zst",
+      "source_archive_sha256": "21652f591b9a7230b89ff0635c86eb0c9fabb90fef31527325ccea2f357b5566",
+      "source_archive_bytes": 64539214,
+      "source_members": [
+        {
+          "name": "mingw-w64-crt/PKGBUILD",
+          "bytes": 3370,
+          "sha256": "934c568b286035becfce91abd3c54269f9fb42f860371d997250daefb617891f"
+        }
+      ],
+      "status": "SOURCE_ARCHIVE_VERIFIED",
+      "basis": "Upstream static CRT source archive pinned by EV142 inventory"
+    },
+    {
+      "package": "libtiff",
+      "source_filename": "mingw-w64-libtiff-4.7.2-2.src.tar.zst",
+      "source_url": "https://repo.msys2.org/mingw/sources/mingw-w64-libtiff-4.7.2-2.src.tar.zst",
+      "source_archive_sha256": "a4d55d313764640aaa2ba7b4b377af855877d31fe6fa040d63dc3647cc45622d",
+      "source_archive_bytes": 4077318,
+      "source_members": [
+        {
+          "name": "mingw-w64-libtiff/0002-libtiff-install-headers.patch",
+          "bytes": 244
+        },
+        {
+          "name": "mingw-w64-libtiff/PKGBUILD",
+          "bytes": 3696,
+          "sha256": "26770df910377429bed012ce1132500319ee7ac28846f1aa0bed2fc8271fe6db"
+        },
+        {
+          "name": "mingw-w64-libtiff/tiff-4.7.2.tar.gz",
+          "bytes": 4083368
+        }
+      ],
+      "status": "SOURCE_ARCHIVE_VERIFIED",
+      "basis": "Publisher SPDX source archive (built without JBIG)"
+    },
+    {
+      "package": "tesseract",
+      "source_filename": "tesseract-fd17c671.tar.gz",
+      "source_url": "https://codeload.github.com/tesseract-ocr/tesseract/tar.gz/fd17c671c51d6f752f5497345b8cd789297042a6",
+      "source_archive_sha256": "4db5e15f270712bb7a86926c478a2bcf2aea4cd90f7ff20f333237742f8b3547",
+      "source_archive_bytes": 2199736,
+      "source_members": [
+        {
+          "name": "tesseract-fd17c671c51d6f752f5497345b8cd789297042a6/LICENSE",
+          "bytes": 11358
+        }
+      ],
+      "status": "SOURCE_ARCHIVE_VERIFIED",
+      "basis": "Pinned source commit stated in publisher SPDX; archive hash observed on retrieval"
+    }
+  ],
+  "open": [
+    "final source bundle link and availability at delivery",
+    "license-specific terms incl. relinking/replaceability and nonrestrictive installer terms",
+    "remaining native app packages and Microsoft eligibility"
+  ]
+}
