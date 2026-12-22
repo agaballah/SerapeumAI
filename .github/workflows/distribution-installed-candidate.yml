@@ -346,6 +346,32 @@ jobs:
             }
           }
           $ocrChecks | ConvertTo-Json -Depth 3 | Out-File evidence/combined-ocr-transcription.json -Encoding utf8
+      - name: Verify installed source-built IFC package raw parity
+        id: installed_ifc_raw
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          $ErrorActionPreference='Stop'
+          $python=py -3.12 -c 'import sys; print(sys.executable)'
+          $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
+          $reader=Join-Path $dest 'native_readers/ifc'
+          $version=(Get-Content -Raw evidence/ifc-source-parity.json | ConvertFrom-Json).version
+          $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
+          & "$reader/python.exe" -I -c "import sys, pathlib, ifcopenshell; assert ifcopenshell.version==sys.argv[1]; assert pathlib.Path(ifcopenshell.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[2]).resolve()); print(ifcopenshell.version)" $version "$reader/packages"
+          if ($LASTEXITCODE -ne 0) { throw 'Installed source IFC import failed' }
+          & "$reader/python.exe" -I "$reader/read_ifc.py" "$env:IFC_BUILD_ROOT/parity/duplex.ifc" evidence/installed-ifc-raw.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC raw output failed' }
+          & $python -c "import json,sys; from collections import Counter; from pathlib import Path; a,b=[json.loads(Path(x).read_text(encoding='utf-8')) for x in sys.argv[1:3]]; assert a['success'] and a['metadata']['ifc_reader_version']==sys.argv[3] and a['metadata']['quantity_status']=='RAW_SOURCE_NOT_VALIDATED'; assert len(a['records'])==2540; assert Counter(json.dumps(r,sort_keys=True) for r in a['records'])==Counter(json.dumps(r,sort_keys=True) for r in b['records']); print('Installed IFC raw record parity: 2540')" evidence/installed-ifc-raw.json "$env:IFC_BUILD_ROOT/parity/source-build.json" $version
+          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC does not match source comparison' }
+      - name: Prepare isolated GUI fixture dependencies
+        id: gui_fixture_setup
+        shell: pwsh
+        run: |
+          py -3.12 -m pip install pywinauto==0.6.9 rapidocr-onnxruntime==1.4.4 "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 arabic-reshaper python-bidi
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture environment setup failed' }
       - name: Verify mixed PDF intake and independent recovery in the actual installation
         if: env.DISTRIBUTION_AUDIT != 'true'
         shell: pwsh
@@ -353,9 +379,10 @@ jobs:
           PYTHONIOENCODING: utf-8
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
+          SERAPEUM_HOSTED_DISTRIBUTION_FOCUS: '1'
         run: |
-          py -3.12 -m pip install pywinauto==0.6.9 rapidocr-onnxruntime==1.4.4 "Pillow>=10,<12" "numpy<2" pymupdf==2.3 python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 arabic-reshaper python-bidi
-          if ($LASTEXITCODE -ne 0) { throw 'Fixture environment setup failed' }
+          # Dedicated disposable CI runner, not the engineer's computer.
+          Get-Process OpenWith,vctip -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $python=py -3.12 -c 'import sys; print(sys.executable)'
           if ($LASTEXITCODE -ne 0) { throw 'Fixture Python unavailable' }
           $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
@@ -387,25 +414,20 @@ jobs:
             $left=@(Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -eq $owned })
             if ($left.Count -ne 0) { throw 'App-owned server remained after application exit' }
           }
-      - name: Verify installed source-built IFC package and persisted independent public IFC oracle
+      - name: Verify installed IFC public fixture persistence and independent recovery
+        if: always() && steps.installed_ifc_raw.conclusion == 'success' && steps.gui_fixture_setup.conclusion == 'success'
         shell: pwsh
         env:
           PYTHONIOENCODING: utf-8
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
+          SERAPEUM_HOSTED_DISTRIBUTION_FOCUS: '1'
         run: |
           $ErrorActionPreference='Stop'
           $python=py -3.12 -c 'import sys; print(sys.executable)'
           $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
-          $reader=Join-Path $dest 'native_readers/ifc'
-          $version=(Get-Content -Raw evidence/ifc-source-parity.json | ConvertFrom-Json).version
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
-          & "$reader/python.exe" -I -c "import sys, pathlib, ifcopenshell; assert ifcopenshell.version==sys.argv[1]; assert pathlib.Path(ifcopenshell.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[2]).resolve()); print(ifcopenshell.version)" $version "$reader/packages"
-          if ($LASTEXITCODE -ne 0) { throw 'Installed source IFC import failed' }
-          & "$reader/python.exe" -I "$reader/read_ifc.py" "$env:IFC_BUILD_ROOT/parity/duplex.ifc" evidence/installed-ifc-raw.json
-          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC raw output failed' }
-          & $python -c "import json,sys; from collections import Counter; from pathlib import Path; a,b=[json.loads(Path(x).read_text(encoding='utf-8')) for x in sys.argv[1:3]]; assert a['success'] and a['metadata']['ifc_reader_version']==sys.argv[3] and a['metadata']['quantity_status']=='RAW_SOURCE_NOT_VALIDATED'; assert len(a['records'])==2540; assert Counter(json.dumps(r,sort_keys=True) for r in a['records'])==Counter(json.dumps(r,sort_keys=True) for r in b['records']); print('Installed IFC raw record parity: 2540')" evidence/installed-ifc-raw.json "$env:IFC_BUILD_ROOT/parity/source-build.json" $version
-          if ($LASTEXITCODE -ne 0) { throw 'Installed IFC does not match source comparison' }
+          Get-Process OpenWith,vctip -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $env:SERAPEUM_EXPECT_PDF_BACKEND='pdfium'
           $env:SERAPEUM_EXACT_INSPECTOR_GUI='1'
           $env:SERAPEUM_PUBLIC_IFC_GUI="$env:IFC_BUILD_ROOT/parity/duplex.ifc"
@@ -449,9 +471,59 @@ jobs:
           [ordered]@{occupied_target_refused=$true;installed_exe_preserved_on_refusal=$true;scoped_uninstall=$true;
             external_project_unchanged=$true;application_state_unchanged=$true;internal_payload_deliberately_retained=$true} |
             ConvertTo-Json | Out-File evidence/offline-setup-safe-uninstall-proof.json -Encoding utf8
-      - uses: actions/upload-artifact@v4
+      - name: Filter evidence to prevent any model or installer upload
         if: always()
+        shell: pwsh
+        run: |
+          python scripts/sanitize_distribution_evidence.py evidence evidence-published
+          if ($LASTEXITCODE -ne 0) { throw 'Evidence filtering failed; no artifact upload allowed' }
+        id: evidence_filter
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evidence_filter.conclusion == 'success'
         with:
           name: distribution-installed-evidence-only
-          path: evidence/
+          path: evidence-published/
           retention-days: 14
+  contain-ev149-evidence:
+    # Only the single corrective push can run this artifact-specific containment.
+    if: ${{ contains(github.event.head_commit.message, '[contain-ev149-artifact]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preserve safe evidence from the exact previous internal artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=agaballah/SerapeumAI
+          id=17561646432
+          endpoint="/repos/$repo/actions/artifacts/$id"
+          gh api "$endpoint" > previous-artifact.json
+          python - <<'PY'
+          import json
+          d=json.load(open("previous-artifact.json"))
+          assert d["id"]==17561646432 and d["workflow_run"]["id"]==51083100750 and d["workflow_run"]["head_sha"]=="e393ffe88d9f124283a5a1d9d0854074315369bd"
+          assert d["digest"]=="sha256:bb5c6337f1bcfc34ea1210d267c811c8dd141d08eef0a1e5764cffe26a2fe446"
+          PY
+          gh api "$endpoint/zip" > "$RUNNER_TEMP/prior-evidence.zip"
+          python scripts/sanitize_distribution_evidence.py "$RUNNER_TEMP/prior-evidence.zip" prior-safe --expected-zip-sha bb5c6337f1bcfc34ea1210d267c811c8dd141d08eef0a1e5764cffe26a2fe446
+          cp previous-artifact.json prior-safe/
+          python - <<'PY'
+          import json
+          d=json.load(open("prior-safe/evidence-filter-receipt.json"))
+          assert any(r["path"].endswith("ifc-source-parity.json") for r in d["accepted"])
+          assert any(r["path"].endswith(".gguf") for r in d["omitted"]), "Expected accidental test-model inclusion not confirmed; preserve original"
+          PY
+      - uses: actions/upload-artifact@v4
+        id: safe_artifact
+        with:
+          name: ev149-filtered-replacement-evidence
+          path: prior-safe/
+          retention-days: 14
+          if-no-files-found: error

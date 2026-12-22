@@ -1,5 +1,6 @@
 """Automated UI interaction on the hosted Windows runner; not a clean-user VM."""
 import json
+import atexit
 import hashlib
 import os
 import re
@@ -25,9 +26,14 @@ evidence.mkdir(parents=True, exist_ok=True)
 managed_gui=os.environ.get("SERAPEUM_MANAGED_RUNTIME_GUI")=="1"
 if managed_gui:
     managed_model=root/"managed_runtime"/"qwen2.5-1.5b-instruct-q4_k_m.gguf"
-    managed_held_model=evidence.parent/"held-offline-candidate.gguf"
+    managed_held_model=root.parent/("serapeum-ci-held-model-"+root.name+".gguf")
     assert (root/"managed-runtime.required").is_file() and managed_model.is_file() and not managed_held_model.exists()
     managed_model.rename(managed_held_model)
+    @atexit.register
+    def restore_held_model_on_early_test_exit():
+        # The temporary asset must never enter the uploaded evidence directory.
+        if managed_held_model.exists() and not managed_model.exists():
+            managed_held_model.rename(managed_model)
 
 project = evidence.parent / "Synthetic_Project"
 project.mkdir(exist_ok=True)
@@ -522,9 +528,47 @@ def accept_dialog(proc,title,button):
         click(coords=wait(lambda:locate_text(dlg,button,title+"-button"),button,15))
     wait(lambda:not window(proc.pid,title),"dialog closed "+title,20)
 
+def focus_project_window(main, cycle):
+    # Only the disposable hosted distribution runner enables this retry.
+    # The CMake/VS build can leave a Windows OpenWith foreground window
+    # unrelated to Serapeum. Never click through an unknown foreground window.
+    if os.environ.get("SERAPEUM_HOSTED_DISTRIBUTION_FOCUS")!="1":
+        main.set_focus()
+        return
+    import win32gui, win32process, psutil
+    for attempt in range(1,5):
+        foreground=win32gui.GetForegroundWindow()
+        if foreground and foreground!=main.handle:
+            _,pid=win32process.GetWindowThreadProcessId(foreground)
+            try:
+                image=Path(psutil.Process(pid).exe()).resolve()
+                system=Path(os.environ["SystemRoot"]).resolve()
+                if image.name.casefold()=="openwith.exe" and image.is_relative_to(system):
+                    win32gui.PostMessage(foreground,0x0010,0,0)
+                    record("external-hosted-openwith-dismissed",cycle=cycle,attempt=attempt)
+                    time.sleep(.5)
+            except (psutil.NoSuchProcess, psutil.AccessDenied, OSError):
+                pass
+        try:
+            main.set_focus()
+        except Exception as exc:
+            record("hosted-focus-retry",cycle=cycle,attempt=attempt,error=type(exc).__name__)
+        if (fg:=win32gui.GetForegroundWindow()) and win32gui.GetAncestor(fg,2)==main.handle:
+            return
+        # A real mouse click may acquire foreground permission. Only click
+        # a point already verified to belong to the target application's root.
+        rect=main.rectangle()
+        pt=(rect.left+min(160,max(10,rect.width()//2)),rect.top+12)
+        if win32gui.GetAncestor(win32gui.WindowFromPoint(pt),2)==main.handle:
+            click(coords=pt)
+        time.sleep(.5)
+        if (fg:=win32gui.GetForegroundWindow()) and win32gui.GetAncestor(fg,2)==main.handle:
+            return
+    raise RuntimeError("Hosted foreground could not be verified for project window")
+
 def open_project(proc, main, cycle, folder=None):
     folder = folder or project
-    main.set_focus()
+    focus_project_window(main, cycle)
     # Locate the exact displayed Open Project Folder control; never guess coordinates.
     pos = wait(lambda: locate_text(main, "Open Project Folder", f"{cycle}-main"), 
                "Open Project Folder button", timeout=25)
