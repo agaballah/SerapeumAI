@@ -171,5 +171,5 @@ def test_multisheet_general_note_blocks_incumbent_source_measurement(tmp_path):
             if r["type"]=="pdf_page":
                 db.execute("INSERT INTO pdf_pages VALUES(?,?,?)",("v1",r["data"]["page_no"],r["data"]["metadata"]))
         result=measure_archived_pdf_line(db,file_version_id="v1",page_no=2,**selection())
-        assert result=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
+        assert result=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING","source_restriction_page":1,"source_restriction_literal":"DO NOT SCALE"}
     finally:db.connection.close()

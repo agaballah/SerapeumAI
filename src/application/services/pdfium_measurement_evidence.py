@@ -22,6 +22,10 @@ def build_review_metadata(db, file_version_id, page_no):
     import pypdfium2
     from src.application.services.file_inspector_presentation import resolve_inspector_version
 
+    version = resolve_inspector_version(db,file_version_id=file_version_id)
+    archive = resolve_archive(db.root_dir,version["sha256"],version["archive_relpath"])
+    from src.application.services.pdf_scale_policy import require_scale_policy
+    require_scale_policy(db,version,archive,page_no,backend="pdfium")
     review = read_page(db,file_version_id,page_no)
     if review["status"] != "RAW_VECTOR_CAPTURED":
         raise Hold(review["reason"])
@@ -30,10 +34,6 @@ def build_review_metadata(db, file_version_id, page_no):
     source_meta=json.loads(pg[0]) if pg else {}
     if source_meta.get("composition")!="vector" or source_meta.get("evidence_quality")!="NATIVE":
         raise Hold("NATIVE_VECTOR_PAGE_REQUIRED")
-    version = resolve_inspector_version(db,file_version_id=file_version_id)
-    archive = resolve_archive(db.root_dir,version["sha256"],version["archive_relpath"])
-    if sha256_file(archive) != version["sha256"]:
-        raise Hold("ARCHIVED_BYTES_CHANGED")
     reader = PdfReader(archive)
     page = reader.pages[page_no-1]
     if float(page.get("/UserUnit",1)) != 1:
@@ -95,36 +95,6 @@ def build_review_metadata(db, file_version_id, page_no):
            "crop_pdf_space":list(crop),"rotation_degrees":rotation,
            "labels":[],"nts_regions":[],"scaling_restriction":None}
     with pypdfium2.PdfDocument(archive) as doc:
-        # Drawing-set title/general notes can prohibit scaling on a different
-        # sheet. Inspect the same archived document, not only the selected page.
-        # A source policy that cannot be checked is not permission to scale.
-        if len(doc)!=len(reader.pages) or len(doc)>1000:
-            raise Hold("SOURCE_SCALE_POLICY_UNVERIFIED")
-        checked_chars=0
-        for index in range(len(doc)):
-            if index==page_no-1:
-                continue
-            other=doc[index]
-            try:
-                tp=other.get_textpage()
-                try:
-                    native=tp.get_text_range()
-                finally:
-                    tp.close()
-                independent=reader.pages[index].extract_text() or ""
-                checked_chars+=len(native)+len(independent)
-                if checked_chars>2_000_000:
-                    raise Hold("SOURCE_SCALE_POLICY_UNVERIFIED")
-                if NO_SCALING.search(native) or NO_SCALING.search(independent):
-                    raise Hold("SOURCE_PROHIBITS_SCALING")
-                # A raster-only/mixed page can carry an unread restriction.
-                state=db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
-                                 (file_version_id,index+1)).fetchone()
-                other_meta=json.loads(state[0]) if state else {}
-                if other_meta.get("composition") not in ("vector","empty") or other_meta.get("evidence_quality") not in ("NATIVE","EMPTY"):
-                    raise Hold("SOURCE_SCALE_POLICY_UNVERIFIED")
-            finally:
-                other.close()
         p=doc[page_no-1]
         try:
             text=p.get_textpage()

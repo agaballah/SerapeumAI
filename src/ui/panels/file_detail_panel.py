@@ -225,6 +225,13 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not project or version["registry_project_id"]!=project:
                 raise ValueError("Written sizes require the active project archive.")
             archive=verified_inspector_archive(self.db,version)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium":
+                from src.engine.extractors.pdf_written_observation import read_pdfium_written_page
+                from src.application.services.pdfium_measurement_evidence import render_review_image
+                written=read_pdfium_written_page(archive,version["sha256"],self._preview_page)
+                image=render_review_image(archive,self._preview_page)
+                PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written)
+                return
             written=read_archived_written_page(archive,version["sha256"],self._preview_page)
             image,_,frame=render_archived_pdf_page(self.db,version,self._preview_page,
                                                    backend="pymupdf",zoom=3,with_frame=True)
@@ -268,7 +275,11 @@ class FileDetailPanel(ctk.CTkToplevel):
                 image,_=render_archived_pdf_page(self.db,self._source_version,self._preview_page,backend="pymupdf",zoom=3)
                 PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
-            self.original_status.configure(text=f"Measurement unavailable: {exc}")
+            evidence=getattr(exc,"evidence",{})
+            if evidence.get("source_restriction_page"):
+                self.original_status.configure(text=f"Measurement not permitted: {evidence['source_restriction_literal']} — source page {evidence['source_restriction_page']}. Use written sizes.")
+            else:
+                self.original_status.configure(text=f"Measurement unavailable: {exc}")
 
     @staticmethod
     def _set_text(widget, value: str) -> None:

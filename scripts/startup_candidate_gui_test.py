@@ -1114,7 +1114,7 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     x,y,w,h=wait(page_rect,"locate the exact white PDF canvas",15)
                     for sx,sy,phrase in (
                         (45,565,"Click the written dimension"),
-                        (62,580,"matching dimension line"),
+                        (75 if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium" else 62,582 if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium" else 580,"matching dimension line"),
                         (60,590,"separate line you want"),
                         (56,610,("176.39 mm" if tag=="old_pdf" else "352.78 mm"))):
                         click(coords=(round(x+sx*w/595),round(y+sy*h/842)))
@@ -1133,27 +1133,26 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                            page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
                     measure.close()
                     wait(lambda:not window(proc.pid,"Measure archived PDF"),"measure window closed",10)
-                    if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")!="pdfium":
-                        click(coords=wait(lambda:locate_grouped_text(dlg,"Written size",cycle+"-written-button"),
-                                          "Written size on exact archived page",20))
-                        measure=wait(lambda:window(proc.pid,"Read written size"),"written size window",20)
-                        measure.set_focus()
-                        x,y,w,h=wait(page_rect,"locate written-size PDF canvas",15)
-                        click(coords=(round(x+62*w/595),round(y+580*h/842)))
-                        written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
-                        def written_visible():
-                            contents=visible(measure,cycle+"-written-result")
-                            # OCR/UIA may split words across lines, omit punctuation or join the unit.
-                            # Still require the exact number/unit and the explicit not-measured qualifier.
-                            number=written.split()[0]
-                            exact_value=re.search(r"\bwritten\s*[:;]?\s*"+re.escape(number)+r"\s*mm\b",contents)
-                            qualifier=re.search(r"\breview\s+only\s*[,;:.]?\s*not\s+measured\b",contents)
-                            return bool(exact_value and qualifier)
-                        wait(written_visible,"written value is visible and explicitly not measured",25)
-                        record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
-                               page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
-                        measure.close()
-                        wait(lambda:not window(proc.pid,"Read written size"),"written size window closed",10)
+                    click(coords=wait(lambda:locate_grouped_text(dlg,"Written size",cycle+"-written-button"),
+                                      "Written size on exact archived page",20))
+                    measure=wait(lambda:window(proc.pid,"Read written size"),"written size window",20)
+                    measure.set_focus()
+                    x,y,w,h=wait(page_rect,"locate written-size PDF canvas",15)
+                    click(coords=(round(x+(75 if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium" else 62)*w/595),round(y+(582 if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium" else 580)*h/842)))
+                    written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
+                    def written_visible():
+                        contents=visible(measure,cycle+"-written-result")
+                        # OCR/UIA may split words across lines, omit punctuation or join the unit.
+                        # Still require the exact number/unit and the explicit not-measured qualifier.
+                        number=written.split()[0]
+                        exact_value=re.search(r"\bwritten\s*[:;]?\s*"+re.escape(number)+r"\s*mm\b",contents)
+                        qualifier=re.search(r"\breview\s+only\s*[,;:.]?\s*not\s+measured\b",contents)
+                        return bool(exact_value and qualifier)
+                    wait(written_visible,"written value is visible and explicitly not measured",25)
+                    record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
+                           page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
+                    measure.close()
+                    wait(lambda:not window(proc.pid,"Read written size"),"written size window closed",10)
         elif tag=="dense_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-dense-original"),"Original Source tab",20))
             click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-dense-measure"),"Measure dense archived page",20))

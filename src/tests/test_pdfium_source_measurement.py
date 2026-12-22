@@ -76,7 +76,9 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
         for key,reason in {("cross_note",0):"SOURCE_PROHIBITS_SCALING",("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
                             ("nts",0):"VIEW_HOLD_OR_MISSING",
                             ("visible_nts",0):"VISIBLE_NOT_TO_SCALE",("written_only",0):"SOURCE_PROHIBITS_SCALING"}.items():
-            assert results[key]=={"status":"HOLD","reason":reason},(key,results[key])
+            assert results[key]["status"]=="HOLD" and results[key]["reason"]==reason,(key,results[key])
+            if key[0]=="cross_note":
+                assert results[key]["source_restriction_page"]==1
         old=results["normal",0]
         job_count=db.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]
         db_path=db.db_path;db.close_all_connections()
@@ -94,7 +96,23 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
             stored=json.loads(restored.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=2",(note_row["file_version_id"],)).fetchone()[0])
             assert measure_archived_pdf_line(restored,file_version_id=note_row["file_version_id"],page_no=2,
                 expected_vector_manifest=stored["pdfium_raw_vector_manifest"]["chunk_set_sha256"],viewport_index=1,label_index=1,
-                anchor_line=(1,1),measured_line=(2,1))=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
+                anchor_line=(1,1),measured_line=(2,1))=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING","source_restriction_page":1,"source_restriction_literal":"DO NOT SCALE"}
             assert restored.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]==job_count
         finally:restored.close_all_connections()
     finally:db.close_all_connections()
+
+
+def test_pdfium_fit_label_click_margin_rejects_ambiguous_labels():
+    from src.engine.extractors.pdf_written_anchor import FRAMES,Hold
+    from src.application.services.pdf_preview_selection import PageSelection
+    frame={"status":"CAPTURED","coordinate_frame":FRAMES[2],"page_box":[0,0,595,842],
+           "rotation_degrees":0,"labels":[{"label_index":1,"literal":"352.78 mm","bbox":[50,578,99,585]}]}
+    vector={"status":"CAPTURED","coordinate_frame":FRAMES[2],"paths":[]}
+    meta={"pdf_written_anchor_evidence":frame,"native_vector_evidence":vector}
+    selected=PageSelection(meta,(325,460))
+    assert selected.label_hit((75,575),(0,0,200,800))["label_index"]==1
+    frame["labels"].append({"label_index":2,"literal":"700 mm","bbox":[50,568,99,573]})
+    with pytest.raises(Hold,match="one written dimension"):
+        selected.label_hit((75,575),(0,0,200,800))
+    with pytest.raises(Hold):
+        selected.label_hit((75,560),(0,0,200,800))

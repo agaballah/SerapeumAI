@@ -563,36 +563,14 @@ def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
                 if expected_manifest!=meta["native_vector_evidence"]["source_manifest_sha256"]:
                     return {"status":"HOLD","reason":"VECTOR_SELECTION_SOURCE_CHANGED"}
             except Hold as exc:
-                return {"status":"HOLD","reason":str(exc)}
+                return {"status":"HOLD","reason":str(exc),**getattr(exc,"evidence",{})}
         frame=meta.get("pdf_written_anchor_evidence")
         if meta.get("native_vector_evidence",{}).get("coordinate_frame")=="pymupdf_unrotated_page_points":
-            # A general note on another sheet can override a local scale.
-            # Keep the incumbent path honest as well as the PDFium candidate.
-            from pypdf import PdfReader
-            from src.engine.extractors.pdf_written_anchor import NO_SCALING
-            import fitz
+            from src.application.services.pdf_scale_policy import require_scale_policy,ScalePolicyHold
             try:
-                reader=PdfReader(archive)
-                checked=0
-                with fitz.open(str(archive),filetype="pdf") as entire:
-                    if len(entire)!=len(reader.pages) or len(entire)>1000:
-                        return {"status":"HOLD","reason":"SOURCE_SCALE_POLICY_UNVERIFIED"}
-                    for index in range(len(entire)):
-                        if index==page_no-1:
-                            continue
-                        native=entire[index].get_text()
-                        independent=reader.pages[index].extract_text() or ""
-                        checked+=len(native)+len(independent)
-                        if checked>2_000_000:
-                            return {"status":"HOLD","reason":"SOURCE_SCALE_POLICY_UNVERIFIED"}
-                        if NO_SCALING.search(native) or NO_SCALING.search(independent):
-                            return {"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
-                        other=_query_one(db,"SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",(file_version_id,index+1))
-                        m=_safe_json(other.get("metadata_json")) if other else {}
-                        if not isinstance(m,dict) or m.get("composition") not in ("vector","empty") or m.get("evidence_quality") not in ("NATIVE","EMPTY"):
-                            return {"status":"HOLD","reason":"SOURCE_SCALE_POLICY_UNVERIFIED"}
-            except (ImportError,OSError,ValueError,RuntimeError,TypeError,AttributeError):
-                return {"status":"HOLD","reason":"SOURCE_SCALE_POLICY_UNVERIFIED"}
+                require_scale_policy(db,version,archive,page_no,backend="pymupdf")
+            except ScalePolicyHold as exc:
+                return {"status":"HOLD","reason":str(exc),**exc.evidence}
         if isinstance(frame,dict) and frame.get("status")=="CAPTURED" and "scaling_restriction" not in frame:
             # Backups made before the restriction was stored can still be used.
             # Check the exact archived text instead of requiring re-import.

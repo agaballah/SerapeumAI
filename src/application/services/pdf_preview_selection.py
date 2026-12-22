@@ -15,6 +15,7 @@ class PageSelection:
             self.labels=[]
             self.views=None
             self.vector={}
+            self.coordinate_frame=None
             return
         frame = metadata.get("pdf_written_anchor_evidence") or {}
         self.vector = metadata.get("native_vector_evidence") or {}
@@ -23,6 +24,7 @@ class PageSelection:
                 or frame.get("coordinate_frame") not in FRAMES[1:]
                 or self.vector.get("coordinate_frame") != frame.get("coordinate_frame")):
             raise Hold("No usable native dimension and vector lines on this archived page.")
+        self.coordinate_frame=frame["coordinate_frame"]
         self.w, self.h = frame["page_box"][2:]
         self.rotation = frame["rotation_degrees"]
         self.resize(image_size)
@@ -68,8 +70,19 @@ class PageSelection:
     def label_hit(self, point, bounds):
         if not _contains(bounds,point):
             raise Hold("Click a written dimension inside the selected view.")
-        matches=[i for i in self.labels if _contains(i["bbox"],point)
-                 and all(_contains(bounds,corner) for corner in (i["bbox"][:2],i["bbox"][2:]))]
+        in_view=[i for i in self.labels
+                 if all(_contains(bounds,corner) for corner in (i["bbox"][:2],i["bbox"][2:]))]
+        matches=[i for i in in_view if _contains(i["bbox"],point)]
+        # A PDFium glyph box is often only 3–4 display pixels high at fit.
+        # Permit a small screen-space hit margin only if there is one
+        # unambiguous label, never outside the selected view or between two.
+        if not matches and getattr(self,"coordinate_frame",None)==FRAMES[2]:
+            pixel=self.screen(point)
+            def nearby(label):
+                a,b=self.screen(label["bbox"][:2]),self.screen(label["bbox"][2:])
+                return (min(a[0],b[0])-3<=pixel[0]<=max(a[0],b[0])+3
+                        and min(a[1],b[1])-3<=pixel[1]<=max(a[1],b[1])+3)
+            matches=[i for i in in_view if nearby(i)]
         if len(matches)!=1:
             raise Hold("Click one written dimension with an explicit metric unit.")
         return matches[0]

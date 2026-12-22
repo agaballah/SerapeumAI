@@ -118,3 +118,104 @@ def select_written_text(evidence, numeric_point, unit_note_point=None):
     return {**base,"status":"WRITTEN_TEXT_REVIEW_ONLY","value":number["value"],
             "unit":number["unit"] or unit_note["unit"],"unit_note":unit_note,
             "basis":"USER_SELECTED_NATIVE_PDF_TEXT","engineering_dimension_verified":False}
+
+
+def read_pdfium_written_page(archive, digest, page_no):
+    """Exact PDFium native characters and boxes; no OCR, no geometry scaling.
+
+    Same written-size selector as the incumbent. Simple explicit imperial
+    size pairs from a printed schedule are observations, not quantities.
+    """
+    import math
+    import pypdfium2
+    import pypdfium2.raw as raw
+    from src.infra.persistence.original_archive import sha256_file
+
+    # Preserve the exact source read limits and identity.
+    with open(archive,"rb") as stream:
+        data=stream.read(MAX_SOURCE_BYTES+1)
+    if len(data)>MAX_SOURCE_BYTES or hashlib.sha256(data).hexdigest()!=digest:
+        raise Hold("The archived PDF is too large or failed verification.")
+    reader=PdfReader(BytesIO(data))
+    if type(page_no) is not int or not 1<=page_no<=len(reader.pages):
+        raise Hold("The exact page is unavailable.")
+    source=reader.pages[page_no-1]
+    crop,media=_box(source.cropbox),_box(source.mediabox)
+    if float(source.get("/UserUnit",1))!=1 or not all(_contains(media,p) for p in (crop[:2],crop[2:])):
+        raise Hold("The native page coordinate frame is incomplete.")
+    w,h=crop[2]-crop[0],crop[3]-crop[1]
+    rot=int(source.rotation)%360
+    if rot not in (0,90,180,270):
+        raise Hold("The native page coordinate frame is incomplete.")
+    frame={"page_box":[0,0,w,h],"rotation_degrees":rot}
+    # No crossing line boundaries for explicit dimension tokens.
+    dimension=re.compile(r"(?<![\w.])([0-9]{1,9}(?:\.[0-9]{1,4})?)[ \t]*(mm|cm|m)(?![\w/²³])",re.I)
+    imperial_pair=re.compile(r'(?<![\w.])([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″][ \t]*[x×][ \t]*([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″](?!\w)',re.I)
+    bare_token=re.compile(r"(?<![\w.\-/'\u2032])([0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.\-/'\u2032\"\u2033])")
+    candidates,notes,occupied=[],[],[]
+    with pypdfium2.PdfDocument(data) as doc:
+        if len(doc)!=len(reader.pages):
+            raise Hold("The native page coordinate frame is incomplete.")
+        page=doc[page_no-1]
+        try:
+            expected=(h,w) if rot in (90,270) else (w,h)
+            if (page.get_rotation()!=rot or any(not math.isclose(a,b,abs_tol=.01) for a,b in zip(page.get_size(),expected))
+                    or any(not math.isclose(a,b,abs_tol=.01) for a,b in zip(page.get_bbox(),crop))):
+                raise Hold("The native page coordinate frame is incomplete.")
+            text=page.get_textpage()
+            try:
+                count=text.count_chars()
+                if not 0<=count<=MAX_WORDS*16:
+                    raise Hold("The native page exceeds the text review limit.")
+                # Native PDFium character indices are stable within this reader
+                # and exact source; generated CR/LF are retained, not guessed.
+                chars="".join(chr(raw.FPDFText_GetUnicode(text.raw,i)) for i in range(count))
+                def bounds(match):
+                    boxes=[]
+                    for i in range(match.start(),match.end()):
+                        if chars[i].isspace():continue
+                        l,b,r,t=text.get_charbox(i)
+                        if not all(math.isfinite(z) for z in (l,b,r,t)) or l==r or b==t:
+                            raise Hold("Native written token has incomplete positioning.")
+                        boxes.append(_box((l-crop[0],crop[3]-t,r-crop[0],crop[3]-b)))
+                    if not boxes:return None
+                    box=(min(x[0] for x in boxes),min(x[1] for x in boxes),
+                         max(x[2] for x in boxes),max(x[3] for x in boxes))
+                    return list(box) if all(_contains((0,0,w,h),p) for p in (box[:2],box[2:])) else None
+                def row(match,value,unit,kind):
+                    box=bounds(match)
+                    return {"literal":match[0],"bbox":box,"value":value,"unit":unit,
+                            "source_char_range":[match.start(),match.end()],"kind":kind} if box else None
+                for match in UNIT_NOTE.finditer(chars):
+                    box=bounds(match)
+                    if box:
+                        unit=match[1].lower()
+                        notes.append({"literal":match[0],"bbox":box,"unit":UNIT_WORDS.get(unit,unit),
+                                      "source_char_range":[match.start(),match.end()]})
+                        occupied.append(match.span())
+                for pattern in (imperial_pair,dimension):
+                    for match in pattern.finditer(chars):
+                        if pattern is imperial_pair:
+                            if float(match[1])<=0 or float(match[2])<=0:continue
+                            record=row(match,f"{match[1]} × {match[2]}","in","PRINTED_SIZE_PAIR")
+                        else:
+                            if float(match[1])<=0:continue
+                            record=row(match,match[1],match[2].lower(),"PRINTED_DIMENSION")
+                        if record:
+                            candidates.append(record)
+                            occupied.append(match.span())
+                for match in bare_token.finditer(chars):
+                    if float(match[1])<=0 or any(a<match.end() and b>match.start() for a,b in occupied):
+                        continue
+                    record=row(match,match[1],None,"BARE_NATIVE_NUMBER")
+                    if record:candidates.append(record)
+            finally:text.close()
+        finally:page.close()
+    if sha256_file(archive)!=digest:
+        raise Hold("The archived PDF failed verification.")
+    if not candidates:
+        raise Hold("No selectable native number on this page. OCR is not used here.")
+    if len(candidates)+len(notes)>MAX_WORDS:
+        raise Hold("The native page exceeds the text review limit.")
+    return {"source_sha":digest,"page_no":page_no,"coordinate_frame":FRAMES[2],
+            "page_frame":frame,"candidates":candidates,"unit_notes":notes}
