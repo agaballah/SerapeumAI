@@ -76,6 +76,17 @@ class UniversalPdfExtractor(BaseExtractor):
             page_quality = {}
             vector_budget = MAX_DOCUMENT_ITEMS
             ocr_holds = []
+            vector_holds = []
+            raw_vector_ordinal = 0
+            raw_vector_budget = 0
+            source_sha = None
+            if self._page_backend == "pdfium":
+                from src.infra.persistence.original_archive import sha256_file
+                from src.engine.extractors.pdfium_vector_evidence import MAX_DOCUMENT_BYTES, capture_page
+                source_sha = sha256_file(file_path)
+                if (context or {}).get("source_sha256", source_sha) != source_sha:
+                    raise RuntimeError("PDF source does not match registered version")
+                raw_vector_budget = MAX_DOCUMENT_BYTES
             ocr_language = local_ocr.requested_languages()
             page_composition_counts = {
                 "empty": 0,
@@ -133,6 +144,16 @@ class UniversalPdfExtractor(BaseExtractor):
                 
                 vector, consumed = capture_page_vectors(p_fitz, self._page_backend, vector_budget)
                 vector_budget -= consumed
+                raw_vector_manifest = None
+                if self._page_backend == "pdfium":
+                    raw_vector_manifest, raw_records, used_bytes = capture_page(
+                        p_fitz, source_sha, i + 1, (context or {}).get("run_id"),
+                        raw_vector_ordinal, raw_vector_budget)
+                    raw_vector_ordinal += len(raw_records)
+                    raw_vector_budget -= used_bytes
+                    records.extend(raw_records)
+                    if raw_vector_manifest["status"] == "HOLD":
+                        vector_holds.append({"page": i + 1, "reason": raw_vector_manifest["reason"]})
                 viewports = read_viewport_declarations(p_pypdf)
                 written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
                                    if vector and vector.get('status') == 'CAPTURED' else None)
@@ -152,6 +173,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "is_visual": composition in ("scanned", "combined"),
                             "ocr_regions":ocr_regions,
                             **({"native_vector_evidence": vector} if vector is not None else {}),
+                            **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
                             **({"pdf_written_anchor_evidence": written_anchors} if written_anchors is not None else {})
                         })
@@ -197,11 +219,17 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": sum(len(p.images) for p in reader.pages),
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds),
+                "partial": bool(ocr_holds or vector_holds),
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
             }
+            if self._page_backend == "pdfium":
+                if sha256_file(file_path) != source_sha:
+                    raise RuntimeError("PDF source changed during vector capture")
+                metadata.update({"pdfium_raw_vector_chunks": raw_vector_ordinal,
+                                 "pdfium_raw_vector_holds": vector_holds,
+                                 "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY"})
             metadata.update(pdf_document_metadata)
             metadata["pdf_page_backend"] = self._page_backend
             

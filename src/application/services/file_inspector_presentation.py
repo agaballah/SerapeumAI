@@ -666,6 +666,19 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     meta={**meta,"native_vector_evidence":{**vector,"paths":paths[:12],
                           "inspector_preview_paths":min(len(paths),12)}}
 
+                pdfium_manifest=meta.get("pdfium_raw_vector_manifest")
+                if isinstance(pdfium_manifest,dict):
+                    if page_no is not None:
+                        from src.application.services.pdfium_raw_vector_review import read_page
+                        checked=read_page(db,vid,row["page_no"])
+                        if checked["status"]=="RAW_VECTOR_CAPTURED":
+                            n=checked["manifest"]["counts"]["paths"]
+                            raw.append(f"PDFium raw drawing geometry: {n} path occurrences verified from stored source chunks; no scale or quantity; review only.")
+                        else:
+                            raw.append(f"PDFium raw drawing geometry HOLD: {checked.get('reason','unavailable')}.")
+                    else:
+                        raw.append(f"PDFium raw geometry: stored manifest {pdfium_manifest.get('status','UNKNOWN')}; select exact page to verify. Review only.")
+
                 anchors=meta.get("pdf_written_anchor_evidence")
                 if isinstance(anchors,dict):
                     labels=anchors.get("labels", [])

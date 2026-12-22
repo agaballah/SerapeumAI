@@ -176,6 +176,7 @@ class ExtractJob(Job):
             extraction_context = {
                 "doc_id": doc_id,
                 "file_version_id": self.file_version_id,
+                "source_sha256": row["sha256"],
                 "on_stage": _on_stage,
                 "run_id": run_id,
                 "db_root": db.root_dir

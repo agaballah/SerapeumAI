@@ -11,6 +11,8 @@ on:
       - 'src/tests/test_document_evidence_native_windows.py'
       - 'src/tests/test_exact_version_inspector.py'
       - 'src/tests/test_pdfium_extractor_candidate.py'
+      - 'src/tests/test_pdfium_raw_vector_intake.py'
+      - 'src/application/services/pdfium_raw_vector_review.py'
       - 'src/tests/test_pdf_written_anchor.py'
       - 'src/engine/extractors/pdf_written_anchor.py'
       - 'src/application/services/file_inspector_presentation.py'
@@ -98,8 +100,16 @@ jobs:
       - name: Prepare repository test dependencies
         shell: pwsh
         run: |
-          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pypdfium2==5.15.2 pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pypdfium2==5.15.2 pytesseract pdf2image reportlab python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Test dependency setup failed" }
+      - name: Preserve full raw PDFium geometry with exact source and restore
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_RAW_VECTOR_FIXTURE = Join-Path $env:RUNNER_TEMP 'aec-geometric-sheet-01.pdf'
+          curl.exe -fL --retry 2 --max-time 45 'https://raw.githubusercontent.com/KamaiEnterprises/aec-geometric-bench/1a8a6178bd7aa4eed11490ad771e5fe98f73a096/dataset/pdf/sheet_01.pdf' -o $env:SERAPEUM_RAW_VECTOR_FIXTURE
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $env:SERAPEUM_RAW_VECTOR_FIXTURE).Hash -ne 'cc8a42547d5bba90533a71c6450867a5d6cc71f634b141c21cceaa12e7dcad66') { throw "Pinned public drawing unavailable or altered" }
+          python -m pytest -v -s --tb=short src/tests/test_pdfium_raw_vector_intake.py
+          if ($LASTEXITCODE -ne 0) { throw "PDFium raw vector intake/restore failed" }
       - name: Compare pinned external Primavera files without a model
         shell: pwsh
         run: |
@@ -199,7 +209,7 @@ jobs:
       - name: Install test dependencies and Tesseract CPU executable
         shell: pwsh
         run: |
-          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image reportlab python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Test dependency setup failed" }
           python -m pip install arabic-reshaper python-bidi
           if ($LASTEXITCODE -ne 0) { throw "Arabic fixture setup failed" }
@@ -239,7 +249,7 @@ jobs:
       - name: Install local converter and test dependencies
         shell: pwsh
         run: |
-          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image reportlab python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "Test dependencies failed" }
           choco install libreoffice-fresh --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw "Offline LibreOffice installation failed" }
