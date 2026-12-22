@@ -3,6 +3,8 @@
 **Date:** 2026-12-22 KSA · **Status:** source research and prioritization, not integration acceptance.
 **Authority:** SDP-001 and SEP-001 remain the governing plans. This is a research annex, not another delivery plan. No source code, dependency lock, public release or main merge changed.
 
+**Mandatory admission:** See [SDP-001 reuse gate](SERAPEUMAI_DEVELOPMENT_PLAN.md#mandatory-reuse-admission-gate-owner-decision-2026-12-22-applies-to-every-architecture-layer) and SEP-001 (EV121). Every listed tool is a research candidate or reference, not an automatic dependency. Open-source, Windows/local, actual relevant capability, reliability, extensibility and architecture fit are mandatory.
+
 ## Executive decision
 The engineer's outcome matters, not the number of proprietary components built. Preserve Serapeum's application, engineer decision boundary, archived originals, per-project facts/database and one common reference database; reuse independently useful tools behind typed contracts. Build just one integrated QTO capability, with explicit source- and format-specific adapters. A standalone openly licensed QTO utility may be a useful future acquisition channel for Serapeum, with its own user-facing value; do not split every library into another product. Do not publish a fork or release without separate authorization. The candidate selection below is not final engineering acceptance or a claim of commercial rights in every transitive dependency.
 
