@@ -1,0 +1,68 @@
+name: Windows native redistribution evidence only
+on:
+  push:
+    branches: [task/startup-windows]
+    paths: ['.github/workflows/windows-native-distribution-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify exact upstream CRT object signatures and SDK location matches
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $base=Join-Path $env:RUNNER_TEMP 'native-redistribution-audit'
+          New-Item -ItemType Directory -Force $base,evidence | Out-Null
+          $spec=Get-Content -Raw docs/internal/SERAPEUMAI_MS_RUNTIME_PROVENANCE_RECEIPT.json | ConvertFrom-Json
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $report=@()
+          foreach ($row in $spec.wheel_and_python_members) {
+            $archive=Join-Path $base $row.archive
+            if (!(Test-Path $archive)) {
+              curl.exe -fsSL --retry 2 --max-time 120 $row.archive_url -o $archive
+              if ($LASTEXITCODE -ne 0) { throw 'Source archive unavailable' }
+            }
+            if ((Get-FileHash $archive).Hash -ne $row.archive_sha256) { throw 'Source archive digest mismatch' }
+            $zip=[IO.Compression.ZipFile]::OpenRead($archive)
+            try {
+              $entry=$zip.GetEntry($row.member)
+              if (!$entry) { throw "Missing wheel member $($row.member)" }
+              $path=Join-Path $base ([IO.Path]::GetFileName($row.member))
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$path,$true)
+            } finally { $zip.Dispose() }
+            if ((Get-FileHash $path).Hash -ne $row.sha256) { throw 'Native object digest mismatch' }
+            $sig=Get-AuthenticodeSignature -LiteralPath $path
+            $report += [ordered]@{source=$row.archive; member=$row.member; sha256=$row.sha256; installed_paths=$row.matching_portable_paths; file_version=(Get-Item $path).VersionInfo.FileVersion; original_filename=(Get-Item $path).VersionInfo.OriginalFilename; signature_status=[string]$sig.Status; signature_message=$sig.StatusMessage; signer=if($sig.SignerCertificate){$sig.SignerCertificate.Subject}else{$null}; timestamp_signer=if($sig.TimeStamperCertificate){$sig.TimeStamperCertificate.Subject}else{$null}}
+          }
+          $sdkbase=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/Redist'
+          $sdkroots=@(Get-ChildItem $sdkbase -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object {$_.Name -eq 'x64' -and $_.FullName -match '[\\/]ucrt[\\/]' })
+          $sdk=@()
+          foreach ($row in $spec.sdk_runtime_members) {
+            $matches=@()
+            $candidates=@(Join-Path "$env:WINDIR/System32" $row.basename)
+            foreach($dir in $sdkroots) { $candidates += Join-Path $dir.FullName $row.basename }
+            foreach ($path in ($candidates | Select-Object -Unique)) {
+              if (!(Test-Path $path -PathType Leaf)) {continue}
+              $actual=(Get-FileHash $path).Hash.ToLowerInvariant()
+              if ($actual -ne $row.sha256) {continue}
+              $sig=Get-AuthenticodeSignature -LiteralPath $path
+              $matches += [ordered]@{location=if($path.StartsWith($sdkbase,[StringComparison]::OrdinalIgnoreCase)){'SDK_REDIST'}else{'SYSTEM32'}; relative_path=if($path.StartsWith($sdkbase,[StringComparison]::OrdinalIgnoreCase)){$path.Substring($sdkbase.Length)}else{$row.basename}; signature_status=[string]$sig.Status; file_version=(Get-Item $path).VersionInfo.FileVersion}
+            }
+            $sdk += [ordered]@{installed_path=$row.path;sha256=$row.sha256;matches=$matches}
+          }
+          [ordered]@{scope='Exact byte provenance and Authenticode only; no redistribution eligibility determination'; wheel_python=$report; sdk=$sdk; sdk_redist_roots=$sdkroots.FullName; owner_license='OPEN'} | ConvertTo-Json -Depth 9 | Out-File evidence/native-runtime-signatures.json -Encoding utf8
+          Get-Content evidence/native-runtime-signatures.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-runtime-provenance-only
+          path: evidence
+          if-no-files-found: warn
+          retention-days: 14
