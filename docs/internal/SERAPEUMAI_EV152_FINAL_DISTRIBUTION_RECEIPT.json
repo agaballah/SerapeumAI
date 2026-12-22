@@ -1,0 +1,151 @@
+{
+  "scope": "EV152 complete hosted Windows installed distribution candidate functional test PASS; no public release or physically clean engineer acceptance",
+  "run": 51113022984,
+  "job": 157838134745,
+  "commit": "5ffe22e5a75361a94acfdeda3c17801976d4fbf9",
+  "artifact": {
+    "id": 17573669760,
+    "sha256": "398d11c5d42b6bca693672e7c67e88ee6667cec85939b51c56f4f8aca04052c7",
+    "bytes": 6132471,
+    "verified_members": 332,
+    "omitted": 214,
+    "forbidden_binary_names": 0
+  },
+  "setup": {
+    "bytes": 1247383439,
+    "sha256": "79989f08d4b930013536fbb54b240fab1033f70fd7f08f0cc2f6e32c69390fc4"
+  },
+  "exact_installed_files": 6476,
+  "app_files": 6318,
+  "ocr_files": 132,
+  "runtime_files": 26,
+  "source_bundle": {
+    "source_archive_count": 76,
+    "source_bytes": 369401662,
+    "bundle_bytes": 369435734,
+    "bundle_sha256": "74e2402d10d27ef49d056850a9ddd785d84f4bbb91d489ef6094f066ea982130",
+    "status": "INTERNAL_SOURCE_BUILT_CANDIDATE_NOT_DISTRIBUTED"
+  },
+  "ifc_parity": {
+    "version": "0.0.0",
+    "schemas": {
+      "IFC2X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X2": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_TC1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD1": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "IFC4X3_ADD2": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    "publisher_example": "PASS",
+    "status": "PASS",
+    "records": 2540,
+    "independent_ids": 94,
+    "scope": "source-built raw IFC parity only; not product installation or legal clearance",
+    "fixture_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
+  },
+  "installed_ifc_records": 2540,
+  "installed_ifc_raw_sha256": "9f38ea7bbb81ffe2b84c0e0f83958c98b47b1825b7d59b7ae060c41e688c7450",
+  "actual_managed_quantity": {
+    "result_m3": 30,
+    "tool_calls": 4,
+    "stage": "TENDER",
+    "simulated_engineer_review_and_independent_model_absent_backup_restore": true,
+    "no_replay": true,
+    "run_id": "96cca7debb8c453d90a180cdbe6cd8a0",
+    "log_gate_at": "2026-12-22T17:43:28.6701659Z"
+  },
+  "public_ifc_persistence": {
+    "elements": 94,
+    "storeys": 4,
+    "cycles": [
+      "first",
+      "reopen",
+      "restored"
+    ],
+    "source_sha256": "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed",
+    "jobs": 55,
+    "no_reimport": true,
+    "originals_verified": true
+  },
+  "uninstall": {
+    "occupied_target_refused": true,
+    "installed_exe_preserved_on_refusal": true,
+    "scoped_uninstall": true,
+    "external_project_unchanged": true,
+    "application_state_unchanged": true,
+    "internal_payload_deliberately_retained": true
+  },
+  "python_scope_rows": 46,
+  "missing_python_notices": 0,
+  "unmapped_python_inputs": 0,
+  "system_copies_omitted": 44,
+  "ocr_transcription": [
+    {
+      "language": "eng",
+      "expected": "REFERENCE 875",
+      "actual": "REFERENCE 875",
+      "fixture_sha256": "4D010D4E2BD7103AD5E7C0BBF1A74A2F747B94BA9173F8F6F87603C113D0E8E6",
+      "language_data_sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2"
+    },
+    {
+      "language": "ara",
+      "expected": "السلام عليكم",
+      "actual": "السلام عليكم",
+      "fixture_sha256": "4B4F688F4914A3747DDDC21DD93795433010C9C8616522094906FDC8271F749F",
+      "language_data_sha256": "E3206D3DC87FD50C24A0FB9F01838615911D25168F4E64415244B67D2BB3E729"
+    }
+  ],
+  "evidence_sha256": {
+    "ifc-source-parity.json": "2e53a95a3d50fdf2383ad2845c7ad15650294d3a798902dc0f256adb255551a5",
+    "installed-ifc-raw.json": "9f38ea7bbb81ffe2b84c0e0f83958c98b47b1825b7d59b7ae060c41e688c7450",
+    "source-native-inventory.json": "75309024c2e276e24782a15a9b0bdd145195b073ef8ca53f0128c612c85a1825",
+    "final-candidate-source-manifest.json": "b66bdb00add5325e2233a667ecfbf9e8db1bd7e9f27cabd2f23929ab628b680e",
+    "final-candidate-source-receipt.json": "3453c1144a8024b200f7b4c7ea3836ba244aa0e00929cd2c15c4810235092bf4",
+    "combined-managed-payload.json": "53c1695050df910945896061dbcaae0dccd38725a1fd525cac1db69c952f86ab",
+    "offline-setup-safe-uninstall-proof.json": "af3656d96066fc050b5f41ef751dec60cbec149c0bd6225339d23620cec42664",
+    "python-notice-receipt.json": "f2fbeeb6bc28d8b5ecb6c78faca15b8c8b302aa5333705707d76acc7c7602ebb",
+    "modern-windows-runtime.json": "1b15ec6a9b45a6e17178cf3dffc66446fa9d540e8cb6b56a09a51275083a0d58",
+    "combined-ocr-transcription.json": "96e2eca646b04c99c4df1f7bd548924d953fadc769e6c5bda5cbf31ffd5e3658"
+  },
+  "open": [
+    "Actual Microsoft developer license terms acceptance/redistribution eligibility formalized by owner",
+    "Authorized private exact candidate delivery with corresponding-source/notice pack; no public binary release",
+    "Physically clean disconnected Windows install/first run and engineer trial on agreed tasks",
+    "Owner release/go-no-go",
+    "Original test-model-containing artifact 17561646432 remains pending owner deletion"
+  ]
+}
