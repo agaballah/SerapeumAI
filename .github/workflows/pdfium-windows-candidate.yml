@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   pdfium-case:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') && !contains(github.event.head_commit.message, '[reference-only-retry]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') && !contains(github.event.head_commit.message, '[reference-only-retry]') && !contains(github.event.head_commit.message, '[managed-app-proof]') }}
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

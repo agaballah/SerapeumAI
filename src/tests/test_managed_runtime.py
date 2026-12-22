@@ -90,3 +90,83 @@ def test_stage_source_integrity_and_exact_member_copy(tmp_path,monkeypatch):
     assert managed.verify_payload(dest)
     with pytest.raises(ValueError,match="absent"):
         stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)
+
+
+def test_managed_authenticated_openai_contract_never_probes_native_management(tmp_path,monkeypatch):
+    """Auth middleware can return 401 for an unknown route before routing it.
+
+    A verified app-owned runtime has one known API, not an LM Studio admin API.
+    Never interpret its 401 as evidence that native model management exists.
+    """
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+    import json
+    from src.infra.adapters.lm_studio_service import LMStudioService
+    from src.infra.adapters.llm_service import LLMService
+    from src.utils.hardening import llm_circuit, CircuitState
+    seen=[]
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args): pass
+        def send_json(self,status,data):
+            blob=json.dumps(data).encode()
+            self.send_response(status)
+            self.send_header("Content-Type","application/json")
+            self.send_header("Content-Length",str(len(blob)))
+            self.end_headers();self.wfile.write(blob)
+        def do_GET(self):
+            auth=self.headers.get("Authorization")=="Bearer session-only"
+            seen.append(("GET",self.path,auth))
+            if not auth: return self.send_json(401,{"error":"unauthorized"})
+            if self.path=="/v1/models": return self.send_json(200,{"data":[{"id":managed.ALIAS}]})
+            return self.send_json(404,{"error":"not found"})
+        def do_POST(self):
+            auth=self.headers.get("Authorization")=="Bearer session-only"
+            seen.append(("POST",self.path,auth))
+            if not auth: return self.send_json(401,{"error":"unauthorized"})
+            if self.path!="/v1/chat/completions": return self.send_json(404,{"error":"not found"})
+            payload=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert payload["model"]==managed.ALIAS and payload["response_format"]["type"]=="json_schema"
+            return self.send_json(200,{"choices":[{"message":{"content":'{"ok":true}'}}],"usage":{}})
+    server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    worker=Thread(target=server.serve_forever,daemon=True);worker.start()
+    active=managed.ManagedRuntime(Path("."))
+    active.url=f"http://127.0.0.1:{server.server_port}";active.token="session-only";active.ready=True
+    active.process=MagicMock();active.process.poll.return_value=None
+    monkeypatch.setattr(managed,"_SESSION",active)
+    cfg_data=managed.apply_config({})
+    class Config:
+        def get_section(self,key):return cfg_data.get(key,{})
+        def get(self,key,default=None):
+            node=cfg_data
+            for part in key.split("."):
+                if not isinstance(node,dict):return default
+                node=node.get(part,default)
+            return node
+    cfg=Config()
+    monkeypatch.setattr("src.infra.config.configuration_manager.get_config",lambda:cfg)
+    monkeypatch.setattr(llm_circuit,"state",CircuitState.CLOSED)
+    monkeypatch.setattr(llm_circuit,"failure_count",0)
+    try:
+        client=LMStudioService(cfg)
+        contract=client.get_runtime_contract()
+        assert not contract["native_rest"] and not contract["native_chat"] and not contract["native_model_management"],contract
+        assert contract["openai_models"]==[managed.ALIAS]
+        assert client.get_status()["loaded"]
+        from src.infra.persistence.database_manager import DatabaseManager
+        db=DatabaseManager(str(tmp_path/"project"),project_id="p")
+        library=DatabaseManager(str(tmp_path/"library"),db_name="global.sqlite3")
+        service=LLMService(db=db,global_db=library)
+        result=service.chat_json(system="Transport check",user="Test only",
+            schema={"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"],"additionalProperties":False},
+            enforce_transport_schema=True,task_type="universal")
+        assert result=={"ok":True}
+        assert ("POST","/v1/chat/completions",True) in seen
+        assert not any(path.startswith("/api/") for _,path,_ in seen),seen
+        active.process.poll.return_value=1
+        count=len(seen)
+        with pytest.raises(RuntimeError,match="No external fallback"):
+            client.get_runtime_contract(force_refresh=True)
+        assert len(seen)==count
+        db.close_all_connections();library.close_all_connections()
+    finally:
+        server.shutdown();server.server_close();worker.join(timeout=2)

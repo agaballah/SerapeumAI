@@ -51,6 +51,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Region qualification test setup failed" }
           py -3.12 -m pytest -q src/tests/test_pdf_stroke_region.py src/tests/test_pdf_written_observation.py
           if ($LASTEXITCODE -ne 0) { throw "Exact PDF region qualification failed" }
+          if ('${{ contains(github.event.head_commit.message, '[managed-app-proof]') }}' -eq 'true') {
+            py -3.12 -m pytest -q src/tests/test_managed_runtime.py
+            if ($LASTEXITCODE -ne 0) { throw "Authenticated managed runtime contract regression failed" }
+          }
           py -3.12 -m compileall -q run.py src/ui/main_window.py
           if ($LASTEXITCODE -ne 0) { throw "Syntax check failed" }
           cmd /c build_portable.bat
@@ -188,7 +192,7 @@ jobs:
           retention-days: 2
           if-no-files-found: ignore
   offline-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 12
@@ -238,7 +242,7 @@ jobs:
           if-no-files-found: warn
 
   exact-inspector-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -293,7 +297,7 @@ jobs:
           retention-days: 3
 
   reference-gui:
-    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[offline-runtime-retry]') && !contains(github.event.head_commit.message, '[managed-app-proof]') }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -342,7 +346,7 @@ jobs:
           retention-days: 3
 
   procedure-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -389,7 +393,7 @@ jobs:
           retention-days: 3
 
   discovery-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -436,7 +440,7 @@ jobs:
           retention-days: 3
 
   private-reuse-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -483,7 +487,7 @@ jobs:
           retention-days: 3
 
   boq-workflow-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -531,7 +535,7 @@ jobs:
 
 
   schedule-workflow-gui:
-    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]')) }}
+    if: ${{ !(contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[reference-only-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]')) }}
     needs: [build, smoke]
     runs-on: windows-2022
     timeout-minutes: 30
@@ -586,7 +590,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 50
     env:
-      LOCAL_RUNTIME_PROOF: ${{ (github.event_name == 'push' && (contains(github.event.head_commit.message, '[offline-runtime-proof]') || contains(github.event.head_commit.message, '[offline-runtime-retry]'))) || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
+      LOCAL_RUNTIME_PROOF: ${{ (github.event_name == 'push' && (contains(github.event.head_commit.message, '[offline-runtime-proof]') || contains(github.event.head_commit.message, '[offline-runtime-retry]') || contains(github.event.head_commit.message, '[managed-app-proof]'))) || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -750,7 +754,14 @@ jobs:
           $dest=Join-Path $env:RUNNER_TEMP 'serapeum-offline-install-evidence'
           $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
           py -3.12 scripts/startup_candidate_gui_test.py $dest (Join-Path $PWD 'managed-runtime-evidence') --sync
-          if ($LASTEXITCODE -ne 0) { throw "Installed actual local coordinator or independent restore failed" }
+          $guiExit=$LASTEXITCODE
+          # Only synthetic runner logs. Keep relevant runtime error lines, not prompts, auth headers or data dumps.
+          $logs=@(Get-ChildItem $dest -Recurse -Force -Filter serapeum.log -ErrorAction SilentlyContinue)
+          $logs+=@(Get-ChildItem Synthetic_Project -Recurse -Force -Filter project.log -ErrorAction SilentlyContinue)
+          foreach ($log in $logs) {
+            Get-Content $log.FullName | Where-Object { $_ -match '\[LLMService\]|\[LMStudio\]|App-local runtime|Runtime state|CircuitBreaker' -and $_ -notmatch 'Authorization|Bearer|API.?[Kk]ey|token=' } | Select-Object -Last 80 | Add-Content managed-runtime-evidence/runtime-diagnostics.txt
+          }
+          if ($guiExit -ne 0) { throw "Installed actual local coordinator or independent restore failed" }
           $owned=(Join-Path $dest 'managed_runtime\llama-server.exe')
           $left=@(Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -eq $owned })
           if ($left.Count -ne 0) { throw "App-owned server remained after actual application exit" }

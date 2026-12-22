@@ -130,6 +130,9 @@ class LMStudioService:
 
     def _is_server_reachable(self, timeout_s: float = 2.0) -> bool:
         """Check if the LM Studio server is responding."""
+        active=getattr(self,"_managed_session",None)
+        if active is not None:
+            return active.is_live() and self.url==active.url
         try:
             # Short timeout to avoid blocking startup too long
             resp = local_get(self.url, timeout=timeout_s)
@@ -370,6 +373,29 @@ class LMStudioService:
         return out
 
     def _refresh_runtime_contract(self, force: bool = False) -> Dict[str, Any]:
+        active=getattr(self,"_managed_session",None)
+        if active is not None:
+            # A pinned app-owned llama.cpp server only exposes OpenAI-compatible
+            # inference. Its auth middleware may return 401 before determining
+            # a route exists. Do not discover LM Studio management endpoints
+            # from those responses or subsequently require a native loaded instance.
+            from src.infra.services.managed_runtime import ALIAS
+            active.require_live()
+            if not self.enabled or self.url!=active.url:
+                raise LMStudioRuntimeContractError("App-owned runtime identity changed; inference held.")
+            if self._runtime_contract is not None and not force:
+                return dict(self._runtime_contract)
+            response=self._request("GET","/v1/models",token_type="chat",timeout=5)
+            models=self._extract_model_ids(response.json())
+            if response.status_code!=200 or models!=[ALIAS]:
+                raise LMStudioRuntimeContractError("App-owned runtime model identity changed; inference held.")
+            self._runtime_contract={
+                "connected":True,"native_rest":False,"native_chat":False,
+                "native_model_management":False,"openai_compat":True,
+                "mode":"openai_compat_only","message":"Verified app-owned offline CPU inference runtime.",
+                "native_models":[],"openai_models":[ALIAS],
+            }
+            return dict(self._runtime_contract)
         if self._runtime_contract is not None and not force:
             return dict(self._runtime_contract)
 
