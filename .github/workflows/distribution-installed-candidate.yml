@@ -1,3 +1,4 @@
+# EV152: verify the installed fixture correction with all existing gates intact.
 name: Internal distribution candidate - source and installed proof
 on:
   push:
