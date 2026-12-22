@@ -27,7 +27,7 @@ permissions:
   actions: read
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, '[combined-managed-proof]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[combined-managed-proof]') && !contains(github.event.head_commit.message, '[distribution-notice-audit]') }}
     runs-on: windows-2022
     timeout-minutes: 30
     outputs:

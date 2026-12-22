@@ -16,6 +16,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 55
     env:
+      DISTRIBUTION_AUDIT: ${{ contains(github.event.head_commit.message, '[distribution-notice-audit]') }}
       COMBINED_MANAGED: ${{ contains(github.event.head_commit.message, '[combined-managed-proof]') || (github.event_name == 'workflow_dispatch' && inputs.managed_runtime) }}
     steps:
       - uses: actions/checkout@v4
@@ -30,27 +31,46 @@ jobs:
           PY_PYTHON: '3.12'
           SERAPEUM_BUILD_PDF_BACKEND: pdfium
         run: |
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          $reportArgs=@()
+          if ($env:DISTRIBUTION_AUDIT -eq 'true') {
+            $env:PIP_CONSTRAINT=(Resolve-Path packaging/distribution-candidate-constraints.txt).Path
+            $env:SERAPEUM_IFC_PIP_REPORT=(Join-Path $PWD 'evidence/ifc-pip-report.json')
+            $reportArgs=@('--report',(Join-Path $PWD 'evidence/build-pip-report.json'))
+          }
           py -3.12 -m pip download --only-binary=:all: --no-deps -d pdfium-wheel pypdfium2==5.15.2
           if ($LASTEXITCODE -ne 0) { throw "PDFium wheel download failed" }
           $wheel = Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
           $want = '74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd'
           if ((Get-FileHash $wheel.FullName).Hash -ne $want) { throw "PDFium wheel provenance mismatch" }
-          py -3.12 -m pip install $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          py -3.12 -m pip install @reportArgs $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
           if ($LASTEXITCODE -ne 0) { throw "PDFium build deps failed" }
           py -3.12 -c "import importlib.util; assert importlib.util.find_spec('fitz') is None"
           if ($LASTEXITCODE -ne 0) { throw "PyMuPDF is installed in the builder" }
+          if ($env:DISTRIBUTION_AUDIT -eq 'true') { $env:PIP_REPORT=$env:SERAPEUM_IFC_PIP_REPORT }
           cmd /c build_portable.bat
           if ($LASTEXITCODE -ne 0) { throw "PDFium candidate build failed" }
+          if ($env:DISTRIBUTION_AUDIT -eq 'true') {
+            py -3.12 scripts/stage_distribution_notices.py build dist/SerapeumAI_Portable dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/python-notice-receipt.json
+            if ($LASTEXITCODE -ne 0) { throw 'Distribution source notices staging failed' }
+            Copy-Item dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/notices -Recurse
+            py -3.12 -m pip freeze --all > evidence/build-pip-freeze.txt
+          }
           Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           py -3.12 scripts/verify_pdfium_candidate_manifest.py pdfium-candidate.zip $wheel.FullName > evidence/pdfium-manifest.json
           if ($LASTEXITCODE -ne 0) { throw "PDFium runtime/notice manifest failed" }
           Get-Content evidence/pdfium-manifest.json
+          if ($env:DISTRIBUTION_AUDIT -eq 'true') {
+            py -3.12 scripts/package_dependency_inventory.py pdfium-candidate.zip --build-dir build --commit $env:GITHUB_SHA --output evidence/distribution-dependencies.json
+            if ($LASTEXITCODE -ne 0) { throw 'Exact candidate inventory failed' }
+          }
           Expand-Archive pdfium-candidate.zip detached
           if ((Get-FileHash detached/SerapeumAI_Portable/SerapeumAI.exe).Hash -ne (Get-FileHash dist/SerapeumAI_Portable/SerapeumAI.exe).Hash) {
             throw "Detached executable bytes changed"
           }
       - name: Bind candidate OCR files to exact upstream setup and recorded test inventory
+        if: env.DISTRIBUTION_AUDIT != 'true'
         shell: pwsh
         run: |
           $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
@@ -111,6 +131,7 @@ jobs:
           py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/managed-runtime-candidate/qwen-LICENSE staging-runtime
           if ($LASTEXITCODE -ne 0) { throw 'Exact runtime staging failed' }
       - name: Stage, install and verify the exact candidate notices
+        if: env.DISTRIBUTION_AUDIT != 'true'
         shell: pwsh
         run: |
           py -3.12 -m pip install zstandard==0.25.0
@@ -194,6 +215,7 @@ jobs:
           }
           $ocrChecks | ConvertTo-Json -Depth 3 | Out-File evidence/combined-ocr-transcription.json -Encoding utf8
       - name: Verify mixed PDF intake and independent recovery in the actual installation
+        if: env.DISTRIBUTION_AUDIT != 'true'
         shell: pwsh
         env:
           PYTHONIOENCODING: utf-8
