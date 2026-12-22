@@ -38,3 +38,23 @@ def test_notice_selection_uses_actual_toc_and_reports_missing(tmp_path):
     assert doc["unmapped_analysis_inputs"]==["unknown.py"]
     assert doc["python_notice"]
     assert (tmp_path/"out/frozen-app/observed-1.0/observed-1.0.dist-info/licenses/nested/NOTICE").is_file()
+
+
+def test_ifc_core_notice_is_separate_and_hash_checked(tmp_path):
+    import shutil
+    from scripts.stage_distribution_notices import stage
+    from pathlib import Path
+    root=tmp_path/"site-packages"; root.mkdir()
+    ifc=make_dist(root,"ifcopenshell",[])
+    ifc.version="0.8.5"
+    build=tmp_path/"build"; build.mkdir()
+    (build/"Analysis-00.toc").write_text("[]")
+    target=tmp_path/"third_party"/"IfcOpenShell-0.8.5"
+    shutil.copytree(Path(__file__).resolve().parents[2]/"packaging"/"third_party"/"IfcOpenShell-0.8.5",target)
+    result=stage(build,tmp_path,tmp_path/"out",tmp_path/"receipt.json",builder=[],sidecar=[ifc],python_root=tmp_path)
+    assert not result["missing_notice_or_declaration"]
+    assert len(result["distributions"][0]["verified_separate_core_notices"])==2
+    assert result["distributions"][0]["corresponding_source_status"]=="OPEN"
+    (target/"COPYING").write_text("changed")
+    result=stage(build,tmp_path,tmp_path/"out2",tmp_path/"receipt2.json",builder=[],sidecar=[ifc],python_root=tmp_path)
+    assert len(result["missing_notice_or_declaration"])==1

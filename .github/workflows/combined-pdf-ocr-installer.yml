@@ -34,7 +34,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           $reportArgs=@()
           if ($env:DISTRIBUTION_AUDIT -eq 'true') {
-            $env:PIP_CONSTRAINT=(Resolve-Path packaging/distribution-candidate-constraints.txt).Path
+            $env:SERAPEUM_IFC_HASH_LOCK=(Resolve-Path packaging/distribution-ifc-win-py312.lock).Path
             $env:SERAPEUM_IFC_PIP_REPORT=(Join-Path $PWD 'evidence/ifc-pip-report.json')
             $reportArgs=@('--report',(Join-Path $PWD 'evidence/build-pip-report.json'))
           }
@@ -43,7 +43,11 @@ jobs:
           $wheel = Get-Item pdfium-wheel/pypdfium2-5.15.2-py3-none-win_amd64.whl
           $want = '74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd'
           if ((Get-FileHash $wheel.FullName).Hash -ne $want) { throw "PDFium wheel provenance mismatch" }
-          py -3.12 -m pip install @reportArgs $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          if ($env:DISTRIBUTION_AUDIT -eq 'true') {
+            py -3.12 -m pip install --force-reinstall --only-binary=:all: --require-hashes @reportArgs -r packaging/distribution-build-win-py312.lock
+          } else {
+            py -3.12 -m pip install @reportArgs $wheel.FullName "pyinstaller>=6,<7" customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          }
           if ($LASTEXITCODE -ne 0) { throw "PDFium build deps failed" }
           py -3.12 -c "import importlib.util; assert importlib.util.find_spec('fitz') is None"
           if ($LASTEXITCODE -ne 0) { throw "PyMuPDF is installed in the builder" }
@@ -53,6 +57,8 @@ jobs:
           if ($env:DISTRIBUTION_AUDIT -eq 'true') {
             py -3.12 scripts/stage_distribution_notices.py build dist/SerapeumAI_Portable dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/python-notice-receipt.json
             if ($LASTEXITCODE -ne 0) { throw 'Distribution source notices staging failed' }
+            py -3.12 scripts/verify_distribution_lock.py packaging/distribution-build-win-py312.lock evidence/build-pip-report.json packaging/distribution-ifc-win-py312.lock evidence/ifc-pip-report.json evidence/python-notice-receipt.json
+            if ($LASTEXITCODE -ne 0) { throw 'Exact lock or package notice verification failed' }
             Copy-Item dist/SerapeumAI_Portable/third_party/verified-python-notices evidence/notices -Recurse
             py -3.12 -m pip freeze --all > evidence/build-pip-freeze.txt
           }

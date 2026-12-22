@@ -106,6 +106,25 @@ def stage(build, app, output, receipt_path, *, builder=None, sidecar=None, pytho
         sidecar=metadata.distributions(path=[str(app/"native_readers"/"ifc"/"packages")])
     for d in sorted(sidecar,key=lambda x:name_key(x.metadata.get("Name",""))):
         rows.append(rows_for(d,output,"ifc-sidecar"))
+    # IfcOpenShell 0.8.5 wheel has no embedded license files; the build
+    # separately includes the exact pinned upstream core notices. Verify
+    # their bytes instead of pretending the wheel supplied them.
+    ifc_core_hashes={
+        "COPYING":"1b3782ccad7b8614100cda30d3faf42fc39f2e97932908c543005053b654ca68",
+        "COPYING.LESSER":"e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"}
+    for r in rows:
+        if r["scope"]!="ifc-sidecar" or name_key(r["name"])!="ifcopenshell" or r["version"]!="0.8.5":
+            continue
+        upstream=[]
+        for filename,digest in ifc_core_hashes.items():
+            rel=Path("third_party")/"IfcOpenShell-0.8.5"/filename
+            source=app/rel
+            if source.is_file() and sha(source)==digest:
+                upstream.append({"path":rel.as_posix(),"sha256":digest,"bytes":source.stat().st_size})
+        r["verified_separate_core_notices"]=upstream
+        if len(upstream)==len(ifc_core_hashes):
+            r["notice_missing"]=False
+        r["corresponding_source_status"]="OPEN"
     # Exact installed CPython's bundled license (includes vendor notices),
     # independent of the builder's wheel metadata.
     python_root=Path(sys.base_prefix) if python_root is None else python_root

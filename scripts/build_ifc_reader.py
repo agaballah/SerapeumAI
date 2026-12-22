@@ -4,6 +4,7 @@ Run only in the Windows build environment, using the already selected CPython
 distribution. No runtime installation, PATH lookup or dependency downloads in
 the engineer's app.
 """
+import os
 import shutil
 import subprocess
 import sys
@@ -30,7 +31,11 @@ def main():
     # The private _pth is an allowlist: no system/site/user/project imports.
     tag=f"python{sys.version_info.major}{sys.version_info.minor}"
     (dest/(tag+"._pth")).write_text(".\nLib\nDLLs\npackages\nimport site\n",encoding="utf-8")
-    subprocess.run([sys.executable,"-m","pip","install","--only-binary=:all:","--target",str(dest/"packages"),"ifcopenshell==0.8.5"],check=True)
+    lock=os.environ.get("SERAPEUM_IFC_HASH_LOCK")
+    if lock:
+        subprocess.run([sys.executable,"-m","pip","install","--only-binary=:all:","--require-hashes","--target",str(dest/"packages"),"-r",lock],check=True)
+    else:
+        subprocess.run([sys.executable,"-m","pip","install","--only-binary=:all:","--target",str(dest/"packages"),"ifcopenshell==0.8.5"],check=True)
     for path in ("src/engine/extractors/base.py","src/engine/extractors/ifc_extractor.py"):
         target=dest/path
         target.parent.mkdir(parents=True,exist_ok=True)
