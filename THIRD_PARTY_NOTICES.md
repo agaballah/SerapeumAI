@@ -6,7 +6,7 @@ It is not a full legal dependency audit. Before a broad public release or commer
 
 ## Runtime and platform posture
 
-SerapeumAI is a Windows-first, local-first desktop application. The current release-candidate path expects local runtime components to be installed and operated by the user where applicable.
+SerapeumAI is a Windows-first, local-first desktop application. The full managed development candidate bundles the exact pinned internal CPU runtime/model and both OCR languages. No separately installed language model provider or cloud account is required in that candidate; physical clean-machine and delivery acceptance are still pending.
 
 ## Important component families
 
@@ -52,3 +52,12 @@ The isolated reader includes the [IfcOpenShell 0.8.5 Windows Python 3.12 wheel](
 ### PDF replacement feasibility (not distributed)
 
 [PDFium bindings and upstream licensing notices](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md) provide a possible alternative without changing the project's Apache-2.0 scope. The inspected published [5.15.2 Windows wheel](https://pypi.org/project/pypdfium2/5.15.2/#files) is `pypdfium2-5.15.2-py3-none-win_amd64.whl`, SHA-256 `74d1bace34fb01c660d0b64344d5a4b7d276942b7c6623c88ab59ea21c5acfbd`; it contains a PDFium binary plus 37 license-containing entries. Preserve the wheel-specific dependent notices and review them before any package adoption. [Source probe](scripts/pdf_reader_candidate_probe.py) was run in Linux with temporary synthetic sources. Both readers extracted the same native marker and rendered into the same observable bilingual OCR output, but neither reliably recovered the Arabic-Indic number in this fixture. Both engines also produced identical normalized native text for exact page 2 of the [FHWA FP-24 Errata](https://highways.dot.gov/federal-lands/specs/Errata-FP-24.pdf#page=2), including the method locator; this does not adopt the reference for a project. No Windows parity, exact span layout, dependency clearance, or deployed replacement is asserted.
+
+
+## EV139/EV140 delivery-evidence reconciliation (no release)
+
+The exact successful hosted managed installer [51055882748](https://github.com/agaballah/SerapeumAI/actions/runs/51055882748) is retained as the functional baseline (3bb62428; verified app receipt 17546700385 and full setup proof 17546252184). It still bundles PyMuPDF 2.3, the incumbent IfcOpenShell 0.8.5 wheel and OCR 5.5.0. Its functional success is not distribution approval. The bound Qwen2.5-1.5B-Instruct Q4_K_M internal sample and app-owned llama.cpp b13494 CPU runtime are exact pinned test assets with upstream notices, not Serapeum-trained weights or new model licensing. Do not distribute the full installer solely because it worked.
+
+The next isolated combined candidate reuses the **already tested** PDFium 5.15.2 replacement and OCR 5.5.6 candidate (54 native files matched and 73 verified notice paths), together with the exact same proven app-owned local runtime. [PDFium binding and dependency license notice requirements](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) and [PyMuPDF publisher licensing options](https://pymupdf.io/licensing) are distinct; the alternative build aims to exclude MuPDF from the packaged bytes rather than buy a license or change Serapeum's Apache-2.0 license. Preserve incumbent default and full baseline; this is an alternative trial candidate, not a default reader switch or release.
+
+Material residuals: IfcOpenShell corresponding-source/compiled dependency obligations and Microsoft runtime/other native dependency redistribution review remain open even if the PDFium package succeeds. OCR 5.5.6 notice and provenance receipt is stronger than 5.5.0, not blanket legal clearance; source and component-specific obligations still need disposition prior to distribution. No need to repeat component discovery already in the governed source inventories. The real engineer trial remains awaiting exact authorized kit and permission.
