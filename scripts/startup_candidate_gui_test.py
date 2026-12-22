@@ -24,7 +24,12 @@ root = Path(sys.argv[1]).resolve()
 evidence = Path(sys.argv[2]).resolve()
 evidence.mkdir(parents=True, exist_ok=True)
 managed_gui=os.environ.get("SERAPEUM_MANAGED_RUNTIME_GUI")=="1"
-if managed_gui:
+installed_ifc_gui=(os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and bool(os.environ.get("SERAPEUM_PUBLIC_IFC_GUI")) and (root/"managed-runtime.required").is_file())
+assert not installed_ifc_gui or (not managed_gui and os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and os.environ.get("SERAPEUM_PUBLIC_IFC_GUI"))
+# Installed IFC fixture uses app-local OCR, but holds the model outside the app
+# for its independent persistence/recovery proof, just like the no-model lane.
+installed_png_ocr=managed_gui or installed_ifc_gui
+if installed_png_ocr:
     managed_model=root/"managed_runtime"/"qwen2.5-1.5b-instruct-q4_k_m.gguf"
     managed_held_model=root.parent/("serapeum-ci-held-model-"+root.name+".gguf")
     assert (root/"managed-runtime.required").is_file() and managed_model.is_file() and not managed_held_model.exists()
@@ -144,7 +149,7 @@ if sync_test:
         if rich_mixed_pdf:
             draw.text((80,142),"875 square meters",font=font,fill="black")
         draw.text((80,250),get_display(arabic_reshaper.reshape("المساحة")),font=font,fill="black")
-    elif managed_gui:
+    elif installed_png_ocr:
         # The full setup guarantees app-local OCR; use a legible exact control
         # instead of the portable missing-tool fixture. No numeric fact should
         # be generated from this image even when extraction succeeds.
@@ -657,10 +662,10 @@ def inspect_synced(db):
             version=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchone()
             assert version and hashlib.sha256((db.parent/version[0]).read_bytes()).hexdigest()==digest
             status=conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
-            assert status and status[0]==("PARTIAL" if extension==".png" and not (rich_office_ocr or managed_gui) else "SUCCESS"),status
-            if extension==".png" and not (rich_office_ocr or managed_gui):
+            assert status and status[0]==("PARTIAL" if extension==".png" and not (rich_office_ocr or installed_png_ocr) else "SUCCESS"),status
+            if extension==".png" and not (rich_office_ocr or installed_png_ocr):
                 assert json.loads(status[1])["ocr_holds"]
-            if extension==".png" and managed_gui and not rich_office_ocr:
+            if extension==".png" and installed_png_ocr and not rich_office_ocr:
                 diagnostics=json.loads(status[1])
                 assert not diagnostics["ocr_holds"] and diagnostics["ocr_unverified_pages"]==[1],diagnostics
                 text,raw_meta=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()
@@ -2497,7 +2502,7 @@ def one_cycle(cycle):
                     assert not conn.execute("SELECT 1 FROM job_queue WHERE type_name='INGEST_FILE' AND payload_json LIKE '%ExistingDraft.txt'").fetchone()
                 record("workspace-output-excluded-from-intake",cycle=cycle)
             screenshot(main, f"{cycle}-sync-complete")
-            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if (rich_office_ocr or managed_gui) else "PARTIAL")
+            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if (rich_office_ocr or installed_png_ocr) else "PARTIAL")
             if rich_office_ocr:
                 record("rich-office-ocr-records-verified",cycle=cycle,header_footer=True,slide_regions=True,hidden_sheet=True,ocr_word_box=True,review_only=True)
             if reference_gui:

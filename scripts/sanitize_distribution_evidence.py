@@ -18,7 +18,7 @@ def safe_name(name):
 
 def eligible(path,size):
     n=path.name.casefold()
-    return size<=MAX_BYTES and (path.suffix.casefold() in SUFFIXES or n.startswith(NAMES)) and not any(
+    return not any(part.startswith(".") for part in path.parts) and size<=MAX_BYTES and (path.suffix.casefold() in SUFFIXES or n.startswith(NAMES)) and not any(
         n.endswith(ext) for ext in (".exe",".dll",".pyd",".gguf",".zip",".whl",".7z",".tar",".gz",".zst",".crate")
     )
 
