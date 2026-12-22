@@ -14,14 +14,18 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None):
         native_fit=tuple(ceil(n/3) for n in image.size)
-        available_height=max(160,owner.winfo_screenheight()-205)
+        area_controls=bool(quantity_controller and metadata.get("native_vector_evidence",{}).get("source_manifest_sha256"))
+        available_height=max(160,owner.winfo_screenheight()-(245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
         self.region_source=region_source
         self.written_source=written_source
+        self.quantity_controller=quantity_controller if metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") else None
+        self.area_first=None
+        self.measurement_result=None
         self.source=version
         self.region_job=None
         self.region_result=None
@@ -47,6 +51,14 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             ctk.CTkButton(toolbar,text=name,width=72,command=action).pack(side="left",padx=3)
         self.zoom_status=ctk.CTkLabel(toolbar,text="",width=42)
         self.zoom_status.pack(side="left")
+        if self.quantity_controller:
+            area_bar=ctk.CTkFrame(self)
+            area_bar.pack(padx=10,pady=(0,3),fill="x")
+            self.area_length_button=ctk.CTkButton(area_bar,text="Keep as length",width=115,command=self._keep_length,state="disabled")
+            self.area_length_button.pack(side="left",padx=4)
+            self.area_calculate_button=ctk.CTkButton(area_bar,text="Area using width",width=130,command=self._calculate_area,state="disabled")
+            self.area_calculate_button.pack(side="left",padx=4)
+            ctk.CTkButton(area_bar,text="Clear area",width=80,command=self._clear_area).pack(side="left",padx=4)
         viewport=tk.Frame(self)
         viewport.pack(padx=10)
         w,h=self.fit_size
@@ -98,6 +110,8 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.region_job:
             return
         self.region_result=None
+        self.measurement_result=None
+        self._sync_area_buttons()
         if self.region_source:
             self.selector=PageSelection({},self.image_size,preview_frame=self.region_source[1])
         self.marks.clear()
@@ -117,6 +131,49 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         else:
             self._prompt("Click inside the drawing view." if self.selector.views is not None else
                          "Mark the view: click its first corner, then the opposite corner.")
+
+    def _sync_area_buttons(self):
+        if self.quantity_controller:
+            ready=self.measurement_result is not None
+            self.area_length_button.configure(state="normal" if ready else "disabled")
+            self.area_calculate_button.configure(state="normal" if ready and self.area_first else "disabled")
+
+    def _keep_length(self):
+        if self.measurement_result is None:
+            return
+        self.area_first=self.measurement_result
+        self.reset()
+        self._prompt("Length kept. Select the adjacent width using the same view and written anchor.")
+
+    def _clear_area(self):
+        self.area_first=None
+        self.reset()
+
+    def _calculate_area(self):
+        if not self.area_first or not self.measurement_result:
+            return
+        controller=self.quantity_controller
+        if (getattr(controller,"db",None) is not self.database or
+                getattr(controller,"active_project_id",None)!=self.source["registry_project_id"]):
+            self._prompt("Active project changed. Reopen the current drawing.")
+            return
+        from src.ui.pages.chat_page import capture_governing_reference
+        from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+        try:
+            response=run_mounted_chat_query(controller,"Calculate rectangle area from the selected drawing sides.",
+                drawing_inputs={"length":self.area_first,"width":self.measurement_result},
+                governing_reference=capture_governing_reference(controller,self.source["registry_project_id"],True))
+            work=response.get("engineering_work_run") or {}
+            if work.get("state")=="PROPOSED":
+                value=(work.get("result") or {})["computed_result"]
+                self._prompt(f"Gross rectangle: {value} m² · review only. Saved in engineering reviews.")
+                self.area_first=None
+                self.measurement_result=None
+                self._sync_area_buttons()
+            else:
+                self._prompt(work.get("reason") or response.get("answer") or "No area calculated.")
+        except (ValueError,RuntimeError,OSError,KeyError) as exc:
+            self._prompt("Area unavailable: "+str(exc))
 
     def _prompt(self,message):
         self.status.configure(text=message)
@@ -303,6 +360,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
                 self._prompt(f"Not measured: {reason}. Start over to change the selected evidence.")
             else:
                 self._line(points,"#168046")
+                if self.quantity_controller and result.get("source_manifest_sha256"):
+                    self.measurement_result=result
+                    self._sync_area_buttons()
                 self._prompt(f"{result['length_mm']:,.2f} mm · review only · written anchor {self.label['literal']}")
             self.done=True
         except Hold as exc:

@@ -58,6 +58,10 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
         reference["method_quote"] not in actual["excerpt"]):
         raise ValueError("Selected reference changed during the calculation.")
     for item in inputs:
+        if item.get("input_kind")=="DRAWING_MEASUREMENT":
+            from src.application.services.drawing_quantity_inputs import revalidate_input
+            revalidate_input(db,project_id,item)
+            continue
         row=db.execute("""SELECT b.text,fv.sha256,fv.archive_relpath FROM doc_blocks b
                     JOIN documents d ON d.doc_id=b.doc_id
                     JOIN file_versions fv ON fv.file_version_id=b.file_version_id AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
@@ -78,6 +82,10 @@ def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formu
     normalized={};oracle=Decimal("1");reused=reused or {}
     for source in inputs:
         field=source["field"];value,unit=values[field]
+        if source.get("input_kind")=="DRAWING_MEASUREMENT":
+            from src.application.services.drawing_quantity_inputs import revalidate_input
+            if (value,unit)!=revalidate_input(db,project_id,source):
+                raise ValueError("Calculator input does not equal the reviewed drawing dimension.")
         _validate_bound_inputs(db,global_db,project_id,context,inputs,ref)
         independently_normalized=value*_FACTORS[unit]
         if field in reused:
@@ -102,7 +110,7 @@ def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formu
                  {"check":"method_applicability","status":"REVIEW_ONLY","holds":holds}])
     return result
 
-def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
+def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_reference=None,drawing_inputs=None):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
     task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
@@ -155,6 +163,38 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
         review_method = procedure_status(db,global_db,project_id,"U03")
         if review_method["state"] != "BOUND_REVIEW_ONLY":
             return finish("HOLD","Construction quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
+    if drawing_inputs is not None:
+        # The engineer's two exact source selections are the input plan. No
+        # model is asked to invent dimensions or reinterpret a view.
+        from src.application.services.drawing_quantity_inputs import bind_receipt,validate_rectangle
+        try:
+            if expected!="rectangle_area" or not isinstance(drawing_inputs,dict) or set(drawing_inputs)!={"length","width"}:
+                raise ValueError("Drawing selection supports a two-side rectangle area review only.")
+            method_status=procedure_status(db,global_db,project_id,"U03")
+            if method_status["state"]!="BOUND_REVIEW_ONLY":
+                raise ValueError("Drawing quantity requires a current adopted measurement procedure and professional policies: "+"; ".join(method_status["holds"]))
+            bound=method_status["binding"]["source"]
+            method={"standard_id":bound["standard_id"],"path":bound["locator"]}
+            reference_roles=resolve_reference_roles(db,global_db,project_id,
+                governing_reference=governing_reference if governing_reference is not None else method,
+                method_reference=method,allow_same_source=governing_reference is None)
+            selected_ref={**bound,"path":bound["locator"],"standard_title":bound["code"],
+                          "method_quote":bound["excerpt"]}
+            references[:]=[selected_ref]
+            for field in ("length","width"):
+                source_inputs.append(bind_receipt(db,project_id,field,drawing_inputs[field]))
+            validate_rectangle(source_inputs)
+            values={i["field"]:(Decimal(i["source_value_mm"]),"mm") for i in source_inputs}
+            holds=["Engineer-selected adjacent sides; rectangle applicability and gross/net measurement remain for review."]
+            task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,
+                         reference_roles=reference_roles,model_proposal=None,method_authority=method_status["state"],
+                         authority_holds=holds)
+            task.advance("EXECUTING")
+            result=_run_bound_calculation(task,db,global_db,project_id,context,source_inputs,selected_ref,
+                                          expected,values,tool_results,holds)
+            return finish("PROPOSED",basis_note+" Engineer-selected drawing rectangle; provisional gross area only.",result)
+        except (ValueError,OSError,KeyError,TypeError,ArithmeticError) as exc:
+            return finish("HOLD",str(exc))
     references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
     if not references:
         return finish("HOLD","No matching project-selected reference edition was found. Select the applicable reference before calculating.")
@@ -287,6 +327,7 @@ def can_continue_quantity(work):
     return (work.get("state")=="HOLD" and envelope.get("journey")=="U03"
             and envelope.get("classification")=="CANCELLED_BY_OPERATOR" and bool(attempts)
             and not envelope.get("continuation_of")
+            and not any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in envelope.get("evidence_plan",[]))
             and all(a.get("tool_id")=="unit_conversion.local" and a.get("status")=="SUCCEEDED" for a in attempts))
 
 def continue_cancelled_quantity(db,global_db,project_id,parent_id):
@@ -360,6 +401,27 @@ def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
             raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
         if work.get("request_envelope"):
             _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
+        if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):
+            from src.application.services.drawing_quantity_inputs import validate_rectangle,revalidate_input
+            validate_rectangle(work["inputs"])
+            method_status=procedure_status(db,global_db,project_id,"U03")
+            if method_status["state"]!="BOUND_REVIEW_ONLY":
+                raise ValueError("Drawing measurement procedure or professional policy changed.")
+            method=method_status["binding"]["source"]
+            ref=work["references"][0]
+            if method["standard_id"]!=ref["standard_id"] or method["locator"]!=ref["path"] or method["source_sha256"]!=ref["source_sha256"]:
+                raise ValueError("Drawing measurement method changed.")
+            roles=work["reference_roles"]
+            for role in ("governing","method"):
+                saved=roles[role]
+                if resolve_clause(db,global_db,project_id,"U03",saved["standard_id"],saved["locator"])!=saved:
+                    raise ValueError("Drawing reference role changed.")
+            product=Decimal("1")
+            for item in work["inputs"]:
+                value,unit=revalidate_input(db,project_id,item)
+                product*=value*_FACTORS[unit]
+            if work.get("formula_id")!="rectangle_area" or Decimal(work["result"]["computed_result"])!=product:
+                raise ValueError("Saved drawing quantity differs from independently recomputed source quantity.")
         for item in work["inputs"]:
             if not db.execute("""SELECT 1 FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
                          JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256

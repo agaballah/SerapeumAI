@@ -77,7 +77,8 @@ class EngineeringRequest:
         if not self.control or not self.control[0] or not self.control[0].is_set():
             return
         reason="Cancelled before completing the engineering request. No result was approved."
-        if self.data["journey"]=="U03" and any(a["status"]=="SUCCEEDED" for a in self.data["attempts"]):
+        if (self.data["journey"]=="U03" and any(a["status"]=="SUCCEEDED" for a in self.data["attempts"])
+                and not any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in self.data["evidence_plan"])):
             reason+=" Check saved reviews for a safe continuation."
         else:
             reason+=" Start a new request to retry."

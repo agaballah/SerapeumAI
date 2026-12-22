@@ -124,6 +124,7 @@ class AgentOrchestrator:
         stream: bool = False,
         cancellation_token: Optional[Any] = None,
         governing_reference: Optional[Dict[str, Any]] = None,
+        drawing_inputs: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         SSOT-compliant agentic pipeline (§7 Strict Chat Protocol):
@@ -135,6 +136,10 @@ class AgentOrchestrator:
         Step 4: Conflict disclosure
         Step 5: LLM narrates from certified context first
         """
+        if drawing_inputs is not None:
+            from src.application.services.engineering_quantity_workflow import run_quantity_workflow
+            return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,
+                                         governing_reference=governing_reference,drawing_inputs=drawing_inputs)
         from src.application.services.engineering_schedule_workflow import schedule_revision_intent,run_schedule_workflow
         if schedule_revision_intent(query):
             return run_schedule_workflow(self.db,self.global_db,project_id,query)

@@ -15,7 +15,7 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_quantity_workflow import calculation_intent
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent))
 
-def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None) -> Dict[str, Any]:
+def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
     """
     Canonical mounted Expert Chat runtime path.
 
@@ -41,7 +41,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
 
-    engineering_request = is_engineering_chat_query(query)
+    engineering_request = drawing_inputs is not None or is_engineering_chat_query(query)
     if project_id and db is not None and project_root and engineering_request:
         from src.application.services.engineering_context import get_engineering_context, validate_current_context
         context = get_engineering_context(db, project_id)
@@ -85,6 +85,8 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         args = {"query": query, "project_id": project_id, "snapshot_id": None}
         if governing_reference is not None:
             args["governing_reference"] = governing_reference
+        if drawing_inputs is not None:
+            args["drawing_inputs"] = drawing_inputs
         return orchestrator.answer_question(**args)
     try:
         with engineering_control(cancel,progress):

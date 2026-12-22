@@ -197,7 +197,7 @@ if exact_inspector_gui:
             for n in (1,2):
                 page=doc.new_page()
                 page.insert_text((72,72),f"{marker} PAGE{n} INSPECTOR",fontsize=30)
-                if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR") == "1":
+                if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR") == "1" or os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium":
                     page.draw_line((24,100+n*10),(44 if marker=="ALPHA" else 64,100+n*10))
                     written = "352.78 mm" if marker=="ALPHA" else "705.56 mm"
                     page.insert_text((50,585),written,fontsize=10)
@@ -1084,10 +1084,20 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
             click(coords=wait(lambda:locate_grouped_text(dlg,"Next page",cycle+"-next-page"),"next original page",20))
             wait(lambda:original(2),"exact archived page 2 "+tag,25)
             record("exact-rendered-page",cycle=cycle,kind=tag,page=2,marker=marker,version=digest)
-            if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1":
-                record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
-                record("pdf-viewports-exact-version-persisted",cycle=cycle,kind=tag,version=digest,views=3,nts="HOLD")
-                record("pdf-written-anchor-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,measurement="REVIEW_ONLY",length_mm=176.39 if tag=="old_pdf" else 352.78)
+            if os.environ.get("SERAPEUM_EXPECT_PDF_VECTOR")=="1" or os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium":
+                if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")=="pdfium":
+                    with sqlite3.connect(db) as check:
+                        raw=check.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(digest,)).fetchall()
+                        assert len(raw)==2
+                        for (md,) in raw:
+                            manifest=json.loads(md)["pdfium_raw_vector_manifest"]
+                            assert manifest["source_sha256"]==digest and manifest["status"]=="RAW_VECTOR_CAPTURED"
+                            assert manifest["counts"]["paths"]==3
+                    record("pdfium-raw-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,paths_per_page=3)
+                else:
+                    record("pdf-vector-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,calibration="UNVERIFIED")
+                    record("pdf-viewports-exact-version-persisted",cycle=cycle,kind=tag,version=digest,views=3,nts="HOLD")
+                    record("pdf-written-anchor-exact-version-persisted",cycle=cycle,kind=tag,version=digest,pages=2,measurement="REVIEW_ONLY",length_mm=176.39 if tag=="old_pdf" else 352.78)
                 if (cycle,tag) in (("first","old_pdf"),("restored","new_pdf")):
                     click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-measure"),"Measure on the archived page",20))
                     measure=wait(lambda:window(proc.pid,"Measure archived PDF"),"measure window",20)
@@ -1123,26 +1133,27 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                            page=2,length_mm=176.39 if tag=="old_pdf" else 352.78)
                     measure.close()
                     wait(lambda:not window(proc.pid,"Measure archived PDF"),"measure window closed",10)
-                    click(coords=wait(lambda:locate_grouped_text(dlg,"Written size",cycle+"-written-button"),
-                                      "Written size on exact archived page",20))
-                    measure=wait(lambda:window(proc.pid,"Read written size"),"written size window",20)
-                    measure.set_focus()
-                    x,y,w,h=wait(page_rect,"locate written-size PDF canvas",15)
-                    click(coords=(round(x+62*w/595),round(y+580*h/842)))
-                    written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
-                    def written_visible():
-                        contents=visible(measure,cycle+"-written-result")
-                        # OCR/UIA may split words across lines, omit punctuation or join the unit.
-                        # Still require the exact number/unit and the explicit not-measured qualifier.
-                        number=written.split()[0]
-                        exact_value=re.search(r"\bwritten\s*[:;]?\s*"+re.escape(number)+r"\s*mm\b",contents)
-                        qualifier=re.search(r"\breview\s+only\s*[,;:.]?\s*not\s+measured\b",contents)
-                        return bool(exact_value and qualifier)
-                    wait(written_visible,"written value is visible and explicitly not measured",25)
-                    record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
-                           page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
-                    measure.close()
-                    wait(lambda:not window(proc.pid,"Read written size"),"written size window closed",10)
+                    if os.environ.get("SERAPEUM_EXPECT_PDF_BACKEND")!="pdfium":
+                        click(coords=wait(lambda:locate_grouped_text(dlg,"Written size",cycle+"-written-button"),
+                                          "Written size on exact archived page",20))
+                        measure=wait(lambda:window(proc.pid,"Read written size"),"written size window",20)
+                        measure.set_focus()
+                        x,y,w,h=wait(page_rect,"locate written-size PDF canvas",15)
+                        click(coords=(round(x+62*w/595),round(y+580*h/842)))
+                        written="352.78 mm" if tag=="old_pdf" else "705.56 mm"
+                        def written_visible():
+                            contents=visible(measure,cycle+"-written-result")
+                            # OCR/UIA may split words across lines, omit punctuation or join the unit.
+                            # Still require the exact number/unit and the explicit not-measured qualifier.
+                            number=written.split()[0]
+                            exact_value=re.search(r"\bwritten\s*[:;]?\s*"+re.escape(number)+r"\s*mm\b",contents)
+                            qualifier=re.search(r"\breview\s+only\s*[,;:.]?\s*not\s+measured\b",contents)
+                            return bool(exact_value and qualifier)
+                        wait(written_visible,"written value is visible and explicitly not measured",25)
+                        record("archived-pdf-written-size-visible",cycle=cycle,kind=tag,version=digest,
+                               page=2,written=written,status="WRITTEN_TEXT_REVIEW_ONLY")
+                        measure.close()
+                        wait(lambda:not window(proc.pid,"Read written size"),"written size window closed",10)
         elif tag=="dense_pdf":
             click(coords=wait(lambda:locate_grouped_text(dlg,"Original Source",cycle+"-dense-original"),"Original Source tab",20))
             click(coords=wait(lambda:locate_text(dlg,"Measure",cycle+"-dense-measure"),"Measure dense archived page",20))

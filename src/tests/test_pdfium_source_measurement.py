@@ -29,6 +29,17 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
         f,_=sample(stage,mode,rotation)
         dest=project/f"{mode}-{rotation}.pdf";shutil.copy2(f,dest);files[mode,rotation]=dest
     clipped=project/"clipped.pdf";clipped_fixture(clipped);files["clipped",0]=clipped
+    # General-note sheet prohibits scaling even though the next sheet has a
+    # valid metric label and view declaration.
+    import fitz
+    from pypdf import PdfWriter, PdfReader
+    note=tmp_path/"notes.pdf"
+    with fitz.open() as document:
+        document.new_page(width=400,height=300).insert_text((20,40),"GENERAL NOTES: DO NOT SCALE DRAWINGS.")
+        document.save(note)
+    cross_note=project/"cross-note.pdf"
+    writer=PdfWriter();writer.append(str(note));writer.append(str(files["normal",0]));writer.write(str(cross_note))
+    files["cross_note",0]=cross_note
     db=DatabaseManager(str(project/".serapeum"),project_id="offline")
     db.upsert_project(project_id="offline",name="Offline",root=str(project))
     manager=create_manager(db)
@@ -45,7 +56,10 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
             row,_=status(db,f);id_=row["file_version_id"]
             stored=json.loads(db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=?",(id_,)).fetchone()[0])
             expected_manifest=stored["pdfium_raw_vector_manifest"]["chunk_set_sha256"]
-            result=measure_archived_pdf_line(db,file_version_id=id_,page_no=1,expected_vector_manifest=expected_manifest,viewport_index=1,label_index=1,
+            if key[0]=="cross_note":
+                stored=json.loads(db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=2",(id_,)).fetchone()[0])
+                expected_manifest=stored["pdfium_raw_vector_manifest"]["chunk_set_sha256"]
+            result=measure_archived_pdf_line(db,file_version_id=id_,page_no=2 if key[0]=="cross_note" else 1,expected_vector_manifest=expected_manifest,viewport_index=1,label_index=1,
                                                anchor_line=(1,1),measured_line=(2,1))
             results[key]=result
             if key[0]=="normal":
@@ -59,7 +73,7 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
                 image=render_review_image(db.root_dir+"/"+row["archive_relpath"],1)
                 page=PageSelection(metadata,image.size)
                 assert page.page(page.screen((30,60)))==pytest.approx((30,60))
-        for key,reason in {("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
+        for key,reason in {("cross_note",0):"SOURCE_PROHIBITS_SCALING",("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
                             ("nts",0):"VIEW_HOLD_OR_MISSING",
                             ("visible_nts",0):"VISIBLE_NOT_TO_SCALE",("written_only",0):"SOURCE_PROHIBITS_SCALING"}.items():
             assert results[key]=={"status":"HOLD","reason":reason},(key,results[key])
@@ -76,6 +90,11 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
                 expected_vector_manifest=old["source_manifest_sha256"],viewport_index=1,label_index=1,
                 anchor_line=(1,1),measured_line=(2,1))
             assert replay==old
+            note_row,_=status(restored,files["cross_note",0])
+            stored=json.loads(restored.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=2",(note_row["file_version_id"],)).fetchone()[0])
+            assert measure_archived_pdf_line(restored,file_version_id=note_row["file_version_id"],page_no=2,
+                expected_vector_manifest=stored["pdfium_raw_vector_manifest"]["chunk_set_sha256"],viewport_index=1,label_index=1,
+                anchor_line=(1,1),measured_line=(2,1))=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
             assert restored.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]==job_count
         finally:restored.close_all_connections()
     finally:db.close_all_connections()

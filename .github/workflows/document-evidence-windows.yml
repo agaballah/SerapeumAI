@@ -13,6 +13,8 @@ on:
       - 'src/tests/test_pdfium_extractor_candidate.py'
       - 'src/tests/test_pdfium_raw_vector_intake.py'
       - 'src/tests/test_pdfium_source_measurement.py'
+      - 'src/tests/test_drawing_quantity_workflow.py'
+      - 'src/application/services/drawing_quantity_inputs.py'
       - 'src/application/services/pdfium_measurement_evidence.py'
       - 'src/application/services/pdfium_raw_vector_review.py'
       - 'src/tests/test_pdf_written_anchor.py'
@@ -110,7 +112,7 @@ jobs:
           $env:SERAPEUM_RAW_VECTOR_FIXTURE = Join-Path $env:RUNNER_TEMP 'aec-geometric-sheet-01.pdf'
           curl.exe -fL --retry 2 --max-time 45 'https://raw.githubusercontent.com/KamaiEnterprises/aec-geometric-bench/1a8a6178bd7aa4eed11490ad771e5fe98f73a096/dataset/pdf/sheet_01.pdf' -o $env:SERAPEUM_RAW_VECTOR_FIXTURE
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $env:SERAPEUM_RAW_VECTOR_FIXTURE).Hash -ne 'cc8a42547d5bba90533a71c6450867a5d6cc71f634b141c21cceaa12e7dcad66') { throw "Pinned public drawing unavailable or altered" }
-          python -m pytest -v -s --tb=short src/tests/test_pdfium_raw_vector_intake.py src/tests/test_pdfium_source_measurement.py
+          python -m pytest -v -s --tb=short src/tests/test_pdfium_raw_vector_intake.py src/tests/test_pdfium_source_measurement.py src/tests/test_drawing_quantity_workflow.py
           if ($LASTEXITCODE -ne 0) { throw "PDFium raw vector intake/restore failed" }
       - name: Compare pinned external Primavera files without a model
         shell: pwsh

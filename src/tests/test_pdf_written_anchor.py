@@ -136,3 +136,40 @@ def test_nonrectangular_clip_and_degenerate_stroke_hold(tmp_path):
     path[2]=target
     paths[0]["items"][0][0]="qu"
     assert measure()["reason"]=="NON_RECTANGULAR_OR_UNKNOWN_LINE_CLIP"
+
+
+def test_multisheet_general_note_blocks_incumbent_source_measurement(tmp_path):
+    """A general note on sheet 1 also forbids scale measurements on sheet 2."""
+    import fitz
+    from src.infra.persistence.original_archive import capture_original
+    source,_=sample(tmp_path)
+    note=tmp_path/"notes.pdf"
+    with fitz.open() as doc:
+        doc.new_page(width=400,height=300).insert_text((20,40),"GENERAL NOTES: DO NOT SCALE DRAWINGS.")
+        doc.save(note)
+    merged=tmp_path/"set.pdf"
+    writer=PdfWriter();writer.append(str(note));writer.append(str(source));writer.write(str(merged))
+    extracted=UniversalPdfExtractor(page_backend="pymupdf").extract(str(merged))
+    assert extracted.success
+    digest,rel,*_=capture_original(merged,tmp_path)
+    class Db:
+        project_id="Project_A"
+        root_dir=tmp_path
+        connection=sqlite3.connect(":memory:")
+        connection.row_factory=sqlite3.Row
+        execute=connection.execute
+    db=Db()
+    try:
+        db.connection.executescript("""
+            CREATE TABLE file_registry(file_id,project_id);
+            CREATE TABLE file_versions(file_id,file_version_id,source_path,file_ext,sha256,archive_relpath,imported_at);
+            CREATE TABLE pdf_pages(file_version_id,page_no,metadata_json);
+            INSERT INTO file_registry VALUES('file-a','Project_A');
+        """)
+        db.execute("INSERT INTO file_versions VALUES(?,?,?,?,?,?,?)",("file-a","v1",str(merged),".pdf",digest,rel,"today"))
+        for r in extracted.records:
+            if r["type"]=="pdf_page":
+                db.execute("INSERT INTO pdf_pages VALUES(?,?,?)",("v1",r["data"]["page_no"],r["data"]["metadata"]))
+        result=measure_archived_pdf_line(db,file_version_id="v1",page_no=2,**selection())
+        assert result=={"status":"HOLD","reason":"SOURCE_PROHIBITS_SCALING"}
+    finally:db.connection.close()

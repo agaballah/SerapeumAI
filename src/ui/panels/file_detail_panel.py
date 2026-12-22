@@ -22,6 +22,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         super().__init__(parent, fg_color=Theme.BG_DARKEST)
 
         self.db = db
+        self.quantity_controller = getattr(parent,"controller",None)
         self.file_path = file_path
         self.file_id = file_id
         self.file_version_id = file_version_id
@@ -248,7 +249,8 @@ class FileDetailPanel(ctk.CTkToplevel):
                 metadata=build_review_metadata(self.db,self.file_version_id,self._preview_page)
                 archive=verified_inspector_archive(self.db,self._source_version)
                 image=render_review_image(archive,self._preview_page)
-                PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata)
+                PdfMeasurementPanel(self,self.db,self._source_version,self._preview_page,image,metadata,
+                                    quantity_controller=getattr(self,"quantity_controller",None))
                 return
             regional=can_recover_region(metadata)
             if not regional and not metadata.get("pdf_written_anchor_evidence",{}).get("labels"):
