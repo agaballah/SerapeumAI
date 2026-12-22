@@ -138,6 +138,14 @@ if sync_test:
         if rich_mixed_pdf:
             draw.text((80,142),"875 square meters",font=font,fill="black")
         draw.text((80,250),get_display(arabic_reshaper.reshape("المساحة")),font=font,fill="black")
+    elif managed_gui:
+        # The full setup guarantees app-local OCR; use a legible exact control
+        # instead of the portable missing-tool fixture. No numeric fact should
+        # be generated from this image even when extraction succeeds.
+        from PIL import ImageFont
+        scan=Image.new("RGB",(1200,300),"white")
+        font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/"arial.ttf"),84)
+        ImageDraw.Draw(scan).text((80,80),"SCAN ONLY",font=font,fill="black")
     else:
         scan=Image.new("RGB",(800,300),"white")
         ImageDraw.Draw(scan).text((40,40),"SCAN ONLY",fill="black")
@@ -605,9 +613,18 @@ def inspect_synced(db):
             version=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchone()
             assert version and hashlib.sha256((db.parent/version[0]).read_bytes()).hexdigest()==digest
             status=conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
-            assert status and status[0]==("PARTIAL" if extension==".png" and not rich_office_ocr else "SUCCESS"),status
-            if extension==".png" and not rich_office_ocr:
+            assert status and status[0]==("PARTIAL" if extension==".png" and not (rich_office_ocr or managed_gui) else "SUCCESS"),status
+            if extension==".png" and not (rich_office_ocr or managed_gui):
                 assert json.loads(status[1])["ocr_holds"]
+            if extension==".png" and managed_gui and not rich_office_ocr:
+                diagnostics=json.loads(status[1])
+                assert not diagnostics["ocr_holds"] and diagnostics["ocr_unverified_pages"]==[1],diagnostics
+                text,raw_meta=conn.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(digest,)).fetchone()
+                image_meta=json.loads(raw_meta)
+                assert " ".join(text.split())=="SCAN ONLY",text
+                assert image_meta["evidence_quality"]=="OCR_UNVERIFIED" and image_meta["ocr_regions"]["table_structure"]=="NOT_INFERRED"
+                assert not conn.execute("SELECT 1 FROM fact_inputs WHERE file_version_id=?",(digest,)).fetchone()
+                record("installed-image-ocr-exact-review-only",source_sha256=digest,exact_text=True,no_engineering_facts=True)
         for term,kind,location in (("limestone","docx","Paragraph 1"),("handover","pptx","Slide 1"),("Cement","excel","Sheet BOQ, row 1")):
             rows=conn.execute("""SELECT b.source_type,b.heading_title FROM doc_blocks_fts JOIN doc_blocks b
                         ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
@@ -2436,7 +2453,7 @@ def one_cycle(cycle):
                     assert not conn.execute("SELECT 1 FROM job_queue WHERE type_name='INGEST_FILE' AND payload_json LIKE '%ExistingDraft.txt'").fetchone()
                 record("workspace-output-excluded-from-intake",cycle=cycle)
             screenshot(main, f"{cycle}-sync-complete")
-            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if rich_office_ocr else "PARTIAL")
+            record("offline-native-pdf-sync", cycle=cycle, jobs=jobs, archive_verified=True, search_match=True, area=45, analysis="DEFERRED", office_locations_verified=True, image_ocr="OCR_UNVERIFIED" if (rich_office_ocr or managed_gui) else "PARTIAL")
             if rich_office_ocr:
                 record("rich-office-ocr-records-verified",cycle=cycle,header_footer=True,slide_regions=True,hidden_sheet=True,ocr_word_box=True,review_only=True)
             if reference_gui:

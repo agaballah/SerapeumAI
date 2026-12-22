@@ -19,7 +19,14 @@ Name "SerapeumAI Offline Setup (branch candidate)"
 OutFile "${OUTPUT_EXE}"
 InstallDir "$LOCALAPPDATA\SerapeumAI\Candidate-${PACKAGE_TAG}"
 RequestExecutionLevel user
+!ifdef LOCAL_RUNTIME_STAGE
+; The internal full CPU kit contains already quantized model weights.
+; Prefer fast per-file compression for this repeated installation proof.
+; Exact installed-file hash verification is unchanged.
+SetCompressor zlib
+!else
 SetCompressor /SOLID lzma
+!endif
 ShowInstDetails show
 !define MUI_ABORTWARNING
 !ifdef LOCAL_RUNTIME_STAGE
