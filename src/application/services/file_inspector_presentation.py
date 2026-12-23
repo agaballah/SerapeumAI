@@ -438,6 +438,17 @@ def build_native_reader_payload(db, file_version_id):
              "Reader status: "+str(info.get("native_reader_status",run["status"] if run else "PENDING")),
              "Derivative SHA-256: "+str(info.get("derivative_sha256","not available")),
              "Coverage: "+"; ".join(info.get("coverage_holds",[])), "Raw records: "+str(info.get("raw_record_count",0))])
+    family=info.get("reader_diagnostics",{}).get("family_catalogue_summary")
+    if family:
+        summary+=f"\nNative family catalogue: {family.get('family_title')}; declared variations {family.get('declared_variation_count')}. Source catalogue only, not installed quantity."
+    inv=info.get("reader_diagnostics",{}).get("element_inventory_summary")
+    if inv:
+        summary+=f"\nNative internal element table: {inv.get('row_count')} records; {inv.get('source_field_status')}. These are not physical model quantities."
+    if run and family:
+        f=db.execute("SELECT raw_json FROM native_reader_records WHERE run_id=? AND file_version_id=? AND record_type='rvt_native_family_catalogue'",(run["run_id"],file_version_id)).fetchone()
+        if f:
+            catalogue=json.loads(f[0])
+            records.insert(0,{"type":"rvt_native_family_catalogue","id":"PartAtom","raw":catalogue})
     return {"title":_basename(row["source_path"]), "consolidated_review":summary,
             "full_metadata":json.dumps({"source":dict(row),"reader":info},indent=2,ensure_ascii=False),
             "raw_deterministic_extraction":header+"\nFirst 200 records; full raw records preserved in project database.\n"+json.dumps(records,indent=2,ensure_ascii=False),

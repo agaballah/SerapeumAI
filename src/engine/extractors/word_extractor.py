@@ -15,7 +15,7 @@ class WordExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.2.0"
+        return "1.2.1"
 
     @property
     def supported_extensions(self):
@@ -30,6 +30,9 @@ class WordExtractor(BaseExtractor):
         try:
             if not os.path.isfile(path):
                 raise FileNotFoundError(path)
+            if path.lower().endswith((".docx",".odt")):
+                from src.engine.extractors.document_preflight import validate_office_package, external_content_holds
+                meta["external_relationship_counts"]=validate_office_package(path)
             if path.lower().endswith(".odt"):
                 # LibreOffice's native interchange preserves ODF table cells.
                 # Read the converted XML explicitly, with original DOC provenance
@@ -45,7 +48,7 @@ class WordExtractor(BaseExtractor):
                 body=tree.find(".//office:text",ns)
                 if body is None:
                     raise ValueError("Converted ODT has no text body")
-                records,holds=[],[]
+                records,holds=[],external_content_holds(meta["external_relationship_counts"])
                 dynamic_fields=[]
                 def text_of(node):
                     result=node.text or ""
@@ -121,7 +124,7 @@ class WordExtractor(BaseExtractor):
             from docx.table import Table
             from docx.oxml.ns import qn
             doc = Document(path)
-            records, holds = [], []
+            records, holds = [], external_content_holds(meta["external_relationship_counts"])
             def emit(text, label, kind):
                 n = len(records) + 1
                 records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,

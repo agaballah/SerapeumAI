@@ -28,7 +28,7 @@ class ExcelExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.0.1"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -43,6 +43,7 @@ class ExcelExtractor(BaseExtractor):
 
         records: List[Dict[str, Any]] = []
         diagnostics: List[str] = []
+        external={"hyperlinks":0,"linked_content":0}
 
         def update_stage(stage: str, msg: str = "", **extra: Any) -> None:
             cb = context.get("on_stage")
@@ -58,11 +59,15 @@ class ExcelExtractor(BaseExtractor):
             if ext == ".xls":
                 records, diagnostics = self._extract_xls(source_path, doc_id)
             elif ext in (".xlsx", ".xlsm"):
+                from src.engine.extractors.document_preflight import validate_office_package
+                external=validate_office_package(source_path)
                 records, diagnostics = self._extract_xlsx(source_path, doc_id)
             else:
                 raise ValueError(f"Unsupported Excel extension: {ext}")
 
             holds=["Legacy binary workbook cache/formulas cannot be distinguished by xlrd"] if ext==".xls" else self._xlsx_coverage(source_path)
+            from src.engine.extractors.document_preflight import external_content_holds
+            holds.extend(external_content_holds(external))
             update_stage("FINALIZING", f"Extracted {len(records)} row record(s)")
 
             return ExtractionResult(
@@ -70,6 +75,7 @@ class ExcelExtractor(BaseExtractor):
                 diagnostics=diagnostics,
                 metadata={
                     "row_count": len(records),
+                    "external_relationship_counts":external,
                     "doc_id": doc_id,
                     "source_path": source_path,
                     "file_name": file_name,

@@ -1,4 +1,4 @@
-name: Qwen 9B real engineering RAG and mixed-object guard qualification Windows CPU
+name: Qwen 9B exact integrated source engineering qualification Windows CPU
 on:
   workflow_dispatch:
   push:

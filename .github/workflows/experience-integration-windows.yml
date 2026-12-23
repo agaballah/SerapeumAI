@@ -28,8 +28,17 @@ jobs:
         run: |
           python tools/run_gold_benchmark.py --inventory-only
           if ($LASTEXITCODE -ne 0) { throw 'Gold manifest inventory failed' }
-          python -m pytest -q src/tests/test_engineering_site_draft_workflow.py src/tests/test_procedure_catalog.py::test_project_policy_and_all_method_bindings src/tests/test_procedure_catalog.py::test_five_mounted_journeys_bound_methods_and_currentness src/tests/test_automatic_project_assertions.py src/tests/test_fact_source_review.py src/tests/test_fact_api.py src/tests/test_fact_review_presentation.py src/tests/test_pdfium_written_observation.py src/tests/test_pdf_drawing_markers.py src/tests/test_pdfium_source_measurement.py src/tests/test_pdf_written_anchor.py src/tests/test_pdf_written_observation.py src/tests/test_rvt_derivative_material_evidence.py src/tests/test_legacy_doc_dynamic_fields.py src/tests/test_ezdgn_reader_contract.py src/tests/test_image_ocr_candidates.py src/tests/test_msproject_schedule.py src/tests/test_p6_raw_source_rows.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_truth.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_project_intake.py src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_task_interpretation_model.py src/tests/test_chat_project_isolation.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
+          python -m pytest -q src/tests/test_engineering_site_draft_workflow.py src/tests/test_procedure_catalog.py::test_project_policy_and_all_method_bindings src/tests/test_procedure_catalog.py::test_five_mounted_journeys_bound_methods_and_currentness src/tests/test_automatic_project_assertions.py src/tests/test_fact_source_review.py src/tests/test_fact_api.py src/tests/test_fact_review_presentation.py src/tests/test_pdfium_written_observation.py src/tests/test_pdf_drawing_markers.py src/tests/test_pdfium_source_measurement.py src/tests/test_pdf_written_anchor.py src/tests/test_pdf_written_observation.py src/tests/test_rvt_derivative_material_evidence.py src/tests/test_legacy_doc_dynamic_fields.py src/tests/test_ezdgn_reader_contract.py src/tests/test_image_ocr_candidates.py src/tests/test_raster_observation_review.py src/tests/test_msproject_schedule.py src/tests/test_p6_raw_source_rows.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_truth.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_project_intake.py src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_dxf_dimension_source_evidence.py src/tests/test_cad_evidence_integration.py src/tests/test_iter4_cad_desktop_workflow.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_task_interpretation_model.py src/tests/test_chat_project_isolation.py src/tests/test_mounted_current_evidence.py src/tests/test_request_source_readiness.py src/tests/test_synthesis_literal_guard.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
           if ($LASTEXITCODE -ne 0) { throw 'Engineer experience regression failed' }
+      - name: Requalify historical format support contracts on pinned public alternatives
+        if: contains(github.event.head_commit.message, '[public-support-contracts]')
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_PUBLIC_SUPPORT_CORPUS=Join-Path $env:RUNNER_TEMP 'public-support-corpus'
+          python tools/materialize_public_support_corpus.py "$env:SERAPEUM_PUBLIC_SUPPORT_CORPUS"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned public substitute acquisition failed' }
+          python -m pytest -q src/tests/test_iter5b_support_contract_repair.py
+          if ($LASTEXITCODE -ne 0) { throw 'Historical-format routing and evidence contracts failed' }
       - name: Verify current programme review against pinned public XER
         if: contains(github.event.head_commit.message, '[programme-review]')
         shell: pwsh
@@ -86,6 +95,8 @@ jobs:
           if ($rows.Count -ne 7 -or @($rows | Where-Object { -not $_.required_data_presence -or -not $_.independent_restore_exact }).Count) { throw 'Raster operation or restoration missing' }
           python tools/benchmark_successor_ocr_anchors.py --work successor-raster-operation --output successor-raster-operation/ocr-results.json
           if ($LASTEXITCODE -ne 0) { throw 'Raster source benchmark failed' }
+          python -m tools.verify_successor_raster_review --work successor-raster-operation --output successor-raster-operation/ocr-review-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'Raster mounted review failed' }
           $metrics=(Get-Content -Raw successor-raster-operation/ocr-results.json | ConvertFrom-Json).results
           if ($metrics.Count -ne 7 -or @($metrics | Where-Object { -not $_.candidate_union_is_not_certified }).Count) { throw 'Raster benchmark missing explicit review-only status' }
       - uses: actions/upload-artifact@v4
@@ -95,6 +106,7 @@ jobs:
           path: |
             successor-raster-operation/operation-results.json
             successor-raster-operation/ocr-results.json
+            successor-raster-operation/ocr-review-results.json
       - name: Validate complete native DGN inventory through restored project database
         if: contains(github.event.head_commit.message, '[successor-dgn-operation]')
         shell: pwsh
@@ -133,7 +145,7 @@ jobs:
       - name: Validate DXF native curved geometry against raw entities
         shell: pwsh
         run: |
-          python tools/verify_public_dxf_corpus.py "$env:RUNNER_TEMP/public-dxf" --fetch
+          python tools/verify_public_dxf_corpus.py "$env:RUNNER_TEMP/public-dxf" --fetch --restore-verify
           if ($LASTEXITCODE -ne 0) { throw 'Independent public DXF geometry gate failed' }
           $env:SERAPEUM_PUBLIC_DXF_FLOORPLAN = "$env:RUNNER_TEMP/public-dxf/sample-floorplan.dxf"
           python -m pytest -q src/tests/test_cad_parallel_review.py
@@ -143,13 +155,66 @@ jobs:
         run: |
           python -m pip install --no-deps python-calamine==0.5.4
           if ($LASTEXITCODE -ne 0) { throw 'Independent legacy spreadsheet test reader failed' }
-          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py
+          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py src/tests/test_untrusted_document_preflight.py src/tests/test_online_reference_discovery.py src/tests/test_project_backup.py src/tests/test_candidate_path_containment.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
       - uses: actions/setup-java@v4
         if: contains(github.event.head_commit.message, '[successor-native-operation]') || contains(github.event.head_commit.message, '[successor-mpp-cache]')
         with:
           distribution: temurin
           java-version: '17'
+      - name: Qualify DWG detailed source fields through independent restore
+        if: contains(github.event.head_commit.message, '[successor-dwg-source]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          cargo build --manifest-path scripts/reader_qualification/dwg_probe/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'DWG source helper build failed' }
+          New-Item -ItemType Directory -Force native_readers | Out-Null
+          Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe native_readers/
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python tools/materialize_successor_native.py successor-dwg --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG source acquisition failed' }
+          python tools/run_successor_operation.py --corpus successor-dwg --work successor-dwg-operation --extension .dwg
+          if ($LASTEXITCODE -ne 0) { throw 'DWG actual intake failed' }
+          $rows=Get-Content -Raw successor-dwg-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'DWG operation or restore failed' }
+          python -m tools.benchmark_successor_native --corpus successor-dwg --work successor-dwg-operation --output successor-dwg-operation/independent-metrics.json --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Detailed DWG source metric extraction failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-dwg-source]')
+        with:
+          name: successor-dwg-detailed-source-results
+          path: |
+            successor-dwg-operation/operation-results.json
+            successor-dwg-operation/independent-metrics.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Qualify native RVT/RFA catalogue and internal element table
+        if: contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install --only-binary=:all: rvt==0.29.0 olefile==0.47 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw 'RVT source test dependencies failed' }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath native_readers scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'RVT helper build failed' }
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python scripts/native_readers/prepare_fixtures.py rvt successor-rvt-metadata
+          if ($LASTEXITCODE -ne 0) { throw 'RVT pinned fixture source acquisition failed' }
+          python -m tools.verify_public_rvt_family_metadata --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/metadata-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT/RFA native catalogue or table source qualification failed' }
+          python -m tools.benchmark_rvt_material_source --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/material-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT material source comparison failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        with:
+          name: successor-rvt-native-metadata-results
+          path: |
+            successor-rvt-metadata-operation/metadata-results.json
+            successor-rvt-metadata-operation/material-results.json
+            successor-rvt-metadata-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
       - name: Prepare existing native source helpers, not an application installer
         if: contains(github.event.head_commit.message, '[successor-native-operation]')
         shell: pwsh

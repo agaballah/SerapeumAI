@@ -49,6 +49,64 @@ def db_data(work,case):
     derived=path.parent/info['derivative_archive_relpath']
     assert sha(derived)==info['derivative_sha256']
     return raw,mpp,derived,info
+def detailed_dwg_metrics(stem,raw,corpus):
+    """Reference ASCII source tags vs persisted DWG derivative observations.
+    Handle equality is deliberately not asserted; compare field multisets.
+    Original and derivative authorities remain separate.
+    """
+    from tools.verify_public_dxf_corpus import source_entities,source_blocks
+    from ezdxf.tools.text import plain_mtext
+    ref=source_entities(corpus/(stem+".dxf"))
+    exp=collections.defaultdict(collections.Counter)
+    obs=collections.defaultdict(collections.Counter)
+    for typ,values in ref:
+        tags=dict(values);layer=tags.get(8,"0").casefold()
+        if typ=="DIMENSION":
+            kind=int(tags[70])&15
+            if 42 in tags:
+                exp["dimension_recorded_values"][(layer,kind,n(tags[42]))]+=1
+                exp["dimension_geometry_values"][(layer,kind,n(tags[42]))]+=1
+            if 1 in tags:exp["dimension_text_override"][(layer,kind,tags[1])]+=1
+        elif typ=="MTEXT":
+            literal="".join(v for c,v in values if c in (3,1))
+            exp["mtext_raw_controls"][(layer,literal)]+=1
+            exp["mtext_readable_text"][(layer,plain_mtext(literal))]+=1
+            exp["mtext_character_height"][(layer,n(tags[40]))]+=1
+        elif typ=="HATCH":
+            if int(tags.get(91,0))!=1 or not int(tags.get(92,0))&2:continue
+            start=next(i for i,(c,v) in enumerate(values) if c==93);pts=[]
+            for code,v in values[start+1:]:
+                if code==97:break
+                if code==10:pts.append([n(v),0.,0.])
+                elif code in (20,42):pts[-1][{20:1,42:2}[code]]=n(v)
+            exp["hatch_boundaries"][(layer,tags[2],bool(int(tags[73])),tuple(tuple(x) for x in pts))]+=1
+            exp["hatch_pattern_lines"][(layer,tags[2],n(tags[53]),n(tags[43]),n(tags[44]),n(tags[45]),n(tags[46]))]+=1
+    for r in raw:
+        if r.get("record_type")=="dxf_block":continue
+        layer=str(r.get("layer","0")).casefold()
+        kind=r.get("dimension_kind_code")
+        if r.get("entity_type")=="DIMENSION":
+            if r.get("source_recorded_measurement") is not None:obs["dimension_recorded_values"][(layer,kind,n(r["source_recorded_measurement"]))]+=1
+            if r.get("geometry_derived_measurement") is not None:obs["dimension_geometry_values"][(layer,kind,n(r["geometry_derived_measurement"]))]+=1
+            if r.get("text_override") not in (None,"<>"):obs["dimension_text_override"][(layer,kind,r["text_override"])]+=1
+        elif r.get("entity_type")=="MTEXT":
+            if r.get("raw_text") is not None:obs["mtext_raw_controls"][(layer,r["raw_text"])]+=1
+            if r.get("plain_text") is not None:obs["mtext_readable_text"][(layer,r["plain_text"])]+=1
+            if r.get("height") is not None:obs["mtext_character_height"][(layer,n(r["height"]))]+=1
+        elif r.get("entity_type")=="HATCH":
+            for p in r.get("boundary_paths",[]):
+                if p.get("path_type")=="POLYLINE":
+                    obs["hatch_boundaries"][(layer,r.get("pattern_name"),p.get("closed"),tuple(v3(x) for x in p["vertices"]))]+=1
+            for pa in r.get("pattern_lines",[]):
+                obs["hatch_pattern_lines"][(layer,r.get("pattern_name"),n(pa[0]),n(pa[1][0]),n(pa[1][1]),n(pa[2][0]),n(pa[2][1]))]+=1
+    blocks=source_blocks(corpus/(stem+".dxf"))
+    for block in blocks.values():
+        exp["block_definition_entity_types"][tuple(sorted(x[1] for x in block["entities"]))]+=1
+    for r in raw:
+        if "definition_entities" in r:
+            obs["block_definition_entity_types"][tuple(sorted(x["entity_type"] for x in r["definition_entities"]))]+=1
+    return {key:counter_metric(exp[key],obs[key]) for key in sorted(set(exp)|set(obs))}
+
 def dwg(case,raw,derived,corpus):
     name=case['file'];stem=Path(name).stem;actual=ezdxf.readfile(derived)
     results={'file':name,'source_sha256':case['expected_sha256'],'persisted_raw_records':len(raw)}
@@ -65,7 +123,8 @@ def dwg(case,raw,derived,corpus):
             except (KeyError,TypeError,ValueError):g=None
             if g is not None:ast[(r.get('entity_type'),str(r.get('layer')).casefold(),g)]+=1
         results['persisted_modelspace_supported_geometry']=counter_metric(es,ast)
-        results['scope']='paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields'
+        results['detailed_source_field_metrics']=detailed_dwg_metrics(stem,raw,corpus)
+        results['scope']='paired DXF geometry, derivative and independently restored raw fields, detailed native dimension/HATCH/MTEXT/block comparisons; not original DWG source equivalence'
     else:
         oracle=(corpus/(stem+'.txt')).read_text(encoding='utf-8')
         def coordinate(field):return tuple(float(x) for x in re.search(r'; +'+re.escape(field)+r' = \(([^)]+)\)',oracle).group(1).split())
@@ -122,7 +181,7 @@ def mpp(case,records,corpus):
             'task_fields':fields,'relation_signatures':counter_metric(expected_rel,actual_rel),'calendar_names':counter_metric(expected_cals,actual_cals),
             'raw_xml_sections':sum(k=='raw_xml_section' for k,_,_ in records),'scope':'publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM'}
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--dwg-only',action='store_true');a=p.parse_args()
     manifest=json.loads((ROOT/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text())['artifacts']
     for x in manifest:
         f=a.corpus/x['file']
@@ -135,6 +194,6 @@ def main():
         elif ext=='.mpp':m=mpp(case,sched,a.corpus)
         else:raise ValueError(ext)
         m['extension']=ext;results.append(m)
-    assert len(results)==10
+    assert len(results)==(5 if a.dwg_only else 10)
     a.output.write_text(json.dumps({'scope':'independent scoped source comparisons on restored review-only native pipeline, no geometry/takeoff certification','results':results},indent=2)+'\n')
 if __name__=='__main__':main()

@@ -24,11 +24,9 @@ VERSION="16.11.0"
 def _root(path):
     if Path(path).stat().st_size>MAX_BYTES:
         raise ValueError("Schedule XML exceeds reader budget")
+    from src.engine.extractors.document_preflight import validate_xml_source
+    validate_xml_source(path)
     data=Path(path).read_bytes()
-    # Reject DTD/entities in known Unicode encodings before parsing.
-    cleaned=data.replace(b"\x00",b"").upper()
-    if b"<!DOCTYPE" in cleaned or b"<!ENTITY" in cleaned:
-        raise ValueError("External entities/DTD are not allowed")
     root=ET.fromstring(data)
     if root.tag!=NS+"Project":
         raise ValueError("Not a Microsoft Project MSPDI document")

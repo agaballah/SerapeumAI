@@ -44,7 +44,7 @@ class TestDXFExtractorContract:
         assert extractor.id == "dxf-extractor-v1"
 
     def test_extractor_version(self, extractor):
-        assert extractor.version == "1.0.0"
+        assert extractor.version == "1.4.0"
 
     def test_supported_extensions(self, extractor):
         assert extractor.supported_extensions == [".dxf"]
@@ -462,3 +462,28 @@ class TestDXF3DGeometry:
         d = line_recs[0]["data"]
         assert d["start_z"] == 0.0
         assert abs(d["end_z"] - 5.0) < 1e-9
+
+
+def test_native_solid_ellipse_spline_and_uninterpreted_entity(tmp_path, extractor):
+    """Keep exact native coordinates; a readable unsupported object is a hold."""
+    import ezdxf
+    path=tmp_path/"native_fields.dxf"
+    doc=ezdxf.new("R2013")
+    msp=doc.modelspace()
+    solid=msp.add_solid([(1,2,3),(4,5,6),(7,8,9),(10,11,12)])
+    ellipse=msp.add_ellipse((2,3,4),major_axis=(6,0,0),ratio=0.5,start_param=0.2,end_param=2.1)
+    spline=msp.add_open_spline([(1,2,0),(3,5,0),(7,9,0),(11,12,0)],degree=3)
+    leader=msp.add_leader([(0,0),(2,3),(4,5)])
+    doc.saveas(path)
+    result=extractor.extract(str(path))
+    rows={r["data"]["handle"]:r["data"] for r in result.records if r["data"].get("handle")}
+    assert [[p[k] for k in ("x","y","z")] for p in rows[solid.dxf.handle]["points"]]==[[1,2,3],[4,5,6],[7,8,9],[10,11,12]]
+    assert rows[ellipse.dxf.handle]["center"]==[2,3,4]
+    assert rows[ellipse.dxf.handle]["major_axis"]==[6,0,0]
+    assert rows[ellipse.dxf.handle]["ratio"]==0.5
+    assert rows[spline.dxf.handle]["control_points"]==[[1,2,0],[3,5,0],[7,9,0],[11,12,0]]
+    assert rows[spline.dxf.handle]["knots"]==list(spline.knots)
+    held=rows[leader.dxf.handle]
+    assert held["coverage_status"]=="NATIVE_GEOMETRY_UNINTERPRETED"
+    assert held["decoded_tags"] and held["decoded_tag_basis"]=="EZDXF_EXPORT_NOT_ORIGINAL_BYTES"
+    assert result.success and result.metadata["partial"] and result.metadata["coverage_holds"]

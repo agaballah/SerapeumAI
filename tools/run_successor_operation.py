@@ -17,7 +17,7 @@ from src.application.services.project_backup import create_backup, restore_backu
 from src.infra.persistence.database_manager import DatabaseManager
 
 TABLES=("pdf_pages","doc_blocks","native_reader_records","mspdi_records","register_rows","ifc_elements",
-        "ifc_spatial_structure","ifc_projects","cad_drawings","cad_entities","cad_layers","cad_blocks",
+        "ifc_spatial_structure","ifc_projects","cad_drawings","cad_entities","cad_layers","cad_blocks","cad_dimensions","cad_text_annotations",
         "p6_projects","p6_wbs","p6_activities","p6_relations","p6_raw_rows")
 IMAGES={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 TEXT={".txt",".md",".log",".csv",".tsv",".json",".yaml",".yml"}
@@ -75,7 +75,7 @@ def fields(db,ext,vid,meta,counts,source):
     if ext==".ifc":
         out["required_information"]="Native BIM element identities/attributes/properties with spatial structure."
         return count("ifc_elements")>0 and count("ifc_spatial_structure")>0,out
-    if ext in {".dwg",".rvt"}:
+    if ext in {".dwg",".rvt",".rfa"}:
         out["required_information"]="Native-derived engineering element/geometry records, review-only, original/derivative digest retained."
         out["derivative_sha256"]=meta.get("derivative_sha256")
         return count("native_reader_records")>0 and bool(out["derivative_sha256"]),out
@@ -106,6 +106,9 @@ def fields(db,ext,vid,meta,counts,source):
         return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"],out
     return False,out
 def one(x,corpus,work,pdf_backend=None):
+    # Direct callers may provide relative CLI paths. The mounted DB and
+    # independent SQLite restore URI must refer to the same absolute root.
+    corpus,work=Path(corpus).resolve(),Path(work).resolve()
     source=corpus/x["file"];ext=source.suffix.lower()
     entry={"file":source.name,"extension":ext,"expected_sha256":x["sha256"],"benchmark_accuracy":None}
     if not source.is_file() or sha(source)!=x["sha256"] or source.stat().st_size!=x["bytes"]:
@@ -152,7 +155,7 @@ def one(x,corpus,work,pdf_backend=None):
             entry["independent_restore_exact"]=True
             if row["status"]=="FAILED":entry["operation"]="FAIL"
             elif not present:entry["operation"]="HOLD_NO_REQUIRED_DATA"
-            elif row["status"]=="PARTIAL" or ext in IMAGES or ext in {".dwg",".rvt",".mpp",".dgn",".doc",".ppt",".xls"}:entry["operation"]="READ_REVIEW_OR_PARTIAL"
+            elif row["status"]=="PARTIAL" or ext in IMAGES or ext in {".dwg",".rvt",".rfa",".mpp",".dgn",".doc",".ppt",".xls"}:entry["operation"]="READ_REVIEW_OR_PARTIAL"
             else:entry["operation"]="READ_REQUIRED_DATA_PRESENT"
     except Exception as exc:
         entry.update({"operation":"FAIL_OR_HOLD","reason":f"{type(exc).__name__}: {exc}"})

@@ -11,13 +11,13 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
  assert sha(a.corpus/'2024_Core_Interior.rvt')==SRC_SHA and sha(a.corpus/'reference.ifc')==REF_SHA
- op=json.loads((a.work/'operation-results.json').read_text())[0];assert op['archive_exact'] and op['independent_restore_exact']
+ op=next(x for x in json.loads((a.work/'operation-results.json').read_text()) if x['expected_sha256']==SRC_SHA);assert op['archive_exact'] and op['independent_restore_exact']
  root=next(x for x in a.work.glob('project_*_rvt_*') if not x.name.endswith('__original'))
  db=next(root.rglob('*.sqlite3'));c=sqlite3.connect(db)
  info=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])
  assert sha(db.parent/info['derivative_archive_relpath'])==info['derivative_sha256']
  records=[(k,json.loads(raw)) for k,raw in c.execute('select record_type,raw_json from native_reader_records order by ordinal')];c.close()
- native={str(r['id']):r for k,r in records if k!='rvt_derivative_material_association'}
+ native={str(r['id']):r for k,r in records if 'id' in r and 'class_name' in r}
  mats={int(r['id']):r['typed']['name'] for r in native.values() if r['class_name']=='Material' and r.get('typed')}
  derivative=collections.defaultdict(set)
  for k,r in records:

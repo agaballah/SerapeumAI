@@ -395,3 +395,29 @@ def test_work_envelope_state_scope_and_interrupted_receipt(tmp_path):
             reopened.close_all_connections()
     finally:
         db.close_all_connections()
+
+
+@pytest.mark.parametrize("sources,query,reason",[
+    (["Plant room length: 4 m.","Other room width: 3000 mm. height: 2.5 m."],
+     "Tender calculate room volume for plant room.","one source group"),
+    (["Plant room length: 4 m. Other room width: 3000 mm. height: 2.5 m."],
+     "Tender calculate room volume for plant room.","unqualified object"),
+    (["Other room length: 4 m. width: 3000 mm. height: 2.5 m."],
+     "Tender calculate room volume for plant room.","Requested object"),
+])
+def test_individually_valid_dimensions_cannot_mix_objects(tmp_path,sources,query,reason):
+    from src.application.services.engineering_quantity_workflow import run_quantity_workflow
+    source_files=[]
+    for n,text in enumerate(sources):
+        f=tmp_path/f"issued-{n}.txt";f.write_text(text);source_files.append(f)
+    db=run_ingest(tmp_path,source_files)
+    g=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+    ref=tmp_path/"method.txt";ref.write_text("Room volume = length times width times height. Synthetic test reference.")
+    try:
+        ref_id=StandardsDatabase(g.db_path).import_reference_document(str(ref),code="Synthetic quantity method",edition="2026",region="Test",publisher="Test",source_type="TECHNIQUE",share_confirmed=True)["standard_id"]
+        mgr=ReferenceManager(db);sel=mgr.create_set("Selected",meta={"project_id":"offline"});mgr.pin_standard("offline",sel["id"],g,ref_id)
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Negative scope fixture")
+        result=run_quantity_workflow(db,g,Planner(),"offline",query)["engineering_work_run"]
+        assert result["state"]=="HOLD" and reason in result["reason"],result
+        assert result["result"] is None and not result["tool_results"] and not result["request_envelope"]["attempts"]
+    finally:db.close_all_connections();g.close_all_connections()
