@@ -81,10 +81,15 @@ def test_failed_extraction_retried_only_on_manual_sync(tmp_path, monkeypatch):
         db.close_all_connections()
 
 
-def test_ocr_text_and_word_regions_share_one_invocation(monkeypatch):
+def test_ocr_text_and_word_regions_share_one_invocation(monkeypatch,tmp_path):
     from PIL import Image
     from src.engine.extractors import local_ocr
     monkeypatch.setattr(local_ocr,'require_languages',lambda lang:None)
+    # This is a mocked invocation contract, not an installed OCR test.
+    # Supply a fixed harmless runtime fixture; production path resolution is unchanged.
+    helper=tmp_path/'tesseract.exe'
+    helper.touch()
+    monkeypatch.setattr(local_ocr,'_ocr_runtime',lambda:(helper,None))
     calls=[]
     def recognize(args, **kwargs):
         calls.append((args,kwargs))
