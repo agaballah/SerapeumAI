@@ -1,6 +1,6 @@
 # First project: SerapeumAI for engineers
 
-This guide is for the Windows development candidate, not an approved release. Use a disposable project with files you are allowed to use. The aim of your first session is to verify one source and one result, not to certify a design or prepare a complete tender.
+This guide is for the authorized owner-only Windows development trial, not an approved release. Use a disposable project with files you are allowed to use. The aim of your first session is to verify one source and one result, not to certify a design or prepare a complete tender.
 
 ## 1. Open the project
 
@@ -34,7 +34,7 @@ For a controlled installer trial, use the [clean offline acceptance checklist](.
 If blocked, record the action, expected result, visible status and build version. Keep client files, credentials and sensitive logs out of public issues. [Support](../SUPPORT.md) · [Format coverage and limitations](../README.md#read-only-evidence-you-can-inspect)
 
 
-## 5. First engineer trial (not yet authorized or run)
+## 5. First engineer trial (prepared, not yet run)
 
 Use these five supported task types with a supplied, authorized disposable fixture set (facilitator: generate with `PYTHONPATH=. python scripts/engineer_trial_fixture.py <new-directory>` using the repository test environment; keep the oracle and staged revisions outside the project) and independently recorded expected results. The examples below are synthetic practice targets, not global standards or project requirements. Do not change the application, infer missing evidence, or ask the engineer to install tools during the timed attempt.
 
@@ -46,7 +46,7 @@ Use these five supported task types with a supplied, authorized disposable fixtu
 | Drawing / BOQ | `Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle ABC and specification "Spec.txt".` Use the actual supplied entity handle, not ABC unless it is the fixture handle. | Inspect the supplied entity, issued row and specification; independently verify 20 m² measured, 18 m² issued, +2 m² in the practice case. Check the separate review workbook; never edit the issued BOQ. Unknown units or missing item/scope must hold. |
 | Programme | “Compare latest and prior revisions of Programme.xer.” Review exact activity/relationship/calendar changes. | For the practice pair, verify the specified activity date change from 10 to 20 January 2026 and the recorded float/calendar uncertainty. Different programme identity or missing evidence must stop comparison; no critical path is inferred. |
 
-For the first-time engineer, provide only this guide and the approved candidate/fixture. Independently record the manual baseline (matched cases, including checking and correction time) and then the assisted time, including source verification and review. Record per task: expected vs observed result, minutes, corrections, requests for help, hold behavior, exact source location, engineer decision/reason and severity. Preserve evidence in the approved trial workspace, never public issues. Wrong source/revision, an incorrect number or unit, missed critical hold, fabricated evidence or apparent automated approval are failures regardless of time saved. An appropriate HOLD on a negative case does not replace a passing positive case. See the [acceptance register](internal/SERAPEUMAI_EXECUTION_PLAN.md#x064-readiness-engineer-acceptance-card-defined-not-run).
+For the first-time engineer, use the separately supplied participant-only pack and exact trial candidate. The evaluator keeps the oracle, staged revisions and the full worked-example section of this guide separate, so the engineer is not coached. Independently record the manual baseline (matched cases, including checking and correction time) and then the assisted time, including source verification and review. Record per task: expected vs observed result, minutes, corrections, requests for help, hold behavior, exact source location, engineer decision/reason and severity. Preserve evidence in the approved trial workspace, never public issues. Wrong source/revision, an incorrect number or unit, missed critical hold, fabricated evidence or apparent automated approval are failures regardless of time saved. An appropriate HOLD on a negative case does not replace a passing positive case. See the [acceptance register](internal/SERAPEUMAI_EXECUTION_PLAN.md#x064-readiness-engineer-acceptance-card-defined-not-run).
 
 ### بداية سريعة للمهندس
 
