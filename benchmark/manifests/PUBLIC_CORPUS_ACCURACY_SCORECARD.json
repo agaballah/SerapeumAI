@@ -4,11 +4,22 @@
     "windows_native": "51364115589",
     "conclusion": "success",
     "artifact_id": 17674969038,
-    "sha256": "91dd64d708937b935e11faa2db335773d370d10d40c269725d0080aa5cb9b4cf"
+    "sha256": "91dd64d708937b935e11faa2db335773d370d10d40c269725d0080aa5cb9b4cf",
+    "windows_ocr": {
+      "run_id": 51366861351,
+      "conclusion": "success",
+      "artifact_id": 17677351597,
+      "artifact_sha256": "c134d6131875a64207569a9fd63f11c7601b993d5cfe1575e51fb74f57610d5c"
+    },
+    "windows_dgn_regression": {
+      "run_id": 51368066729,
+      "conclusion": "success",
+      "note": "source regressions; real DGN raw fixture local exact restore and independent publisher PDF comparison"
+    }
   },
   "operational_extension_routes": 31,
   "operational_inputs": 50,
-  "measured_extension_types": 26,
+  "measured_extension_types": 28,
   "complete_engineering_acceptance": false,
   "extensions": [
     {
@@ -28,7 +39,16 @@
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.bmp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
     },
     {
       "extension": ".csv",
@@ -78,9 +98,9 @@
       "extension": ".doc",
       "operation_input_count": 1,
       "operation_raw_data_present": true,
-      "benchmark_scope_status": "OPERATION_ONLY",
-      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
-      "description": "Legacy native DOC converted and extracted; independent complete original logical locations and conversion losses remain unmeasured.",
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH_WITH_FIELD_HOLD",
+      "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
+      "description": "Independent Antiword text inventory 3714/3718 matching (99.89%) after contents-index recovery. Four original date tokens remain unextracted; converter-refreshed date is explicitly isolated, not evidence.",
       "metrics": []
     },
     {
@@ -136,7 +156,16 @@
           "candidate_union_recall_pct": 62.5,
           "nonmatching_alternatives": 28
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "Comparison_of_Simlated_and_Measured.jpeg",
+        "correct": 3,
+        "expected": 8,
+        "recall_pct": 37.5,
+        "candidate_recovered": 2,
+        "candidate_union_recall_pct": 62.5,
+        "nonmatching_alternatives": 28
+      }
     },
     {
       "extension": ".jpg",
@@ -155,7 +184,16 @@
           "candidate_union_recall_pct": 90.0,
           "nonmatching_alternatives": 22
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "00007v.jpg",
+        "correct": 5,
+        "expected": 10,
+        "recall_pct": 50.0,
+        "candidate_recovered": 4,
+        "candidate_union_recall_pct": 90.0,
+        "nonmatching_alternatives": 25
+      }
     },
     {
       "extension": ".json",
@@ -277,15 +315,24 @@
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.png",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
     },
     {
       "extension": ".ppt",
       "operation_input_count": 1,
       "operation_raw_data_present": true,
-      "benchmark_scope_status": "OPERATION_ONLY",
-      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
-      "description": "Legacy native PPT converted and extracted; independent complete original logical locations and conversion losses remain unmeasured.",
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
+      "description": "121/121 live slides, 998/998 non-placeholder native text regions. 121 slide-number meta-character placeholders changed in conversion; retained as unverified placeholder distinction. Visuals and notes not qualified.",
       "metrics": []
     },
     {
@@ -323,7 +370,16 @@
           "candidate_union_recall_pct": 100.0,
           "nonmatching_alternatives": 16
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "00007a.tif",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90.0,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100.0,
+        "nonmatching_alternatives": 19
+      }
     },
     {
       "extension": ".tiff",
@@ -342,7 +398,16 @@
           "candidate_union_recall_pct": 100.0,
           "nonmatching_alternatives": 16
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "00007a.tiff",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90.0,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100.0,
+        "nonmatching_alternatives": 19
+      }
     },
     {
       "extension": ".tsv",
@@ -421,7 +486,16 @@
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
         }
-      ]
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.webp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
     },
     {
       "extension": ".xer",

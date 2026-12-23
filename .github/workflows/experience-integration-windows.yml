@@ -28,7 +28,7 @@ jobs:
         run: |
           python tools/run_gold_benchmark.py --inventory-only
           if ($LASTEXITCODE -ne 0) { throw 'Gold manifest inventory failed' }
-          python -m pytest -q src/tests/test_image_ocr_candidates.py src/tests/test_msproject_schedule.py src/tests/test_p6_raw_source_rows.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_truth.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_project_intake.py src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
+          python -m pytest -q src/tests/test_legacy_doc_dynamic_fields.py src/tests/test_ezdgn_reader_contract.py src/tests/test_image_ocr_candidates.py src/tests/test_msproject_schedule.py src/tests/test_p6_raw_source_rows.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_truth.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_project_intake.py src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
           if ($LASTEXITCODE -ne 0) { throw 'Engineer experience regression failed' }
       - name: Verify actual pinned OCR binary with language-only data
         shell: pwsh
@@ -108,40 +108,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Independent legacy spreadsheet test reader failed' }
           python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
-      - name: Validate pinned public Office publisher corpus when Office inputs change
-        shell: pwsh
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          # Keep the strict external-source gate for Office changes/manual rechecks.
-          # Unrelated source-only changes do not re-request already-denied URLs.
-          $recheck = $true
-          if ($env:EVENT_NAME -eq 'push' -and $env:BEFORE_SHA -match '^[0-9a-f]{40}$') {
-            git cat-file -e "$env:BEFORE_SHA^{commit}" 2>$null
-            if ($LASTEXITCODE -eq 0) {
-              $changed = git diff --name-only $env:BEFORE_SHA $env:HEAD_SHA
-              if ($LASTEXITCODE -eq 0) {
-                $recheck = [bool]($changed | Where-Object { $_ -match '^src/engine/extractors/(excel_extractor|word_extractor|pptx_extractor|legacy_office|csv_extractor|text_extractor|coverage_metrics)\.py$|^tools/verify_public_office_corpus\.py$|(^|/)(requirements[^/]*|pyproject\.toml|poetry\.lock)$' })
-                if (-not $recheck -and $changed -contains 'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json') {
-                  $beforeManifest=(git show "$($env:BEFORE_SHA):benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json" | Out-String | ConvertFrom-Json)
-                  $afterManifest=Get-Content -Raw benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json | ConvertFrom-Json
-                  $officePattern='\.(doc|docx|xls|xlsx|xlsm|ppt|pptx)$'
-                  $a=@($beforeManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
-                  $b=@($afterManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
-                  $recheck=$a -ne $b
-                }
-              }
-            }
-          }
-          if (-not $recheck) {
-            Write-Host "::notice::Public Office corpus not reacquired on unrelated change. Last full-source gate remains blocked by three publisher access denials; this run does not qualify full Office coverage."
-            "Public Office external corpus: NOT RERUN (unchanged inputs); last full-source gate blocked." >> $env:GITHUB_STEP_SUMMARY
-            exit 0
-          }
-          python tools/verify_public_office_corpus.py "$env:RUNNER_TEMP/public-office-corpus" --fetch --require-bounded
-          if ($LASTEXITCODE -ne 0) { throw 'Independent public Office extraction gate failed' }
       - uses: actions/setup-java@v4
         if: contains(github.event.head_commit.message, '[successor-native-operation]')
         with:
@@ -182,11 +148,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native project intake operation runner failed' }
           $rows=Get-Content -Raw successor-native-operation/operation-results.json | ConvertFrom-Json
           if ($rows.Count -ne 10 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'One or more native operation cases failed; inspect the evidence' }
+          python tools/benchmark_successor_native.py --corpus successor-native --work successor-native-operation --output successor-native-operation/independent-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Independent native source metric extraction failed' }
       - uses: actions/upload-artifact@v4
         if: always() && contains(github.event.head_commit.message, '[successor-native-operation]')
         with:
           name: successor-native-operation-results
-          path: successor-native-operation/operation-results.json
+          path: |
+            successor-native-operation/operation-results.json
+            successor-native-operation/independent-metrics.json
           retention-days: 3
           if-no-files-found: warn
       - name: Build independent PRC helper for internal source qualification only
@@ -214,3 +184,38 @@ jobs:
           path: successor-prc-operation/operation-results.json
           retention-days: 3
           if-no-files-found: warn
+
+      - name: Validate pinned public Office publisher corpus when Office inputs change
+        shell: pwsh
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # Keep the strict external-source gate for Office changes/manual rechecks.
+          # Unrelated source-only changes do not re-request already-denied URLs.
+          $recheck = $true
+          if ($env:EVENT_NAME -eq 'push' -and $env:BEFORE_SHA -match '^[0-9a-f]{40}$') {
+            git cat-file -e "$env:BEFORE_SHA^{commit}" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              $changed = git diff --name-only $env:BEFORE_SHA $env:HEAD_SHA
+              if ($LASTEXITCODE -eq 0) {
+                $recheck = [bool]($changed | Where-Object { $_ -match '^src/engine/extractors/(excel_extractor|word_extractor|pptx_extractor|legacy_office|csv_extractor|text_extractor|coverage_metrics)\.py$|^tools/verify_public_office_corpus\.py$|(^|/)(requirements[^/]*|pyproject\.toml|poetry\.lock)$' })
+                if (-not $recheck -and $changed -contains 'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json') {
+                  $beforeManifest=(git show "$($env:BEFORE_SHA):benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json" | Out-String | ConvertFrom-Json)
+                  $afterManifest=Get-Content -Raw benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json | ConvertFrom-Json
+                  $officePattern='\.(doc|docx|xls|xlsx|xlsm|ppt|pptx)$'
+                  $a=@($beforeManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
+                  $b=@($afterManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
+                  $recheck=$a -ne $b
+                }
+              }
+            }
+          }
+          if (-not $recheck) {
+            Write-Host "::notice::Public Office corpus not reacquired on unrelated change. Last full-source gate remains blocked by three publisher access denials; this run does not qualify full Office coverage."
+            "Public Office external corpus: NOT RERUN (unchanged inputs); last full-source gate blocked." >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          python tools/verify_public_office_corpus.py "$env:RUNNER_TEMP/public-office-corpus" --fetch --require-bounded
+          if ($LASTEXITCODE -ne 0) { throw 'Independent public Office extraction gate failed' }
