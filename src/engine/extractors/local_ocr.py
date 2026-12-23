@@ -128,7 +128,7 @@ def _map_candidate_box(box,original_size,scaled_size,rotated_size,angle):
     return [round(x0,3),round(y0,3),round(x1,3),round(y1,3)],points
 
 
-def recognize_image_candidates(image,lang,budget_seconds=50):
+def recognize_image_candidates(image,lang,budget_seconds=75):
     """Supplement sparse/rotated technical labels as unverified candidates.
 
     Keep the configured-language baseline untouched. When English was selected,
@@ -171,6 +171,23 @@ def recognize_image_candidates(image,lang,budget_seconds=50):
                 info.update(status="NO_WORDS")
         except Exception as exc:
             info.update(status="UNAVAILABLE",reason=str(exc)[:200])
+    # Independently localized text line atlas supplements small labels that
+    # whole-page OCR missed. It is another unverified candidate surface,
+    # never substituted into the baseline or promoted to a project fact.
+    for angle in (0,-30,30):
+        remaining=budget_seconds-(time.monotonic()-start)
+        info={"angle_degrees":angle,"psm":6,"languages":review_lang,"strategy":"SOURCE_LINE_ATLAS",
+              "status":"UNVERIFIED","words":[]}
+        result["passes"].append(info)
+        if remaining<2:
+            info.update(status="NOT_RUN",reason="Candidate time budget exhausted")
+            continue
+        try:
+            words,count=_line_atlas_candidates(image,review_lang,angle,min(15,remaining))
+            info.update(words=words,source_region_count=count)
+            if not words:info.update(status="NO_WORDS")
+        except Exception as exc:
+            info.update(status="UNAVAILABLE",reason=str(exc)[:200])
     return result
 
 
@@ -180,3 +197,91 @@ def ready():
         return True
     except Exception:
         return False
+
+
+def _component_runs(mask):
+    """4-connected run-length components; bounded image input, no new OCR dependency."""
+    import numpy as np
+    parents=[];runs=[];prev=[]
+    def root(i):
+        while parents[i]!=i:
+            parents[i]=parents[parents[i]];i=parents[i]
+        return i
+    for y,row in enumerate(mask):
+        edges=np.flatnonzero(np.diff(np.pad(row.astype(np.int8),(1,1))))
+        current=[];cursor=0
+        for x,X in zip(edges[::2],edges[1::2]):
+            x,X=int(x),int(X);i=len(parents);parents.append(i);runs.append((y,x,X))
+            while cursor<len(prev) and prev[cursor][1]<=x:cursor+=1
+            j=cursor
+            while j<len(prev) and prev[j][0]<X:
+                if prev[j][1]>x:parents[root(i)]=root(prev[j][2])
+                j+=1
+            current.append((x,X,i))
+            if len(runs)>300000:raise ValueError("OCR component budget exceeded")
+        prev=current
+    groups={}
+    for i,run in enumerate(runs):groups.setdefault(root(i),[]).append(run)
+    return groups.values()
+
+
+def _run_bounds(runs):
+    return min(r[1] for r in runs), min(r[0] for r in runs), max(r[2] for r in runs), max(r[0] for r in runs)+1
+
+
+def _line_atlas_candidates(image,lang,angle,timeout):
+    """Find small connected dark glyphs, group horizontal lines and OCR an atlas.
+
+    Only source pixels are copied. Every recognized word must be entirely
+    inside one crop; map it back through that crop and inverse rotation.
+    No benchmark coordinates, text lexicon, or guessed label content.
+    """
+    from PIL import Image
+    import numpy as np
+    w,h=image.size
+    scale=min(1.0,math.sqrt(2_000_000/(w*h)))
+    sw,sh=max(1,round(w*scale)),max(1,round(h*scale))
+    source=image.resize((sw,sh),Image.Resampling.LANCZOS) if (sw,sh)!=(w,h) else image
+    rot=source.rotate(angle,resample=Image.Resampling.BICUBIC,expand=True,fillcolor="white") if angle else source
+    gray=np.asarray(rot.convert("L"))
+    mask=np.zeros(gray.shape,dtype=bool)
+    for runs in _component_runs(gray<130):
+        x,y,X,Y=_run_bounds(runs);ww,hh=X-x,Y-y
+        if 3<=hh<=45 and 1<=ww<=65 and hh*ww<=1000:
+            for yy,xx,XX in runs:mask[yy,xx:XX]=True
+    grouped=np.zeros_like(mask)
+    # Dilation with a fixed, horizontal 3x11 footprint.
+    padded=np.pad(mask,((1,1),(5,5)))
+    for dy in range(3):
+        for dx in range(11):
+            grouped|=padded[dy:dy+rot.height,dx:dx+rot.width]
+    rects=[]
+    for runs in _component_runs(grouped):
+        x,y,X,Y=_run_bounds(runs)
+        if 4<=Y-y<=52 and 5<=X-x<=1100 and X-x>0.8*(Y-y):
+            rects.append((max(0,x-3),max(0,y-3),min(rot.width,X+3),min(rot.height,Y+3)))
+    if not rects:return [],0
+    if len(rects)>250:raise ValueError("OCR line region budget exceeded")
+    rects.sort(key=lambda q:(q[1],q[0]))
+    atlas_w=max(2*(X-x) for x,y,X,Y in rects)+20
+    atlas_h=sum(2*(Y-y)+20 for x,y,X,Y in rects)
+    if atlas_w*atlas_h>24_000_000:raise ValueError("OCR line atlas pixel budget exceeded")
+    atlas=Image.new("RGB",(atlas_w,atlas_h),"white")
+    maps=[];row=0
+    for x,y,X,Y in rects:
+        crop=rot.crop((x,y,X,Y)).resize((2*(X-x),2*(Y-y)),Image.Resampling.LANCZOS)
+        atlas.paste(crop,(10,row+10))
+        maps.append((x,y,10,row+10,crop.width,crop.height))
+        row+=crop.height+20
+    _,tsv=_recognize_text_and_regions(atlas,lang,timeout=timeout,psm=6)
+    words=[]
+    for word in _parse_regions(tsv,*atlas.size):
+        box=word["bbox_px"]
+        for x,y,ax,ay,aw,ah in maps:
+            if ax<=box[0] and ay<=box[1] and box[2]<=ax+aw and box[3]<=ay+ah:
+                rotated_box=[x+(box[0]-ax)/2,y+(box[1]-ay)/2,x+(box[2]-ax)/2,y+(box[3]-ay)/2]
+                mapped=_map_candidate_box(rotated_box,(w,h),(sw,sh),rot.size,angle)
+                if mapped:
+                    words.append({**word,"bbox_px":mapped[0],"source_polygon_px":mapped[1]})
+                break
+    return words,len(rects)

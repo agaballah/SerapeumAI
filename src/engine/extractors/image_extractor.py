@@ -14,7 +14,7 @@ class ImageExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.2.0"
+        return "1.3.0"
 
     @property
     def supported_extensions(self):

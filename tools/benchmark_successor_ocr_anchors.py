@@ -42,7 +42,7 @@ def main():
    for candidate in (meta.get('ocr_candidates') or {}).get('passes',[]):
     observed,tokens=observe(candidate.get('words',[]))
     if observed:
-     alternatives.append({'angle':candidate['angle_degrees'],'psm':candidate['psm'],'observed':observed,'match':match(observed,tokens)})
+     alternatives.append({'angle':candidate['angle_degrees'],'psm':candidate['psm'],'strategy':candidate.get('strategy','WHOLE_IMAGE'),'observed':observed,'match':match(observed,tokens)})
    matched=match(actual,words)
    result.append({'anchor':key,'expected':expected,'reference_bbox_px':box,'reference_dimensions':base,'observed':actual,'match':matched,
                   'alternatives':alternatives,'candidate_recovered':not matched and any(x['match'] for x in alternatives),

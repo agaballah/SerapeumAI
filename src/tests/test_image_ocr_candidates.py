@@ -35,3 +35,15 @@ def test_candidate_budget_and_arabic_only(monkeypatch):
     monkeypatch.setattr(local_ocr,'require_languages',lambda lang:None)
     c=local_ocr.recognize_image_candidates(Image.new('RGB',(100,80)), 'ara',budget_seconds=0)
     assert all(x['status']=='NOT_RUN' and x['languages']=='ara' for x in c['passes'])
+
+def test_atlas_only_maps_words_inside_actual_source_region(monkeypatch):
+    from PIL import ImageDraw
+    source=Image.new("RGB",(100,60),"white")
+    d=ImageDraw.Draw(source)
+    for x in (10,16,22):d.rectangle((x,20,x+2,27),fill="black")
+    tsv="level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t20\t18\t8\t8\t90\tVAL\n5\t1\t1\t1\t1\t2\t1\t1\t5\t5\t90\tGUTTER\n"
+    monkeypatch.setattr(local_ocr,"_recognize_text_and_regions",lambda *a,**k:("VAL GUTTER",tsv))
+    words,count=local_ocr._line_atlas_candidates(source,"eng",0,5)
+    assert count==1 and len(words)==1 and words[0]["text"]=="VAL"
+    assert all(0<=x<=100 for x,y in words[0]["source_polygon_px"])
+    assert all(0<=y<=60 for x,y in words[0]["source_polygon_px"])
