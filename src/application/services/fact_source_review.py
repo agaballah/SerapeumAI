@@ -386,3 +386,136 @@ def current_numeric_assertion_group(db, project_id, label, unit):
                 "unit":unit,"value":row["value_json"],"status":row["status"],
                 "confidence":row["confidence"],"method_id":row["method_id"],"inputs":inputs})
     return result
+
+
+def _label_query_match(label,query):
+    """Lexical, identifier-preserving relevance; never fuzzy entity linking."""
+    pattern=r"[^\W_]+(?:[-_][^\W_]+)*"
+    a=set(re.findall(pattern,label.casefold(),re.UNICODE))
+    b=set(re.findall(pattern,query.casefold(),re.UNICODE))
+    if a and a<=b:
+        return "EXACT_LABEL_TOKENS"
+    ids={x for x in a if re.search(r"[a-z]",x,re.I) and re.search(r"\d",x)}
+    generic={"door","wall","window","beam","column","element","item","requirement","value","dimension"}
+    properties=a-ids-generic
+    if ids and ids<=b and properties and properties&b:
+        return "PARTIAL_LABEL_REVIEW_ONLY"
+    return None
+
+
+def relevant_project_assertions(db,project_id,query):
+    """Read relevant current assertion groups; hold if any source is unverified.
+
+    Returns None for an unrelated request, not a generic 'no conflict' verdict.
+    Exact source membership is recalculated, not inferred from the saved flag.
+    """
+    if getattr(db,"project_id",None)!=project_id:
+        return None
+    list_conflicts=bool(re.fullmatch(r"\s*(?:show|list|review)\s+(?:all\s+|current\s+|project\s+)*"
+                                    r"(?:conflicts|contradictions|disagreements)\s*[?.!]?\s*",query,re.I))
+    labels=db.execute("""
+        SELECT DISTINCT subject_id,unit FROM facts WHERE project_id=? AND fact_type=? AND method_id=?
+        ORDER BY subject_id,unit
+        """,(project_id,ASSERTION_TYPE,ASSERTION_METHOD)).fetchall()
+    groups=[]
+    for label,unit in labels:
+        match="CONFLICT_REGISTER" if list_conflicts else _label_query_match(label,query)
+        if not match:continue
+        members=current_numeric_assertion_group(db,project_id,label,unit)
+        # Compare against all active current source-bound candidates, including
+        # ones whose archive or literal verification failed. Do not hide these.
+        expected=db.execute("""
+            SELECT DISTINCT f.fact_id FROM facts f
+            JOIN file_versions fv ON fv.file_version_id=json_extract(f.as_of_json,'$.file_version_id')
+            JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=f.project_id
+            JOIN documents d ON d.project_id=f.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
+            WHERE f.project_id=? AND f.fact_type=? AND f.method_id=? AND f.subject_id=? AND f.unit=?
+              AND f.status IN ('CANDIDATE','VALIDATED','HUMAN_CERTIFIED')
+            """,(project_id,ASSERTION_TYPE,ASSERTION_METHOD,label,unit)).fetchall()
+        unavailable=set(r[0] for r in expected)-{m["fact_id"] for m in members}
+        # Prior related sources revised since their source assertion pass.
+        # A current candidate or a completed fact-pass receipt is sufficient
+        # to show the new extraction was considered, even if the label vanished.
+        queue_exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='job_queue'").fetchone()
+        receipt_clause="""AND NOT EXISTS (SELECT 1 FROM job_queue j WHERE j.project_id=f.project_id AND j.type_name='BUILD_FACTS'
+                              AND j.status='COMPLETED' AND json_extract(j.payload_json,'$.snapshot_id')=fv2.file_version_id
+                              AND json_extract(j.result_json,'$.source_assertion_v1')=1)""" if queue_exists else ""
+        incomplete=db.execute("""
+            SELECT DISTINCT d.abs_path,d.file_hash,fv2.file_version_id
+            FROM facts f JOIN file_versions old ON old.file_version_id=json_extract(f.as_of_json,'$.file_version_id')
+            JOIN file_registry fr ON fr.file_id=old.file_id AND fr.project_id=f.project_id
+            JOIN documents d ON d.project_id=f.project_id AND d.abs_path=old.source_path AND d.file_hash<>old.sha256
+            LEFT JOIN file_versions fv2 ON fv2.source_path=d.abs_path AND fv2.sha256=d.file_hash
+            WHERE f.project_id=? AND f.fact_type=? AND f.method_id=? AND f.subject_id=? AND f.unit=?
+              AND NOT EXISTS (SELECT 1 FROM facts updated WHERE updated.project_id=f.project_id
+                              AND updated.fact_type=f.fact_type AND updated.method_id=f.method_id
+                              AND json_extract(updated.as_of_json,'$.file_version_id')=fv2.file_version_id)
+            """+receipt_clause,(project_id,ASSERTION_TYPE,ASSERTION_METHOD,label,unit)).fetchall()
+        values={m["value"] for m in members}
+        if list_conflicts and len(values)<2 and not unavailable and not incomplete:
+            continue
+        groups.append({"label":label,"unit":unit,"match":match,"members":members,
+                       "unverified_fact_count":len(unavailable),
+                       "pending_related_sources":[r[0] for r in incomplete]})
+    if not groups and not list_conflicts:
+        return None
+    return groups
+
+
+def answer_project_assertions(db,project_id,query):
+    """Direct source evidence response, without model choosing a disputed value."""
+    from pathlib import Path
+    import sqlite3
+    try:
+        groups=relevant_project_assertions(db,project_id,query)
+    except (ValueError,TypeError,KeyError,ArithmeticError,sqlite3.Error):
+        return {"answer":"Current assertion evidence could not be verified. Review project source records before using a value.",
+                "mode":"refused","citations":[],"support_facts":[],"supporting_only":True,
+                "compliance_status":"PROJECT_ASSERTION_VERIFICATION_HOLD"}
+    if groups is None:
+        return None
+    if not groups:
+        return {"answer":"No current disagreements were found by the exact numeric assertion comparison. Other document or semantic conflicts may still exist.",
+                "mode":"answered","citations":[],"support_facts":[],"supporting_only":True,
+                "compliance_status":"BOUNDED_ASSERTION_REGISTER"}
+    uncertain=any(g["unverified_fact_count"] or g["pending_related_sources"] or not g["members"] or g["match"]=="PARTIAL_LABEL_REVIEW_ONLY" for g in groups)
+    differing=any(len({m["value"] for m in g["members"]})>1 for g in groups)
+    by_label={}
+    for group in groups:by_label.setdefault(group["label"],set()).add(group["unit"])
+    mixed=any(len(units)>1 for units in by_label.values())
+    lines=[];citations=[]
+    if differing:
+        lines.append("Conflicting current project source statements. Do not select a value until the engineer reviews the sources.")
+    elif uncertain:
+        lines.append("Relevant source evidence is incomplete. Do not rely on a single value.")
+    elif mixed:
+        lines.append("Different explicit units are present; equivalence has not been established.")
+    else:
+        lines.append("Current recorded source statements. These are source observations, not a determination of the governing requirement.")
+    # Bound UI response size while keeping all members accessible in the
+    # persisted fact/evidence review. Never claim omitted conflicts are absent.
+    for g in groups[:12]:
+        lines.append("\n"+g["label"]+" ("+g["unit"]+")")
+        for m in g["members"][:12]:
+            for inp in m["inputs"]:
+                for o in inp["location"]["occurrences"][:4]:
+                    name=Path(o["source_file"].replace("\\","/")).name
+                    lines.append(f"- {o['snippet'].strip()} [{name} | {o['location_label']}]")
+                    citations.append({"source_path":o["source_file"],"location":o["location_label"],
+                        "file_version_id":inp["file_version_id"],"fact_id":m["fact_id"],
+                        "record_id":o["record_id"],"char_start":o["char_start"],"char_end":o["char_end"],
+                        "authority":"support_only"})
+                if len(inp["location"]["occurrences"])>4:
+                    lines.append("Additional agreeing occurrences retained in fact lineage.")
+        if len(g["members"])>12:lines.append("Additional current source observations are in Project Facts.")
+        if g["unverified_fact_count"]:
+            lines.append(f"{g['unverified_fact_count']} current source assertion(s) failed verification; review required.")
+        for pending in g["pending_related_sources"]:
+            lines.append("Related newer source awaiting fact verification: "+Path(pending.replace("\\","/")).name)
+        if g["match"]=="PARTIAL_LABEL_REVIEW_ONLY":
+            lines.append("Possible label match only; confirm the exact element and property.")
+    if len(groups)>12:lines.append("Additional matching groups are in Project Facts.")
+    lines.append("\nReview the recorded source locations and contradictions in Project Facts before use.")
+    return {"answer":"\n".join(lines),"mode":"refused" if uncertain or differing or mixed else "answered",
+            "citations":citations,"support_facts":[],"supporting_only":True,
+            "compliance_status":"PROJECT_ASSERTION_CONFLICT" if differing else "PROJECT_ASSERTION_REVIEW_ONLY"}

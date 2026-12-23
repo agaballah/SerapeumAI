@@ -67,6 +67,10 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
     # CAD questions are answered deterministically from project
     # `cad_*` tables; we never invent structural facts in the LLM.
     if not engineering_request and is_cad_intent(query) and project_id and db is not None:
+        from src.application.services.fact_source_review import answer_project_assertions
+        relevant=answer_project_assertions(db,project_id,query)
+        if relevant is not None:
+            return relevant
         result = answer_cad_question(db, project_id, query)
         if isinstance(result, dict) and result.get("answer"):
             return result

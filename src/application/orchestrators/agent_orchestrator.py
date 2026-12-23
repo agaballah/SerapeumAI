@@ -157,6 +157,14 @@ class AgentOrchestrator:
         from src.application.services.engineering_quantity_workflow import calculation_intent,run_quantity_workflow
         if calculation_intent(query):
             return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,governing_reference=governing_reference)
+        # Exact current project assertion groups take precedence over free
+        # synthesis, including candidate-only contradictory source statements.
+        # Historical snapshot queries keep their own scoped retrieval.
+        if snapshot_id is None and not self._is_scope_overview(query):
+            from src.application.services.fact_source_review import answer_project_assertions
+            assertion_answer=answer_project_assertions(self.db,project_id,query)
+            if assertion_answer is not None:
+                return assertion_answer
         # Mounted chat is live; only an explicitly requested snapshot may
         # select historical facts. Do not freeze current revision on first query.
         # ── Step 1: Coverage Gate (informational) ─────────────────────

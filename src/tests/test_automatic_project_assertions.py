@@ -100,3 +100,58 @@ def test_existing_project_builds_assertions_without_reimport(tmp_path):
             assert not any(x[1]=="FAILED" for x in statuses(db))
         finally:
             scanner.close();m.stop();db.close_all_connections()
+
+
+def test_chat_holds_current_contradictions_and_pending_revision(tmp_path):
+    from types import SimpleNamespace
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.tests.test_mounted_current_evidence import Recorder
+    from src.infra.persistence.original_archive import resolve_archive
+    root=tmp_path/"project";root.mkdir()
+    drawing=root/"Drawing.pdf";spec=root/"Spec.docx";other=root/"Other.pdf"
+    a=pdf(drawing,[LINE],[LINE]);b=docx(spec,DIFFERENT);c=pdf(other,["Door D-02 clear width: shall be 1200 mm."])
+    db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+    db.upsert_project(project_id="offline",name="Project",root=str(root))
+    try:
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+            for path in (drawing,spec,other):intake(db,path)
+            model=Recorder()
+            ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=model,rag=RAGService(db)),job_manager=None)
+            query="What is the clear width of Door D-01?"
+            answer=run_mounted_chat_query(ctl,query)
+            assert answer["mode"]=="refused" and answer["compliance_status"]=="PROJECT_ASSERTION_CONFLICT"
+            assert "900 mm" in answer["answer"] and "1000 mm" in answer["answer"] and "1200 mm" not in answer["answer"]
+            assert {x["file_version_id"] for x in answer["citations"]}=={a,b}
+            assert all(x["authority"]=="support_only" for x in answer["citations"])
+            assert not model.prompts
+            cad_worded=run_mounted_chat_query(ctl,"What is Door D-01 clear width dimension?")
+            assert cad_worded["compliance_status"]=="PROJECT_ASSERTION_CONFLICT"
+            assert "1000 mm" in run_mounted_chat_query(ctl,"List current project conflicts")["answer"]
+            unrelated=run_mounted_chat_query(ctl,"What is Door D-02 clear width?")
+            assert unrelated["mode"]=="answered" and "1200 mm" in unrelated["answer"] and "900 mm" not in unrelated["answer"]
+            assert {x["file_version_id"] for x in unrelated["citations"]}=={c}
+            path=resolve_archive(db.root_dir,b,db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(b,)).fetchone()[0])
+            original=path.read_bytes();path.write_bytes(b"corrupted")
+            held=run_mounted_chat_query(ctl,query)
+            assert held["mode"]=="refused" and "failed verification" in held["answer"]
+            path.write_bytes(original)
+            revised=docx(spec,LINE);intake(db,spec,extract=False)
+            pending=run_mounted_chat_query(ctl,query)
+            assert pending["mode"]=="refused" and "awaiting fact verification" in pending["answer"] and "1000 mm" not in pending["answer"]
+            # Complete the already registered version through the existing
+            # extraction and assertion worker, not a fresh ingestion.
+            from src.application.jobs.extract_job import ExtractJob
+            from src.application.jobs.build_facts_job import BuildFactsJob
+            from src.application.jobs.ingest_file_job import IngestFileJob
+            jobs=[]
+            manager=SimpleNamespace(submit=jobs.append)
+            IngestFileJob("retry","offline",str(spec),force=True).run({"db":db,"manager":manager})
+            for job in jobs:
+                if isinstance(job,(ExtractJob,BuildFactsJob)):job.run({"db":db,"manager":manager})
+            answer=run_mounted_chat_query(ctl,query)
+            assert answer["mode"]=="answered" and "900 mm" in answer["answer"] and "1000 mm" not in answer["answer"]
+            assert {x["file_version_id"] for x in answer["citations"]}=={a,revised}
+            assert not model.prompts
+    finally:db.close_all_connections()
