@@ -55,9 +55,11 @@ def fields(db,ext,vid,meta,counts,source):
         out["required_information"]="XML raw text and source location."
         return nonempty>0 and count("doc_blocks")>0,out
     if ext==".pdf":
-        out["native_vector_records"]=count("native_reader_records")
+        out["native_vector_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='pdf_raw_vector_chunk'",(vid,)).fetchone()[0]
+        out["embedded_3d_records"]={r[0]:r[1] for r in db.execute("SELECT record_type,COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type IN ('pdf_3d_model_node','pdf_3d_tessellation') GROUP BY record_type",(vid,))}
+        out["embedded_3d_receipts"]=meta.get("pdf_embedded_3d_receipts",[])
         out["required_information"]="Page text and/or native vector evidence; marks missing or partial content rather than guessing."
-        return nonempty>0 or out["native_vector_records"]>0,out
+        return nonempty>0 or out["native_vector_records"]>0 or (out["embedded_3d_records"].get("pdf_3d_model_node",0)>0 and out["embedded_3d_records"].get("pdf_3d_tessellation",0)>0),out
     if ext in SHEETS:
         out["sheet_count"]=db.execute("SELECT COUNT(DISTINCT sheet_name) FROM register_rows WHERE file_version_id=?",(vid,)).fetchone()[0]
         out["required_information"]="Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
@@ -133,6 +135,10 @@ def one(x,corpus,work):
                 assert snapshot(conn,vid)==counts
                 assert conn.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(vid,)).fetchone()[0]==1
             assert sha(root/p.name)==x["sha256"]
+            for receipt in observations.get("embedded_3d_receipts",[]):
+                for relkey,digestkey in (("stream_archive_relpath","stream_sha256"),("decoded_archive_relpath","decoded_sha256")):
+                    if receipt.get(relkey):
+                        assert sha(root/".serapeum"/receipt[relkey])==receipt[digestkey]
             entry["independent_restore_exact"]=True
             if row["status"]=="FAILED":entry["operation"]="FAIL"
             elif not present:entry["operation"]="HOLD_NO_REQUIRED_DATA"
@@ -149,11 +155,12 @@ def one(x,corpus,work):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--corpus",required=True,type=Path);ap.add_argument("--work",required=True,type=Path)
-    ap.add_argument("--extension",action="append",default=[]);args=ap.parse_args()
+    ap.add_argument("--extension",action="append",default=[]);ap.add_argument("--file",action="append",default=[]);args=ap.parse_args()
     args.corpus=args.corpus.resolve();args.work=args.work.resolve();args.work.mkdir(parents=True,exist_ok=False)
     manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
     inputs=[x for x in manifest["artifacts"] if x["kind"] not in REFERENCES]
     if args.extension:inputs=[x for x in inputs if Path(x["file"]).suffix.lower() in args.extension]
+    if args.file:inputs=[x for x in inputs if x["file"] in args.file]
     results=[]
     for x in inputs:
         result=one(x,args.corpus,args.work);results.append(result)

@@ -626,6 +626,17 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    if info.get("pdf_embedded_3d_receipts"):
+        for rec in info["pdf_embedded_3d_receipts"]:
+            summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))
+        # Mesh payloads can be large; preserve the full archive and database,
+        # but preview only bounded model nodes and counts in the Inspector.
+        for kind in ("pdf_3d_model_node","pdf_3d_tessellation"):
+            count=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND record_type=?",(vid,kind)).get("n",0)
+            counts[kind]=count
+        preview=_query_rows(db,"SELECT native_or_derivative_id,raw_json FROM native_reader_records WHERE file_version_id=? AND record_type='pdf_3d_model_node' ORDER BY ordinal LIMIT 10",(vid,))
+        for item in preview:
+            raw.extend([f"--- {item['native_or_derivative_id']} | 3D review-only ---",_trim(item["raw_json"],1200),""])
     if scope=="GLOBAL" and info.get("standard_id"):
         standard=_query_one(db,"SELECT * FROM standards WHERE id=?",(info["standard_id"],))
         authority=_safe_json(standard.get("meta")) or {}

@@ -419,6 +419,9 @@ class ExtractJob(Job):
             if data["record_type"]=="pdf_raw_vector_chunk":
                 from src.engine.extractors.pdfium_vector_evidence import canonical
                 encoded=canonical(data["raw"])
+            elif data["record_type"] in ("pdf_3d_model_node","pdf_3d_tessellation"):
+                # Producer already emitted bounded canonical review-only record JSON.
+                encoded=data["raw"]
             else:
                 encoded=json.dumps(data["raw"],ensure_ascii=False,default=str)
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",

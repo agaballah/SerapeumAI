@@ -1,8 +1,8 @@
 {
-  "scope": "Source operation gate only; no 95% accuracy claim. Linux source worker plus XER raw-row correction retest. All artifacts public; no user project data.",
+  "scope": "First operation gate plus targeted source retests: 50/50 actual input files yield bounded raw content and exact recovery; 31/31 extension routes. Review-only/partial and semantic qualification remain separate. Linux source worker, exact Windows target native helper operation and internal Linux PRC reader qualification.",
   "input_count": 50,
   "extension_count": 31,
-  "required_content_presence_count": 39,
+  "required_content_presence_count": 50,
   "archive_restore_complete": 50,
   "prior_xer_gap": "Source CALENDAR and other unprojected rows absent; now raw rows retained with exact source line/values. Existing schedule projection unchanged.",
   "cases": [
@@ -216,21 +216,50 @@
       "file": "Duplex_MEP_20110907_optimized.pdf",
       "extension": ".pdf",
       "expected_sha256": "b9f46026cc96469cc0be284e1257b05ab3b04e11204bb3996fe0605b550cc165",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 3,
+      "required_data_presence": true,
+      "raw_record_count": 3117,
       "persisted_counts": {
-        "pdf_pages": 1
+        "pdf_pages": 1,
+        "native_reader_records": 3114
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "native_vector_records": 0,
+        "embedded_3d_records": {
+          "pdf_3d_model_node": 1981,
+          "pdf_3d_tessellation": 1133
+        },
+        "embedded_3d_receipts": [
+          {
+            "page": 1,
+            "annotation_index": 0,
+            "status": "DECODED_REVIEW_ONLY",
+            "quantity_status": "REVIEW_ONLY_NO_CERTIFIED_TAKEOFF",
+            "stream_subtype": "/PRC",
+            "stream_sha256": "0282ef89a0633a308de507eefacbc8d65c26c298aa7faeac6a1cb1cf2d823a46",
+            "stream_bytes": 1329400,
+            "source_sha256": "b9f46026cc96469cc0be284e1257b05ab3b04e11204bb3996fe0605b550cc165",
+            "stream_archive_relpath": "originals/sha256/02/0282ef89a0633a308de507eefacbc8d65c26c298aa7faeac6a1cb1cf2d823a46",
+            "decoder": "nanoPRC-json-export",
+            "decoded_sha256": "1cb137908e232a962eac7b3dab5e437f03852ae96db698a92a0c29e004573821",
+            "decoded_archive_relpath": "originals/sha256/1c/1cb137908e232a962eac7b3dab5e437f03852ae96db698a92a0c29e004573821",
+            "decoded_bytes": 181785005,
+            "node_count": 1981,
+            "tessellation_count": 1133,
+            "mesh_count": 1037,
+            "wire_tessellation_count": 96,
+            "vertex_count": 848649,
+            "triangle_count": 330354,
+            "reason": "Embedded representation only; no independent geometry or quantity certification"
+          }
+        ],
         "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.61
+      "seconds": 19.64
     },
     {
       "file": "Duplex_A_20110907_optimized.pdf",
@@ -257,73 +286,81 @@
       "file": "Arc.dwg",
       "extension": ".dwg",
       "expected_sha256": "22f3275c5cd7d2899068043b07b19eacabbc38b3bbd785b8cc02cdc5b824c2a1",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 4,
+      "persisted_counts": {
+        "native_reader_records": 4
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "0ad06c2d649d2bf1a9eb3515164928a316f04a8e569f0ba28e86bcbd4471af82"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.17
+      "seconds": 0.41
     },
     {
       "file": "Line.dwg",
       "extension": ".dwg",
       "expected_sha256": "1f4edd4c11aaf28b3295fd69fa59376f9cb911c637aa47a6073408ecac4797a3",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 4,
+      "persisted_counts": {
+        "native_reader_records": 4
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "24185ee46eccea44df3273f8741a3eb5f34903649fc605ce702f96afe4abbf85"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 0.28
     },
     {
       "file": "Text.dwg",
       "extension": ".dwg",
       "expected_sha256": "7aa9601e7add926b36feccbaec2a9cd3371f5d105b67dae734befd577f70c335",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 4,
+      "persisted_counts": {
+        "native_reader_records": 4
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "c7ec8e7bac8aa0d52f16fbdf322f976472ed2e9d772e8e6d53639d992bc9247a"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 0.5
     },
     {
       "file": "sample-bracket.dwg",
       "extension": ".dwg",
       "expected_sha256": "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 62,
+      "persisted_counts": {
+        "native_reader_records": 62
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "7f270107306c9509d3f114bcb8da5c55ddc763ba06ac11b03c22231f1e21bfc4"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 0.31
     },
     {
       "file": "sample-bracket.dxf",
@@ -351,19 +388,21 @@
       "file": "sample-floorplan.dwg",
       "extension": ".dwg",
       "expected_sha256": "6b893bbc67ada5ed4b4375da46bd5a7682f154b0a3023e5e169af05b9d58380a",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 25,
+      "persisted_counts": {
+        "native_reader_records": 25
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "237c2d5886922c0b3d357666dfdfc834ae0e1399468cc8cd46b24d0297c06ab0"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.21
+      "seconds": 0.3
     },
     {
       "file": "sample-floorplan.dxf",
@@ -391,19 +430,25 @@
       "file": "calendar-calendars.mpp",
       "extension": ".mpp",
       "expected_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 8,
+      "persisted_counts": {
+        "mspdi_records": 8
+      },
       "observations": {
         "nonempty_source_text_records": 0,
-        "record_kinds": {},
+        "record_kinds": {
+          "calendar": 6,
+          "project": 1,
+          "task": 1
+        },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.24
+      "seconds": 0.98
     },
     {
       "file": "calendar-calendars.xml",
@@ -433,19 +478,25 @@
       "file": "task-durations.mpp",
       "extension": ".mpp",
       "expected_sha256": "801206e2b5976faf411e7b5de3bb829d105fddf79579417a793176b0055513a3",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 114,
+      "persisted_counts": {
+        "mspdi_records": 114
+      },
       "observations": {
         "nonempty_source_text_records": 0,
-        "record_kinds": {},
+        "record_kinds": {
+          "calendar": 2,
+          "project": 1,
+          "task": 111
+        },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 1.2
     },
     {
       "file": "task-durations.xml",
@@ -475,37 +526,51 @@
       "file": "task-links-modern-variant.mpp",
       "extension": ".mpp",
       "expected_sha256": "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 28,
+      "persisted_counts": {
+        "mspdi_records": 28
+      },
       "observations": {
         "nonempty_source_text_records": 0,
-        "record_kinds": {},
+        "record_kinds": {
+          "calendar": 2,
+          "project": 1,
+          "relation": 8,
+          "task": 17
+        },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 0.98
     },
     {
       "file": "task-links.mpp",
       "extension": ".mpp",
       "expected_sha256": "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 28,
+      "persisted_counts": {
+        "mspdi_records": 28
+      },
       "observations": {
         "nonempty_source_text_records": 0,
-        "record_kinds": {},
+        "record_kinds": {
+          "calendar": 2,
+          "project": 1,
+          "relation": 8,
+          "task": 17
+        },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 1.11
     },
     {
       "file": "task-links.xml",
@@ -618,19 +683,21 @@
       "file": "2024_Core_Interior.rvt",
       "extension": ".rvt",
       "expected_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
-      "operation": "HOLD_NO_REQUIRED_DATA",
+      "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
-      "required_data_presence": false,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "required_data_presence": true,
+      "raw_record_count": 1056,
+      "persisted_counts": {
+        "native_reader_records": 1056
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": null
+        "derivative_sha256": "4a9d35ede2826a801e25ef616ba58609ea15980871ecc3b6ff5310f6fd6ef697"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 1.16
+      "seconds": 8.05
     },
     {
       "file": "00007a.tif",
@@ -1082,5 +1149,61 @@
       "independent_restore_exact": true,
       "seconds": 9.74
     }
-  ]
+  ],
+  "initial_held_cases": [
+    {
+      "file": "Duplex_MEP_20110907_optimized.pdf",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "Arc.dwg",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "Line.dwg",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "Text.dwg",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "sample-bracket.dwg",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "sample-floorplan.dwg",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "calendar-calendars.mpp",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "task-durations.mpp",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "task-links-modern-variant.mpp",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "task-links.mpp",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    },
+    {
+      "file": "2024_Core_Interior.rvt",
+      "operation": "HOLD_NO_REQUIRED_DATA"
+    }
+  ],
+  "extension_required_data_presence_count": 31,
+  "windows_native_receipt": {
+    "run_id": 51358920720,
+    "source_commit": "627e2323dbd0c5ada1b35fba03ccaa82817d76fa",
+    "artifact_id": 17674745684,
+    "artifact_sha256": "a25dc6e70ab1a6a6837de806633d4092d8aa531c2488aa9ab069ba5826a322a5",
+    "inputs": 10,
+    "actual_restore": 10
+  },
+  "prc_distribution_status": "INTERNAL_QUALIFICATION_ONLY: separate AGPL-3.0 external CLI; no distribution approval, no certified mesh measurement."
 }

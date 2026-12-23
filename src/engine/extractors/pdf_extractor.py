@@ -79,6 +79,9 @@ class UniversalPdfExtractor(BaseExtractor):
             ocr_holds = []
             vector_holds = []
             annotation_holds = []
+            embedded_3d_receipts = []
+            embedded_3d_records = []
+            embedded_3d_budget = 192*1024*1024
             raw_vector_ordinal = 0
             raw_vector_budget = 0
             source_sha = None
@@ -127,11 +130,23 @@ class UniversalPdfExtractor(BaseExtractor):
                     annots = p_pypdf.get("/Annots", [])
                     if hasattr(annots, "get_object"):
                         annots = annots.get_object()
-                    for annotation in annots:
+                    for annotation_index, annotation in enumerate(annots):
                         obj = annotation.get_object()
                         subtype = str(obj.get("/Subtype", "/Unknown"))
                         if subtype != "/Link":
                             annotation_types.append(subtype)
+                        if subtype == "/3D":
+                            from src.engine.extractors.pdf_embedded_3d import capture_annotation
+                            capture_context=dict(context or {})
+                            if source_sha: capture_context.setdefault("source_sha256",source_sha)
+                            if len(embedded_3d_receipts)>=4:
+                                embedded_3d_receipts.append({"page":i+1,"annotation_index":annotation_index,"status":"HOLD","reason":"Document 3D annotation budget exhausted"})
+                            else:
+                                capture_context["3d_decode_budget"]=embedded_3d_budget
+                                receipt,records3d=capture_annotation(obj,i+1,annotation_index,capture_context)
+                                embedded_3d_budget=max(0,embedded_3d_budget-int(receipt.get("decoded_bytes",0)))
+                                embedded_3d_receipts.append(receipt)
+                                embedded_3d_records.extend(records3d)
                 except Exception:
                     annotation_types.append("/UnreadableAnnotation")
                 if annotation_types:
@@ -223,6 +238,11 @@ class UniversalPdfExtractor(BaseExtractor):
                 if self._page_backend == "pdfium":
                     p_fitz.close()
                 
+            # Keep native vector ordinal/count unchanged; assign unique 3D ordinals after it.
+            for ordinal,record in enumerate(embedded_3d_records,raw_vector_ordinal):
+                record["data"]["ordinal"]=ordinal
+                records.append(record)
+
             # 2. Classify Document
             doc_type = self._classify_document(file_path, full_text)
             
@@ -265,6 +285,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
                                    for h in annotation_holds],
                 "pdf_annotation_holds": annotation_holds,
+                "pdf_embedded_3d_receipts": embedded_3d_receipts,
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],

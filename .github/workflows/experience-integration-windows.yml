@@ -21,7 +21,7 @@ jobs:
       - name: Prepare source test environment
         shell: pwsh
         run: |
-          python -m pip install pytest reportlab pypdf==7.4.2 pypdfium2==5.15.2 pytesseract==0.3.13 pymupdf==2.3 customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          python -m pip install pytest reportlab pypdf==7.4.2 pypdfium2==5.15.2 pytesseract==0.3.13 pymupdf==2.3 customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32 ijson==3.4.0.post0
           if ($LASTEXITCODE -ne 0) { throw 'Test dependencies failed' }
       - name: Check mounted request diagnostics, persistence and affected engineer workflows
         shell: pwsh
@@ -67,7 +67,7 @@ jobs:
       - name: Validate PDF annotation holds against publisher source
         shell: pwsh
         run: |
-          python -m pytest -q src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
+          python -m pytest -q src/tests/test_pdf_embedded_3d.py src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing PDF regression failed' }
           python tools/verify_public_pdf_corpus.py "$env:RUNNER_TEMP/public-pdf-corpus" --fetch --publisher-3d-only
           if ($LASTEXITCODE -ne 0) { throw 'Publisher 3D annotation hold gate failed' }
@@ -162,5 +162,30 @@ jobs:
         with:
           name: successor-native-operation-results
           path: successor-native-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Build independent PRC helper for internal source qualification only
+        if: contains(github.event.head_commit.message, '[successor-prc-operation]')
+        shell: pwsh
+        run: |
+          & scripts/native_readers/build_prc_qualification_helper.ps1 -Work "$env:RUNNER_TEMP/prc-source-qualification" -Output (Join-Path (Get-Location).Path native_readers/prc)
+          if ($LASTEXITCODE -ne 0) { throw 'PRC independent helper qualification build failed' }
+      - name: Verify actual embedded 3D PDF raw records and independent project recovery
+        if: contains(github.event.head_commit.message, '[successor-prc-operation]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python tools/run_successor_operation.py --corpus "$env:RUNNER_TEMP/public-pdf-corpus" --work successor-prc-operation --file Duplex_MEP_20110907_optimized.pdf
+          if ($LASTEXITCODE -ne 0) { throw 'PRC source operation runner failed' }
+          $rows=Get-Content -Raw successor-prc-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 1 -or -not $rows[0].required_data_presence -or -not $rows[0].independent_restore_exact) { throw 'Embedded PRC operation or restoration failed' }
+          $receipt=$rows[0].observations.embedded_3d_receipts[0]
+          if ($receipt.status -ne 'DECODED_REVIEW_ONLY' -or $receipt.node_count -ne 1981 -or $receipt.tessellation_count -ne 1133 -or $receipt.mesh_count -ne 1037 -or $receipt.wire_tessellation_count -ne 96 -or $receipt.vertex_count -ne 848649 -or $receipt.triangle_count -ne 330354) { throw 'Decoded source counts differ; investigate, do not promote' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-prc-operation]')
+        with:
+          name: successor-prc-operation-results
+          path: successor-prc-operation/operation-results.json
           retention-days: 3
           if-no-files-found: warn

@@ -1,0 +1,56 @@
+{
+  "scope": "Internal public specimen qualification; no commercial distribution clearance or certified geometry.",
+  "source_pdf": "Duplex_MEP_20110907_optimized.pdf",
+  "page": 1,
+  "embedded_stream": {
+    "type": "PRC",
+    "bytes": 1329400,
+    "sha256": "0282ef89a0633a308de507eefacbc8d65c26c298aa7faeac6a1cb1cf2d823a46"
+  },
+  "candidates": [
+    {
+      "name": "craft-prc",
+      "source": "https://github.com/storytold/craft-libs/tree/0b8aa59d61ecca7b27858bd9004d9e1c2735eb45/crates/prc",
+      "license": "MIT OR Apache-2.0",
+      "source_archive_sha256": "84abdadeb75014d0060d8267a7dbf60ad9b8903859e15bc4e7bbffd65d257426",
+      "actual": {
+        "model_nodes": 1980,
+        "named_nodes": 1038,
+        "placements": 1091,
+        "mm_per_unit": 1000,
+        "decoded_triangle_meshes": 0,
+        "undecoded_compressed_triangles": 97971,
+        "wires": 46
+      },
+      "decision": "Do not adopt as full mesh decoder for this sample."
+    },
+    {
+      "name": "nanoPRC standalone JSON exporter",
+      "source": "https://github.com/CascadiaVoxel/nanoPRC/tree/b27448c402b8705c5ecc9bad550fd4cb635318c8",
+      "license": "AGPL-3.0",
+      "source_archive_sha256": "21da01cf6c482f2557752599d8bdc78f2750e0e1077ac03b524296623da8cd3a",
+      "zlib_commit": "f9dd6009be3ed32415edf1e89d1bc38380ecb95d",
+      "zlib_archive_sha256": "e622c9f153848cdcaf3ffd8dae056a9ee4b42ae5ce4f0a86b52f08979c336f35",
+      "linux_test_binary_sha256": "aaf77930425140bfebd4e1c0e2f5ed062196a6eee4d1b755e38fdd74da1aa544",
+      "actual": {
+        "tree_nodes_including_wrapper": 1981,
+        "vertices": 848649,
+        "triangles": 330354,
+        "invalid_indices": 0,
+        "nonfinite_positions": 0,
+        "decoded_json_bytes": 181785034,
+        "source_bound_restore": true,
+        "tessellation_records": 1133,
+        "triangle_meshes": 1037,
+        "wire_tessellations": 96
+      },
+      "decision": "Technically promising for bounded review-only internal source operation; independent standalone tool. No helper binary or AGPL source is included or distributed in this commit. Windows source helper qualification and license/aggregation/source obligations must be confirmed before any packaging."
+    }
+  ],
+  "streaming_json_parser": {
+    "name": "ijson",
+    "version": "3.4.0.post0",
+    "license": "BSD-3-Clause AND ISC; exact candidate notices and package hash required before distribution"
+  },
+  "accuracy_status": "Decoder operation demonstrated; geometry/attributes independent completeness and triangulation/count equivalence unqualified. No 95% claim."
+}
