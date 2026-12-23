@@ -47,7 +47,11 @@ def test_reader_exact_payload_and_version_hold(tmp_path,monkeypatch):
     class Success:
         returncode=0
         def wait(self,timeout=None): return 0
+    monkeypatch.setenv("SERAPEUM_TEST_PRIVATE_TOKEN","dummy-not-for-child")
+    monkeypatch.setenv("PYTHONPATH","dummy-not-for-child")
     def spawn(args,**kwargs):
+        assert "SERAPEUM_TEST_PRIVATE_TOKEN" not in kwargs["env"] and "PYTHONPATH" not in kwargs["env"]
+        assert Path(kwargs["env"]["HOME"]).resolve()==Path(kwargs["cwd"]).resolve()
         assert Path(args[0]).is_relative_to(tmp_path/"native_readers"/"ifc")
         assert args[-2]==str(source.resolve())
         Path(args[-1]).write_text(json.dumps(payload),encoding="utf-8")

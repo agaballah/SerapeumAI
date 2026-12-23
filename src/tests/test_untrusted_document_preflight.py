@@ -133,7 +133,11 @@ def test_legacy_converter_profile_disables_macros_and_updates(tmp_path,monkeypat
     path=tmp_path/"original.doc";path.write_bytes(b"controlled input")
     monkeypatch.setattr(legacy_office,"executable",lambda:"verified-local-test-soffice")
     ns="{http://openoffice.org/2001/registry}"
+    monkeypatch.setenv("SERAPEUM_TEST_PRIVATE_TOKEN","dummy-not-for-child")
+    monkeypatch.setenv("JAVA_TOOL_OPTIONS","dummy-not-for-child")
     def fake_run(cmd,**kw):
+        assert "SERAPEUM_TEST_PRIVATE_TOKEN" not in kw["env"] and "JAVA_TOOL_OPTIONS" not in kw["env"]
+        assert Path(kw["env"]["HOME"]).resolve()==Path(kw["cwd"]).resolve()
         if cmd[-1]=="--version":
             return SimpleNamespace(returncode=0,stdout=b"Local converter test")
         from urllib.request import url2pathname
@@ -153,3 +157,23 @@ def test_legacy_converter_profile_disables_macros_and_updates(tmp_path,monkeypat
     with legacy_office.convert(path,"odt","writer8") as (output,version):
         assert output.read_bytes()==b"controlled derivative"
         assert path.read_bytes()==b"controlled input"
+
+
+def test_native_reader_environment_does_not_inherit_secrets_or_injection_options(tmp_path,monkeypatch):
+    """An actual harmless child process observes only bounded environment."""
+    import json,os,subprocess,sys
+    from src.infra.services.reader_process_environment import reader_environment
+    names=("SERAPEUM_TEST_PRIVATE_TOKEN","HTTPS_PROXY","JAVA_TOOL_OPTIONS","JDK_JAVA_OPTIONS",
+           "_JAVA_OPTIONS","PYTHONPATH","LD_PRELOAD","AWS_SESSION_TOKEN","OPENAI_API_KEY")
+    # These are dummy sentinel values; no real credential is read or emitted.
+    for name in names:
+        monkeypatch.setenv(name,"dummy-not-for-child")
+    env=reader_environment(sys.executable,tmp_path)
+    assert not any(name in env for name in names)
+    script="import os,json,pathlib; print(json.dumps({'present':[k for k in "+repr(names)+" if k in os.environ],'home':str(pathlib.Path.home()),'temp':os.environ['TEMP']}))"
+    result=subprocess.run([sys.executable,"-I","-c",script],cwd=tmp_path,env=env,capture_output=True,check=True,timeout=15,text=True)
+    observed=json.loads(result.stdout)
+    assert not observed["present"]
+    assert Path(observed["home"]).resolve()==tmp_path.resolve()
+    assert Path(observed["temp"]).resolve()==tmp_path.resolve()
+    assert Path(env["PATH"].split(os.pathsep)[0]).resolve()==Path(sys.executable).resolve().parent
