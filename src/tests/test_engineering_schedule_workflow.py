@@ -57,6 +57,8 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
             export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
         draft=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
         assert draft["relative_path"].startswith("Working/")
+        from_chat=run_mounted_chat_query(c,"Export latest engineering review as Word and Excel.")
+        assert from_chat["artifact_receipt"]==draft
         draft_file=tmp_path/draft["relative_path"]/"dossier.json"
         draft_bytes=draft_file.read_bytes()
 
@@ -69,6 +71,24 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         delivery=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
         assert delivery["relative_path"].startswith("Deliverables/")
         assert delivery["sha256"]==reviewed["sha256"]
+        from docx import Document
+        from openpyxl import load_workbook
+        deliver_folder=tmp_path/delivery["relative_path"]
+        review_doc=Document(deliver_folder/"review.docx")
+        assert "not certified" in review_doc.paragraphs[0].text.lower()
+        assert any("2026-01-20" in cell.text for table in review_doc.tables for row in table.rows for cell in row.cells)
+        review_book=load_workbook(deliver_folder/"review.xlsx")
+        try:
+            assert "Source evidence" in review_book.sheetnames
+            assert any(c.value=="=Comparison only" and c.data_type=="s" for row in review_book["Review and lineage"] for c in row)
+            assert not any(c.data_type=="f" for ws in review_book for row in ws for c in row)
+        finally:review_book.close()
+        x=deliver_folder/"review.xlsx";saved=x.read_bytes()
+        x.write_bytes(b"deliberate corruption")
+        with pytest.raises(ValueError,match="Office review document differs"):
+            export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
+        x.write_bytes(saved)
+        assert export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")==delivery
         assert draft_file.read_bytes()==draft_bytes
         assert path.read_bytes().decode("latin-1").splitlines()==changes.splitlines()
 

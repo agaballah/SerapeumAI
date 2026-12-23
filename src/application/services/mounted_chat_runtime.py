@@ -13,7 +13,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_boq_workflow import boq_intent
     from src.application.services.engineering_schedule_workflow import schedule_revision_intent
     from src.application.services.engineering_quantity_workflow import calculation_intent
-    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent))
+    from src.application.services.engineering_dossier import saved_review_export_intent
+    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
     """
@@ -30,6 +31,12 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
     """
     project_id = getattr(controller, "active_project_id", None)
     db = getattr(controller, "db", None)
+
+    from src.application.services.engineering_dossier import saved_review_export_intent,export_latest_review_from_chat
+    if saved_review_export_intent(query):
+        if cancel is not None and cancel.is_set():
+            return {"answer":"Export cancelled.","mode":"refused","citations":[]}
+        return export_latest_review_from_chat(db,getattr(controller,"global_db",None),project_id,query)
 
     project_root = getattr(controller, "project_root", None)
     if query.strip().casefold().rstrip("!.") in {"hi", "hello", "hey", "مرحبا", "أهلا", "السلام عليكم"}:

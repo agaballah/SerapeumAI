@@ -390,8 +390,18 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
             export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working")
         draft=export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)
         assert draft["status"]=="DRAFT_CLARIFICATION_NOT_ISSUED" and draft["relative_path"].startswith("Working/")
+        controller.global_db=global_db
+        chat_draft=run_mounted_chat_query(controller,"Draft RFI for latest engineering review.")
+        assert chat_draft["artifact_receipt"]==draft
+        ordinary=run_mounted_chat_query(controller,"Export latest review as Word and Excel.")
+        assert ordinary["mode"]=="refused" and "proposed" in ordinary["answer"]
         path=root/draft["relative_path"]
         text=(path/"clarification.txt").read_text(encoding="utf-8")
+        from docx import Document
+        saved_draft=Document(path/"clarification.docx")
+        assert [p.text for p in saved_draft.paragraphs]==text.splitlines()
+        assert "NOT ISSUED" in saved_draft.paragraphs[0].text
+        assert (path/"review.xlsx").is_file()
         assert "900 mm" in text and "1000 mm" in text and "NOT ISSUED" in text
         assert "Page 1" in text and "Paragraph 1" in text and first in text and changed in text
         assert hashlib.sha256((path/"clarification.txt").read_bytes()).hexdigest()==draft["sha256"]["clarification.txt"]

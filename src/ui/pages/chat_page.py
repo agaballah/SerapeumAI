@@ -591,9 +591,9 @@ class ChatPage(BasePage):
             root=Path(self.controller.db.root_dir)
             folder=(root.parent if project_output else root)/receipt["relative_path"]
             if clarification:
-                messagebox.showinfo("Clarification draft saved",f"Unissued draft, exact sources and evidence saved to:\n{folder/'clarification.txt'}",parent=parent or self)
+                messagebox.showinfo("Clarification draft saved",f"Unissued draft, exact sources and evidence saved to:\n{folder/'clarification.docx'}\nText and source register: {folder}",parent=parent or self)
             else:
-                messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=parent or self)
+                messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as Word, Excel, JSON and CSV to:\n{folder}",parent=parent or self)
         except Exception as exc:
             messagebox.showerror("Dossier not exported",str(exc),parent=parent or self)
 

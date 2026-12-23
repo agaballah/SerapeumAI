@@ -47,7 +47,7 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):rows.append([section,k,_literal(val)])
-    for section in ("revision_of","continuation_of","procedure_bindings"):
+    for section in ("revision_of","continuation_of","procedure_bindings","geometry_basis"):
         if packet.get(section):
             for k,val in packet[section].items():rows.append([section,k,_literal(val)])
     for section in ("sources","references","checks","holds"):
@@ -76,12 +76,14 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
     if row[0]!=work["state"]:
         raise ValueError("Saved workflow state does not match its payload.")
     _current(db,global_db,project_id,row[1],work)
-    packet={"format":"serapeum-engineering-dossier-v1","run_id":run_id,"project_id":project_id,
+    packet={"format":"serapeum-engineering-dossier-v2","run_id":run_id,"project_id":project_id,
         "status":"STAGE_REVIEW_RECORDED_NOT_CERTIFIED" if review else "PROPOSED_REVIEW_ONLY","can_govern_truth":False,
         "journey":envelope["journey"],"context":work["engineering_context"],"method":envelope.get("method"),
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
+    if work.get("geometry_basis") is not None:
+        packet["geometry_basis"]=work["geometry_basis"]
     if work.get("project_source_review") is not None:
         packet["project_source_review"]=work["project_source_review"]
     if clarification:
@@ -89,6 +91,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         packet["clarification"]=_clarification_text(work)
     for lineage in ("revision_of","continuation_of","procedure_bindings"):
         if envelope.get(lineage):packet[lineage]=envelope[lineage]
+    from src.application.services.artifact_service import ReviewOfficeArtifacts
+    office=ReviewOfficeArtifacts.render(packet)
     raw=_dump(packet);digest=hashlib.sha256(raw.encode("utf-8")).hexdigest()
     rows=_rows(packet);buf=io.StringIO(newline="");csv.writer(buf,lineterminator="\r\n").writerows(rows)
     state_root=Path(db.root_dir).resolve()
@@ -117,6 +121,11 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         with c.open("r",encoding="utf-8-sig",newline="") as f:
             if list(csv.reader(f))!=rows:raise ValueError("CSV dossier differs from saved record.")
         hashes={"dossier.json":digest,"dossier.csv":hashlib.sha256(c.read_bytes()).hexdigest()}
+        for name,expected in office.items():
+            artifact=path/name
+            if not artifact.is_file() or is_link(artifact) or artifact.read_bytes()!=expected:
+                raise ValueError("Office review document differs from saved record: "+name)
+            hashes[name]=hashlib.sha256(expected).hexdigest()
         if clarification:
             draft=path/"clarification.txt"
             content=packet["clarification"].encode("utf-8")
@@ -138,6 +147,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
     try:
         (temp/"dossier.json").write_bytes(raw.encode("utf-8"))
         (temp/"dossier.csv").write_bytes(buf.getvalue().encode("utf-8-sig"))
+        for name,data in office.items():
+            (temp/name).write_bytes(data)
         if clarification:
             (temp/"clarification.txt").write_bytes(packet["clarification"].encode("utf-8"))
         check(temp)
@@ -148,3 +159,38 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
             return check(dest)
     finally:
         if temp.is_dir():shutil.rmtree(temp)
+
+
+_EXPORT_COMMAND = re.compile(
+    r"\s*(?:export|save|create)\s+(?:the\s+)?(?:last|latest)\s+"
+    r"(?:engineering\s+)?review\s+(?:as|to|in)\s+(?:word(?:\s+and\s+excel)?|excel(?:\s+and\s+word)?)"
+    r"(?:\s+report)?\s*[.!]?\s*$",re.I)
+_RFI_COMMAND = re.compile(
+    r"\s*(?:draft|create|save)\s+(?:an?\s+)?(?:rfi|technical clarification)\s+"
+    r"(?:for|from)\s+(?:the\s+)?(?:last|latest)\s+(?:engineering\s+)?review\s*[.!]?\s*$",re.I)
+
+
+def saved_review_export_intent(query):
+    return bool(_EXPORT_COMMAND.fullmatch(query) or _RFI_COMMAND.fullmatch(query))
+
+
+def export_latest_review_from_chat(db,global_db,project_id,query):
+    """Explicit local export command; latest work, not latest passing work."""
+    try:
+        if not project_id or db is None or db.project_id!=project_id:
+            raise ValueError("Open the original project before exporting a review.")
+        draft=bool(_RFI_COMMAND.fullmatch(query))
+        latest=db.execute("SELECT run_id,state FROM engineering_work_runs WHERE project_id=? ORDER BY rowid DESC LIMIT 1",
+                          (project_id,)).fetchone()
+        if not latest or latest["state"] not in ("PROPOSED","HOLD"):
+            raise ValueError("The latest engineering review is not complete. Finish it before exporting.")
+        review=db.execute("SELECT decision FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",
+                          (project_id,latest["run_id"])).fetchone()
+        output="Deliverables" if review and review[0]=="APPROVE" and not draft else "Working"
+        receipt=export_engineering_dossier(db,global_db,project_id,latest["run_id"],
+                                          project_output=output,clarification=draft)
+        return {"answer":("Unissued RFI draft" if draft else "Evidence-linked Word and Excel review")+" saved in "+receipt["relative_path"]+
+                         ". Engineer review remains required; nothing was sent.",
+                "mode":"answered","supporting_only":True,"citations":[],"artifact_receipt":receipt}
+    except (ValueError,OSError,KeyError,TypeError) as exc:
+        return {"answer":str(exc),"mode":"refused","supporting_only":True,"citations":[]}
