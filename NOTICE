@@ -8,3 +8,9 @@ SerapeumAI is distributed under the Apache License, Version 2.0. See LICENSE.
 SerapeumAI is a local-first AECO review workspace. It provides evidence-backed review assistance and does not provide legal, contractual, regulatory, or guaranteed-compliance approval.
 
 Third-party dependency and runtime notes are summarized in THIRD_PARTY_NOTICES.md.
+
+SerapeumAI includes an adapted OpenQTO straight-polyline geometry component
+from revision 9459357913b1a7d5057747fcb3389050fff61e5e.
+OpenQTO Copyright 2026 Kareem Safwat, Apache-2.0.
+This product includes software developed by Kareem Safwat (https://github.com/kareem-sf).
+Original notices: src/engine/quantity/OPENQTO_NOTICE.txt and OPENQTO_LICENSE.txt.

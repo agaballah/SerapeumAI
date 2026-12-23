@@ -98,3 +98,39 @@ def test_geometry_holds_before_tools(tmp_path,units,curved,reason):
         work=run_mounted_chat_query(c,f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".')["engineering_work_run"]
         assert work["state"]=="HOLD" and not work["request_envelope"]["attempts"] and reason in work["reason"],work
     finally:db.close_all_connections()
+
+
+def test_openqto_concave_polygon_through_same_boq_workflow(tmp_path):
+    plan=tmp_path/"Plan.dxf"
+    drawing=ezdxf.new("R2010");drawing.header["$INSUNITS"]=4;drawing.layers.new("A1")
+    # Independent L-shape: 5×4 minus 2×2 = 16 square metres.
+    ent=drawing.modelspace().add_lwpolyline([(0,0),(5000,0),(5000,2000),(3000,2000),(3000,4000),(0,4000)],close=True,dxfattribs={"layer":"A1"})
+    drawing.saveas(plan);handle=ent.dxf.handle
+    boq=tmp_path/"Issued.xlsx";write_boq(boq,quantity=18)
+    spec=tmp_path/"Spec.txt";spec.write_text("ITEM A1: Ceramic tile finish\n",encoding="utf-8")
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        work=run_mounted_chat_query(c,f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".')["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        assert work["geometry_basis"]["shape"]=="SIMPLE_POLYGON"
+        assert (work["result"]["measured_m2"],work["result"]["issued_m2"],work["result"]["difference_m2"])==("16","18","-2")
+        assert len(work["tool_results"])==3
+        assert not work["result"]["can_govern_truth"]
+        assert saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+        # A modified value cannot pass approval merely because archived
+        # file hashes and the original workbook still match.
+        work["result"]["measured_m2"]="99"
+        db.execute("UPDATE engineering_work_runs SET payload_json=? WHERE run_id=?",
+                   (json.dumps(work),work["run_id"]));db.commit()
+        assert not saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+    finally:db.close_all_connections()
+
+
+def test_openqto_invalid_outline_is_not_automatically_repaired():
+    from src.engine.quantity.openqto_polygon import straight_closed_polyline
+    doc=ezdxf.new()
+    ent=doc.modelspace().add_lwpolyline([(0,0),(10,10),(0,10),(10,0)],close=True)
+    with pytest.raises(ValueError,match="self-intersecting"):
+        straight_closed_polyline(ent)

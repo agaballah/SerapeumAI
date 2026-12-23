@@ -227,7 +227,9 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         resolved=run_mounted_chat_query(controller(Planner()),query)["engineering_work_run"]
         assert resolved["state"]=="PROPOSED" and resolved["project_source_review"]["status"]=="REVIEW_ONLY"
         assert review_requirement_workflow(db,global_db,"offline",resolved["run_id"],"APPROVE","Reviewed matching source evidence")["decision"]=="APPROVE"
-        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        # Intake may create exact source assertion candidates. The review
+        # workflow must never create or certify governing facts.
+        assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_type<>'project.assertion.numeric' OR status<>'CANDIDATE'").fetchone()[0]==0
         assert source.read_text()=="Concrete strength requirement: 25 MPa."
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:db.close_all_connections();global_db.close_all_connections()
@@ -298,7 +300,9 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
         stale_code=request(code)
         assert stale_code["state"]=="HOLD" and stale_code["reference_roles"]["governing"]["state"]=="HOLD"
         assert stale_code["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
-        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        # Intake may create exact source assertion candidates. The review
+        # workflow must never create or certify governing facts.
+        assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_type<>'project.assertion.numeric' OR status<>'CANDIDATE'").fetchone()[0]==0
     finally:db.close_all_connections();global_db.close_all_connections()
 
 

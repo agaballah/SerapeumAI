@@ -1,4 +1,4 @@
-"""Bounded U04 reconciliation of one explicitly mapped DXF rectangle and issued BOQ row.
+"""Bounded U04 reconciliation of one explicitly mapped DXF closed planar outline and issued BOQ row.
 
 Read-only verified current archives. No semantic takeoff, quantity certification,
 or implicit specification equivalence. The engineer selects the item/entity;
@@ -88,17 +88,17 @@ def _rectangle(archive,item,handle):
     if len(entities)!=1:raise ValueError("Explicit modelspace entity handle missing or ambiguous.")
     ent=entities[0]
     if ent.dxftype()!="LWPOLYLINE" or not ent.closed or ent.dxf.layer!=item or tuple(ent.dxf.extrusion)!=(0,0,1) or ent.dxf.elevation!=0 or ent.dxf.get("const_width",0)!=0:
-        raise ValueError("Only closed planar modelspace rectangular polylines on the exact item layer are qualified.")
-    points=list(ent.get_points("xyseb"))
-    if len(points)!=4 or any(p[2]!=0 or p[3]!=0 or p[4]!=0 for p in points):
-        raise ValueError("Unsupported curved, widened or non-four-vertex geometry.")
-    pts=[(Decimal(str(p[0])),Decimal(str(p[1]))) for p in points]
-    if any(not v.is_finite() for p in pts for v in p):raise ValueError("Invalid geometry coordinates.")
+        raise ValueError("Only closed planar modelspace polylines on the exact item layer are qualified.")
+    from src.engine.quantity.openqto_polygon import straight_closed_polyline
+    geometry=straight_closed_polyline(ent)
+    pts=[tuple(Decimal(v) for v in p) for p in geometry["source_vertices"]]
     xs=sorted({p[0] for p in pts});ys=sorted({p[1] for p in pts})
-    if len(xs)!=2 or len(ys)!=2 or set(pts)!={(x,y) for x in xs for y in ys} or any((a[0]==b[0])==(a[1]==b[1]) for a,b in zip(pts,pts[1:]+pts[:1])):
-        raise ValueError("Not an axis-aligned simple rectangle.")
-    shoelace=abs(sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(pts,pts[1:]+pts[:1])))/2
-    return UNITS[code],xs[1]-xs[0],ys[1]-ys[0],shoelace,[[str(x),str(y)] for x,y in pts]
+    rectangle=(len(pts)==4 and len(xs)==2 and len(ys)==2
+        and set(pts)=={(x,y) for x in xs for y in ys}
+        and all((a[0]==b[0])!=(a[1]==b[1]) for a,b in zip(pts,pts[1:]+pts[:1])))
+    width,height=(xs[1]-xs[0],ys[1]-ys[0]) if rectangle else (None,None)
+    return UNITS[code],width,height,geometry["area_raw"],geometry["source_vertices"]
+
 
 def _current_check(db,project_id,ctx,inputs):
     if get_engineering_context(db,project_id)!=ctx:raise ValueError("Engineering context changed; regenerate.")
@@ -140,9 +140,10 @@ def run_boq_workflow(db,global_db,project_id,query):
     task=EngineeringRequest(db,project_id,query,journey="U04",intent="BOQ_RECONCILIATION",
         deliverable="Single explicit drawing/specification/BOQ item comparison",allowed_tools=("unit_conversion.local","quantity_formula.local","calculator.local"),max_calls=5)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None;tool_results=[];workbook=None
+    geometry_basis=None
     def finish(state,reason):
         payload={"run_id":task.run_id,"project_id":project_id,"engineering_context":ctx,"phase":(ctx or {}).get("stage"),
-                 "formula_id":"U04 rectangle BOQ review","state":state,"reason":reason,"inputs":inputs,"references":[],
+                 "formula_id":"U04 native outline BOQ review","geometry_basis":geometry_basis,"state":state,"reason":reason,"inputs":inputs,"references":[],
                  "tool_results":tool_results,"result":result if state=="PROPOSED" else None,"can_govern_truth":False}
         task.finish(state,payload,classification="PROVISIONAL_CALCULATION" if state=="PROPOSED" else "UNRESOLVED",holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
         answer=reason
@@ -154,12 +155,16 @@ def run_boq_workflow(db,global_db,project_id,query):
     match=COMMAND.fullmatch(query)
     if not match:return finish("HOLD",'Specify exact sources: Compare BOQ item "A1" in "BOQ.xlsx" sheet "BOQ" against "Plan.dxf" handle ABC and specification "Spec.txt".')
     item,boq,sheet,dxf,handle,spec=match.groups()
-    task.advance("METHOD_SELECTED",method={"procedure":"U04","algorithm":"explicit native rectangle and exact item reconciliation v1"})
+    task.advance("METHOD_SELECTED",method={"procedure":"U04","algorithm":"OpenQTO native straight polygon and exact item reconciliation v2"})
     try:
         br,ba=_source(db,project_id,boq,"xlsx");dr,da=_source(db,project_id,dxf,"dxf");sr,sa=_source(db,project_id,spec,"txt")
         description,boq_unit,issued,locations=_boq(ba,sheet,item)
         line,contents=_spec(sa,item,description)
         (drawing_unit,factor),width,height,shoelace,points=_rectangle(da,item,handle)
+        from src.engine.quantity.openqto_polygon import OPENQTO_REVISION
+        geometry_basis={"kernel":"OpenQTO 0.0.1 straight closed polyline","revision":OPENQTO_REVISION,
+                        "shape":"RECTANGLE" if width is not None else "SIMPLE_POLYGON",
+                        "item":item,"handle":handle.upper(),"unit":drawing_unit,"raw_area":str(shoelace)}
         inputs.extend([_identity(br,"issued BOQ","; ".join(locations),f"{item} | {description} | {issued} {boq_unit}"),
                        _identity(sr,"specification",f"Line {line}",contents),
                        _identity(dr,"drawing",f"Modelspace handle {handle.upper()}, layer {item}",json.dumps({"vertices":points,"unit":drawing_unit}))])
@@ -170,12 +175,17 @@ def run_boq_workflow(db,global_db,project_id,query):
             _current_check(db,project_id,ctx,inputs)
             response=task.execute(tool,args);tool_results.append(response)
             return Decimal(response["tool_response"]["result"][key])
-        dims=[call("unit_conversion.local",{"value":str(v),"from_unit":drawing_unit,"to_unit":"m","dimension":"length"},"converted_value") for v in (width,height)]
-        measured=call("quantity_formula.local",{"formula_id":"rectangle_area","inputs":{"length":str(dims[0]),"width":str(dims[1])}},"computed_result")
+        if width is not None:
+            dims=[call("unit_conversion.local",{"value":str(v),"from_unit":drawing_unit,"to_unit":"m","dimension":"length"},"converted_value") for v in (width,height)]
+            measured=call("quantity_formula.local",{"formula_id":"rectangle_area","inputs":{"length":str(dims[0]),"width":str(dims[1])}},"computed_result")
+            if dims!=[width*factor,height*factor]:
+                raise ValueError("Independent dimension conversion check failed.")
+        else:
+            measured=call("unit_conversion.local",{"value":str(shoelace),"from_unit":drawing_unit+"2","to_unit":"m2","dimension":"area"},"converted_value")
         issued_m2=call("unit_conversion.local",{"value":str(issued),"from_unit":boq_unit,"to_unit":"m2","dimension":"area"},"converted_value")
         difference=call("calculator.local",{"operation":"subtract","inputs":[str(measured),str(issued_m2)]},"computed_result")
         factors={"m2":Decimal(1),"mm2":Decimal("0.000001"),"cm2":Decimal("0.0001"),"ft2":Decimal("0.09290304")}
-        if dims!=[width*factor,height*factor] or measured!=shoelace*factor*factor or issued_m2!=issued*factors[boq_unit] or difference!=measured-issued_m2:
+        if measured!=shoelace*factor*factor or issued_m2!=issued*factors[boq_unit] or difference!=measured-issued_m2:
             raise ValueError("Independent geometry, units or arithmetic check failed.")
         _current_check(db,project_id,ctx,inputs)
         fmt=lambda n:format(n.normalize(),"f")
@@ -209,3 +219,35 @@ def review_boq_workflow(db,project_id,run_id,decision,note,*,global_db=None):
             require_same_context(conn,project_id,work["engineering_context"])
         conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",(run_id,project_id,decision,str(note).strip(),db._ts()))
     return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
+
+
+def validate_saved_boq(db,project_id,work):
+    """Recompute archived native geometry and BOQ arithmetic before approval/export."""
+    result=work["result"]
+    row=db.execute("SELECT query FROM engineering_work_runs WHERE project_id=? AND run_id=?",
+                   (project_id,work["run_id"])).fetchone()
+    match=COMMAND.fullmatch(row[0]) if row else None
+    if not match:
+        raise ValueError("Saved BOQ source selection unavailable.")
+    item,boq,sheet,dxf,handle,spec=match.groups()
+    br,ba=_source(db,project_id,boq,"xlsx");dr,da=_source(db,project_id,dxf,"dxf");sr,sa=_source(db,project_id,spec,"txt")
+    description,boq_unit,issued,locations=_boq(ba,sheet,item)
+    line,contents=_spec(sa,item,description)
+    (drawing_unit,factor),width,height,area,points=_rectangle(da,item,handle)
+    inputs=[_identity(br,"issued BOQ","; ".join(locations),f"{item} | {description} | {issued} {boq_unit}"),
+            _identity(sr,"specification",f"Line {line}",contents),
+            _identity(dr,"drawing",f"Modelspace handle {handle.upper()}, layer {item}",json.dumps({"vertices":points,"unit":drawing_unit}))]
+    if inputs!=work["inputs"]:
+        raise ValueError("Saved BOQ geometry or source evidence changed.")
+    from src.engine.quantity.openqto_polygon import OPENQTO_REVISION
+    basis={"kernel":"OpenQTO 0.0.1 straight closed polyline","revision":OPENQTO_REVISION,
+           "shape":"RECTANGLE" if width is not None else "SIMPLE_POLYGON",
+           "item":item,"handle":handle.upper(),"unit":drawing_unit,"raw_area":str(area)}
+    if (work.get("geometry_basis") is not None and work["geometry_basis"]!=basis
+            or work.get("geometry_basis") is None and width is None):
+        raise ValueError("Saved quantity geometry basis differs from the exact source.")
+    measured=area*factor*factor
+    issued_m2=issued*{"m2":Decimal(1),"mm2":Decimal("0.000001"),"cm2":Decimal("0.0001"),"ft2":Decimal("0.09290304")}[boq_unit]
+    if (Decimal(result["measured_m2"])!=measured or Decimal(result["issued_m2"])!=issued_m2
+            or Decimal(result["difference_m2"])!=measured-issued_m2 or result["item"]!=item):
+        raise ValueError("Saved quantity result differs from recomputed native evidence.")

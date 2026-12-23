@@ -119,3 +119,17 @@ EV149 run 51083100750 passed exact source DLL stage, eight schema/publisher prob
 ### EV153 hosted distribution candidate technical acceptance
 
 [Run 51113022984](https://github.com/agaballah/SerapeumAI/actions/runs/51113022984) and [verified final receipt](docs/internal/SERAPEUMAI_EV152_FINAL_DISTRIBUTION_RECEIPT.json) establish exact hosted installed package, 76-archive corresponding-source candidate, 46 locked Python scopes with no missing/unmapped notices, verified IFC native source build, modern OS-copy exclusion, OCR and real local model, independent restore, occupied-target refusal and scoped uninstall. No actual installer or model binary in uploaded evidence. All final workflow steps passed. Owner-approved individual Visual Studio Community route is recorded, actual acceptance of applicable terms is not asserted; no public delivery approved. Actual distribution requires corresponding-source and notices delivered with the exact qualified package and applicable license obligations, and clean offline physical acceptance.
+
+### OpenQTO source reuse (source-only next candidate)
+
+Pinned historical Apache-2.0 OpenQTO 0.0.1 revision
+`9459357913b1a7d5057747fcb3389050fff61e5e`, Copyright 2026 Kareem Safwat.
+Adapted straight closed LWPOLYLINE geometry kernel only; exact upstream
+license and NOTICE retained in `src/engine/quantity`, attribution in root
+NOTICE. No newer noncommercial upstream source admitted, no agent/plugin
+or complete calculation engine imported. Uses already locked ezdxf and
+Shapely, not a new proprietary SDK. No unverified repair, curves, scale
+guess or 3D extrusion. U04 modelspace source/handle/layer/explicit units
+gate remains, independent Decimal geometry checks and pre-approval
+recomputation required. Future consolidated distribution audit must
+confirm actual installed notice and dependency/source scope; no new EXE.
