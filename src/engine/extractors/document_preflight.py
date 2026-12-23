@@ -69,7 +69,7 @@ def validate_office_package(path):
         for item in members:
             name=item.filename.rstrip("/")
             components=name.split("/")
-            if (not name or item.filename.startswith("/") or "\\" in item.filename or "\x00" in item.orig_filename
+            if (not name or item.filename.startswith("/") or "\\" in item.orig_filename or "\x00" in item.orig_filename
                     or any(p in ("",".","..") or ":" in p for p in components)):
                 raise DocumentHold("Unsafe Office package member path")
             if name.casefold() in seen:

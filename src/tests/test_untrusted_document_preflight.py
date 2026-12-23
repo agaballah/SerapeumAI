@@ -18,7 +18,14 @@ from src.application.jobs.ingest_file_job import IngestFileJob
 @pytest.mark.parametrize("name",["../outside.xml","/absolute.xml","C:/path.xml","foo\\bar.xml"])
 def test_archive_member_escape_held(tmp_path,name):
     file=tmp_path/"unsafe.docx"
-    with zipfile.ZipFile(file,"w") as archive:archive.writestr(name,"<data/>")
+    # zipfile normalizes backslashes on Windows while writing: create the
+    # exact untrusted central/local header bytes on both platforms instead.
+    canonical=name.replace("\\","/")
+    with zipfile.ZipFile(file,"w") as archive:archive.writestr(canonical,"<data/>")
+    if canonical!=name:
+        payload=file.read_bytes()
+        assert payload.count(canonical.encode())==2
+        file.write_bytes(payload.replace(canonical.encode(),name.encode()))
     with pytest.raises(DocumentHold,match="Unsafe Office package member"):
         validate_office_package(file)
     assert not (tmp_path.parent/"outside.xml").exists()
