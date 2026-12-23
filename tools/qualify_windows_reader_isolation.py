@@ -116,7 +116,12 @@ def probe():
             si=StartupInfoEx();si.StartupInfo.cb=C.sizeof(si);si.lpAttributeList=C.cast(attributes,C.c_void_p)
             exe=runtime/'python.exe';argv=[str(exe),'-I',str(script),str(source),str(output),str(sentinel),str(port)]
             cmd=C.create_unicode_buffer(subprocess.list2cmdline(argv))
-            env={'SystemRoot':str(system),'WINDIR':str(system),'PATH':str(runtime)+os.pathsep+str(system/'System32'),'HOME':str(work),'USERPROFILE':str(work),'TEMP':str(work),'TMP':str(work)}
+            env={'SystemRoot':str(system),'WINDIR':str(system),'PATH':str(runtime)+os.pathsep+str(system/'System32'),'HOME':str(work),'USERPROFILE':str(work),'TEMP':str(work),'TMP':str(work),
+                 # Windows lowbox creation needs the real profile-store root
+                 # to locate its own AppContainer package. This grants no ACL
+                 # to unrelated profile data; the capability-free token and
+                 # sentinel tests remain unchanged.
+                 'LOCALAPPDATA':os.environ['LOCALAPPDATA']}
             block=C.create_unicode_buffer('\0'.join(f'{k}={v}' for k,v in sorted(env.items(),key=lambda x:x[0].casefold()))+'\0\0')
             flags=EXTENDED_STARTUPINFO_PRESENT|CREATE_UNICODE_ENVIRONMENT|CREATE_NO_WINDOW|CREATE_SUSPENDED
             if not kernel.CreateProcessW(str(exe),cmd,None,None,False,flags,C.cast(block,C.c_void_p),str(work),C.byref(si),C.byref(info)):raise C.WinError(C.get_last_error())
