@@ -141,24 +141,48 @@ def _method_reference(db,global_db,project_id):
     return {**bound,"path":bound["locator"],"standard_title":bound["code"],"method_quote":bound["excerpt"]}
 
 
+def _report_route(query):
+    from src.application.services.ifc_geometry_review import PREPARE_COMMAND as GEOMETRY_PREPARE
+    match=PREPARE_COMMAND.fullmatch(query or "")
+    if match:return match,False
+    match=GEOMETRY_PREPARE.fullmatch(query or "")
+    return match,True
+
+
+def is_ifc_report_request(query):
+    return bool(_report_route(query)[0])
+
+
+def _bound_report(db,project_id,m,geometry):
+    if geometry:
+        from src.application.services.ifc_geometry_review import review_ifc_solid_volume,report_result,report_inputs
+        review=review_ifc_solid_volume(db,project_id,m[2],m[1])
+        return report_result(review),report_inputs(db,project_id,review)
+    review=review_ifc_quantity(db,project_id,m[4],m[3],m[2],m[1])
+    return _report_result(review),_report_inputs(db,project_id,review)
+
+
 def prepare_ifc_quantity_report(db,global_db,project_id,query,*,governing_reference=None):
     """Use the existing durable U03 review pipeline; do not approve source quantities."""
-    m=PREPARE_COMMAND.fullmatch(query)
+    m,geometry=_report_route(query)
     if not m:return None
+    from src.application.services.ifc_geometry_review import FORMULA as GEOMETRY_FORMULA,audit_geometry_products,close_arithmetic
+    formula=GEOMETRY_FORMULA if geometry else FORMULA
+    classification="IFC_RECTANGULAR_SOLID_REVIEW_ONLY" if geometry else "AUTHORED_QUANTITY_REVIEW_ONLY"
     from src.application.services.engineering_request import EngineeringRequest
     from src.application.services.engineering_context import get_engineering_context,validate_current_context,quantity_use_basis
     from src.application.services.procedure_catalog import resolve_reference_roles
     context=get_engineering_context(db,project_id)
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="IFC_AUTHORED_QUANTITY_REPORT",
-                            deliverable="Native authored IFC quantity schedule, review only",allowed_tools=("calculator.local",),max_calls=1)
+    task=EngineeringRequest(db,project_id,query,journey="U03",intent="IFC_SOLID_VOLUME_REPORT" if geometry else "IFC_AUTHORED_QUANTITY_REPORT",
+                            deliverable="Native IFC solid volume schedule, review only" if geometry else "Native authored IFC quantity schedule, review only",allowed_tools=("calculator.local",),max_calls=121 if geometry else 1)
     inputs=[];references=[];roles={};results=[];basis=None
-    hold_note="Authored IFC quantity values are not independently geometry-measured; method applicability, exclusions and reporting basis require engineer review."
+    hold_note=("Sum of represented individual rectangular solids only; overlap, net, material and method applicability not certified." if geometry else "Authored IFC quantity values are not independently geometry-measured; method applicability, exclusions and reporting basis require engineer review.")
     def finish(state,reason,result=None):
         payload={"run_id":task.run_id,"project_id":project_id,"phase":(context or {}).get("stage"),
-                 "engineering_context":context,"quantity_use_basis":basis,"formula_id":FORMULA,
+                 "engineering_context":context,"quantity_use_basis":basis,"formula_id":formula,
                  "state":state,"reason":reason,"inputs":inputs,"references":references,"reference_roles":roles,
                  "tool_results":results,"result":result,"model_proposal":None,"can_govern_truth":False}
-        task.finish(state,payload,classification="AUTHORED_QUANTITY_REVIEW_ONLY" if state=="PROPOSED" else "UNRESOLVED",
+        task.finish(state,payload,classification=classification if state=="PROPOSED" else "UNRESOLVED",
                     holds=[hold_note] if state=="PROPOSED" else [reason])
         return {"answer":reason+("\n"+result["summary"]+"\nSaved review can be exported as Word and Excel." if result else ""),
                 "mode":"answered" if result else "refused","engineering_work_run":payload,"supporting_only":True,
@@ -170,28 +194,29 @@ def prepare_ifc_quantity_report(db,global_db,project_id,query,*,governing_refere
             raise ValueError("No canonical reference library is available.")
         basis,_=quantity_use_basis(context)
         task.advance("CONTEXT_RESOLVED",context=context,quantity_use_basis=basis)
-        task.advance("METHOD_SELECTED",method={"formula_id":FORMULA,"policy":"DIRECT_AUTHORED_QUANTITY_ONLY"})
+        task.advance("METHOD_SELECTED",method={"formula_id":formula,"policy":"SINGLE_DIRECT_RECTANGULAR_SOLID_NO_DECLARED_OPENINGS" if geometry else "DIRECT_AUTHORED_QUANTITY_ONLY"})
         ref=_method_reference(db,global_db,project_id)
         references.append(ref)
         method={"standard_id":ref["standard_id"],"path":ref["path"]}
         roles.update(resolve_reference_roles(db,global_db,project_id,governing_reference=governing_reference or method,method_reference=method,allow_same_source=governing_reference is None))
-        review=review_ifc_quantity(db,project_id,m[4],m[3],m[2],m[1])
-        result=_report_result(review)
-        inputs.extend(_report_inputs(db,project_id,review))
+        result,bound_inputs=_bound_report(db,project_id,m,geometry)
+        inputs.extend(bound_inputs)
         task.advance("EVIDENCE_BOUND",evidence_plan=inputs,reference=ref,reference_roles=roles,
                      method_authority="BOUND_REVIEW_ONLY",authority_holds=[hold_note])
         task.advance("EXECUTING")
-        response=task.execute("calculator.local",{"operation":"sum","inputs":[i["normalized_value"] for i in inputs]})
+        values=audit_geometry_products(task,inputs,results) if geometry else [i["normalized_value"] for i in inputs]
+        response=task.execute("calculator.local",{"operation":"sum","inputs":values})
         results.append(response)
         calculated=response["tool_response"]["result"]
-        if Decimal(calculated["computed_result"])!=Decimal(result["computed_result"]) or calculated["can_govern_truth"] is not False:
-            raise ValueError("Independent authored quantity sum check failed.")
+        equal=close_arithmetic(calculated["computed_result"],result["computed_result"]) if geometry else Decimal(calculated["computed_result"])==Decimal(result["computed_result"])
+        if not equal or calculated["can_govern_truth"] is not False:
+            raise ValueError("Independent IFC quantity sum check failed.")
         if get_engineering_context(db,project_id)!=context or _method_reference(db,global_db,project_id)!=ref:
             raise ValueError("Engineering context or adopted method changed during review.")
         task.advance("CHECKED",checks=[{"check":"source_units_and_complete_exact_class","status":"PASS"},
                                        {"check":"independent_sum","status":"PASS","computed":result["computed_result"]},
-                                       {"check":"geometry_independent_measurement","status":"NOT_PERFORMED"}])
-        return finish("PROPOSED","Authored IFC quantity schedule recorded for stage review.",result)
+                                       {"check":"geometry_independent_measurement","status":"RECTANGULAR_EXTRUSION_ONLY" if geometry else "NOT_PERFORMED"}])
+        return finish("PROPOSED","Calculated solid volume schedule recorded for stage review." if geometry else "Authored IFC quantity schedule recorded for stage review.",result)
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError) as exc:
         from src.application.services.engineering_request import EngineeringWorkCancelled
         if isinstance(exc,EngineeringWorkCancelled):raise
@@ -201,8 +226,9 @@ def prepare_ifc_quantity_report(db,global_db,project_id,query,*,governing_refere
 def validate_saved_ifc_quantity_report(db,global_db,project_id,query,work):
     from src.application.services.engineering_context import get_engineering_context
     from src.application.services.procedure_catalog import resolve_reference_roles
-    m=PREPARE_COMMAND.fullmatch(query or "")
-    if not m or work.get("formula_id")!=FORMULA or work.get("can_govern_truth") is not False:
+    m,geometry=_report_route(query)
+    from src.application.services.ifc_geometry_review import FORMULA as GEOMETRY_FORMULA
+    if not m or work.get("formula_id")!=(GEOMETRY_FORMULA if geometry else FORMULA) or work.get("can_govern_truth") is not False:
         raise ValueError("Invalid saved native authored IFC quantity request.")
     if get_engineering_context(db,project_id)!=work["engineering_context"]:
         raise ValueError("Engineering context changed.")
@@ -213,7 +239,7 @@ def validate_saved_ifc_quantity_report(db,global_db,project_id,query,work):
     roles=resolve_reference_roles(db,global_db,project_id,governing_reference=governing,method_reference=method,allow_same_source=governing==method)
     if work["references"]!=[ref] or work["reference_roles"]!=roles:
         raise ValueError("Adopted IFC quantity method or source changed.")
-    review=review_ifc_quantity(db,project_id,m[4],m[3],m[2],m[1])
-    if work["inputs"]!=_report_inputs(db,project_id,review) or work["result"]!=_report_result(review):
+    result,inputs=_bound_report(db,project_id,m,geometry)
+    if work["inputs"]!=inputs or work["result"]!=result:
         raise ValueError("Saved IFC quantity schedule differs from independently recomputed source.")
     return True

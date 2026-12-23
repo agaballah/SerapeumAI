@@ -93,11 +93,49 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
         assert not result["material_or_net_quantity_verified"]
         wall=review_ifc_solid_volume(db,"offline",p.name,"IfcWallStandardCase")
         assert len(wall["measured"])==34 and len(wall["held"])==22 and wall["complete_class_solid_sum_m3"] is None
+        from src.application.services.engineering_context import set_engineering_context
+        from src.tests.test_drawing_quantity_workflow import setup_reference
+        from src.application.services.engineering_quantity_workflow import review_quantity_workflow
+        from src.application.services.engineering_review_state import saved_review_currentness
+        from openpyxl import load_workbook
+        gd=DatabaseManager(str(tmp_path/"global"/".serapeum"),db_name="global.sqlite3")
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Fixture")
+        ctl.global_db=gd
+        query=f'Prepare IFC solid volume for IfcFooting in "{p.name}"'
+        held=run_mounted_chat_query(ctl,query)["engineering_work_run"]
+        assert held["state"]=="HOLD" and "adopted" in held["reason"]
+        setup_reference(db,gd,tmp_path)
+        incomplete=run_mounted_chat_query(ctl,f'Prepare IFC solid volume for IfcWallStandardCase in "{p.name}"')["engineering_work_run"]
+        assert incomplete["state"]=="HOLD" and not incomplete["tool_results"]
+        work=run_mounted_chat_query(ctl,query)["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        assert work["result"]["computed_result"]==result["complete_class_solid_sum_m3"]
+        assert len(work["inputs"])==7 and len(work["tool_results"])==15 and not work["can_govern_truth"]
+        assert work["model_proposal"] is None
+        export=run_mounted_chat_query(ctl,"Export latest engineering review as Word and Excel")
+        assert "artifact_receipt" in export,export
+        folder=root/export["artifact_receipt"]["relative_path"]
+        assert (folder/"review.docx").is_file()
+        wb=load_workbook(folder/"review.xlsx",read_only=True)
+        try:
+            rows=list(wb["IFC Solid Volume Schedule"].values)
+            assert len(rows)==8 and rows[1][0]==work["inputs"][0]["field"]
+            assert rows[1][7]==work["inputs"][0]["normalized_value"] and rows[1][8]==result["source_sha"]
+        finally:wb.close()
+        import copy
+        altered=copy.deepcopy(work);altered["result"]["computed_result"]="999"
+        db.execute("UPDATE engineering_work_runs SET payload_json=? WHERE run_id=?",(json.dumps(altered),work["run_id"]));db.commit()
+        with pytest.raises(ValueError,match="recomputed"):
+            review_quantity_workflow(db,gd,"offline",work["run_id"],"APPROVE","Reject modified geometry")
+        db.execute("UPDATE engineering_work_runs SET payload_json=? WHERE run_id=?",(json.dumps(work),work["run_id"]));db.commit()
         db_path=db.db_path;db.close_all_connections()
         dest=tmp_path/"backup";dest.mkdir()
         backup=create_backup(root,db_path,dest)
         root.rename(tmp_path/"displaced");restore_backup(backup,root)
         restored=DatabaseManager(str(root/".serapeum"),project_id="offline")
-        try:assert review_ifc_solid_volume(restored,"offline",p.name,"IfcFooting")==result
-        finally:restored.close_all_connections()
+        try:
+            assert review_ifc_solid_volume(restored,"offline",p.name,"IfcFooting")==result
+            assert saved_review_currentness(restored,gd,"offline",work["run_id"])["can_export"]
+            assert review_quantity_workflow(restored,gd,"offline",work["run_id"],"APPROVE","Stage review only")["decision"]=="APPROVE"
+        finally:restored.close_all_connections();gd.close_all_connections()
     finally:db.close_all_connections()

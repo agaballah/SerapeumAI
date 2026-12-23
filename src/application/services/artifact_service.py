@@ -311,6 +311,27 @@ class ReviewOfficeArtifacts:
                 ws.column_dimensions[get_column_letter(j)].width=width
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
+        if (packet.get("result") or {}).get("formula_id")=="ifc_rectangular_solid_volume_sum":
+            heading="IFC Solid Volume Schedule"
+            data=[("IFC GlobalId","Product STEP","Profile STEP","Solid STEP","X (m)","Y (m)","Depth (m)",
+                   "Calculated volume (m³ exact text)","Source version SHA-256")]
+            for item in packet["sources"]:
+                q=item["geometry_evidence"]
+                data.append(tuple(cls._text(v) for v in (item["field"],q["product_step"],q["profile_step"],
+                    q["solid_step"],*q["dimensions_m"],q["solid_volume_m3"],item["source_sha256"])))
+            ws=book.create_sheet(heading)
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s"
+                    if i==1:
+                        cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    cell.alignment=Alignment(vertical="top",wrap_text=True)
+                ws.row_dimensions[i].height=36 if i==1 else 30
+            from openpyxl.utils import get_column_letter
+            for j,width in enumerate((27,13,13,13,24,24,24,36,70),1):
+                ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
+            expected[heading]=data
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
