@@ -157,7 +157,7 @@ def verify_persistence(path, dimensions, native, actual):
 
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with tempfile.TemporaryDirectory(prefix="serapeum-public-ifc-") as temp:
-        base = Path(temp)
+        base = Path(temp).resolve(strict=True)  # Windows temp paths may use a short-name alias.
         root = base / "project"
         root.mkdir()
         source = root / path.name
