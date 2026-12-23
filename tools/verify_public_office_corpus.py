@@ -9,6 +9,7 @@ import hashlib
 import io
 import sys
 import urllib.request
+import urllib.error
 from datetime import date, datetime, time as clocktime
 from pathlib import Path
 from collections import Counter
@@ -422,6 +423,9 @@ def corpus(directory, fetch):
         raise ValueError('Expected twelve pinned Office sources')
     directory.mkdir(parents=True, exist_ok=True)
     archives = {}
+    unavailable_sources = {}
+    unavailable = []
+    files = []
     for row in rows:
         path = directory / row['file']
         if path.name != row['file']:
@@ -430,12 +434,21 @@ def corpus(directory, fetch):
             url = row['source_url']
             if not url.startswith('https://'):
                 raise ValueError('HTTPS source required')
-            if url not in archives:
-                with urllib.request.urlopen(url, timeout=90) as response:
-                    data = response.read(32 * 1024 * 1024 + 1)
-                if len(data) > 32 * 1024 * 1024:
-                    raise ValueError('Source budget exceeded')
-                archives[url] = data
+            if url not in archives and url not in unavailable_sources:
+                try:
+                    with urllib.request.urlopen(url, timeout=90) as response:
+                        data = response.read(32 * 1024 * 1024 + 1)
+                    if len(data) > 32 * 1024 * 1024:
+                        raise ValueError('Source budget exceeded')
+                    archives[url] = data
+                except (urllib.error.URLError, TimeoutError) as exc:
+                    # A publisher denial is not an extractor result. Preserve
+                    # the failed source explicitly and check independent files.
+                    unavailable_sources[url] = str(exc)
+            if url in unavailable_sources:
+                unavailable.append({"file":row["file"], "source_url":url,
+                                    "status":"SOURCE_UNAVAILABLE", "error":unavailable_sources[url]})
+                continue
             payload = archives[url]
             if row.get('archive_member'):
                 with zipfile.ZipFile(io.BytesIO(payload)) as z:
@@ -448,7 +461,8 @@ def corpus(directory, fetch):
             path.write_bytes(payload)
         if hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
             raise ValueError('Source hash mismatch: ' + path.name)
-    return [directory / r['file'] for r in rows]
+        files.append(path)
+    return files, unavailable
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -456,12 +470,12 @@ def main():
     parser.add_argument('--fetch', action='store_true')
     parser.add_argument('--require-bounded', action='store_true')
     args = parser.parse_args()
-    files = corpus(args.directory, args.fetch)
+    files, unavailable = corpus(args.directory, args.fetch)
     sheets = [probe(p) for p in files if p.suffix in {'.xlsx', '.xlsm'}]
     shared = [shared_probe(p) for p in files if p.name in {'estimate-24.xlsx', 'blank_fee_ige-spreadsheet-04may2022.xlsm'}]
     legacy = [legacy_xls(p) for p in files if p.suffix == '.xls']
     documents = [word(p) if p.suffix == '.docx' else ppt(p) for p in files if p.suffix in {'.docx', '.pptx'}]
-    print(json.dumps({'spreadsheet_xml': sheets, 'shared_array_formulas': shared, 'legacy_xls': legacy, 'logical_office_text': documents}, indent=2, ensure_ascii=False))
+    print(json.dumps({'expected_files':12,'verified_source_files':len(files),'source_unavailable':unavailable,'spreadsheet_xml': sheets, 'shared_array_formulas': shared, 'legacy_xls': legacy, 'logical_office_text': documents}, indent=2, ensure_ascii=False))
     if args.require_bounded:
         for r in sheets:
             k = r['checks']
@@ -487,5 +501,7 @@ def main():
             else:
                 assert r['expected_regions'] == r['actual_regions'] == r['exact_regions']
                 assert r['expected_nonempty_notes'] == r['matching_notes']
+        if unavailable or len(files)!=12:
+            raise SystemExit('Full pinned Office corpus gate remains blocked by unavailable publisher sources; subset is not full acceptance.')
 if __name__ == '__main__':
     main()

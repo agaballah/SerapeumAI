@@ -35,6 +35,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Existing IFC regression failed' }
           python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --fetch --require-native --persist
           if ($LASTEXITCODE -ne 0) { throw 'Independent public IFC source or persistence gate failed' }
+      - name: Validate PDF annotation holds against publisher source
+        shell: pwsh
+        run: |
+          python -m pytest -q src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
+          if ($LASTEXITCODE -ne 0) { throw 'Existing PDF regression failed' }
+          python tools/verify_public_pdf_corpus.py "$env:RUNNER_TEMP/public-pdf-corpus" --fetch --publisher-3d-only
+          if ($LASTEXITCODE -ne 0) { throw 'Publisher 3D annotation hold gate failed' }
       - name: Validate public Office native text and formula evidence
         shell: pwsh
         run: |

@@ -1,0 +1,582 @@
+{
+  "scope": "four source files, annotation holds and per-page Poppler inventory; no engineering measurement or layout acceptance",
+  "results": [
+    {
+      "file": "Duplex_A_20110907_optimized.pdf",
+      "source_sha256": "6faac84c03e53ba8882861acc0047c874947dfc63e9caf4f9236929c7e95e72b",
+      "pages": [
+        {
+          "page": 1,
+          "evidence_quality": "ANNOTATION_UNVERIFIED",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            0,
+            0,
+            0
+          ],
+          "token_inventory": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "expected_pages": 1,
+      "actual_pages": 1,
+      "annotation_holds": [
+        {
+          "page": 1,
+          "types": [
+            "/3D"
+          ],
+          "count": 1,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        }
+      ],
+      "vector_holds": [],
+      "partial": true,
+      "seconds": 0.04,
+      "glyph_inventory_matched_expected_actual": [
+        0,
+        0,
+        0
+      ],
+      "token_inventory_matched_expected_actual": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "Duplex_MEP_20110907_optimized.pdf",
+      "source_sha256": "b9f46026cc96469cc0be284e1257b05ab3b04e11204bb3996fe0605b550cc165",
+      "pages": [
+        {
+          "page": 1,
+          "evidence_quality": "ANNOTATION_UNVERIFIED",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            0,
+            0,
+            0
+          ],
+          "token_inventory": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "expected_pages": 1,
+      "actual_pages": 1,
+      "annotation_holds": [
+        {
+          "page": 1,
+          "types": [
+            "/3D"
+          ],
+          "count": 1,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        }
+      ],
+      "vector_holds": [],
+      "partial": true,
+      "seconds": 0.01,
+      "glyph_inventory_matched_expected_actual": [
+        0,
+        0,
+        0
+      ],
+      "token_inventory_matched_expected_actual": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "Std501-1.pdf",
+      "source_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+      "pages": [
+        {
+          "page": 1,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            917,
+            917,
+            917
+          ],
+          "token_inventory": [
+            179,
+            181,
+            183
+          ]
+        },
+        {
+          "page": 2,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            1012,
+            1012,
+            1012
+          ],
+          "token_inventory": [
+            187,
+            192,
+            194
+          ]
+        }
+      ],
+      "expected_pages": 2,
+      "actual_pages": 2,
+      "annotation_holds": [
+        {
+          "page": 1,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 2,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        }
+      ],
+      "vector_holds": [],
+      "partial": true,
+      "seconds": 2.39,
+      "glyph_inventory_matched_expected_actual": [
+        1929,
+        1929,
+        1929
+      ],
+      "token_inventory_matched_expected_actual": [
+        366,
+        373,
+        377
+      ]
+    },
+    {
+      "file": "Std601.pdf",
+      "source_sha256": "663e68922ae8d9566ade72a5e5acfa8609e809267ebbdf6f71b7735174df5ff2",
+      "pages": [
+        {
+          "page": 1,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            5304,
+            5304,
+            5304
+          ],
+          "token_inventory": [
+            1228,
+            1236,
+            1236
+          ]
+        },
+        {
+          "page": 2,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            4714,
+            4714,
+            4714
+          ],
+          "token_inventory": [
+            1234,
+            1245,
+            1245
+          ]
+        },
+        {
+          "page": 3,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            4676,
+            4676,
+            4676
+          ],
+          "token_inventory": [
+            1102,
+            1119,
+            1118
+          ]
+        },
+        {
+          "page": 4,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            4327,
+            4327,
+            4327
+          ],
+          "token_inventory": [
+            1102,
+            1128,
+            1122
+          ]
+        },
+        {
+          "page": 5,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            2754,
+            2754,
+            2754
+          ],
+          "token_inventory": [
+            627,
+            660,
+            642
+          ]
+        },
+        {
+          "page": 6,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            2756,
+            2756,
+            2756
+          ],
+          "token_inventory": [
+            631,
+            665,
+            652
+          ]
+        },
+        {
+          "page": 7,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            1694,
+            1694,
+            1694
+          ],
+          "token_inventory": [
+            362,
+            377,
+            369
+          ]
+        },
+        {
+          "page": 8,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            1558,
+            1558,
+            1558
+          ],
+          "token_inventory": [
+            368,
+            389,
+            381
+          ]
+        },
+        {
+          "page": 9,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            2985,
+            2985,
+            2985
+          ],
+          "token_inventory": [
+            601,
+            677,
+            773
+          ]
+        },
+        {
+          "page": 10,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            2752,
+            2752,
+            2752
+          ],
+          "token_inventory": [
+            629,
+            651,
+            642
+          ]
+        },
+        {
+          "page": 11,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "RAW_VECTOR_CAPTURED",
+          "glyph_inventory": [
+            2338,
+            2338,
+            2338
+          ],
+          "token_inventory": [
+            455,
+            522,
+            578
+          ]
+        },
+        {
+          "page": 12,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "HOLD",
+          "glyph_inventory": [
+            2113,
+            2113,
+            2113
+          ],
+          "token_inventory": [
+            457,
+            488,
+            479
+          ]
+        },
+        {
+          "page": 13,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "HOLD",
+          "glyph_inventory": [
+            1502,
+            1502,
+            1502
+          ],
+          "token_inventory": [
+            298,
+            321,
+            330
+          ]
+        },
+        {
+          "page": 14,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "HOLD",
+          "glyph_inventory": [
+            1476,
+            1476,
+            1512
+          ],
+          "token_inventory": [
+            309,
+            327,
+            333
+          ]
+        },
+        {
+          "page": 15,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "HOLD",
+          "glyph_inventory": [
+            2293,
+            2293,
+            2293
+          ],
+          "token_inventory": [
+            481,
+            521,
+            542
+          ]
+        },
+        {
+          "page": 16,
+          "evidence_quality": "NATIVE",
+          "raw_vector_status": "HOLD",
+          "glyph_inventory": [
+            2182,
+            2182,
+            2182
+          ],
+          "token_inventory": [
+            489,
+            515,
+            505
+          ]
+        }
+      ],
+      "expected_pages": 16,
+      "actual_pages": 16,
+      "annotation_holds": [
+        {
+          "page": 1,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 2,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 3,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 4,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 5,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 6,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 7,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 8,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 9,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 10,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 11,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 12,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 13,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 14,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 15,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        },
+        {
+          "page": 16,
+          "types": [
+            "/Widget"
+          ],
+          "count": 3,
+          "reason": "PDF annotation content retained in original; native annotation decoding not qualified"
+        }
+      ],
+      "vector_holds": [
+        {
+          "page": 12,
+          "reason": "VECTOR_STORAGE_BUDGET"
+        },
+        {
+          "page": 13,
+          "reason": "VECTOR_STORAGE_BUDGET"
+        },
+        {
+          "page": 14,
+          "reason": "VECTOR_STORAGE_BUDGET"
+        },
+        {
+          "page": 15,
+          "reason": "VECTOR_STORAGE_BUDGET"
+        },
+        {
+          "page": 16,
+          "reason": "VECTOR_STORAGE_BUDGET"
+        }
+      ],
+      "partial": true,
+      "seconds": 19.32,
+      "glyph_inventory_matched_expected_actual": [
+        45424,
+        45424,
+        45460
+      ],
+      "token_inventory_matched_expected_actual": [
+        10373,
+        10841,
+        10947
+      ]
+    }
+  ],
+  "status": "LOCAL_BOUNDED_PASS_WINDOWS_PENDING",
+  "notes": [
+    "All 20 physical pages present from four pinned original publisher PDFs. The two Duplex sources contain 3D annotations, no ordinary native page text; previous complete/empty state corrected to explicit partial review hold. FHWA pages contain 54 Widget annotations; those are now explicit holds, not interpreted form data. Std601 vector storage budget holds on pages 12-16 unchanged. All 47353 Poppler non-whitespace NFKC glyph inventory observations recovered (36 extra from PDFium). Token inventories are order-insensitive, not layout truth; several Std601 pages are below 95% token match despite aggregate >95%. No geometry/measurement or OCR/3D semantic acceptance. Locally 18 related PDF regression checks passed. Prior Office Windows 403 publisher source access prevented evaluation, unrelated Office source checks passed."
+  ]
+}

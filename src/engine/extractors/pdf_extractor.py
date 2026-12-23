@@ -78,6 +78,7 @@ class UniversalPdfExtractor(BaseExtractor):
             vector_budget = MAX_DOCUMENT_ITEMS
             ocr_holds = []
             vector_holds = []
+            annotation_holds = []
             raw_vector_ordinal = 0
             raw_vector_budget = 0
             source_sha = None
@@ -117,6 +118,29 @@ class UniversalPdfExtractor(BaseExtractor):
                     composition = self._sniff_composition(p_pypdf, p_fitz)
                     image_count += len(p_pypdf.images)
                     native = self._extract_native(p_pypdf) if composition != "empty" else ""
+                # Interactive annotation content is not part of the ordinary
+                # native text/page stream. A publisher 3D PDF can have no page
+                # content stream at all. Never label that source complete/empty,
+                # nor execute annotation actions, media, or embedded files.
+                annotation_types = []
+                try:
+                    annots = p_pypdf.get("/Annots", [])
+                    if hasattr(annots, "get_object"):
+                        annots = annots.get_object()
+                    for annotation in annots:
+                        obj = annotation.get_object()
+                        subtype = str(obj.get("/Subtype", "/Unknown"))
+                        if subtype != "/Link":
+                            annotation_types.append(subtype)
+                except Exception:
+                    annotation_types.append("/UnreadableAnnotation")
+                if annotation_types:
+                    kinds = sorted(set(annotation_types))
+                    annotation_holds.append({"page": i + 1, "types": kinds,
+                        "count": len(annotation_types),
+                        "reason": "PDF annotation content retained in original; native annotation decoding not qualified"})
+                    if composition == "empty":
+                        composition = "interactive"
                 page_composition_counts[composition] = page_composition_counts.get(composition, 0) + 1
                 
                 # 2. Route to appropriate handler
@@ -127,6 +151,9 @@ class UniversalPdfExtractor(BaseExtractor):
                 if composition == "empty":
                     text = ""
                     method = "skipped_empty"
+                elif composition == "interactive":
+                    method = "interactive_annotation_held"
+                    page_quality[i] = "ANNOTATION_UNVERIFIED"
                 elif composition == "vector":
                     text = native
                     method = "pdfium_vector" if self._page_backend == "pdfium" else "pypdf_vector"
@@ -181,8 +208,10 @@ class UniversalPdfExtractor(BaseExtractor):
                             "method": method,
                             "evidence_quality": page_quality[i],
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
-                            "is_visual": composition in ("scanned", "combined"),
+                            "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
+                            **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
+                                "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
@@ -232,7 +261,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds),
+                "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
+                                   for h in annotation_holds],
+                "pdf_annotation_holds": annotation_holds,
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
