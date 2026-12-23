@@ -130,6 +130,11 @@ class IngestFileJob(Job):
         # 4.5 Register in 'documents' table for UI and RAG compatibility
         # This ensures the file appears in the document library and is accessible to agents.
         doc_id = f"doc_{file_id[:12]}"
+        prior_projection = db.execute(
+            "SELECT file_hash FROM documents WHERE doc_id=? AND project_id=?",
+            (doc_id, self.project_id),
+        ).fetchone()
+        projection_changed = prior_projection is None or prior_projection[0] != sha256
         rel_path = self.rel_path or filename
         db.execute(
             """INSERT INTO documents
@@ -169,6 +174,13 @@ class IngestFileJob(Job):
             retry_schedule = bool(prior and prior[0]=="PARTIAL" and os.path.splitext(filename)[1].lower()==".mpp" and retry_mpp(json.loads(prior[1] or "{}")))
             if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
+                if projection_changed:
+                    # A previously captured revision has become current again.
+                    # Refresh only candidate links; never repeat extraction.
+                    manager.submit(FileLinkerJob(
+                        job_id=f"link_{uuid.uuid4().hex[:8]}",
+                        project_id=self.project_id, target_file_id=file_id,
+                    ))
                 return {"status": "unchanged", "version_id": version_id}
 
         # 5. Trigger Downstream Jobs

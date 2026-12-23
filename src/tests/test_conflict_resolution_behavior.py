@@ -29,16 +29,13 @@ from src.domain.intelligence.conflict_detector import (
 # ──────────────────────────────────────────────────────────────
 
 @pytest.fixture
-def tmp_db():
-    """Create a temporary database with all required tables."""
-    db_path = os.path.join(tempfile.gettempdir(), f"wp05a_test_{os.getpid()}.db")
-    if os.path.exists(db_path):
-        os.unlink(db_path)
-    db = DatabaseManager(db_path)
-    yield db
-    db.close_all_instances()
-    if os.path.exists(db_path):
-        os.unlink(db_path)
+def tmp_db(tmp_path):
+    """Use a unique canonical database for each independent test."""
+    db = DatabaseManager(str(tmp_path / ".serapeum"))
+    try:
+        yield db
+    finally:
+        db.close_all_connections()
 
 
 def _seed_facts(db: DatabaseManager, project_id: str = "proj-a") -> List[Dict]:
@@ -69,26 +66,33 @@ def _seed_facts(db: DatabaseManager, project_id: str = "proj-a") -> List[Dict]:
         ("fv-b", "file_2", "hash_b", 200, ".pdf", 2000, "D:/docs/drawing.pdf"),
     )
 
+    # Current projections are required by the product's revision-safe
+    # qualification; historical archive-only facts must not be trusted.
+    for fid,path,digest in (("file_1","D:/docs/spec.pdf","hash_a"),
+                            ("file_2","D:/docs/drawing.pdf","hash_b")):
+        db._exec("INSERT INTO documents(doc_id,project_id,abs_path,file_hash) VALUES(?,?,?,?)",
+                 (fid,project_id,path,digest))
+
     # facts (conflicting pair + non-conflicting)
     facts_data = [
         {
             "fact_id": "fact_a", "project_id": project_id, "fact_type": "bim.element",
             "subject_kind": "element", "subject_id": "WALL_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "fire_rating=120min",
+            "as_of_json": json.dumps({"file_version_id":"fv-a"}), "value_type": "json", "value_json": "fire_rating=120min",
             "status": "VALIDATED", "confidence": 0.95, "method_id": "ifc_extractor",
             "created_at": 1000, "updated_at": 1000,
         },
         {
             "fact_id": "fact_b", "project_id": project_id, "fact_type": "bim.element",
             "subject_kind": "element", "subject_id": "WALL_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "fire_rating=60min",
+            "as_of_json": json.dumps({"file_version_id":"fv-b"}), "value_type": "json", "value_json": "fire_rating=60min",
             "status": "VALIDATED", "confidence": 0.85, "method_id": "pdf_extractor",
             "created_at": 2000, "updated_at": 2000,
         },
         {
             "fact_id": "fact_c", "project_id": project_id, "fact_type": "schedule.activity",
             "subject_kind": "activity", "subject_id": "ACT_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "duration=14days",
+            "as_of_json": json.dumps({"file_version_id":"fv-a"}), "value_type": "json", "value_json": "duration=14days",
             "status": "VALIDATED", "confidence": 1.0, "method_id": "p6_extractor",
             "created_at": 3000, "updated_at": 3000,
         },
@@ -405,3 +409,51 @@ def test_different_value_facts_produce_conflict(tmp_db):
     ]
     conflicts = detect_and_store_conflicts(tmp_db, "p", fact_dicts)
     assert len(conflicts) == 1, "Different-value facts MUST produce a conflict"
+
+
+def test_resolution_does_not_supersede_other_conflict_or_accept_outside_member(tmp_db):
+    _seed_facts(tmp_db)
+    first=_make_fact_dicts_for_detector()
+    cid=detect_and_store_conflicts(tmp_db,"proj-a",first)[0]["conflict_id"]
+    tmp_db.execute("""INSERT INTO facts(fact_id,project_id,fact_type,subject_kind,subject_id,
+        as_of_json,value_type,value_json,status,confidence,method_id,created_at,updated_at)
+        VALUES('fact_d','proj-a','schedule.activity','activity','ACT_001',
+        '{}','json','duration=30days','VALIDATED',1.0,'p6_extractor',1,1)""")
+    tmp_db.commit()
+    second=[{"fact_id":fid,"project_id":"proj-a","fact_type":"schedule.activity",
+        "subject_kind":"activity","subject_id":"ACT_001","value":value,"status":"VALIDATED"}
+        for fid,value in (("fact_c","duration=14days"),("fact_d","duration=30days"))]
+    other=detect_and_store_conflicts(tmp_db,"proj-a",second)[0]["conflict_id"]
+    assert not tmp_db.resolve_conflict(cid,"fact_c","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["resolution"]=="UNRESOLVED"
+    assert tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["accepted_fact_id"]=="fact_a"
+    assert tmp_db.get_conflict_by_id(other)["resolution"]=="UNRESOLVED"
+    assert [r[0] for r in tmp_db.execute("SELECT status FROM facts WHERE fact_id IN ('fact_c','fact_d')")]==["VALIDATED","VALIDATED"]
+    # Rerun cannot erase the stored decision.
+    assert detect_and_store_conflicts(tmp_db,"proj-a",list(reversed(first)))==[]
+    record=tmp_db.get_conflict_by_id(cid)
+    assert (record["resolution"],record["accepted_fact_id"])==("RESOLVED","fact_a")
+    assert not tmp_db.resolve_conflict(cid,"fact_b","engineer")
+    assert len(tmp_db.get_project_conflicts("proj-a")[0]["values_parsed"])==2
+
+
+def test_conflicts_group_by_project_subject_kind_and_unit(tmp_db):
+    base={"project_id":"p","fact_type":"item","subject_id":"id","subject_kind":"element","unit":"mm","status":"VALIDATED"}
+    cases=[dict(base,fact_id="a",value=1),dict(base,fact_id="b",value=2,project_id="else"),
+           dict(base,fact_id="c",value=3,unit="m"),dict(base,fact_id="d",value=4,subject_kind="task")]
+    assert detect_and_store_conflicts(tmp_db,"p",cases)==[]
+
+
+def test_stale_or_certified_conflict_cannot_be_silently_resolved(tmp_db):
+    _seed_facts(tmp_db)
+    cid=detect_and_store_conflicts(tmp_db,"proj-a",_make_fact_dicts_for_detector())[0]["conflict_id"]
+    tmp_db.execute("UPDATE documents SET file_hash='new-revision' WHERE doc_id='file_2'")
+    tmp_db.commit()
+    assert not tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["resolution"]=="UNRESOLVED"
+    tmp_db.execute("UPDATE documents SET file_hash='hash_b' WHERE doc_id='file_2'")
+    tmp_db.execute("UPDATE facts SET status='HUMAN_CERTIFIED' WHERE fact_id='fact_b'")
+    tmp_db.commit()
+    assert not tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.execute("SELECT status FROM facts WHERE fact_id='fact_b'").fetchone()[0]=="HUMAN_CERTIFIED"

@@ -615,7 +615,8 @@ class FactTable(ctk.CTkFrame):
                      f"(confidence: {val_b.get('confidence', 'n/a')})"
             )
 
-            # Show the frame
+            # Show the frame. A two-choice control must not silently resolve
+            # a conflict with additional undisplayed observations.
             self.frame_conflict.grid()
 
             # Enable/disable buttons based on resolution state
@@ -638,6 +639,13 @@ class FactTable(ctk.CTkFrame):
                     text_color=Theme.SUCCESS,
                 )
 
+            if len(values) != 2:
+                self.btn_conflict_accept_a.configure(state="disabled")
+                self.btn_conflict_accept_b.configure(state="disabled")
+                extras = "\n".join(f"Additional value: {v.get('value', '—')}" for v in values[2:])
+                if extras:
+                    self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}\n{extras}")
+                self.lbl_conflict_status.configure(text=f"Conflict Status: {resolution}; {len(values)} observations — review all sources.")
             # Store conflict_id for handler methods
             self._current_conflict_id = target_conflict.get("conflict_id", "")
             self._conflict_value_a_id = val_a.get("fact_id", "")
@@ -671,11 +679,14 @@ class FactTable(ctk.CTkFrame):
         if not self._current_conflict_id or not accepted_fact_id or not self.db:
             return
         try:
-            self.db.resolve_conflict(
+            changed = self.db.resolve_conflict(
                 self._current_conflict_id,
                 accepted_fact_id=accepted_fact_id,
                 resolver=f"engineer:accepted_{label}",
             )
+            if not changed:
+                self.lbl_selected.configure(text="Conflict remains open: selection or authority changed.", text_color=Theme.DANGER)
+                return
             self.load_facts(snapshot_id=self.snapshot_id)
             self.lbl_selected.configure(
                 text=f"Conflict resolved — accepted Value {label}. Original evidence preserved.",

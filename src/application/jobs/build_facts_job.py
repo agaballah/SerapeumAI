@@ -91,6 +91,7 @@ class BuildFactsJob(Job):
                     "fact_type": f.fact_type,
                     "subject_id": f.subject_id,
                     "subject_kind": f.subject_kind,
+                    "unit": f.unit,
                     "value": f.value,
                     "status": f.status.value,
                     "confidence": f.confidence,

@@ -1392,29 +1392,76 @@ class DatabaseManager:
             sql += " AND resolution = ?"
             params.append(resolution_filter)
         sql += " ORDER BY created_at DESC"
-        return [dict(r) for r in self._query(sql, tuple(params))]
+        import json
+        results = []
+        for raw in self._query(sql, tuple(params)):
+            row = dict(raw)
+            try:
+                row["values_parsed"] = json.loads(row.get("values_json") or "[]")
+            except (TypeError, ValueError):
+                row["values_parsed"] = []
+            results.append(row)
+        return results
 
     def get_open_conflicts(self, project_id: str) -> List[Dict[str, Any]]:
         """Return unresolved conflicts for a project."""
         return self.get_project_conflicts(project_id, resolution_filter="UNRESOLVED")
 
     def resolve_conflict(self, conflict_id: str, accepted_fact_id: str, resolver: str = "system") -> bool:
-        """Mark a conflict as resolved, recording which fact was accepted."""
+        """Resolve only the exact recorded conflict; never supersede other conflicts."""
+        import json
         now = self._ts()
-        self._exec(
-            "UPDATE fact_conflicts SET resolution='RESOLVED', resolved_by=?, resolved_at=? WHERE conflict_id=?",
-            (resolver, now, conflict_id),
-        )
-        # Mark non-accepted facts as SUPERSEDED
-        self._exec(
-            """
-            UPDATE facts SET status='SUPERSEDED', updated_at=?
-            WHERE conflict_flag=1 AND project_id IN (
-                SELECT project_id FROM fact_conflicts WHERE conflict_id=?
-            ) AND fact_id != ? AND status IN ('CANDIDATE','VALIDATED')
-            """,
-            (now, conflict_id, accepted_fact_id),
-        )
+        with self.transaction():
+            row = self.execute(
+                "SELECT project_id,subject_id,fact_type,values_json,resolution FROM fact_conflicts WHERE conflict_id=?",
+                (conflict_id,),
+            ).fetchone()
+            if (not row or row["resolution"] not in ("UNRESOLVED", "REVIEWED")
+                    or (self.project_id and row["project_id"] != self.project_id)):
+                return False
+            try:
+                values = json.loads(row["values_json"])
+                members = {v["fact_id"] for v in values if isinstance(v, dict) and v.get("fact_id")}
+            except (TypeError, ValueError, KeyError):
+                return False
+            if accepted_fact_id not in members or len(members) < 2:
+                return False
+            records = {}
+            for fid in members:
+                fact = self.execute(
+                    "SELECT status,project_id,subject_id,fact_type,as_of_json FROM facts WHERE fact_id=?", (fid,)
+                ).fetchone()
+                if (not fact or fact["project_id"] != row["project_id"]
+                        or fact["subject_id"] != row["subject_id"] or fact["fact_type"] != row["fact_type"]):
+                    return False
+                try:
+                    version = json.loads(fact["as_of_json"] or "{}").get("file_version_id")
+                except (TypeError, ValueError, AttributeError):
+                    return False
+                if version and not self.execute("""
+                    SELECT 1 FROM fact_inputs fi JOIN file_versions fv ON fv.file_version_id=fi.file_version_id
+                    JOIN file_registry fr ON fr.file_id=fv.file_id
+                    JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path
+                        AND d.file_hash=fv.sha256
+                    WHERE fi.fact_id=? AND fv.file_version_id=? AND fr.project_id=?
+                """, (fid,version,row["project_id"])).fetchone():
+                    return False
+                records[fid] = fact
+            # Choosing a rejected/superseded assertion cannot silently revive it.
+            if records[accepted_fact_id]["status"] not in ("CANDIDATE", "VALIDATED", "HUMAN_CERTIFIED"):
+                return False
+            # A conflicting human-certified assertion needs separate human
+            # revocation rather than automatic supersession.
+            if any(records[f]["status"] == "HUMAN_CERTIFIED" for f in members - {accepted_fact_id}):
+                return False
+            self.execute(
+                "UPDATE fact_conflicts SET resolution='RESOLVED', resolved_by=?, resolved_at=?, accepted_fact_id=? WHERE conflict_id=?",
+                (resolver, now, accepted_fact_id, conflict_id),
+            )
+            for fid in members - {accepted_fact_id}:
+                self.execute("""UPDATE facts SET status='SUPERSEDED', updated_at=?
+                    WHERE fact_id=? AND project_id=? AND status IN ('CANDIDATE','VALIDATED')""",
+                    (now, fid, row["project_id"]))
         return True
 
     def mark_conflict_reviewed(self, conflict_id: str, reviewer: str = "system") -> bool:
