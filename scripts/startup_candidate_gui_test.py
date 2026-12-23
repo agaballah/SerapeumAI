@@ -30,7 +30,14 @@ assert not installed_ifc_gui or (not managed_gui and os.environ.get("SERAPEUM_EX
 # for its independent persistence/recovery proof, just like the no-model lane.
 installed_png_ocr=managed_gui or installed_ifc_gui
 if installed_png_ocr:
-    managed_model=root/"managed_runtime"/"qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    # The final kit uses the selected pinned profile; historical kits retain
+    # their exact legacy model. Never silently test a different asset.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from src.infra.services.managed_runtime import verify_payload
+    _,managed_model=verify_payload(root/"managed_runtime")
+    expected_model=os.environ.get("SERAPEUM_EXPECT_MANAGED_MODEL")
+    if expected_model and managed_model.name!=expected_model:
+        raise AssertionError("Installed model profile differs from the required candidate")
     managed_held_model=root.parent/("serapeum-ci-held-model-"+root.name+".gguf")
     assert (root/"managed-runtime.required").is_file() and managed_model.is_file() and not managed_held_model.exists()
     managed_model.rename(managed_held_model)
