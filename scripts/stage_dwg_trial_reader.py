@@ -16,7 +16,7 @@ import tomllib
 import zipfile
 
 PIN = "efa49d8054bc5de81ad7d025b8f2bba7351def23"
-ALLOWED = {"MPL-2.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "CC0-1.0", "0BSD", "BSL-1.0"}
+ALLOWED = {"MPL-2.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "CC0-1.0", "0BSD", "BSL-1.0", "Unlicense"}
 
 
 def accepted_license(expression):
@@ -74,7 +74,7 @@ def stage(app, source_zip, receipt_path):
             license_expr=package.get("license","")
             if not accepted_license(license_expr):
                 raise ValueError(f"Review unrecognized license for {folder.name}: {license_expr}")
-            legal={p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT"))}
+            legal={p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE", "THIRD_PARTY"))}
             if package.get("license-file"):
                 path=(folder/package["license-file"]).resolve()
                 if not path.is_relative_to(folder.resolve()) or not path.is_file():
