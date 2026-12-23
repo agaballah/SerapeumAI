@@ -24,6 +24,13 @@ The application may interact with or depend on components in these families, dep
 
 Local language models are not distributed by this notice unless explicitly bundled in a release artifact. Users are responsible for ensuring that any local model they install or load is used under its own license and terms.
 
+### Selected coordinator profile (source preparation only; no new package)
+
+- Qwen3.5-9B Q4_K_M, quantization by LM Studio team with llama.cpp b8185 (runtime used for evaluation is b13494). [Exact GGUF upload](https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/tree/d9006465af6fc714af653e381fbfa55ead5af84b), SHA-256 `cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13`, 5.63 GB. The original model and quantization card identify Apache-2.0. Preserve source license and the quantizer changes/attribution in any authorized redistribution; no independent authority, physical laptop qualification or release is implied.
+- [Original model license at checked revision c202236](https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE), unchanged [local copy](packaging/third_party/qwen35-9b-candidate/qwen-LICENSE), SHA-256 `bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a`.
+- [Quantizer source card at checked revision 1379f25](https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/blob/1379f25c6b505a3fc737bd7818cb09389cf807c1/README.md), unchanged [local attribution copy](packaging/third_party/qwen35-9b-candidate/quantization-README.md), SHA-256 `96c83488a77028fe35234a401cb6166102701e3ae4593d692e7ec5f53eb5a6a9`. The stager requires both notices for the selected profile. It never downloads, substitutes or accepts two model weights. Old trial profile remains separate.
+- nanoPRC b27448c402b8705c5ecc9bad550fd4cb635318c8 and zlib f9dd6009be3ed32415edf1e89d1bc38380ecb95d used by the internal embedded-PRC qualification helper only; no AGPL binary distribution authorization. Do not silently bundle this optional helper with the final app.
+
 ## No compliance warranty
 
 Third-party notices do not change SerapeumAI's product boundary. SerapeumAI provides review assistance and does not provide guaranteed legal, contractual, regulatory, or compliance approval.
