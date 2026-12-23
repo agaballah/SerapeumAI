@@ -31,7 +31,7 @@ class Planner:
         fields=schema["properties"]["inputs"]
         assert "required" not in fields and not fields["additionalProperties"]
         assert all(fields["properties"][name]["enum"]==list(tokens) for name,tokens in data["input_choices"].items())
-        method_ref=next((item["reference"] for item in data["selected_reference"] if "Synthetic U03 method" in item["text"]),1)
+        method_ref=next((item["reference"] for item in data["selected_reference"] if "Room volume = length times width times height." in item["text"]),1)
         return {"formula_id":"room_volume","reference":method_ref,"reference_quote":"Room volume = length times width times height.",
             "inputs":{name:next((key for key,item in data["input_choices"][name].items() if item["quote"]==quote),"INVALID")
                        for name,quote in (("length","length: 4 m"),("width","width: 3000 mm"),("height","height: 2.5 m"))}}
@@ -225,6 +225,26 @@ def test_u03_bound_method_runs_deterministic_calculator_review_only(tmp_path):
         assert stale_method["state"]=="HOLD" and stale_method["result"] is None
         assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
         print("U03_STALE_ROLES: governing and method failures held independently; no approved facts")
+        # Expanded AECO context requires an explicitly rebound method, not
+        # a silent reuse of a tender selection or construction classification.
+        old_binding=db.execute("SELECT catalog_sha256 FROM engineering_procedure_bindings WHERE target='U03' ORDER BY revision LIMIT 1").fetchone()[0]
+        om=set_engineering_context(db,"offline",role="Facility Operator",discipline="Facilities / O&M",
+            stage="OPERATIONS_MAINTENANCE",substage="Plant room asset review",reason="Synthetic O&M")
+        actual=run_mounted_chat_query(controller,"Maintenance calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":governing_loc})["engineering_work_run"]
+        assert actual["state"]=="HOLD" and actual["quantity_use_basis"]=="OPERATIONS_MAINTENANCE_QUANTITY_REVIEW"
+        newer_loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(newer_id,)).fetchone()[0]
+        adopt(db,global_db,"offline","ETHICS",ethics["standard_id"],ethics_loc,reason="O&M synthetic policy",confirmed=True)
+        adopt(db,global_db,"offline","PRACTICE",newer_id,newer_loc,reason="O&M synthetic policy",confirmed=True)
+        expanded=adopt(db,global_db,"offline","U03",newer_id,newer_loc,reason="O&M synthetic measurement method",confirmed=True)
+        assert expanded["catalog_sha256"]!=old_binding and procedure_status(db,global_db,"offline","U03")["state"]=="BOUND_REVIEW_ONLY"
+        assert db.execute("SELECT catalog_sha256 FROM engineering_procedure_bindings WHERE target='U03' ORDER BY revision LIMIT 1").fetchone()[0]==old_binding
+        explicit=run_mounted_chat_query(controller,"Operations and maintenance calculate room volume for plant room.",governing_reference={"standard_id":governing["standard_id"],"path":governing_loc})["engineering_work_run"]
+        assert explicit["state"]=="PROPOSED",explicit
+        assert explicit["result"]["computed_result"]=="30" and explicit["quantity_use_basis"]=="OPERATIONS_MAINTENANCE_QUANTITY_REVIEW"
+        assert explicit["engineering_context"]==om and not explicit["can_govern_truth"]
+        from src.application.services.engineering_review_state import saved_review_currentness
+        assert saved_review_currentness(db,global_db,"offline",explicit["run_id"])["can_approve"]
+        assert run_mounted_chat_query(controller,"Construction calculate room volume for plant room.")["engineering_work_run"]["state"]=="HOLD"
     finally:
         db.close_all_connections(); global_db.close_all_connections()
 

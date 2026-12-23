@@ -35,7 +35,7 @@ def intended_formula(query):
 def project_phases(query):
     q=query.casefold()
     matches=[phase for phase,words in (("TENDER",("tender","مناقصة","تندر")),("DESIGN",("design","تصميم")),
-                  ("CONSTRUCTION",("construction","تنفيذ"))) if any(re.search(r"(?<!\\w)"+re.escape(word)+r"(?!\\w)",q) for word in words)]
+                  ("CONSTRUCTION",("construction","تنفيذ")),("OPERATIONS_MAINTENANCE",("operations and maintenance","operation and maintenance","o&m","maintenance","facility management","تشغيل وصيانة","صيانة"))) if any(re.search(r"(?<!\w)"+re.escape(word)+r"(?!\w)",q) for word in words)]
     return matches
 
 
@@ -159,10 +159,10 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
     task.advance("METHOD_SELECTED",method={"formula_id":expected,"required_fields":list(FORMULA_CONTRACTS[expected]["required"]),"policy":"SELECTED_SOURCE_REVIEW_ONLY"})
     if not global_db:
         return finish("HOLD","No canonical reference library is available.")
-    if phase == "CONSTRUCTION":
-        review_method = procedure_status(db,global_db,project_id,"U03")
+    review_method = procedure_status(db,global_db,project_id,"U03")
+    if phase in ("CONSTRUCTION","OPERATIONS_MAINTENANCE"):
         if review_method["state"] != "BOUND_REVIEW_ONLY":
-            return finish("HOLD","Construction quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
+            return finish("HOLD",("Operations and maintenance" if phase=="OPERATIONS_MAINTENANCE" else "Construction")+" quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
     if drawing_inputs is not None:
         # The engineer's two exact source selections are the input plan. No
         # model is asked to invent dimensions or reinterpret a view.
@@ -195,7 +195,13 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
             return finish("PROPOSED",basis_note+" Engineer-selected drawing rectangle; provisional gross area only.",result)
         except (ValueError,OSError,KeyError,TypeError,ArithmeticError) as exc:
             return finish("HOLD",str(exc))
-    references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
+    if review_method["state"]=="BOUND_REVIEW_ONLY":
+        # The engineer already chose the exact method. Do not make the
+        # coordinator guess between unrelated code/practice/search results.
+        bound=review_method["binding"]["source"]
+        references.append({**bound,"path":bound["locator"],"standard_title":bound["code"],"text":bound["excerpt"]})
+    else:
+        references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
     if not references:
         return finish("HOLD","No matching project-selected reference edition was found. Select the applicable reference before calculating.")
     evidence=db.search_current_evidence(query+" length width height thickness",project_id=project_id,limit=8,native_only=True)
@@ -310,6 +316,8 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
             if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or
                 bound["locator"]!=selected_ref["path"]):
                 method_status={**method_status,"state":"HOLD","holds":["Chosen method excerpt differs from the explicitly bound procedure."]}
+        if phase in ("CONSTRUCTION","OPERATIONS_MAINTENANCE") and method_status["state"]!="BOUND_REVIEW_ONLY":
+            return finish("HOLD","Adopted measurement method changed or could not be verified before tool execution.")
         task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,reference_roles=reference_roles,
                      model_proposal=plan,method_authority=method_status["state"],
                      authority_holds=method_status["holds"])

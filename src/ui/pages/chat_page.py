@@ -206,8 +206,13 @@ class ChatPage(BasePage):
             row.pack(fill="x",pady=2)
             choice=tk.StringVar(master=window,value=context.get(key,""))
             fields[key]=choice
-            for value in values:
-                ctk.CTkRadioButton(row,text=value,variable=choice,value=value,width=max(65,9*len(value)+30)).pack(side="left",padx=(0,8),pady=2)
+            # Keep all expanded AECO choices visible at normal laptop widths.
+            columns=2 if key in ("discipline","stage") else 2
+            for column in range(columns):
+                row.grid_columnconfigure(column,weight=1)
+            for index,value in enumerate(values):
+                label="OPERATIONS & MAINTENANCE" if value=="OPERATIONS_MAINTENANCE" else value
+                ctk.CTkRadioButton(row,text=label,variable=choice,value=value,width=max(65,8*len(label)+30)).grid(row=index//columns,column=index%columns,sticky="w",padx=(0,8),pady=2)
         ctk.CTkLabel(frame,text="Substage (project-specific)").pack(anchor="w",pady=(8,0))
         substage=ctk.CTkEntry(frame,width=580,placeholder_text="Enter project substage")
         if context.get("substage"):

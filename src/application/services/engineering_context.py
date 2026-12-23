@@ -7,9 +7,14 @@ No role selection grants professional approval/signature authority.
 import json
 import uuid
 
-ROLES=("Owner","Technical Consultant","PMC","Contractor")
-DISCIPLINES=("Arch","Str","Mech","Elec","Project Manager")
-STAGES=("TENDER","DESIGN","CONSTRUCTION")
+# Preserve the original roster for immutable v1 procedure digests.
+LEGACY_ROLES=("Owner","Technical Consultant","PMC","Contractor")
+LEGACY_DISCIPLINES=("Arch","Str","Mech","Elec","Project Manager")
+LEGACY_STAGES=("TENDER","DESIGN","CONSTRUCTION")
+ROLES=(*LEGACY_ROLES,"Facility Operator")
+DISCIPLINES=(*LEGACY_DISCIPLINES,"Civil / Infrastructure","Quantity Surveying","QA/QC",
+             "HSE","Planning / Controls","Facilities / O&M","Process / Petroleum","Other AECO")
+STAGES=(*LEGACY_STAGES,"OPERATIONS_MAINTENANCE")
 POLICY_VERSION="internal-engineering-conduct-v1"
 POLICY_RULES=(
     "Use project-controlled current evidence and selected references; never invent citations.",
@@ -54,6 +59,9 @@ def quantity_use_basis(context):
     if stage == "DESIGN":
         return ("CONSULTANT_DESIGN_QUANTITY_REVIEW" if role=="Technical Consultant" else "DESIGN_QUANTITY_REVIEW",
                 "Design-stage quantity check only; identify design assumptions and changes.")
+    if stage == "OPERATIONS_MAINTENANCE":
+        return ("OPERATIONS_MAINTENANCE_QUANTITY_REVIEW",
+                "Operations and maintenance quantity review only; verify current asset conditions, maintenance scope and adopted method. Not an instruction to operate or maintain equipment.")
     return ("CONSTRUCTION_QUANTITY_REVIEW",
             "Construction-stage review only; verify the current issued evidence and adopted method. Not for execution.")
 

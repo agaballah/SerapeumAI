@@ -8,13 +8,13 @@ import hashlib
 import json
 import uuid
 from src.application.services.engineering_context import (
-    get_engineering_context,validate_current_context,require_same_context,ROLES,DISCIPLINES,STAGES,POLICY_VERSION)
+    get_engineering_context,validate_current_context,require_same_context,ROLES,DISCIPLINES,STAGES,POLICY_VERSION,LEGACY_ROLES,LEGACY_DISCIPLINES,LEGACY_STAGES)
 from src.reference_service.reference_manager import ReferenceManager
 from src.reference_service.reference_authority import identity_holds
 from src.infra.persistence.original_archive import resolve_archive,sha256_file
 
 CATALOG_VERSION="1.0"
-BASE={"version":CATALOG_VERSION,"roles":list(ROLES),"disciplines":list(DISCIPLINES),"stages":list(STAGES),
+BASE={"version":CATALOG_VERSION,"roles":list(LEGACY_ROLES),"disciplines":list(LEGACY_DISCIPLINES),"stages":list(LEGACY_STAGES),
       "authority":"INTERNAL_WORKFLOW_TEMPLATE_ONLY","decision_authority":"HUMAN_ENGINEER",
       "allowed_assumptions":["Clearly record missing information; no unverified input may become a certified fact."]}
 PROCEDURES={
@@ -69,13 +69,21 @@ def _sha(value):
     return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
 
 
-def _contract(target):
+def _contract(target,context=None):
     if target in POLICY_TARGETS:
         return {"version":CATALOG_VERSION,"target":target,"title":POLICY_TARGETS[target],
                 "internal_policy_version":POLICY_VERSION,"authority":"EXTERNAL_SOURCE_REQUIRED"}
     if target not in PROCEDURES:
         raise ValueError("Unknown engineering procedure")
-    return PROCEDURES[target]
+    spec=PROCEDURES[target]
+    if context and (context.get("role") not in LEGACY_ROLES or context.get("discipline") not in LEGACY_DISCIPLINES
+                    or context.get("stage") not in LEGACY_STAGES):
+        # This is a new context-bound review template, not retroactive
+        # alteration of v1 records or automatic method/discipline authority.
+        return {**spec,"version":"1.1-context","roles":list(ROLES),"disciplines":list(DISCIPLINES),
+                "stages":list(STAGES),
+                "holds":[*spec["holds"],"Expanded context requires explicit method applicability; no specialist method inferred."]}
+    return spec
 
 
 def allowed_types(target):
@@ -165,7 +173,7 @@ def verify_review_bindings(db,global_db,project_id,journey,snapshot):
             current=resolve_clause(db,global_db,project_id,target,source["standard_id"],source["locator"])
         except (ValueError,OSError,KeyError) as exc:
             raise ValueError("Review method changed or professional reference source changed: "+str(exc)) from exc
-        if record["catalog_sha256"]!=_sha(_contract(target)) or current!=source:
+        if record["catalog_sha256"]!=_sha(_contract(target,record.get("context"))) or current!=source:
             raise ValueError("Review method changed or professional reference source changed.")
 
 
@@ -175,7 +183,7 @@ def adopt(db,global_db,project_id,target,standard_id,locator,*,reason,confirmed=
     context=get_engineering_context(db,project_id)
     if not validate_current_context(context):
         raise ValueError("Current engineering context must be configured")
-    spec=_contract(target)
+    spec=_contract(target,context)
     source=resolve_clause(db,global_db,project_id,target,standard_id,locator)
     with db.transaction() as conn:
         require_same_context(conn,project_id,context)
@@ -187,8 +195,8 @@ def adopt(db,global_db,project_id,target,standard_id,locator,*,reason,confirmed=
 
 
 def status(db,global_db,project_id,target,*,include_policies=True):
-    spec=_contract(target)
     context=get_engineering_context(db,project_id)
+    spec=_contract(target,context)
     record=current_binding(db,project_id,target)
     holds=[]
     if not validate_current_context(context): holds.append("Engineering context is missing or outdated")

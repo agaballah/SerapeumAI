@@ -63,8 +63,8 @@ def snapshot_site_draft(db,global_db,project_id,query):
     ctx=get_engineering_context(db,project_id)
     if not validate_current_context(ctx):
         raise ValueError("Configure Engineering context first.")
-    if journey=="U06" and ctx["stage"]!="CONSTRUCTION":
-        raise ValueError("An inspection request draft requires a current construction-stage context.")
+    if journey=="U06" and ctx["stage"] not in ("CONSTRUCTION","OPERATIONS_MAINTENANCE"):
+        raise ValueError("An inspection request draft requires a current construction or operations/maintenance context.")
     method=method_status(db,global_db,project_id,journey)
     if method["state"]!="BOUND_REVIEW_ONLY":
         raise ValueError("Adopt current exact procedure and code-of-practice/ethics sources in Engineering Methods: "+"; ".join(method["holds"]))
@@ -83,7 +83,8 @@ def snapshot_site_draft(db,global_db,project_id,query):
                   f"{source['code']} | edition {source['edition']} | {source['locator']} | SHA-256 {source['source_sha256']}",
                   source["excerpt"],""])
     if journey=="U06":
-        open_fields=["Inspection number/date/time and addressee","Actual work completion/readiness status",
+        open_fields=["Inspection number/date/time and addressee",
+                     ("Asset operating/isolation status and actual maintenance inspection readiness" if ctx["stage"]=="OPERATIONS_MAINTENANCE" else "Actual work completion/readiness status"),
                      "Issued drawing/ITP and relevant hold or witness points","Test records and actual inspection/acceptance outcome"]
     else:
         open_fields=["Verified work sequence and site constraints","Personnel, plant, materials and resources",
