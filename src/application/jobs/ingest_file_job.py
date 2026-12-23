@@ -179,7 +179,13 @@ class IngestFileJob(Job):
                  (os.path.splitext(filename)[1].lower()==".mpp" and mpp_helper_paths() is not None)) and
                 json.loads(prior[1] or "{}").get("schedule_status")=="REVIEW_ONLY" and
                 not db.execute("SELECT 1 FROM mspdi_records WHERE file_version_id=? AND record_kind='raw_xml_root' LIMIT 1",(version_id,)).fetchone())
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not needs_reindex:
+            from importlib.util import find_spec
+            retry_dgn_raw=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and
+                os.path.splitext(filename)[1].lower()==".dgn" and
+                json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
+                "source_record_hash_kind" not in json.loads(prior[1] or "{}") and
+                find_spec("ezdgn") is not None)
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

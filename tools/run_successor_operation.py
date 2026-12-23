@@ -93,7 +93,9 @@ def fields(db,ext,vid,meta,counts,source):
         out.update({"native_entity_count":n.get("entity_count",0),"units":n.get("units"),"text_count":len(n.get("text") or []),
                     "coordinate_entity_count":sum(bool(g.get("vertices_master") or g.get("origin_master")) for g in (n.get("geometry") or [])),
                     "required_information":"Native entity types, text, units, coordinates; no claim of quantity fidelity."})
-        return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0,out
+        out["persisted_native_entity_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_entity'",(vid,)).fetchone()[0]
+        out["persisted_native_model_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_model'",(vid,)).fetchone()[0]
+        return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["native_entity_count"],out
     return False,out
 def one(x,corpus,work):
     source=corpus/x["file"];ext=source.suffix.lower()

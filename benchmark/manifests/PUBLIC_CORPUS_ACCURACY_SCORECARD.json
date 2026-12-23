@@ -8,7 +8,7 @@
   },
   "operational_extension_routes": 31,
   "operational_inputs": 50,
-  "measured_extension_types": 25,
+  "measured_extension_types": 26,
   "complete_engineering_acceptance": false,
   "extensions": [
     {
@@ -69,9 +69,9 @@
       "extension": ".dgn",
       "operation_input_count": 1,
       "operation_raw_data_present": true,
-      "benchmark_scope_status": "OPERATION_ONLY",
-      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
-      "description": "345 native entity identities in reader metadata with typed and geometry observations; independent accuracy and per-entity evidence completeness pending.",
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_DGN_FIRST_CHECKS.json",
+      "description": "345 native entities and 4 model records retained with decoded geometry, style, relationships and native byte fields. Matching publisher PDF anchors 17/23 exact; six printed dimensions missing from DGN native text. Geometry accuracy not measured.",
       "metrics": []
     },
     {

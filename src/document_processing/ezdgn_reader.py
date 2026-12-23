@@ -4,12 +4,36 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 from collections import Counter
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, is_dataclass, fields
+from enum import Enum
+import json
+import math
 from pathlib import Path
 from typing import Any
 
 
-def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, Any]:
+def _json_native(value):
+    """Preserve decoded native data including binary values; never guess."""
+    if isinstance(value,Enum):
+        return {"enum":type(value).__name__,"name":value.name,"value":_json_native(value.value)}
+    if is_dataclass(value) and not isinstance(value,type):
+        return {f.name:_json_native(getattr(value,f.name)) for f in fields(value)}
+    if isinstance(value,(bytes,bytearray,memoryview)):
+        return {"encoding":"hex","data":bytes(value).hex()}
+    if isinstance(value,(list,tuple)):
+        return [_json_native(v) for v in value]
+    if isinstance(value,dict):
+        if not all(isinstance(k,str) for k in value):
+            return {"key_value_pairs":[[_json_native(k),_json_native(v)] for k,v in value.items()]}
+        return {k:_json_native(v) for k,v in value.items()}
+    if isinstance(value,float) and not math.isfinite(value):
+        return {"nonfinite_float":repr(value)}
+    if value is None or isinstance(value,(str,int,float,bool)):
+        return value
+    raise TypeError("Unsupported decoded DGN field: "+type(value).__name__)
+
+
+def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False) -> dict[str, Any]:
     source = Path(path)
     size = source.stat().st_size
     if size > max_file_size:
@@ -49,7 +73,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
         settings = getattr(drawing, "design_settings", None)
         units = getattr(settings, "master_unit_label", b"").decode("ascii", "replace") if settings else None
         geometry = [{"kind": type(entity).__name__} for entity in entities]
-    return {
+    result = {
         "status": "read_only", "reader": "ezdgn", "reader_version": version,
         "source_sha256": digest, "source_size": size,
         "format": fmt,
@@ -62,3 +86,32 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024) -> dict[str, 
         "global_origin_master": None,
         "unsupported_count": len(getattr(drawing, "unsupported_elements", ())),
     }
+
+    if include_records:
+        decoded=[]
+        byte_budget=64*1024*1024
+        used=0
+        def add(kind,identifier,value):
+            nonlocal used
+            raw=_json_native(value)
+            size=len(json.dumps(raw,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8"))
+            if used+size>byte_budget or len(decoded)>=100000:
+                raise ValueError("Decoded native DGN record budget exceeded")
+            used+=size
+            decoded.append({"type":kind,"identifier":str(identifier),"raw":raw})
+        try:
+            for i,entity in enumerate(entities):
+                add("dgn_native_entity",getattr(entity,"index",i),entity)
+            if is_v8:
+                for i,model in enumerate(drawing.models):
+                    add("dgn_native_model",i,model.metadata)
+            elif getattr(drawing,"design_settings",None) is not None:
+                add("dgn_native_design_settings",0,drawing.design_settings)
+            result["decoded_records"]=decoded
+            result["decoded_record_count"]=len(decoded)
+            result["decoded_record_bytes"]=used
+        except (ValueError,TypeError) as exc:
+            result["decoded_records"]=[]
+            result["decoded_record_count"]=0
+            result["decoded_record_hold"]=str(exc)
+    return result
