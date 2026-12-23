@@ -31,7 +31,7 @@ try {
     $hash=(Get-FileHash -LiteralPath $model).Hash
     $setup=Join-Path $bundle 'setup-transport-fixture.exe'
     $nsi=Join-Path $projectRoot 'packaging/SerapeumAI_Offline_Setup.nsi'
-    & $nsis "/DAPP_STAGE=$($app.FullName)" "/DOCR_STAGE=$($ocr.FullName)" "/DOUTPUT_EXE=$setup" "/DPACKAGE_TAG=$tag" "/DLOCAL_RUNTIME_STAGE=$($runtime.FullName)" "/DEXTERNAL_MODEL_NAME=fixture.gguf" "/DEXTERNAL_MODEL_SHA256=$hash" "/DEXTERNAL_MODEL_BYTES=$size" $nsi
+    & $nsis "/DAPP_STAGE=$($app.FullName)" "/DOCR_STAGE=$($ocr.FullName)" "/DOUTPUT_EXE=$setup" "/DPACKAGE_TAG=$tag" "/DLOCAL_RUNTIME_STAGE=$($runtime.FullName)" "/DEXTERNAL_MODEL_NAME=fixture.gguf" "/DEXTERNAL_MODEL_SHA256=$hash" "/DEXTERNAL_MODEL_BYTES=$size" "/DEXTERNAL_MODEL_TEST_DIAGNOSTICS=1" $nsi
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup) -or (Get-Item $setup).Length -gt 5MB) {throw 'External-model setup fixture compile failed or contains data'}
     $held=Join-Path $root 'held.gguf'
     Move-Item -LiteralPath $model -Destination $held
@@ -44,6 +44,8 @@ try {
     Move-Item -LiteralPath $held -Destination $model
     $good=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -Wait -PassThru
     $copied=Join-Path $dest 'managed_runtime/fixture.gguf'
+    $diagnostic=Join-Path $bundle "transport-diagnostic.txt"
+    if (Test-Path -LiteralPath $diagnostic) {Get-Content -LiteralPath $diagnostic; Copy-Item -LiteralPath $diagnostic -Destination ($Evidence+".diagnostic.txt")}
     if ($good.ExitCode -ne 0 -or (Get-Item -LiteralPath $copied).Length -ne $size -or (Get-FileHash -LiteralPath $copied).Hash -ne $hash -or (Get-FileHash -LiteralPath $model).Hash -ne $hash -or !(Test-Path -LiteralPath (Join-Path $dest 'managed-runtime.required'))) {
         throw "Large-file model transport failed: $($good.ExitCode)"
     }

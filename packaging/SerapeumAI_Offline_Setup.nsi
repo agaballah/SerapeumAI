@@ -77,8 +77,15 @@ Section "SerapeumAI desktop application" SEC_APP
   DetailPrint "Verifying the supplied model and copying it locally; this can take several minutes."
   InitPluginsDir
   File /oname=$PLUGINSDIR\copy_external_model.ps1 "${__FILEDIR__}\copy_external_model.ps1"
-  nsExec::ExecToLog `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\copy_external_model.ps1" -Source "$EXEDIR\${EXTERNAL_MODEL_NAME}" -Destination "$INSTDIR\managed_runtime\${EXTERNAL_MODEL_NAME}" -ExpectedSha256 "${EXTERNAL_MODEL_SHA256}" -ExpectedBytes "${EXTERNAL_MODEL_BYTES}"`
+  nsExec::ExecToStack `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\copy_external_model.ps1" -Source "$EXEDIR\${EXTERNAL_MODEL_NAME}" -Destination "$INSTDIR\managed_runtime\${EXTERNAL_MODEL_NAME}" -ExpectedSha256 "${EXTERNAL_MODEL_SHA256}" -ExpectedBytes "${EXTERNAL_MODEL_BYTES}"`
   Pop $0
+  Pop $1
+  DetailPrint "$1"
+!ifdef EXTERNAL_MODEL_TEST_DIAGNOSTICS
+  FileOpen $2 "$EXEDIR\transport-diagnostic.txt" w
+  FileWrite $2 "Exit $0:$\r$\n$1"
+  FileClose $2
+!endif
   StrCmp $0 "0" external_model_ok
     MessageBox MB_ICONSTOP "The supplied model is missing, changed, or could not be copied. Extract the whole offline bundle and check available disk space." /SD IDOK
     SetErrorLevel 4
