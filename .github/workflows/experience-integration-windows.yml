@@ -119,6 +119,9 @@ jobs:
         run: |
           python tools/verify_public_dxf_corpus.py "$env:RUNNER_TEMP/public-dxf" --fetch
           if ($LASTEXITCODE -ne 0) { throw 'Independent public DXF geometry gate failed' }
+          $env:SERAPEUM_PUBLIC_DXF_FLOORPLAN = "$env:RUNNER_TEMP/public-dxf/sample-floorplan.dxf"
+          python -m pytest -q src/tests/test_cad_parallel_review.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native DXF parallel edge review gate failed' }
       - name: Validate public Office native text and formula evidence
         shell: pwsh
         run: |

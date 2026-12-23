@@ -55,6 +55,12 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
 
+    if project_id and db is not None and drawing_inputs is None:
+        from src.application.services.cad_parallel_review import answer_cad_edge_command
+        edge_answer=answer_cad_edge_command(db,project_id,query)
+        if edge_answer is not None:
+            return edge_answer
+
     engineering_request = drawing_inputs is not None or is_engineering_chat_query(query)
     if project_id and db is not None and project_root and engineering_request:
         from src.application.services.engineering_context import get_engineering_context, validate_current_context

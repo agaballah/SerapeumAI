@@ -90,10 +90,7 @@ def find_parallel_edges(db, project_id, receipt, *, max_separation_mm=500):
     Search only fully contained, simple native strokes in the selected view.
     """
     from src.application.services.pdfium_measurement_evidence import build_review_metadata
-    from src.analysis_engine.geometry_rules import (
-        line_length, line_angle_deg, angle_diff_deg, parallel_thickness_mm,
-        classify_wall_kind,
-    )
+    from src.analysis_engine.geometry_rules import parallel_edge_metrics,classify_wall_kind
     if type(max_separation_mm) not in (int,float) or not 0<max_separation_mm<=5000:
         raise ValueError("Provide a bounded positive edge separation (up to 5000 mm).")
     base=bind_receipt(db,project_id,"edge",receipt)["receipt"]
@@ -106,14 +103,9 @@ def find_parallel_edges(db, project_id, receipt, *, max_separation_mm=500):
         raise ValueError("Too many native strokes for a bounded edge review.")
     p,q=base["measured_points"]
     scale=base["mm_per_page_point"]
-    direction=((q[0]-p[0])/line_length(p,q),(q[1]-p[1])/line_length(p,q))
-    length=line_length(p,q)
-    angle=line_angle_deg(p,q)
     bounds=base["view_bbox"]
     candidates=[]
     excluded={tuple(base["anchor_line"]),tuple(base["measured_line"])}
-    def projection(point):
-        return (point[0]-p[0])*direction[0]+(point[1]-p[1])*direction[1]
     for path in paths:
         selector=(path["path_order"],1)
         if selector in excluded:
@@ -124,22 +116,14 @@ def find_parallel_edges(db, project_id, receipt, *, max_separation_mm=500):
         _,r,s=path["items"][0]
         if not all(bounds[0]<x<bounds[2] and bounds[1]<y<bounds[3] for x,y in (r,s)):
             continue
-        if line_length(r,s)<=.001 or angle_diff_deg(angle,line_angle_deg(r,s))>0.0005:
-            continue
-        low,high=sorted((projection(r),projection(s)))
-        overlap=min(length,high)-max(0,low)
-        if overlap<=.001:
-            continue
-        separation=parallel_thickness_mm(p,q,r,s,scale)
-        # Coincident strokes, disjoint lines and overly distant lines do not qualify.
-        if not .001<separation<=max_separation_mm:
+        metrics=parallel_edge_metrics(p,q,r,s,scale,max_separation_mm)
+        if metrics is None:
             continue
         if len(candidates)>=100:
             raise ValueError("More than 100 parallel-edge candidates; select a smaller view or separation.")
-        hint,_,_=classify_wall_kind(separation,"")
+        hint,_,_=classify_wall_kind(metrics["separation_mm"],"")
         candidates.append({"source_occurrence":path["source_occurrence"],"line_selector":list(selector),
-                           "points":[list(r),list(s)],"separation_mm":separation,
-                           "overlap_mm":overlap*scale,"edge_length_mm":line_length(r,s)*scale,
+                           "points":[list(r),list(s)],**metrics,
                            "thickness_band_hint":hint,"classification":"UNCONFIRMED_GEOMETRY_HINT"})
     candidates.sort(key=lambda r:(r["separation_mm"],-r["overlap_mm"],r["source_occurrence"]))
     return {"status":"PARALLEL_EDGE_REVIEW_ONLY","source_receipt":base,"candidates":candidates,
