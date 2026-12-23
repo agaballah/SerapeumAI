@@ -78,10 +78,20 @@ def build_report(db,project_id,readiness):
     sources=[]
     if readiness:
         for i,row in enumerate(readiness.sources,1):
+            fraction=getattr(row,"provenance_field_fraction",None)
+            if type(fraction) not in (int,float) or not 0<=fraction<=1:fraction=None
+            observed=getattr(row,"structure_observed",None)
+            expected=getattr(row,"structure_expected",None)
+            if type(observed) is not int or type(expected) is not int or not 0<=observed<=expected:
+                observed=expected=None
             sources.append({"file":i,"format":_safe(Path(row.path).suffix.lower(),EXTENSIONS),
                             "state":_safe(row.state,STATES),
                             "observed_pages":row.observed_pages if type(row.observed_pages) is int else None,
                             "total_pages":row.total_pages if type(row.total_pages) is int else None,
+                            "provenance_field_fraction":fraction,
+                            "structure_unit":getattr(row,"structure_unit",None) if getattr(row,"structure_unit",None) in {"PDF_PAGES","DXF_LAYOUT_ENTITIES_VISITED"} else None,
+                            "structure_observed":observed,
+                            "structure_expected":expected,
                             **(_current_extraction(db,project_id,row.path) if row.state not in {"queued","extracting","unsupported"} else {})})
     jobs={}
     if _table(db,"job_queue"):

@@ -15,6 +15,11 @@ class SourceIntakeState:
     state: str
     observed_pages: int | None = None
     total_pages: int | None = None
+    record_count: int | None = None
+    provenance_field_fraction: float | None = None
+    structure_unit: str | None = None
+    structure_observed: int | None = None
+    structure_expected: int | None = None
 
 
 @dataclass(frozen=True)
@@ -122,5 +127,23 @@ def read_intake_readiness(db, project_id, inventory, *, enumerated):
         observed = _count(meta.get("page_count")) if state == "extracted" else None
         if observed is None or total is None or observed > total:
             observed = None
-        results.append(SourceIntakeState(path, state, observed, total))
+        # Persisted metrics describe the exact extraction run, not accuracy.
+        coverage=meta.get("intake_coverage",{})
+        if not isinstance(coverage,dict) or state in _PENDING or state in {"failed","unsupported"}:
+            coverage={}
+        fraction=coverage.get("provenance_field_fraction")
+        if type(fraction) not in (int,float) or not 0<=fraction<=1:
+            fraction=None
+        structure=coverage.get("structure") or {}
+        if not isinstance(structure,dict):structure={}
+        unit=structure.get("unit")
+        seen,expected=_count(structure.get("observed")),_count(structure.get("expected"))
+        if unit not in {"PDF_PAGES","DXF_LAYOUT_ENTITIES_VISITED"} or seen is None or expected is None or seen>expected:
+            unit=seen=expected=None
+        if unit=="PDF_PAGES":
+            # Even a held file can have visited all its pages, while information
+            # on those pages remains unread or unverified.
+            observed,total=seen,expected
+        results.append(SourceIntakeState(path,state,observed,total,_count(coverage.get("record_count")),
+                                         fraction,unit,seen,expected))
     return ProjectIntakeReadiness(enumerated, tuple(results))

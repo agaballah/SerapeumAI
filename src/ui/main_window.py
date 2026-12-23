@@ -1018,9 +1018,22 @@ class MainApp(ctk.CTk):
         if readiness:
             for source in readiness.sources:
                 status = labels_ar[source.state] if ar else source.state.replace("_", " ")
-                pages = (f" ({source.observed_pages}/{source.total_pages})"
-                         if source.observed_pages is not None else "")
-                lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{pages}")
+                coverage=[]
+                if source.structure_unit=="DXF_LAYOUT_ENTITIES_VISITED":
+                    coverage.append((f"عناصر الرسم المقروءة {source.structure_observed}/{source.structure_expected}" if ar
+                                     else f"layout entities visited {source.structure_observed}/{source.structure_expected}"))
+                elif source.observed_pages is not None:
+                    coverage.append((f"الصفحات {source.observed_pages}/{source.total_pages}" if ar
+                                     else f"pages recorded {source.observed_pages}/{source.total_pages}"))
+                if source.record_count is not None:
+                    coverage.append((f"{source.record_count} سجل" if ar else f"{source.record_count} records"))
+                if source.provenance_field_fraction is not None:
+                    score=source.provenance_field_fraction*100
+                    coverage.append((f"حقول المصدر {score:.1f}%" if ar else f"source-field coverage {score:.1f}%"))
+                suffix=" ("+"; ".join(coverage)+")" if coverage else ""
+                lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{suffix}")
+            lines.append("اكتمال المحتوى غير مقاس إلا بمرجع مستقل." if ar else
+                         "Recorded pages/entities and source-field coverage are not measured content accuracy.")
         lines.extend((self._last_intake_result or {}).get("blocked", ()))
         if not lines:
             lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.")

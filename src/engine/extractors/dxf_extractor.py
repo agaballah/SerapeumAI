@@ -196,12 +196,28 @@ class DXFExtractor(BaseExtractor):
             "file_name": file_name,
             "entity_count": entities_section_count + orphan_count,
             "layout_entity_count": entity_count,
+            "layout_source_entity_count": entities_section_count,
             "orphan_entity_count": orphan_count,
             "drawing_version": str(doc.header.get("$ACADVER", "")),
             "units": str(getattr(doc.header, "$MEASUREMENT", "")),
             "cap_reached": cap_reached,
             "layout_count": layout_count,
         })
+
+        # A run can finish successfully while leaving source entities unread.
+        # Disposition is PARTIAL, not an engineering accuracy percentage.
+        holds=[]
+        if cap_reached:
+            holds.append("Layout entity cap reached")
+        if unsupported:
+            holds.append("One or more layout entities could not be read")
+        if any(isinstance(r.get("data"),dict) and r["data"].get("error") for r in result.records):
+            holds.append("One or more record geometry fields could not be read")
+        if any(isinstance(r.get("data"),dict) and isinstance(r["data"].get("vertex_count"),int)
+               and isinstance(r["data"].get("vertices"),list)
+               and r["data"]["vertex_count"]>len(r["data"]["vertices"]) for r in result.records):
+            holds.append("Polyline vertices truncated by supported record budget")
+        result.metadata.update({"partial":bool(holds),"coverage_holds":holds})
 
         if cap_reached:
             result.diagnostics.append(

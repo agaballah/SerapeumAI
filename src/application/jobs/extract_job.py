@@ -309,6 +309,16 @@ class ExtractJob(Job):
 
             if self.extractor_name=="dxf":
                 result.metadata["drawing_fact_status"]="RAW_CAD_ONLY_NO_AUTOMATIC_FACT_BUILDER"
+            # Reuse the original benchmark's provenance scoring on the
+            # same result actually persisted, without inventing semantic accuracy.
+            from src.engine.extractors.coverage_metrics import intake_coverage
+            coverage=intake_coverage(result,str(row["file_ext"]))
+            result.metadata["intake_coverage"]=coverage
+            structural=coverage["structure"]
+            if structural and structural["observed"]<structural["expected"]:
+                result.metadata["partial"]=True
+                result.metadata["coverage_holds"]=list(result.metadata.get("coverage_holds",[]))+[
+                    "Structural coverage incomplete"]
             # 6. Success or recorded coverage hold
             end_ts = db._ts()
             db.execute(
