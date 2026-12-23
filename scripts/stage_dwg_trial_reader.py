@@ -80,6 +80,25 @@ def stage(app, source_zip, receipt_path):
                 if not path.is_relative_to(folder.resolve()) or not path.is_file():
                     raise ValueError(f"Invalid license-file in {folder.name}")
                 legal.add(path)
+            notice_source=folder.name
+            # The separate procedural-macro crate can omit the workspace-root
+            # license files. Only inherit the sibling's texts when both crates
+            # prove they were published from the identical repository commit
+            # with the identical declared licensing and version.
+            if not legal and package["name"] == "whichever-macros":
+                sibling=vendor/f'whichever-{package["version"]}'
+                sibling_package=tomllib.loads((sibling/"Cargo.toml").read_text(encoding="utf-8"))["package"]
+                own_vcs=json.loads((folder/".cargo_vcs_info.json").read_text(encoding="utf-8"))
+                sibling_vcs=json.loads((sibling/".cargo_vcs_info.json").read_text(encoding="utf-8"))
+                revision=own_vcs.get("git",{}).get("sha1")
+                if (revision and revision == sibling_vcs.get("git",{}).get("sha1")
+                        and not own_vcs.get("git",{}).get("dirty")
+                        and not sibling_vcs.get("git",{}).get("dirty")
+                        and package.get("repository") and package["repository"] == sibling_package.get("repository")
+                        and package["version"] == sibling_package["version"]
+                        and license_expr == sibling_package.get("license")):
+                    legal={p for p in sibling.iterdir() if p.is_file() and p.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE", "THIRD_PARTY"))}
+                    notice_source=f"{sibling.name} (same upstream commit {revision})"
             if not legal:
                 raise ValueError(f"No corresponding license text for {folder.name}")
             out=notices/folder.name
@@ -90,7 +109,7 @@ def stage(app, source_zip, receipt_path):
                     raise ValueError("Duplicate notice filename")
                 shutil.copy2(file,dest)
             packages.append({"name":package["name"],"version":package["version"],"license":license_expr,
-                             "notice_files":{f.name:sha(f) for f in sorted(out.iterdir())}})
+                             "notice_source":notice_source,"notice_files":{f.name:sha(f) for f in sorted(out.iterdir())}})
         if not any(p["name"]=="acadrust" and p["license"]=="MPL-2.0" for p in packages):
             raise ValueError("Expected exact MPL-2.0 source and notices missing")
         run(["cargo","build","--release","--locked","--offline"],root)
