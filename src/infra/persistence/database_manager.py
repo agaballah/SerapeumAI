@@ -930,7 +930,7 @@ class DatabaseManager:
                  AND fv.archive_relpath IS NOT NULL AND er.status IN ('SUCCESS','PARTIAL')"""
         params=[project_id]
         if scope_documents:
-            patterns=("%scope%", "%نطاق%", "%مجال الأعمال%", "%مجال العمل%")
+            patterns=("%scope%", "%نطاق%", "%مجال الأعمال%", "%مجال العمل%", "%contract particulars%", "%addendum%", "%addenda%", "%ملحق%")
             sql+=" AND ("+" OR ".join("LOWER(d.file_name) LIKE ?" for _ in patterns)+")"
             params.extend(patterns)
         else:

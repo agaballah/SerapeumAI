@@ -278,6 +278,17 @@ class AgentOrchestrator:
         if conflict_disclosure:
             answer = f"{answer}\n\n{conflict_disclosure}"
 
+        if self._is_scope_overview(query):
+            # This is a bounded search over current evidence, not a contract
+            # hierarchy check or proof that all scope clauses were read.
+            notice = "Preliminary scope from selected project evidence. Completeness and governing document status are not established; verify the issued scope and addenda."
+            answer = notice + "\n\n" + answer
+            presentation["main_answer_text"] = answer
+            presentation["copy_text"] = answer
+            presentation.setdefault("summary_block", {})["text"] = answer
+            if presentation.get("details_copy_text"):
+                presentation["details_copy_text"] = notice+"\n\n"+presentation["details_copy_text"]
+
         support_only = not bool(trusted_facts)
         return {
             "answer": answer,
@@ -402,17 +413,16 @@ class AgentOrchestrator:
             # Scope may be authored in Arabic while the engineer asks in English,
             # or the filename may be the only scope label. Never weaken version/hash
             # checks or send an entire project to the model.
-            named = self.db.search_current_evidence(query, project_id=project_id, limit=3, scope_documents=True)
-            lexical = self.db.search_current_evidence("scope works نطاق الأعمال العمل مجال", project_id=project_id, limit=limit)
-            rows = list(named)
-            seen = {(r["file_version_id"],r["block_id"]) for r in rows}
-            for row in lexical:
-                k=(row["file_version_id"],row["block_id"])
-                if k not in seen:
-                    rows.append(row)
-                    seen.add(k)
-                if len(rows)>=limit:
-                    break
+            from src.application.services.scope_evidence import rank_scope_candidates
+            # Reuse exact-current archive verification. Diversify retrieval
+            # across subject words, operative clauses and potential addenda.
+            named = self.db.search_current_evidence(query, project_id=project_id, limit=24, scope_documents=True)
+            english = self.db.search_current_evidence(
+                "scope works shall supply install include exclude addendum particulars obligations",
+                project_id=project_id, limit=12)
+            arabic = self.db.search_current_evidence(
+                "نطاق الأعمال مجال توريد تركيب تنفيذ يلتزم يشمل استبعاد ملحق", project_id=project_id, limit=12)
+            rows = rank_scope_candidates(named,english,arabic,limit=limit)
         else:
             rows = self.db.search_current_evidence(query,project_id=project_id,limit=limit)
         evidence=[]
@@ -457,7 +467,7 @@ class AgentOrchestrator:
         ]
         evidence_lines = [
             f"- {item.get('provenance')}: {item.get('source_path')} | {item.get('location')} | version {item.get('file_version_id')} — {item.get('text')}"
-            for item in ([e for e in extracted_evidence if e.get("source_type")!="global_reference"][:3]+[e for e in extracted_evidence if e.get("source_type")=="global_reference"][:3])
+            for item in ([e for e in extracted_evidence if e.get("source_type")!="global_reference"][:(6 if self._is_scope_overview(query) else 3)]+[e for e in extracted_evidence if e.get("source_type")=="global_reference"][:3])
         ]
         linked_lines = [
             f"- {item.get('entity_type')} '{item.get('entity_value')}' --{item.get('relation')}--> {item.get('neighbor_type')} '{item.get('neighbor_value')}' ({item.get('confidence_tier')})"

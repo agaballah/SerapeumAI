@@ -1,0 +1,49 @@
+"""Real mounted scope retrieval: late native clauses, bilingual records and draft conflict."""
+from types import SimpleNamespace
+from reportlab.pdfgen import canvas
+from docx import Document
+from src.tests.test_real_legacy_office import run_ingest
+from src.tests.test_mounted_current_evidence import Recorder
+from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.application.services.rag_service import RAGService
+from src.infra.persistence.original_archive import sha256_file
+
+
+def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
+    root=tmp_path/"project";root.mkdir()
+    pdf=root/"Scope drawing notes.pdf"
+    c=canvas.Canvas(str(pdf))
+    for text in ("Scope cover","Scope index","Scope title","Supply and install wall panels with penetration firestop."):
+        c.drawString(30,70,text);c.showPage()
+    c.save()
+    arabic=root/"نطاق العمل.docx"
+    d=Document()
+    for text in ("غلاف المشروع","فهرس الوثائق","بيانات المستند",
+                 "توريد وتركيب ألواح تبطين وموانع حريق عند الاختراقات."):
+        d.add_paragraph(text)
+    d.save(arabic)
+    draft=root/"Draft Addendum.txt"
+    draft.write_text("Draft only: exclude penetration firestop from the works.",encoding="utf-8")
+    db=run_ingest(root,[pdf,arabic,draft],deferred_count=1)
+    try:
+        # Prove raw extraction before evaluating the retrieval path.
+        assert any("penetration firestop" in r["text"] and r["page_index"]==3
+                   for r in db.search_current_evidence("penetration",project_id="offline")
+                   if r["file_version_id"]==sha256_file(pdf))
+        assert any("موانع حريق" in r["text"] for r in db.search_current_evidence("موانع",project_id="offline"))
+        model=Recorder()
+        ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=model,rag=RAGService(db)),job_manager=None)
+        result=run_mounted_chat_query(ctl,"What is the scope of this project?")
+        assert result["mode"]=="answered"
+        assert "Completeness and governing document status are not established" in result["answer"]
+        assert result["answer_presentation"]["summary_block"]["text"]==result["answer"]
+        assert "penetration firestop" in model.prompts[0]
+        assert "موانع حريق" in model.prompts[0]
+        assert "Draft only: exclude" in model.prompts[0]
+        citations=result["citations"]
+        assert any(c["file_version_id"]==sha256_file(pdf) and "PDF page 4" in c["location"] for c in citations)
+        assert {sha256_file(pdf),sha256_file(arabic),sha256_file(draft)} <= {c["file_version_id"] for c in citations}
+        assert all(c.get("authority")=="support_only" for c in citations if c.get("file_version_id"))
+    finally:
+        db.close_all_connections()
