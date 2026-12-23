@@ -566,7 +566,8 @@ class AgentOrchestrator:
         source_texts=[self._trim_text(f.get("value"),180) for f in trusted_facts[:6]]
         source_texts.extend(e.get("text","") for e in selected)
         source_labels=[e.get("location","") for e in selected]
-        validation=validate_visible_synthesis(synthesis,source_texts,source_labels)
+        validation=validate_visible_synthesis(synthesis,source_texts,source_labels,
+                                              [e.get("file_version_id") for e in selected])
         if validation["status"]=="HELD_UNSUPPORTED_LITERAL":
             synthesis=""
         return {

@@ -4,7 +4,7 @@ Fixture identity is independently pinned in the existing public corpus manifest.
 The private historical originals are neither required nor claimed to be rerun.
 No source is vendored or redistributed.
 """
-import argparse,concurrent.futures,hashlib,io,json,urllib.request,zipfile
+import argparse,concurrent.futures,hashlib,io,json,urllib.error,urllib.request,zipfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -21,9 +21,12 @@ def verify(path,row):
 def acquire(directory,name,row):
     path=directory/name
     if not verify(path,row):
-        with urllib.request.urlopen(urllib.request.Request(row["source_url"],headers={"User-Agent":"SerapeumAI-public-benchmark/1.0"}),timeout=60) as response:
-            cap=128*1024*1024
-            payload=response.read(cap+1)
+        try:
+            with urllib.request.urlopen(row["source_url"],timeout=60) as response:
+                cap=128*1024*1024
+                payload=response.read(cap+1)
+        except (urllib.error.URLError,TimeoutError) as exc:
+            raise RuntimeError(f"Public specimen unavailable: {name} ({row['source_url']}): {exc}") from exc
         if len(payload)>cap:raise ValueError("Source acquisition budget exceeded: "+name)
         if row.get("archive_member"):
             with zipfile.ZipFile(io.BytesIO(payload)) as z:
@@ -41,5 +44,12 @@ def main():
     args.directory.mkdir(parents=True,exist_ok=True)
     rows={r["file"]:r for r in json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())["artifacts"]}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        for name in pool.map(lambda name:acquire(args.directory,name,rows[name]),NAMES):print("Verified",name,flush=True)
+        pending={pool.submit(acquire,args.directory,name,rows[name]):name for name in NAMES}
+        failures=[]
+        for job in concurrent.futures.as_completed(pending):
+            try:print("Verified",job.result(),flush=True)
+            except Exception as exc:
+                failures.append((pending[job],str(exc)))
+                print("SOURCE_UNAVAILABLE",pending[job],str(exc),flush=True)
+        if failures:raise SystemExit(f"Public acquisition incomplete ({len(failures)}/{len(NAMES)}); no tests waived")
 if __name__=="__main__":main()
