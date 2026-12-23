@@ -108,7 +108,9 @@ class EngineeringRequest:
         if stage=="EVIDENCE_BOUND":
             selection=(self.data.get("task_interpretation") or {}).get("selection",{})
             selected_version=selection.get("file_version_id")
-            if selected_version and selected_version not in {x.get("file_version_id") for x in values.get("evidence_plan",[])}:
+            selected_versions=set(selection.get("file_version_ids") or ())
+            if selected_version:selected_versions.add(selected_version)
+            if not selected_versions.issubset({x.get("file_version_id") for x in values.get("evidence_plan",[])}):
                 raise ValueError("Selected source revision changed during task interpretation; retry.")
         if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
             from src.application.services.procedure_catalog import review_binding_snapshot

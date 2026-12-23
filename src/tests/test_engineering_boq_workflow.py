@@ -47,6 +47,15 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
     query=f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".'
     try:
         set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        plain=run_mounted_chat_query(controller(db),"Please review this BOQ against quantities and specifications and show discrepancies")
+        assert plain["engineering_work_run"]["state"]=="PROPOSED",plain
+        assert plain["task_interpretation"]["route"]=="U04"
+        assert plain["engineering_work_run"]["result"]["difference_m2"]=="2"
+        assert set(plain["task_interpretation"]["selection"]["file_version_ids"])==set(initial.values())
+        ar=run_mounted_chat_query(controller(db),"راجع جدول الكميات للبند A1")
+        assert ar["engineering_work_run"]["result"]["difference_m2"]=="2",ar
+        for text in ("Review missing.xlsx BOQ against Plan.dxf and Spec.txt","Review the BOQ and overwrite it","Do not review the BOQ","Review every item in the BOQ"):
+            assert run_mounted_chat_query(controller(db),text)["mode"]=="refused",text
         response=run_mounted_chat_query(controller(db),query)
         assert "engineering_work_run" in response,response
         work=response["engineering_work_run"]
@@ -137,3 +146,19 @@ def test_openqto_invalid_outline_is_not_automatically_repaired():
     ent=doc.modelspace().add_lwpolyline([(0,0),(10,10),(0,10),(10,0)],close=True)
     with pytest.raises(ValueError,match="self-intersecting"):
         straight_closed_polyline(ent)
+
+def test_ordinary_boq_ambiguous_outline_held(tmp_path):
+    plan=tmp_path/"Plan.dxf";write_plan(plan)
+    drawing=ezdxf.readfile(plan)
+    drawing.modelspace().add_lwpolyline([(6000,0),(7000,0),(7000,1000),(6000,1000)],close=True,dxfattribs={"layer":"A1"})
+    drawing.saveas(plan)
+    boq=tmp_path/"Issued.xlsx";write_boq(boq)
+    spec=tmp_path/"Spec.txt";spec.write_text("ITEM A1: Ceramic tile finish",encoding="utf-8")
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        r=run_mounted_chat_query(c,"Review BOQ item A1 against the drawing and specification")
+        assert r["mode"]=="refused" and "matching handles" in r["answer"],r
+        assert not db.execute("SELECT 1 FROM engineering_work_runs").fetchone()
+    finally:db.close_all_connections()

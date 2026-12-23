@@ -11,7 +11,7 @@ from contextvars import ContextVar
 
 _CONTEXT=ContextVar("task_interpretation",default=None)
 AR=re.compile(r"[\u0600-\u06ff]")
-FILES=re.compile(r"[^\s\"'<>:]+\.(?:ifc|dxf|xer|mpp|xml|pdf|txt|docx|xlsx)\b",re.I)
+FILES=re.compile(r"[^\s\"'<>:]+\.(?:ifc|dxf|dwg|dgn|rvt|rfa|xer|mpp|xml|pdf|txt|docx|doc|xlsx|xls|xlsm|csv|tsv|pptx|ppt|png|jpg|jpeg|bmp|tif|tiff|webp|json|yaml|yml|md|log)\b",re.I)
 POLITE=re.compile(r"^\s*(?:please\s+|(?:can|could|would)\s+you\s+|i\s+(?:want|need)\s+(?:you\s+)?to\s+)+",re.I)
 IFC_CLASSES={"footings":("IfcFooting",),"footing":("IfcFooting",),"foundations":("IfcFooting",),
              "walls":("IfcWall","IfcWallStandardCase"),"wall":("IfcWall","IfcWallStandardCase"),
@@ -108,10 +108,82 @@ def _programme_review(q):
                 and re.search(r"\b(?:review|check|attention|issues|problems|inspect)\b|راجع|افحص|مشاكل|ملاحظات",q,re.I)
                 and not re.search(r"\b(?:revision|revisions|previous|prior|baseline|compare)\b|السابق|القديم|الإصدار|الاصدار|قارن",q,re.I))
 
+def _requirement_alias(q):
+    return bool(re.search(r"\b(?:project|specification|specifications)\b|المشروع|المواصفات",q,re.I)
+                and re.search(r"\b(?:code|standard|reference)\b|الكود|المرجع",q,re.I)
+                and re.search(r"\b(?:what|find|check|review|compare|requirement|requirements|say|comply|complies|compliance)\b|ما|ايه|إيه|راجع|قارن|اشتراط",q,re.I))
+
+def _boq_alias(q):
+    return bool(re.search(r"\bboq\b|جدول الكميات|جدول الحصر",q,re.I)
+                and re.search(r"\b(?:review|check|compare|reconcile|discrepanc(?:y|ies)|match)\b|راجع|قارن|طابق|اختلاف",q,re.I))
+
+def _boq_selection(db,project_id,q):
+    """Resolve only an exact single-item mapping; no model inference."""
+    from src.application.services.engineering_boq_workflow import _source,_boq,_spec,_rectangle
+    from openpyxl import load_workbook
+    import ezdxf
+    if not db or not project_id:raise ValueError("Open the project containing the BOQ, drawing and specification.")
+    # Select explicit named files independently; never substitute a different
+    # file for a named but absent one or drop an additional source.
+    inventory=_sources(db,project_id,{"xlsx","dxf","txt"})
+    low=q.casefold().replace("\\","/")
+    named=[r for r in inventory if re.search(r"(?<![\w.-])"+re.escape(r["name"].casefold())+r"(?![\w.-])",low)]
+    for mention in FILES.findall(q):
+        token=mention.casefold().replace("\\","/")
+        if not any(r["name"].casefold()==token or r["name"].casefold().endswith(" "+token) for r in named):
+            raise ValueError("One or more named source files are unavailable or outside the supported XLSX/DXF/TXT review.")
+    picked={}
+    for ext,role in (("xlsx","BOQ workbook"),("dxf","drawing"),("txt","specification")):
+        rows=[r for r in inventory if r["file_ext"].lower().lstrip(".")==ext]
+        choices=[r for r in named if r in rows] or rows
+        if len(choices)!=1 or sum(r["name"].casefold()==choices[0]["name"].casefold() for r in rows)!=1:
+            raise ValueError("Which exact "+role+"? "+", ".join(r["name"] for r in choices[:8]))
+        row=choices[0];verified,archive=_source(db,project_id,row["name"],ext)
+        if verified["file_version_id"]!=row["file_version_id"]:raise ValueError("Source changed during selection; retry.")
+        picked[ext]=(row,archive)
+    m=re.search(r'(?<!\w)(?:item|البند|بند)\s+["\']?([A-Za-z0-9][A-Za-z0-9._-]*)["\']?',q,re.I)
+    item=m[1] if m else None
+    wb,archive=picked["xlsx"]
+    with archive.open("rb") as f:
+        book=load_workbook(f,read_only=True,data_only=False)
+        try:
+            sm=re.search(r'\bsheet\s+"([^"\r\n]+)"',q,re.I)
+            if re.search(r"\bsheet\b",q,re.I) and not sm:raise ValueError("Specify the exact worksheet name in quotes.")
+            sheets=[sm[1]] if sm else book.sheetnames
+            if len(sheets)!=1 or sheets[0] not in book.sheetnames:raise ValueError("Which worksheet? "+", ".join(book.sheetnames[:8]))
+            sheet=sheets[0]
+            if item is None:
+                ws=book[sheet]
+                if ws.max_row is None or ws.max_row>10000 or ws.max_column is None or ws.max_column>100:
+                    raise ValueError("BOQ exceeds bounded review scope.")
+                rows=ws.iter_rows(values_only=True)
+                headers=[str(x or "").strip().casefold() for x in next(rows,())]
+                if headers.count("item")!=1:raise ValueError("Specify an exact BOQ item identifier.")
+                cells=[str(row[headers.index("item")]) for row in rows if row[headers.index("item")] is not None]
+                if len(cells)!=1:raise ValueError("Select one item to reconcile: "+", ".join(cells[:8]))
+                item=cells[0]
+        finally:book.close()
+    description,*_=_boq(archive,sheet,item)
+    _spec(picked["txt"][1],item,description)
+    drawing=ezdxf.readfile(str(picked["dxf"][1]))
+    # Only an explicit item-coded single outline is an unambiguous candidate.
+    # Multiple outlines must be separately selected, never summed implicitly.
+    outlines=[e for e in drawing.modelspace() if e.dxftype()=="LWPOLYLINE" and e.dxf.layer==item]
+    hm=re.search(r"\bhandle\s+([0-9A-Fa-f]+)\b",q,re.I)
+    if re.search(r"\bhandle\b",q,re.I) and not hm:raise ValueError("Specify the exact entity handle.")
+    if hm:outlines=[e for e in outlines if e.dxf.handle.upper()==hm[1].upper()]
+    if len(outlines)!=1:raise ValueError("Identify one exact outline for item "+item+"; matching handles: "+", ".join(e.dxf.handle for e in outlines[:8]))
+    handle=outlines[0].dxf.handle
+    _rectangle(picked["dxf"][1],item,handle)
+    names={ext:pair[0]["name"] for ext,pair in picked.items()}
+    if any(c in item+sheet for c in '"\r\n'):raise ValueError("Item or worksheet contains unsupported selector characters.")
+    canonical=f'Compare BOQ item "{item}" in "{names["xlsx"]}" sheet "{sheet}" against "{names["dxf"]}" handle {handle} and specification "{names["txt"]}".'
+    return canonical,{"file_version_ids":[pair[0]["file_version_id"] for pair in picked.values()],"item":item,"sheet":sheet,"handle":handle,"files":names}
+
 def potential_alias(query):
     if not isinstance(query,str):return False
     q=query.casefold()
-    return bool(_programme_review(q) or (re.search(r"\b(?:scope|inspection request|method statement)\b|نطاق العمل|نطاق المشروع|طلب فحص|طلب معاينة|طريقة التنفيذ",q)
+    return bool(_programme_review(q) or _boq_alias(q) or _requirement_alias(q) or (re.search(r"\b(?:scope|inspection request|method statement)\b|نطاق العمل|نطاق المشروع|طلب فحص|طلب معاينة|طريقة التنفيذ",q)
                  and re.search(r"\b(?:report|summary|draft|prepare|make|write|create|word|excel)\b|تقرير|ملخص|جهز|اعمل|اكتب",q))
                  or (re.search(r"\b(?:volume|authored)\b|حجم|الكمية المكتوبة",q) and re.search(r"\b(?:ifc|bim|model|revit)\b|الموديل|النموذج|ريفيت",q))
                  or (AR.search(q) and re.search(r"البرنامج الزمني|الجدول الزمني|بريمافيرا",q) and re.search(r"قارن|مقارنة|تغييرات|اختلاف",q))
@@ -149,6 +221,29 @@ def interpret_request(db,project_id,query):
         if phases and (len(phases)!=1 or not ctx or ctx["stage"]!=phases[0]):
             return _clarify(query,"The requested stage differs from the saved project context. Confirm/change the project context before this engineering task.",
                             "مرحلة العمل المطلوبة تختلف عن سياق المشروع المسجل. أكد أو غيّر سياق المشروع قبل تنفيذ المهمة.")
+    if _boq_alias(q):
+        if re.search(r"\b(?:price|pricing|cost|rate|approve|send|update|replace|overwrite|all items|every item|entire|net|deduct|overlap|openings)\b|سعر|تسعير|اعتمد|ارسل|عدل|كل البنود",low):
+            return _clarify(query,"I can reconcile one explicitly mapped drawing/BOQ/specification item, not price, approve or overwrite the BOQ. Which item should I review?",
+                            "يمكنني مطابقة بند محدد من الرسم والمواصفات وجدول الكميات، وليس التسعير أو الاعتماد أو تعديل الأصل. ما البند المطلوب؟")
+        try:
+            canonical,selection=_boq_selection(db,project_id,q)
+            return _mapped(query,canonical,"U04",selection)
+        except Exception as exc:
+            return _clarify(query,str(exc),"حدد بنداً واحداً وملفات الرسم والمواصفات وجدول الكميات بدقة. "+str(exc))
+    from src.application.services.engineering_document_workflow import requirement_intent
+    if _requirement_alias(q) and not requirement_intent(q):
+        # A request for an actual compliance determination, a particular
+        # file/edition or comparison with additional sources must not be
+        # weakened to the literal supported review.
+        if FILES.search(q) or re.search(r"\b(?:comply|complies|compliance|certify|approve|send|edition|version|latest code)\b|اعتماد|مطابق للكود|إصدار",low):
+            return _clarify(query,"Select the exact project requirement and governing code clause for evidence review. This does not certify compliance.",
+                            "حدد اشتراط المشروع وبند الكود للمراجعة؛ لا تُعد هذه شهادة مطابقة.")
+        m=re.search(r"\b(?:about|for|regarding|on)\s+(.+?)[.?!]?\s*$|(?:بخصوص|بشأن|عن)\s+(.+?)[.؟!]?\s*$",q,re.I)
+        if m:
+            subject=next(x for x in m.groups() if x is not None).strip()
+            if subject and len(subject)<=160:
+                return _mapped(query,"Find the applicable requirement in the project and selected code: "+subject,"U01")
+        return _clarify(query,"Which specific requirement should I look up in the project and selected code?","ما الاشتراط المحدد المطلوب البحث عنه في المشروع والكود؟")
     # Draft/report only on explicit output request. A plain scope question
     # remains the existing read-only sourced answer and is not converted.
     if re.search(r"\bscope\b|نطاق\s+العمل|نطاق\s+المشروع",low) and re.search(r"\b(report|summary|word|excel)\b|تقرير|ملخص|اكسل|إكسل",low) and re.search(r"\b(create|prepare|make|write|draft|generate|export|give me|need|want)\b|اعمل|جهز|اكتب|أعد|اعد|عاوز|عايز|اريد|أريد",query.casefold()):

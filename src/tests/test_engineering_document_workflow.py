@@ -288,6 +288,16 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
         assert unsupported["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
         work=request(code)
         assert work["state"]=="PROPOSED" and not work["can_govern_truth"],work
+        for wording in ("What does the project specification and selected code say about concrete strength?",
+                        "راجع مواصفات المشروع والكود بخصوص Concrete strength"):
+            normal=run_mounted_chat_query(controller,wording,governing_reference=code)
+            assert normal["task_interpretation"]["route"]=="U01",normal
+            assert normal["engineering_work_run"]["result"]==work["result"]
+            assert normal["engineering_work_run"]["reference_roles"]==work["reference_roles"]
+        for text in ("Does the project specification comply with the code about concrete strength?",
+                     "What does the project specification and selected code say about concrete strength in Missing.txt?"):
+            normal=run_mounted_chat_query(controller,text,governing_reference=code)
+            assert normal["mode"]=="refused",normal
         roles=work["reference_roles"]
         assert roles["governing"]["source"]["standard_id"]==code["standard_id"]
         assert roles["method"]["source"]["standard_id"]==method["standard_id"]
