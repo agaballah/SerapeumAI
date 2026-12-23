@@ -31,7 +31,10 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         assert any("penetration firestop" in r["text"] and r["page_index"]==3
                    for r in db.search_current_evidence("penetration",project_id="offline")
                    if r["file_version_id"]==sha256_file(pdf))
-        assert any("موانع حريق" in r["text"] for r in db.search_current_evidence("موانع",project_id="offline"))
+        assert any("موانع حريق" in row[0] for row in db.execute(
+            "SELECT text_content FROM pdf_pages WHERE file_version_id=?", (sha256_file(arabic),)).fetchall())
+        # Arabic conjunction و is attached to the noun; query a separate token.
+        assert any("موانع حريق" in r["text"] for r in db.search_current_evidence("حريق",project_id="offline"))
         model=Recorder()
         ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=model,rag=RAGService(db)),job_manager=None)
         result=run_mounted_chat_query(ctl,"What is the scope of this project?")
