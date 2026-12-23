@@ -1400,12 +1400,33 @@ class DatabaseManager:
                 row["values_parsed"] = json.loads(row.get("values_json") or "[]")
             except (TypeError, ValueError):
                 row["values_parsed"] = []
+            if row["fact_type"] == "project.assertion.numeric":
+                row["current_evidence"] = self._current_numeric_conflict(row)
             results.append(row)
         return results
 
+    def _current_numeric_conflict(self, row):
+        """Current exact assertion set; keep historical receipts separately."""
+        from src.application.services.fact_source_review import current_numeric_assertion_group
+        from src.domain.intelligence.conflict_detector import _observation_signature
+        try:
+            import json
+            values=json.loads(row["values_json"])
+            if len(values)<2:
+                return False
+            unit=self.execute("SELECT unit FROM facts WHERE fact_id=? AND project_id=?",
+                              (values[0]["fact_id"],row["project_id"])).fetchone()
+            if not unit:
+                return False
+            members=current_numeric_assertion_group(self,row["project_id"],row["subject_id"],unit[0])
+            return _observation_signature(values)==_observation_signature(members)
+        except (KeyError,AttributeError,TypeError,ValueError):
+            return False
+
     def get_open_conflicts(self, project_id: str) -> List[Dict[str, Any]]:
         """Return unresolved conflicts for a project."""
-        return self.get_project_conflicts(project_id, resolution_filter="UNRESOLVED")
+        return [row for row in self.get_project_conflicts(project_id, resolution_filter="UNRESOLVED")
+                if row.get("current_evidence",True)]
 
     def resolve_conflict(self, conflict_id: str, accepted_fact_id: str, resolver: str = "system") -> bool:
         """Resolve only the exact recorded conflict; never supersede other conflicts."""
@@ -1425,6 +1446,9 @@ class DatabaseManager:
             except (TypeError, ValueError, KeyError):
                 return False
             if accepted_fact_id not in members or len(members) < 2:
+                return False
+            numeric = row["fact_type"] == "project.assertion.numeric"
+            if numeric and not self._current_numeric_conflict(row):
                 return False
             records = {}
             for fid in members:
@@ -1452,13 +1476,18 @@ class DatabaseManager:
                 return False
             # A conflicting human-certified assertion needs separate human
             # revocation rather than automatic supersession.
-            if any(records[f]["status"] == "HUMAN_CERTIFIED" for f in members - {accepted_fact_id}):
+            superseded = members - {accepted_fact_id}
+            if numeric:
+                # Repeated agreeing sources remain supporting observations.
+                selected=next(v["value"] for v in values if v["fact_id"]==accepted_fact_id)
+                superseded={v["fact_id"] for v in values if v["value"]!=selected}
+            if any(records[f]["status"] == "HUMAN_CERTIFIED" for f in superseded):
                 return False
             self.execute(
                 "UPDATE fact_conflicts SET resolution='RESOLVED', resolved_by=?, resolved_at=?, accepted_fact_id=? WHERE conflict_id=?",
                 (resolver, now, accepted_fact_id, conflict_id),
             )
-            for fid in members - {accepted_fact_id}:
+            for fid in superseded:
                 self.execute("""UPDATE facts SET status='SUPERSEDED', updated_at=?
                     WHERE fact_id=? AND project_id=? AND status IN ('CANDIDATE','VALIDATED')""",
                     (now, fid, row["project_id"]))

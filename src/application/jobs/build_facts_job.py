@@ -62,6 +62,19 @@ class BuildFactsJob(Job):
 
     def run(self, context) -> Any:
         db = context["db"]
+        if self.builder_type == "source_assertion":
+            from src.application.services.fact_source_review import (
+                build_numeric_source_assertions, current_numeric_assertion_group,
+            )
+            from src.domain.intelligence.conflict_detector import detect_and_store_conflicts
+            facts = build_numeric_source_assertions(db, self.project_id, self.snapshot_id)
+            FactRepository(db).save_facts(facts)
+            conflicts = []
+            for label,unit in sorted({(f.subject_id,f.unit) for f in facts}):
+                group = current_numeric_assertion_group(db,self.project_id,label,unit)
+                conflicts.extend(detect_and_store_conflicts(db,self.project_id,group))
+            return {"count":len(facts),"conflicts":len(conflicts)}
+
         
         # 1. Resolve Builder
         builder_cls = self.BUILDERS.get(self.builder_type)

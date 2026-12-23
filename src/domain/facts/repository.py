@@ -24,11 +24,17 @@ class FactRepository:
             raise ValueError(f"Unsupported fact status: {new_status}")
 
         existing = self.db.execute(
-            "SELECT fact_id FROM facts WHERE fact_id = ?",
+            "SELECT fact_id,project_id,fact_type,subject_id,unit FROM facts WHERE fact_id = ?",
             (fact_id,),
         ).fetchone()
         if not existing:
             return False
+
+        if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":
+            from src.application.services.fact_source_review import current_numeric_assertion_group
+            members=current_numeric_assertion_group(self.db,existing["project_id"],existing["subject_id"],existing["unit"])
+            if fact_id not in {m["fact_id"] for m in members} or len({m["value"] for m in members}) != 1:
+                return False
 
         self.db.execute(
             "UPDATE facts SET status = ?, updated_at = ? WHERE fact_id = ?",
@@ -64,7 +70,7 @@ class FactRepository:
                 if existing:
                     if existing["project_id"] != fact.project_id:
                         raise ValueError("Fact ID belongs to another project")
-                    reviewed = normalize_rejection_status(existing["status"]) in ("HUMAN_CERTIFIED", "REJECTED")
+                    reviewed = normalize_rejection_status(existing["status"]) in ("HUMAN_CERTIFIED", "REJECTED", "SUPERSEDED")
                     if reviewed:
                         def canonical(raw):
                             try:

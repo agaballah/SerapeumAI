@@ -257,3 +257,130 @@ def compare_selected_block(db, project_id, selected):
         return out
     out.update(status="REVIEW_ONLY", reason="EXACT_TEXT_REVIEW_NO_DETECTED_DIFFERING_VALUE")
     return out
+
+
+# A deliberately narrow first automatic project-fact layer. Generic document
+# facts describe the document itself; they are not shared project subjects.
+ASSERTION_TYPE = "project.assertion.numeric"
+ASSERTION_METHOD = "native_source_assertion.v1"
+
+
+def build_numeric_source_assertions(db, project_id, snapshot_id):
+    """Build candidate-only explicit numeric assertions, preserving occurrences.
+
+    Exact full native line, literal label and stated unit are required. A
+    matching label is a possible shared subject, not engineering equivalence.
+    """
+    import hashlib
+    from src.domain.facts.models import Fact, FactInput, FactStatus, ValueType
+
+    if getattr(db, "project_id", None) != project_id:
+        return []
+    rows = db.execute("""
+        SELECT p.*,fv.source_path,fv.file_ext,fv.sha256,fv.archive_relpath,
+               fr.file_id,er.status AS extraction_status
+        FROM pdf_pages p JOIN file_versions fv ON fv.file_version_id=p.file_version_id
+        JOIN file_registry fr ON fr.file_id=fv.file_id
+        JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path
+                         AND d.file_hash=fv.sha256
+        JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs
+                                             WHERE file_version_id=fv.file_version_id)
+        WHERE fr.project_id=? AND fv.file_version_id=? AND er.status='SUCCESS'
+        AND fv.file_ext IN ('.pdf','.docx','.txt','.md','.log')
+        ORDER BY p.page_no
+        """, (project_id, snapshot_id)).fetchall()
+    if not rows:
+        return []
+    cache, facts = {}, {}
+    now = db._ts()
+    for raw in rows:
+        row = dict(raw)
+        location = _native_location(row)
+        if not location or not _verified(db, row, cache):
+            continue
+        for literal, start, end in _lines(row["text_content"]):
+            match = _NUMERIC.fullmatch(_normal(literal))
+            if not match:
+                continue
+            label, unit = match["label"], match["unit"]
+            # Keep labels exact, including qualifiers; don't normalize case,
+            # remove identifiers, or convert between potentially different units.
+            value = format(Decimal(match["number"]).normalize(), "f")
+            identity = json.dumps([project_id,snapshot_id,label,unit,value],ensure_ascii=False)
+            fid = "fact_assertion_" + hashlib.sha256(identity.encode()).hexdigest()
+            if fid not in facts:
+                facts[fid] = Fact(
+                    fact_id=fid, project_id=project_id, fact_type=ASSERTION_TYPE,
+                    subject_kind="explicit_source_label", subject_id=label,
+                    as_of={"file_version_id":snapshot_id},
+                    scope={"comparison":"EXACT_LABEL_AND_UNIT_REVIEW_ONLY"},
+                    value_type=ValueType.NUM, value=value, unit=unit,
+                    status=FactStatus.CANDIDATE, method_id=ASSERTION_METHOD,
+                    created_at=now, updated_at=now,
+                )
+            occurrence = {"source_file":row["source_path"], "source_type":row["file_ext"],
+                "page_or_slide":row["page_no"], "record_id":row["page_id"],
+                "location_label":location, "snippet":literal,
+                "char_start":start, "char_end":end}
+            # Existing fact_inputs key is (fact_id,file_version_id).
+            # Keep all occurrences in the existing location payload, with
+            # the first location as the normal inspector navigation anchor.
+            if not facts[fid].inputs:
+                facts[fid].inputs.append(FactInput(snapshot_id,{**occurrence,"occurrences":[]}))
+            facts[fid].inputs[0].location["occurrences"].append(occurrence)
+    return list(facts.values())
+
+
+def current_numeric_assertion_group(db, project_id, label, unit):
+    """Read eligible current persisted members with exact source lineage."""
+    if getattr(db,"project_id",None)!=project_id:
+        return []
+    rows=db.execute("""
+        SELECT f.*,fv.source_path,fv.sha256,fv.archive_relpath
+        FROM facts f JOIN file_versions fv
+          ON fv.file_version_id=json_extract(f.as_of_json,'$.file_version_id')
+        JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=f.project_id
+        JOIN documents d ON d.project_id=f.project_id AND d.abs_path=fv.source_path
+                        AND d.file_hash=fv.sha256
+        JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs
+                                             WHERE file_version_id=fv.file_version_id)
+        WHERE f.project_id=? AND f.fact_type=? AND f.method_id=?
+          AND f.subject_kind='explicit_source_label' AND f.subject_id=? AND f.unit=?
+          AND f.status IN ('CANDIDATE','VALIDATED','HUMAN_CERTIFIED') AND er.status='SUCCESS'
+        ORDER BY f.fact_id
+        """,(project_id,ASSERTION_TYPE,ASSERTION_METHOD,label,unit)).fetchall()
+    cache, result = {}, []
+    for raw in rows:
+        row=dict(raw)
+        if not _verified(db,row,cache):
+            continue
+        inputs=[]
+        for inp in db.execute("SELECT * FROM fact_inputs WHERE fact_id=? ORDER BY location_json",
+                              (row["fact_id"],)):
+            loc=_dict(inp["location_json"])
+            if inp["file_version_id"]!=_dict(row["as_of_json"]).get("file_version_id"):
+                inputs=[];break
+            occurrences=loc.get("occurrences")
+            if not isinstance(occurrences,list) or not occurrences:
+                inputs=[];break
+            valid=True
+            for occurrence in occurrences:
+                record=db.execute("SELECT text_content FROM pdf_pages WHERE page_id=? AND file_version_id=?",
+                                  (occurrence.get("record_id"),inp["file_version_id"])).fetchone()
+                a,b=occurrence.get("char_start"),occurrence.get("char_end")
+                if (not record or type(a) is not int or type(b) is not int or not 0<=a<b<=len(record[0] or "")
+                        or record[0][a:b]!=occurrence.get("snippet")):
+                    valid=False;break
+                m=_NUMERIC.fullmatch(_normal(occurrence["snippet"]))
+                if (not m or m["label"]!=label or m["unit"]!=unit
+                        or Decimal(m["number"])!=Decimal(row["value_json"])):
+                    valid=False;break
+            if not valid:
+                inputs=[];break
+            inputs.append({"file_version_id":inp["file_version_id"],"location":loc})
+        if inputs:
+            result.append({"fact_id":row["fact_id"],"project_id":project_id,
+                "fact_type":ASSERTION_TYPE,"subject_kind":row["subject_kind"],"subject_id":label,
+                "unit":unit,"value":row["value_json"],"status":row["status"],
+                "confidence":row["confidence"],"method_id":row["method_id"],"inputs":inputs})
+    return result

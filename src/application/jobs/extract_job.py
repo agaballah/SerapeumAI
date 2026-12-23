@@ -352,6 +352,16 @@ class ExtractJob(Job):
                 context["manager"].submit(build_job)
                 logger.info(f"Triggered BuildFactsJob ({builder_map[self.extractor_name]})")
 
+            # The numeric assertion builder compares current native source
+            # observations across independently ingested documents.
+            if str(row["file_ext"]).lower() in (".pdf",".docx",".txt",".md",".log") and not result.metadata.get("partial"):
+                from src.application.jobs.build_facts_job import BuildFactsJob
+                context["manager"].submit(BuildFactsJob(
+                    job_id=f"assert_{uuid.uuid4().hex[:8]}", project_id=self.project_id,
+                    builder_type="source_assertion", snapshot_id=self.file_version_id,
+                    priority=EARLY_DOCUMENT_BUILD_PRIORITY,
+                ))
+
             # PDF fact build + analysis trigger
             if self.extractor_name == "pdf":
                 from src.application.jobs.build_facts_job import BuildFactsJob

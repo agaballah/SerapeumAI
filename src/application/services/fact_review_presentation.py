@@ -175,6 +175,8 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
             value_candidate = row.get("value_json")
 
     value_summary = _value_to_summary(value_candidate)
+    if row.get("fact_type") == "project.assertion.numeric" and row.get("unit"):
+        value_summary = f"{value_summary} {row['unit']}"
     source_label = _source_label(row.get("source_path"), row.get("location_json"))
     origin_label = _origin_label(row.get("input_kind"), row.get("method_id"))
 
