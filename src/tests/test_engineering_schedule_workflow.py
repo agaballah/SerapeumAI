@@ -65,6 +65,8 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         assert saved_review_currentness(db,None,"offline",w["run_id"])["can_approve"]
         assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","=Comparison only")["decision"]=="APPROVE"
         assert saved_review_currentness(db,None,"offline",w["run_id"])["can_save_deliverables"]
+        with pytest.raises(ValueError,match="already recorded"):
+            review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Duplicate review")
         reviewed=export_engineering_dossier(db,None,"offline",w["run_id"])
         with pytest.raises(ValueError,match="Review status changed"):
             export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")

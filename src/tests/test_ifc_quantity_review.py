@@ -142,5 +142,19 @@ def test_publisher_space_areas_and_restore(tmp_path):
             assert review_ifc_quantity(restored,"offline",p.name,"IfcSpace","GSA Space Areas","GSA BIM Area")==result
             assert saved_review_currentness(restored,gd,"offline",work["run_id"])["can_export"]
             assert review_quantity_workflow(restored,gd,"offline",work["run_id"],"APPROVE","Stage review only")["decision"]=="APPROVE"
+            ctl.db=restored
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(restored,gd,work["run_id"],lambda:run_mounted_chat_query(ctl,prepare)["engineering_work_run"],
+                 lambda rid,decision,note:review_quantity_workflow(restored,gd,"offline",rid,decision,note))
+            pending=run_mounted_chat_query(ctl,prepare)["engineering_work_run"]
+            d=ifcopenshell.open(str(p));q=d.by_id(result["measured"][0]["quantity_step"]);q.AreaValue+=1.0;d.write(str(p))
+            from src.tests.test_engineering_boq_workflow import reingest
+            reingest(restored,p)
+            past=saved_review_currentness(restored,gd,"offline",work["run_id"])
+            assert past["state"]=="REVIEW_REQUIRED" and past["historical_decision"]=="APPROVE" and not past["can_export"]
+            with pytest.raises(ValueError,match="differs|revision|changed"):
+                review_quantity_workflow(restored,gd,"offline",pending["run_id"],"APPROVE","Obsolete quantity source")
+            revised=run_mounted_chat_query(ctl,prepare)["engineering_work_run"]
+            assert revised["state"]=="PROPOSED" and abs(Decimal(revised["result"]["computed_result"])-Decimal(work["result"]["computed_result"])-Decimal(1))<Decimal("0.000000001")
         finally:restored.close_all_connections();gd.close_all_connections()
     finally:db.close_all_connections()

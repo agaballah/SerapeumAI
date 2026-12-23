@@ -137,5 +137,23 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
             assert review_ifc_solid_volume(restored,"offline",p.name,"IfcFooting")==result
             assert saved_review_currentness(restored,gd,"offline",work["run_id"])["can_export"]
             assert review_quantity_workflow(restored,gd,"offline",work["run_id"],"APPROVE","Stage review only")["decision"]=="APPROVE"
+            ctl.db=restored
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(restored,gd,work["run_id"],lambda:run_mounted_chat_query(ctl,query)["engineering_work_run"],
+                 lambda rid,decision,note:review_quantity_workflow(restored,gd,"offline",rid,decision,note))
+            pending=run_mounted_chat_query(ctl,query)["engineering_work_run"]
+            # Controlled successor of unchanged publisher model; modify one
+            # actual footing solid by a known 0.1 m and ingest as new revision.
+            d=ifcopenshell.open(str(p));footing=d.by_id(result["measured"][0]["product_step"])
+            shape=next(r for r in footing.Representation.Representations if r.RepresentationIdentifier=="Body")
+            shape.Items[0].Depth+=0.1;d.write(str(p))
+            from src.tests.test_engineering_boq_workflow import reingest
+            reingest(restored,p)
+            past=saved_review_currentness(restored,gd,"offline",work["run_id"])
+            assert past["state"]=="REVIEW_REQUIRED" and past["historical_decision"]=="APPROVE" and not past["can_export"]
+            with pytest.raises(ValueError,match="differs|revision|changed"):
+                review_quantity_workflow(restored,gd,"offline",pending["run_id"],"APPROVE","Stale revision")
+            revised=run_mounted_chat_query(ctl,query)["engineering_work_run"]
+            assert revised["state"]=="PROPOSED" and revised["result"]["computed_result"]!=work["result"]["computed_result"]
         finally:restored.close_all_connections();gd.close_all_connections()
     finally:db.close_all_connections()

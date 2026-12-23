@@ -76,6 +76,9 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         text=(email_folder/"email_draft.txt").read_text(encoding="utf-8")
         assert "To: [engineer to complete]" in text and "NOT SENT" in text and "Scope drawing notes.pdf" in text
         assert [p.text for p in Document(email_folder/"email_draft.docx").paragraphs]==text.splitlines()
+        from src.tests.review_decision_contract import assert_decisions
+        assert_decisions(db,None,work["run_id"],lambda:run_mounted_chat_query(ctl,"Create project scope report as Word and Excel.")["engineering_work_run"],
+             lambda rid,decision,note:review_scope_workflow(db,None,"offline",rid,decision,note))
         assert len(model.prompts)==before
         # A new scope source invalidates even the approved draft, rather
         # than silently reusing the old selected evidence.

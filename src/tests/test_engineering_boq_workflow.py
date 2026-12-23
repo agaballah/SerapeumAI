@@ -67,6 +67,9 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
         assert saved_review_currentness(db,None,"offline",run)["can_approve"]
         assert review_boq_workflow(db,"offline",run,"APPROVE","Synthetic evidence only")["decision"]=="APPROVE"
         assert saved_review_currentness(db,None,"offline",run)["can_save_deliverables"]
+        from src.tests.review_decision_contract import assert_decisions
+        assert_decisions(db,None,run,lambda:run_mounted_chat_query(controller(db),query)["engineering_work_run"],
+             lambda rid,decision,note:review_boq_workflow(db,"offline",rid,decision,note))
         new=run_mounted_chat_query(controller(db),query)["engineering_work_run"];assert new["state"]=="PROPOSED"
         write_boq(boq,19);reingest(db,boq)
         past=saved_review_currentness(db,None,"offline",run)

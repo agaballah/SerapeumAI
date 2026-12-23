@@ -90,6 +90,9 @@ def test_native_revision_mounted_exact_difference_review_and_holds(tmp_path):
             assert saved_review_currentness(reopened,global_db,"offline",run)["can_approve"]
             assert review_revision_workflow(reopened,"offline",run,"APPROVE","Text differences reviewed, engineering decision unresolved")["decision"]=="APPROVE"
             assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(reopened,global_db,run,lambda:run_mounted_chat_query(c,query)["engineering_work_run"],
+                 lambda rid,decision,note:review_revision_workflow(reopened,"offline",rid,decision,note,global_db=global_db))
             second=run_mounted_chat_query(c,query)["engineering_work_run"]
             assert second["state"]=="PROPOSED"
             replace(reopened,source,updated+"\nClause 5: Third issue.")
@@ -197,6 +200,9 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         assert work["result"]["decision"]=="UNRESOLVED" and work["can_govern_truth"] is False
         assert work["request_envelope"]["journey"]=="U01" and work["request_envelope"]["method_authority"]=="HOLD"
         assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Reviewed evidence only")["decision"]=="APPROVE"
+        from src.tests.review_decision_contract import assert_decisions
+        assert_decisions(db,global_db,work["run_id"],lambda:run_mounted_chat_query(c,query)["engineering_work_run"],
+             lambda rid,decision,note:review_requirement_workflow(db,global_db,"offline",rid,decision,note))
         stale=run_mounted_chat_query(c,query)["engineering_work_run"]
         refs.pin_standard("offline",selection["id"],global_db,imports[0]["standard_id"])
         with pytest.raises(ValueError,match="not selected|changed"):

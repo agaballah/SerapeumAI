@@ -140,3 +140,38 @@ def saved_review_currentness(db,global_db,project_id,run_id):
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError,sqlite3.Error) as exc:
         result.update(state="REVIEW_REQUIRED",reason=str(exc) or "Current evidence could not be verified.")
     return result
+
+
+def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,journeys,missing_message="No proposed engineering review."):
+    """Single atomic human decision path used by every saved engineering route.
+
+    Reject/Revise never promotes a result. An approval is a stage-only receipt
+    after exact currentness checks, never professional certification. One final
+    decision per run; further review requires a new request.
+    """
+    from src.application.services.engineering_context import require_same_context
+    if decision not in ("APPROVE","REJECT","REVISE") or not isinstance(note,str) or not note.strip():
+        raise ValueError("Specify review decision and reason.")
+    if db.project_id!=project_id:
+        raise ValueError("Wrong project for engineering review.")
+    with db.transaction() as conn:
+        row=conn.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
+        if not row or row[0]!="PROPOSED":
+            raise ValueError(missing_message)
+        work=json.loads(row[2])
+        if (work.get("request_envelope",{}).get("journey") not in journeys
+                or work.get("run_id")!=run_id or work.get("project_id")!=project_id
+                or work.get("state")!="PROPOSED" or work.get("can_govern_truth") is not False):
+            raise ValueError("Wrong or inconsistent saved review route.")
+        prior=conn.execute("SELECT decision FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",
+                           (project_id,run_id)).fetchone()
+        if prior and prior[0] in ("REJECT","REVISE"):
+            raise ValueError("Rejected or revision-requested work requires a new engineering request.")
+        if decision=="APPROVE":
+            validate_current_work(db,global_db,project_id,row[1],work)
+            require_same_context(conn,project_id,work["engineering_context"])
+        if prior:
+            raise ValueError("A stage decision is already recorded; start a new engineering request.")
+        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
+                     (run_id,project_id,decision,note.strip(),db._ts()))
+    return {"run_id":run_id,"decision":decision,"note":note.strip(),"can_govern_truth":False}

@@ -133,6 +133,9 @@ def test_tool_calculation_pending_human_review_and_recovery(tmp_path,monkeypatch
             result=review_quantity_workflow(reopened,global_db,"offline",run,"APPROVE","Checked conceptual tender quantity")
             assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
             assert result["decision"]=="APPROVE" and not result["can_govern_truth"]
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(reopened,global_db,run,lambda:run_mounted_chat_query(controller,query)["engineering_work_run"],
+                 lambda rid,decision,note:review_quantity_workflow(reopened,global_db,"offline",rid,decision,note))
             assert reopened.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
             # A second current source introduces a competing dimension without
             # modifying the original selected source.

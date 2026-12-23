@@ -54,6 +54,9 @@ def test_actual_inspection_and_method_statement_drafts(tmp_path):
             assert saved_review_currentness(db,global_db,"offline",work["run_id"])["can_approve"]
             assert review_site_draft(db,global_db,"offline",work["run_id"],"APPROVE","Review draft only")["decision"]=="APPROVE"
             assert export_engineering_dossier(db,global_db,"offline",work["run_id"],project_output="Deliverables")["status"]=="STAGE_REVIEW_RECORDED_NOT_CERTIFIED"
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(db,global_db,work["run_id"],lambda:run_mounted_chat_query(ctl,query)["engineering_work_run"],
+                 lambda rid,decision,note:review_site_draft(db,global_db,"offline",rid,decision,note))
             if target=="U06":ir_id=work["run_id"]
         new=root/"Variation.txt";new.write_text("Door D-01 clear width: shall be 1000 mm.",encoding="utf-8");intake(db,new)
         assert run_mounted_chat_query(ctl,ir)["engineering_work_run"]["state"]=="HOLD"

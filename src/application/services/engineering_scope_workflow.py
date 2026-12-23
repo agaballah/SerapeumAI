@@ -111,18 +111,7 @@ def validate_saved_scope(db,project_id,work):
 
 
 def review_scope_workflow(db,global_db,project_id,run_id,decision,note):
-    if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip() or db.project_id!=project_id:
-        raise ValueError("Specify current project review decision and reason.")
-    row=db.execute("SELECT state,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
-    if not row or row[0]!="PROPOSED":raise ValueError("No proposed scope review.")
-    work=json.loads(row[1])
-    if work.get("request_envelope",{}).get("journey")!="SCOPE":raise ValueError("Wrong review route.")
-    from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
-    with db.transaction() as conn:
-        if decision=="APPROVE":
-            require_approval_eligible(conn,project_id,run_id)
-            validate_current_work(db,global_db,project_id,"",work)
-            require_same_context(conn,project_id,work["engineering_context"])
-        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
-                     (run_id,project_id,decision,str(note).strip(),db._ts()))
-    return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
+    from src.application.services.engineering_review_state import record_engineering_review
+    return record_engineering_review(db,global_db,project_id,run_id,decision,note,
+                                     journeys=('SCOPE',),missing_message='No proposed scope review.')
+
