@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from src.application.services.project_readiness import read_intake_readiness
@@ -14,7 +16,45 @@ def _mentioned(query, value):
     return re.search(r"(?<![\w./-])" + re.escape(value) + r"(?![\w/-]|\.[\w])", query) is not None
 
 
-def explicit_project_source_hold(db, project_id, root, query, observed_paths=()):
+_PROJECT_SOURCE_SCOPE=ContextVar("explicit_project_source_scope",default=())
+_REFERENCE_SOURCE_SCOPE=ContextVar("explicit_reference_source_scope",default=())
+
+@contextmanager
+def explicit_source_scope(paths, reference_paths=()):
+    token=_PROJECT_SOURCE_SCOPE.set(tuple(paths))
+    reference_token=_REFERENCE_SOURCE_SCOPE.set(tuple(reference_paths))
+    try:yield
+    finally:
+        _REFERENCE_SOURCE_SCOPE.reset(reference_token)
+        _PROJECT_SOURCE_SCOPE.reset(token)
+
+def current_explicit_source_scope():
+    return _PROJECT_SOURCE_SCOPE.get()
+
+def current_explicit_reference_scope():
+    return _REFERENCE_SOURCE_SCOPE.get()
+
+def selected_reference_source_paths(db,global_db,project_id):
+    """Only exact project-selected reference source names may be in scope."""
+    if global_db is None:return ()
+    import json
+    from src.reference_service.reference_manager import ReferenceManager
+    manager=ReferenceManager(db)
+    active=manager.get_active(project_id)
+    if not active or (active.get("meta") or {}).get("project_id")!=project_id:return ()
+    out=[]
+    for item in active.get("items",[]):
+        if item.get("type")!="standard" or item.get("status")!="SELECTED":continue
+        row=global_db.get_standard(item["standard_id"])
+        if not row:continue
+        try:meta=json.loads(row.get("meta") or "{}")
+        except (TypeError,ValueError):continue
+        if meta.get("source_path") and all(meta.get(k)==item.get(k) for k in ("source_sha256","edition","file_version_id","region","publisher")):
+            out.append(meta["source_path"])
+    return tuple(out)
+
+def explicit_project_source_hold(db, project_id, root, query, observed_paths=(), *, resolved_paths=None,
+                                 reference_sources=(), resolved_reference_paths=None):
     """Check exact current bytes in the background request thread.
 
     General references are not looked up here. The only candidates are paths
@@ -28,6 +68,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=())
         "SELECT abs_path FROM documents WHERE project_id=?", (project_id,)
     ) if row[0])
     groups = {}
+    known_mentions=[]
     for name in paths:
         path = Path(name)
         try:
@@ -35,10 +76,35 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=())
         except ValueError:
             continue
         short = path.name.casefold()
+        explicit_absolute=_mentioned(query,path.as_posix().casefold())
         explicit_relative = len(relative.parts)>1 and _mentioned(query,relative.as_posix().casefold())
-        if explicit_relative or _mentioned(query,short):
+        if explicit_absolute or explicit_relative or _mentioned(query,short):
+            value=path.as_posix().casefold() if explicit_absolute else relative.as_posix().casefold() if explicit_relative else short
+            known_mentions.extend(m.span() for m in re.finditer(r"(?<![\w./-])"+re.escape(value)+r"(?![\w/-]|\.[\w])",query))
             matches = groups.setdefault(short, [])
-            matches.append((path,relative,explicit_relative))
+            matches.append((path,relative,explicit_absolute or explicit_relative))
+    chosen_references=[]
+    reference_names={}
+    for path in reference_sources:
+        short=str(path).replace("\\","/").rsplit("/",1)[-1].casefold()
+        if _mentioned(query,short):
+            reference_names.setdefault(short,[]).append(path)
+            known_mentions.extend(m.span() for m in re.finditer(r"(?<![\w./-])"+re.escape(short)+r"(?![\w/-]|\.[\w])",query))
+    for short,matched in reference_names.items():
+        if len(matched)>1 or short in groups:
+            return "Several selected project/reference files share this name. Select the exact source: "+short
+        chosen_references.extend(matched)
+    if resolved_reference_paths is not None:resolved_reference_paths.extend(chosen_references)
+    # An explicit unknown file cannot be answered from another file.
+    # Remove only already matched exact names before looking for missing ones.
+    from src.application.services.project_intake import SOURCE_EXTENSIONS
+    residual=list(query)
+    for lo,hi in known_mentions:residual[lo:hi]=" "*(hi-lo)
+    remaining="".join(residual)
+    extensions="|".join(sorted((re.escape(x[1:]) for x in SOURCE_EXTENSIONS),key=len,reverse=True))
+    unknown=re.search(r'(?<![\w./-])(?:[^\s"\'<>]+|["\'][^"\'\r\n]+)\.(?:'+extensions+r')(?![\w/-]|\.[\w])',remaining,re.I)
+    if unknown:
+        return "The explicitly named source is not in the current project: "+unknown.group(0).strip("\"'")+". Open or select the exact project file or pinned reference before asking."
     chosen = {}
     for matches in groups.values():
         scoped = [m for m in matches if m[2]] or matches
@@ -77,4 +143,5 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=())
             "needs_visual": "waiting for visual processing", "unsupported": "not supported",
         }
         return f"Project source is {labels.get(source.state, 'not ready')}: {path}."
+    if resolved_paths is not None:resolved_paths.extend(exact)
     return None

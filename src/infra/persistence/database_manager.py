@@ -902,7 +902,8 @@ class DatabaseManager:
                 )
 
     def search_current_evidence(self, query: str, project_id: Optional[str] = None,
-                                limit: int = 6, native_only: bool = False, scope_documents: bool = False) -> List[Dict[str, Any]]:
+                                limit: int = 6, native_only: bool = False, scope_documents: bool = False,
+                                source_paths=None) -> List[Dict[str, Any]]:
         """FTS retrieval scoped to an exact current, archived file version.
 
         Unbound migrated blocks and still-pending/cross-project revisions
@@ -929,6 +930,11 @@ class DatabaseManager:
                WHERE d.project_id=?
                  AND fv.archive_relpath IS NOT NULL AND er.status IN ('SUCCESS','PARTIAL')"""
         params=[project_id]
+        if source_paths is not None:
+            exact=tuple(dict.fromkeys(map(str,source_paths)))
+            if not exact:return []
+            sql+=" AND fv.source_path IN ("+",".join("?" for _ in exact)+")"
+            params.extend(exact)
         if scope_documents:
             patterns=("%scope%", "%نطاق%", "%مجال الأعمال%", "%مجال العمل%", "%contract particulars%", "%addendum%", "%addenda%", "%ملحق%")
             sql+=" AND ("+" OR ".join("LOWER(d.file_name) LIKE ?" for _ in patterns)+")"
