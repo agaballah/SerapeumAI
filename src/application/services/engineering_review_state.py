@@ -66,6 +66,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         root=Path(db.root_dir).resolve();p=root/work["result"]["workbook"]["relative_path"]
         if not p.resolve().is_relative_to(root) or not p.is_file() or sha256_file(p)!=work["result"]["workbook"]["sha256"]:
             raise ValueError("Separate verified BOQ workbook is missing or changed.")
+    elif journey in ("U06","U07"):
+        from src.application.services.engineering_site_draft_workflow import validate_saved_site_draft
+        validate_saved_site_draft(db,global_db,project_id,query,work)
     elif journey=="SCOPE":
         from src.application.services.engineering_scope_workflow import validate_saved_scope
         validate_saved_scope(db,project_id,work)

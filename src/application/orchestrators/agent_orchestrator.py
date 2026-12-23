@@ -136,6 +136,9 @@ class AgentOrchestrator:
         Step 4: Conflict disclosure
         Step 5: LLM narrates from certified context first
         """
+        from src.application.services.engineering_site_draft_workflow import site_draft_intent,run_site_draft
+        if site_draft_intent(query):
+            return run_site_draft(self.db,self.global_db,project_id,query)
         from src.application.services.engineering_scope_workflow import scope_report_intent,run_scope_report
         if scope_report_intent(query):
             return run_scope_report(self.db,self.global_db,project_id,query)

@@ -173,6 +173,7 @@ class ReviewOfficeArtifacts:
         ("Review and lineage", ("review","revision_of","continuation_of")),
         ("Clarification draft", ("clarification",)),
         ("Email draft", ("email_draft",)),
+        ("Site draft", ("site_draft",)),
     )
     _MAX_ROWS=10000
     _MAX_CHARS=2_000_000
@@ -302,7 +303,7 @@ class ReviewOfficeArtifacts:
                     raise ValueError("Excel review read-back differs from saved evidence.")
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
-        for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx")):
+        for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue
             # The correspondence is a separate, editable unissued draft;
@@ -321,7 +322,7 @@ class ReviewOfficeArtifacts:
                     draft.add_heading(line,level=1)
                 else:
                     draft.add_paragraph(line)
-            draft.core_properties.title="Draft technical clarification — not issued" if draft_field=="clarification" else "Email draft — not sent"
+            draft.core_properties.title=("Draft technical clarification — not issued" if draft_field=="clarification" else "Email draft — not sent" if draft_field=="email_draft" else lines[0])
             draft.core_properties.author="SerapeumAI"
             output=BytesIO();draft.save(output)
             data=cls._zip_normalize(output.getvalue())

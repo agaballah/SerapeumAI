@@ -25,8 +25,8 @@ def open_procedure_panel(parent,controller):
     form=ctk.CTkFrame(dlg)
     form.pack(fill="x",padx=12,pady=4)
     form.grid_columnconfigure(1,weight=1)
-    targets={"Ethics":"ETHICS","Practice":"PRACTICE","Requirement":"U01","Revision":"U02","Quantities":"U03","BOQ":"U04","Programme":"U05"}
-    target=ctk.CTkSegmentedButton(form,values=list(targets))
+    targets={"Ethics":"ETHICS","Practice":"PRACTICE","Requirement":"U01","Revision":"U02","Quantities":"U03","BOQ":"U04","Programme":"U05","Inspection request":"U06","Method statement":"U07"}
+    target=ctk.CTkComboBox(form,values=list(targets),state="readonly")
     source_frame=ctk.CTkFrame(form)
     source=tk.Listbox(source_frame,height=3,exportselection=False,bg="#232323",fg="white",selectmode="browse")
     source.pack(side="left",fill="both",expand=True)

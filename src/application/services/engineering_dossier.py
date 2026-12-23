@@ -102,6 +102,8 @@ def _rows(packet):
         rows.append(["clarification","draft",_literal(packet["clarification"])])
     if packet.get("email_draft"):
         rows.append(["email_draft","draft",_literal(packet["email_draft"])])
+    if packet.get("site_draft"):
+        rows.append(["site_draft","draft",_literal(packet["site_draft"])])
     return rows
 
 def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=None,clarification=False,email_draft=False):
@@ -125,6 +127,9 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
+    if envelope["journey"] in ("U06","U07"):
+        packet["site_draft"]=work["result"]["draft_text"]
+        packet["site_draft_filename"]="inspection_request" if envelope["journey"]=="U06" else "method_statement"
     if work.get("geometry_basis") is not None:
         packet["geometry_basis"]=work["geometry_basis"]
     if work.get("project_source_review") is not None:
@@ -183,6 +188,12 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
             if not draft.is_file() or is_link(draft) or draft.read_bytes()!=content:
                 raise ValueError("Email draft differs from saved evidence.")
             hashes["email_draft.txt"]=hashlib.sha256(content).hexdigest()
+        if packet.get("site_draft"):
+            name=packet["site_draft_filename"]+".txt"
+            draft=path/name;content=packet["site_draft"].encode("utf-8")
+            if not draft.is_file() or is_link(draft) or draft.read_bytes()!=content:
+                raise ValueError("Site draft differs from saved evidence.")
+            hashes[name]=hashlib.sha256(content).hexdigest()
         return {"relative_path":path.relative_to(root).as_posix(),"status":packet["status"],"sha256":hashes}
     def revalidate(conn):
         _current(db,global_db,project_id,row[1],work)
@@ -204,6 +215,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
             (temp/"clarification.txt").write_bytes(packet["clarification"].encode("utf-8"))
         if email_draft:
             (temp/"email_draft.txt").write_bytes(packet["email_draft"].encode("utf-8"))
+        if packet.get("site_draft"):
+            (temp/(packet["site_draft_filename"]+".txt")).write_bytes(packet["site_draft"].encode("utf-8"))
         check(temp)
         with db.transaction() as conn:
             revalidate(conn)

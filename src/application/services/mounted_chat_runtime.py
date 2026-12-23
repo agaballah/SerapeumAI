@@ -15,7 +15,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_quantity_workflow import calculation_intent
     from src.application.services.engineering_dossier import saved_review_export_intent
     from src.application.services.engineering_scope_workflow import scope_report_intent
-    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent))
+    from src.application.services.engineering_site_draft_workflow import site_draft_intent
+    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
     """

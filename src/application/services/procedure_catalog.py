@@ -48,6 +48,18 @@ PROCEDURES={
         "outputs":["Activity/WBS review, dependency and calendar/float evidence, findings"],
         "checks":["Preserve unknown values","Check source calendar/relationship and duration units","No fabricated critical path"],
         "holds":["Unknown float/calendar","Missing predecessor or invalid source revision"]},
+ "U06":{**BASE,"title":"Inspection request draft","purpose":"Prepare an unissued inspection request for identified work",
+        "inputs":["Current construction context","Engineer-supplied item and location","Exact current project requirement","Adopted inspection procedure and practice/ethics sources"],
+        "tools":["Current evidence search","Selected method lookup","Separate draft output"],
+        "outputs":["Unissued inspection request with source requirements and unresolved fields"],
+        "checks":["Exact current item and method evidence","No assertion of work readiness or acceptance"],
+        "holds":["Missing/conflicting project evidence, method, location or context","Inspection status requires engineer confirmation"]},
+ "U07":{**BASE,"title":"Method statement draft","purpose":"Prepare a source-backed unissued method statement for identified work",
+        "inputs":["Current engineering context","Engineer-supplied item and location","Exact project requirement","Adopted method and practice/ethics sources"],
+        "tools":["Current evidence search","Selected method lookup","Separate draft output"],
+        "outputs":["Draft method statement with exact project and method excerpts and open fields"],
+        "checks":["No invented sequence, equipment, hazards, tests or acceptance criteria","Engineer checks actual applicability"],
+        "holds":["Missing/conflicting source evidence or adopted method","Work sequence, safety, resources and approval require engineer verification"]},
 }
 POLICY_TARGETS={"ETHICS":"Professional ethics source","PRACTICE":"Code of Practice source"}
 TARGETS=(*POLICY_TARGETS,*PROCEDURES)

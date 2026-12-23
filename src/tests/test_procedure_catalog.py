@@ -9,7 +9,7 @@ from src.application.services.engineering_context import set_engineering_context
 from src.application.services.procedure_catalog import adopt,status,resolve_reference_roles,PROCEDURES,POLICY_TARGETS
 
 
-def test_project_policy_and_all_five_method_bindings(tmp_path):
+def test_project_policy_and_all_method_bindings(tmp_path):
     project=DatabaseManager(str(tmp_path/"project"),project_id="A")
     project.upsert_project(project_id="A",name="A",root=str(tmp_path))
     global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
@@ -66,9 +66,9 @@ def test_project_policy_and_all_five_method_bindings(tmp_path):
         project.close_all_connections()
         project=DatabaseManager(str(tmp_path/"project"),project_id="A")
         assert status(project,global_db,"A","U03")["state"]=="HOLD"
-        assert project.execute("SELECT COUNT(*) FROM engineering_procedure_bindings").fetchone()[0]==8
+        assert project.execute("SELECT COUNT(*) FROM engineering_procedure_bindings").fetchone()[0]==len(PROCEDURES)+3
         assert project.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
-        print("PROCEDURE_BINDING: 5 internal templates, ethics/practice/method exact sources, no unapproved/wrong type, revision and context holds, persisted history")
+        print("PROCEDURE_BINDING: all internal templates, ethics/practice/method exact sources, no unapproved/wrong type, revision and context holds, persisted history")
     finally:
         project.close_all_connections()
         global_db.close_all_connections()

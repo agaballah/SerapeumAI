@@ -502,7 +502,7 @@ class ChatPage(BasePage):
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
-            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","SCOPE") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         elif sender == "Serapeum" and engineering_work_run:
             from src.application.services.engineering_dossier import can_draft_clarification
@@ -604,6 +604,9 @@ class ChatPage(BasePage):
             elif journey=="U04":
                 from src.application.services.engineering_boq_workflow import review_boq_workflow
                 result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
+            elif journey in ("U06","U07"):
+                from src.application.services.engineering_site_draft_workflow import review_site_draft
+                result=review_site_draft(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
             elif journey=="SCOPE":
                 from src.application.services.engineering_scope_workflow import review_scope_workflow
                 result=review_scope_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
@@ -792,7 +795,7 @@ class ChatPage(BasePage):
                 button=ctk.CTkButton(box,text=text,state="disabled",command=command)
                 button.pack(anchor="w",padx=8,pady=5)
                 controls.append((button,permission))
-            if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
+            if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
                 add_control("Export dossier","can_export",lambda r=run:self._export_engineering_dossier(r,parent=window))
                 add_control("Save draft to Working","can_save_working",lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window))
                 add_control("Save to Deliverables","can_save_deliverables",lambda r=run:self._export_engineering_dossier(r,project_output="Deliverables",parent=window))
@@ -809,7 +812,7 @@ class ChatPage(BasePage):
                 def review_and_check(action,r):
                     self._review_engineering_run(r,action)
                     request_check(r["run_id"])
-                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","SCOPE") else "Approve stage quantity"
+                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"
                 add_control(label,"can_approve",lambda r=run:review_and_check("APPROVE",r))
                 for label,action in (("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:review_and_check(a,r)).pack(side="left",padx=4,pady=6)
