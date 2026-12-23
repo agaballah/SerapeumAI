@@ -178,14 +178,27 @@ jobs:
           New-Item -ItemType Directory -Force native_readers | Out-Null
           Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe native_readers/
           $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python -m pytest -q src/tests/test_native_reader_integration.py::test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback
+          if ($LASTEXITCODE -ne 0) { throw 'DWG fail-closed behavior failed' }
           python tools/materialize_successor_native.py successor-dwg --dwg-only
           if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG source acquisition failed' }
           python tools/run_successor_operation.py --corpus successor-dwg --work successor-dwg-operation --extension .dwg
           if ($LASTEXITCODE -ne 0) { throw 'DWG actual intake failed' }
           $rows=Get-Content -Raw successor-dwg-operation/operation-results.json | ConvertFrom-Json
-          if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'DWG operation or restore failed' }
+          if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'DWG isolated operation or restore failed' }
           python -m tools.benchmark_successor_native --corpus successor-dwg --work successor-dwg-operation --output successor-dwg-operation/independent-metrics.json --dwg-only
           if ($LASTEXITCODE -ne 0) { throw 'Detailed DWG source metric extraction failed' }
+          $metrics=(Get-Content -Raw successor-dwg-operation/independent-metrics.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            if ($case.derived_modelspace_identity) {
+              foreach ($metric in @($case.derived_modelspace_identity,$case.derived_geometry)) {
+                if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "Isolated DWG geometry regression: $($case.file)" }
+              }
+              if (!$case.units_match) { throw "Isolated DWG unit regression: $($case.file)" }
+            } elseif (@($case.publisher_property_checks.PSObject.Properties | Where-Object { !$_.Value }).Count) {
+              throw "Isolated DWG publisher property regression: $($case.file)"
+            }
+          }
       - name: Qualify real DWG reader inside capability-free Windows AppContainer
         if: contains(github.event.head_commit.message, '[reader-appcontainer-dwg]')
         shell: pwsh

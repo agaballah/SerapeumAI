@@ -48,6 +48,25 @@ def test_native_reader_timeout_malformed_hold(tmp_path):
             result=NativeRvtExtractor().extract(str(src))
             assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY" and not result.records
 
+def test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback(tmp_path):
+    source=tmp_path/"source.dwg"
+    helper=tmp_path/"reader.exe"
+    source.write_bytes(b"DWG source")
+    helper.write_bytes(b"trusted helper")
+    before=sha256_file(source)
+    with patch("src.engine.extractors.native_reader.helper_for",return_value=helper), \
+         patch("src.engine.extractors.native_reader._dwg_isolation_required",return_value=True), \
+         patch("src.infra.services.windows_dwg_isolation.run_dwg",side_effect=RuntimeError("isolation unavailable")) as isolated, \
+         patch("subprocess.run") as unrestricted:
+        result=NativeDwgExtractor().extract(str(source))
+        assert isolated.call_count==1
+        unrestricted.assert_not_called()
+    assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY"
+    assert result.metadata["native_reader_pending"]
+    assert "no unrestricted fallback" in result.metadata["coverage_holds"][0]
+    assert not result.records and sha256_file(source)==before
+
+
 @pytest.mark.skipif(not os.environ.get("SERAPEUM_NATIVE_FIXTURES"),reason="Optional real native reader fixtures")
 def test_real_native_worker_derivative_preserves_original_and_recovery(tmp_path):
     import shutil
@@ -81,6 +100,7 @@ def test_real_native_worker_derivative_preserves_original_and_recovery(tmp_path)
         assert not db.execute("SELECT 1 FROM ifc_elements").fetchone()
         assert not db.execute("SELECT 1 FROM facts").fetchone()
         if kind=="dwg":
+            assert info["reader_diagnostics"]["process_isolation"]==("WINDOWS_APPCONTAINER" if os.name=="nt" else "MINIMAL_ENVIRONMENT_ONLY")
             import ezdxf
             expected=dxf_fingerprint(ezdxf.readfile(fixtures/"sample-bracket.dxf"))
             actual=dxf_fingerprint(ezdxf.readfile(derived))

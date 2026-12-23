@@ -29,6 +29,9 @@ def helper_for(extension):
         return None
     return candidate.resolve()
 
+def _dwg_isolation_required(kind):
+    return kind=="dwg" and os.name=="nt"
+
 def available(extension):
     return helper_for(extension) is not None
 
@@ -65,11 +68,15 @@ class NativeReaderExtractor(BaseExtractor):
         helper=helper_for(ext)
         if not helper:
             return _hold(ext,"Optional local native reader not installed",pending=True)
+        isolated_dwg=_dwg_isolation_required(self.kind)
         source_digest=sha256_file(source)
         helper_digest=sha256_file(helper)
         try:
             with tempfile.TemporaryDirectory(prefix="native-read-") as folder:
                 base=Path(folder)
+                if isolated_dwg:
+                    base=base/"work"
+                    base.mkdir()
                 # Normalize suffix for the bounded native helper; this is
                 # already a verified disposable copy, never the project original.
                 ext_out=".dxf" if self.kind=="dwg" else ".ifc"
@@ -83,13 +90,21 @@ class NativeReaderExtractor(BaseExtractor):
                 if self.kind=="rvt":
                     argv.append(str(raw))
                 try:
-                    flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
-                    from src.infra.services.reader_process_environment import reader_environment
-                    subprocess.run(argv,cwd=str(base),env=reader_environment(helper,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
-                    if not output.is_file() or output.is_symlink() or output.stat().st_size>MAX_OUTPUT_BYTES:
+                    if isolated_dwg:
+                        from src.infra.services.windows_dwg_isolation import run_dwg
+                        try:
+                            run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
+                        except Exception as exc:
+                            return _hold(ext,"Windows isolated DWG reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],pending=True)
+                    else:
+                        flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
+                        from src.infra.services.reader_process_environment import reader_environment
+                        subprocess.run(argv,cwd=str(base),env=reader_environment(helper,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
+                    # Never adopt a reparse-point output from an untrusted parser.
+                    if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),"st_file_attributes",0)&0x400) or output.stat().st_size>MAX_OUTPUT_BYTES:
                         return _hold(ext,"Native reader did not produce a bounded derivative")
-                    if sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
+                    if not local_input.is_file() or local_input.is_symlink() or (getattr(local_input.lstat(),"st_file_attributes",0)&0x400) or sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
                         return _hold(ext,"Reader unexpectedly modified its disposable input")
                     data=[]
                     if self.kind=="dwg":
@@ -108,6 +123,7 @@ class NativeReaderExtractor(BaseExtractor):
                             # original DWG handle equivalence is not asserted.
                             data.append((str(record.get("handle","")),rec["type"],record))
                         diagnostics={"modelspace_entity_counts":counts,"units_insunits":int(doc.header.get("$INSUNITS",0)),
+                            "process_isolation":"WINDOWS_APPCONTAINER" if isolated_dwg else "MINIMAL_ENVIRONMENT_ONLY",
                             "derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
                             "record_cap_reached":len(parsed.records)>MAX_RECORDS}
                         reader="acadrust"
@@ -192,7 +208,8 @@ class NativeReaderExtractor(BaseExtractor):
                         "identity_kind":"DERIVATIVE_HANDLE" if self.kind=="dwg" else "REVIT_ELEMENT_ID",
                         "reader_diagnostics":diagnostics,"coverage_holds":holds,"quantity_status":"NO_CERTIFIED_TAKEOFF"})
                 finally:
-                    local_input.chmod(0o644)
+                    if local_input.is_file() and not local_input.is_symlink() and not (getattr(local_input.lstat(),"st_file_attributes",0)&0x400):
+                        local_input.chmod(0o644)
         except subprocess.TimeoutExpired:
             return _hold(ext,"Native reader timed out at 120 seconds")
         except Exception as exc:

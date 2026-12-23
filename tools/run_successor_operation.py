@@ -78,6 +78,7 @@ def fields(db,ext,vid,meta,counts,source):
     if ext in {".dwg",".rvt",".rfa"}:
         out["required_information"]="Native-derived engineering element/geometry records, review-only, original/derivative digest retained."
         out["derivative_sha256"]=meta.get("derivative_sha256")
+        out["process_isolation"]=(meta.get("reader_diagnostics") or {}).get("process_isolation")
         return count("native_reader_records")>0 and bool(out["derivative_sha256"]),out
     if ext==".mpp":
         out["record_kinds"]={r[0]:r[1] for r in db.execute("SELECT record_kind,COUNT(*) FROM mspdi_records WHERE file_version_id=? GROUP BY record_kind",(vid,))}
