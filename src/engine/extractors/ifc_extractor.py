@@ -224,12 +224,10 @@ class IFCExtractor(BaseExtractor):
             digest = sha256_file(source)
             with tempfile.TemporaryDirectory(prefix="ifc-read-") as temp:
                 output = Path(temp) / "records.json"
-                # No PATH lookup, project-controlled executable, inherited Python
-                # import paths, network, or access to the project database.
-                env = {k:v for k,v in os.environ.items()
-                       if not k.upper().startswith(("PYTHON","_PYI"))}
-                env["PATH"] = str(base) + os.pathsep + str(Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32")
-                env["PYTHONNOUSERSITE"] = "1"
+                # No project-controlled executable or inherited interpreter
+                # options/credentials. This environment is NOT OS isolation.
+                from src.infra.services.reader_process_environment import reader_environment
+                env=reader_environment(python,temp)
                 args = [str(python), "-I", str(runner), str(source), str(output)]
                 logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
                 # PyInstaller alters DLL lookup on Windows. The independent

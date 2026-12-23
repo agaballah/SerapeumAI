@@ -1,4 +1,4 @@
-name: Qwen 9B real programme multi-step review-to-output and stale refusal
+name: Qwen 9B selected app-owned managed runtime source proof
 on:
   workflow_dispatch:
   push:
@@ -17,7 +17,7 @@ jobs:
         include:
           - id: qwen35-9b
             file: Qwen3.5-9B-Q4_K_M.gguf
-            url: https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf
+            url: https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/d9006465af6fc714af653e381fbfa55ead5af84b/Qwen3.5-9B-Q4_K_M.gguf
             digest: cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13
     env:
       SERAPEUM_TEST_MODEL_ID: ${{ matrix.id }}
@@ -33,7 +33,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/${{ matrix.file }}
           key: ${{ matrix.id }}-q4km-${{ matrix.digest }}
-      - name: Prepare local-only runtime and pinned public sample model
+      - name: Stage exact selected source runtime and notices (no installer)
         shell: pwsh
         run: |
           python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
@@ -41,75 +41,32 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
           curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne '60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f') { throw "Pinned CPU runtime unavailable or digest mismatch" }
-          $bin = Join-Path $env:RUNNER_TEMP 'llama-win-cpu-pinned'
-          Expand-Archive $zip $bin
-          $server = Get-ChildItem $bin -Filter llama-server.exe -Recurse | Select-Object -First 1
-          if (!$server) { throw "Verified archive lacked llama-server.exe" }
-          "SERAPEUM_TEST_MODEL_EXE=$($server.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $model = Join-Path $env:RUNNER_TEMP '${{ matrix.file }}'
           if (!(Test-Path $model)) {
             curl.exe -fL --retry 2 --max-time 900 '${{ matrix.url }}' -o $model
             if ($LASTEXITCODE -ne 0) { throw "Model download failed" }
           }
           if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '${{ matrix.digest }}') { throw "Model digest mismatch" }
-          "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $env:SERAPEUM_P6_PUBLIC_BEFORE = Join-Path $env:RUNNER_TEMP 'PredecessorCalendar.xer'
-          $env:SERAPEUM_P6_PUBLIC_AFTER = Join-Path $env:RUNNER_TEMP 'SuccessorCalendar.xer'
-          $upstream = 'https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data'
-          curl.exe -fL --retry 2 --max-time 40 "$upstream/PredecessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_BEFORE
-          if ($LASTEXITCODE -ne 0) { throw "Pinned before programme download failed" }
-          curl.exe -fL --retry 2 --max-time 40 "$upstream/SuccessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_AFTER
-          if ($LASTEXITCODE -ne 0) { throw "Pinned after programme download failed" }
-          "SERAPEUM_P6_PUBLIC_BEFORE=$env:SERAPEUM_P6_PUBLIC_BEFORE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "SERAPEUM_P6_PUBLIC_AFTER=$env:SERAPEUM_P6_PUBLIC_AFTER" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Run real model via mounted production path
+          $root=Join-Path $env:RUNNER_TEMP 'selected-runtime-source-proof'
+          $dest=Join-Path $root 'managed_runtime'
+          python scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/qwen35-9b-candidate/qwen-LICENSE $dest --profile qwen35-9b --quantization-notice packaging/third_party/qwen35-9b-candidate/quantization-README.md
+          if ($LASTEXITCODE -ne 0) { throw "Exact selected staging failed" }
+          "SERAPEUM_SELECTED_RUNTIME_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $source=Join-Path $env:RUNNER_TEMP 'cequal-w2-case-study.docx'
+          curl.exe -fL --max-time 60 'https://raw.githubusercontent.com/EcohydrologyTeam/CE-QUAL-W2-Workshop-2024/5234748499d8dcc53cb0de409793ce4bd3bf6b85/Case%20Studies/2.02_2.04_Case%20Study%20Walk%20Through%20Docs.docx' -o $source
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $source -Algorithm SHA256).Hash -ne '8bcbc9c9c282cb7467935f8095d4ec1bde5a26e7eb46569dd6f4b7f8edabc121') { throw 'Pinned public engineering document unavailable or changed' }
+          "SERAPEUM_PUBLIC_MODEL_DOCX=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify actual app-owned selected runtime or explicit resource hold
         shell: pwsh
         env:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
         run: |
-          $endpoint = 'http://127.0.0.1:19492'
-          $runtime = Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', 'startup-verified-local-smoke', '--host', '127.0.0.1', '--port', '19492', '-ngl', '0', '-c', '8192', '-t', '4', '--reasoning', 'off') -PassThru -RedirectStandardOutput runtime.stdout.log -RedirectStandardError runtime.stderr.log
-          try {
-            $ready = $false
-            for ($i = 0; $i -lt 90; $i++) {
-              if ($runtime.HasExited) { throw "Runtime exited at startup: $($runtime.ExitCode)" }
-              try { $ready = ((Invoke-RestMethod "$endpoint/health" -TimeoutSec 2).status -eq 'ok') } catch {}
-              if ($ready) { break }
-              Start-Sleep -Seconds 2
-            }
-            if (!$ready) { throw "Local CPU runtime health deadline exceeded" }
-            $inventory = Invoke-RestMethod "$endpoint/v1/models" -TimeoutSec 5
-            if ($inventory.data.id -notcontains 'startup-verified-local-smoke') { throw "Unexpected served model identity" }
-            $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
-            $env:SERAPEUM_LM_STUDIO_URL = $endpoint
-            $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_real_public_schedule_model.py --junitxml=local-model-evidence.xml
-            if ($LASTEXITCODE -ne 0) { throw "Genuine engineering source or mixed-object acceptance failed" }
-          } finally {
-            if (!$runtime.HasExited) {
-              $proc = Get-Process -Id $runtime.Id
-              [pscustomobject]@{
-                model=$env:SERAPEUM_TEST_MODEL_ID
-                peak_working_set_bytes=$proc.PeakWorkingSet64
-                peak_paged_memory_bytes=$proc.PeakPagedMemorySize64
-                host_physical_memory_bytes=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
-                cpu_threads=4
-                context_tokens=8192
-              } | ConvertTo-Json | Set-Content runtime-memory.json
-              Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue
-            }
-            if (Test-Path runtime.stderr.log) { Get-Content runtime.stderr.log -Tail 100 }
-          }
+          python -m pytest -v -s --tb=short src/tests/test_real_managed_coordinator.py src/tests/test_managed_runtime.py --junitxml=managed-profile-evidence.xml
+          if ($LASTEXITCODE -ne 0) { throw "Selected app-owned runtime proof failed" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coordinator-comparison-${{ matrix.id }}
-          path: |
-            local-model-evidence.xml
-            hard-model-evidence.xml
-            hard-coordinator-results.json
-            runtime.stdout.log
-            runtime.stderr.log
-            runtime-memory.json
+          name: selected-managed-runtime-evidence
+          path: managed-profile-evidence.xml
           retention-days: 3

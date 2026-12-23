@@ -4,3 +4,6 @@
 # Keep the exact upstream CPU runtime/model license bytes on Windows checkout.
 /packaging/third_party/managed-runtime-candidate/llama-LICENSE text eol=lf
 /packaging/third_party/managed-runtime-candidate/qwen-LICENSE text eol=lf
+# Preserve original Qwen3.5 license (CRLF) and community attribution (LF), byte for byte.
+/packaging/third_party/qwen35-9b-candidate/qwen-LICENSE -text
+/packaging/third_party/qwen35-9b-candidate/quantization-README.md -text

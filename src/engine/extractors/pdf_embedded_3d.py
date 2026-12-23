@@ -43,7 +43,8 @@ def _json(data):
 
 def _run(helper,source,target,max_output):
     start=time.monotonic()
-    proc=subprocess.Popen([str(helper),source.name,target.name],cwd=source.parent,stdin=subprocess.DEVNULL,
+    from src.infra.services.reader_process_environment import reader_environment
+    proc=subprocess.Popen([str(helper),source.name,target.name],cwd=source.parent,env=reader_environment(helper,source.parent),stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     try:
         while proc.poll() is None:

@@ -84,7 +84,8 @@ class NativeReaderExtractor(BaseExtractor):
                     argv.append(str(raw))
                 try:
                     flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
-                    subprocess.run(argv,cwd=str(base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                    from src.infra.services.reader_process_environment import reader_environment
+                    subprocess.run(argv,cwd=str(base),env=reader_environment(helper,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
                     if not output.is_file() or output.is_symlink() or output.stat().st_size>MAX_OUTPUT_BYTES:
                         return _hold(ext,"Native reader did not produce a bounded derivative")

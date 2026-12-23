@@ -14,6 +14,8 @@
 
 The [hosted isolated installer proof](https://github.com/agaballah/SerapeumAI/actions/runs/51055882748/job/157642252891) verifies refusal over an occupied folder and a scoped uninstall that preserves project files and app state. The candidate does not perform a full cleanup: it deliberately retains internal components, managed-runtime payload if present, and project data. Never manually delete project folders as part of uninstall. The owner-only trial does not authorize redistribution outside the approved scope.
 
+For the selected coordinator development profile, the verified runtime starts only if the pre-staged exact Qwen3.5-9B Q4_K_M asset and two model notices match their pins, and at least 11 GiB of RAM is currently available. This is a conservative startup check based on the hosted testing footprint, not a hardware certification. On insufficient memory, the application opens for local document review without inference, and shows the reason. Close other applications and restart SerapeumAI if you want to retry. Do not install another provider or download a model to bypass the hold. The previously delivered trial uses its separate pinned small model; no silent update or new installer is implied.
+
 ## Source development
 
 Use the [developer test bootstrap](docs/internal/DEVELOPER_TEST_BOOTSTRAP.md) and candidate workflow dependency lane for the checkout. `python run.py` from the repository root starts the source app once its dependencies are installed; it neither builds nor approves an EXE. Development setup is not a trial instruction.

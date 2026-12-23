@@ -192,8 +192,9 @@ class MPXJWrapper(BaseExtractor):
                 output=base/"schedule.xml"
                 # Java reads the verified disposable original copy only.
                 cp=os.pathsep.join((str(classes),str(lib/"*")))
+                from src.infra.services.reader_process_environment import reader_environment
                 subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
-                    cwd=temp,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                    cwd=temp,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                     creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
                     timeout=120,check=True)
                 if not output.is_file() or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
