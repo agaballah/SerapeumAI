@@ -34,6 +34,7 @@ def test_exact_cad_edges_and_missing_units(tmp_path):
         assert not result["engineering_element_verified"]
         ctl=SimpleNamespace(db=db,active_project_id="offline",orchestrator=None)
         response=run_mounted_chat_query(ctl,f'Find parallel edges in "Plan.dxf" handle {anchor.dxf.handle} edge 1')
+        assert response["output_classification"]["category"]=="PROVISIONAL_CALCULATION" and not response["output_classification"]["can_govern_truth"]
         assert response["cad_edge_review"]==result and response["citations"][0]["file_version_id"]==result["file_version_id"]
         with pytest.raises(ValueError,match="insertion units"):
             review_cad_edges(db,"offline",unitless.name,anchor.dxf.handle)

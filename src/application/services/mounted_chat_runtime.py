@@ -188,6 +188,22 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
                     result={"answer":"Selected source revision changed during task interpretation; retry.","mode":"refused","citations":[],
                             "compliance_status":"PROJECT_SOURCE_NOT_READY"}
                 result["task_interpretation"]=interpretation
+        if result.get("engineering_work_run"):
+            authority=result["engineering_work_run"].get("output_classification")
+        else:
+            from src.application.services.engineering_output_classification import classify_mounted_answer
+            from src.application.services.engineering_context import get_engineering_context,validate_current_context
+            context=get_engineering_context(db,project) if project and db and hasattr(db,"execute") else None
+            if not validate_current_context(context):context=None
+            authority=classify_mounted_answer(result,context)
+            if authority and authority["category"] not in ("INFORMATIONAL","UNRESOLVED"):
+                note=authority["category"].replace("_"," ").title()+": "+authority["stage_use"]
+                if result.get("answer_presentation"):
+                    presentation=result["answer_presentation"]
+                    presentation["source_basis_banner"]=(presentation.get("source_basis_banner") or "")+" | "+note
+                elif result.get("ifc_quantity_review") or result.get("ifc_solid_review") or result.get("cad_edge_review"):
+                    result["answer"]+="\n"+note
+        if authority:result["output_classification"]=authority
         mode=result.get("mode","other")
         if mode not in {"answered","refused","error","informational"}:mode="other"
         if project and db:

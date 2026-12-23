@@ -83,6 +83,8 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
     try:
         ctl=SimpleNamespace(db=db,active_project_id="offline",orchestrator=None)
         answer=run_mounted_chat_query(ctl,f'Review IFC solid volume for IfcFooting in "{p.name}"')
+        assert answer["output_classification"]["category"]=="PROVISIONAL_CALCULATION"
+        assert not answer["output_classification"]["can_govern_truth"]
         result=answer["ifc_solid_review"]
         assert len(result["measured"])==7 and not result["held"]
         assert abs(Decimal(result["complete_class_solid_sum_m3"])-total)<Decimal("0.000000001")

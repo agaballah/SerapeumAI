@@ -199,11 +199,15 @@ class AgentOrchestrator:
             trusted_facts,held = self._verify_fact_source_archives(fact_result.get("facts", []) or [],project_id)
             # Conflicts shown to the engineer may only cite currently usable
             # evidence. A held fact remains persisted, but cannot govern.
-            allowed={f.get("fact_id") for f in trusted_facts}
+            allowed={f.get("fact_id"):f for f in trusted_facts}
             for conflict in fact_result.get("conflicts", []) or []:
-                options=[f for f in conflict.get("conflicting_facts",[]) if f.get("fact_id") in allowed]
-                if len({str(f.get("value_json",f.get("value"))) for f in options})>1:
-                    trusted_conflicts.append({**conflict,"conflicting_facts":options})
+                original=conflict.get("conflicting_facts",[])
+                options=[allowed[f["fact_id"]] for f in original if f.get("fact_id") in allowed]
+                # A missing/corrupt source is not a resolution of a conflict.
+                # Render only verified alternative values and their exact
+                # lineage; retain the fact that other alternatives are held.
+                trusted_conflicts.append({**conflict,"conflicting_facts":options,
+                                          "unverified_alternatives":len(original)-len(options)})
             if held:
                 coverage["is_complete"]=False
                 coverage["missing_fact_types"]=list(dict.fromkeys((coverage.get("missing_fact_types") or [])+[f.get("fact_type") for f in held]))
@@ -221,7 +225,7 @@ class AgentOrchestrator:
                     "location":f"{ref['standard_title']} edition {ref['edition']} | {ref['publisher']} | {ref['region']} | {ref['path']}", "text":ref["text"], "provenance":"Project-selected reference; wording review-only", "reference_identity":{k:ref.get(k) for k in ("edition","publisher","region","source_type","source_sha256","applicability","quality")}})
         citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only",**({"reference_identity":e["reference_identity"]} if "reference_identity" in e else {})} for e in extracted_evidence]
         linked_support = self._retrieve_linked_support(query=query, project_id=project_id)
-        ai_lane = self._build_ai_generated_lane(
+        ai_lane = {"analysis_support":[],"synthesis":None} if trusted_conflicts else self._build_ai_generated_lane(
             query=query,
             project_id=project_id,
             trusted_facts=trusted_facts,
@@ -230,6 +234,7 @@ class AgentOrchestrator:
         )
 
         has_grounded_material = any([
+            bool(trusted_conflicts),
             bool(trusted_facts),
             bool(extracted_evidence),
             bool(linked_support),
@@ -290,7 +295,13 @@ class AgentOrchestrator:
         # This prevents silent selection of one conflicting value.
         conflict_disclosure = self._compose_conflict_disclosure(trusted_conflicts)
         if conflict_disclosure:
-            answer = f"{answer}\n\n{conflict_disclosure}"
+            answer = "Unresolved source conflict. No governing value selected. Independent evidence remains available for review.\n\n"+conflict_disclosure
+            presentation["main_answer_text"]=answer
+            presentation["copy_text"]=answer
+            presentation["source_basis_banner"]="Unresolved source conflict | Review required"
+            presentation.setdefault("summary_block",{}).update(text=answer,source_label="Unresolved source conflict",source_basis_banner=presentation["source_basis_banner"])
+            presentation["details_copy_text"]=answer+"\n\n"+presentation.get("details_copy_text","")
+            presentation["candidate_fact_suggestions"]=[]
 
         if self._is_scope_overview(query):
             # This is a bounded search over current evidence, not a contract
@@ -303,7 +314,7 @@ class AgentOrchestrator:
             if presentation.get("details_copy_text"):
                 presentation["details_copy_text"] = notice+"\n\n"+presentation["details_copy_text"]
 
-        support_only = not bool(trusted_facts)
+        support_only = not bool(trusted_facts) or bool(trusted_conflicts)
         return {
             "answer": answer,
             "answer_presentation": presentation,
@@ -318,20 +329,21 @@ class AgentOrchestrator:
             "support_facts": [],
             "supporting_only": support_only,
             "truth_authority": (
-                "TRUSTED_FACTS_GOVERN" if trusted_facts else "PROJECT_GROUNDED_SUPPORT_ONLY"
+                "UNRESOLVED_SOURCE_CONFLICT" if trusted_conflicts else ("TRUSTED_FACTS_GOVERN" if trusted_facts else "PROJECT_GROUNDED_SUPPORT_ONLY")
             ),
             "support_only_notice": (
                 "This answer is based on extracted/linked project support and is not certified trusted fact."
                 if support_only else ""
             ),
             "compliance_status": (
-                "ANSWERED_WITH_PROVENANCE" if trusted_facts else "ANSWERED_WITH_PROJECT_GROUNDED_SUPPORT"
+                "PROJECT_SOURCE_CONFLICT" if trusted_conflicts else ("ANSWERED_WITH_PROVENANCE" if trusted_facts else "ANSWERED_WITH_PROJECT_GROUNDED_SUPPORT")
             ),
             "suggested_actions": [
                 step.get("action", "Run extraction") for step in coverage.get("job_plan", [])
             ] if not coverage.get("is_complete", False) else [],
-            "mode": "answered",
+            "mode": "refused" if trusted_conflicts else "answered",
             "source_lanes": {
+                "unresolved_conflicts": len(trusted_conflicts),
                 "trusted_facts": len(trusted_facts),
                 "extracted_evidence": len(extracted_evidence),
                 "linked_support": len(linked_support),
@@ -666,19 +678,21 @@ class AgentOrchestrator:
 
             parts.append(f"**Conflict {i}**: `{fact_type}` / subject `{subject_id}`")
 
-            if len(conflicting_facts) >= 2:
-                for j, cf in enumerate(conflicting_facts[:2], 1):
+            if conflicting_facts:
+                for j, cf in enumerate(conflicting_facts, 1):
                     val = cf.get("value", cf.get("value_json", "—"))
                     status = cf.get("status", "unknown")
                     source = cf.get("lineage", [{}])[0].get("source_path", "unknown source") if cf.get("lineage") else "unknown source"
                     method = cf.get("method_id", "unknown")
-                    label = "A" if j == 1 else "B"
+                    label = chr(64+j) if j<=26 else str(j)
                     parts.append(
-                        f"  - Value {label}: `{str(val)[:100]}` "
-                        f"(status: {status}, method: {method}, source: {source})"
+                        f"  - Value {label}: `{str(val)}` "
+                        f"(status: {status}, method: {method}, source: {source}, version: {(cf.get('lineage') or [{}])[0].get('file_version_id','unknown')})"
                     )
             else:
-                parts.append("  - Insufficient data to display both sides.")
+                parts.append("  - No verified alternative can be displayed.") 
+            if conflict.get("unverified_alternatives"):
+                parts.append(f"  - {conflict['unverified_alternatives']} alternative(s) unavailable or unverified. Do not treat the remaining values as resolved.")
 
             parts.append("  → **Action required**: Engineer must review and resolve in Facts panel.")
 

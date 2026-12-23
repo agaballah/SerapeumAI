@@ -29,3 +29,32 @@ def classify_output(work,envelope,state,classification,holds):
             "assumptions":list(dict.fromkeys(assumptions)),"unresolved":list(holds),"can_govern_truth":False,
             "partial_categories":["PROVISIONAL_CALCULATION","UNRESOLVED"] if state=="HOLD" and work.get("batch_review") else [],
             "model_output_is_authority":False}
+
+
+def classify_mounted_answer(result,context):
+    """Explicit category for direct observations and mixed evidence, never a blanket certification."""
+    lanes=result.get("source_lanes") or {}
+    mode=result.get("mode")
+    if mode in ("refused","error"):
+        kind="UNRESOLVED"
+    elif mode=="informational":
+        kind="INFORMATIONAL"
+    elif result.get("ifc_quantity_review"):
+        kind="SOURCE_RECORDED_QUANTITY"
+    elif result.get("ifc_solid_review") or result.get("cad_edge_review"):
+        kind="PROVISIONAL_CALCULATION"
+    elif lanes.get("trusted_facts"):
+        kind="MIXED_EVIDENCE_REVIEW" if any(lanes.get(k) for k in ("extracted_evidence","linked_support","ai_analysis_support","ai_generated_synthesis")) else "VERIFIED_FACTS_LANE"
+    elif lanes or result.get("supporting_only") or result.get("citations"):
+        kind="SOURCE_EVIDENCE_REVIEW"
+    else:return None
+    state="HOLD" if kind=="UNRESOLVED" else "PROPOSED"
+    authority=classify_output({"engineering_context":context},{},state,kind,[])
+    authority["category"]=kind
+    authority["source_lanes"]=dict(lanes)
+    authority["source_basis"]="CLASSIFIED_SOURCE_LANES" if lanes else "DIRECT_REVIEW_NOT_CERTIFIED"
+    if lanes.get("ai_generated_synthesis") or lanes.get("ai_analysis_support"):
+        authority["assumptions"].append("Model interpretation is non-governing; do not treat it as an evidenced fact.")
+    if result.get("ifc_solid_review"):authority["assumptions"].append("Represented solids only; no certified net, overlap or material quantity.")
+    if result.get("cad_edge_review"):authority["assumptions"].append("Parallel edges are geometric candidates, not confirmed engineering elements.")
+    return authority

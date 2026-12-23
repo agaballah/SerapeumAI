@@ -88,6 +88,8 @@ def test_publisher_space_areas_and_restore(tmp_path):
         query='Review IFC quantity "GSA BIM Area" set "GSA Space Areas" for IfcSpace in "Duplex_A_20110907.ifc"'
         ctl=SimpleNamespace(db=db,active_project_id="offline",orchestrator=None)
         response=run_mounted_chat_query(ctl,query)
+        assert response["output_classification"]["category"]=="SOURCE_RECORDED_QUANTITY"
+        assert not response["output_classification"]["can_govern_truth"]
         result=response["ifc_quantity_review"]
         natural=run_mounted_chat_query(ctl,'Show the authored IFC quantity "GSA BIM Area" from "GSA Space Areas" for spaces in the model.')
         assert natural["ifc_quantity_review"]==result

@@ -52,6 +52,9 @@ def test_current_bound_source_only_in_mounted_model_prompt(tmp_path):
         assert rag.retrieve_evidence("المساحة")
         result=run_mounted_chat_query(controller,"designation")
         assert result["mode"]=="answered" and result["supporting_only"]
+        authority=result["output_classification"]
+        assert authority["category"]=="SOURCE_EVIDENCE_REVIEW" and not authority["model_output_is_authority"]
+        assert any("non-governing" in x for x in authority["assumptions"])
         assert len(llm.prompts)==1
         assert new in llm.prompts[0] and "NEW-ORBIT" in llm.prompts[0]
         assert old not in llm.prompts[0] and "OLD-ZEBRA" not in llm.prompts[0] and "FOREIGN-BETA" not in llm.prompts[0]

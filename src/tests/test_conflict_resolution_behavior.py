@@ -457,3 +457,42 @@ def test_stale_or_certified_conflict_cannot_be_silently_resolved(tmp_db):
     tmp_db.commit()
     assert not tmp_db.resolve_conflict(cid,"fact_a","engineer")
     assert tmp_db.execute("SELECT status FROM facts WHERE fact_id='fact_b'").fetchone()[0]=="HUMAN_CERTIFIED"
+
+
+def test_mounted_conflict_never_selects_verified_or_missing_alternative(tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from src.tests.test_engineering_document_workflow import run_ingest
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.infra.persistence.original_archive import resolve_archive
+    root=tmp_path/"project";root.mkdir()
+    a=root/"Spec.txt";a.write_text("Wall classification FIRE-A.",encoding="utf-8")
+    b=root/"Drawing.txt";b.write_text("Wall classification FIRE-B.",encoding="utf-8")
+    db=run_ingest(root,[a,b])
+    try:
+        versions=[]
+        for i,path in enumerate((a,b)):
+            v=db.execute("SELECT file_version_id,sha256,archive_relpath FROM file_versions WHERE source_path=?",(str(path),)).fetchone()
+            versions.append(tuple(v))
+            fid="conflict-"+str(i)
+            db.execute("""INSERT INTO facts(fact_id,project_id,fact_type,subject_kind,subject_id,status,domain,created_at,updated_at,value_type,as_of_json,method_id,value_json)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",(fid,"offline","bim.element","element","WALL-001","VALIDATED","BIM",db._ts(),db._ts(),"TEXT",json.dumps({"file_version_id":v[0]}),"test",json.dumps({"classification":"FIRE-"+("A" if i==0 else "B")})))
+            db.execute("INSERT INTO fact_inputs(fact_id,file_version_id,location_json,input_kind) VALUES (?,?,?,?)",(fid,v[0],'{"line":1}',"evidence"))
+        db.commit()
+        llm=MagicMock()
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db,None),global_db=None),job_manager=None)
+        query="Show BIM element information"
+        result=run_mounted_chat_query(c,query)
+        assert result["mode"]=="refused" and result["truth_authority"]=="UNRESOLVED_SOURCE_CONFLICT",result
+        assert result["output_classification"]["category"]=="UNRESOLVED"
+        assert "FIRE-A" in result["answer_presentation"]["main_answer_text"] and "FIRE-B" in result["answer_presentation"]["main_answer_text"]
+        assert versions[0][0] in result["answer"] and versions[1][0] in result["answer"]
+        assert result["answer_presentation"]["candidate_fact_suggestions"]==[] and not llm.chat.called
+        corrupt=resolve_archive(db.root_dir,versions[1][1],versions[1][2])
+        corrupt.write_bytes(b"controlled missing alternative")
+        result=run_mounted_chat_query(c,query)
+        assert result["mode"]=="refused" and "1 alternative(s) unavailable" in result["answer"],result
+        assert "FIRE-A" in result["answer"] and "FIRE-B" not in result["answer"]
+        assert not llm.chat.called and result["source_lanes"]["unresolved_conflicts"]==1
+    finally:db.close_all_connections()
