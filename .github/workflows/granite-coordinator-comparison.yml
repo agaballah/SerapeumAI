@@ -1,4 +1,4 @@
-name: Qwen 9B independent English and Arabic engineering source RAG retest
+name: Qwen 9B real programme multi-step review-to-output and stale refusal
 on:
   workflow_dispatch:
   push:
@@ -53,10 +53,15 @@ jobs:
           }
           if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '${{ matrix.digest }}') { throw "Model digest mismatch" }
           "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $source = Join-Path $env:RUNNER_TEMP 'cequal-w2-case-study.docx'
-          curl.exe -fL --max-time 60 'https://raw.githubusercontent.com/EcohydrologyTeam/CE-QUAL-W2-Workshop-2024/5234748499d8dcc53cb0de409793ce4bd3bf6b85/Case%20Studies/2.02_2.04_Case%20Study%20Walk%20Through%20Docs.docx' -o $source
-          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $source -Algorithm SHA256).Hash -ne '8bcbc9c9c282cb7467935f8095d4ec1bde5a26e7eb46569dd6f4b7f8edabc121') { throw 'Pinned public engineering document unavailable or changed' }
-          "SERAPEUM_PUBLIC_MODEL_DOCX=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $env:SERAPEUM_P6_PUBLIC_BEFORE = Join-Path $env:RUNNER_TEMP 'PredecessorCalendar.xer'
+          $env:SERAPEUM_P6_PUBLIC_AFTER = Join-Path $env:RUNNER_TEMP 'SuccessorCalendar.xer'
+          $upstream = 'https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data'
+          curl.exe -fL --retry 2 --max-time 40 "$upstream/PredecessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_BEFORE
+          if ($LASTEXITCODE -ne 0) { throw "Pinned before programme download failed" }
+          curl.exe -fL --retry 2 --max-time 40 "$upstream/SuccessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_AFTER
+          if ($LASTEXITCODE -ne 0) { throw "Pinned after programme download failed" }
+          "SERAPEUM_P6_PUBLIC_BEFORE=$env:SERAPEUM_P6_PUBLIC_BEFORE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SERAPEUM_P6_PUBLIC_AFTER=$env:SERAPEUM_P6_PUBLIC_AFTER" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Run real model via mounted production path
         shell: pwsh
         env:
@@ -79,7 +84,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_real_public_docx_model.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_real_public_schedule_model.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Genuine engineering source or mixed-object acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {

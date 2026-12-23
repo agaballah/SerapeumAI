@@ -360,6 +360,12 @@ def interpret_request(db,project_id,query):
         return _mapped(query,canonical,route,{"file_version_id":source["file_version_id"],"file":source["name"]})
     # Explicit saved-review exports/drafts in Arabic do not send or issue.
     if AR.search(q) and re.search(r"آخر\s+(?:مراجعة|نتيجة)|المراجعة\s+الأخيرة|المراجعة\s+الاخيرة",low):
+        # This route exports the entire exact latest saved review, not a
+        # selected source or subset. Never drop a filename/scope selector
+        # when translating a request into the generic export command.
+        if FILES.search(q) or re.search(r"فقط|باستثناء|بدون|دون|من ملف",low):
+            return _clarify(query,"The latest-review export contains the entire saved review. Select or prepare the exact source-specific review first; I will not substitute another report.",
+                            "تصدير آخر مراجعة يشمل المراجعة المحفوظة كاملة. حدد أو أعد المراجعة المطلوبة للمصدر المحدد أولاً؛ لن أستبدلها بتقرير آخر.")
         if re.search(r"أرسل|ارسل|ابعت|اعتمد|إصدار",low):
             return _clarify(query,"I can create a local draft or a review copy, not send, issue, or approve it.",
                             "يمكنني إعداد مسودة محلية أو نسخة مراجعة، وليس الإرسال أو الإصدار أو الاعتماد.")

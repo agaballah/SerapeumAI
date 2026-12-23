@@ -31,7 +31,7 @@ Use **Backup Project** and choose a separate backup folder outside the project. 
 
 For a controlled installer trial, use the [clean offline acceptance checklist](../CLEAN_MACHINE_README.md). A successful OCR check or document review does not prove the local model was supplied or used.
 
-If blocked, record the action, expected result, visible status and build version. Keep client files, credentials and sensitive logs out of public issues. [Support](../SUPPORT.md) · [Format coverage and limitations](../README.md#read-only-evidence-you-can-inspect)
+If blocked, record the action, expected result, visible status and build version. For candidates with trial diagnostics: click **Inspector** at the top of the app, select **Export trial diagnostics**, and save `SerapeumAI-Trial-Diagnostics.zip` outside the project. Review the ZIP before sharing; no file contents, file paths or chat text are included. For a freeze or failure before a project opens, note the last visible screen and time separately. Keep client files, credentials and sensitive logs out of public issues. [Support](../SUPPORT.md) · [Format coverage and limitations](../README.md#read-only-evidence-you-can-inspect)
 
 
 ## 5. First engineer trial (prepared, not yet run)

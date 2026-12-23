@@ -77,6 +77,14 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         text=(email_folder/"email_draft.txt").read_text(encoding="utf-8")
         assert "To: [engineer to complete]" in text and "NOT SENT" in text and "Scope drawing notes.pdf" in text
         assert [p.text for p in Document(email_folder/"email_draft.docx").paragraphs]==text.splitlines()
+        # A translated latest-review command must not silently discard an explicit
+        # source restriction and export a different document's saved work.
+        ctl.project_root=str(root)
+        for request in ("صدّر آخر مراجعة في Word من Missing.docx", "مسودة إيميل لآخر مراجعة من Missing.docx",
+                        "صدّر آخر مراجعة في Word من Scope drawing notes.pdf", "صدّر آخر مراجعة من ملف محدد في Word"):
+            held=run_mounted_chat_query(ctl,request)
+            assert held["mode"]=="refused" and "artifact_receipt" not in held,held
+        assert run_mounted_chat_query(ctl,"مسودة إيميل لآخر مراجعة")["artifact_receipt"]==email["artifact_receipt"]
         from src.tests.review_decision_contract import assert_decisions
         assert_decisions(db,None,work["run_id"],lambda:run_mounted_chat_query(ctl,"Create project scope report as Word and Excel.")["engineering_work_run"],
              lambda rid,decision,note:review_scope_workflow(db,None,"offline",rid,decision,note))
