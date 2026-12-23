@@ -49,7 +49,41 @@ def _measurements(text,field):
     return [(Decimal(m.group(1)),UNITS[m.group(2).lower()],m.group(0)) for m in re.finditer(pattern,text,flags=re.I)]
 
 
-def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,target="U03"):
+def _coherent_measurement_group(inputs, texts, query=None):
+    """The current text calculator is a single measurement-group workflow.
+
+    Independent literals do not prove they refer to the same object. Until a
+    reviewed cross-object linkage exists, require adjacent labeled measurements
+    within one native source block and reject an explicitly different subject.
+    """
+    keys={(i["doc_id"],i["block_id"],i["file_version_id"]) for i in inputs}
+    if len(keys)!=1:
+        raise ValueError("Measurements are not bound to one source group; select the exact object before calculating.")
+    text=texts[next(iter(keys))]
+    spans=[]
+    for item in inputs:
+        matches=list(re.finditer(re.escape(item["quote"]),text))
+        if len(matches)!=1:
+            raise ValueError("Measurement group contains repeated or ambiguous source labels.")
+        spans.append(matches[0].span())
+    spans.sort()
+    for previous,current in zip(spans,spans[1:]):
+        between=text[previous[1]:current[0]]
+        if current[0]<previous[1] or not re.fullmatch(r"(?:[\s.,:;،؛/()\-]|\band\b|و)*",between,re.I):
+            raise ValueError("Measurements are separated by unqualified object or scope text; select one object.")
+    if query:
+        # Current explicit English bounded formula grammar. No fuzzy subject
+        # match or substitution from a different source. A request with no
+        # named subject still needs one unambiguous measurement group.
+        named=re.search(r"\b(?:room volume|concrete volume|rectangle area)\s+(?:of|for)\s+(?:the\s+)?([\w -]+?)[.?!]?\s*$",query,re.I)
+        if named:
+            subject=" ".join(named[1].casefold().split())
+            prefix=" ".join(text[:spans[0][0]].casefold().split())
+            if not re.search(r"(?<!\w)"+re.escape(subject)+r"(?!\w)",prefix):
+                raise ValueError("Requested object is not identified in the selected measurement group.")
+    return True
+
+def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,target="U03",query=None):
     if get_engineering_context(db,project_id)!=context:
         raise ValueError("Engineering context changed during the calculation.")
     actual=resolve_clause(db,global_db,project_id,target,reference["standard_id"],reference["path"])
@@ -57,6 +91,7 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
         actual["file_version_id"]!=reference["file_version_id"] or
         reference["method_quote"] not in actual["excerpt"]):
         raise ValueError("Selected reference changed during the calculation.")
+    source_texts={}
     for item in inputs:
         if item.get("input_kind")=="DRAWING_MEASUREMENT":
             from src.application.services.drawing_quantity_inputs import revalidate_input
@@ -72,9 +107,14 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
                     (project_id,item["doc_id"],item["block_id"],item["file_version_id"])).fetchone()
         if not row or row[1]!=item["source_sha256"] or row[2]!=item["archive_relpath"] or item["quote"] not in row[0]:
             raise ValueError("Source revision changed or exact measurement changed during the calculation.")
+        source_texts[(item["doc_id"],item["block_id"],item["file_version_id"])]=row[0]
         archive=resolve_archive(db.root_dir,item["source_sha256"],item["archive_relpath"])
         if not archive.is_file() or sha256_file(archive)!=item["source_sha256"]:
             raise ValueError("Project source archive integrity check failed.")
+    if source_texts:
+        if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in inputs):
+            raise ValueError("Mixed drawing and text measurement groups are unsupported.")
+        _coherent_measurement_group(inputs,source_texts,query)
 
 _FACTORS={"m":Decimal("1"),"mm":Decimal("0.001"),"cm":Decimal("0.01"),"ft":Decimal("0.3048"),"in":Decimal("0.0254")}
 
@@ -274,7 +314,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
                "archive_relpath":row.get("archive_relpath"),"source_sha256":row.get("sha256"),"source_unit":unit,
                "classification":"NATIVE_SOURCE_UNCERTIFIED"})
     try:
-        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref,query=query)
         method_status=procedure_status(db,global_db,project_id,"U03")
         governing_status={"state":"NOT_REQUESTED"}
         bound=(method_status.get("binding") or {}).get("source") if isinstance(method_status,dict) else None

@@ -86,3 +86,63 @@ def test_mounted_rejection_retains_exact_original_without_facts(tmp_path):
         assert db.execute("SELECT COUNT(*) FROM doc_blocks").fetchone()[0]==0
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:manager.stop();db.close_all_connections()
+
+
+def test_native_office_external_relationship_and_formula_not_fetched(tmp_path):
+    """Actual native containers preserve local content without fetching URIs."""
+    from docx import Document
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from openpyxl import Workbook
+    from pptx import Presentation
+    from pptx.util import Inches
+    word=tmp_path/"linked.docx"
+    d=Document();d.add_paragraph("Local specification note 75 mm")
+    d.part.relate_to("https://invalid.example/template","http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate",is_external=True)
+    d.save(word)
+    slide=tmp_path/"linked.pptx";p=Presentation()
+    shape=p.slides.add_slide(p.slide_layouts[6]).shapes.add_textbox(Inches(1),Inches(1),Inches(4),Inches(1))
+    run=shape.text_frame.paragraphs[0].add_run();run.text="Local inspection note"
+    run.hyperlink.address="https://invalid.example/source";p.save(slide)
+    book=tmp_path/"linked.xlsx";w=Workbook();w.active["A1"]="Local item";w.active["B1"]='=WEBSERVICE("https://invalid.example/value")';w.save(book)
+    with patch.object(socket.socket,"connect",side_effect=AssertionError("No outbound connection")),patch("urllib.request.urlopen",side_effect=AssertionError("No external fetch")):
+        a=WordExtractor().extract(str(word))
+        b=PPTXExtractor().extract(str(slide))
+        c=ExcelExtractor().extract(str(book))
+    assert a.success and "Local specification note 75 mm" in str(a.records)
+    assert a.metadata["external_relationship_counts"]["linked_content"]==1 and a.metadata["partial"]
+    assert b.success and "Local inspection note" in str(b.records)
+    assert b.metadata["external_relationship_counts"]["hyperlinks"]==1
+    assert c.success and "WEBSERVICE" in str(c.records)
+    assert "https://invalid.example/value" in str(c.records)
+    # No external formula result has been fabricated or evaluated.
+    assert c.records[0]["data"]["content"]["col_2"]["cached_value"] is None
+
+
+def test_legacy_converter_profile_disables_macros_and_updates(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from urllib.parse import urlparse,unquote
+    from xml.etree import ElementTree as ET
+    from src.engine.extractors import legacy_office
+    path=tmp_path/"original.doc";path.write_bytes(b"controlled input")
+    monkeypatch.setattr(legacy_office,"executable",lambda:"verified-local-test-soffice")
+    ns="{http://openoffice.org/2001/registry}"
+    def fake_run(cmd,**kw):
+        if cmd[-1]=="--version":
+            return SimpleNamespace(returncode=0,stdout=b"Local converter test")
+        from urllib.request import url2pathname
+        uri=cmd[1].split("=",1)[1]
+        profile=Path(url2pathname(urlparse(uri).path))
+        root=ET.parse(profile/"user"/"registrymodifications.xcu").getroot()
+        options={(item.attrib[ns+"path"],prop.attrib[ns+"name"]):prop.findtext("value") for item in root for prop in item}
+        common="/org.openoffice.Office.Common/Security/Scripting"
+        assert options[(common,"DisableMacrosExecution")]=="true"
+        assert options[(common,"BlockUntrustedRefererLinks")]=="true"
+        assert options[(common,"MacroSecurityLevel")]=="3"
+        assert options[("/org.openoffice.Office.Writer/Content/Update","Link")]=="2"
+        assert options[("/org.openoffice.Office.Calc/Content/Update","Link")]=="1"
+        Path(cmd[cmd.index("--outdir")+1],"original.odt").write_bytes(b"controlled derivative")
+        return SimpleNamespace(returncode=0,stdout=b"")
+    monkeypatch.setattr(legacy_office.subprocess,"run",fake_run)
+    with legacy_office.convert(path,"odt","writer8") as (output,version):
+        assert output.read_bytes()==b"controlled derivative"
+        assert path.read_bytes()==b"controlled input"

@@ -21,7 +21,7 @@ MAX_DOCUMENT_XML_BYTES=64*1024*1024
 class DocumentHold(ValueError):
     pass
 
-def _check_xml(stream, limit):
+def _check_xml(stream, limit, external=None):
     parser=expat.ParserCreate()
     depth=nodes=seen=0
     def refuse(*args):
@@ -32,6 +32,11 @@ def _check_xml(stream, limit):
         nodes+=1
         if depth>MAX_XML_DEPTH or nodes>MAX_XML_NODES:
             raise DocumentHold("XML structure exceeds local reader budget")
+        if external is not None and name.rsplit(":",1)[-1]=="Relationship" and attrs.get("TargetMode","").casefold()=="external":
+            # Hyperlinks are references, not embedded content. Preserve a
+            # distinct count without dereferencing or treating the URI as data.
+            key="hyperlinks" if attrs.get("Type","").rsplit("/",1)[-1]=="hyperlink" else "linked_content"
+            external[key]+=1
     def end(name):
         nonlocal depth
         depth-=1
@@ -77,7 +82,13 @@ def validate_office_package(path):
                 raise DocumentHold("Office uncompressed content exceeds local reader budget")
         # Do not let the downstream XML library's configuration decide
         # whether external entities or deeply nested markup are acceptable.
+        external={"hyperlinks":0,"linked_content":0}
         for item in members:
             if item.filename.lower().endswith((".xml",".rels")) and not item.is_dir():
                 with archive.open(item) as stream:
-                    _check_xml(stream,MAX_PART_BYTES)
+                    _check_xml(stream,MAX_PART_BYTES,external if item.filename.lower().endswith(".rels") else None)
+        return external
+
+def external_content_holds(external):
+    count=external.get("linked_content",0)
+    return [f"{count} external Office content relationships not followed; original retained"] if count else []

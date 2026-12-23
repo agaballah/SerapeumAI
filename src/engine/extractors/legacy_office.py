@@ -40,10 +40,18 @@ def convert(path, target, filter_name):
         profile=tmp/"profile"
         user=profile/"user"
         user.mkdir(parents=True)
-        # Very high macro security; no trusted locations in isolated profile.
+        # Isolated profile: disable every macro language and block updates
+        # from untrusted referers. Registry values follow LibreOffice's
+        # Common.xcs, Writer.xcs and Calc.xcs (Writer Never=2, Calc Never=1).
+        # This is a configuration guard, not an OS-level network sandbox.
         (user/"registrymodifications.xcu").write_text(
             '<?xml version="1.0" encoding="UTF-8"?><oor:items xmlns:oor="http://openoffice.org/2001/registry">'
-            '<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>'
+            '<item oor:path="/org.openoffice.Office.Common/Security/Scripting">'
+            '<prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop>'
+            '<prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop>'
+            '<prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop></item>'
+            '<item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>2</value></prop></item>'
+            '<item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item>'
             '</oor:items>',encoding="utf-8")
         out=tmp/"out"
         out.mkdir()

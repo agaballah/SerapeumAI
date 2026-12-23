@@ -35,12 +35,24 @@ from src.tests.fixtures.dxf.generate import make_basic_entities_dxf
 # ── Helper ──────────────────────────────────────────────────────────────
 
 
+_OPEN_DBS=[]
+
+@pytest.fixture(autouse=True)
+def close_test_databases():
+    try:
+        yield
+    finally:
+        for database in _OPEN_DBS:
+            database.close_all_connections()
+        _OPEN_DBS.clear()
+
 def _db(tmp_path):
     db=DatabaseManager(root_dir=str(tmp_path),db_name="support-tests.sqlite3")
     now=db._ts()
     db.execute("INSERT OR IGNORE INTO projects(project_id,name,root,created,updated) VALUES(?,?,?,?,?)",
                ("P1","Public support-contract test",str(tmp_path),now,now))
     db.commit()
+    _OPEN_DBS.append(db)
     return db
 
 
@@ -230,19 +242,17 @@ def test_inject_file_job_excludes_staging_keys_from_map():
 
 def test_ifc_extraction_succeeds_with_dependency(tmp_path):
     """IFC extraction now succeeds with ifcopenshell installed."""
-    import tempfile as _tmpfile
-    with _tmpfile.TemporaryDirectory() as td:
-        db = _db(Path(td))
-        ifc_path = specimen("Duplex_A_20110907_optimized.ifc")
-        assert ifc_path.exists()
-        vid, submitted = _ingest(db, "P1", str(ifc_path), ".ifc")
-        assert vid is not None
-        results = _run_extracted(submitted, db, "P1")
-        # With ifcopenshell installed, IFC extraction should succeed and produce records
-        has_records = any(r.get("record_count", 0) > 0 for r in results)
-        has_error = any("error" in r for r in results)
-        assert has_records and not has_error, \
-            f"IFC extraction should succeed with ifcopenshell installed, got: {results}"
+    db = _db(tmp_path)
+    ifc_path = specimen("Duplex_A_20110907_optimized.ifc")
+    assert ifc_path.exists()
+    vid, submitted = _ingest(db, "P1", str(ifc_path), ".ifc")
+    assert vid is not None
+    results = _run_extracted(submitted, db, "P1")
+    # With ifcopenshell installed, IFC extraction should succeed and produce records
+    has_records = any(r.get("record_count", 0) > 0 for r in results)
+    has_error = any("error" in r for r in results)
+    assert has_records and not has_error, \
+        f"IFC extraction should succeed with ifcopenshell installed, got: {results}"
 
 
 # ── 7. DWG extraction-support honesty ─────────────────────────────────
