@@ -227,6 +227,54 @@ class ProjectIntake:
                 missing.append(key)
                 self._seen.pop(key, None)
                 self._digests.pop(key, None)
-        return {"queued": count, "missing": sorted(missing), "blocked": blocked,
+        # An upgraded project can already have fully extracted originals but
+        # lack the new deterministic fact pass. Reuse its current extraction
+        # rows and persistent job queue; never re-ingest just for facts.
+        fact_count = 0
+        if not stopped():
+            from src.application.jobs.build_facts_job import BuildFactsJob
+            pending, accepted, failed = set(), set(), set()
+            for payload,status in db.execute("""
+                SELECT payload_json,status FROM job_queue WHERE project_id=?
+                AND type_name='EXTRACT' AND status IN ('PENDING','RUNNING')
+                """,(self.project_id,)):
+                try:
+                    pending.add(json.loads(payload)["file_version_id"])
+                except (TypeError,ValueError,KeyError):
+                    continue
+            for payload,status,result in db.execute("""
+                SELECT payload_json,status,result_json FROM job_queue
+                WHERE project_id=? AND type_name='BUILD_FACTS' ORDER BY rowid
+                """,(self.project_id,)):
+                try:
+                    data=json.loads(payload or "{}")
+                    if data.get("builder_type") not in ("document","source_assertion"):
+                        continue
+                    version=data["snapshot_id"]
+                    if status in ("PENDING","RUNNING"):
+                        pending.add(version)
+                    elif status=="COMPLETED" and json.loads(result or "{}").get("source_assertion_v1"):
+                        accepted.add(version)
+                    elif status in ("FAILED","CANCELLED"):
+                        failed.add(version)
+                except (TypeError,ValueError,KeyError,AttributeError):
+                    continue
+            for path,digest,version in db.execute("""
+                SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id
+                FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                WHERE d.project_id=? AND fv.file_ext IN ('.pdf','.docx','.txt','.md','.log')
+                AND (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id
+                     ORDER BY rowid DESC LIMIT 1)='SUCCESS'
+                """,(self.project_id,)):
+                if (stopped() or inventory.get(str(Path(path)))!=digest
+                        or version in pending or version in accepted
+                        or (version in failed and not manual)):
+                    continue
+                self.manager.submit(BuildFactsJob("assert_backfill_"+uuid.uuid4().hex,
+                    self.project_id,"source_assertion",version))
+                pending.add(version)
+                fact_count+=1
+        return {"queued": count, "fact_builds_queued":fact_count,"missing": sorted(missing), "blocked": blocked,
                 "inventory": inventory, "enumerated": not walk_failed and not stopped(),
                 "failed": sorted(k for k, v in last.items() if v == "FAILED")}

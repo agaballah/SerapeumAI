@@ -354,7 +354,7 @@ class ExtractJob(Job):
 
             # The numeric assertion builder compares current native source
             # observations across independently ingested documents.
-            if str(row["file_ext"]).lower() in (".pdf",".docx",".txt",".md",".log") and not result.metadata.get("partial"):
+            if self.extractor_name != "pdf" and str(row["file_ext"]).lower() in (".pdf",".docx",".txt",".md",".log") and not result.metadata.get("partial"):
                 from src.application.jobs.build_facts_job import BuildFactsJob
                 context["manager"].submit(BuildFactsJob(
                     job_id=f"assert_{uuid.uuid4().hex[:8]}", project_id=self.project_id,

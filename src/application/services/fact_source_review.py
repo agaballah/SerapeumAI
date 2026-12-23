@@ -296,8 +296,10 @@ def build_numeric_source_assertions(db, project_id, snapshot_id):
     for raw in rows:
         row = dict(raw)
         location = _native_location(row)
-        if not location or not _verified(db, row, cache):
+        if not location:
             continue
+        if not _verified(db,row,cache):
+            raise ValueError("Native assertion archive failed source verification")
         for literal, start, end in _lines(row["text_content"]):
             match = _NUMERIC.fullmatch(_normal(literal))
             if not match:

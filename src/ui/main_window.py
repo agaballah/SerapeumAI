@@ -954,7 +954,7 @@ class MainApp(ctk.CTk):
         chat = self.pages.get("chat")
         if chat:
             chat.refresh_project_chat_readiness()
-        candidates = [row for row in readiness.sources if row.state == "extracting"]
+        candidates = [row for row in readiness.sources if row.state in ("extracting","building_facts")]
         total = len(readiness.sources)
         prefix = (f"قراءة الملفات: {readiness.dispositioned}/{total}" if self._shell_arabic
                   else f"Intake: {readiness.dispositioned}/{total} files checked")
@@ -1013,7 +1013,8 @@ class MainApp(ctk.CTk):
         readiness = self._intake_readiness
         labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تم الاستخراج",
                      "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
-                     "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة"}
+                     "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة",
+                     "building_facts":"جارٍ بناء الحقائق", "fact_review_required":"بناء الحقائق يحتاج مراجعة"}
         lines = []
         if readiness:
             for source in readiness.sources:

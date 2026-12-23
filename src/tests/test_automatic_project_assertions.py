@@ -71,3 +71,32 @@ def test_automatic_current_project_assertions(tmp_path):
             assert db.execute("SELECT status FROM facts WHERE fact_id=?",(picked,)).fetchone()[0]=="HUMAN_CERTIFIED"
     finally:
         db.close_all_connections()
+
+
+def test_existing_project_builds_assertions_without_reimport(tmp_path):
+    from src.tests.test_project_intake import mount
+    from src.tests.test_model_independent_sync import until, completed, statuses
+    from src.application.jobs.build_facts_job import BuildFactsJob
+    root=tmp_path/"existing";root.mkdir()
+    a=root/"A.pdf";b=root/"B.docx"
+    pdf(a,[LINE]);docx(b,DIFFERENT)
+    with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+        db,m,scanner=mount(root)
+        try:
+            with patch.object(BuildFactsJob,"_build_source_assertions",return_value={}):
+                assert scanner.scan()["queued"]==2
+                until(lambda:completed(db,1))
+            before=sum(x[0]=="EXTRACT" for x in statuses(db))
+            assert before==2
+            assert not db.execute("SELECT 1 FROM facts WHERE fact_type=?",(ASSERTION_TYPE,)).fetchone()
+            # Opening an existing project queues fact-only jobs from persisted
+            # extraction rows. Repeated scan does not enqueue more.
+            result=scanner.scan(manual=True)
+            assert result["queued"]==0 and result["fact_builds_queued"]==2
+            until(lambda:completed(db,1))
+            assert sum(x[0]=="EXTRACT" for x in statuses(db))==before
+            assert len([x for x in db.get_open_conflicts(root.name) if x["fact_type"]==ASSERTION_TYPE])==1
+            assert scanner.scan()["fact_builds_queued"]==0
+            assert not any(x[1]=="FAILED" for x in statuses(db))
+        finally:
+            scanner.close();m.stop();db.close_all_connections()

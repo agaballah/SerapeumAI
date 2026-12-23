@@ -5,7 +5,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-_PENDING = frozenset({"queued", "extracting"})
+_PENDING = frozenset({"queued", "extracting", "building_facts"})
 _USABLE = frozenset({"extracted"})
 
 
@@ -56,14 +56,18 @@ def read_intake_readiness(db, project_id, inventory, *, enumerated):
     deleted, global and other-project records cannot make the active project ready.
     """
     inventory = dict(inventory)
-    ingest, extract = {}, {}
+    ingest, extract, fact_build = {}, {}, {}
     for kind, state, payload in db.execute(
         "SELECT type_name,status,payload_json FROM job_queue "
-        "WHERE project_id=? AND type_name IN ('INGEST_FILE','EXTRACT') ORDER BY rowid",
+        "WHERE project_id=? AND type_name IN ('INGEST_FILE','EXTRACT','BUILD_FACTS') ORDER BY rowid",
         (project_id,),
     ):
         data = _object(payload)
         if data.get("is_global"):
+            continue
+        if kind=="BUILD_FACTS":
+            if data.get("builder_type") in ("source_assertion","document") and isinstance(data.get("snapshot_id"),str):
+                fact_build[data["snapshot_id"]] = state
             continue
         key = data.get("file_path" if kind == "INGEST_FILE" else "file_version_id")
         if not isinstance(key, str):
@@ -120,7 +124,13 @@ def read_intake_readiness(db, project_id, inventory, *, enumerated):
         elif status == "PARTIAL":
             state = "partial"
         elif status == "SUCCESS":
-            state = "review_required" if meta.get("ocr_unverified_pages") else "extracted"
+            fact_state=fact_build.get(version)
+            if fact_state in ("PENDING","RUNNING"):
+                state="building_facts"
+            elif fact_state in ("FAILED","CANCELLED"):
+                state="fact_review_required"
+            else:
+                state = "review_required" if meta.get("ocr_unverified_pages") else "extracted"
         else:
             state = "queued"
         total = _count(meta.get("pdf_page_count"))
