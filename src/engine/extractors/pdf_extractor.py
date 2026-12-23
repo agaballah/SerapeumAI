@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import json
 import re
 import os
@@ -51,14 +51,15 @@ class UniversalPdfExtractor(BaseExtractor):
         
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.1.0"
         
     @property
     def supported_extensions(self) -> List[str]:
         return [".pdf"]
 
     def extract(self, file_path: str, context: Dict[str, Any] = None) -> ExtractionResult:
-        records = []
+        spool=(context or {}).get("pdf_record_spool")
+        records=spool if spool is not None else []
         diagnostics = []
         doc = None
         
@@ -79,6 +80,8 @@ class UniversalPdfExtractor(BaseExtractor):
             ocr_holds = []
             vector_holds = []
             annotation_holds = []
+            widget_total=0
+            widget_captured=0
             embedded_3d_receipts = []
             embedded_3d_records = []
             embedded_3d_budget = 192*1024*1024
@@ -91,7 +94,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 source_sha = sha256_file(file_path)
                 if (context or {}).get("source_sha256", source_sha) != source_sha:
                     raise RuntimeError("PDF source does not match registered version")
-                raw_vector_budget = MAX_DOCUMENT_BYTES
+                # Direct library callers retain the old capped in-memory path.
+                # Mounted jobs write ordered records to bounded temporary disk
+                # staging and persist with the same existing transaction.
+                raw_vector_budget=spool.vector_budget if spool is not None else MAX_DOCUMENT_BYTES
             ocr_language = local_ocr.requested_languages()
             page_composition_counts = {
                 "empty": 0,
@@ -126,6 +132,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 # content stream at all. Never label that source complete/empty,
                 # nor execute annotation actions, media, or embedded files.
                 annotation_types = []
+                widgets=[]
                 try:
                     annots = p_pypdf.get("/Annots", [])
                     if hasattr(annots, "get_object"):
@@ -135,6 +142,13 @@ class UniversalPdfExtractor(BaseExtractor):
                         subtype = str(obj.get("/Subtype", "/Unknown"))
                         if subtype != "/Link":
                             annotation_types.append(subtype)
+                        if subtype=="/Widget":
+                            from src.engine.extractors.pdf_widget_evidence import capture_widget
+                            widget_total+=1
+                            if widget_total<=10000:
+                                w=capture_widget(obj,i+1,annotation_index)
+                                widgets.append(w)
+                                widget_captured+=w["evidence_status"]=="FORM_FIELD_REVIEW_ONLY"
                         if subtype == "/3D":
                             from src.engine.extractors.pdf_embedded_3d import capture_annotation
                             capture_context=dict(context or {})
@@ -205,6 +219,7 @@ class UniversalPdfExtractor(BaseExtractor):
                     raw_vector_ordinal += len(raw_records)
                     raw_vector_budget -= used_bytes
                     records.extend(raw_records)
+                    del raw_records
                     if raw_vector_manifest["status"] == "HOLD":
                         vector_holds.append({"page": i + 1, "reason": raw_vector_manifest["reason"]})
                 viewports = read_viewport_declarations(p_pypdf)
@@ -225,6 +240,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
+                            **({"pdf_widget_source_fields":widgets} if widgets else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
@@ -285,6 +301,8 @@ class UniversalPdfExtractor(BaseExtractor):
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
                                    for h in annotation_holds],
                 "pdf_annotation_holds": annotation_holds,
+                "pdf_widget_source_fields_observed":widget_total,
+                "pdf_widget_source_fields_captured":widget_captured,
                 "pdf_embedded_3d_receipts": embedded_3d_receipts,
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,
@@ -295,7 +313,8 @@ class UniversalPdfExtractor(BaseExtractor):
                     raise RuntimeError("PDF source changed during vector capture")
                 metadata.update({"pdfium_raw_vector_chunks": raw_vector_ordinal,
                                  "pdfium_raw_vector_holds": vector_holds,
-                                 "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY"})
+                                 "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY",
+                                 "pdfium_raw_vector_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY"})
             metadata.update(pdf_document_metadata)
             metadata["pdf_page_backend"] = self._page_backend
             

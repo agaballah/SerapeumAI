@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, collections, hashlib, json, logging, shutil, sqlite3, sys, time
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import nullcontext
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -55,6 +56,10 @@ def fields(db,ext,vid,meta,counts,source):
         out["required_information"]="XML raw text and source location."
         return nonempty>0 and count("doc_blocks")>0,out
     if ext==".pdf":
+        out["pdf_page_backend"]=meta.get("pdf_page_backend")
+        out["raw_vector_storage_mode"]=meta.get("pdfium_raw_vector_storage_mode")
+        out["raw_vector_pages_captured"]=sum((p.get("pdfium_raw_vector_manifest") or {}).get("status")=="RAW_VECTOR_CAPTURED" for p in md)
+        out["raw_vector_holds"]=meta.get("pdfium_raw_vector_holds",[])
         out["native_vector_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='pdf_raw_vector_chunk'",(vid,)).fetchone()[0]
         out["embedded_3d_records"]={r[0]:r[1] for r in db.execute("SELECT record_type,COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type IN ('pdf_3d_model_node','pdf_3d_tessellation') GROUP BY record_type",(vid,))}
         out["embedded_3d_receipts"]=meta.get("pdf_embedded_3d_receipts",[])
@@ -100,7 +105,7 @@ def fields(db,ext,vid,meta,counts,source):
         out["persisted_native_model_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_model'",(vid,)).fetchone()[0]
         return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"],out
     return False,out
-def one(x,corpus,work):
+def one(x,corpus,work,pdf_backend=None):
     source=corpus/x["file"];ext=source.suffix.lower()
     entry={"file":source.name,"extension":ext,"expected_sha256":x["sha256"],"benchmark_accuracy":None}
     if not source.is_file() or sha(source)!=x["sha256"] or source.stat().st_size!=x["bytes"]:
@@ -109,7 +114,7 @@ def one(x,corpus,work):
     root.mkdir();p=root/source.name;shutil.copy2(source,p);backup_root=work/"backups";backup_root.mkdir(exist_ok=True)
     start=time.monotonic();db=manager=scanner=None
     try:
-        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(work/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during operation gate")):
+        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(work/"global.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("Network forbidden during operation gate")), (patch("src.infra.config.pdf_backend.application_pdf_backend",return_value=pdf_backend) if pdf_backend else nullcontext()):
             db,manager,scanner=mount(root)
             assert scanner.scan()["queued"]==1
             deadline=time.monotonic()+420
@@ -160,7 +165,7 @@ def one(x,corpus,work):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--corpus",required=True,type=Path);ap.add_argument("--work",required=True,type=Path)
-    ap.add_argument("--extension",action="append",default=[]);ap.add_argument("--file",action="append",default=[]);args=ap.parse_args()
+    ap.add_argument("--extension",action="append",default=[]);ap.add_argument("--file",action="append",default=[]);ap.add_argument("--pdf-backend",choices=("pdfium","pymupdf"));args=ap.parse_args()
     args.corpus=args.corpus.resolve();args.work=args.work.resolve();args.work.mkdir(parents=True,exist_ok=False)
     manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
     inputs=[x for x in manifest["artifacts"] if x["kind"] not in REFERENCES]
@@ -168,7 +173,7 @@ def main():
     if args.file:inputs=[x for x in inputs if x["file"] in args.file]
     results=[]
     for x in inputs:
-        result=one(x,args.corpus,args.work);results.append(result)
+        result=one(x,args.corpus,args.work,args.pdf_backend);results.append(result)
         (args.work/"operation-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
         print(json.dumps({k:result.get(k) for k in ("file","extension","operation","extraction_status","required_data_presence","seconds","reason")}),flush=True)
     print("SUMMARY",collections.Counter(x["operation"] for x in results),flush=True)

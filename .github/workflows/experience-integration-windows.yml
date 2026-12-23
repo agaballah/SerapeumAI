@@ -110,7 +110,7 @@ jobs:
       - name: Validate PDF annotation holds against publisher source
         shell: pwsh
         run: |
-          python -m pytest -q src/tests/test_pdf_embedded_3d.py src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
+          python -m pytest -q src/tests/test_pdf_widget_source_fields.py src/tests/test_pdfium_raw_vector_intake.py src/tests/test_pdf_embedded_3d.py src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing PDF regression failed' }
           python tools/verify_public_pdf_corpus.py "$env:RUNNER_TEMP/public-pdf-corpus" --fetch --publisher-3d-only
           if ($LASTEXITCODE -ne 0) { throw 'Publisher 3D annotation hold gate failed' }

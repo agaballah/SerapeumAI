@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import json
 import uuid
 import hashlib
@@ -153,6 +153,7 @@ class ExtractJob(Job):
         )
         db.commit()
         
+        pdf_spool=None
         try:
             # 4. Get doc_id for context (needed for block extraction)
             doc_id_row = db.execute(
@@ -181,6 +182,10 @@ class ExtractJob(Job):
                 "run_id": run_id,
                 "db_root": db.root_dir
             }
+            if self.extractor_name=="pdf":
+                from src.engine.extractors.pdf_record_spool import PdfRecordSpool
+                pdf_spool=PdfRecordSpool(db.root_dir)
+                extraction_context["pdf_record_spool"]=pdf_spool
             # Legacy records are recoverable only if the working source still
             # matches their recorded digest. Never read a changed working path.
             archive_relpath = row["archive_relpath"]
@@ -398,6 +403,9 @@ class ExtractJob(Job):
             )
             db.commit()
             raise
+        finally:
+            if pdf_spool is not None:
+                pdf_spool.close()
 
     def _is_current_document(self, db, doc_id):
         row = db.execute(

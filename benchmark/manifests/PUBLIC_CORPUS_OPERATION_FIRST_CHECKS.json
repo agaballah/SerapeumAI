@@ -13,19 +13,26 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 4,
+      "raw_record_count": 180,
       "persisted_counts": {
         "pdf_pages": 2,
-        "doc_blocks": 3
+        "doc_blocks": 3,
+        "native_reader_records": 176
       },
       "observations": {
         "nonempty_source_text_records": 2,
-        "native_vector_records": 0,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 2,
+        "raw_vector_holds": [],
+        "native_vector_records": 176,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
         "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 2.19
+      "seconds": 3.79
     },
     {
       "file": "Std501-1.dgn",
@@ -79,19 +86,26 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 18,
+      "raw_record_count": 2040,
       "persisted_counts": {
         "pdf_pages": 16,
-        "doc_blocks": 224
+        "doc_blocks": 32,
+        "native_reader_records": 2022
       },
       "observations": {
         "nonempty_source_text_records": 16,
-        "native_vector_records": 0,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 16,
+        "raw_vector_holds": [],
+        "native_vector_records": 2022,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
         "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 34.57
+      "seconds": 41.38
     },
     {
       "file": "estimate-24.xlsx",

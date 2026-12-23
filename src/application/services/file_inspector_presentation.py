@@ -714,6 +714,12 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     meta={**meta,"pdf_written_anchor_evidence":{**anchors,"labels":labels[:12],
                           "inspector_preview_labels":min(len(labels),12)}}
 
+                widget_fields=meta.get("pdf_widget_source_fields")
+                if isinstance(widget_fields,list) and widget_fields:
+                    filled=sum(w.get("value_status")=="SOURCE_VALUE_PRESENT_UNVERIFIED" for w in widget_fields)
+                    captured=sum(w.get("evidence_status")=="FORM_FIELD_REVIEW_ONLY" for w in widget_fields)
+                    raw.append(f"Native PDF fields: {captured}/{len(widget_fields)} captured; {filled} explicit source values. "
+                               "Missing values remain unknown. Appearance and actions are not evaluated.")
                 ocr_candidates=meta.get("ocr_candidates")
                 if isinstance(ocr_candidates,dict):
                     passes=ocr_candidates.get("passes",[])
