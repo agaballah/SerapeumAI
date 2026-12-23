@@ -51,7 +51,7 @@ def test_actual_pdf_intake_records_structure_and_legacy_score(tmp_path):
     f=tmp_path/"drawing.pdf"
     c=canvas.Canvas(str(f));c.drawString(20,50,"Comparable drawing 1");c.showPage()
     c.drawString(20,50,"Comparable drawing 2");c.showPage();c.save()
-    db=run_ingest(tmp_path,[f])
+    db=run_ingest(tmp_path,[f],deferred_count=1)
     try:
         r=db.execute("SELECT diagnostics_json FROM extraction_runs").fetchone()
         meta=json.loads(r[0]);proof=meta["intake_coverage"]

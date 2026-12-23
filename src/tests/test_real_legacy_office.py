@@ -18,7 +18,7 @@ from src.infra.persistence.database_manager import DatabaseManager
 from src.tests.test_model_independent_sync import create_manager,until,completed
 
 
-def run_ingest(root,files):
+def run_ingest(root,files,*,deferred_count=0):
     db=DatabaseManager(str(root/".serapeum"),project_id="offline")
     db.upsert_project(project_id="offline",name="Offline",root=str(root))
     manager=create_manager(db)
@@ -29,7 +29,7 @@ def run_ingest(root,files):
                 manager.submit(IngestFileJob("legacy-"+f.name,"offline",str(f)))
             def done():
                 rows=db.execute("SELECT status FROM extraction_runs").fetchall()
-                return completed(db,0) if len(rows)==len(files) else None
+                return completed(db,deferred_count) if len(rows)==len(files) else None
             rows=until(done,timeout=240)
             assert not any(r[1]=="FAILED" for r in rows),rows
             manager.stop()
