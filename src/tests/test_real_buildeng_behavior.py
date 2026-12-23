@@ -21,15 +21,15 @@ from src.reference_service.reference_manager import ReferenceManager
 from src.tests.test_real_legacy_office import run_ingest
 
 ENDPOINT=os.environ.get("SERAPEUM_TEST_MODEL_SERVER")
-GRANITE=os.environ.get("SERAPEUM_TEST_MODEL_ID","") in ("granite42-3b","granite42-8b")
-MODEL="startup-verified-local-smoke" if GRANITE else "buildeng-olmo2-q5-verified"
+COMPARISON=os.environ.get("SERAPEUM_TEST_MODEL_ID","") in ("granite42-3b","granite42-8b","qwen35-4b","qwen35-9b")
+MODEL="startup-verified-local-smoke" if COMPARISON else "buildeng-olmo2-q5-verified"
 SHA="b10b4a7a0ebe9455910912c585a5fd6e8984fceb70cd42b495890365df1df4bd"
 pytestmark=pytest.mark.skipif(not ENDPOINT,reason="Actual pinned BuildEng loopback server required")
 
 @pytest.fixture(scope="session",autouse=True)
 def pinned_model():
     path=Path(os.environ["SERAPEUM_TEST_GGUF"])
-    if GRANITE:
+    if COMPARISON:
         from src.tests.local_model_test_identity import assert_pinned_test_model
         assert_pinned_test_model(path)
     else:

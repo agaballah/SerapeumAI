@@ -1,4 +1,4 @@
-name: Qwen 3.5 adversarial coordinator comparison Windows CPU
+name: Qwen 3.5 4B mounted application qualification Windows CPU
 on:
   workflow_dispatch:
   push:
@@ -19,10 +19,6 @@ jobs:
             file: Qwen3.5-4B-Q4_K_M.gguf
             url: https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
             digest: 217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14
-          - id: qwen35-9b
-            file: Qwen3.5-9B-Q4_K_M.gguf
-            url: https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf
-            digest: cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13
     env:
       SERAPEUM_TEST_MODEL_ID: ${{ matrix.id }}
       PYTHONUTF8: "1"
@@ -79,7 +75,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_coordinator_hard_benchmark.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py src/tests/test_real_buildeng_behavior.py src/tests/test_synthesis_literal_guard.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {
@@ -102,7 +98,6 @@ jobs:
           name: coordinator-comparison-${{ matrix.id }}
           path: |
             local-model-evidence.xml
-            hard-coordinator-results.json
             runtime.stdout.log
             runtime.stderr.log
             runtime-memory.json
