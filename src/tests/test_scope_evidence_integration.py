@@ -45,8 +45,8 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         assert "موانع حريق" in model.prompts[0]
         assert "Draft only: exclude" in model.prompts[0]
         citations=result["citations"]
-        assert any(c["file_version_id"]==sha256_file(pdf) and "PDF page 4" in c["location"] for c in citations)
-        assert {sha256_file(pdf),sha256_file(arabic),sha256_file(draft)} <= {c["file_version_id"] for c in citations}
+        assert any(c.get("file_version_id")==sha256_file(pdf) and "PDF page 4" in c["location"] for c in citations)
+        assert {sha256_file(pdf),sha256_file(arabic),sha256_file(draft)} <= {c.get("file_version_id") for c in citations}
         assert all(c.get("authority")=="support_only" for c in citations if c.get("file_version_id"))
     finally:
         db.close_all_connections()
