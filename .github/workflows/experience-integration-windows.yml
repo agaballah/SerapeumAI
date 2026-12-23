@@ -107,6 +107,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Existing IFC regression failed' }
           python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --fetch --require-native --persist
           if ($LASTEXITCODE -ne 0) { throw 'Independent public IFC source or persistence gate failed' }
+          $env:SERAPEUM_PUBLIC_IFC_QUANTITY = "$env:RUNNER_TEMP/public-ifc-publisher/Duplex_A_20110907.ifc"
+          python -m pytest -q src/tests/test_ifc_quantity_review.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native authored IFC quantity gate failed' }
       - name: Validate PDF annotation holds against publisher source
         shell: pwsh
         run: |

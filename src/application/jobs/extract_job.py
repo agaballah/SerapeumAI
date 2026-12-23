@@ -526,6 +526,8 @@ class ExtractJob(Job):
              if "NativeAttributes" in data:
                  raw_properties[pset_name]["native_attributes"] = data["NativeAttributes"]
                  raw_properties[pset_name]["native_attribute_source"] = data.get("NativeAttributeSource", {})
+             if "NativeQuantityEvidence" in data:
+                 raw_properties[pset_name]["native_quantity_evidence"] = data["NativeQuantityEvidence"]
              db.execute(
                  "INSERT OR REPLACE INTO ifc_elements (element_id, file_version_id, spatial_container_id, entity_type, name, tag, raw_properties_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
                  (

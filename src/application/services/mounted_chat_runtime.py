@@ -60,6 +60,10 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         edge_answer=answer_cad_edge_command(db,project_id,query)
         if edge_answer is not None:
             return edge_answer
+        from src.application.services.ifc_quantity_review import answer_ifc_quantity_command
+        ifc_answer=answer_ifc_quantity_command(db,project_id,query)
+        if ifc_answer is not None:
+            return ifc_answer
 
     engineering_request = drawing_inputs is not None or is_engineering_chat_query(query)
     if project_id and db is not None and project_root and engineering_request:

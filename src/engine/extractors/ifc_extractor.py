@@ -12,6 +12,88 @@ from src.engine.extractors.base import BaseExtractor, ExtractionResult
 
 logger = logging.getLogger(__name__)
 
+# Only explicit authored occurrence quantities. Type quantities inherited by
+# get_psets are intentionally excluded from this evidence lane.
+_QUANTITY_KIND = {"IfcQuantityLength":("LengthValue","LENGTHUNIT","m",1),
+                  "IfcQuantityArea":("AreaValue","AREAUNIT","m²",2),
+                  "IfcQuantityVolume":("VolumeValue","VOLUMEUNIT","m³",3),
+                  "IfcQuantityCount":("CountValue",None,"count",0)}
+_PREFIX_EXP = {"EXA":18,"PETA":15,"TERA":12,"GIGA":9,"MEGA":6,"KILO":3,
+               "HECTO":2,"DECA":1,"DECI":-1,"CENTI":-2,"MILLI":-3,
+               "MICRO":-6,"NANO":-9,"PICO":-12,"FEMTO":-15,"ATTO":-18}
+
+
+def _ifc_quantity_unit(unit, unit_type, power, depth=0):
+    from decimal import Decimal
+    if unit is None or depth>4 or getattr(unit,"UnitType",None)!=unit_type:
+        return None
+    if unit.is_a("IfcSIUnit"):
+        expected={1:"METRE",2:"SQUARE_METRE",3:"CUBIC_METRE"}[power]
+        prefix=getattr(unit,"Prefix",None)
+        if unit.Name!=expected or (prefix is not None and prefix not in _PREFIX_EXP):
+            return None
+        return Decimal(10)**(_PREFIX_EXP.get(prefix,0)*power)
+    if unit.is_a("IfcConversionBasedUnit") and not unit.is_a("IfcConversionBasedUnitWithOffset"):
+        component=unit.ConversionFactor
+        token=getattr(component.ValueComponent,"wrappedValue",None)
+        factor=_ifc_quantity_unit(component.UnitComponent,unit_type,power,depth+1)
+        if type(token) not in (float,int) or factor is None:
+            return None
+        value=Decimal(str(token))
+        return value*factor if value.is_finite() and value>0 else None
+    return None
+
+
+def _native_occurrence_quantities(product,projects):
+    """Direct relationship, STEP entity IDs and independently explicit unit basis."""
+    from decimal import Decimal
+    out=[]
+    for rel in getattr(product,"IsDefinedBy",[]):
+        if not rel.is_a("IfcRelDefinesByProperties"):
+            continue
+        definition=rel.RelatingPropertyDefinition
+        if not hasattr(definition,"is_a"):
+            # IFC4 complex relationship selections are not silently omitted.
+            out.append({"relationship_step":rel.id(),"status":"UNSUPPORTED_QUANTITY_RELATIONSHIP"})
+            continue
+        if not definition.is_a("IfcElementQuantity"):
+            continue
+        for q in definition.Quantities:
+            kind=q.is_a()
+            rule=_QUANTITY_KIND.get(kind)
+            raw={"relationship_step":rel.id(),"set_step":definition.id(),"set_id":definition.GlobalId,
+                 "set_name":definition.Name,"method":definition.MethodOfMeasurement,
+                 "quantity_step":q.id(),"quantity_name":q.Name,"quantity_type":kind,
+                 "raw_quantity":str(q),"status":"UNIT_OR_VALUE_UNVERIFIED"}
+            if rule:
+                field,unit_type,label,power=rule
+                value=getattr(q,field,None)
+                unit=getattr(q,"Unit",None)
+                raw.update(value=value,unit_basis="EXPLICIT_QUANTITY_UNIT" if unit else "IFC_PROJECT_UNIT",
+                           unit_step=unit.id() if unit else None,unit_raw=str(unit) if unit else None,
+                           normalized_unit=label)
+                factor=None
+                if unit_type is None and unit is None:
+                    factor=Decimal(1);raw["unit_basis"]="DIMENSIONLESS_COUNT"
+                elif unit_type is not None:
+                    if unit is None and len(projects)==1:
+                        units=[u for u in getattr(getattr(projects[0],"UnitsInContext",None),"Units",[])
+                               if getattr(u,"UnitType",None)==unit_type]
+                        if len(units)==1:
+                            unit=units[0]
+                            raw.update(unit_step=unit.id(),unit_raw=str(unit))
+                    if unit is not None:
+                        factor=_ifc_quantity_unit(unit,unit_type,power)
+                if type(value) in (int,float) and factor is not None:
+                    number=Decimal(str(value))
+                    if number.is_finite() and number>=0 and (kind!="IfcQuantityCount" or number==number.to_integral_value()):
+                        raw.update(status="AUTHORED_VALUE_UNIT_VERIFIED",factor_to_si=str(factor),normalized_value=str(number*factor))
+            else:
+                raw["status"]="UNSUPPORTED_QUANTITY_KIND"
+            out.append(raw)
+    return out
+
+
 class IFCExtractor(BaseExtractor):
     """
     Extracts deterministic engineering evidence from IFC files using the optional
@@ -131,7 +213,8 @@ class IFCExtractor(BaseExtractor):
             logger.info("IFC reader opened source with schema %s",f.schema)
             
             # 1. Project-wide Metadata
-            for proj in f.by_type("IfcProject"):
+            projects=f.by_type("IfcProject")
+            for proj in projects:
                 records.append({
                     "type": "ifc_project",
                     "data": {
@@ -197,7 +280,8 @@ class IFCExtractor(BaseExtractor):
                          "quantity_status": "RAW_SOURCE_NOT_VALIDATED"}}
                     if native_attributes else {}
                 )
-                for pset_name, props in (psets or {"_no_property_sets":{}}).items():
+                native_quantities = _native_occurrence_quantities(product,projects)
+                for pset_index,(pset_name, props) in enumerate((psets or {"_no_property_sets":{}}).items()):
                         records.append({
                             "type": "ifc_element_metadata",
                             "data": {
@@ -209,7 +293,9 @@ class IFCExtractor(BaseExtractor):
                                 "PSetName": pset_name,
                                 "Properties": props,
                                 "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
-                                **native_evidence
+                                **native_evidence,
+                                **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
+                                     "occurrence_quantities":native_quantities}} if pset_index==0 else {})
                             },
                             "provenance": {"entity": product.is_a(), "pset": pset_name}
                         })
