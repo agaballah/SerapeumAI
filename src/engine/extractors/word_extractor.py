@@ -123,9 +123,25 @@ class WordExtractor(BaseExtractor):
                         # paragraphs/hyperlinks; do not duplicate merged cells.
                         cells=[]
                         for col,tc in enumerate(row._tr.tc_lst,1):
-                            paragraphs=["".join((node.text or "") if node.tag==qn("w:t") else ("\t" if node.tag==qn("w:tab") else "\n")
-                                                for node in para.xpath(".//w:t | .//w:tab | .//w:br"))
-                                        for para in tc.xpath(".//w:p")]
+                            # Only actual run children are text. Paragraph tab-stop
+                            # declarations are formatting, not source characters.
+                            # Keep literal no-break hyphens and textual line breaks,
+                            # which carry engineering durations and dimensions.
+                            def cell_paragraph_text(para):
+                                content=[]
+                                for run in para.xpath(".//w:r"):
+                                    for node in run.iterchildren():
+                                        if node.tag==qn("w:t"):
+                                            content.append(node.text or "")
+                                        elif node.tag==qn("w:tab"):
+                                            content.append("\t")
+                                        elif node.tag==qn("w:noBreakHyphen"):
+                                            content.append("-")
+                                        elif node.tag==qn("w:cr") or (node.tag==qn("w:br")
+                                                and node.get(qn("w:type"),"textWrapping")=="textWrapping"):
+                                            content.append("\n")
+                                return "".join(content)
+                            paragraphs=[cell_paragraph_text(para) for para in tc.xpath(".//w:p")]
                             cells.append(f"Cell {col}: "+ "\n".join(paragraphs))
                         text="\n".join(cells)
                         emit(text, f"Table {table_no}, row {row_index}", "table_row")

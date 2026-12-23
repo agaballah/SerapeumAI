@@ -35,3 +35,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Existing IFC regression failed' }
           python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --fetch --require-native --persist
           if ($LASTEXITCODE -ne 0) { throw 'Independent public IFC source or persistence gate failed' }
+      - name: Validate public Office native text and formula evidence
+        shell: pwsh
+        run: |
+          python -m pip install --no-deps python-calamine==0.5.4
+          if ($LASTEXITCODE -ne 0) { throw 'Independent legacy spreadsheet test reader failed' }
+          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py
+          if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
+          python tools/verify_public_office_corpus.py "$env:RUNNER_TEMP/public-office-corpus" --fetch --require-bounded
+          if ($LASTEXITCODE -ne 0) { throw 'Independent public Office extraction gate failed' }

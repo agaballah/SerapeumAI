@@ -58,9 +58,18 @@ def test_native_office_regions_and_stale_dimensions(tmp_path):
     doc.add_paragraph("BODY-CONCRETE-COVER")
     doc.sections[0].header.paragraphs[0].text="HEADER-REVISION-C"
     doc.sections[0].footer.paragraphs[0].text="FOOTER-PROJECT-ONLY"
-    table=doc.add_table(rows=1,cols=2)
+    table=doc.add_table(rows=2,cols=2)
     table.cell(0,0).text="Cover"
     table.cell(0,1).text="40 mm"
+    # Publisher documents use native no-break hyphens in engineering durations.
+    # A formatting tab-stop declaration must not be emitted as a text tab.
+    from docx.oxml import OxmlElement
+    paragraph=table.cell(1,0).paragraphs[0]
+    paragraph.paragraph_format.tab_stops.add_tab_stop(Inches(1))
+    run=paragraph.add_run("6")
+    run._r.append(OxmlElement("w:noBreakHyphen"))
+    run.add_text("Hour")
+    table.cell(1,1).text="Strength"
     doc.add_picture(str(image))
     doc.save(word)
 
@@ -98,6 +107,7 @@ def test_native_office_regions_and_stale_dimensions(tmp_path):
         assert any(t=="HEADER-REVISION-C" and m["location_kind"]=="header" and "header1.xml" in m["location"] for t,m in pages)
         assert any(t=="FOOTER-PROJECT-ONLY" and m["location_kind"]=="footer" for t,m in pages)
         assert any("Cell 2: 40 mm" in t and m["location"]=="Table 1, row 1" for t,m in pages)
+        assert any(t=="Cell 1: 6-Hour\nCell 2: Strength" and m["location"]=="Table 1, row 2" for t,m in pages)
         assert any("visual content" in h for h in metadata(word)["coverage_holds"])
         row=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=?",(original[deck],)).fetchone()
         regions=json.loads(row[1])["logical_regions"]

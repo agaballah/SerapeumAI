@@ -1,0 +1,281 @@
+{
+  "status": "LOCAL_BOUNDED_SOURCE_PASS_WINDOWS_PENDING",
+  "notes": [
+    "Twelve publisher Office inputs verified against pinned acquisition SHA-256. OOXML directly parsed, formula cache values compared as saved and never recalculated. Shared formula translation independent of product openpyxl; scope only these inputs. Legacy XLS independent Calamine 0.5.4; numeric serials equivalent but date typing and formula/cache separation remain unverified. DOCX 23 table rows corrected, one chart textbox retained as explicit visual hold; previous exact 16300/16324, now 16323/16324. PPTX text and notes only, visual content held. Existing 15 unavailable historical tests not replaced or suppressed."
+  ],
+  "ifc_windows_status": {
+    "run": 51316904024,
+    "source_commit": "2c6747e82605a16f14004528e417e354de484769",
+    "result": "PASS",
+    "historical_unavailable": 15,
+    "existing_tests_passed": 119,
+    "native_dimensions_restored": 152,
+    "physical_identity_observations": 2388
+  },
+  "spreadsheet_xml": [
+    {
+      "file": "estimate-24.xlsx",
+      "success": true,
+      "expected_coordinates": 70920,
+      "actual_coordinates": 70920,
+      "matched_coordinates": 70920,
+      "extra_coordinates": 0,
+      "seconds": 2.23,
+      "checks": {
+        "value_checked": 29095,
+        "value_match": 29095,
+        "formula_cells": 41825,
+        "literal_formula_checked": 18627,
+        "literal_formula_match": 18627,
+        "cache_labeled_unverified": 41825,
+        "cache_checked": 41825,
+        "cache_match": 41825,
+        "formula_expansion_or_special_unverified": 23198
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook drawings, images or charts not interpreted",
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "blank_fee_ige-spreadsheet-04may2022.xlsm",
+      "success": true,
+      "expected_coordinates": 7677,
+      "actual_coordinates": 7677,
+      "matched_coordinates": 7677,
+      "extra_coordinates": 0,
+      "seconds": 0.99,
+      "checks": {
+        "value_checked": 1387,
+        "value_match": 1387,
+        "formula_cells": 6290,
+        "literal_formula_checked": 3815,
+        "literal_formula_match": 3815,
+        "cache_labeled_unverified": 6290,
+        "cache_checked": 6290,
+        "cache_match": 6290,
+        "formula_expansion_or_special_unverified": 2475
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook drawings, images or charts not interpreted",
+        "Workbook comments not interpreted",
+        "Workbook embedded objects not interpreted",
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "Duplex_MEP_20110907_optimized_ifc.xlsx",
+      "success": true,
+      "expected_coordinates": 17326,
+      "actual_coordinates": 17326,
+      "matched_coordinates": 17326,
+      "extra_coordinates": 0,
+      "seconds": 0.5,
+      "checks": {
+        "value_checked": 17326,
+        "value_match": 17326
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "2011-09-07-KFA_Duplex_IFC_Summary_4.xlsx",
+      "success": true,
+      "expected_coordinates": 1073,
+      "actual_coordinates": 1073,
+      "matched_coordinates": 1073,
+      "extra_coordinates": 0,
+      "seconds": 0.03,
+      "checks": {
+        "value_checked": 1073,
+        "value_match": 1073
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "Duplex_A_20110907_ifc.xlsx",
+      "success": true,
+      "expected_coordinates": 12859,
+      "actual_coordinates": 12859,
+      "matched_coordinates": 12859,
+      "extra_coordinates": 0,
+      "seconds": 0.39,
+      "checks": {
+        "value_checked": 12859,
+        "value_match": 12859
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "Duplex_A_20110907_optimized_ifc.xlsx",
+      "success": true,
+      "expected_coordinates": 11922,
+      "actual_coordinates": 11922,
+      "matched_coordinates": 11922,
+      "extra_coordinates": 0,
+      "seconds": 0.41,
+      "checks": {
+        "value_checked": 11922,
+        "value_match": 11922
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "Duplex_MEP_20110907_ifc.xlsx",
+      "success": true,
+      "expected_coordinates": 17478,
+      "actual_coordinates": 17478,
+      "matched_coordinates": 17478,
+      "extra_coordinates": 0,
+      "seconds": 0.58,
+      "checks": {
+        "value_checked": 17478,
+        "value_match": 17478
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook printer settings not interpreted"
+      ]
+    },
+    {
+      "file": "wsdot-qtabs.xlsx",
+      "success": true,
+      "expected_coordinates": 136,
+      "actual_coordinates": 136,
+      "matched_coordinates": 136,
+      "extra_coordinates": 0,
+      "seconds": 0.1,
+      "checks": {
+        "formula_cells": 4,
+        "literal_formula_checked": 4,
+        "literal_formula_match": 4,
+        "cache_labeled_unverified": 4,
+        "cache_checked": 4,
+        "cache_match": 4,
+        "value_checked": 132,
+        "value_match": 132
+      },
+      "mismatch_locations": [],
+      "holds": [
+        "Workbook drawings, images or charts not interpreted",
+        "Workbook printer settings not interpreted"
+      ]
+    }
+  ],
+  "shared_array_formulas": [
+    {
+      "file": "estimate-24.xlsx",
+      "counts": {
+        "shared_followers_expected": 23117,
+        "shared_followers_matching": 23117,
+        "array_expected": 81,
+        "array_matching": 81
+      },
+      "mismatch_locations": []
+    },
+    {
+      "file": "blank_fee_ige-spreadsheet-04may2022.xlsm",
+      "counts": {
+        "shared_followers_expected": 2475,
+        "shared_followers_matching": 2475
+      },
+      "mismatch_locations": []
+    }
+  ],
+  "legacy_xls": [
+    {
+      "file": "OpenBSE_Std140_CE_a_Output.xls",
+      "success": true,
+      "expected_coordinates": 352,
+      "matched_coordinates": 352,
+      "actual_coordinates": 352,
+      "same_typed_or_scalar_values": 350,
+      "date_type_differences": 2,
+      "equivalent_raw_date_serials": 2,
+      "legacy_labeled_unverified": 352,
+      "holds": [
+        "Legacy binary workbook cache/formulas cannot be distinguished by xlrd"
+      ]
+    },
+    {
+      "file": "OpenBSE_Std140_HE_Output.xls",
+      "success": true,
+      "expected_coordinates": 147,
+      "matched_coordinates": 147,
+      "actual_coordinates": 147,
+      "same_typed_or_scalar_values": 147,
+      "date_type_differences": 0,
+      "equivalent_raw_date_serials": 0,
+      "legacy_labeled_unverified": 147,
+      "holds": [
+        "Legacy binary workbook cache/formulas cannot be distinguished by xlrd"
+      ]
+    }
+  ],
+  "logical_office_text": [
+    {
+      "file": "FP-24.docx",
+      "success": true,
+      "expected_locations": 16324,
+      "actual_locations": 16324,
+      "exact_locations": 16323,
+      "normalized_whitespace_equal": 16323,
+      "missing_locations": [],
+      "extra_locations": [],
+      "mismatch_locations": [
+        "Paragraph 7193"
+      ],
+      "other_parts": {
+        "word/footnotes.xml": {
+          "characters": 0,
+          "not_in_primary_location_denominator": true
+        },
+        "word/endnotes.xml": {
+          "characters": 0,
+          "not_in_primary_location_denominator": true
+        }
+      },
+      "holds_count": 9,
+      "holds_sample": [
+        "Paragraph 1: visual content not read",
+        "Paragraph 3: visual content not read",
+        "Paragraph 4880: visual content not read",
+        "Paragraph 7193: visual content not read",
+        "Paragraph 13960: visual content not read"
+      ]
+    },
+    {
+      "file": "survey-design.pptx",
+      "success": true,
+      "expected_regions": 590,
+      "actual_regions": 590,
+      "exact_regions": 590,
+      "missing_regions": [],
+      "extra_regions": [],
+      "mismatch_locations": [],
+      "expected_nonempty_notes": 69,
+      "matching_notes": 69,
+      "holds_count": 195,
+      "holds_sample": [
+        "Slide 4: visual content not read, shape 7",
+        "Slide 6: visual content not read, shape 8",
+        "Slide 6: visual content not read, shape 33",
+        "Slide 6: visual content not read, shape 36",
+        "Slide 18: visual content not read, shape 4"
+      ]
+    }
+  ]
+}
