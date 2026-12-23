@@ -21,6 +21,7 @@ def test_missing_reader_holds(tmp_path):
     assert "missing" in result.diagnostics[0]
 
 def test_reader_native_exit_and_timeout_hold(tmp_path,monkeypatch):
+    monkeypatch.setattr("src.engine.extractors.ifc_extractor._ifc_os_isolation_required",lambda:False)
     source=fixture(tmp_path)
     class Exit:
         returncode=9
@@ -41,6 +42,7 @@ def test_reader_native_exit_and_timeout_hold(tmp_path,monkeypatch):
     assert source.read_bytes()==b"IFC source fixture"
 
 def test_reader_exact_payload_and_version_hold(tmp_path,monkeypatch):
+    monkeypatch.setattr("src.engine.extractors.ifc_extractor._ifc_os_isolation_required",lambda:False)
     source=fixture(tmp_path)
     payload={"records":[{"type":"ifc_entity_count","data":{"Count":1}}],"success":True,
              "metadata":{"ifc_reader_version":"0.8.5","ifc_schema":"IFC4"},"diagnostics":[]}
@@ -64,3 +66,20 @@ def test_reader_exact_payload_and_version_hold(tmp_path,monkeypatch):
     payload["metadata"]["ifc_reader_version"]="unexpected"
     result=IFCExtractor()._extract_isolated(str(source),tmp_path)
     assert not result.success and not result.records
+
+
+def test_windows_ifc_isolation_failure_has_no_unrestricted_fallback(tmp_path,monkeypatch):
+    source=fixture(tmp_path)
+    monkeypatch.setattr("src.engine.extractors.ifc_extractor._ifc_os_isolation_required",lambda:True)
+    def denied(*args,**kwargs):
+        assert Path(args[2]).read_bytes()==source.read_bytes()
+        assert Path(args[2]).parent.name=="work"
+        raise RuntimeError("isolation unavailable")
+    monkeypatch.setattr("src.infra.services.windows_dwg_isolation.run_ifc",denied)
+    def forbidden(*args,**kwargs):
+        raise AssertionError("Unrestricted reader may not be launched")
+    monkeypatch.setattr(subprocess,"Popen",forbidden)
+    result=IFCExtractor()._extract_isolated(str(source),tmp_path)
+    assert not result.success and not result.records
+    assert "no unrestricted fallback" in result.diagnostics[0]
+    assert source.read_bytes()==b"IFC source fixture"

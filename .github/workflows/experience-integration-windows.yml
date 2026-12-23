@@ -141,6 +141,19 @@ jobs:
           $env:SERAPEUM_PUBLIC_IFC_QUANTITY = "$env:RUNNER_TEMP/public-ifc-publisher/Duplex_A_20110907.ifc"
           python -m pytest -q src/tests/test_ifc_quantity_review.py src/tests/test_ifc_geometry_review.py
           if ($LASTEXITCODE -ne 0) { throw 'Native authored IFC quantity gate failed' }
+      - name: Verify actual capability-free IFC private runtime and independent public source records
+        if: contains(github.event.head_commit.message, '[reader-appcontainer-ifc]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_IFC_HASH_LOCK=(Resolve-Path packaging/distribution-ifc-win-py312.lock).Path
+          python scripts/build_ifc_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'Exact private incumbent IFC reader staging failed' }
+          $root=(Resolve-Path dist/SerapeumAI_Portable).Path
+          $size=(Get-ChildItem "$root/native_readers/ifc" -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "IFC_PRIVATE_RUNTIME_BYTES=$size"
+          python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --require-native --persist --isolated-runtime-root "$root"
+          if ($LASTEXITCODE -ne 0) { throw 'IFC AppContainer actual extraction/persistence or independent publisher parity failed' }
       - name: Validate PDF annotation holds against publisher source
         shell: pwsh
         run: |

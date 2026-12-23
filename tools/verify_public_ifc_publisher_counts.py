@@ -62,7 +62,7 @@ def fetch(directory):
                 target.write_bytes(data)
 
 
-def check(directory, persist=False):
+def check(directory, persist=False, require_isolated=False):
     registry = json.loads((ROOT / "benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
     pins = {r["file"]: r["sha256"] for r in registry["artifacts"]}
     reports = []
@@ -105,6 +105,16 @@ def check(directory, persist=False):
         result = IFCExtractor().extract(str(path))
         if not result.success:
             raise ValueError(f"Extraction failed: {path.name}: {result.diagnostics}")
+        if require_isolated:
+            assert result.metadata.get("ifc_process_isolation")=="WINDOWS_APPCONTAINER",result.metadata
+            # Full record parity with established source parser; independent
+            # publisher identity/dimension checks below remain authoritative.
+            ordinary=IFCExtractor()._extract_in_process(str(path))
+            assert ordinary.success
+            from collections import Counter
+            def fingerprints(records):
+                return Counter(json.dumps(item,ensure_ascii=False,sort_keys=True,default=str) for item in records)
+            assert fingerprints(result.records)==fingerprints(ordinary.records),path.name
         actual, native = {}, {}
         for record in result.records:
             if record["type"] == "ifc_element_metadata":
@@ -141,15 +151,16 @@ def check(directory, persist=False):
                         "expected_physical_ids": len(expected),
                         "recorded_physical_ids": len(expected.keys() & actual.keys()),
                         "by_class": by_class, "expected_native_dimensions": len(dimensions),
+                        "raw_records":len(result.records),"process_isolation":result.metadata.get("ifc_process_isolation"),
                         "direct_native_dimensions_matching_publisher": direct,
                         "type_dimensions_equal_to_native": alternate,
                         "type_dimension_differences": conflicts})
         if persist and dimensions:
             reports[-1]["persisted_and_restored_dimensions"] = verify_persistence(
-                path, dimensions, native, actual)
+                path, dimensions, native, actual, require_isolated)
     return reports
 
-def verify_persistence(path, dimensions, native, actual):
+def verify_persistence(path, dimensions, native, actual, require_isolated=False):
     """Use existing application intake and backup services, not direct DB inserts."""
     from src.application.services.project_backup import create_backup, restore_backup
     from src.infra.persistence.database_manager import DatabaseManager
@@ -177,6 +188,9 @@ def verify_persistence(path, dimensions, native, actual):
             assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
             assert db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status='SUCCESS'").fetchone()[0] == 1
+            if require_isolated:
+                receipt=json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs WHERE status='SUCCESS'").fetchone()[0])
+                assert receipt["ifc_process_isolation"]=="WINDOWS_APPCONTAINER",receipt
             archived = db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?", (digest,)).fetchone()[0]
             assert hashlib.sha256((Path(db.root_dir)/archived).read_bytes()).hexdigest() == digest
         try:
@@ -201,10 +215,22 @@ if __name__ == "__main__":
     parser.add_argument("--fetch", action="store_true", help="Acquire the pinned public archive members into the specified test directory")
     parser.add_argument("--require-native", action="store_true", help="Fail if any independently expected native identity/dimension is missing")
     parser.add_argument("--persist", action="store_true", help="Run real application intake and independent backup restore for dimensional cases")
+    parser.add_argument("--isolated-runtime-root",type=Path,help="Route source CI via actual private Windows reader, not in-process parsing")
     args = parser.parse_args()
     if args.fetch:
         fetch(args.directory)
-    reports = check(args.directory, persist=args.persist)
+    if args.isolated_runtime_root:
+        import os
+        from unittest.mock import patch
+        if os.name!="nt":
+            raise RuntimeError("Windows AppContainer qualification requires Windows")
+        root=args.isolated_runtime_root.resolve()
+        def through_isolated(self,file_path,context=None):
+            return self._extract_isolated(file_path,root)
+        with patch.object(IFCExtractor,"extract",through_isolated):
+            reports=check(args.directory,persist=args.persist,require_isolated=True)
+    else:
+        reports=check(args.directory,persist=args.persist)
     print(json.dumps(reports, indent=2))
     if args.require_native and any(
         r["expected_physical_ids"] != r["recorded_physical_ids"]

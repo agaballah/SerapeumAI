@@ -10,6 +10,8 @@ from ctypes import wintypes as W
 import os
 import shutil
 import subprocess
+import sys
+import threading
 import uuid
 from src.infra.persistence.original_archive import sha256_file
 
@@ -19,6 +21,7 @@ CREATE_UNICODE_ENVIRONMENT=0x400
 CREATE_NO_WINDOW=0x08000000
 CREATE_SUSPENDED=0x4
 WAIT_TIMEOUT=258
+_DLL_LAUNCH_LOCK=threading.Lock()
 
 class SecurityCapabilities(C.Structure):
     _fields_=[('AppContainerSid',C.c_void_p),('Capabilities',C.c_void_p),('CapabilityCount',W.DWORD),('Reserved',W.DWORD)]
@@ -122,6 +125,20 @@ def run_mpp(java,classes,lib,source,output,expected_helper_sha,timeout_seconds=1
              "-cp",cp,"MppReader",str(source),str(output)],timeout_seconds,1024)
 
 
+def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120):
+    python,runner=Path(python).resolve(),Path(runner).resolve()
+    original=python.parent
+    if python.name!="python.exe" or original.name!="ifc" or runner!=original/"read_ifc.py":
+        raise ValueError("Unexpected app-owned IFC runtime layout")
+    root,work=_validate_work(source,[output],"ifc-read-")
+    runtime=root/"runtime"
+    _safe_runtime_copy(original,runtime)
+    exe=runtime/"python.exe"
+    if sha256_file(exe)!=expected_helper_sha or sha256_file(runtime/"read_ifc.py")!=sha256_file(runner):
+        raise RuntimeError("IFC reader interpreter or entry point changed during staging")
+    _launch(root,work,runtime,exe,["-I",str(runtime/"read_ifc.py"),str(source),str(output)],timeout_seconds,1024)
+
+
 def work_cache(source):
     return Path(source).parent/"schedule.cached.json"
 
@@ -198,9 +215,22 @@ def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
         argv=[str(executable),*arguments]
         cmd=C.create_unicode_buffer(subprocess.list2cmdline(argv))
         flags=EXTENDED_STARTUPINFO_PRESENT|CREATE_UNICODE_ENVIRONMENT|CREATE_NO_WINDOW|CREATE_SUSPENDED
-        if not kernel.CreateProcessW(str(executable),cmd,None,None,False,flags,C.cast(block,C.c_void_p),
-                                     str(work),C.byref(si),C.byref(info)):
-            raise C.WinError(C.get_last_error())
+        # PyInstaller sets a process-wide DLL directory. A child must not
+        # inherit the frozen GUI's native libraries; restore it immediately.
+        with _DLL_LAUNCH_LOCK:
+            frozen=getattr(sys,"frozen",False)
+            kernel.SetDllDirectoryW.argtypes=[W.LPCWSTR]
+            kernel.SetDllDirectoryW.restype=W.BOOL
+            if frozen and not kernel.SetDllDirectoryW(None):
+                raise C.WinError(C.get_last_error())
+            try:
+                if not kernel.CreateProcessW(str(executable),cmd,None,None,False,flags,C.cast(block,C.c_void_p),
+                                             str(work),C.byref(si),C.byref(info)):
+                    raise C.WinError(C.get_last_error())
+            finally:
+                if frozen and getattr(sys,"_MEIPASS",None):
+                    if not kernel.SetDllDirectoryW(sys._MEIPASS):
+                        raise C.WinError(C.get_last_error())
         token=W.HANDLE()
         if not adv.OpenProcessToken(info.hProcess,8,C.byref(token)):
             raise C.WinError(C.get_last_error())

@@ -172,6 +172,10 @@ def _native_rectangular_solid(product,projects):
             "opening_count":0,"scope":"SINGLE_DIRECT_RECTANGULAR_SOLID_NO_DECLARED_OPENINGS"}
 
 
+def _ifc_os_isolation_required():
+    return os.name=="nt"
+
+
 class IFCExtractor(BaseExtractor):
     """
     Extracts deterministic engineering evidence from IFC files using the optional
@@ -223,36 +227,54 @@ class IFCExtractor(BaseExtractor):
                 return self._hold("IFC exceeds 256 MiB reader budget; original retained")
             digest = sha256_file(source)
             with tempfile.TemporaryDirectory(prefix="ifc-read-") as temp:
-                output = Path(temp) / "records.json"
-                # No project-controlled executable or inherited interpreter
-                # options/credentials. This environment is NOT OS isolation.
-                from src.infra.services.reader_process_environment import reader_environment
-                env=reader_environment(python,temp)
-                args = [str(python), "-I", str(runner), str(source), str(output)]
-                logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
-                # PyInstaller alters DLL lookup on Windows. The independent
-                # interpreter must not inherit the frozen app's native libraries.
-                if os.name == "nt" and getattr(sys,"frozen",False):
-                    import ctypes
-                    kernel = ctypes.windll.kernel32
-                    kernel.SetDllDirectoryW(None)
-                try:
-                    proc = subprocess.Popen(args, cwd=temp, env=env,
-                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-                finally:
-                    if os.name == "nt" and getattr(sys,"frozen",False) and getattr(sys,"_MEIPASS",None):
-                        kernel.SetDllDirectoryW(sys._MEIPASS)
-                try:
-                    proc.wait(timeout=120)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait()
-                    return self._hold("IFC isolated reader timed out; original retained")
-                if proc.returncode != 0:
-                    return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
-                if not output.is_file() or output.is_symlink() or output.stat().st_size > 128 * 1024 * 1024:
+                isolated=_ifc_os_isolation_required()
+                base_work=Path(temp)
+                if isolated:
+                    base_work=base_work/"work"
+                    base_work.mkdir()
+                output=base_work/"records.json"
+                if isolated:
+                    import shutil
+                    from src.infra.services.windows_dwg_isolation import run_ifc
+                    local_input=base_work/"source.ifc"
+                    shutil.copyfile(source,local_input)
+                    if sha256_file(local_input)!=digest:
+                        return self._hold("IFC disposable source changed during staging")
+                    try:
+                        run_ifc(python,runner,local_input,output,sha256_file(python))
+                    except Exception as exc:
+                        return self._hold("Windows isolated IFC reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:140])
+                    if not local_input.is_file() or local_input.is_symlink() or (getattr(local_input.lstat(),"st_file_attributes",0)&0x400) or sha256_file(local_input)!=digest:
+                        return self._hold("IFC disposable source changed during isolated read")
+                else:
+                    # Source test compatibility path only; this is not Windows OS isolation.
+                    from src.infra.services.reader_process_environment import reader_environment
+                    env=reader_environment(python,temp)
+                    args = [str(python), "-I", str(runner), str(source), str(output)]
+                    logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
+                    # PyInstaller alters DLL lookup on Windows. The independent
+                    # interpreter must not inherit the frozen app's native libraries.
+                    if os.name == "nt" and getattr(sys,"frozen",False):
+                        import ctypes
+                        kernel = ctypes.windll.kernel32
+                        kernel.SetDllDirectoryW(None)
+                    try:
+                        proc = subprocess.Popen(args, cwd=temp, env=env,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                            creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                    finally:
+                        if os.name == "nt" and getattr(sys,"frozen",False) and getattr(sys,"_MEIPASS",None):
+                            kernel.SetDllDirectoryW(sys._MEIPASS)
+                    try:
+                        proc.wait(timeout=120)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
+                        return self._hold("IFC isolated reader timed out; original retained")
+                    if proc.returncode != 0:
+                        return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
+                if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),'st_file_attributes',0)&0x400) or output.stat().st_size > 128 * 1024 * 1024:
                     return self._hold("IFC reader returned no bounded evidence")
                 if sha256_file(source) != digest:
                     return self._hold("IFC source changed during extraction")
@@ -268,6 +290,7 @@ class IFCExtractor(BaseExtractor):
                 if meta.get("ifc_reader_version") != "0.8.5" or not meta.get("ifc_schema"):
                     return self._hold("IFC reader version or schema not verified")
                 meta.update({"ifc_execution":"ISOLATED_CPYTHON","original_sha256":digest,
+                             "ifc_process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY",
                              "quantity_status":"RAW_SOURCE_NOT_VALIDATED"})
                 logger.info("IFC isolated reader %s schema %s returned %d records",
                     meta["ifc_reader_version"],meta["ifc_schema"],len(records))
