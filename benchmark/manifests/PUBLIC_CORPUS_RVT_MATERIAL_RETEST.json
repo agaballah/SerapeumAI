@@ -1,0 +1,80 @@
+{
+  "scope": "Publisher IFC Tag compared with native Revit ElementId; named material inventory and per-element association observations. Raw decoder material fields and scaffold IFC derivative links separately counted. Candidate union is not certified precision, true native material completeness or measured QTO. Unnamed source references explicitly unqualified.",
+  "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+  "reference_sha256": "bfdf36ffb0bb768f3409d818403990e64d4c262c6780603be87f8077387ad86d",
+  "native_material_definition_count": 86,
+  "reference_material_names": 10,
+  "reference_named_materials": 9,
+  "native_named_material_matches": 9,
+  "persisted_native_element_records": 1056,
+  "persisted_derivative_material_association_records": 412,
+  "total": {
+    "expected_elements": 834,
+    "native_id_matches": 834,
+    "expected_material_pairs": 979,
+    "native_explicit_material_matches": 538,
+    "derivative_material_matches": 955,
+    "combined_candidate_matches": 967
+  },
+  "by_category": [
+    {
+      "category": "IfcWall",
+      "expected_elements": 360,
+      "native_id_matches": 360,
+      "expected_material_pairs": 360,
+      "native_explicit_material_matches": 0,
+      "derivative_material_matches": 360,
+      "combined_candidate_matches": 360,
+      "combined_missing_names": {},
+      "combined_additional_names": {}
+    },
+    {
+      "category": "IfcColumn",
+      "expected_elements": 256,
+      "native_id_matches": 256,
+      "expected_material_pairs": 256,
+      "native_explicit_material_matches": 256,
+      "derivative_material_matches": 256,
+      "combined_candidate_matches": 256,
+      "combined_missing_names": {},
+      "combined_additional_names": {}
+    },
+    {
+      "category": "IfcSlab",
+      "expected_elements": 80,
+      "native_id_matches": 80,
+      "expected_material_pairs": 81,
+      "native_explicit_material_matches": 0,
+      "derivative_material_matches": 69,
+      "combined_candidate_matches": 69,
+      "combined_missing_names": {
+        "<Unnamed>": 12
+      },
+      "combined_additional_names": {}
+    },
+    {
+      "category": "IfcDoor",
+      "expected_elements": 132,
+      "native_id_matches": 132,
+      "expected_material_pairs": 264,
+      "native_explicit_material_matches": 264,
+      "derivative_material_matches": 264,
+      "combined_candidate_matches": 264,
+      "combined_missing_names": {},
+      "combined_additional_names": {}
+    },
+    {
+      "category": "IfcWindow",
+      "expected_elements": 6,
+      "native_id_matches": 6,
+      "expected_material_pairs": 18,
+      "native_explicit_material_matches": 18,
+      "derivative_material_matches": 6,
+      "combined_candidate_matches": 18,
+      "combined_missing_names": {},
+      "combined_additional_names": {
+        "Aluminum_Black": 6
+      }
+    }
+  ]
+}

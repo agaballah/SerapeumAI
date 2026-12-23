@@ -721,18 +721,18 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 1056,
+      "raw_record_count": 1468,
       "persisted_counts": {
-        "native_reader_records": 1056
+        "native_reader_records": 1468
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": "d109db105b8d18d67381b190d2ad90103e9b7f74e41d00c461b9637829ad6d12"
+        "derivative_sha256": "993fefcef2e8cb4eac0f83155fa290d3dea3f75dfd937c4cba5bdde68e62a2e2"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 9.17
+      "seconds": 15.28
     },
     {
       "file": "00007a.tif",

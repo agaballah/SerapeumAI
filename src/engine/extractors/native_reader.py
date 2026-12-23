@@ -49,7 +49,7 @@ class NativeReaderExtractor(BaseExtractor):
         return "native-"+self.kind+"-review"
     @property
     def version(self):
-        return "1.0.0"
+        return "1.1.0" if self.kind=="rvt" else "1.0.0"
     @property
     def supported_extensions(self):
         return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]
@@ -126,6 +126,18 @@ class NativeReaderExtractor(BaseExtractor):
                         revision="0.29.0"
                         if str(decoded.get("reader_version"))!=revision:
                             return _hold(ext,"Unexpected native reader version")
+                        # The archived scaffold already contains material relations
+                        # not included in decoded_elements (e.g. wall layer sets).
+                        # Persist them separately as derivative observations only.
+                        try:
+                            from src.engine.extractors.rvt_derivative_material_evidence import capture_associations
+                            derived_materials=capture_associations(output,{str(el.get("id","")) for el in elements[:MAX_RECORDS]},MAX_RECORDS-len(data))
+                            data.extend(derived_materials)
+                            diagnostics["derivative_material_association_count"]=len(derived_materials)
+                            diagnostics["derivative_material_association_status"]="REVIEW_ONLY"
+                        except (ValueError,TypeError,AttributeError,RuntimeError,ImportError,OSError,OverflowError) as exc:
+                            diagnostics["derivative_material_association_status"]="HOLD"
+                            diagnostics["derivative_material_association_hold"]=str(exc)[:200]
                     if not data:
                         return _hold(ext,"No raw review records decoded; derivative not adopted")
                     # Captured derivative is immutable, separately addressed and
@@ -137,6 +149,8 @@ class NativeReaderExtractor(BaseExtractor):
                     holds=["Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."]
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
+                        if diagnostics.get("derivative_material_association_status")=="HOLD":
+                            holds.append("RVT derivative material association unavailable: "+diagnostics.get("derivative_material_association_hold","unknown"))
                     return ExtractionResult(records=results,metadata={"partial":True,"native_reader_pending":False,
                         "native_reader_status":"DERIVATIVE_REVIEW_ONLY","original_format":ext,"reader":reader,"reader_revision":revision,
                         "helper_sha256":helper_digest,"original_sha256":source_digest,"derivative_sha256":digest,

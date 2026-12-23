@@ -34,6 +34,11 @@
       "conclusion": "success",
       "artifact_id": 17678774952,
       "artifact_sha256": "c62bf8e2f8837c92ac1e28930737e7ef6313c544a733fd8bde775c9ec1737a58"
+    },
+    "windows_pdf_spool_widget_regression": {
+      "run_id": 51374607079,
+      "conclusion": "success",
+      "note": "synthetic mounted multi-sheet and form source tests; actual 16-page and 54-widget public oracles local"
     }
   },
   "operational_extension_routes": 31,
@@ -774,7 +779,7 @@
       "operation_raw_data_present": true,
       "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
       "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
-      "description": "Selected publisher IFC geometry categories match counts; material count 87 versus 10. 1056 unique raw Revit IDs retained, but material/geometry/element identity comparison unqualified.",
+      "description": "Selected publisher IFC geometry categories match counts; material count 87 versus 10. 1056 unique raw Revit IDs retained, but material/geometry/element identity comparison unqualified. Native 86 material definitions and 9/9 independently named IFC materials; exporter library count 87 vs 10 not a valid material completeness denominator. 834/834 publisher tags match native IDs. 538/979 explicit native named associations, 955/979 scaffold derivative associations, candidate union 967/979 with 12 unnamed and six additional window candidate names; union not certified. 412 derivative material graph association rows persisted separately and restored.",
       "metrics": [
         {
           "file": "2024_Core_Interior.rvt",
@@ -841,7 +846,8 @@
           "scope": "publisher companion IFC categorical counts only, not element-ID equivalence, material or geometry qualification",
           "extension": ".rvt"
         }
-      ]
+      ],
+      "additional_receipt": "PUBLIC_CORPUS_RVT_MATERIAL_RETEST.json"
     },
     {
       "extension": ".tif",
