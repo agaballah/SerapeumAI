@@ -1,0 +1,111 @@
+"""Pinned ASCII DXF entity/vertex comparison independent of ezdxf's parser."""
+import argparse
+import hashlib
+import json
+import math
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.engine.extractors.dxf_extractor import DXFExtractor
+
+
+def source_entities(path):
+    lines = path.read_text(encoding="ascii").splitlines()
+    if len(lines) % 2:
+        raise ValueError("Unpaired DXF group codes")
+    tags = [(int(lines[i].strip()), lines[i+1].strip()) for i in range(0, len(lines), 2)]
+    section = ""
+    entries = []
+    record = None
+    for code, text in tags:
+        if code == 0:
+            if record is not None:
+                entries.append(record)
+            record = [text, []] if section == "ENTITIES" and text != "ENDSEC" else None
+            if text == "ENDSEC":
+                section = ""
+        elif code == 2 and text == "ENTITIES" and not section:
+            section = text
+        elif record is not None:
+            record[1].append((code, text))
+    if not entries:
+        raise ValueError("Missing ENTITIES source section")
+    return entries
+
+
+def close(a, b):
+    return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
+
+
+def compare(path):
+    entries = source_entities(path)
+    expected = {next(v for c, v in values if c == 5): typ for typ, values in entries}
+    r = DXFExtractor().extract(str(path))
+    actual = {data["handle"]: data for record in r.records
+              if (data := record.get("data", {})).get("handle")}
+    identities = sum(actual.get(h, {}).get("entity_type") == typ for h, typ in expected.items())
+    vertices = exact = curves = exact_curves = polylines = 0
+    for typ, values in entries:
+        if typ != "LWPOLYLINE":
+            continue
+        polylines += 1
+        handle = next(v for c, v in values if c == 5)
+        raw = {c: float(v) for c, v in values if c in (38, 43, 70, 90, 210, 220, 230)}
+        points = []
+        for code, value in values:
+            if code == 10:
+                points.append({"x": float(value), "y": 0.0, "z": raw.get(38, 0.0),
+                               "start_width": 0.0, "end_width": 0.0, "bulge": 0.0})
+            elif code in (20, 40, 41, 42) and points:
+                field = {20: "y", 40: "start_width", 41: "end_width", 42: "bulge"}[code]
+                points[-1][field] = float(value)
+        got = actual[handle]
+        assert len(points) == int(raw[90]) == len(got["vertices"])
+        assert got["coordinate_frame"] == "DXF_OCS"
+        assert close(got["elevation"], raw.get(38, 0.0))
+        assert close(got["constant_width"], raw.get(43, 0.0))
+        assert got["extrusion"] == [raw.get(210, 0.0), raw.get(220, 0.0), raw.get(230, 1.0)]
+        assert got["closed"] == bool(int(raw.get(70, 0)) & 1)
+        vertices += len(points)
+        curves += sum(bool(v["bulge"]) for v in points)
+        for ev, av in zip(points, got["vertices"]):
+            exact += all(close(ev[k], av[k]) for k in ev)
+            if ev["bulge"]:
+                exact_curves += close(ev["bulge"], av["bulge"])
+    assert r.success and identities == len(expected) and exact == vertices and exact_curves == curves
+    return {"file": path.name, "expected_entity_identities": len(expected), "matching_entity_identities": identities,
+            "lwpolyline_entities": polylines, "expected_vertices": vertices, "exact_vertices": exact,
+            "expected_nonzero_bulges": curves, "exact_nonzero_bulges": exact_curves,
+            "raw_ocs_only": True, "coverage_holds": r.metadata.get("coverage_holds")}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--fetch", action="store_true")
+    args = parser.parse_args()
+    args.directory.mkdir(parents=True, exist_ok=True)
+    rows = {r["file"]: r for r in json.loads(
+        (ROOT / "benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text()
+    )["artifacts"]}
+    out = []
+    for name in ("sample-bracket.dxf", "sample-floorplan.dxf"):
+        row = rows[name]
+        path = args.directory / name
+        if args.fetch and not path.exists():
+            with urllib.request.urlopen(row["source_url"], timeout=60) as response:
+                payload = response.read(1024 * 1024 + 1)
+            if len(payload) > 1024 * 1024 or hashlib.sha256(payload).hexdigest() != row["sha256"]:
+                raise ValueError("Pinned DXF source changed")
+            path.write_bytes(payload)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest == row["sha256"], name
+        result = compare(path)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        result["source_sha256"] = digest
+        out.append(result)
+    print(json.dumps({"scope":"ENTITIES identity and native LWPOLYLINE fields, not quantities or all CAD semantics",
+                      "results":out}, indent=2))

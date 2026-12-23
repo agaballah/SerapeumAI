@@ -163,6 +163,26 @@ class TestDXFLWPolylinePolyline:
         assert d["closed"] is False
         assert len(d["vertices"]) == 3
 
+    def test_lwpolyline_raw_width_bulge_and_elevation(self, extractor, tmp_path):
+        import ezdxf
+        file = tmp_path / "curved-polyline.dxf"
+        doc = ezdxf.new("R2018")
+        doc.modelspace().add_lwpolyline(
+            [(1, 2, 0.25, 0.5, 0.41421356237309503), (4, 5, 0.7, 0.8, -1.0)],
+            format="xyseb", close=True,
+            dxfattribs={"elevation": 12.5, "extrusion": (0, 1, 0), "const_width": 0.2},
+        )
+        doc.saveas(file)
+        result = extractor.extract(str(file))
+        rec = next(r["data"] for r in result.records if r["type"] == "dxf_lwpolyline")
+        assert rec["coordinate_frame"] == "DXF_OCS"
+        assert rec["elevation"] == 12.5 and rec["extrusion"] == [0, 1, 0]
+        assert rec["constant_width"] == 0.2 and rec["closed"]
+        assert rec["vertices"] == [
+            {"x":1.0,"y":2.0,"z":12.5,"start_width":0.25,"end_width":0.5,"bulge":0.41421356237309503},
+            {"x":4.0,"y":5.0,"z":12.5,"start_width":0.7,"end_width":0.8,"bulge":-1.0},
+        ]
+
 
 class TestDXFTextMText:
     """§11 #5 TEXT / §6 MTEXT coverage."""

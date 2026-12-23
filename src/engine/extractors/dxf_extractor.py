@@ -392,7 +392,27 @@ class DXFExtractor(BaseExtractor):
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
-        elif etype in ("LWPOLYLINE", "POLYLINE"):
+        elif etype == "LWPOLYLINE":
+            try:
+                # Native lightweight-polyline tuples are x,y,start width,end
+                # width,bulge, NOT x,y,z. All vertices lie in the entity OCS at
+                # its declared elevation. Retain source arcs/widths separately.
+                elevation = float(ent.dxf.elevation)
+                extrusion = ent.dxf.extrusion
+                points = [{"x": float(x), "y": float(y), "z": elevation,
+                           "start_width": float(start), "end_width": float(end),
+                           "bulge": float(bulge)}
+                          for x, y, start, end, bulge in ent.get_points("xyseb")]
+                base["data"].update({
+                    "vertex_count": len(points), "vertices": points[:1000],
+                    "closed": bool(ent.closed), "coordinate_frame": "DXF_OCS",
+                    "elevation": elevation, "constant_width": float(ent.dxf.const_width),
+                    "extrusion": [float(extrusion.x), float(extrusion.y), float(extrusion.z)],
+                })
+            except Exception as exc:
+                base["data"]["error"] = f"geometry_read_error: {exc}"
+
+        elif etype == "POLYLINE":
             try:
                 points = []
                 for vertex in ent:
