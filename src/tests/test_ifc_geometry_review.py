@@ -107,8 +107,20 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
         setup_reference(db,gd,tmp_path)
         incomplete=run_mounted_chat_query(ctl,f'Prepare IFC solid volume for IfcWallStandardCase in "{p.name}"')["engineering_work_run"]
         assert incomplete["state"]=="HOLD" and not incomplete["tool_results"]
-        work=run_mounted_chat_query(ctl,query)["engineering_work_run"]
+        ordinary="Please calculate the volume of the footings from the IFC model and prepare an Excel report."
+        natural=run_mounted_chat_query(ctl,ordinary)
+        work=natural["engineering_work_run"]
         assert work["state"]=="PROPOSED",work
+        assert natural["task_interpretation"]["selection"]["class"]=="IfcFooting"
+        assert work["request_envelope"]["task_interpretation"]["original_query"]==ordinary
+        assert work["request_envelope"]["task_interpretation"]["selection"]["file_version_id"]==result["file_version_id"]
+        no_basis=run_mounted_chat_query(ctl,"What is the footing volume in the IFC model?")
+        assert no_basis["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED" and "authored" in no_basis["answer"]
+        unknown=run_mounted_chat_query(ctl,"Calculate footing volume from missing.ifc")
+        assert unknown["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED"
+        ar=run_mounted_chat_query(ctl,"احسب حجم القواعد من الموديل IFC")
+        assert ar["ifc_solid_review"]["complete_class_solid_sum_m3"]==result["complete_class_solid_sum_m3"]
+        assert ar["task_interpretation"]["route"]=="IFC_GEOMETRY_REVIEW"
         assert work["result"]["computed_result"]==result["complete_class_solid_sum_m3"]
         assert len(work["inputs"])==7 and len(work["tool_results"])==15 and not work["can_govern_truth"]
         assert work["model_proposal"] is None
@@ -136,6 +148,7 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
         try:
             assert review_ifc_solid_volume(restored,"offline",p.name,"IfcFooting")==result
             assert saved_review_currentness(restored,gd,"offline",work["run_id"])["can_export"]
+            assert json.loads(restored.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()[0])["request_envelope"]["task_interpretation"]["original_query"]==ordinary
             assert review_quantity_workflow(restored,gd,"offline",work["run_id"],"APPROVE","Stage review only")["decision"]=="APPROVE"
             ctl.db=restored
             from src.tests.review_decision_contract import assert_decisions

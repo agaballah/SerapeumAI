@@ -48,6 +48,10 @@ class EngineeringRequest:
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
                    "classification":"UNRESOLVED","can_govern_truth":False}
+        from src.application.services.task_interpretation import current_interpretation
+        interpretation=current_interpretation()
+        if interpretation and interpretation.get("canonical_request")==query:
+            self.data["task_interpretation"]=interpretation
         if revision_of is not None:
             self.data["revision_of"]=dict(revision_of)
         if continuation_of is not None:

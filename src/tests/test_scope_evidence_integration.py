@@ -57,9 +57,10 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         from src.tests.test_fact_source_review import intake
         set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic scope")
         before=len(model.prompts)
-        report=run_mounted_chat_query(ctl,"Create project scope report as Word and Excel.")
+        report=run_mounted_chat_query(ctl,"Please give me a Word and Excel report on the scope of work.")
         work=report["engineering_work_run"]
         assert work["state"]=="PROPOSED",work
+        assert work["request_envelope"]["task_interpretation"]["route"]=="SCOPE"
         assert len(model.prompts)==before and not work["can_govern_truth"]
         assert {r["source_sha256"] for r in work["inputs"]}=={sha256_file(pdf),sha256_file(arabic),sha256_file(draft)}
         assert any(r["classification"]=="POSSIBLE_EXCLUSION_OR_DRAFT" for r in work["inputs"])

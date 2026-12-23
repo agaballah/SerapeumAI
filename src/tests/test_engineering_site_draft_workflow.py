@@ -58,6 +58,13 @@ def test_actual_inspection_and_method_statement_drafts(tmp_path):
             assert_decisions(db,global_db,work["run_id"],lambda:run_mounted_chat_query(ctl,query)["engineering_work_run"],
                  lambda rid,decision,note:review_site_draft(db,global_db,"offline",rid,decision,note))
             if target=="U06":ir_id=work["run_id"]
+        original='جهز طلب فحص لDoor D-01 في Level 1 من "Spec.txt"'
+        ar=run_mounted_chat_query(ctl,original)
+        assert ar["engineering_work_run"]["state"]=="PROPOSED",ar
+        assert ar["engineering_work_run"]["request_envelope"]["task_interpretation"]["original_query"]==original
+        assert ar["engineering_work_run"]["result"]["location"]=="Level 1"
+        unclear=run_mounted_chat_query(ctl,"Can you prepare an inspection request?")
+        assert unclear["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED"
         new=root/"Variation.txt";new.write_text("Door D-01 clear width: shall be 1000 mm.",encoding="utf-8");intake(db,new)
         assert run_mounted_chat_query(ctl,ir)["engineering_work_run"]["state"]=="HOLD"
         assert saved_review_currentness(db,global_db,"offline",ir_id)["state"]=="REVIEW_REQUIRED"

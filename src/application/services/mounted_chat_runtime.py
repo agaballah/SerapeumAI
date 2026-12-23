@@ -17,7 +17,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_scope_workflow import scope_report_intent
     from src.application.services.engineering_site_draft_workflow import site_draft_intent
     from src.application.services.ifc_quantity_review import is_ifc_report_request
-    if is_ifc_report_request(query):return True
+    from src.application.services.task_interpretation import potential_alias
+    if is_ifc_report_request(query) or potential_alias(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
@@ -166,8 +167,16 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     if project and db:
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
-        result=_run_mounted_chat_query(controller,query,cancel=cancel,progress=progress,
-                    governing_reference=governing_reference,drawing_inputs=drawing_inputs)
+        from src.application.services.task_interpretation import interpret_request,interpretation_context
+        interpretation=interpret_request(db,project,query) if drawing_inputs is None else None
+        if interpretation and interpretation["status"]=="CLARIFICATION_REQUIRED":
+            result={"answer":interpretation["answer"],"mode":"refused","citations":[],
+                    "compliance_status":"CONSEQUENTIAL_CLARIFICATION_REQUIRED","task_interpretation":interpretation}
+        else:
+            with interpretation_context(interpretation):
+                result=_run_mounted_chat_query(controller,interpretation["canonical_request"] if interpretation else query,
+                            cancel=cancel,progress=progress,governing_reference=governing_reference,drawing_inputs=drawing_inputs)
+            if interpretation:result["task_interpretation"]=interpretation
         mode=result.get("mode","other")
         if mode not in {"answered","refused","error","informational"}:mode="other"
         if project and db:
