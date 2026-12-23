@@ -180,6 +180,23 @@ class IFCExtractor(BaseExtractor):
                 # Every product is retained, including those without property sets.
                 container = next((rel.RelatingStructure.GlobalId for rel in getattr(product,"ContainedInStructure",[])
                                   if getattr(rel,"RelatingStructure",None)),None)
+                # Native IFC instance dimensions are not interchangeable with
+                # authoring-software type properties (e.g. Revit Height/Width).
+                # Preserve them as raw source attributes, in project length
+                # units; do not infer or approve a quantity from them.
+                native_attributes = {
+                    name: getattr(product, name)
+                    for name in ("OverallHeight", "OverallWidth")
+                    if hasattr(product, name)
+                }
+                native_evidence = (
+                    {"NativeAttributes": native_attributes,
+                     "NativeAttributeSource": {
+                         "step_id": product.id(),
+                         "unit_basis": "IFC_PROJECT_LENGTH_UNIT",
+                         "quantity_status": "RAW_SOURCE_NOT_VALIDATED"}}
+                    if native_attributes else {}
+                )
                 for pset_name, props in (psets or {"_no_property_sets":{}}).items():
                         records.append({
                             "type": "ifc_element_metadata",
@@ -191,7 +208,8 @@ class IFCExtractor(BaseExtractor):
                                 "SpatialContainerId": container,
                                 "PSetName": pset_name,
                                 "Properties": props,
-                                "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_")
+                                "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
+                                **native_evidence
                             },
                             "provenance": {"entity": product.is_a(), "pset": pset_name}
                         })

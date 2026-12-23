@@ -487,6 +487,12 @@ class ExtractJob(Job):
                  "properties": data.get("Properties", {}),
                  "is_quantity": data.get("IsQuantity", False),
              }
+             # Keep native instance attributes alongside, never inside, the
+             # type/property-set values. The enclosing element row binds the
+             # evidence to its exact archived source version.
+             if "NativeAttributes" in data:
+                 raw_properties[pset_name]["native_attributes"] = data["NativeAttributes"]
+                 raw_properties[pset_name]["native_attribute_source"] = data.get("NativeAttributeSource", {})
              db.execute(
                  "INSERT OR REPLACE INTO ifc_elements (element_id, file_version_id, spatial_container_id, entity_type, name, tag, raw_properties_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
                  (
