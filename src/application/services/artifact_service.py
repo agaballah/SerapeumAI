@@ -172,6 +172,7 @@ class ReviewOfficeArtifacts:
         ("Source disagreements", ("project_source_review",)),
         ("Review and lineage", ("review","revision_of","continuation_of")),
         ("Clarification draft", ("clarification",)),
+        ("Email draft", ("email_draft",)),
     )
     _MAX_ROWS=10000
     _MAX_CHARS=2_000_000
@@ -301,7 +302,9 @@ class ReviewOfficeArtifacts:
                     raise ValueError("Excel review read-back differs from saved evidence.")
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
-        if packet.get("clarification"):
+        for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx")):
+            if not packet.get(draft_field):
+                continue
             # The correspondence is a separate, editable unissued draft;
             # user can complete recipient/date/number without editing evidence.
             draft=Document()
@@ -310,7 +313,7 @@ class ReviewOfficeArtifacts:
             draft.styles["Normal"].paragraph_format.space_after=Pt(4)
             draft.sections[0].top_margin=draft.sections[0].bottom_margin=Inches(.65)
             draft.sections[0].left_margin=draft.sections[0].right_margin=Inches(.7)
-            lines=cls._text(packet["clarification"]).splitlines()
+            lines=cls._text(packet[draft_field]).splitlines()
             for i,line in enumerate(lines):
                 if i==0:
                     draft.add_heading(line,0)
@@ -318,11 +321,11 @@ class ReviewOfficeArtifacts:
                     draft.add_heading(line,level=1)
                 else:
                     draft.add_paragraph(line)
-            draft.core_properties.title="Draft technical clarification — not issued"
+            draft.core_properties.title="Draft technical clarification — not issued" if draft_field=="clarification" else "Email draft — not sent"
             draft.core_properties.author="SerapeumAI"
             output=BytesIO();draft.save(output)
             data=cls._zip_normalize(output.getvalue())
             if [p.text for p in Document(BytesIO(data)).paragraphs]!=lines:
                 raise ValueError("Clarification Word draft differs from saved evidence.")
-            results["clarification.docx"]=data
+            results[draft_filename]=data
         return results

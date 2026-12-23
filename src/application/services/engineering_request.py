@@ -101,7 +101,7 @@ class EngineeringRequest:
         self._checkpoint()
         if self.terminal or STAGES.index(stage)!=STAGES.index(self.stage)+1:
             raise ValueError("Invalid engineering task transition")
-        if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05"):
+        if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05","SCOPE"):
             from src.application.services.procedure_catalog import review_binding_snapshot
             values["procedure_bindings"]=review_binding_snapshot(self.db,self.project_id,self.data["journey"])
         self.data.update(values)

@@ -48,5 +48,40 @@ def test_scope_overview_late_native_clauses_and_conflicting_draft(tmp_path):
         assert any(c.get("file_version_id")==sha256_file(pdf) and "PDF page 4" in c["location"] for c in citations)
         assert {sha256_file(pdf),sha256_file(arabic),sha256_file(draft)} <= {c.get("file_version_id") for c in citations}
         assert all(c.get("authority")=="support_only" for c in citations if c.get("file_version_id"))
+        # Scope report uses the existing exact-current native scope search,
+        # but not unconstrained model text. It saves through normal dossier.
+        from src.application.services.engineering_context import set_engineering_context
+        from src.application.services.engineering_scope_workflow import review_scope_workflow
+        from src.application.services.engineering_review_state import saved_review_currentness
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        from src.tests.test_fact_source_review import intake
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic scope")
+        before=len(model.prompts)
+        report=run_mounted_chat_query(ctl,"Create project scope report as Word and Excel.")
+        work=report["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        assert len(model.prompts)==before and not work["can_govern_truth"]
+        assert {r["source_sha256"] for r in work["inputs"]}=={sha256_file(pdf),sha256_file(arabic),sha256_file(draft)}
+        assert any(r["classification"]=="POSSIBLE_EXCLUSION_OR_DRAFT" for r in work["inputs"])
+        assert report["artifact_receipt"]["relative_path"].startswith("Working/")
+        path=root/report["artifact_receipt"]["relative_path"]
+        assert (path/"review.docx").is_file() and (path/"review.xlsx").is_file()
+        assert saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+        assert review_scope_workflow(db,None,"offline",work["run_id"],"APPROVE","Preliminary scope report only")["decision"]=="APPROVE"
+        assert export_engineering_dossier(db,None,"offline",work["run_id"],project_output="Deliverables")["relative_path"].startswith("Deliverables/")
+        email=run_mounted_chat_query(ctl,"Draft an email for latest engineering review.")
+        assert email["artifact_receipt"]["status"]=="DRAFT_EMAIL_NOT_SENT"
+        email_folder=root/email["artifact_receipt"]["relative_path"]
+        assert email["artifact_receipt"]["relative_path"].startswith("Working/")
+        text=(email_folder/"email_draft.txt").read_text()
+        assert "To: [engineer to complete]" in text and "NOT SENT" in text and "Scope drawing notes.pdf" in text
+        assert [p.text for p in Document(email_folder/"email_draft.docx").paragraphs]==text.splitlines()
+        assert len(model.prompts)==before
+        # A new scope source invalidates even the approved draft, rather
+        # than silently reusing the old selected evidence.
+        another=root/"Scope supplement.txt"
+        another.write_text("Supply and install acoustic wall panels.",encoding="utf-8")
+        intake(db,another)
+        assert saved_review_currentness(db,None,"offline",work["run_id"])["state"]=="REVIEW_REQUIRED"
     finally:
         db.close_all_connections()

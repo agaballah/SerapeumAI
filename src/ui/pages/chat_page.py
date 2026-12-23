@@ -359,6 +359,7 @@ class ChatPage(BasePage):
             mounted=SimpleNamespace(active_project_id=request_project_id,db=self.controller.db,
                                     orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None),
                                     project_root=getattr(self.controller,"project_root",None),
+                                    global_db=getattr(self.controller,"global_db",None),
                                     intake_observed_paths=tuple(intake.get("inventory", ())))
             cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
             if cancel:
@@ -399,6 +400,7 @@ class ChatPage(BasePage):
                             source_lanes=source_lanes,
                             query_text=msg,
                             engineering_work_run=engineering_work_run,
+                            artifact_receipt=res.get("artifact_receipt"),
                             trial_request_id=res.get("trial_request_id"),
                         )
                     self.safe_ui_after(0, _deliver)
@@ -424,6 +426,7 @@ class ChatPage(BasePage):
         query_text: Optional[str] = None,
         engineering_work_run: Optional[Dict[str,Any]] = None,
         trial_request_id: Optional[str] = None,
+        artifact_receipt: Optional[Dict[str,Any]] = None,
     ):
         if self._page_closing or (self.controller is not None and getattr(self.controller, "_is_closing", False)):
             return
@@ -487,10 +490,19 @@ class ChatPage(BasePage):
                 font=("Segoe UI", 11),
             ).pack(anchor="w")
 
+        if sender=="Serapeum" and artifact_receipt:
+            relative=artifact_receipt.get("relative_path","")
+            names=", ".join(artifact_receipt.get("sha256",{}))
+            ctk.CTkLabel(bubble,text=f"Saved to {relative}\nFiles: {names}",wraplength=self._message_wrap(),
+                         justify="left",text_color=Theme.TEXT_MAIN).pack(anchor="w",padx=15,pady=6)
+            project=getattr(self.controller,"active_project_id",None)
+            ctk.CTkButton(bubble,text="Open saved files",
+                command=lambda r=relative,p=project:self._open_saved_output_folder(r,p)).pack(anchor="w",padx=15,pady=(0,8))
+
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
-            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","SCOPE") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         elif sender == "Serapeum" and engineering_work_run:
             from src.application.services.engineering_dossier import can_draft_clarification
@@ -550,6 +562,29 @@ class ChatPage(BasePage):
 
         self._scroll_to_bottom()
 
+    def _open_saved_output_folder(self,relative,project_id):
+        if project_id!=getattr(self.controller,"active_project_id",None):
+            messagebox.showerror("Wrong project","Open the original project first.",parent=self)
+            return
+        try:
+            import os
+            from pathlib import Path
+            from src.application.services.project_intake import is_link
+            root=Path(self.controller.db.root_dir).resolve().parent
+            rel=Path(relative)
+            parts=rel.parts
+            if rel.is_absolute() or len(parts)!=2 or parts[0].casefold() not in ("working","deliverables") or any(p in (".","..") for p in parts):
+                raise ValueError("Output folder is outside the project output scope.")
+            folder=root/rel
+            if not folder.is_dir() or is_link(folder) or is_link(folder.parent) or folder.resolve().parent.parent!=root:
+                raise ValueError("Saved output folder is missing or unsafe.")
+            if hasattr(os,"startfile"):
+                os.startfile(str(folder))
+            else:
+                messagebox.showinfo("Saved files",str(folder),parent=self)
+        except (ValueError,OSError) as exc:
+            messagebox.showerror("Cannot open saved files",str(exc),parent=self)
+
     def _review_engineering_run(self,run,decision):
         project_id=getattr(self.controller,"active_project_id",None)
         if project_id!=run.get("project_id"):
@@ -569,6 +604,9 @@ class ChatPage(BasePage):
             elif journey=="U04":
                 from src.application.services.engineering_boq_workflow import review_boq_workflow
                 result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
+            elif journey=="SCOPE":
+                from src.application.services.engineering_scope_workflow import review_scope_workflow
+                result=review_scope_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
             elif journey=="U01":
                 from src.application.services.engineering_document_workflow import review_requirement_workflow
                 result=review_requirement_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
@@ -771,7 +809,7 @@ class ChatPage(BasePage):
                 def review_and_check(action,r):
                     self._review_engineering_run(r,action)
                     request_check(r["run_id"])
-                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"
+                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","SCOPE") else "Approve stage quantity"
                 add_control(label,"can_approve",lambda r=run:review_and_check("APPROVE",r))
                 for label,action in (("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:review_and_check(a,r)).pack(side="left",padx=4,pady=6)

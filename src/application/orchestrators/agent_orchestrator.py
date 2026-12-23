@@ -136,6 +136,9 @@ class AgentOrchestrator:
         Step 4: Conflict disclosure
         Step 5: LLM narrates from certified context first
         """
+        from src.application.services.engineering_scope_workflow import scope_report_intent,run_scope_report
+        if scope_report_intent(query):
+            return run_scope_report(self.db,self.global_db,project_id,query)
         if drawing_inputs is not None:
             from src.application.services.engineering_quantity_workflow import run_quantity_workflow
             return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,
@@ -413,16 +416,8 @@ class AgentOrchestrator:
             # Scope may be authored in Arabic while the engineer asks in English,
             # or the filename may be the only scope label. Never weaken version/hash
             # checks or send an entire project to the model.
-            from src.application.services.scope_evidence import rank_scope_candidates
-            # Reuse exact-current archive verification. Diversify retrieval
-            # across subject words, operative clauses and potential addenda.
-            named = self.db.search_current_evidence(query, project_id=project_id, limit=24, scope_documents=True)
-            english = self.db.search_current_evidence(
-                "scope works shall supply install include exclude addendum particulars obligations",
-                project_id=project_id, limit=12)
-            arabic = self.db.search_current_evidence(
-                "نطاق الأعمال مجال توريد تركيب تنفيذ يلتزم يشمل استبعاد ملحق", project_id=project_id, limit=12)
-            rows = rank_scope_candidates(named,english,arabic,limit=limit)
+            from src.application.services.scope_evidence import retrieve_scope_candidates
+            rows = retrieve_scope_candidates(self.db,project_id,query,limit=limit)
         else:
             rows = self.db.search_current_evidence(query,project_id=project_id,limit=limit)
         evidence=[]

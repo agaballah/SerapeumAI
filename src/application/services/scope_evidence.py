@@ -15,7 +15,7 @@ def _score(row):
     subject = sum(term in text for term in SUBJECT)
     return (operative, min(subject, 3), min(len(text.strip()), 200))
 
-def rank_scope_candidates(*groups, limit=6):
+def rank_scope_candidates(*groups, limit=6, max_limit=6):
     """Select across distinct current sources; preserve evidence exactly as read.
 
     All inputs were checked by search_current_evidence. The selected set
@@ -27,7 +27,7 @@ def rank_scope_candidates(*groups, limit=6):
             unique.setdefault((row["file_version_id"], row["block_id"]), row)
     ranked = sorted(unique.values(), key=_score, reverse=True)
     chosen, sources, keys = [], set(), set()
-    maximum=max(0,min(int(limit),6))
+    maximum=max(0,min(int(limit),int(max_limit),60))
     # Retain diverse operative excerpts (including disagreeing sources);
     # ignore zero-signal front matter in this first pass.
     for row in ranked:
@@ -44,3 +44,16 @@ def rank_scope_candidates(*groups, limit=6):
         if key not in keys:
             chosen.append(row);keys.add(key)
     return chosen
+
+
+def retrieve_scope_candidates(db,project_id,query="project scope",*,limit=6,native_only=False,report=False):
+    """Shared bilingual current-source retrieval for chat and scope drafts."""
+    named=db.search_current_evidence(query,project_id=project_id,limit=120 if report else 24,
+                                     scope_documents=True,native_only=native_only)
+    english=db.search_current_evidence(
+        "scope works shall supply install include exclude addendum particulars obligations",
+        project_id=project_id,limit=60 if report else 12,native_only=native_only)
+    arabic=db.search_current_evidence(
+        "نطاق الأعمال مجال توريد تركيب تنفيذ يلتزم يشمل استبعاد ملحق",
+        project_id=project_id,limit=60 if report else 12,native_only=native_only)
+    return rank_scope_candidates(named,english,arabic,limit=limit,max_limit=60 if report else 6)

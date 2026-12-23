@@ -395,6 +395,10 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
         assert chat_draft["artifact_receipt"]==draft
         ordinary=run_mounted_chat_query(controller,"Export latest review as Word and Excel.")
         assert ordinary["mode"]=="refused" and "proposed" in ordinary["answer"]
+        email=run_mounted_chat_query(controller,"Draft email for latest engineering review.")
+        assert email["artifact_receipt"]["status"]=="DRAFT_EMAIL_NOT_SENT"
+        email_text=(root/email["artifact_receipt"]["relative_path"]/"email_draft.txt").read_text()
+        assert "900 mm" in email_text and "1000 mm" in email_text and "NOT SENT" in email_text
         path=root/draft["relative_path"]
         text=(path/"clarification.txt").read_text(encoding="utf-8")
         from docx import Document

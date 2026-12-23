@@ -123,8 +123,11 @@ def test_mounted_chat_runtime_refuses_without_active_project():
         job_manager=None,
     )
 
-    result = run_mounted_chat_query(controller, "hello")
+    greeting = run_mounted_chat_query(controller, "hello")
+    assert greeting["mode"]=="informational" and "Open a project" in greeting["answer"]
+    result = run_mounted_chat_query(controller, "What is the project scope?")
 
     assert result["mode"] == "error"
     assert result["compliance_status"] == "PROJECT_UNAVAILABLE"
     assert "No active project" in result["answer"]
+    assert not controller.orchestrator.calls
