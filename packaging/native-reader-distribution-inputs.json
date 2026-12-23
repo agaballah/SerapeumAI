@@ -1,0 +1,843 @@
+{
+  "scope": "Pinned inputs for source-only staging of existing qualified RVT/RFA and MPP readers; not redistribution clearance",
+  "rvt": {
+    "version": "0.29.0",
+    "publisher_commit": "4980cbefe7a3bc7ed8bae4dd03c7e6aef3cf3a99",
+    "license": "Apache-2.0; exact wheel SBOM and Cargo notices retained",
+    "wheel": {
+      "filename": "rvt-0.29.0-cp38-abi3-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/fd/fb/b63819657adb1958de26539ca650d14bb9be453959dfe5d93d26fad2d5f0/rvt-0.29.0-cp38-abi3-win_amd64.whl",
+      "sha256": "a3c37515d362c61cad225ae013802ae0a2f4e3773a07164f218c9af432ab3b3a",
+      "bytes": 7414870
+    },
+    "source": {
+      "filename": "rvt-0.29.0.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/6f/b3/df5042a490384f1440577457bed586c0abe26c5fd42882c3f0a02ba78db2/rvt-0.29.0.tar.gz",
+      "sha256": "b5fe33d457d03247e7d88a97175af41604c30b26aa587c152d4dc595b62b8b33",
+      "bytes": 1755473
+    }
+  },
+  "mpp": {
+    "mpxj_version": "16.11.0",
+    "maven_artifacts": [
+      {
+        "coordinate": "net.sf.mpxj:mpxj:16.11.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "mpxj-16.11.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/net/sf/mpxj/mpxj/16.11.0/mpxj-16.11.0.jar",
+            "sha256": "9939a6c4b8f4fd5e7c47e59ab474e86c71b9e559de42bbb41f805ad5da4a765f",
+            "bytes": 3443527
+          },
+          ".pom": {
+            "filename": "mpxj-16.11.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/net/sf/mpxj/mpxj/16.11.0/mpxj-16.11.0.pom",
+            "sha256": "dfbec68c9abb54976f968d3c10910686bc02b1d12db779478d587dc3d9b4712d",
+            "bytes": 13849
+          },
+          "-sources.jar": {
+            "filename": "mpxj-16.11.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/net/sf/mpxj/mpxj/16.11.0/mpxj-16.11.0-sources.jar",
+            "sha256": "08a5378dffd6b4df44bc890acfd3042cdb8f836b90b6438ad55861a4deb113e7",
+            "bytes": 2580635
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": [
+          {
+            "name": "GNU Lesser General Public License v2.1 or later",
+            "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1-standalone.html"
+          }
+        ]
+      },
+      {
+        "coordinate": "org.apache.poi:poi:5.5.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "poi-5.5.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/poi/poi/5.5.1/poi-5.5.1.jar",
+            "sha256": "6c52e876ca75775a11b56e4b36a7541f682827f56406725fcd87560b792ee3d8",
+            "bytes": 3006527
+          },
+          ".pom": {
+            "filename": "poi-5.5.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/poi/poi/5.5.1/poi-5.5.1.pom",
+            "sha256": "9dd23488a3eecd2cc0837a75e9e96bbdfece8591ce1322a56a53b7c997283263",
+            "bytes": 3801
+          },
+          "-sources.jar": {
+            "filename": "poi-5.5.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/poi/poi/5.5.1/poi-5.5.1-sources.jar",
+            "sha256": "674fe87f9a3367063b31279646d5791736ea3f009d5d6875df79fed88b079780",
+            "bytes": 2517210
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE",
+          "META-INF/NOTICE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "commons-codec:commons-codec:1.20.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-codec-1.20.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.20.0/commons-codec-1.20.0.jar",
+            "sha256": "6af66595f9f6a7bb58ce66518d6888d40b547c366d2262f06676eee19528ff66",
+            "bytes": 401021
+          },
+          ".pom": {
+            "filename": "commons-codec-1.20.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.20.0/commons-codec-1.20.0.pom",
+            "sha256": "aff645c58cd41ac5184d976ce8ee38de5694d99ab8764d6ee7f14f70ead5f98b",
+            "bytes": 18792
+          },
+          "-sources.jar": {
+            "filename": "commons-codec-1.20.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.20.0/commons-codec-1.20.0-sources.jar",
+            "sha256": "ad76b2fe9ac7e07e75dfc605055e7235b9a831d1a138e42cb5e198e515f461f4",
+            "bytes": 386869
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.txt",
+          "META-INF/NOTICE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.apache.commons:commons-collections4:4.5.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-collections4-4.5.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-collections4/4.5.0/commons-collections4-4.5.0.jar",
+            "sha256": "00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845",
+            "bytes": 898652
+          },
+          ".pom": {
+            "filename": "commons-collections4-4.5.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-collections4/4.5.0/commons-collections4-4.5.0.pom",
+            "sha256": "c700f998e1d7a6a5c0aef1d4ceeb6bac7d1702dd6d6eda73a17d67f5d6f2467d",
+            "bytes": 26036
+          },
+          "-sources.jar": {
+            "filename": "commons-collections4-4.5.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-collections4/4.5.0/commons-collections4-4.5.0-sources.jar",
+            "sha256": "75f1bef9447cce189743f7d52f63a669bd796ae19ca863e1f22db1d5b6b504a6",
+            "bytes": 804556
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.txt",
+          "META-INF/NOTICE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.apache.commons:commons-math3:3.6.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-math3-3.6.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar",
+            "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+            "bytes": 2213560
+          },
+          ".pom": {
+            "filename": "commons-math3-3.6.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.pom",
+            "sha256": "fad72336ea7d7dd06da103144e3740db508fa4b17d9c54d7847737edc24a7e60",
+            "bytes": 28697
+          },
+          "-sources.jar": {
+            "filename": "commons-math3-3.6.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1-sources.jar",
+            "sha256": "e2ff85a3c360d56c51a7021614a194f3fbaf224054642ac535016f118322934d",
+            "bytes": 2514690
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.txt",
+          "META-INF/NOTICE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "commons-io:commons-io:2.21.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-io-2.21.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.21.0/commons-io-2.21.0.jar",
+            "sha256": "7d643a2afea8b058b762aa6fb90e5b256f6c729739f8b3784c3370ddc609e88d",
+            "bytes": 585274
+          },
+          ".pom": {
+            "filename": "commons-io-2.21.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.21.0/commons-io-2.21.0.pom",
+            "sha256": "ae47795e721803ec8ff1deed74be28a811a02713bd5a3ab0ac67c2b58cb635ab",
+            "bytes": 20847
+          },
+          "-sources.jar": {
+            "filename": "commons-io-2.21.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.21.0/commons-io-2.21.0-sources.jar",
+            "sha256": "5fd4d4493dd1eee5c6f314159dbac7fda1988a4ab037feacbeb2ecb3033c43b4",
+            "bytes": 595657
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.txt",
+          "META-INF/NOTICE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "com.zaxxer:SparseBitSet:1.3",
+        "artifacts": {
+          ".jar": {
+            "filename": "SparseBitSet-1.3.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/zaxxer/SparseBitSet/1.3/SparseBitSet-1.3.jar",
+            "sha256": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a",
+            "bytes": 25843
+          },
+          ".pom": {
+            "filename": "SparseBitSet-1.3.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/zaxxer/SparseBitSet/1.3/SparseBitSet-1.3.pom",
+            "sha256": "118d67e345329a18dff4ebd1557f95f0c0ab4b4cb9d678749d666f9230001768",
+            "bytes": 4772
+          },
+          "-sources.jar": {
+            "filename": "SparseBitSet-1.3-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/zaxxer/SparseBitSet/1.3/SparseBitSet-1.3-sources.jar",
+            "sha256": "36c10ff58efbd4a3cf8b98043ff2637cc167cef4e3d016f06825d40c91e8eb3a",
+            "bytes": 25711
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "org.apache.logging.log4j:log4j-api:2.24.3",
+        "artifacts": {
+          ".jar": {
+            "filename": "log4j-api-2.24.3.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar",
+            "sha256": "5b4a0a0cd0e751ded431c162442bdbdd53328d1f8bb2bae5fc1bbeee0f66d80f",
+            "bytes": 348513
+          },
+          ".pom": {
+            "filename": "log4j-api-2.24.3.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.pom",
+            "sha256": "bc05de33533a1259adbacbfcc826cd66376a2d9c4ee53fb836009f44a45b8239",
+            "bytes": 4407
+          },
+          "-sources.jar": {
+            "filename": "log4j-api-2.24.3-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3-sources.jar",
+            "sha256": "a7e2290fd22242d85d8423efb8eff5fd7e14f80fed94bc959415d61cb8aa0d11",
+            "bytes": 291554
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE",
+          "META-INF/NOTICE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "org.xerial:sqlite-jdbc:3.51.2.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "sqlite-jdbc-3.51.2.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.51.2.0/sqlite-jdbc-3.51.2.0.jar",
+            "sha256": "5454be00f3a04b4d67ef6179121aa900a904da53b9cbffea742d548d737f0ebc",
+            "bytes": 14432263
+          },
+          ".pom": {
+            "filename": "sqlite-jdbc-3.51.2.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.51.2.0/sqlite-jdbc-3.51.2.0.pom",
+            "sha256": "cddb5e3a95be10225807265c3996201b02cf8b5a5b5d3be967b2d1cb5016ccf9",
+            "bytes": 20975
+          },
+          "-sources.jar": {
+            "filename": "sqlite-jdbc-3.51.2.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.51.2.0/sqlite-jdbc-3.51.2.0-sources.jar",
+            "sha256": "3853a70b470d57fb77ab07400466f98ec5210dc56f41fa21cb29829fdab76858",
+            "bytes": 14352174
+          }
+        },
+        "notice_entries": [
+          "META-INF/maven/org.xerial/sqlite-jdbc/LICENSE",
+          "META-INF/maven/org.xerial/sqlite-jdbc/LICENSE.zentus"
+        ],
+        "pom_licenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.jgoodies:jgoodies-binding:2.13.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "jgoodies-binding-2.13.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-binding/2.13.0/jgoodies-binding-2.13.0.jar",
+            "sha256": "83c4db194424416f1698f2a290f8b09592738dfc5cf5ceb1cc3a5154d2ada256",
+            "bytes": 197201
+          },
+          ".pom": {
+            "filename": "jgoodies-binding-2.13.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-binding/2.13.0/jgoodies-binding-2.13.0.pom",
+            "sha256": "30083b4c8b73863bdc6615b71685c161dd9467d218b186141a378846d189ca65",
+            "bytes": 3566
+          },
+          "-sources.jar": {
+            "filename": "jgoodies-binding-2.13.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-binding/2.13.0/jgoodies-binding-2.13.0-sources.jar",
+            "sha256": "f7aae4a027c20e6afba8f598edc56bef14db850b289cc23c21b532decce01775",
+            "bytes": 261706
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": [
+          {
+            "name": "The BSD License",
+            "url": "http://www.opensource.org/licenses/bsd-license.html"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.jgoodies:jgoodies-common:1.8.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "jgoodies-common-1.8.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-common/1.8.1/jgoodies-common-1.8.1.jar",
+            "sha256": "ddca10c16e1dc7a1b399c14580f0aae23014851e57d224cb96c260e6d649d2ad",
+            "bytes": 37807
+          },
+          ".pom": {
+            "filename": "jgoodies-common-1.8.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-common/1.8.1/jgoodies-common-1.8.1.pom",
+            "sha256": "89ad9bf82af5c0bd6e4adf159f60813617b876d1cbda1676a48973bf640922f2",
+            "bytes": 2615
+          },
+          "-sources.jar": {
+            "filename": "jgoodies-common-1.8.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/jgoodies/jgoodies-common/1.8.1/jgoodies-common-1.8.1-sources.jar",
+            "sha256": "dabc447d59a3a0193393ef4ca3855740e2e95cf719cbf36d9b5dd5e51393492f",
+            "bytes": 66468
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": [
+          {
+            "name": "The BSD License",
+            "url": "http://www.opensource.org/licenses/bsd-license.html"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.github.joniles:rtfparserkit:1.16.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "rtfparserkit-1.16.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/github/joniles/rtfparserkit/1.16.0/rtfparserkit-1.16.0.jar",
+            "sha256": "aa13625c4a9fc0234caf5e13a6cc3f44ce0d34c5541bb4b1d8ecaf52cb031237",
+            "bytes": 100090
+          },
+          ".pom": {
+            "filename": "rtfparserkit-1.16.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/github/joniles/rtfparserkit/1.16.0/rtfparserkit-1.16.0.pom",
+            "sha256": "1e923c516ba80130934cc85f4d4046dca66e992683201caf2aa1920cf88e88b6",
+            "bytes": 3839
+          },
+          "-sources.jar": {
+            "filename": "rtfparserkit-1.16.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/github/joniles/rtfparserkit/1.16.0/rtfparserkit-1.16.0-sources.jar",
+            "sha256": "b68a1353d75509ad2049784bbcc804f688e4958bbd4492911aefe84530c5754f",
+            "bytes": 52307
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": [
+          {
+            "name": "Apache License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "jakarta.xml.bind:jakarta.xml.bind-api:3.0.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "jakarta.xml.bind-api-3.0.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/jakarta/xml/bind/jakarta.xml.bind-api/3.0.1/jakarta.xml.bind-api-3.0.1.jar",
+            "sha256": "b8fb4bee3ff5b5c1ef77144d8411316018d7bbd41fcf1ede0646f7978546b867",
+            "bytes": 128941
+          },
+          ".pom": {
+            "filename": "jakarta.xml.bind-api-3.0.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/jakarta/xml/bind/jakarta.xml.bind-api/3.0.1/jakarta.xml.bind-api-3.0.1.pom",
+            "sha256": "a273dac9741412fd9dccce9911298706d789e582dcb35197075f6fd2a5b0ebea",
+            "bytes": 13236
+          },
+          "-sources.jar": {
+            "filename": "jakarta.xml.bind-api-3.0.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/jakarta/xml/bind/jakarta.xml.bind-api/3.0.1/jakarta.xml.bind-api-3.0.1-sources.jar",
+            "sha256": "3a2971696cba5ceefe2e730a05b3c5e8dd610e35396c16208597d74aae7dcbd4",
+            "bytes": 206266
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "com.sun.activation:jakarta.activation:2.0.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "jakarta.activation-2.0.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/activation/jakarta.activation/2.0.1/jakarta.activation-2.0.1.jar",
+            "sha256": "b9e24b7dd6e07495562ea96531be3130c96dba4d78e1dfd88adbbdebf4332871",
+            "bytes": 62154
+          },
+          ".pom": {
+            "filename": "jakarta.activation-2.0.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/activation/jakarta.activation/2.0.1/jakarta.activation-2.0.1.pom",
+            "sha256": "8a068592db08e6853204ff0b625a301438e3c36ea5f1ae65babfed208502781a",
+            "bytes": 1998
+          },
+          "-sources.jar": {
+            "filename": "jakarta.activation-2.0.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/activation/jakarta.activation/2.0.1/jakarta.activation-2.0.1-sources.jar",
+            "sha256": "bf9e7ae8cc8a92a6e2e7f7b3d27b35c4194002dcb90ae8e66b4333a742d3c597",
+            "bytes": 57217
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.glassfish.jaxb:jaxb-runtime:3.0.2",
+        "artifacts": {
+          ".jar": {
+            "filename": "jaxb-runtime-3.0.2.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/3.0.2/jaxb-runtime-3.0.2.jar",
+            "sha256": "7b3a3784b9c6e343a8d38fc108602ba810177f03f2d8d1e7258b1cef7fd9d4c7",
+            "bytes": 913701
+          },
+          ".pom": {
+            "filename": "jaxb-runtime-3.0.2.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/3.0.2/jaxb-runtime-3.0.2.pom",
+            "sha256": "018d81f023f29ee7c555d6f597206e2d4c2fb80b6dbc18545ae8ad7baf8b1907",
+            "bytes": 6684
+          },
+          "-sources.jar": {
+            "filename": "jaxb-runtime-3.0.2-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/3.0.2/jaxb-runtime-3.0.2-sources.jar",
+            "sha256": "fae5365c974aecd17b6ab307592d0ae496a8afdefd18182cac16b71dc60261c9",
+            "bytes": 640507
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.glassfish.jaxb:jaxb-core:3.0.2",
+        "artifacts": {
+          ".jar": {
+            "filename": "jaxb-core-3.0.2.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/3.0.2/jaxb-core-3.0.2.jar",
+            "sha256": "f9a360b939597643b2676e35fc497afb561d20e8a513128a5c0070366db11bbd",
+            "bytes": 139727
+          },
+          ".pom": {
+            "filename": "jaxb-core-3.0.2.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/3.0.2/jaxb-core-3.0.2.pom",
+            "sha256": "60c2e1a9bb7ab16ba9ca526c471e0330db57c8739e2c0bad0d990e9ed6c7ce8e",
+            "bytes": 5831
+          },
+          "-sources.jar": {
+            "filename": "jaxb-core-3.0.2-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/3.0.2/jaxb-core-3.0.2-sources.jar",
+            "sha256": "cfc6274b3d7d451c3429a0aa0908077ad654cd48ec3cb72556180a311a5e8790",
+            "bytes": 134096
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.glassfish.jaxb:txw2:3.0.2",
+        "artifacts": {
+          ".jar": {
+            "filename": "txw2-3.0.2.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/3.0.2/txw2-3.0.2.jar",
+            "sha256": "b4bcf94fb0a759456e2521724513baec94b78e93127544af162e3cff08d93343",
+            "bytes": 72003
+          },
+          ".pom": {
+            "filename": "txw2-3.0.2.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/3.0.2/txw2-3.0.2.pom",
+            "sha256": "699fa82ac3076fd64dba37e4c3c0d22556a53f847500b2be10dfc729423e78b9",
+            "bytes": 1751
+          },
+          "-sources.jar": {
+            "filename": "txw2-3.0.2-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/3.0.2/txw2-3.0.2-sources.jar",
+            "sha256": "817bb3ab4c53ea15db7f247a8e7fc1ecd511d2865e06eed70af0b29797f7e6f9",
+            "bytes": 69257
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "com.sun.istack:istack-commons-runtime:4.0.1",
+        "artifacts": {
+          ".jar": {
+            "filename": "istack-commons-runtime-4.0.1.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.0.1/istack-commons-runtime-4.0.1.jar",
+            "sha256": "9f91115f449384886f572bd62c8812ee1004273d4b5c85cac65179ad4c16990f",
+            "bytes": 29896
+          },
+          ".pom": {
+            "filename": "istack-commons-runtime-4.0.1.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.0.1/istack-commons-runtime-4.0.1.pom",
+            "sha256": "38fb6ac1b3d9b549adf21f7dc84cd15c1bb7c75cceb58126e9bd16cbe6ddeeef",
+            "bytes": 4782
+          },
+          "-sources.jar": {
+            "filename": "istack-commons-runtime-4.0.1-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.0.1/istack-commons-runtime-4.0.1-sources.jar",
+            "sha256": "e4487bccc48dc11c19e6ff200d3665f43fc25e2aa5aa8a7e59878b94b16d1cec",
+            "bytes": 27423
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.md",
+          "META-INF/NOTICE.md"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "com.healthmarketscience.jackcess:jackcess:4.0.10",
+        "artifacts": {
+          ".jar": {
+            "filename": "jackcess-4.0.10.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/healthmarketscience/jackcess/jackcess/4.0.10/jackcess-4.0.10.jar",
+            "sha256": "adf3f6f513c888f158862b00cf2db51ad6309732105e6de4bfd747670f60a033",
+            "bytes": 1320122
+          },
+          ".pom": {
+            "filename": "jackcess-4.0.10.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/healthmarketscience/jackcess/jackcess/4.0.10/jackcess-4.0.10.pom",
+            "sha256": "b4fb12b24555680265323c84853db2c6cd7352bce6ddee5801cadc68795de5a6",
+            "bytes": 11409
+          },
+          "-sources.jar": {
+            "filename": "jackcess-4.0.10-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/healthmarketscience/jackcess/jackcess/4.0.10/jackcess-4.0.10-sources.jar",
+            "sha256": "be10e8e847dd63e032ab91473bd1a0b69635881414ad0e5f7b1a572288986d5d",
+            "bytes": 781817
+          }
+        },
+        "notice_entries": [],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.apache.commons:commons-lang3:3.18.0",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-lang3-3.18.0.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar",
+            "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+            "bytes": 702952
+          },
+          ".pom": {
+            "filename": "commons-lang3-3.18.0.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom",
+            "sha256": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16",
+            "bytes": 32038
+          },
+          "-sources.jar": {
+            "filename": "commons-lang3-3.18.0-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0-sources.jar",
+            "sha256": "b15732a13e40df7f07c30f2cb8572874798e8dde581f1398943d2ad3765bafaa",
+            "bytes": 750845
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE.txt",
+          "META-INF/NOTICE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "commons-logging:commons-logging:1.2",
+        "artifacts": {
+          ".jar": {
+            "filename": "commons-logging-1.2.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+            "sha256": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+            "bytes": 61829
+          },
+          ".pom": {
+            "filename": "commons-logging-1.2.pom",
+            "url": "https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.pom",
+            "sha256": "c91ab5aa570d86f6fd07cc158ec6bc2c50080402972ee9179fe24100739fbb20",
+            "bytes": 19206
+          },
+          "-sources.jar": {
+            "filename": "commons-logging-1.2-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2-sources.jar",
+            "sha256": "44347acfe5860461728e9cb33251e97345be36f8a0dfd5c5130c172559455f41",
+            "bytes": 73295
+          }
+        },
+        "notice_entries": [
+          "META-INF/NOTICE.txt",
+          "META-INF/LICENSE.txt"
+        ],
+        "pom_licenses": []
+      },
+      {
+        "coordinate": "org.jsoup:jsoup:1.23.2",
+        "artifacts": {
+          ".jar": {
+            "filename": "jsoup-1.23.2.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.jar",
+            "sha256": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003",
+            "bytes": 537806
+          },
+          ".pom": {
+            "filename": "jsoup-1.23.2.pom",
+            "url": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.23.2/jsoup-1.23.2.pom",
+            "sha256": "3ff28beafd484e9c345e0749d697d2aa31f29ace54b5d4da4e8375e6d8fe1802",
+            "bytes": 23761
+          },
+          "-sources.jar": {
+            "filename": "jsoup-1.23.2-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.23.2/jsoup-1.23.2-sources.jar",
+            "sha256": "f0ed21735857df93c3e461d1aecf89d28c3eda552f2e043d68959d341376aa17",
+            "bytes": 286038
+          }
+        },
+        "notice_entries": [
+          "META-INF/jsoup/LICENSE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "The MIT License",
+            "url": "https://jsoup.org/license"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.fasterxml.jackson.core:jackson-core:2.22.4",
+        "artifacts": {
+          ".jar": {
+            "filename": "jackson-core-2.22.4.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar",
+            "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+            "bytes": 599548
+          },
+          ".pom": {
+            "filename": "jackson-core-2.22.4.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.pom",
+            "sha256": "371b6859b58c3fc1c0823fe66e1e6d6ab251ba99b26f7dce883bbb7c43906c21",
+            "bytes": 9704
+          },
+          "-sources.jar": {
+            "filename": "jackson-core-2.22.4-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4-sources.jar",
+            "sha256": "470b0c061f786de32a48391a716656e14f73a7439466ca4ad17c1f4607982761",
+            "bytes": 510436
+          }
+        },
+        "notice_entries": [
+          "META-INF/FastDoubleParser-LICENSE",
+          "META-INF/FastDoubleParser-ThirdParty-LICENSE",
+          "META-INF/LICENSE",
+          "META-INF/Schubfach-LICENSE",
+          "META-INF/NOTICE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.fasterxml.jackson.core:jackson-databind:2.22.4",
+        "artifacts": {
+          ".jar": {
+            "filename": "jackson-databind-2.22.4.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar",
+            "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+            "bytes": 1714464
+          },
+          ".pom": {
+            "filename": "jackson-databind-2.22.4.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.pom",
+            "sha256": "81867c3c99c0e014d133554f2d30cdad78ec58cf1b56087088204e1e5eb34baa",
+            "bytes": 23306
+          },
+          "-sources.jar": {
+            "filename": "jackson-databind-2.22.4-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4-sources.jar",
+            "sha256": "ffbe06fe73b9e3c3cd9b15ec9049711c91808cbbee133057bf13d3f9b43d7776",
+            "bytes": 1270435
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE",
+          "META-INF/NOTICE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      },
+      {
+        "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.22",
+        "artifacts": {
+          ".jar": {
+            "filename": "jackson-annotations-2.22.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
+            "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+            "bytes": 84211
+          },
+          ".pom": {
+            "filename": "jackson-annotations-2.22.pom",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.pom",
+            "sha256": "38c3ba52a0eade3e3eacc5b13499d56e1038ccbad8ec4bb79426dc21432b46d0",
+            "bytes": 7184
+          },
+          "-sources.jar": {
+            "filename": "jackson-annotations-2.22-sources.jar",
+            "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22-sources.jar",
+            "sha256": "f5375c756ee3c585808f9937eb087d074743fd3f05f6aeff9b183cf19230c9f7",
+            "bytes": 91807
+          }
+        },
+        "notice_entries": [
+          "META-INF/LICENSE",
+          "META-INF/NOTICE"
+        ],
+        "pom_licenses": [
+          {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        ]
+      }
+    ],
+    "release": {
+      "filename": "mpxj-16.11.0.zip",
+      "url": "https://github.com/joniles/mpxj/releases/download/v16.11.0/mpxj-16.11.0.zip",
+      "sha256": "765f0f5e459f27b7f12511bea682f13937d92ddd37d5422a693d746c6a490273",
+      "bytes": 70285796
+    },
+    "release_notices": [
+      {
+        "path": "mpxj/LICENSE",
+        "sha256": "7ffe1954587c77dfba1cf8eb9b2ea743671fa6e63f9e7a2f258119d42e14eefe",
+        "bytes": 27030
+      },
+      {
+        "path": "mpxj/legal/licence.jgoodies.binding.txt",
+        "sha256": "9abd6f7827c682def5d297391607620d3562176985b7c73d022435ac8de4909d",
+        "bytes": 1686
+      },
+      {
+        "path": "mpxj/legal/licence.jgoodies.common.txt",
+        "sha256": "75051096bdba6423df0960f8f2ed2c41ca1a6f8d8c10752630f0521c31955f32",
+        "bytes": 1686
+      },
+      {
+        "path": "mpxj/legal/licence.jsoup.txt",
+        "sha256": "738e1ec8cc3fea31c5a2004dfc1732605d9f56595d33fc5e59b777454edf2a11",
+        "bytes": 1123
+      },
+      {
+        "path": "mpxj/legal/licence.poi.txt",
+        "sha256": "6260683ae03364426341d47bd1e3778ab6fa7f404626345f8d1d0cdec02ba294",
+        "bytes": 12148
+      },
+      {
+        "path": "mpxj/legal/licence.rtfparserkit.txt",
+        "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+        "bytes": 11560
+      },
+      {
+        "path": "mpxj/legal/licence.sqlite-jdbc.txt",
+        "sha256": "49bbe9114e49214df2ccc324cb3ac8d1d1aa1c3a0947f94c286765e86647b32e",
+        "bytes": 11558
+      },
+      {
+        "path": "mpxj/legal/licence.txt",
+        "sha256": "885a03f54b157961236f46843e79972abfcd6890b6cbb368bc7eca328ff95a12",
+        "bytes": 26934
+      }
+    ],
+    "sparsebitset_license": {
+      "filename": "SparseBitSet-LICENSE",
+      "url": "https://raw.githubusercontent.com/brettwooldridge/SparseBitSet/46c1f7412b992aa8c72f5ce4601013b9160110a4/LICENSE",
+      "sha256": "977abb22c66dec2147faca33904213ccf767e44c6c546c64ba9c00171a01fbc3",
+      "bytes": 9145
+    },
+    "apache_license": {
+      "filename": "apache-2.0.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    "jdk": {
+      "filename": "OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip",
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip",
+      "sha256": "eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87",
+      "bytes": 191150540
+    },
+    "jdk_source": {
+      "filename": "OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz",
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz",
+      "sha256": "8f1f079f28e006318c4f79f0736dbc1300cb4a07f8b7e3ff4d8efc3ef914ea73",
+      "bytes": 109918905
+    },
+    "jdk_license": "GPL-2.0 with Classpath Exception; retain jlink legal directory and exact source archive",
+    "jlink_modules": "java.se,jdk.unsupported,jdk.charsets,jdk.crypto.ec"
+  }
+}

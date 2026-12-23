@@ -181,7 +181,7 @@ def mpp(case,records,corpus):
             'task_fields':fields,'relation_signatures':counter_metric(expected_rel,actual_rel),'calendar_names':counter_metric(expected_cals,actual_cals),
             'raw_xml_sections':sum(k=='raw_xml_section' for k,_,_ in records),'scope':'publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM'}
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--dwg-only',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--dwg-only',action='store_true');p.add_argument('--mpp-only',action='store_true');a=p.parse_args()
     manifest=json.loads((ROOT/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text())['artifacts']
     for x in manifest:
         f=a.corpus/x['file']
@@ -194,6 +194,8 @@ def main():
         elif ext=='.mpp':m=mpp(case,sched,a.corpus)
         else:raise ValueError(ext)
         m['extension']=ext;results.append(m)
-    assert len(results)==(5 if a.dwg_only else 10)
+    assert len(results)==(4 if a.mpp_only else 5 if a.dwg_only else 10)
+    if a.mpp_only:assert all(r['extension']=='.mpp' for r in results)
     a.output.write_text(json.dumps({'scope':'independent scoped source comparisons on restored review-only native pipeline, no geometry/takeoff certification','results':results},indent=2)+'\n')
 if __name__=='__main__':main()
+

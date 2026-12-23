@@ -253,6 +253,55 @@ jobs:
             successor-rvt-metadata-operation/operation-results.json
           retention-days: 3
           if-no-files-found: warn
+      - name: Stage pinned RVT and MPP delivery companions without building the app
+        if: contains(github.event.head_commit.message, '[native-delivery-stage]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          New-Item -ItemType Directory -Force native-stage-evidence | Out-Null
+          python scripts/stage_rvt_mpp_trial_readers.py native_readers "$env:RUNNER_TEMP/native-reader-corresponding-sources.zip" native-stage-evidence/receipt.json "$env:RUNNER_TEMP/native-delivery-stage"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned native delivery companion staging failed' }
+          python -m pip install --only-binary=:all: olefile==0.47
+          if ($LASTEXITCODE -ne 0) { throw 'Source oracle dependency unavailable' }
+          python scripts/native_readers/prepare_fixtures.py rvt native-stage-rvt
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned RVT/RFA qualification corpus unavailable' }
+          python -m tools.verify_public_rvt_family_metadata --corpus native-stage-rvt --work native-stage-rvt-op --output native-stage-evidence/rvt-metadata.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged RVT/RFA source metadata verification failed' }
+          python -m tools.benchmark_rvt_material_source --corpus native-stage-rvt --work native-stage-rvt-op --output native-stage-evidence/rvt-material.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged RVT material candidate verification failed' }
+          $rvtOps=Get-Content -Raw native-stage-rvt-op/operation-results.json | ConvertFrom-Json
+          if ($rvtOps.Count -ne 3 -or @($rvtOps | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'RVT/RFA isolated intake or restore regression' }
+          $mat=(Get-Content -Raw native-stage-evidence/rvt-material.json | ConvertFrom-Json).total
+          if ($mat.native_id_matches -ne 834 -or $mat.combined_candidate_matches -lt 967) { throw 'RVT qualified candidate evidence regression' }
+          python tools/materialize_successor_native.py native-stage-mpp --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP source corpus unavailable' }
+          python tools/run_successor_operation.py --corpus native-stage-mpp --work native-stage-mpp-op --extension .mpp
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP operation failed' }
+          $mppOps=Get-Content -Raw native-stage-mpp-op/operation-results.json | ConvertFrom-Json
+          if ($mppOps.Count -ne 4 -or @($mppOps | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'MPP isolated intake or restore regression' }
+          python -m tools.benchmark_successor_native --corpus native-stage-mpp --work native-stage-mpp-op --output native-stage-evidence/mpp-raw.json --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP independent source comparison failed' }
+          $metrics=(Get-Content -Raw native-stage-evidence/mpp-raw.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            $selected=@($case.task_fields | Where-Object { $_.field -in @('name','wbs','start','finish','duration_iso') })
+            foreach ($metric in @($case.task_identity)+$selected) {
+              if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "MPP source-field regression: $($case.file) $($metric.field)" }
+            }
+          }
+          python tools/benchmark_mpp_cached_source.py --corpus native-stage-mpp --work native-stage-mpp-op --output native-stage-evidence/mpp-cache.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP independent cached source comparison failed' }
+          $cache=(Get-Content -Raw native-stage-evidence/mpp-cache.json | ConvertFrom-Json).results
+          if (($cache | ForEach-Object {$_.slack_fields.free_slack.matching} | Measure-Object -Sum).Sum -ne 142) { throw 'MPP free-slack cache regression' }
+          Copy-Item native-stage-rvt-op/operation-results.json native-stage-evidence/rvt-operation.json
+          Copy-Item native-stage-mpp-op/operation-results.json native-stage-evidence/mpp-operation.json
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[native-delivery-stage]')
+        with:
+          name: staged-native-reader-evidence-only
+          path: native-stage-evidence/
+          retention-days: 3
+          if-no-files-found: warn
       - name: Prepare existing native source helpers, not an application installer
         if: contains(github.event.head_commit.message, '[successor-native-operation]')
         shell: pwsh
@@ -449,3 +498,4 @@ jobs:
           }
           python tools/verify_public_office_corpus.py "$env:RUNNER_TEMP/public-office-corpus" --fetch --require-bounded
           if ($LASTEXITCODE -ne 0) { throw 'Independent public Office extraction gate failed' }
+
