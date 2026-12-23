@@ -146,7 +146,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                     assert "BASALT-57" in message,message
                     assert any("\u0600" <= c <= "\u06ff" for c in message),message
                     assert any(c.get("file_version_id")==hashlib.sha256(arabic.read_bytes()).hexdigest() for c in answer["citations"]),answer
-                    print("Arabic grounded completion:",message,"elapsed_seconds",round(time.monotonic()-started,2),flush=True)
+                    print("Arabic grounded completion:",message.encode("ascii","backslashreplace").decode("ascii"),"elapsed_seconds",round(time.monotonic()-started,2),flush=True)
 
             finally:
                 global_db.close_all_connections()
