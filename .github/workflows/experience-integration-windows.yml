@@ -86,7 +86,7 @@ jobs:
           if ($rows.Count -ne 7 -or @($rows | Where-Object { -not $_.required_data_presence -or -not $_.independent_restore_exact }).Count) { throw 'Raster operation or restoration missing' }
           python tools/benchmark_successor_ocr_anchors.py --work successor-raster-operation --output successor-raster-operation/ocr-results.json
           if ($LASTEXITCODE -ne 0) { throw 'Raster source benchmark failed' }
-          python tools/verify_successor_raster_review.py --work successor-raster-operation --output successor-raster-operation/ocr-review-results.json
+          python -m tools.verify_successor_raster_review --work successor-raster-operation --output successor-raster-operation/ocr-review-results.json
           if ($LASTEXITCODE -ne 0) { throw 'Raster mounted review failed' }
           $metrics=(Get-Content -Raw successor-raster-operation/ocr-results.json | ConvertFrom-Json).results
           if ($metrics.Count -ne 7 -or @($metrics | Where-Object { -not $_.candidate_union_is_not_certified }).Count) { throw 'Raster benchmark missing explicit review-only status' }
