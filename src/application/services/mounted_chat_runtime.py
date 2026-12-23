@@ -193,7 +193,10 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         else:
             from src.application.services.engineering_output_classification import classify_mounted_answer
             from src.application.services.engineering_context import get_engineering_context,validate_current_context
-            context=get_engineering_context(db,project) if project and db and hasattr(db,"execute") else None
+            context=None
+            if project and db and getattr(db,"project_id",None)==project and hasattr(db,"execute") and result.get("mode")!="informational":
+                try:context=get_engineering_context(db,project)
+                except ValueError:pass # unregistered/unconfigured project cannot imply a stage
             if not validate_current_context(context):context=None
             authority=classify_mounted_answer(result,context)
             if authority and authority["category"] not in ("INFORMATIONAL","UNRESOLVED"):
