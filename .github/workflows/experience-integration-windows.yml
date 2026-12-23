@@ -153,6 +153,33 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Qualify DWG detailed source fields through independent restore
+        if: contains(github.event.head_commit.message, '[successor-dwg-source]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          cargo build --manifest-path scripts/reader_qualification/dwg_probe/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'DWG source helper build failed' }
+          New-Item -ItemType Directory -Force native_readers | Out-Null
+          Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe native_readers/
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python tools/materialize_successor_native.py successor-dwg --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG source acquisition failed' }
+          python tools/run_successor_operation.py --corpus successor-dwg --work successor-dwg-operation --extension .dwg
+          if ($LASTEXITCODE -ne 0) { throw 'DWG actual intake failed' }
+          $rows=Get-Content -Raw successor-dwg-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'DWG operation or restore failed' }
+          python -m tools.benchmark_successor_native --corpus successor-dwg --work successor-dwg-operation --output successor-dwg-operation/independent-metrics.json --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Detailed DWG source metric extraction failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-dwg-source]')
+        with:
+          name: successor-dwg-detailed-source-results
+          path: |
+            successor-dwg-operation/operation-results.json
+            successor-dwg-operation/independent-metrics.json
+          retention-days: 3
+          if-no-files-found: warn
       - name: Prepare existing native source helpers, not an application installer
         if: contains(github.event.head_commit.message, '[successor-native-operation]')
         shell: pwsh

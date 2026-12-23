@@ -302,7 +302,8 @@ def _list_annotations(
             {
                 "entity_type": r.get("entity_type", ""),
                 "layer": r.get("layer", ""),
-                "text": r.get("text_content", ""),
+                "text": r.get("plain_text") or r.get("text_content", ""),
+                            "raw_text": r.get("raw_text",r.get("text_content","")),
                 "handle": r.get("handle", ""),
             }
         )

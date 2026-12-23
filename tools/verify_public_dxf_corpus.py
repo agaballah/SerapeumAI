@@ -36,6 +36,39 @@ def source_entities(path):
     return entries
 
 
+def source_blocks(path):
+    """Independent ASCII BLOCKS source identities and defining entity types."""
+    lines=path.read_text(encoding="ascii").splitlines()
+    tags=[(int(lines[i].strip()),lines[i+1]) for i in range(0,len(lines),2)]
+    in_blocks=False;current=None;entity=None;out={}
+    def flush():
+        if current is not None and entity is not None:
+            typ,fields=entity
+            if typ=="BLOCK":
+                name=next(v.strip() for c,v in fields if c==2)
+                current["name"]=name
+                current["base_point"]=[float(next((v for c,v in fields if c==k),"0")) for k in (10,20,30)]
+                current["handle"]=next(v.strip() for c,v in fields if c==5)
+            else:
+                handle=next((v.strip() for c,v in fields if c==5),None)
+                if handle:current["entities"].append([handle,typ])
+    for code,value in tags:
+        if code==2 and value.strip()=="BLOCKS":in_blocks=True;continue
+        if not in_blocks:continue
+        if code==0:
+            flush()
+            kind=value.strip()
+            if kind=="BLOCK":current={"entities":[]};entity=[kind,[]]
+            elif kind=="ENDBLK":
+                if current and current.get("name") and not current["name"].casefold().startswith(("*model_space","*paper_space")):
+                    out[current["name"]]=current
+                current=None;entity=None
+            elif kind=="ENDSEC":break
+            elif current is not None:entity=[kind,[]]
+        elif entity is not None:entity[1].append((code,value))
+    return out
+
+
 def close(a, b):
     return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
 
@@ -118,11 +151,28 @@ def compare(path):
                                        [float(tags[45]),float(tags[46])],[]]]
         hatches.append({"handle":handle,"pattern_name":tags[2],"vertices":points,
                         "pattern_line":got["pattern_lines"][0],"boundary_path_flags":int(tags[92])})
+    blocks=source_blocks(path)
+    decoded={rec["data"]["block_name"]:rec["data"] for rec in r.records if rec.get("type")=="dxf_block"}
+    assert set(decoded)==set(blocks)
+    for name,exp in blocks.items():
+        obs=decoded[name]
+        assert obs["block_handle"]==exp["handle"] and obs["base_point"]==exp["base_point"]
+        assert [[x["handle"],x["entity_type"]] for x in obs["definition_entities"]]==exp["entities"]
+    notes=[]
+    for typ,values in entries:
+        if typ!="MTEXT":continue
+        tags=dict(values);got=actual[tags[5]]
+        raw="".join(v for c,v in values if c in (3,1))
+        assert got["raw_text"]==raw and got["text"]==raw
+        assert got["height"]==float(tags[40]) and got["width"]==float(tags[41])
+        assert got["attachment_point"]==int(tags[71])
+        if "%%c" in raw:assert "Ø" in got["plain_text"]
+        notes.append({"handle":tags[5],"raw_text":raw,"plain_text":got["plain_text"],"char_height":got["height"],"width":got["width"],"attachment":got["attachment_point"]})
     assert r.success and identities == len(expected) and exact == vertices and exact_curves == curves
     return {"file": path.name, "expected_entity_identities": len(expected), "matching_entity_identities": identities,
             "lwpolyline_entities": polylines, "expected_vertices": vertices, "exact_vertices": exact,
             "expected_nonzero_bulges": curves, "exact_nonzero_bulges": exact_curves,
-            "raw_ocs_only": True, "dimension_group42_matches":dimensions, "hatch_native_matches":hatches, "coverage_holds": r.metadata.get("coverage_holds")}
+            "raw_ocs_only": True, "dimension_group42_matches":dimensions, "hatch_native_matches":hatches,"block_source_matches":blocks,"mtext_source_matches":notes, "coverage_holds": r.metadata.get("coverage_holds")}
 
 
 if __name__ == "__main__":
@@ -169,6 +219,12 @@ if __name__ == "__main__":
                     raw=json.loads(conn.execute("SELECT raw_json FROM cad_entities WHERE handle=? AND entity_type='HATCH'",(hatch["handle"],)).fetchone()[0])
                     assert raw["boundary_paths"][0]["vertices"]==hatch["vertices"]
                     assert raw["pattern_name"]==hatch["pattern_name"] and raw["pattern_lines"][0]==hatch["pattern_line"]
+                for name,block in result["block_source_matches"].items():
+                    raw=json.loads(conn.execute("SELECT raw_json FROM cad_blocks WHERE block_name=?",(name,)).fetchone()[0])
+                    assert [[x["handle"],x["entity_type"]] for x in raw["definition_entities"]]==block["entities"]
+                for note in result["mtext_source_matches"]:
+                    raw=json.loads(conn.execute("SELECT raw_json FROM cad_text_annotations WHERE handle=?",(note["handle"],)).fetchone()[0])
+                    assert raw["raw_text"]==note["raw_text"] and raw["plain_text"]==note["plain_text"]
 
             result["independent_restore_exact"]=True
         out.append(result)

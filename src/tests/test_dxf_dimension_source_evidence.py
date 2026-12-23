@@ -50,3 +50,26 @@ def test_layer_flags_and_hatch_source_boundary(tmp_path):
         assert raw["boundary_paths"][0]["vertices"][1]==[4,0,0.5]
         assert raw["pattern_name"]=="ANSI31" and raw["engineering_authority"]=="REVIEW_ONLY"
     finally: db.close_all_connections()
+
+def test_scaled_insert_attributes_and_legacy_polyline_raw_fields(tmp_path):
+    path=tmp_path/"insert.dxf"
+    doc=ezdxf.new()
+    block=doc.blocks.new("DOOR",base_point=(1,2,0))
+    block.add_line((0,0),(1,0))
+    block.add_attdef("MARK",(0,0),text="DEFAULT")
+    ins=doc.modelspace().add_blockref("DOOR",(12,20),dxfattribs={"xscale":2.5,"yscale":0.5,"zscale":1,"rotation":30,"row_count":2,"row_spacing":3})
+    attr=ins.add_attrib("MARK","D-12",(12,20))
+    poly=doc.modelspace().add_polyline2d([(0,0),(2,0),(2,3)],close=True)
+    poly.vertices[1].dxf.bulge=0.5
+    doc.saveas(path)
+    db=run_ingest(tmp_path,[path])
+    try:
+        data=json.loads(db.execute("SELECT raw_json FROM cad_entities WHERE entity_type='INSERT'").fetchone()[0])
+        assert data["xscale"]==2.5 and data["yscale"]==.5 and data["row_count"]==2 and data["row_spacing"]==3
+        assert data["attributes"][0]["handle"]==attr.dxf.handle and data["attributes"][0]["value"]=="D-12"
+        b=json.loads(db.execute("SELECT raw_json FROM cad_blocks WHERE block_name='DOOR'").fetchone()[0])
+        assert b["base_point"]==[1,2,0] and b["entity_count"]==2 and len(b["definition_entities"])==2
+        assert next(e for e in b["definition_entities"] if e["entity_type"]=="ATTDEF")["value"]=="DEFAULT"
+        p=json.loads(db.execute("SELECT raw_json FROM cad_entities WHERE entity_type='POLYLINE'").fetchone()[0])
+        assert p["vertex_count"]==3 and p["vertices"][1]["bulge"]==0.5 and p["closed"]
+    finally:db.close_all_connections()

@@ -365,7 +365,7 @@ def _answer_annotations(
         return _refusal_no_dxf("annotations")
     body_lines = [f"Text annotations in {source_filename} ({len(rows)}):"]
     for r in rows:
-        text = (r.get("text_content") or "").replace("\n", " ").strip()
+        text = (r.get("plain_text") or r.get("text_content") or "").replace("\n", " ").strip()
         if len(text) > 80:
             text = text[:77] + "..."
         body_lines.append(
@@ -388,7 +388,8 @@ def _answer_annotations(
                         {
                             "entity_type": r.get("entity_type", ""),
                             "layer": r.get("layer", ""),
-                            "text": r.get("text_content", ""),
+                            "text": r.get("plain_text") or r.get("text_content", ""),
+                            "raw_text": r.get("raw_text",r.get("text_content","")),
                         }
                         for r in rows
                     ],

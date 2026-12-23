@@ -78,7 +78,7 @@ class DXFExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.2.0"
+        return "1.3.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -419,20 +419,18 @@ class DXFExtractor(BaseExtractor):
         elif etype == "POLYLINE":
             try:
                 points = []
-                for vertex in ent:
-                    try:
-                        if hasattr(vertex, "x"):
-                            vx, vy = float(vertex.x), float(vertex.y)
-                            vz = float(getattr(vertex, "z", 0.0))
-                        else:
-                            vx, vy = float(vertex[0]), float(vertex[1])
-                            vz = float(vertex[2]) if len(vertex) > 2 else 0.0
-                        points.append({"x": vx, "y": vy, "z": vz})
-                    except Exception:
-                        pass
-                base["data"]["vertex_count"] = len(points)
-                base["data"]["vertices"] = points[:1000]
-                base["data"]["closed"] = bool(ent.dxf.flags & 1)
+                for vertex in ent.vertices:
+                    loc=vertex.dxf.location
+                    points.append({"x":float(loc.x),"y":float(loc.y),"z":float(loc.z),
+                                   "handle":str(vertex.dxf.handle),"start_width":float(vertex.dxf.start_width),
+                                   "end_width":float(vertex.dxf.end_width),"bulge":float(vertex.dxf.bulge),
+                                   "flags":int(vertex.dxf.flags)})
+                base["data"].update({"vertex_count":len(points),"vertices":points[:1000],
+                    "closed":bool(ent.is_closed),"polyline_mode":ent.get_mode(),"flags":int(ent.dxf.flags),
+                    "coordinate_frame":"DXF_OCS" if ent.is_2d_polyline else "DXF_WCS",
+                    "elevation":list(map(float,ent.dxf.elevation)),"extrusion":list(map(float,ent.dxf.extrusion)),
+                    "default_start_width":float(ent.dxf.default_start_width),
+                    "default_end_width":float(ent.dxf.default_end_width)})
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
@@ -454,19 +452,17 @@ class DXFExtractor(BaseExtractor):
         elif etype == "MTEXT":
             try:
                 p = ent.dxf
-                text_content = str(p.text) if p.text else ""
-                # Strip Acis/control codes for deterministic text.
-                text_content = re.sub(r"[\\{}]ACIS[^;]+;", "", text_content)
-                text_content = re.sub(r"[\\{}]A.[^;]+;", "", text_content)
+                raw_text = str(ent.text or "")
                 base["data"].update({
-                    "text": text_content,
-                    "x": float(p.insert.x),
-                    "y": float(p.insert.y),
-                    "z": float(p.insert.z),
-                    "rotation_deg": float(getattr(p, "rotation", 0.0)),
-                    "width": float(getattr(p, "width", 0.0)),
-                    "style": str(getattr(p, "style", "")),
-                    "text_length": len(text_content),
+                    "text": raw_text, "raw_text":raw_text, "plain_text":ent.plain_text(),
+                    "x": float(p.insert.x), "y": float(p.insert.y), "z": float(p.insert.z),
+                    "rotation_deg": float(ent.get_rotation()), "rotation_source": "TEXT_DIRECTION" if p.hasattr("text_direction") else "ROTATION",
+                    "text_direction":list(map(float,p.text_direction)) if p.hasattr("text_direction") else None,
+                    "extrusion":list(map(float,p.extrusion)), "width":float(p.width),
+                    "height":float(p.char_height), "style":str(p.style),
+                    "attachment_point":int(p.attachment_point), "flow_direction":int(p.flow_direction),
+                    "line_spacing_style":int(p.line_spacing_style), "line_spacing_factor":float(p.line_spacing_factor),
+                    "text_length":len(raw_text),
                 })
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
@@ -475,12 +471,17 @@ class DXFExtractor(BaseExtractor):
             try:
                 p = ent.dxf
                 ins_pt = p.insert
+                if len(ent.attribs)>1000:raise ValueError("INSERT attribute budget exceeded")
+                attrs=[self._extract_entity(attr,abs_path,doc,layout_name)["data"] for attr in ent.attribs]
+                if any(a.get("error") for a in attrs):raise ValueError("INSERT attributes incomplete")
+                for attr in attrs:attr.pop("source_file",None)
                 base["data"].update({
-                    "block_name": str(p.name),
-                    "insert_x": float(ins_pt.x),
-                    "insert_y": float(ins_pt.y),
-                    "insert_z": float(ins_pt.z),
-                    "rotation_deg": float(getattr(p, "rotation", 0.0)),
+                    "block_name":str(p.name),"insert_x":float(ins_pt.x),"insert_y":float(ins_pt.y),"insert_z":float(ins_pt.z),
+                    "rotation_deg":float(p.rotation),"xscale":float(p.xscale),"yscale":float(p.yscale),"zscale":float(p.zscale),
+                    "row_count":int(p.row_count),"column_count":int(p.column_count),
+                    "row_spacing":float(p.row_spacing),"column_spacing":float(p.column_spacing),
+                    "extrusion":list(map(float,p.extrusion)),"coordinate_frame":"DXF_OCS",
+                    "attributes":attrs,"attribute_count":len(attrs),"engineering_authority":"REVIEW_ONLY",
                 })
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
@@ -672,7 +673,9 @@ class DXFExtractor(BaseExtractor):
                 base["data"].update({
                     "tag": str(p.tag) if hasattr(p, "tag") else "",
                     "prompt": str(p.prompt) if hasattr(p, "prompt") else "",
-                    "value": str(p.value) if hasattr(p, "value") else "",
+                    "value": str(p.text) if p.hasattr("text") else "",
+                    "raw_text": str(p.text) if p.hasattr("text") else "",
+                    "flags": int(p.flags),
                     "x": float(p.insert.x) if hasattr(p.insert, "x") else float(p.insert[0]),
                     "y": float(p.insert.y) if hasattr(p.insert, "y") else float(p.insert[1]),
                     "z": float(p.insert.z) if hasattr(p.insert, "z") else float(p.insert[2]) if len(p.insert) > 2 else 0.0,
@@ -711,37 +714,30 @@ class DXFExtractor(BaseExtractor):
 
     def _extract_blocks(self, doc, abs_path: str) -> List[Dict[str, Any]]:
         records = []
+        total = 0
         for blk_layout in doc.blocks:
-            blk_name = str(blk_layout.dxf.name)
-            # Skip default layout blocks - they duplicate layout entity data
-            if blk_name in self.LAYOUT_BLOCK_NAMES:
+            if blk_layout.is_any_layout:
                 continue
-            try:
-                rec = blk_layout.block_record
-                is_xref = bool(rec.is_xref)
-            except Exception:
-                is_xref = False
-
-            entity_count = 0
-            insert_refs = 0
-            try:
-                for e in blk_layout:
-                    entity_count += 1
-                    if e.dxftype() == "INSERT":
-                        insert_refs += 1
-            except Exception:
-                pass
-
-            records.append({
-                "type": "dxf_block",
-                "data": {
-                    "source_file": abs_path,
-                    "block_name": blk_name,
-                    "entity_count": entity_count,
-                    "insert_references": insert_refs,
-                    "is_xref": is_xref,
-                },
-            })
+            name = str(blk_layout.name)
+            block = blk_layout.block.dxf
+            data={"source_file":abs_path,"block_name":name,"block_handle":str(block.handle),
+                  "base_point":list(map(float,block.base_point)),"flags":int(block.flags),
+                  "xref_path":str(block.xref_path) if block.hasattr("xref_path") else "",
+                  "entity_count":len(blk_layout),"insert_references":sum(e.dxftype()=="INSERT" for e in blk_layout),
+                  "is_xref":bool(int(block.flags)&12),"definition_entities":[],"engineering_authority":"REVIEW_ONLY"}
+            for ent in blk_layout:
+                if total >= self.ENTITY_CAP or len(data["definition_entities"])>=5000:
+                    data["error"]="Block entity capture budget exceeded";break
+                try:
+                    record=self._extract_entity(ent,abs_path,doc,"BLOCK:"+name)
+                    if record is None:raise ValueError("Block record unavailable")
+                    nested=record["data"];nested.pop("source_file",None)
+                    data["definition_entities"].append(nested)
+                    total+=1
+                    if record["data"].get("error"): data["error"]="One or more block entity fields unread"
+                except Exception as exc:
+                    data["error"]=f"Block entity read failed: {exc}"
+            records.append({"type":"dxf_block","data":data})
         return records
 
     def _parse_entities_section(

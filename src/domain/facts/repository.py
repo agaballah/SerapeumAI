@@ -311,14 +311,25 @@ class FactRepository:
         rows = self.db.execute(
             """
             SELECT handle, entity_type, layer, text_content, x, y, z,
-                   rotation_deg, height, source_file
+                   rotation_deg, height, source_file, raw_json
             FROM cad_text_annotations
             WHERE file_version_id = ?
             ORDER BY handle
             """,
             (file_version_id,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        result=[]
+        for row in rows:
+            item=dict(row)
+            try:
+                raw=json.loads(item.pop("raw_json") or "{}")
+                if not isinstance(raw,dict):raw={}
+            except (ValueError,TypeError):
+                raw={}
+            item["raw_text"]=raw.get("raw_text",item["text_content"])
+            item["plain_text"]=raw.get("plain_text",item["text_content"])
+            result.append(item)
+        return result
 
     def list_cad_dimensions(
         self, project_id: str, file_version_id: str

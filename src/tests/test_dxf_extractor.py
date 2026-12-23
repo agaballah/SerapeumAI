@@ -44,7 +44,7 @@ class TestDXFExtractorContract:
         assert extractor.id == "dxf-extractor-v1"
 
     def test_extractor_version(self, extractor):
-        assert extractor.version == "1.2.0"
+        assert extractor.version == "1.3.0"
 
     def test_supported_extensions(self, extractor):
         assert extractor.supported_extensions == [".dxf"]
