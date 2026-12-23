@@ -51,7 +51,12 @@ def source_blocks(path):
                 current["handle"]=next(v.strip() for c,v in fields if c==5)
             else:
                 handle=next((v.strip() for c,v in fields if c==5),None)
-                if handle:current["entities"].append([handle,typ])
+                if handle:
+                    current["entities"].append([handle,typ])
+                    if typ in ("SOLID","TRACE"):
+                        tags=dict(fields)
+                        current.setdefault("solid_source_fields",{})[handle]=[
+                            [float(tags.get(c,0)) for c in (10+i,20+i,30+i)] for i in range(4)]
     for code,value in tags:
         if code==2 and value.strip()=="BLOCKS":in_blocks=True;continue
         if not in_blocks:continue
@@ -158,6 +163,9 @@ def compare(path):
         obs=decoded[name]
         assert obs["block_handle"]==exp["handle"] and obs["base_point"]==exp["base_point"]
         assert [[x["handle"],x["entity_type"]] for x in obs["definition_entities"]]==exp["entities"]
+        for ent in obs["definition_entities"]:
+            if ent["handle"] in exp.get("solid_source_fields",{}):
+                assert [[p[k] for k in ("x","y","z")] for p in ent["points"]]==exp["solid_source_fields"][ent["handle"]]
     notes=[]
     for typ,values in entries:
         if typ!="MTEXT":continue
@@ -222,6 +230,9 @@ if __name__ == "__main__":
                 for name,block in result["block_source_matches"].items():
                     raw=json.loads(conn.execute("SELECT raw_json FROM cad_blocks WHERE block_name=?",(name,)).fetchone()[0])
                     assert [[x["handle"],x["entity_type"]] for x in raw["definition_entities"]]==block["entities"]
+                    for ent in raw["definition_entities"]:
+                        if ent["handle"] in block.get("solid_source_fields",{}):
+                            assert [[p[k] for k in ("x","y","z")] for p in ent["points"]]==block["solid_source_fields"][ent["handle"]]
                 for note in result["mtext_source_matches"]:
                     raw=json.loads(conn.execute("SELECT raw_json FROM cad_text_annotations WHERE handle=?",(note["handle"],)).fetchone()[0])
                     assert raw["raw_text"]==note["raw_text"] and raw["plain_text"]==note["plain_text"]

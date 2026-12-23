@@ -78,7 +78,7 @@ class DXFExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.3.0"
+        return "1.4.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -168,6 +168,12 @@ class DXFExtractor(BaseExtractor):
             h = rec.get("data", {}).get("handle", "")
             if h:
                 extracted_handles.add(h)
+
+        for ent in doc.entitydb.values():
+            if ent.is_alive and ent.dxftype() in ("VERTEX","ATTRIB","SEQEND"):
+                owner=ent.dxf.get("owner")
+                if owner in extracted_handles and ent.dxf.handle:
+                    extracted_handles.add(ent.dxf.handle)
 
         # Parse ENTITIES section directly to find orphans
         orphan_records = []
@@ -632,7 +638,7 @@ class DXFExtractor(BaseExtractor):
             try:
                 points = []
                 for i in range(4):
-                    pt = getattr(ent.dxf, f"point{i}", None)
+                    pt = getattr(ent.dxf, f"vtx{i}", None)
                     if pt is not None:
                         points.append({
                             "x": float(pt.x) if hasattr(pt, "x") else float(pt[0]),
@@ -641,6 +647,10 @@ class DXFExtractor(BaseExtractor):
                         })
                 base["data"]["points"] = points
                 base["data"]["vertex_count"] = len(points)
+                if len(points) != 4:
+                    raise ValueError("Missing native SOLID/TRACE vertex slot")
+                base["data"].update({"extrusion":list(map(float,ent.dxf.extrusion)),
+                                     "coordinate_frame":"DXF_OCS","engineering_authority":"REVIEW_ONLY"})
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
@@ -655,17 +665,42 @@ class DXFExtractor(BaseExtractor):
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
-        elif etype in ("ELLIPSE", "SPLINE", "HELIX"):
+        elif etype == "ELLIPSE":
             try:
-                base["data"]["notes"] = f"{etype} geometry extraction not fully implemented; metadata only."
+                p=ent.dxf
+                base["data"].update({"center":list(map(float,p.center)),
+                    "major_axis":list(map(float,p.major_axis)), "extrusion":list(map(float,p.extrusion)),
+                    "ratio":float(p.ratio),"start_param":float(p.start_param),"end_param":float(p.end_param),
+                    "coordinate_frame":"DXF_WCS","engineering_authority":"REVIEW_ONLY"})
             except Exception as exc:
-                base["data"]["error"] = f"geometry_read_error: {exc}"
+                base["data"]["error"]=f"geometry_read_error: {exc}"
 
-        elif etype in ("WIPEOUT", "MULTILEADER", "LEADER", "TOLERANCE", "RAY", "XLINE"):
+        elif etype == "SPLINE":
             try:
-                base["data"]["notes"] = f"{etype} geometry extraction not fully implemented; metadata only."
+                p=ent.dxf
+                if sum(map(len,(ent.control_points,ent.fit_points,ent.knots,ent.weights)))>10000:
+                    raise ValueError("Native spline record budget exceeded")
+                base["data"].update({"degree":int(p.degree),"flags":int(p.flags),
+                    "control_points":[list(map(float,v)) for v in ent.control_points],
+                    "fit_points":[list(map(float,v)) for v in ent.fit_points],
+                    "knots":list(map(float,ent.knots)),"weights":list(map(float,ent.weights)),
+                    "start_tangent":list(map(float,p.start_tangent)) if p.hasattr("start_tangent") else None,
+                    "end_tangent":list(map(float,p.end_tangent)) if p.hasattr("end_tangent") else None,
+                    "coordinate_frame":"DXF_WCS","engineering_authority":"REVIEW_ONLY"})
             except Exception as exc:
-                base["data"]["error"] = f"geometry_read_error: {exc}"
+                base["data"]["error"]=f"geometry_read_error: {exc}"
+
+        elif etype in ("RAY","XLINE"):
+            try:
+                p=ent.dxf
+                base["data"].update({"start":list(map(float,p.start)),
+                    "unit_vector":list(map(float,p.unit_vector)),
+                    "coordinate_frame":"DXF_WCS","engineering_authority":"REVIEW_ONLY"})
+            except Exception as exc:
+                base["data"]["error"]=f"geometry_read_error: {exc}"
+
+        elif etype in ("WIPEOUT","MULTILEADER","LEADER","TOLERANCE","HELIX"):
+            self._retain_unsupported(ent,base["data"],doc)
 
         elif etype in ("ATTRIB", "ATTDEF"):
             try:
@@ -708,9 +743,27 @@ class DXFExtractor(BaseExtractor):
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
         else:
-            base["data"]["notes"] = f"No geometry extraction for {etype}; emitted with metadata only."
+            self._retain_unsupported(ent,base["data"],doc)
 
         return base
+
+    @staticmethod
+    def _retain_unsupported(ent,data,doc):
+        # Decoded tag export is a review aid, not a byte-identical substitute
+        # for the archived original. Never silently promote it to geometry.
+        data["coverage_status"]="NATIVE_GEOMETRY_UNINTERPRETED"
+        data["error"]="Unsupported native geometry: "+str(ent.dxftype())
+        try:
+            from ezdxf.lldxf.tagwriter import TagCollector
+            collector=TagCollector(dxfversion=doc.dxfversion,optional=False)
+            ent.export_dxf(collector)
+            if len(collector.tags)>10000:
+                data["raw_tag_hold"]="Decoded tag budget exceeded; consult archived original"
+                return
+            data["decoded_tags"]=[[int(t.code),t.value if isinstance(t.value,(str,int,float)) else str(t.value)] for t in collector.tags]
+            data["decoded_tag_basis"]="EZDXF_EXPORT_NOT_ORIGINAL_BYTES"
+        except Exception as exc:
+            data["raw_tag_hold"]="Decoded tags unavailable; consult archived original: "+str(exc)
 
     def _extract_blocks(self, doc, abs_path: str) -> List[Dict[str, Any]]:
         records = []
@@ -743,80 +796,35 @@ class DXFExtractor(BaseExtractor):
     def _parse_entities_section(
         self, content: str, abs_path: str, extracted_handles: set
     ) -> List[Dict[str, Any]]:
-        """Parse ENTITIES section directly to catch orphan entities ezdxf misses."""
-        records = []
-        lines = content.splitlines()
-        current_section = None
-        current_entity = None
-        i = 0
-        
-        while i < len(lines) - 1:
-            code = lines[i].strip()
-            value = lines[i + 1].strip() if i + 1 < len(lines) else ""
-            i += 2
-            
-            # Section detection
-            if code == "0" and value == "SECTION" and i + 1 < len(lines):
-                section_code = lines[i].strip()
-                section_name = lines[i + 1].strip() if i + 1 < len(lines) else ""
-                if section_code == "2":
-                    current_section = section_name
-                    i += 2
-                    continue
-                elif value == "ENDSEC":
-                    current_section = None
-                    continue
-                elif value == "EOF":
-                    break
-            
-            if current_section != "ENTITIES":
+        """Retain original ASCII tags for entities omitted from layout decoding."""
+        records=[]
+        lines=content.splitlines()
+        in_entities=False
+        current=None
+        def flush():
+            if not current or not current.get("handle") or current["handle"] in extracted_handles:
+                return
+            # Linked SEQEND is a structural marker, not a geometry claim.
+            marker=current["type"]=="SEQEND"
+            data={"handle":current["handle"],"entity_type":current["type"],
+                  "layer":current.get("layer","0"),"layout":"orphan","source_file":abs_path,
+                  "source_ascii_tags":current["tags"],"coverage_status":"STRUCTURAL_MARKER" if marker else "ORPHAN_NATIVE_FIELDS_UNINTERPRETED"}
+            if not marker:data["error"]="Orphan not represented in decoded layout"
+            records.append({"type":"dxf_"+current["type"].lower(),"data":data})
+        for i in range(0,len(lines)-1,2):
+            code=lines[i].strip();raw=lines[i+1];value=raw.strip()
+            if not in_entities:
+                if code=="0" and value=="SECTION" and i+3<len(lines) and lines[i+2].strip()=="2" and lines[i+3].strip()=="ENTITIES":
+                    in_entities=True
                 continue
-            
-            if code == "0":
-                if value == "ENDSEC":
-                    continue
-                if value == "EOF":
-                    break
-                # Save previous entity if it has a handle
-                if current_entity and current_entity.get("handle"):
-                    h = current_entity["handle"]
-                    if h not in extracted_handles and current_entity["type"] in self.GEOMETRY_TYPES:
-                        rec = {
-                            "type": f"dxf_{current_entity['type'].lower()}",
-                            "data": {
-                                "handle": h,
-                                "entity_type": current_entity["type"],
-                                "layer": current_entity.get("layer", "0"),
-                                "layout": "orphan",
-                                "source_file": abs_path,
-                                "notes": "Orphan entity from direct ENTITIES section parsing",
-                            },
-                        }
-                        records.append(rec)
-                current_entity = {"type": value, "handle": ""}
-                continue
-            
-            if code == "5" and current_entity is not None:
-                current_entity["handle"] = value
-                continue
-        
-        # Save last entity
-        if current_entity and current_entity.get("handle"):
-            h = current_entity["handle"]
-            if h not in extracted_handles and current_entity["type"] in self.GEOMETRY_TYPES:
-                rec = {
-                    "type": f"dxf_{current_entity['type'].lower()}",
-                    "data": {
-                        "handle": h,
-                        "entity_type": current_entity["type"],
-                        "layer": current_entity.get("layer", "0"),
-                        "layout": "orphan",
-                        "source_file": abs_path,
-                        "notes": "Orphan entity from direct ENTITIES section parsing",
-                    },
-                }
-                records.append(rec)
-        
+            if code=="0":
+                flush()
+                if value in ("ENDSEC","EOF"):break
+                current={"type":value,"handle":"","tags":[]}
+            elif current is not None:
+                current["tags"].append([code,raw])
+                if code=="5":current["handle"]=value
+                if code=="8":current["layer"]=value
         return records
 
     def _extract_xrefs(
