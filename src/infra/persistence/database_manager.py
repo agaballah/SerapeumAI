@@ -902,7 +902,7 @@ class DatabaseManager:
                 )
 
     def search_current_evidence(self, query: str, project_id: Optional[str] = None,
-                                limit: int = 6, native_only: bool = False) -> List[Dict[str, Any]]:
+                                limit: int = 6, native_only: bool = False, scope_documents: bool = False) -> List[Dict[str, Any]]:
         """FTS retrieval scoped to an exact current, archived file version.
 
         Unbound migrated blocks and still-pending/cross-project revisions
@@ -914,28 +914,35 @@ class DatabaseManager:
             return []
         terms=list(dict.fromkeys(re.findall(r"[^\W_]+",query,flags=re.UNICODE)))[:12]
         terms=[t for t in terms if len(t)>=2]
-        if not terms:
+        if not terms and not scope_documents:
             return []
         fts=" OR ".join('"'+t+'"' for t in terms)
         sql="""SELECT b.doc_id,b.block_id,b.page_index,b.heading_title AS location,
                       b.text,b.source_type,b.file_version_id,fv.source_path,fv.sha256,fv.archive_relpath,
                       er.status AS extraction_status
-               FROM doc_blocks_fts JOIN doc_blocks b
-                   ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
+               FROM doc_blocks b
                JOIN documents d ON d.doc_id=b.doc_id
                JOIN file_versions fv ON fv.file_version_id=b.file_version_id
                    AND d.file_hash=fv.sha256 AND d.abs_path=fv.source_path
                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
                JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
-               WHERE doc_blocks_fts MATCH ? AND d.project_id=?
+               WHERE d.project_id=?
                  AND fv.archive_relpath IS NOT NULL AND er.status IN ('SUCCESS','PARTIAL')"""
-        params=[fts,project_id]
+        params=[project_id]
+        if scope_documents:
+            patterns=("%scope%", "%نطاق%", "%مجال الأعمال%", "%مجال العمل%")
+            sql+=" AND ("+" OR ".join("LOWER(d.file_name) LIKE ?" for _ in patterns)+")"
+            params.extend(patterns)
+        else:
+            sql=sql.replace("FROM doc_blocks b", "FROM doc_blocks_fts JOIN doc_blocks b ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id",1)
+            sql+=" AND doc_blocks_fts MATCH ?"
+            params.append(fts)
         if native_only:
             sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS'"
         # Restrict the authority lane to known parser/OCR types.  A version
         # identifier on an AI/vision/legacy-summary block is not sufficient.
         sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','legacy_office_unverified')"
-        sql+=" ORDER BY bm25(doc_blocks_fts) LIMIT ?"
+        sql+=(" ORDER BY b.page_index,b.block_id LIMIT ?" if scope_documents else " ORDER BY bm25(doc_blocks_fts) LIMIT ?")
         params.append(max(0,min(int(limit)*4,200)))
         try:
             from src.infra.persistence.original_archive import resolve_archive,sha256_file

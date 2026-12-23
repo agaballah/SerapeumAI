@@ -1962,8 +1962,7 @@ def second_private_project():
     proc=subprocess.Popen([str(exe)],cwd=root)
     try:
         main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"second main window")
-        warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional warning",30)
-        warning.post_message(0x0010);wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+        handle_pdf_tools_warning(proc,"second-project")
         second=open_project(proc,main,"second_project")
         private_reuse_gui(proc,main,second,"second_project")
         main.post_message(0x0010);assert proc.wait(timeout=30)==0
@@ -2413,18 +2412,30 @@ def exercise_initial_intake_gate(proc, main):
     wait(lambda: not window(proc.pid,"Select SerapeumAI Project Folder"),"close temporary picker",20)
 
 
+def handle_pdf_tools_warning(proc, cycle):
+    # A fully offline PDFium + bundled OCR package needs no Poppler warning.
+    # Other package configurations retain the optional-tool warning as tested.
+    marker=root/"_internal"/"serapeum_pdf_backend.txt"
+    ocr=root/"optional_tools"/"tesseract"
+    fully_bundled=marker.is_file() and marker.read_text(encoding="ascii").strip()=="pdfium" and (ocr/"tesseract.exe").is_file() and all((ocr/"tessdata"/(lang+".traineddata")).is_file() for lang in ("eng","ara"))
+    if fully_bundled:
+        time.sleep(2)
+        assert not window(proc.pid,"PDF Tools Setup Required"), "Unnecessary PDF tools popup in complete offline package"
+        record("bundled-pdf-tools-warning-absent",cycle=cycle)
+        return
+    warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
+    screenshot(warning,f"{cycle}-optional-warning")
+    warning.post_message(0x0010)
+    wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+    assert proc.poll() is None
+    record("warning-dismissed",cycle=cycle)
+
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
         main = wait(lambda: window(proc.pid, "Serapeum AI | Engineering Truth Engine"), "main window")
-        warning = wait(lambda: window(proc.pid, "PDF Tools Setup Required"), "optional tools warning", 30)
-        screenshot(warning, f"{cycle}-optional-warning")
-        # WM_CLOSE is the actual window close action (same effect as its X button).
-        warning.post_message(0x0010)
-        wait(lambda: not window(proc.pid, "PDF Tools Setup Required"), "warning dismissal", 20)
-        if proc.poll() is not None:
-            raise RuntimeError("Dismissing warning exited application")
-        record("warning-dismissed", cycle=cycle)
+        handle_pdf_tools_warning(proc,cycle)
         if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1":
             def shell_text(label, tag):
                 return locate_grouped_text(main,label,tag) or locate_text(main,label,tag)
@@ -2707,9 +2718,7 @@ def exercise_engineering_interruption(db):
         proc=subprocess.Popen([str(exe)], cwd=root,env=env)
         try:
             main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"engineering interruption app",35)
-            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
-            warning.post_message(0x0010)
-            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            handle_pdf_tools_warning(proc,tag)
             assert open_project(proc,main,tag)==db
             inspect_context(db)
             click(coords=wait(lambda:locate_text(main,"Chat",tag+"-chat") or locate_grouped_text(main,"Expert Chat",tag+"-expert"),"actual Chat",25))
@@ -2823,9 +2832,7 @@ def prove_actual_packaged_model(db):
         proc=subprocess.Popen([str(exe)],cwd=root,env=use_env)
         try:
             main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",150 if managed_gui else 35)
-            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
-            warning.post_message(0x0010)
-            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            handle_pdf_tools_warning(proc,cycle)
             if backup is None:
                 assert open_project(proc,main,cycle)==db
             else:
@@ -2895,6 +2902,26 @@ def prove_actual_packaged_model(db):
         wait(lambda:locate_grouped_text(dlg,"30","real-model-history-quantity") or locate_grouped_text(dlg,"room_volume","real-model-history-type"),"actual quantity record visible",30)
         close_engineering_history(proc,dlg)
         record("packaged-real-model-review-recovered",alias=alias,result_m3="30",tool_calls=4,no_replay=True,run_id=run_id)
+        if managed_gui and os.environ.get("SERAPEUM_REAL_SCOPE_TRIAL_GUI")=="1":
+            import tkinter as tk
+            def submit_text(message,tag):
+                attach=wait(lambda:locate_text(main,"Attach",tag+"-attach"),"Attach",25)
+                send=wait(lambda:locate_text(main,"Send",tag+"-send"),"Send",25)
+                prepare_exact_chat_input(main,message,tag,attach,send)
+                click(coords=send)
+            submit_text("Hi","trial-greeting")
+            wait(lambda:locate_grouped_text(main,"What would you like to work on", "trial-greeting-response"),"visible greeting response",35)
+            submit_text("What is the scope of this project?","trial-scope")
+            wait(lambda:locate_grouped_text(main,"generator room","trial-scope-answer"),"visible scope response grounded in fixture",100)
+            click(coords=wait(lambda:locate_grouped_text(main,"Copy Evidence","trial-scope-copy-evidence"),"scope source evidence",25))
+            clipboard=tk.Tk();clipboard.withdraw()
+            try:
+                scope_text=wait(lambda:clipboard.clipboard_get() if "Technical-Scope.pdf" in clipboard.clipboard_get() else None,"scope source clipboard",20)
+            finally:clipboard.destroy()
+            assert "generator room" in scope_text.casefold() and "Technical-Scope.pdf" in scope_text
+            assert pdf_digest in scope_text,scope_text
+            record("installed-greeting-and-source-linked-scope",source_sha256=pdf_digest,fixture="Technical-Scope.pdf",scope_marker="generator room",actual_managed_runtime=True)
+
         if os.environ.get("SERAPEUM_PACKAGED_CHECKPOINT_GUI")=="1":
             checkpoint_id,continued=check_packaged_saved_checkpoint(proc,main,db,query,raw)
         if os.environ.get("SERAPEUM_PACKAGED_U03_RESTORE")=="1":

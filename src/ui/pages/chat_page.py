@@ -215,16 +215,22 @@ class ChatPage(BasePage):
         substage.pack(anchor="w",pady=3)
         ctk.CTkLabel(frame,text="Reason / basis for this context").pack(anchor="w",pady=(8,0))
         reason=ctk.CTkEntry(frame,width=580,placeholder_text="Enter context reason")
+        if context.get("reason"):
+            reason.insert(0,context["reason"])
         reason.pack(anchor="w",pady=3)
+        validation = ctk.CTkLabel(header, text="", text_color=Theme.DANGER_RED, wraplength=390, justify="left")
+        validation.pack(side="left", padx=8)
         ctk.CTkLabel(frame,text=POLICY_VERSION+"\n"+"\n".join("• "+rule for rule in POLICY_RULES)+"\nInternal workflow rules, not an external professional code or signature.",wraplength=620,justify="left").pack(anchor="w",pady=12)
         def save():
             if getattr(self.controller,"active_project_id",None)!=project_id or getattr(self.controller,"db",None) is not db:
-                messagebox.showerror("Project changed","Reopen the context for the current project.",parent=window)
+                validation.configure(text="Project changed. Close and reopen this form.")
                 return
             try:
-                set_engineering_context(db,project_id,role=fields["role"].get(),discipline=fields["discipline"].get(),stage=fields["stage"].get(),substage=substage.get(),reason=reason.get())
+                saved = set_engineering_context(db,project_id,role=fields["role"].get(),discipline=fields["discipline"].get(),stage=fields["stage"].get(),substage=substage.get(),reason=reason.get())
+                if get_engineering_context(db,project_id) != saved:
+                    raise RuntimeError("Saved context could not be verified")
             except Exception as exc:
-                messagebox.showerror("Context not saved",str(exc),parent=window)
+                validation.configure(text=str(exc))
                 return
             self._refresh_engineering_context()
             window.destroy()

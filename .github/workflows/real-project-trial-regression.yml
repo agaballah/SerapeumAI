@@ -7,7 +7,7 @@ permissions:
 jobs:
   windows-regressions:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,3 +26,18 @@ jobs:
         run: |
           python -m pytest -q src/tests/test_real_trial_regressions.py src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdfium_raw_vector_intake.py src/tests/test_pdf_routing.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_project_intake.py src/tests/test_project_intake_readiness.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_mounted_chat_wiring.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py
           if ($LASTEXITCODE -ne 0) { throw 'Trial regression failed' }
+      - name: Stage and verify the previously qualified native DWG helper
+        shell: pwsh
+        run: |
+          $app=Join-Path $env:RUNNER_TEMP 'dwg-reader-stage'
+          $source=Join-Path $env:RUNNER_TEMP 'dwg-reader-corresponding-sources.zip'
+          $receipt=Join-Path $env:RUNNER_TEMP 'dwg-reader-source-receipt.json'
+          python scripts/stage_dwg_trial_reader.py $app $source $receipt
+          if ($LASTEXITCODE -ne 0) { throw 'DWG source and notice staging failed' }
+          python scripts/native_readers/prepare_fixtures.py dwg dwg-trial-fixtures
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned public DWG fixture preparation failed' }
+          $env:SERAPEUM_APP_ROOT=Join-Path $app '_internal'
+          $env:SERAPEUM_NATIVE_KIND='dwg'
+          $env:SERAPEUM_NATIVE_FIXTURES=(Resolve-Path dwg-trial-fixtures).Path
+          python -m pytest -q src/tests/test_native_reader_integration.py
+          if ($LASTEXITCODE -ne 0) { throw 'DWG native reader regression failed' }

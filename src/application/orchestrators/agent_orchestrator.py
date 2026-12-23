@@ -200,7 +200,7 @@ class AgentOrchestrator:
 
         # ── Step 3: Lower provenance lanes ──────────────────────────────
         extracted_evidence = self._retrieve_extracted_evidence(query=query, project_id=project_id)
-        if self.global_db:
+        if self.global_db and not self._is_scope_overview(query):
             from src.reference_service.reference_manager import ReferenceManager
             for ref in ReferenceManager(self.db).retrieve_pinned_references(project_id,self.global_db,query,limit=4):
                 extracted_evidence.append({"source_path":ref["source_path"],"file_version_id":ref["file_version_id"],"source_type":"global_reference",
@@ -386,10 +386,35 @@ class AgentOrchestrator:
             return text
         return text[: limit - 3].rstrip() + "..."
 
+    @staticmethod
+    def _is_scope_overview(query: str) -> bool:
+        import re
+        q = " ".join(re.findall(r"[^\W_]+", (query or "").casefold()))
+        if q in {"scope", "project scope", "scope of work", "scope summary", "summarize scope",
+                 "نطاق العمل", "نطاق الأعمال", "نطاق المشروع", "ما هو نطاق المشروع", "ما هو نطاق العمل"}:
+            return True
+        return bool(re.fullmatch(r"(?:what is|what s|summarize|describe|explain|tell me about|give me) (?:the )?(?:scope(?: of (?:work|(?:this |the )?project))?|(?:this |the )?project(?: s)? scope(?: summary)?)",q))
+
     def _retrieve_extracted_evidence(self, query: str, project_id: str, limit: int = 6) -> List[Dict[str, Any]]:
         # The version-bound SQLite index is the authority, never the legacy
         # mutable page projection or unqualified vector results.
-        rows = self.db.search_current_evidence(query,project_id=project_id,limit=limit)
+        if self._is_scope_overview(query):
+            # Scope may be authored in Arabic while the engineer asks in English,
+            # or the filename may be the only scope label. Never weaken version/hash
+            # checks or send an entire project to the model.
+            named = self.db.search_current_evidence(query, project_id=project_id, limit=3, scope_documents=True)
+            lexical = self.db.search_current_evidence("scope works نطاق الأعمال العمل مجال", project_id=project_id, limit=limit)
+            rows = list(named)
+            seen = {(r["file_version_id"],r["block_id"]) for r in rows}
+            for row in lexical:
+                k=(row["file_version_id"],row["block_id"])
+                if k not in seen:
+                    rows.append(row)
+                    seen.add(k)
+                if len(rows)>=limit:
+                    break
+        else:
+            rows = self.db.search_current_evidence(query,project_id=project_id,limit=limit)
         evidence=[]
         for row in rows:
             kind=row["source_type"]

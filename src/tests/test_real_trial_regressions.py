@@ -131,3 +131,51 @@ def test_actual_pypdf_work_limit_does_not_block_pdfium(tmp_path, monkeypatch, li
         assert json.loads(page['metadata'])['pdfium_raw_vector_manifest']['counts']['paths']==100
     finally:
         CURRENT_CONFIGURATION.reset(token)
+
+
+def test_scope_question_in_english_uses_current_arabic_scope_source(tmp_path):
+    from types import SimpleNamespace
+    from src.tests.test_real_legacy_office import run_ingest
+    from src.tests.test_mounted_current_evidence import Recorder
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.infra.persistence.original_archive import sha256_file
+    root=tmp_path/'project'
+    root.mkdir()
+    scope=root/'نطاق العمل.txt'
+    scope.write_text('توريد وتركيب ألواح تشطيب داخلية. تشمل الأعمال التثبيت والتشطيبات.',encoding='utf-8')
+    db=run_ingest(root,[scope])
+    try:
+        model=Recorder()
+        controller=SimpleNamespace(active_project_id='offline',db=db,orchestrator=AgentOrchestrator(db=db,llm=model,rag=RAGService(db)),job_manager=None)
+        answer=run_mounted_chat_query(controller,'What is the scope of this project?')
+        assert answer['mode']=='answered'
+        assert answer['citations'] and {c['file_version_id'] for c in answer['citations']}=={sha256_file(scope)}
+        assert model.prompts and 'ألواح تشطيب داخلية' in model.prompts[0]
+        assert all(c['authority']=='support_only' for c in answer['citations'])
+        # Same exact current-source integrity control for name-based retrieval.
+        from src.infra.persistence.original_archive import resolve_archive
+        digest=sha256_file(scope)
+        rel=db.execute('SELECT archive_relpath FROM file_versions WHERE sha256=?',(digest,)).fetchone()[0]
+        resolve_archive(db.root_dir,digest,rel).unlink()
+        assert not db.search_current_evidence('scope',scope_documents=True)
+    finally:
+        db.close_all_connections()
+
+
+def test_project_context_same_save_does_not_create_repeated_revisions(tmp_path):
+    from src.infra.persistence.database_manager import DatabaseManager
+    from src.application.services.engineering_context import get_engineering_context,set_engineering_context
+    root=tmp_path/'project'
+    root.mkdir()
+    db=DatabaseManager(str(root/'.serapeum'),project_id='trial')
+    db.upsert_project(project_id='trial',name='Trial',root=str(root))
+    try:
+        params=dict(role='Contractor',discipline='Arch',stage='TENDER',substage='Tender review',reason='Initial test')
+        first=set_engineering_context(db,'trial',**params)
+        assert get_engineering_context(db,'trial')==first
+        assert set_engineering_context(db,'trial',**params)==first
+        assert db.execute('SELECT count(*) FROM engineering_project_contexts').fetchone()[0]==1
+    finally:
+        db.close_all_connections()
