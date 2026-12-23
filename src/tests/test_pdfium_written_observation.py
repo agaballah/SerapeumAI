@@ -63,3 +63,24 @@ def test_real_written_observations_keep_source_location():
     for value in ("30 × 60","24 × 48"):
         row=select_value(f,value)
         assert row["value"]==value and row["unit"]=="in" and row["page_no"]==24 and not row["engineering_dimension_verified"]
+
+
+def test_explicit_imperial_dimensions_and_unit_note(tmp_path):
+    source=tmp_path/"imperial.pdf"
+    c=canvas.Canvas(str(source),pagesize=(400,420))
+    literals=[("2'-0\"", "24"),("4'-6 1/2\"", "54.5"),('1/3"', "1/3"),
+              ('12"', "12"),("15 inches.", "15"),("2 feet", "24")]
+    for i,(literal,_) in enumerate(literals):
+        c.drawString(30,390-30*i,literal)
+    for i,literal in enumerate(["3'-13\"", "0\"", '1/0"', "ref-12", "20", "Dimensions without units are millimeters."]):
+        c.drawString(30,195-22*i,literal)
+    c.save()
+    data=read_pdfium_written_page(source,sha256_file(source),1)
+    imperial=[r for r in data["candidates"] if r["unit"]=="in"]
+    assert [(r["literal"],r["value"]) for r in imperial]==[(a.rstrip("."),b) for a,b in literals]
+    for record in imperial:
+        result=select_written_text(data,center(record))
+        assert result["status"]=="WRITTEN_TEXT_REVIEW_ONLY" and not result["engineering_dimension_verified"]
+        assert record["source_char_range"] and record["exact_inches_fraction"]
+    assert next(r for r in imperial if r["value"]=="1/3")["exact_inches_fraction"]==[1,3]
+    assert select_value(data,"20")["unit"]=="mm"

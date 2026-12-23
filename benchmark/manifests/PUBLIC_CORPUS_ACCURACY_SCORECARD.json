@@ -722,10 +722,11 @@
       "operation_raw_data_present": true,
       "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
       "source_receipt": "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
-      "description": "20/20 pages; native glyph inventory 47353 observed source glyphs; extra glyphs, per-page token misses, widget/measurement/geometry holds; PRC raw review separately qualified. Std601 actual PDFium worker now captures all 16 sheets: 67,901/67,901 independent original paint occurrence counts, raw 128,166,611 bytes restored. Prior five-page storage hold removed via bounded disk staging. Token grouping, annotation and geometric interpretation still held. All 54 source form widgets across two FHWA drawings match independent MuPDF field names, types and rectangles; no explicit source values, no rendering/appearance certification.",
+      "description": "20/20 pages; native glyph inventory 47353 observed source glyphs; extra glyphs, per-page token misses, widget/measurement/geometry holds; PRC raw review separately qualified. Std601 actual PDFium worker now captures all 16 sheets: 67,901/67,901 independent original paint occurrence counts, raw 128,166,611 bytes restored. Prior five-page storage hold removed via bounded disk staging. Token grouping, annotation and geometric interpretation still held. All 54 source form widgets across two FHWA drawings match independent MuPDF field names, types and rectangles; no explicit source values, no rendering/appearance certification. Selected explicit imperial and note-linked metric dimensions on restored FHWA pages match Poppler 9/9 and 7/7, exact source spans/locations; NO SCALE, no measurement authority.",
       "metrics": [],
       "additional_receipt": "PUBLIC_CORPUS_PDF_DISK_VECTOR_RETEST.json",
-      "widget_receipt": "PUBLIC_CORPUS_PDF_WIDGET_RETEST.json"
+      "widget_receipt": "PUBLIC_CORPUS_PDF_WIDGET_RETEST.json",
+      "written_dimensions_receipt": "PUBLIC_CORPUS_PDF_WRITTEN_DIMENSIONS_RETEST.json"
     },
     {
       "extension": ".png",
@@ -779,7 +780,7 @@
       "operation_raw_data_present": true,
       "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
       "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
-      "description": "Selected publisher IFC geometry categories match counts; material count 87 versus 10. 1056 unique raw Revit IDs retained, but material/geometry/element identity comparison unqualified. Native 86 material definitions and 9/9 independently named IFC materials; exporter library count 87 vs 10 not a valid material completeness denominator. 834/834 publisher tags match native IDs. 538/979 explicit native named associations, 955/979 scaffold derivative associations, candidate union 967/979 with 12 unnamed and six additional window candidate names; union not certified. 412 derivative material graph association rows persisted separately and restored.",
+      "description": "Selected publisher IFC geometry categories match counts; material count 87 versus 10. 1056 unique raw Revit IDs retained, but material/geometry/element identity comparison unqualified. Native 86 material definitions and 9/9 independently named IFC materials; exporter library count 87 vs 10 not a valid material completeness denominator. 834/834 publisher tags match native IDs. 538/979 explicit native named associations, 955/979 scaffold derivative associations, candidate union 967/979 with 12 unnamed and six additional window candidate names; union not certified. 412 derivative material graph association rows persisted separately and restored. Windows run 51375940409 passed; downloaded artifact independently matched local metrics and exact restore of all 1468 raw records.",
       "metrics": [
         {
           "file": "2024_Core_Interior.rvt",

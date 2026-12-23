@@ -2,6 +2,8 @@
 from io import BytesIO
 import hashlib
 import re
+from decimal import Decimal, localcontext
+from fractions import Fraction
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -13,7 +15,7 @@ from src.engine.extractors.pdf_written_anchor import (
 BARE = re.compile(r"[0-9]{1,9}(?:\.[0-9]{1,4})?\Z")
 UNIT_NOTE = re.compile(
     r"\b(?:all\s+|figured\s+|written\s+)?dimensions\s+"
-    r"(?:(?:are|given|shown|are\s+given|are\s+shown)\s+)?in\s+"
+    r"(?:(?:without\s+units\s+are)\s+|(?:(?:are|given|shown|are\s+given|are\s+shown)\s+)?in\s+)"
     r"(mm|cm|m|millimet(?:res|ers)|centimet(?:res|ers)|met(?:res|ers))\b",
     re.I,
 )
@@ -21,6 +23,54 @@ UNIT_WORDS = {
     "millimetres": "mm", "millimeters": "mm", "centimetres": "cm",
     "centimeters": "cm", "metres": "m", "meters": "m",
 }
+
+
+# Keep source spelling; calculate a review-only numeric normalization from
+# explicit feet/inch marks or spelled units. Never apply a drawing scale.
+_INT = r"[0-9]{1,6}"
+_INCH = rf"(?:{_INT}[ \t-]+{_INT}/{_INT}|{_INT}/{_INT}|{_INT}(?:\.[0-9]{{1,4}})?)"
+IMPERIAL_DIMENSION = re.compile(
+    rf"(?<![\w.\-/'′\"″])(?:(?P<feet>{_INT})[ \t]*['′](?:[ \t]*-?[ \t]*(?P<inch_with_feet>{_INCH})[ \t]*[\"″])?"
+    rf"|(?P<inch>{_INCH})[ \t]*[\"″]|(?P<spelled>{_INCH})[ \t]+(?P<word>inches|inch|feet|foot)\b)"
+    r"(?![\w/'′\"″]|\.[0-9]|[ \t]*[-–][ \t]*[0-9])", re.I,
+)
+
+
+def _imperial_value(match):
+    """Exact fraction in inches; return a finite decimal or explicit fraction."""
+    def number(value):
+        if value is None:
+            return Fraction(0)
+        parts = re.split(r"[ \t-]+", value)
+        return sum((Fraction(part) for part in parts), Fraction(0))
+    try:
+        if match["feet"] is not None:
+            inches = number(match["inch_with_feet"])
+            if inches >= 12:
+                return None
+            value = number(match["feet"])*12 + inches
+        elif match["inch"] is not None:
+            value = number(match["inch"])
+        else:
+            value = number(match["spelled"]) * (12 if match["word"].lower() in ("feet","foot") else 1)
+        if value <= 0:
+            return None
+        # Preserve an exact rational alongside decimal display; do not round a
+        # recurring fraction to an allegedly exact engineering dimension.
+        denominator = value.denominator
+        while denominator % 2 == 0:
+            denominator //= 2
+        while denominator % 5 == 0:
+            denominator //= 5
+        if denominator == 1:
+            with localcontext() as ctx:
+                ctx.prec = 64
+                display = format(Decimal(value.numerator)/Decimal(value.denominator), "f")
+        else:
+            display = str(value)
+        return display, [value.numerator,value.denominator]
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def _note_rows(words):
@@ -193,11 +243,20 @@ def read_pdfium_written_page(archive, digest, page_no):
                         notes.append({"literal":match[0],"bbox":box,"unit":UNIT_WORDS.get(unit,unit),
                                       "source_char_range":[match.start(),match.end()]})
                         occupied.append(match.span())
-                for pattern in (imperial_pair,dimension):
+                for pattern in (imperial_pair,IMPERIAL_DIMENSION,dimension):
                     for match in pattern.finditer(chars):
+                        if any(a<match.end() and b>match.start() for a,b in occupied):
+                            continue
                         if pattern is imperial_pair:
                             if float(match[1])<=0 or float(match[2])<=0:continue
                             record=row(match,f"{match[1]} × {match[2]}","in","PRINTED_SIZE_PAIR")
+                        elif pattern is IMPERIAL_DIMENSION:
+                            parsed=_imperial_value(match)
+                            if parsed is None:
+                                continue
+                            record=row(match,parsed[0],"in","PRINTED_DIMENSION")
+                            if record:
+                                record["exact_inches_fraction"]=parsed[1]
                         else:
                             if float(match[1])<=0:continue
                             record=row(match,match[1],match[2].lower(),"PRINTED_DIMENSION")
