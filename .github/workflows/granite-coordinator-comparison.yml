@@ -1,4 +1,4 @@
-name: Qwen 9B exact citation and genuine schedule model acceptance Windows CPU
+name: Gemma 4 E4B coordinator decision qualification Windows CPU
 on:
   workflow_dispatch:
   push:
@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - id: qwen35-9b
-            file: Qwen3.5-9B-Q4_K_M.gguf
-            url: https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf
-            digest: cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13
+          - id: gemma4-e4b-qat
+            file: gemma-4-E4B_q4_0-it.gguf
+            url: https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf
+            digest: 676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee
     env:
       SERAPEUM_TEST_MODEL_ID: ${{ matrix.id }}
       PYTHONUTF8: "1"
@@ -53,15 +53,6 @@ jobs:
           }
           if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '${{ matrix.digest }}') { throw "Model digest mismatch" }
           "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $env:SERAPEUM_P6_PUBLIC_BEFORE = Join-Path $env:RUNNER_TEMP 'PredecessorCalendar.xer'
-          $env:SERAPEUM_P6_PUBLIC_AFTER = Join-Path $env:RUNNER_TEMP 'SuccessorCalendar.xer'
-          $upstream = 'https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data'
-          curl.exe -fL --retry 2 --max-time 40 "$upstream/PredecessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_BEFORE
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned predecessor fixture missing' }
-          curl.exe -fL --retry 2 --max-time 40 "$upstream/SuccessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_AFTER
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned successor fixture missing' }
-          "SERAPEUM_P6_PUBLIC_BEFORE=$env:SERAPEUM_P6_PUBLIC_BEFORE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "SERAPEUM_P6_PUBLIC_AFTER=$env:SERAPEUM_P6_PUBLIC_AFTER" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Run real model via mounted production path
         shell: pwsh
         env:
@@ -84,9 +75,8 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py src/tests/test_real_buildeng_behavior.py src/tests/test_synthesis_literal_guard.py src/tests/test_real_public_schedule_model.py --junitxml=local-model-evidence.xml
-            $mountedResult = $LASTEXITCODE
-            if ($mountedResult -ne 0) { throw "Actual local model acceptance failed" }
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_coordinator_hard_benchmark.py --junitxml=hard-model-evidence.xml
+            if ($LASTEXITCODE -ne 0) { throw "Independent coordinator acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {
               $proc = Get-Process -Id $runtime.Id

@@ -3,6 +3,7 @@ import hashlib
 import os
 
 MODEL_SHA256 = {
+    "gemma4-e4b-qat": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
     "ministral3-8b": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
     "qwen35-4b": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
     "qwen35-9b": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
