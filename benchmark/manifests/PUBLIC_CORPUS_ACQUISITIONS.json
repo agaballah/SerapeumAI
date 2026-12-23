@@ -68,7 +68,7 @@
       "kind": "publisher_benchmark_input",
       "independent_oracle": "published paired IFCAnalyzer output and discipline PDF",
       "rights_status": "Publisher expressly provides evaluation files; redistribution not asserted; no vendoring",
-      "qualification": "ACQUIRED_NOT_QUALIFIED"
+      "qualification": "PUBLISHER_PHYSICAL_ID_RECALL_ONLY"
     },
     {
       "file": "Duplex_A_20110907_optimized.ifc",
@@ -79,7 +79,7 @@
       "kind": "publisher_benchmark_input",
       "independent_oracle": "published paired IFCAnalyzer output and discipline PDF",
       "rights_status": "Publisher expressly provides evaluation files; redistribution not asserted; no vendoring",
-      "qualification": "ACQUIRED_NOT_QUALIFIED"
+      "qualification": "PUBLISHER_PHYSICAL_ID_RECALL_ONLY"
     },
     {
       "file": "Duplex_MEP_20110907.ifc",
@@ -90,7 +90,7 @@
       "kind": "publisher_benchmark_input",
       "independent_oracle": "published paired IFCAnalyzer output and discipline PDF",
       "rights_status": "Publisher expressly provides evaluation files; redistribution not asserted; no vendoring",
-      "qualification": "ACQUIRED_NOT_QUALIFIED"
+      "qualification": "PUBLISHER_PHYSICAL_ID_RECALL_ONLY"
     },
     {
       "file": "Duplex_MEP_20110907_optimized.ifc",
@@ -101,7 +101,7 @@
       "kind": "publisher_benchmark_input",
       "independent_oracle": "published paired IFCAnalyzer output and discipline PDF",
       "rights_status": "Publisher expressly provides evaluation files; redistribution not asserted; no vendoring",
-      "qualification": "ACQUIRED_NOT_QUALIFIED"
+      "qualification": "PUBLISHER_PHYSICAL_ID_RECALL_ONLY"
     },
     {
       "file": "Duplex_MEP_20110907_optimized_ifc.xlsx",
@@ -388,6 +388,315 @@
       "independent_oracle": "independent raw table fields and published paired revision",
       "rights_status": "Upstream MPXJ test data; source-specific redistribution review pending; no vendoring",
       "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "2024_Core_Interior.rvt",
+      "source_url": "https://media.githubusercontent.com/media/magnetar-io/revit-test-datasets/fd755e18cec40ed016d06b082f420d796571fef1/Revit/2024_Core_Interior.rvt",
+      "archive_member": null,
+      "sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+      "bytes": 33718272,
+      "kind": "public_authoring_fixture",
+      "independent_oracle": "publisher matching IFC export; reuse existing native reader parity recipe",
+      "rights_status": "MIT upstream repository; verify per-file terms before redistributing",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "reference.ifc",
+      "source_url": "https://media.githubusercontent.com/media/magnetar-io/revit-test-datasets/fd755e18cec40ed016d06b082f420d796571fef1/IFC%20Exports/2024_Core_Interior_slim.ifc",
+      "archive_member": null,
+      "sha256": "bfdf36ffb0bb768f3409d818403990e64d4c262c6780603be87f8077387ad86d",
+      "bytes": 1665968,
+      "kind": "reference_output",
+      "independent_oracle": "publisher IFC exported from same RVT",
+      "rights_status": "MIT upstream repository; verify file-specific terms before redistribution",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "00007a.tif",
+      "source_url": "https://cdn.loc.gov/master/pnp/habshaer/il/il0300/il0323/sheet/00007a.tif",
+      "archive_member": null,
+      "sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "bytes": 123742,
+      "kind": "official_measured_drawing_scan",
+      "independent_oracle": "publisher measured drawing; manually transcribe expected dimensions, annotations and scale from master",
+      "rights_status": "HABS collection generally public domain; item specific rights pending; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED",
+      "source_page": "https://www.loc.gov/pictures/item/il0323.sheet.00007a/"
+    },
+    {
+      "file": "00007v.jpg",
+      "source_url": "https://cdn.loc.gov/service/pnp/habshaer/il/il0300/il0323/sheet/00007v.jpg",
+      "archive_member": null,
+      "sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "bytes": 84360,
+      "kind": "official_measured_drawing_scan",
+      "independent_oracle": "publisher measured drawing; manually transcribe expected dimensions, annotations and scale from master",
+      "rights_status": "HABS collection generally public domain; item specific rights pending; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED",
+      "source_page": "https://www.loc.gov/pictures/item/il0323.sheet.00007a/"
+    },
+    {
+      "file": "FP-24.docx",
+      "source_url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/fp-24_1.docx",
+      "archive_member": null,
+      "sha256": "d8f49f78912d54c9adeb61607e8de86df3735f2313d322af7a7ba7e4b0c10952",
+      "bytes": 2775633,
+      "kind": "official_engineering_specification",
+      "independent_oracle": "OOXML document paragraphs/tables and publisher PDF",
+      "rights_status": "Public agency publication; verify item-specific redistribution rights; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "survey-design.pptx",
+      "source_url": "https://www.ngs.noaa.gov/web/science_edu/presentations_library/files/design-of-projects-ngs-92.pptx",
+      "archive_member": null,
+      "sha256": "e68b4a41f52d51b13b38b2a2496fea9c12950e18111dd7e5adbb38c7ffa495b7",
+      "bytes": 4277302,
+      "kind": "official_engineering_presentation",
+      "independent_oracle": "independent OOXML slide/text inventory",
+      "rights_status": "Public agency publication; verify item-specific redistribution rights; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "geodesy_fundamentals.ppt",
+      "source_url": "https://www.ngs.noaa.gov/web/science_edu/presentations_library/files/geodesy_fundamentals.ppt",
+      "archive_member": null,
+      "sha256": "d83aec25f8dc59b6f8a49c203fda6594b9c38d244e19046af469cde639807c7c",
+      "bytes": 13424640,
+      "kind": "official_engineering_presentation",
+      "independent_oracle": "independent legacy Office slide/text reader",
+      "rights_status": "Public agency publication; verify item-specific redistribution rights; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "wsdot-qtabs.xlsx",
+      "source_url": "https://wsdot.wa.gov/sites/default/files/2021-10/QTab-Spreadsheet.xlsx",
+      "archive_member": null,
+      "sha256": "2777686590d4119039ddcd7a3fa2f89d55c6f85fbb6081d4d5b54dc9d8b37328",
+      "bytes": 47732,
+      "kind": "official_engineering_estimate_template",
+      "independent_oracle": "independent OOXML cell/formula inventory; actual format XLSX, not XLS",
+      "rights_status": "Public agency publication; verify item-specific redistribution rights; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "design_loads.csv",
+      "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/UseCaseTests/HPXMLtoOpenStudio/output/results_design_load_details.csv",
+      "archive_member": null,
+      "sha256": "1a585c32ace0b01bbf2569ef04a4ea363ef7c9168f7e612f6c06a835a8cf4295",
+      "bytes": 4446,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "LiLiQ-P software license; file-specific data rights pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "results.json",
+      "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/UseCaseTests/HPXMLtoOpenStudio/run/results.json",
+      "archive_member": null,
+      "sha256": "68672b3220c0a390e23f1141a198ed187308287b1ca17b60b880b8bd6079689f",
+      "bytes": 509,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "LiLiQ-P software license; file-specific data rights pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "run.log",
+      "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/UseCaseTests/HPXMLtoOpenStudio/run/run.log",
+      "archive_member": null,
+      "sha256": "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
+      "bytes": 282,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "LiLiQ-P software license; file-specific data rights pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "project.yaml",
+      "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/project.yaml",
+      "archive_member": null,
+      "sha256": "0f3055434ece1406210a7c1c8872abe54e90d9aa5cf8509f30d44d40ceed8efb",
+      "bytes": 19067,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "LiLiQ-P software license; file-specific data rights pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "project-readme.md",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/resstock/66518097df5841bcd01d9c0ff1a34c5887e704e4/project_national/README.md",
+      "archive_member": null,
+      "sha256": "c2bb4eb91d04078529f3991e6fff9e1ce4bb07a0003244bd8495bf80cfc26bad",
+      "bytes": 304,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "ResStock upstream license; specific data rights and conditions pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "door_area.tsv",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/resstock/66518097df5841bcd01d9c0ff1a34c5887e704e4/project_national/housing_characteristics/Door%20Area.tsv",
+      "archive_member": null,
+      "sha256": "79594328fd0c7d0d9953391eb741b15e9aeb23ff99d4d04bf492d83ae9c3eb4e",
+      "bytes": 140,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "ResStock upstream license; specific data rights and conditions pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "national_baseline.yml",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/resstock/66518097df5841bcd01d9c0ff1a34c5887e704e4/project_national/national_baseline.yml",
+      "archive_member": null,
+      "sha256": "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
+      "bytes": 3529,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "ResStock upstream license; specific data rights and conditions pending; no vendoring",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "solver_notes.txt",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/140_tests/results/OpenBSE_S140outNotes_10.txt",
+      "archive_member": null,
+      "sha256": "c02210ec23bb9cab9c3292197699865d5816eb62ca3a836762c838618fa45811",
+      "bytes": 9915,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent exact UTF-8 source comparison and structured field inspection",
+      "rights_status": "AGPL-3.0 software license; data-specific rights pending; not a bundled dependency",
+      "qualification": "RAW_TEXT_BYTE_PARITY_ONLY"
+    },
+    {
+      "file": "OpenBSE_Std140_CE_a_Output.xls",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/140_tests/results/OpenBSE_Std140_CE_a_Output.xls",
+      "archive_member": null,
+      "sha256": "c87671701bf0f163b4cf06aefa43e108982a5b944a2bddbc20508de2d7b281f1",
+      "bytes": 13824,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent BIFF cell values and sheet inventories; published comparison outputs",
+      "rights_status": "AGPL-3.0 software license; data-specific rights pending; not a bundled dependency",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "OpenBSE_Std140_HE_Output.xls",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/140_tests/results/OpenBSE_Std140_HE_Output.xls",
+      "archive_member": null,
+      "sha256": "44e6c366dc09cf1663ef2aa0eeef6434f4da7c6f9cc709dd578265e8d7350608",
+      "bytes": 9728,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "independent BIFF cell values and sheet inventories; published comparison outputs",
+      "rights_status": "AGPL-3.0 software license; data-specific rights pending; not a bundled dependency",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/prototype_tests/apartment/annual_end_use_comparison.png",
+      "archive_member": null,
+      "sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "bytes": 95608,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "published simulation comparison chart; independently annotated labels and plotted quantities",
+      "rights_status": "AGPL-3.0 software license; data-specific rights pending; no vendoring",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "InputOutputReference.doc",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio/5ef5f6027c087d0237874555255f0113b015d937/developer/doc/InputOutputReference.doc",
+      "archive_member": null,
+      "sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+      "bytes": 192512,
+      "kind": "published_engineering_document",
+      "independent_oracle": "legacy Office independent paragraph, table and document inventory",
+      "rights_status": "OpenStudio upstream repository; verify document-specific licensing before redistributing",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/EnergyPlus/92f262313db4f0c7c125e4d9347a5b4b923ae464/design/FY2017/AERC_Figures/Comparison_of_Simlated_and_Measured.jpeg",
+      "archive_member": null,
+      "sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "bytes": 63482,
+      "kind": "published_engineering_simulation_data",
+      "independent_oracle": "published technical comparison chart; independent expected annotation and data values",
+      "rights_status": "EnergyPlus upstream repository; verify figure-specific licensing before redistribution",
+      "qualification": "ACQUIRED_NOT_QUALIFIED"
+    },
+    {
+      "file": "annual_end_use_comparison.bmp",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/prototype_tests/apartment/annual_end_use_comparison.png",
+      "archive_member": null,
+      "sha256": "7aa8ae2d88a137cb5ac852233e0ada5943b004ce21ac4455609d4d21b06d207d",
+      "bytes": 4860054,
+      "kind": "lossless_codec_derivative",
+      "independent_oracle": "decoded RGB pixel equality verified; same chart, not an independent original",
+      "rights_status": "Source chart rights review pending; no vendoring",
+      "qualification": "PIXEL_PARITY_ONLY",
+      "derived_from_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "derivation": "Pillow 13.0.0 RGB conversion; BMP uncompressed"
+    },
+    {
+      "file": "annual_end_use_comparison.webp",
+      "source_url": "https://raw.githubusercontent.com/bbrannon4/OpenBSE/3970235f9b8bd6e00179ce99404ca469acc42481/prototype_tests/apartment/annual_end_use_comparison.png",
+      "archive_member": null,
+      "sha256": "dd0085020a81138e2762b7873f559470d2f42aed2897491ac70b266b60d6381a",
+      "bytes": 25210,
+      "kind": "lossless_codec_derivative",
+      "independent_oracle": "decoded RGB pixel equality verified; same chart, not an independent original",
+      "rights_status": "Source chart rights review pending; no vendoring",
+      "qualification": "PIXEL_PARITY_ONLY",
+      "derived_from_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "derivation": "Pillow 13.0.0 RGB conversion; lossless WebP"
+    },
+    {
+      "file": "00007a.tiff",
+      "source_url": "https://cdn.loc.gov/master/pnp/habshaer/il/il0300/il0323/sheet/00007a.tif",
+      "archive_member": null,
+      "sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "bytes": 123742,
+      "kind": "suffix_alias",
+      "independent_oracle": "same exact TIFF master bytes; extension routing verification only",
+      "rights_status": "HABS item-specific rights pending; no vendoring",
+      "qualification": "BYTE_ALIAS_ONLY",
+      "derived_from_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f"
     }
-  ]
+  ],
+  "coverage": {
+    "native_public_input_extensions": [
+      ".csv",
+      ".dgn",
+      ".doc",
+      ".docx",
+      ".dwg",
+      ".dxf",
+      ".ifc",
+      ".jpeg",
+      ".jpg",
+      ".json",
+      ".log",
+      ".md",
+      ".mpp",
+      ".pdf",
+      ".png",
+      ".ppt",
+      ".pptx",
+      ".rvt",
+      ".tif",
+      ".tsv",
+      ".txt",
+      ".xer",
+      ".xls",
+      ".xlsm",
+      ".xlsx",
+      ".xml",
+      ".yaml",
+      ".yml"
+    ],
+    "derived_or_alias_extensions": [
+      ".bmp",
+      ".webp",
+      ".tiff"
+    ],
+    "note": "Acquisition only; no per-extension semantic acceptance. 28 native extension families plus three codec/alias routes."
+  }
 }
