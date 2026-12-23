@@ -177,3 +177,55 @@ def test_native_reader_environment_does_not_inherit_secrets_or_injection_options
     assert Path(observed["home"]).resolve()==tmp_path.resolve()
     assert Path(observed["temp"]).resolve()==tmp_path.resolve()
     assert Path(env["PATH"].split(os.pathsep)[0]).resolve()==Path(sys.executable).resolve().parent
+
+
+def test_frozen_ocr_requires_explicit_app_local_runtime_and_minimal_env(tmp_path,monkeypatch):
+    import os,sys
+    from types import SimpleNamespace
+    from src.engine.extractors import local_ocr
+    app=tmp_path/"app"
+    app.mkdir()
+    (app/"SerapeumAI.exe").touch()
+    monkeypatch.setattr(sys,"frozen",True,raising=False)
+    monkeypatch.setattr(sys,"executable",str(app/"SerapeumAI.exe"))
+    monkeypatch.setattr(local_ocr.shutil,"which",lambda *_:pytest.fail("Frozen OCR may not search PATH"))
+    with pytest.raises(RuntimeError,match="App-local"):
+        local_ocr._ocr_runtime()
+    folder=app/"optional_tools"/"tesseract"
+    data=folder/"tessdata"
+    data.mkdir(parents=True)
+    exe=folder/"tesseract.exe"
+    exe.touch()
+    monkeypatch.setenv("TESSDATA_PREFIX",str(tmp_path/"untrusted-language-data"))
+    monkeypatch.setenv("OPENAI_API_KEY","dummy-not-for-child")
+    monkeypatch.setenv("HTTPS_PROXY","dummy-not-for-child")
+    def fake_run(args,**kwargs):
+        assert Path(args[0])==exe.resolve()
+        assert args[1:]==["--list-langs"]
+        env=kwargs["env"]
+        assert env["TESSDATA_PREFIX"]==str(data.resolve())
+        assert "OPENAI_API_KEY" not in env and "HTTPS_PROXY" not in env
+        assert Path(env["HOME"]).resolve()==Path(kwargs["cwd"]).resolve()
+        assert Path(env["PATH"].split(os.pathsep)[0]).resolve()==folder.resolve()
+        return SimpleNamespace(returncode=0,stdout="List of available languages (2):\neng\nara\n")
+    monkeypatch.setattr(local_ocr.subprocess,"run",fake_run)
+    local_ocr.require_languages("eng+ara")
+
+
+def test_windows_legacy_converter_excludes_project_path(tmp_path,monkeypatch):
+    from src.engine.extractors import legacy_office
+    root=tmp_path/"Program Files"
+    root.mkdir()
+    monkeypatch.setenv("ProgramFiles",str(root))
+    monkeypatch.delenv("ProgramFiles(x86)",raising=False)
+    project=tmp_path/"project"
+    project.mkdir()
+    (project/"soffice.com").touch()
+    monkeypatch.setenv("PATH",str(project))
+    monkeypatch.setattr(legacy_office.shutil,"which",lambda *_:pytest.fail("Windows legacy converter may not search PATH"))
+    assert legacy_office._windows_executable() is None
+    program=root/"LibreOffice"/"program"
+    program.mkdir(parents=True)
+    exe=program/"soffice.com"
+    exe.touch()
+    assert legacy_office._windows_executable()==str(exe.resolve())

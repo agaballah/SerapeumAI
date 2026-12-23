@@ -60,8 +60,9 @@ class TesseractBackend(OCRBackend):
         try:
             # Tesseract language format is usually "eng+ara"
             # We can map generic hints if needed, but passing through is fine for now.
-            text = pytesseract.image_to_string(Image.open(image_path), lang=lang_hint)
-            return text.strip()
+            from src.engine.extractors.local_ocr import recognize
+            with Image.open(image_path) as image:
+                return recognize(image.convert('RGB'),lang_hint)
         except Exception as e:
             # Log or handle specific Tesseract errors
             return f"[OCR ERROR: {str(e)}]"

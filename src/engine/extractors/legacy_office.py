@@ -16,18 +16,27 @@ LEGACY_FORMATS={".doc":("odt","writer8"),".xls":("xlsx","Calc MS Excel 2007 XML"
                 ".ppt":("pptx","Impress MS PowerPoint 2007 XML")}
 
 
-def executable():
-    for name in ("soffice.com","soffice","libreoffice"):
-        found=shutil.which(name)
-        if found:
-            return found
+def _windows_executable():
+    """Never pick a project/CWD/PATH-provided executable on Windows."""
     for base in (os.environ.get("ProgramFiles"),os.environ.get("ProgramFiles(x86)")):
-        if base:
-            path=Path(base)/"LibreOffice"/"program"/"soffice.com"
-            if path.is_file():
-                return str(path)
+        if not base or not Path(base).is_absolute():
+            continue
+        root=Path(base).resolve()
+        path=root/"LibreOffice"/"program"/"soffice.com"
+        if (path.is_file() and not path.is_symlink() and path.resolve()==path
+                and not (getattr(path.lstat(),"st_file_attributes",0)&0x400)):
+            return str(path)
     return None
 
+
+def executable():
+    if os.name=="nt":
+        return _windows_executable()
+    for name in ("soffice","libreoffice"):
+        found=shutil.which(name)
+        if found:
+            return str(Path(found).resolve())
+    return None
 
 @contextmanager
 def convert(path, target, filter_name):
@@ -61,7 +70,9 @@ def convert(path, target, filter_name):
         env=reader_environment(exe,tmp)
         proc=subprocess.run(cmd,cwd=tmp,env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=90,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         output=out/(path.stem+"."+target)
-        if proc.returncode or not output.is_file() or not output.stat().st_size:
+        if (proc.returncode or not output.is_file() or output.is_symlink()
+                or getattr(output.lstat(),"st_file_attributes",0)&0x400
+                or not 0<output.stat().st_size<=256*1024*1024):
             raise RuntimeError("Local Office conversion failed; original preserved")
         version=subprocess.run([exe,"--version"],cwd=tmp,env=env,capture_output=True,timeout=10,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)).stdout.decode(errors="replace").strip()
         yield output,version

@@ -5,6 +5,8 @@ English fallback when required language data is unavailable.
 """
 import re
 import os
+import sys
+import shutil
 import subprocess
 import csv
 import io
@@ -20,51 +22,90 @@ def requested_languages():
     return str(get_config().get("pdf_processing.ocr_languages", "eng+ara")).strip()
 
 
+def _ocr_runtime():
+    """Frozen builds may use only the installer-supplied OCR executable and data."""
+    if getattr(sys,"frozen",False):
+        root=Path(sys.executable).resolve().parent
+        directory=root/"optional_tools"/"tesseract"
+        executable=directory/"tesseract.exe"
+        data=directory/"tessdata"
+        if (not executable.is_file() or not data.is_dir()
+                or executable.is_symlink() or data.is_symlink()
+                or getattr(executable.lstat(),'st_file_attributes',0)&0x400
+                or getattr(data.lstat(),'st_file_attributes',0)&0x400
+                or not executable.resolve().is_relative_to(root)
+                or not data.resolve().is_relative_to(root)):
+            raise RuntimeError("App-local OCR executable or language data not installed")
+        return executable.resolve(),data.resolve()
+    command=str(pytesseract.pytesseract.tesseract_cmd)
+    found=shutil.which(command)
+    if not found:
+        raise RuntimeError("Local OCR executable not installed")
+    executable=Path(found).resolve()
+    data=Path(os.environ["TESSDATA_PREFIX"]).resolve() if os.environ.get("TESSDATA_PREFIX") else None
+    return executable,data
+
+
+def _ocr_run(arguments,workspace,timeout=60,check=True,text=False):
+    executable,data=_ocr_runtime()
+    from src.infra.services.reader_process_environment import reader_environment
+    env=reader_environment(executable,workspace)
+    if data is not None:
+        env["TESSDATA_PREFIX"]=str(data)
+    options={"cwd":str(workspace),"env":env,"stdin":subprocess.DEVNULL,"capture_output":True,
+             "timeout":timeout,"check":check}
+    if text:
+        options.update({"text":True,"encoding":"utf-8"})
+    if os.name=="nt":
+        options["creationflags"]=subprocess.CREATE_NO_WINDOW
+    return subprocess.run([str(executable),*arguments],**options)
+
+
 def require_languages(lang):
     if not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*", lang):
         raise ValueError("Invalid OCR language selection")
-    if os.name == "nt":
-        # pytesseract.get_languages invokes a console process without hiding it.
-        # Do not spawn visible Windows terminals while processing a project.
-        result = subprocess.run([pytesseract.pytesseract.tesseract_cmd, "--list-langs"],
-                                capture_output=True, text=True, encoding="utf-8",
-                                timeout=10, creationflags=subprocess.CREATE_NO_WINDOW)
-        if result.returncode not in (0, 1):
-            raise RuntimeError("Local OCR language check failed")
-        available = {line.strip() for line in result.stdout.splitlines()
-                     if re.fullmatch(r"[A-Za-z0-9_]+", line.strip())}
-    else:
-        available = set(pytesseract.get_languages(config=""))
-    missing = sorted(set(lang.split("+")) - available)
+    with tempfile.TemporaryDirectory(prefix="serapeum-ocr-langs-") as tmp:
+        result=_ocr_run(["--list-langs"],Path(tmp),timeout=10,check=False,text=True)
+    if result.returncode not in (0,1):
+        raise RuntimeError("Local OCR language check failed")
+    available={line.strip() for line in result.stdout.splitlines()
+               if re.fullmatch(r"[A-Za-z0-9_]+",line.strip())}
+    missing=sorted(set(lang.split("+"))-available)
     if missing:
-        raise RuntimeError("OCR language data not installed: " + ", ".join(missing))
+        raise RuntimeError("OCR language data not installed: "+", ".join(missing))
 
 
-def recognize(image, lang):
+def _read_ocr_output(path,max_bytes):
+    if (not path.is_file() or path.is_symlink() or
+            getattr(path.lstat(),"st_file_attributes",0)&0x400 or path.stat().st_size>max_bytes):
+        raise RuntimeError("OCR result missing or beyond output budget")
+    return path.read_text(encoding="utf-8")
+
+
+def recognize(image,lang):
     require_languages(lang)
-    return pytesseract.image_to_string(image, lang=lang, timeout=60).strip()
+    with tempfile.TemporaryDirectory(prefix="serapeum-ocr-text-") as tmp:
+        directory=Path(tmp)
+        source=directory/"input.png"
+        output=directory/"result"
+        image.save(source,format="PNG")
+        _ocr_run([str(source),str(output),"-l",lang,"-c","tessedit_create_txt=1"],directory,timeout=60)
+        return _read_ocr_output(output.with_suffix(".txt"),16*1024*1024).strip()
 
 
 def _recognize_text_and_regions(image, lang, timeout=60, psm=None):
     """Explicit Tesseract output flags; no optional tessdata/configs files."""
-    # pytesseract's multi-output helper appends the named "txt" config.
-    # Our minimal offline package contains language data, not config files;
-    # requesting TSV alone can therefore suppress the text renderer.
     with tempfile.TemporaryDirectory(prefix="serapeum-ocr-") as tmp:
-        directory = Path(tmp)
-        source = directory / "input.png"
-        output = directory / "result"
-        image.save(source, format="PNG")
-        args = [pytesseract.pytesseract.tesseract_cmd, str(source), str(output),
-                "-l", lang, "-c", "tessedit_create_txt=1", "-c", "tessedit_create_tsv=1"]
+        directory=Path(tmp)
+        source=directory/"input.png"
+        output=directory/"result"
+        image.save(source,format="PNG")
+        args=[str(source),str(output),"-l",lang,"-c","tessedit_create_txt=1","-c","tessedit_create_tsv=1"]
         if psm is not None:
-            args += ["--psm", str(psm)]
-        options = {"capture_output": True, "timeout": timeout, "check": True}
-        if os.name == "nt":
-            options["creationflags"] = subprocess.CREATE_NO_WINDOW
-        subprocess.run(args, **options)
-        return (output.with_suffix(".txt").read_text(encoding="utf-8"),
-                output.with_suffix(".tsv").read_text(encoding="utf-8"))
+            args+=["--psm",str(psm)]
+        _ocr_run(args,directory,timeout=timeout)
+        return (_read_ocr_output(output.with_suffix(".txt"),16*1024*1024),
+                _read_ocr_output(output.with_suffix(".tsv"),64*1024*1024))
 
 
 def recognize_evidence(image, lang):
