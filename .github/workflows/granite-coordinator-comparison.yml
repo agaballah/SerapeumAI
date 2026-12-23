@@ -10,7 +10,7 @@ permissions:
 jobs:
   windows-cpu:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +77,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py src/tests/test_real_buildeng_behavior.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {
