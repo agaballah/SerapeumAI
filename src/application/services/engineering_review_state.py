@@ -73,13 +73,22 @@ def validate_current_work(db,global_db,project_id,query,work):
         from src.application.services.engineering_scope_workflow import validate_saved_scope
         validate_saved_scope(db,project_id,work)
     elif journey=="U05":
-        from src.application.services.engineering_schedule_workflow import _verify,_versions,_compare,_read
-        if len(inputs)!=2:
-            raise ValueError("Saved programme source pair incomplete.")
+        from src.application.services.engineering_schedule_workflow import (_verify,_versions,_compare,_read,
+            _current_schedule,_current_issues,schedule_current_intent)
+        current_only=schedule_current_intent(query)
+        if len(inputs)!=(1 if current_only else 2):
+            raise ValueError("Saved programme source scope incomplete.")
         _verify(db,project_id,query,ctx,inputs)
-        prior,current=_versions(db,project_id,query)
-        if _compare(_read(db,prior),_read(db,current))!=work["result"]["issues"]:
-            raise ValueError("Programme comparison evidence changed.")
+        if current_only:
+            source=_read(db,_current_schedule(db,project_id,query))
+            if work["result"].get("native_record_counts")!={"activities":len(source[1]),"relationships":len(source[2]),"calendars":len(source[3])}:
+                raise ValueError("Programme native record counts changed.")
+            issues=_current_issues(source)
+        else:
+            prior,current=_versions(db,project_id,query)
+            issues=_compare(_read(db,prior),_read(db,current))
+        if issues!=work["result"]["issues"]:
+            raise ValueError("Programme review evidence changed.")
     else:raise ValueError("This saved route is not qualified for dossier export.")
     for item in inputs:
         v=resolve_inspector_version(db,file_version_id=item["file_version_id"])

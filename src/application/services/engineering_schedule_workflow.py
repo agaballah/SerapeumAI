@@ -17,6 +17,46 @@ def schedule_revision_intent(query):
         re.search(r"\b(?:revision|revisions|baseline|prior|previous)\b",query,re.I) and
         re.search(r"\b(?:programme|schedule)\b|\.(?:xer|mpp)\b",query,re.I))
 
+CURRENT_COMMAND=re.compile(r'^Review current programme "(?P<name>[^"\r\n]+)"\.?$',re.I)
+
+def schedule_current_intent(query):
+    return bool(CURRENT_COMMAND.fullmatch(query.strip()))
+
+def _current_schedule(db,project_id,query):
+    from src.application.services.task_interpretation import _pick_file
+    from src.application.services.file_inspector_presentation import resolve_inspector_version
+    match=CURRENT_COMMAND.fullmatch(query.strip())
+    if not match:raise ValueError("Identify the current programme.")
+    source,_=_pick_file(db,project_id,match["name"],{"xer","mpp","xml"})
+    if not source or source["name"].casefold()!=match["name"].casefold():
+        raise ValueError("Identify one exact current programme.")
+    row=resolve_inspector_version(db,file_version_id=source["file_version_id"])
+    if not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",
+                      (project_id,row["source_path"],row["sha256"])).fetchone():
+        raise ValueError("Latest programme is not current or extraction is pending.")
+    return row
+
+def _current_issues(source):
+    # Native issue checks shared with revision route; no artificial prior version.
+    issues=_compare(source,source)
+    tasks=source[1]
+    def add(kind,location,evidence):
+        issues.append({"kind":kind,"location":location,"before":None,"after":evidence,"classification":"REVIEW_REQUIRED"})
+        if len(issues)>500:raise ValueError("Issue register exceeds bound; no truncated result.")
+    if source[4]=="XER":
+        for uid,t in sorted(tasks.items()):
+            value=t.get("total_float_hr_cnt")
+            if _number_status(value)=="RECORDED" and Decimal(value)<0:
+                add("NEGATIVE_RECORDED_FLOAT","TASK "+uid,{"float_hours_raw":value})
+        if source[2] and not source[5]:
+            add("LAG_CALENDAR_BASIS_UNKNOWN","SCHEDOPTIONS sched_calendar_on_relationship_lag",None)
+    else:
+        for uid,t in sorted(tasks.items()):
+            value=t["total_slack_tenths_minute"]
+            if value is not None and value<0:
+                add("NEGATIVE_RECORDED_FLOAT","Task UID "+uid,{"total_slack_tenths_minute":value,"source_status":t["float_status"]})
+    return issues
+
 def _read(db,row):
     status=db.execute("SELECT status,run_id,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                       (row["file_version_id"],)).fetchone()
@@ -177,7 +217,8 @@ def _compare_project(prior,current):
     return issues
 
 def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
-    task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_REVISION_COMPARISON",
+    current_only=schedule_current_intent(query)
+    task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_CURRENT_REVIEW" if current_only else "SCHEDULE_REVISION_COMPARISON",
         deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0,revision_of=revision_of)
     ctx=get_engineering_context(db,project_id);items=[];result=None
     def finish(state,reason):
@@ -194,30 +235,40 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
     if not validate_current_context(ctx):return finish("HOLD","Configure Engineering context before reviewing programmes.")
     task.advance("CONTEXT_RESOLVED",context=ctx)
-    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact native schedule activity, relationship and calendar evidence revision comparison"})
+    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact native schedule issue review" if current_only else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
     try:
-        p,c=_versions(db,project_id,query)
-        items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
-        before,after=_read(db,p),_read(db,c)
+        if current_only:
+            c=_current_schedule(db,project_id,query)
+            items.append(_identity(c,"current programme"))
+            items[-1]["quote"]="Exact native programme source, see issue register"
+            after=_read(db,c);before=None
+        else:
+            p,c=_versions(db,project_id,query)
+            items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
+            before,after=_read(db,p),_read(db,c)
         method=procedure_status(db,global_db,project_id,"U05") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
         task.advance("EVIDENCE_BOUND",evidence_plan=items,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
-        issues=_compare(before,after)
+        issues=_current_issues(after) if current_only else _compare(before,after)
         _verify(db,project_id,query,ctx,items)
-        task.advance("CHECKED",checks=[{"check":"exact source revisions and activity identity","status":"PASS"},
+        task.advance("CHECKED",checks=[{"check":"exact source and activity identity","status":"PASS"},
           {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}])
         result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
-                "issues":issues,"comparison_scope":"SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
-        if after[4]=="XER":
+                "issues":issues,"comparison_scope":"CURRENT_"+after[4] if current_only else "SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
+        if current_only:
+            result["native_record_counts"]={"activities":len(after[1]),"relationships":len(after[2]),"calendars":len(after[3])}
+            result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
+        elif after[4]=="XER":
             result["programme_identity_basis"]="MATCHING_NATIVE_GUID" if after[6] else "LOCAL_ID_AND_PATH_ONLY"
             if not after[6]:
                 result["summary"]+=" Native project GUID absent from both files; same project not independently verified."
     except (ValueError,OSError,KeyError,IndexError) as exc:return finish("HOLD",str(exc))
-    return finish("PROPOSED","Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
+    return finish("PROPOSED","Current recorded programme evidence only; recorded float is not independently computed." if current_only else "Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
 
 def _verify(db,project_id,query,ctx,items):
     if get_engineering_context(db,project_id)!=ctx:raise ValueError("Engineering context changed; regenerate.")
-    rows=_versions(db,project_id,query)
+    rows=(_current_schedule(db,project_id,query),) if schedule_current_intent(query) else _versions(db,project_id,query)
+    if len(rows)!=len(items):raise ValueError("Programme source scope changed; regenerate.")
     for r,i in zip(rows,items):
         if (r["file_version_id"],r["sha256"])!=(i["file_version_id"],i["source_sha256"]):raise ValueError("Programme revision changed; regenerate.")
         verified_inspector_archive(db,r)
@@ -234,7 +285,7 @@ def revise_saved_schedule(db,global_db,project_id,run_id):
     if not row:raise ValueError("A saved request for revision is required.")
     query,raw,note,reviewed_at=row
     parent=json.loads(raw)
-    if parent.get("request_envelope",{}).get("journey")!="U05" or not schedule_revision_intent(query):
+    if parent.get("request_envelope",{}).get("journey")!="U05" or not (schedule_revision_intent(query) or schedule_current_intent(query)):
         raise ValueError("This revision action requires a programme comparison.")
     if get_engineering_context(db,project_id)!=parent["engineering_context"]:
         raise ValueError("Engineering context changed. Submit a new request in the current context.")

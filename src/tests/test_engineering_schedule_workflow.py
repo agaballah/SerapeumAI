@@ -173,6 +173,10 @@ def test_native_mspdi_revision_and_record_lineage(tmp_path):
         text=original.replace("2026-01-10","2026-01-15").replace("<TotalSlack>1200</TotalSlack>","")
         revise(db,path,text)
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        check=run_mounted_chat_query(c,"Review the current programme")["engineering_work_run"]
+        assert check["state"]=="PROPOSED" and check["result"]["comparison_scope"]=="CURRENT_MSPDI_SOURCE",check
+        assert {i["kind"] for i in check["result"]["issues"]}>={"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}
+        assert saved_review_currentness(db,None,"offline",check["run_id"])["can_export"]
         q="Compare latest and prior programme revisions of Programme.xml."
         w=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert w["state"]=="PROPOSED" and w["result"]["comparison_scope"]=="SAME_LOGICAL_MSPDI_SOURCE_REVISIONS",w
@@ -182,6 +186,38 @@ def test_native_mspdi_revision_and_record_lineage(tmp_path):
         assert {"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}<={i["kind"] for i in issues}
         newer=w["inputs"][1]["file_version_id"]
         db.execute("DELETE FROM mspdi_records WHERE file_version_id=? AND record_kind='relation'",(newer,));db.commit()
+        assert not saved_review_currentness(db,None,"offline",check["run_id"])["can_export"]
         held=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert held["state"]=="HOLD" and "lineage" in held["reason"],held
+    finally:db.close_all_connections()
+
+def test_current_programme_review_without_prior_and_stale_output(tmp_path):
+    path=tmp_path/"Programme.xer"
+    initial=XER_WITH_PARALLEL_RELATIONS.replace("TK_Active\t8","TK_Active\t-8")+"%T\tCALENDAR\n%F\tclndr_id\tclndr_name\n%R\tCAL1\tFive day\n"
+    path.write_text(initial,encoding="latin-1")
+    db=run_ingest(tmp_path,[path])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Current native review")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        q="Review the current programme and tell me what needs attention"
+        w=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert w["state"]=="PROPOSED" and len(w["inputs"])==1,w
+        assert w["result"]["comparison_scope"]=="CURRENT_XER"
+        assert w["result"]["native_record_counts"]["activities"]==2
+        assert any(i["kind"]=="NEGATIVE_RECORDED_FLOAT" and i["location"]=="TASK A2" and i["after"]["float_hours_raw"]=="-8" for i in w["result"]["issues"])
+        assert not w["result"]["critical_path_computed"]
+        ar=run_mounted_chat_query(c,"راجع البرنامج الزمني الحالي")
+        assert ar["engineering_work_run"]["result"]==w["result"]
+        for text in ("Review missing.xer schedule","Review the programme and calculate critical path","Do not review the programme"):
+            assert run_mounted_chat_query(c,text)["mode"]=="refused"
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        assert export_engineering_dossier(db,None,"offline",w["run_id"])["status"]=="PROPOSED_REVIEW_ONLY"
+        assert saved_review_currentness(db,None,"offline",w["run_id"])["can_approve"]
+        review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Recorded issues reviewed")
+        revise(db,path,initial.replace("TK_Active\t-8","TK_Active\t8"))
+        assert not saved_review_currentness(db,None,"offline",w["run_id"])["can_export"]
+        newer=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert newer["state"]=="PROPOSED"
+        assert not any(i["kind"]=="NEGATIVE_RECORDED_FLOAT" for i in newer["result"]["issues"])
+        assert newer["inputs"][0]["source_sha256"]!=w["inputs"][0]["source_sha256"]
     finally:db.close_all_connections()

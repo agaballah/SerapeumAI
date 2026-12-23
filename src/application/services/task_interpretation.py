@@ -103,10 +103,15 @@ def _class(db,project_id,query,source):
     return found[0] if len(found)==1 else None
 
 
+def _programme_review(q):
+    return bool(re.search(r"\b(?:programme|schedule|primavera|mpp|xer)\b|البرنامج الزمني|الجدول الزمني|بريمافيرا",q,re.I)
+                and re.search(r"\b(?:review|check|attention|issues|problems|inspect)\b|راجع|افحص|مشاكل|ملاحظات",q,re.I)
+                and not re.search(r"\b(?:revision|revisions|previous|prior|baseline|compare)\b|السابق|القديم|الإصدار|الاصدار|قارن",q,re.I))
+
 def potential_alias(query):
     if not isinstance(query,str):return False
     q=query.casefold()
-    return bool((re.search(r"\b(?:scope|inspection request|method statement)\b|نطاق العمل|نطاق المشروع|طلب فحص|طلب معاينة|طريقة التنفيذ",q)
+    return bool(_programme_review(q) or (re.search(r"\b(?:scope|inspection request|method statement)\b|نطاق العمل|نطاق المشروع|طلب فحص|طلب معاينة|طريقة التنفيذ",q)
                  and re.search(r"\b(?:report|summary|draft|prepare|make|write|create|word|excel)\b|تقرير|ملخص|جهز|اعمل|اكتب",q))
                  or (re.search(r"\b(?:volume|authored)\b|حجم|الكمية المكتوبة",q) and re.search(r"\b(?:ifc|bim|model|revit)\b|الموديل|النموذج|ريفيت",q))
                  or (AR.search(q) and re.search(r"البرنامج الزمني|الجدول الزمني|بريمافيرا",q) and re.search(r"قارن|مقارنة|تغييرات|اختلاف",q))
@@ -210,6 +215,15 @@ def interpret_request(db,project_id,query):
                         if SITE.fullmatch(canonical):return _mapped(query,canonical,"SITE_DRAFT")
             return _clarify(query,"Which work item and location should the draft cover? Specify the project file if there are several matching sources.",
                             "ما البند والموقع المطلوبان؟ حدد الملف إذا كانت توجد عدة مصادر.")
+    if _programme_review(q):
+        if re.search(r"\b(?:critical path|delay|forecast|recalculate|approve|send|edit|change|reschedule|cost impact)\b|المسار الحرج|تأخير|اعتمد|ارسل|عدل",low):
+            return _clarify(query,"I can review recorded programme issues, not calculate critical path, delays or forecasts. Do you want the recorded issue register?",
+                            "يمكنني مراجعة المشكلات المسجلة، وليس حساب المسار الحرج أو التأخير. هل تريد سجل الملاحظات؟")
+        source,choices=_pick_file(db,project_id,q,{"xer","mpp","xml"})
+        if source is None:return _clarify(query,"Which exact programme? "+", ".join(r["name"] for r in choices[:6]),
+                                        "أي برنامج زمني تقصد؟ "+", ".join(r["name"] for r in choices[:6]))
+        return _mapped(query,f'Review current programme "{source["name"]}".',"U05",
+                       {"file_version_id":source["file_version_id"],"file":source["name"]})
     # Ordinary request for changes to a specific logical source. Require
     # revision words and an actual supported file, not a new independent task.
     if re.search(r"\b(?:what changed|what has changed|what was altered|how has .+ evolved|difference|compare|changes)\b|ايه اللي اتغير|إيه اللي اتغير|قارن|مقارنة|تغييرات|اختلاف",low) and re.search(r"\b(?:previous|prior|last issue|last version|revision|revisions|baseline|older)\b|السابق|القديم|الإصدار|الاصدار|النسخة",low):

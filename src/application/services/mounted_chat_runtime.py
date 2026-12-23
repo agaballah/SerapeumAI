@@ -11,7 +11,7 @@ from src.application.services.cad_chat_service import (
 def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_document_workflow import revision_intent,requirement_intent
     from src.application.services.engineering_boq_workflow import boq_intent
-    from src.application.services.engineering_schedule_workflow import schedule_revision_intent
+    from src.application.services.engineering_schedule_workflow import schedule_revision_intent,schedule_current_intent
     from src.application.services.engineering_quantity_workflow import calculation_intent
     from src.application.services.engineering_dossier import saved_review_export_intent
     from src.application.services.engineering_scope_workflow import scope_report_intent
@@ -19,7 +19,7 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.ifc_quantity_review import is_ifc_report_request
     from src.application.services.task_interpretation import potential_alias,model_candidate_intent
     if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query):return True
-    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
+    return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,schedule_current_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
     """
@@ -171,8 +171,8 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         interpretation=interpret_request(db,project,query) if drawing_inputs is None else None
         if interpretation is None and drawing_inputs is None and db is not None and project:
             from src.application.services.engineering_document_workflow import revision_intent
-            from src.application.services.engineering_schedule_workflow import schedule_revision_intent
-            if not revision_intent(query) and not schedule_revision_intent(query):
+            from src.application.services.engineering_schedule_workflow import schedule_revision_intent,schedule_current_intent
+            if not revision_intent(query) and not schedule_revision_intent(query) and not schedule_current_intent(query):
                 interpretation=select_bounded_model_route(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None))
         if interpretation and interpretation["status"]=="CLARIFICATION_REQUIRED":
             result={"answer":interpretation["answer"],"mode":"refused","citations":[],
