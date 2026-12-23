@@ -42,6 +42,13 @@ try {
     if ($bad.ExitCode -ne 4 -or (Test-Path -LiteralPath $dest)) {throw "Tampered companion did not refuse before install: $($bad.ExitCode)"}
     Remove-Item -LiteralPath $model
     Move-Item -LiteralPath $held -Destination $model
+    # Prove a same-length companion must still fail the SHA-256 gate.
+    $stream=[IO.File]::Open($model,[IO.FileMode]::Open,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try {$stream.WriteByte(1)} finally {$stream.Dispose()}
+    $sameSizeBad=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -Wait -PassThru
+    if ($sameSizeBad.ExitCode -ne 4 -or (Test-Path -LiteralPath $dest)) {throw "Same-length changed companion did not refuse: $($sameSizeBad.ExitCode)"}
+    $stream=[IO.File]::Open($model,[IO.FileMode]::Open,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try {$stream.WriteByte(0)} finally {$stream.Dispose()}
     $good=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -Wait -PassThru
     $copied=Join-Path $dest 'managed_runtime/fixture.gguf'
     $diagnostic=Join-Path $bundle "transport-diagnostic.txt"
@@ -51,7 +58,7 @@ try {
     }
     $occupied=Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -Wait -PassThru
     if ($occupied.ExitCode -ne 3 -or (Get-FileHash -LiteralPath $copied).Hash -ne $hash) {throw 'Occupied target refusal failed'}
-    [ordered]@{scope='Synthetic external-file setup transport only, not app/model installation'; bytes=$size; model_sha256=$hash; setup_bytes=(Get-Item $setup).Length; missing_refused=$true; tampered_refused=$true; large_copy_exact=$true; source_unchanged=$true; occupied_refused=$true; path_with_spaces_and_apostrophe=$true} | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $Evidence
+    [ordered]@{scope='Synthetic external-file setup transport only, not app/model installation'; bytes=$size; model_sha256=$hash; setup_bytes=(Get-Item $setup).Length; missing_refused=$true; tampered_refused=$true; same_length_tampered_refused=$true; large_copy_exact=$true; source_unchanged=$true; occupied_refused=$true; path_with_spaces_and_apostrophe=$true} | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $Evidence
 } finally {
     # Only this disposable test tree and its exact tag shortcuts.
     $desktop=Join-Path ([Environment]::GetFolderPath('Desktop')) "SerapeumAI-$tag.lnk"

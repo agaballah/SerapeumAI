@@ -6,12 +6,25 @@ param(
     [Parameter(Mandatory=$true)][long]$ExpectedBytes
 )
 $ErrorActionPreference='Stop'
+# Use the framework directly: Windows PowerShell module discovery is not
+# guaranteed in the 32-bit installer process, including Get-FileHash.
+function Get-LocalSha256([string]$Path) {
+    $stream=[System.IO.File]::OpenRead($Path)
+    $sha=$null
+    try {
+        $sha=[System.Security.Cryptography.SHA256]::Create()
+        return [System.BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','')
+    } finally {
+        if ($sha) {$sha.Dispose()}
+        $stream.Dispose()
+    }
+}
 $created=$false
 $partial=$Destination+'.partial'
 try {
     $sourceItem=Get-Item -LiteralPath $Source -ErrorAction Stop
     if ($ExpectedBytes -lt 1 -or $sourceItem.PSIsContainer -or $sourceItem.Length -ne $ExpectedBytes -or
-        (Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash -ne $ExpectedSha256) {
+        (Get-LocalSha256 $Source) -ne $ExpectedSha256) {
         throw 'Supplied offline model is not the exact expected asset.'
     }
     if ((Test-Path -LiteralPath $Destination) -or (Test-Path -LiteralPath $partial)) {
@@ -36,7 +49,7 @@ try {
         if ($srcStream) {$srcStream.Dispose()}
     }
     if ((Get-Item -LiteralPath $partial).Length -ne $ExpectedBytes -or
-        (Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $ExpectedSha256) {
+        (Get-LocalSha256 $partial) -ne $ExpectedSha256) {
         throw 'Copied model failed exact size or SHA-256 verification.'
     }
     [System.IO.File]::Move($partial,$Destination)
