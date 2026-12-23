@@ -1,0 +1,573 @@
+{
+  "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+  "project_id": "project_845842b8e046_png_annual_end_use_comparison",
+  "results": [
+    {
+      "label": "Heating (Gas)",
+      "independent_expected_region": [
+        145,
+        776,
+        290,
+        874
+      ],
+      "observations": [
+        {
+          "page_no": 1,
+          "bbox_px": [
+            153.86,
+            783.398,
+            285.287,
+            871.402
+          ],
+          "matched_pass": "SOURCE_LINE_ATLAS pass 8 angle -30 PSM 6",
+          "matched_text": "Heating (Gas)",
+          "readings": [
+            {
+              "pass": "PRIMARY",
+              "text": ">) 3 at",
+              "words": [
+                {
+                  "text": ">)",
+                  "bbox_px": [
+                    272,
+                    785,
+                    283,
+                    802
+                  ]
+                },
+                {
+                  "text": "3",
+                  "bbox_px": [
+                    216,
+                    792,
+                    276,
+                    836
+                  ]
+                },
+                {
+                  "text": "at",
+                  "bbox_px": [
+                    154,
+                    826,
+                    218,
+                    868
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 1 angle 0 PSM 11",
+              "text": "oo oo?",
+              "words": [
+                {
+                  "text": "oo",
+                  "bbox_px": [
+                    232.5,
+                    785.0,
+                    282.5,
+                    825.0
+                  ]
+                },
+                {
+                  "text": "oo?",
+                  "bbox_px": [
+                    170.5,
+                    818.5,
+                    230.0,
+                    858.5
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 2 angle 0 PSM 3",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 3 angle 90 PSM 11",
+              "text": "<) wy %",
+              "words": [
+                {
+                  "text": "<)",
+                  "bbox_px": [
+                    264.5,
+                    785.0,
+                    282.5,
+                    805.0
+                  ]
+                },
+                {
+                  "text": "wy",
+                  "bbox_px": [
+                    232.5,
+                    801.0,
+                    255.5,
+                    825.0
+                  ]
+                },
+                {
+                  "text": "%",
+                  "bbox_px": [
+                    181.0,
+                    832.0,
+                    206.5,
+                    853.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 4 angle -90 PSM 11",
+              "text": "%s @ oY",
+              "words": [
+                {
+                  "text": "%s",
+                  "bbox_px": [
+                    181.0,
+                    833.0,
+                    202.5,
+                    853.0
+                  ]
+                },
+                {
+                  "text": "@",
+                  "bbox_px": [
+                    232.5,
+                    801.0,
+                    255.5,
+                    825.0
+                  ]
+                },
+                {
+                  "text": "oY",
+                  "bbox_px": [
+                    264.5,
+                    785.0,
+                    282.5,
+                    805.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 5 angle -30 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 6 angle 30 PSM 11",
+              "text": "oO a",
+              "words": [
+                {
+                  "text": "oO",
+                  "bbox_px": [
+                    261.575,
+                    784.329,
+                    287.097,
+                    810.034
+                  ]
+                },
+                {
+                  "text": "a",
+                  "bbox_px": [
+                    186.854,
+                    828.08,
+                    209.443,
+                    849.205
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 7 angle 0 PSM 6",
+              "text": "Se eo",
+              "words": [
+                {
+                  "text": "Se",
+                  "bbox_px": [
+                    225.0,
+                    785.5,
+                    282.5,
+                    829.0
+                  ]
+                },
+                {
+                  "text": "eo",
+                  "bbox_px": [
+                    154.5,
+                    815.0,
+                    237.0,
+                    867.5
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 8 angle -30 PSM 6",
+              "text": "Heating (Gas)",
+              "words": [
+                {
+                  "text": "Heating",
+                  "bbox_px": [
+                    153.86,
+                    814.648,
+                    231.66,
+                    871.402
+                  ]
+                },
+                {
+                  "text": "(Gas)",
+                  "bbox_px": [
+                    229.638,
+                    783.398,
+                    285.287,
+                    826.786
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 9 angle 30 PSM 6",
+              "text": "S ge",
+              "words": [
+                {
+                  "text": "S",
+                  "bbox_px": [
+                    261.575,
+                    784.329,
+                    287.097,
+                    810.034
+                  ]
+                },
+                {
+                  "text": "ge",
+                  "bbox_px": [
+                    227.889,
+                    788.985,
+                    269.254,
+                    831.631
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "OCR_REVIEW_ONLY"
+        }
+      ]
+    },
+    {
+      "label": "Cooling (Elec)",
+      "independent_expected_region": [
+        340,
+        776,
+        480,
+        874
+      ],
+      "observations": [
+        {
+          "page_no": 1,
+          "bbox_px": [
+            345.871,
+            783.47,
+            478.163,
+            871.973
+          ],
+          "matched_pass": "SOURCE_LINE_ATLAS pass 8 angle -30 PSM 6",
+          "matched_text": "Cooling (Elec)",
+          "readings": [
+            {
+              "pass": "PRIMARY",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 1 angle 0 PSM 11",
+              "text": "eee gw?",
+              "words": [
+                {
+                  "text": "eee",
+                  "bbox_px": [
+                    427.5,
+                    785.0,
+                    476.0,
+                    821.0
+                  ]
+                },
+                {
+                  "text": "gw?",
+                  "bbox_px": [
+                    373.5,
+                    820.0,
+                    420.0,
+                    853.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 2 angle 0 PSM 3",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 3 angle 90 PSM 11",
+              "text": "2 Y so)",
+              "words": [
+                {
+                  "text": "2",
+                  "bbox_px": [
+                    458.0,
+                    785.0,
+                    476.0,
+                    804.0
+                  ]
+                },
+                {
+                  "text": "Y",
+                  "bbox_px": [
+                    422.5,
+                    800.0,
+                    448.5,
+                    826.5
+                  ]
+                },
+                {
+                  "text": "so)",
+                  "bbox_px": [
+                    373.5,
+                    833.0,
+                    391.5,
+                    853.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 4 angle -90 PSM 11",
+              "text": "& & &",
+              "words": [
+                {
+                  "text": "&",
+                  "bbox_px": [
+                    373.5,
+                    833.0,
+                    391.5,
+                    853.0
+                  ]
+                },
+                {
+                  "text": "&",
+                  "bbox_px": [
+                    422.5,
+                    800.0,
+                    448.5,
+                    826.5
+                  ]
+                },
+                {
+                  "text": "&",
+                  "bbox_px": [
+                    458.0,
+                    785.0,
+                    476.0,
+                    804.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 5 angle -30 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 6 angle 30 PSM 11",
+              "text": "O x S",
+              "words": [
+                {
+                  "text": "O",
+                  "bbox_px": [
+                    455.385,
+                    784.075,
+                    480.656,
+                    809.346
+                  ]
+                },
+                {
+                  "text": "x",
+                  "bbox_px": [
+                    417.783,
+                    794.409,
+                    452.751,
+                    830.474
+                  ]
+                },
+                {
+                  "text": "S",
+                  "bbox_px": [
+                    385.811,
+                    824.014,
+                    410.399,
+                    848.602
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 7 angle 0 PSM 6",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 8 angle -30 PSM 6",
+              "text": "Cooling (Elec)",
+              "words": [
+                {
+                  "text": "Cooling",
+                  "bbox_px": [
+                    345.871,
+                    816.47,
+                    421.506,
+                    871.973
+                  ]
+                },
+                {
+                  "text": "(Elec)",
+                  "bbox_px": [
+                    419.916,
+                    783.47,
+                    478.163,
+                    828.357
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 9 angle 30 PSM 6",
+              "text": "",
+              "words": []
+            }
+          ],
+          "status": "OCR_REVIEW_ONLY"
+        }
+      ]
+    },
+    {
+      "label": "0",
+      "independent_expected_region": [
+        45,
+        753,
+        140,
+        783
+      ],
+      "observations": [
+        {
+          "page_no": 1,
+          "bbox_px": [
+            120.0,
+            760.0,
+            131.0,
+            776.0
+          ],
+          "matched_pass": "SOURCE_LINE_ATLAS pass 7 angle 0 PSM 6",
+          "matched_text": "0",
+          "readings": [
+            {
+              "pass": "PRIMARY",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 1 angle 0 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 2 angle 0 PSM 3",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 3 angle 90 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 4 angle -90 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 5 angle -30 PSM 11",
+              "text": "",
+              "words": []
+            },
+            {
+              "pass": "WHOLE_IMAGE pass 6 angle 30 PSM 11",
+              "text": "1°)",
+              "words": [
+                {
+                  "text": "1°)",
+                  "bbox_px": [
+                    115.716,
+                    757.997,
+                    135.157,
+                    778.17
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 7 angle 0 PSM 6",
+              "text": "0",
+              "words": [
+                {
+                  "text": "0",
+                  "bbox_px": [
+                    120.0,
+                    760.0,
+                    131.0,
+                    776.0
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 8 angle -30 PSM 6",
+              "text": "0.",
+              "words": [
+                {
+                  "text": "0.",
+                  "bbox_px": [
+                    116.253,
+                    754.01,
+                    142.939,
+                    779.232
+                  ]
+                }
+              ]
+            },
+            {
+              "pass": "SOURCE_LINE_ATLAS pass 9 angle 30 PSM 6",
+              "text": "*",
+              "words": [
+                {
+                  "text": "*",
+                  "bbox_px": [
+                    116.149,
+                    756.515,
+                    143.085,
+                    782.17
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "OCR_REVIEW_ONLY"
+        }
+      ]
+    }
+  ],
+  "scope": "review-only exact source location, not certified extraction or quantities"
+}

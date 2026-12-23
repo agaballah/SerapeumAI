@@ -59,6 +59,10 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
 
     if project_id and db is not None and drawing_inputs is None:
+        from src.application.services.raster_observation_review import answer_raster_review_command
+        raster = answer_raster_review_command(db,project_id,query)
+        if raster is not None:
+            return raster
         from src.application.services.cad_parallel_review import answer_cad_edge_command
         edge_answer=answer_cad_edge_command(db,project_id,query)
         if edge_answer is not None:
