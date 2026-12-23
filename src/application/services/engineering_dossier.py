@@ -86,7 +86,7 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):rows.append([section,k,_literal(val)])
-    for section in ("revision_of","continuation_of","procedure_bindings","geometry_basis"):
+    for section in ("revision_of","continuation_of","procedure_bindings","geometry_basis","output_classification"):
         if packet.get(section):
             for k,val in packet[section].items():rows.append([section,k,_literal(val)])
     for section in ("sources","references","checks","holds"):
@@ -127,6 +127,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
+    if work.get("output_classification") is not None:
+        packet["output_classification"]=work["output_classification"]
     if envelope["journey"] in ("U06","U07"):
         packet["site_draft"]=work["result"]["draft_text"]
         packet["site_draft_filename"]="inspection_request" if envelope["journey"]=="U06" else "method_statement"

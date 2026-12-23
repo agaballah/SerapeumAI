@@ -65,7 +65,7 @@ def snapshot_scope_report(db,project_id):
 
 
 def run_scope_report(db,global_db,project_id,query):
-    task=EngineeringRequest(db,project_id,query,journey="SCOPE",intent="SCOPE_REPORT",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="SCOPE",intent="SCOPE_REPORT",
                             deliverable="Preliminary source-linked project scope report",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id)
     inputs=[];result=None

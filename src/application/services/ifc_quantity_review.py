@@ -173,7 +173,7 @@ def prepare_ifc_quantity_report(db,global_db,project_id,query,*,governing_refere
     from src.application.services.engineering_context import get_engineering_context,validate_current_context,quantity_use_basis
     from src.application.services.procedure_catalog import resolve_reference_roles
     context=get_engineering_context(db,project_id)
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="IFC_SOLID_VOLUME_REPORT" if geometry else "IFC_AUTHORED_QUANTITY_REPORT",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U03",intent="IFC_SOLID_VOLUME_REPORT" if geometry else "IFC_AUTHORED_QUANTITY_REPORT",
                             deliverable="Native IFC solid volume schedule, review only" if geometry else "Native authored IFC quantity schedule, review only",allowed_tools=("calculator.local",),max_calls=121 if geometry else 1)
     inputs=[];references=[];roles={};results=[];basis=None
     hold_note=("Sum of represented individual rectangular solids only; overlap, net, material and method applicability not certified." if geometry else "Authored IFC quantity values are not independently geometry-measured; method applicability, exclusions and reporting basis require engineer review.")

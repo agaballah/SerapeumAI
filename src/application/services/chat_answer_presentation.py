@@ -727,6 +727,9 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
         if unit:summary=f"Calculated result: {result['computed_result']} {unit}"
     title="Review required" if proposed else "Work on hold" if state=="HOLD" else "Incomplete engineering work"
     main="\n".join(part for part in (summary,reason) if part)
+    authority=work.get("output_classification") or {}
+    if authority:
+        main+="\n"+authority["category"].replace("_"," ").title()+": "+authority["stage_use"]
     comparison=work.get("project_source_review") or {}
     related=[]
     seen=set()
@@ -770,7 +773,7 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
     if method:
         description=method.get("algorithm") or method.get("formula_id") or method.get("procedure")
         if description:entries.append(item("Method",description,"Procedure "+str(method.get("procedure") or journey or "not recorded")))
-    assumptions=work.get("assumptions") or result.get("assumptions") or []
+    assumptions=authority.get("assumptions") or work.get("assumptions") or result.get("assumptions") or []
     if not isinstance(assumptions,(list,tuple)):assumptions=[assumptions]
     entries.extend(item("Assumption",v) for v in assumptions if v)
     if not assumptions:entries.append(item("Assumptions","No separate assumptions recorded."))

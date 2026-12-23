@@ -218,7 +218,7 @@ def _compare_project(prior,current):
 
 def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
     current_only=schedule_current_intent(query)
-    task=EngineeringRequest(db,project_id,query,journey="U05",intent="SCHEDULE_CURRENT_REVIEW" if current_only else "SCHEDULE_REVISION_COMPARISON",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U05",intent="SCHEDULE_CURRENT_REVIEW" if current_only else "SCHEDULE_REVISION_COMPARISON",
         deliverable="Source-linked programme issue register",allowed_tools=(),max_calls=0,revision_of=revision_of)
     ctx=get_engineering_context(db,project_id);items=[];result=None
     def finish(state,reason):

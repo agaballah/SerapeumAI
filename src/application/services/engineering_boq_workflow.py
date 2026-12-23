@@ -164,7 +164,7 @@ def run_boq_workflow(db,global_db,project_id,query):
     if BATCH_COMMAND.fullmatch(query.strip()):
         return run_boq_batch(db,global_db,project_id,query)
 
-    task=EngineeringRequest(db,project_id,query,journey="U04",intent="BOQ_RECONCILIATION",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U04",intent="BOQ_RECONCILIATION",
         deliverable="Single explicit drawing/specification/BOQ item comparison",allowed_tools=("unit_conversion.local","quantity_formula.local","calculator.local"),max_calls=5)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None;tool_results=[];workbook=None
     geometry_basis=None
@@ -325,7 +325,7 @@ def _batch_rows(records):
     return [[r["boq_row"],r["item"] or None,r["description"] or None,r.get("measured_m2"),r.get("issued_m2"),r.get("difference_m2"),r["status"],r["reason"]] for r in records]
 
 def run_boq_batch(db,global_db,project_id,query):
-    task=EngineeringRequest(db,project_id,query,journey="U04",intent="BOQ_BATCH_RECONCILIATION",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U04",intent="BOQ_BATCH_RECONCILIATION",
         deliverable="Exact native BOQ worksheet review",allowed_tools=("unit_conversion.local","quantity_formula.local","calculator.local"),max_calls=5*MAX_BATCH_ROWS)
     ctx=get_engineering_context(db,project_id);inputs=[];tool_results=[];result=None;workbook=None
     def finish(state,reason):

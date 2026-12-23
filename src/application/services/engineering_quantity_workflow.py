@@ -113,7 +113,7 @@ def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formu
 def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_reference=None,drawing_inputs=None):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
     run_id=task.run_id
     context=get_engineering_context(db,project_id)
     requested_phases=project_phases(query)
@@ -372,7 +372,7 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
     if env.get("procedure_bindings") is not None:
         from src.application.services.procedure_catalog import verify_review_bindings
         verify_review_bindings(db,global_db,project_id,"U03",env["procedure_bindings"])
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U03",intent="QUANTITY",
         deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),
         max_calls=4-len(ids),continuation_of={"run_id":parent_id,"reused_request_ids":ids,"completed_fields":list(reused)})
     task.advance("CONTEXT_RESOLVED",context=context)
@@ -380,9 +380,9 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
     holds=env.get("authority_holds",[])
     task.advance("EVIDENCE_BOUND",evidence_plan=inputs,reference=reference,model_proposal=env.get("model_proposal"),
                  method_authority=env.get("method_authority"),authority_holds=holds)
-    task.advance("EXECUTING")
     result=None
     try:
+        task.advance("EXECUTING")
         result=_run_bound_calculation(task,db,global_db,project_id,context,inputs,reference,formula,values,receipts,holds,reused)
         state="PROPOSED"
         reason=f"Finished from {len(ids)} verified checkpoint conversion(s) without rerunning them. Provisional {context['stage']} quantity. Engineer review required."

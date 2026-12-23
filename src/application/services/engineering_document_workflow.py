@@ -117,7 +117,7 @@ def _compare(before,after):
     return changes
 
 def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
-    task=EngineeringRequest(db,project_id,query,journey="U02",intent="REVISION_COMPARISON",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U02",intent="REVISION_COMPARISON",
                             deliverable="Source-linked native text change register",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None
     def finish(state,reason):
@@ -221,7 +221,7 @@ def _review_method_role(method):
 
 
 def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
-    task=EngineeringRequest(db,project_id,query,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
                             deliverable="Exact current project and selected reference excerpts",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None;proposal=None;source_review=None
     explicit=governing_reference is not None

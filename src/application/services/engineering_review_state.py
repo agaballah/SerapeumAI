@@ -17,7 +17,12 @@ def validate_current_work(db,global_db,project_id,query,work):
     ctx=work["engineering_context"]
     if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
         raise ValueError("Engineering context changed. Run the task again before export.")
-    journey=work["request_envelope"]["journey"]
+    envelope=work["request_envelope"]
+    if "output_classification" in work:
+        from src.application.services.engineering_output_classification import classify_output
+        if work["output_classification"]!=classify_output(work,envelope,work["state"],envelope["classification"],envelope["holds"]):
+            raise ValueError("Saved output classification differs from the recorded engineering scope.")
+    journey=envelope["journey"]
     inputs=work["inputs"]
     snapshot=(work.get("request_envelope") or {}).get("procedure_bindings")
     from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings

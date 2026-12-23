@@ -99,7 +99,7 @@ def snapshot_site_draft(db,global_db,project_id,query):
 
 def run_site_draft(db,global_db,project_id,query):
     guess="U07" if "method statement" in query.casefold() else "U06"
-    task=EngineeringRequest(db,project_id,query,journey=guess,intent="SITE_DRAFT",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey=guess,intent="SITE_DRAFT",
                             deliverable="Unissued site engineering draft",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None
     def finish(state,reason):
