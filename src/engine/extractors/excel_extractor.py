@@ -28,7 +28,7 @@ class ExcelExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.0.1"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -58,6 +58,8 @@ class ExcelExtractor(BaseExtractor):
             if ext == ".xls":
                 records, diagnostics = self._extract_xls(source_path, doc_id)
             elif ext in (".xlsx", ".xlsm"):
+                from src.engine.extractors.document_preflight import validate_office_package
+                validate_office_package(source_path)
                 records, diagnostics = self._extract_xlsx(source_path, doc_id)
             else:
                 raise ValueError(f"Unsupported Excel extension: {ext}")

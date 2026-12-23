@@ -1,0 +1,83 @@
+"""Resource and syntax gates for untrusted XML/Office packages.
+
+Intentionally conservative extraction limits for local engineer workstations.
+Rejection retains the original through the normal archive path; it cannot be
+read as an accepted extraction. No member is extracted to a filesystem path,
+no DTD or external entity is processed, and no URI is requested.
+"""
+import os
+import stat
+import zipfile
+from xml.parsers import expat
+
+MAX_PACKAGE_BYTES=256*1024*1024
+MAX_UNCOMPRESSED_BYTES=512*1024*1024
+MAX_PART_BYTES=96*1024*1024
+MAX_MEMBERS=20_000
+MAX_XML_DEPTH=128
+MAX_XML_NODES=2_000_000
+MAX_DOCUMENT_XML_BYTES=64*1024*1024
+
+class DocumentHold(ValueError):
+    pass
+
+def _check_xml(stream, limit):
+    parser=expat.ParserCreate()
+    depth=nodes=seen=0
+    def refuse(*args):
+        raise DocumentHold("DTD or external XML entity is not supported")
+    def start(name,attrs):
+        nonlocal depth,nodes
+        depth+=1
+        nodes+=1
+        if depth>MAX_XML_DEPTH or nodes>MAX_XML_NODES:
+            raise DocumentHold("XML structure exceeds local reader budget")
+    def end(name):
+        nonlocal depth
+        depth-=1
+    parser.StartDoctypeDeclHandler=refuse
+    parser.EntityDeclHandler=refuse
+    parser.ExternalEntityRefHandler=refuse
+    parser.StartElementHandler=start
+    parser.EndElementHandler=end
+    while payload:=stream.read(65536):
+        seen+=len(payload)
+        if seen>limit:raise DocumentHold("XML part exceeds local reader budget")
+        parser.Parse(payload,False)
+    parser.Parse(b"",True)
+    return nodes
+
+def validate_xml_source(path):
+    if os.path.getsize(path)>MAX_DOCUMENT_XML_BYTES:
+        raise DocumentHold("XML source exceeds local reader budget")
+    with open(path,"rb") as stream:
+        _check_xml(stream,MAX_DOCUMENT_XML_BYTES)
+
+def validate_office_package(path):
+    if os.path.getsize(path)>MAX_PACKAGE_BYTES:
+        raise DocumentHold("Office package exceeds local reader budget")
+    with zipfile.ZipFile(path) as archive:
+        members=archive.infolist()
+        if len(members)>MAX_MEMBERS:
+            raise DocumentHold("Office member count exceeds local reader budget")
+        total=0;seen=set()
+        for item in members:
+            name=item.filename.rstrip("/")
+            components=name.split("/")
+            if (not name or item.filename.startswith("/") or "\\" in item.filename or "\x00" in item.orig_filename
+                    or any(p in ("",".","..") or ":" in p for p in components)):
+                raise DocumentHold("Unsafe Office package member path")
+            if name.casefold() in seen:
+                raise DocumentHold("Duplicate or ambiguous Office package member")
+            seen.add(name.casefold())
+            if stat.S_ISLNK(item.external_attr>>16) or item.flag_bits&1:
+                raise DocumentHold("Linked or encrypted Office member is unsupported")
+            total+=item.file_size
+            if item.file_size>MAX_PART_BYTES or total>MAX_UNCOMPRESSED_BYTES:
+                raise DocumentHold("Office uncompressed content exceeds local reader budget")
+        # Do not let the downstream XML library's configuration decide
+        # whether external entities or deeply nested markup are acceptable.
+        for item in members:
+            if item.filename.lower().endswith((".xml",".rels")) and not item.is_dir():
+                with archive.open(item) as stream:
+                    _check_xml(stream,MAX_PART_BYTES)

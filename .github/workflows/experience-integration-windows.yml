@@ -155,7 +155,7 @@ jobs:
         run: |
           python -m pip install --no-deps python-calamine==0.5.4
           if ($LASTEXITCODE -ne 0) { throw 'Independent legacy spreadsheet test reader failed' }
-          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py
+          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py src/tests/test_untrusted_document_preflight.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
       - uses: actions/setup-java@v4
         if: contains(github.event.head_commit.message, '[successor-native-operation]') || contains(github.event.head_commit.message, '[successor-mpp-cache]')

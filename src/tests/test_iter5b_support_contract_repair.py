@@ -92,22 +92,22 @@ def _table_counts(db, tables):
 
 CORPUS = Path(os.environ.get("SERAPEUM_PUBLIC_SUPPORT_CORPUS","public-support-corpus")).resolve()
 
+def specimen(logical):
+    from tools.materialize_public_support_corpus import selected_specimen
+    return selected_specimen(CORPUS,logical)
+
 @pytest.fixture(scope="module",autouse=True)
 def verified_replacement_corpus():
-    """Do not silently bypass missing material or confuse it with old originals."""
-    from tools.materialize_public_support_corpus import NAMES,verify
-    manifest=json.loads((Path(__file__).resolve().parents[2]/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
-    rows={r["file"]:r for r in manifest["artifacts"]}
-    missing=[name for name in NAMES if not verify(CORPUS/name,rows[name])]
-    assert not missing, ("Public replacement specimens absent or mismatched. Run "
-                         "python tools/materialize_public_support_corpus "+str(CORPUS)+": "+str(missing))
+    """Every logical test slot must resolve to a hash-verified public source."""
+    from tools.materialize_public_support_corpus import NAMES
+    for name in NAMES:assert specimen(name).is_file()
 
 
 # ── 1. DOC normal routing ──────────────────────────────────────────────
 
 
 def test_doc_routing_produces_page_records(tmp_path):
-    docx_path = CORPUS / "FP-24.docx"
+    docx_path = specimen("FP-24.docx")
     assert docx_path.exists(), f"Missing corpus file: {docx_path}"
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(docx_path), ".docx")
@@ -123,7 +123,7 @@ def test_doc_routing_produces_page_records(tmp_path):
 
 
 def test_doc_routing_produces_document_record(tmp_path):
-    docx_path = CORPUS / "FP-24.docx"
+    docx_path = specimen("FP-24.docx")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(docx_path), ".docx")
     _run_extracted(submitted, db, "P1")
@@ -137,7 +137,7 @@ def test_doc_routing_produces_document_record(tmp_path):
 
 
 def test_docx_normal_extraction_produces_pages_and_blocks(tmp_path):
-    docx_path = CORPUS / "FP-24.docx"
+    docx_path = specimen("FP-24.docx")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(docx_path), ".docx")
     results = _run_extracted(submitted, db, "P1")
@@ -153,7 +153,7 @@ def test_docx_normal_extraction_produces_pages_and_blocks(tmp_path):
 
 
 def test_pptx_routing_produces_slide_records(tmp_path):
-    pptx_path = CORPUS / "survey-design.pptx"
+    pptx_path = specimen("survey-design.pptx")
     assert pptx_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(pptx_path), ".pptx")
@@ -171,7 +171,7 @@ def test_pptx_routing_produces_slide_records(tmp_path):
 
 
 def test_xls_routed_to_excel_extractor(tmp_path):
-    xls_path = CORPUS / "OpenBSE_Std140_HE_Output.xls"
+    xls_path = specimen("OpenBSE_Std140_HE_Output.xls")
     assert xls_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(xls_path), ".xls")
@@ -186,7 +186,7 @@ def test_xls_routed_to_excel_extractor(tmp_path):
 
 
 def test_xlsx_routed_to_excel_extractor(tmp_path):
-    xlsx_path = CORPUS / "wsdot-qtabs.xlsx"
+    xlsx_path = specimen("wsdot-qtabs.xlsx")
     assert xlsx_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(xlsx_path), ".xlsx")
@@ -233,7 +233,7 @@ def test_ifc_extraction_succeeds_with_dependency(tmp_path):
     import tempfile as _tmpfile
     with _tmpfile.TemporaryDirectory() as td:
         db = _db(Path(td))
-        ifc_path = CORPUS / "Duplex_A_20110907_optimized.ifc"
+        ifc_path = specimen("Duplex_A_20110907_optimized.ifc")
         assert ifc_path.exists()
         vid, submitted = _ingest(db, "P1", str(ifc_path), ".ifc")
         assert vid is not None
@@ -249,7 +249,7 @@ def test_ifc_extraction_succeeds_with_dependency(tmp_path):
 
 
 def test_dwg_produces_no_cad_evidence(tmp_path):
-    dwg_path = CORPUS / "sample-floorplan.dwg"
+    dwg_path = specimen("sample-floorplan.dwg")
     assert dwg_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(dwg_path), ".dwg")
@@ -266,7 +266,7 @@ def test_dwg_produces_no_cad_evidence(tmp_path):
 
 def test_dwg_direct_processor_fails_honestly(tmp_path):
     """CADProcessor must reject DWG with a clear diagnostic, not silent fail."""
-    dwg_path = CORPUS / "sample-floorplan.dwg"
+    dwg_path = specimen("sample-floorplan.dwg")
     proc = CADProcessor()
     result = proc.process(
         str(dwg_path),
@@ -284,7 +284,7 @@ def test_dwg_direct_processor_fails_honestly(tmp_path):
 
 
 def test_rvt_produces_no_cad_evidence(tmp_path):
-    rvt_path = CORPUS / "2024_Core_Interior.rvt"
+    rvt_path = specimen("2024_Core_Interior.rvt")
     assert rvt_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(rvt_path), ".rvt")
@@ -304,7 +304,7 @@ def test_rvt_produces_no_cad_evidence(tmp_path):
 
 
 def test_jpg_routed_to_image_extractor(tmp_path):
-    jpg_path = CORPUS / "00007v.jpg"
+    jpg_path = specimen("00007v.jpg")
     assert jpg_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(jpg_path), ".jpg")
@@ -316,7 +316,7 @@ def test_jpg_routed_to_image_extractor(tmp_path):
 
 
 def test_png_routed_to_image_extractor(tmp_path):
-    png_path = CORPUS / "annual_end_use_comparison.png"
+    png_path = specimen("annual_end_use_comparison.png")
     assert png_path.exists()
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(png_path), ".png")
@@ -327,7 +327,7 @@ def test_png_routed_to_image_extractor(tmp_path):
 
 def test_field_extractor_returns_empty_records_on_non_ir_file():
     """FieldExtractor must not fabricate evidence for benign files."""
-    jpg_path = CORPUS / "00007v.jpg"
+    jpg_path = specimen("00007v.jpg")
     ext = FieldExtractor()
     result = ext.extract(str(jpg_path), {})
     assert result.success is True  # placeholder doesn't crash
@@ -350,7 +350,7 @@ def test_structured_formats_produce_extraction_runs(tmp_path):
     ]
     db = _db(tmp_path)
     for name, ext in text_files:
-        fp = CORPUS / name
+        fp = specimen(name)
         assert fp.exists(),fp
         vid, submitted = _ingest(db, "P1", str(fp), ext)
         assert vid is not None
@@ -367,7 +367,7 @@ def test_extractable_formats_produce_extraction_runs(tmp_path):
     ]
     db = _db(tmp_path)
     for name, ext in extractable:
-        fp = CORPUS / name
+        fp = specimen(name)
         assert fp.exists(),fp
         vid, submitted = _ingest(db, "P1", str(fp), ext)
         extract_jobs = [j for j in submitted if isinstance(j, ExtractJob)]
@@ -379,7 +379,7 @@ def test_extractable_formats_produce_extraction_runs(tmp_path):
 
 def test_dwg_cannot_mislead_as_successful_extraction(tmp_path):
     """DWG ingested but cad_* tables must remain empty."""
-    dwg_path = CORPUS / "sample-floorplan.dwg"
+    dwg_path = specimen("sample-floorplan.dwg")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(dwg_path), ".dwg")
     view = build_cad_evidence_view(db, file_path=str(dwg_path), project_id="P1")
@@ -389,7 +389,7 @@ def test_dwg_cannot_mislead_as_successful_extraction(tmp_path):
 
 def test_ifc_extraction_status_visible_in_view(tmp_path):
     """IFC with ifcopenshell installed: view shows SUCCESS with records."""
-    ifc_path = CORPUS / "Duplex_A_20110907_optimized.ifc"
+    ifc_path = specimen("Duplex_A_20110907_optimized.ifc")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(ifc_path), ".ifc")
     # IFC routes to "ifc" extractor which is in EXTRACTORS — will attempt extraction
@@ -406,7 +406,7 @@ def test_ifc_extraction_status_visible_in_view(tmp_path):
 
 
 def test_docx_evidence_lands_only_in_project_db(tmp_path):
-    docx_path = CORPUS / "FP-24.docx"
+    docx_path = specimen("FP-24.docx")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(docx_path), ".docx")
     _run_extracted(submitted, db, "P1")
@@ -429,7 +429,7 @@ def test_docx_evidence_lands_only_in_project_db(tmp_path):
 
 
 def test_dxf_chat_layers_answer(tmp_path):
-    dxf_path = CORPUS / "sample-floorplan.dxf"
+    dxf_path = specimen("sample-floorplan.dxf")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(dxf_path), ".dxf")
     results = _run_extracted(submitted, db, "P1")
@@ -444,7 +444,7 @@ def test_dxf_chat_layers_answer(tmp_path):
 
 
 def test_dxf_chat_unsupported_question_refuses(tmp_path):
-    dxf_path = CORPUS / "sample-floorplan.dxf"
+    dxf_path = specimen("sample-floorplan.dxf")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(dxf_path), ".dxf")
     _run_extracted(submitted, db, "P1")
@@ -457,7 +457,7 @@ def test_dxf_chat_unsupported_question_refuses(tmp_path):
 
 
 def test_pdf_ingestion_produces_pages(tmp_path):
-    pdf_path = CORPUS / "Std501-1.pdf"
+    pdf_path = specimen("Std501-1.pdf")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(pdf_path), ".pdf")
     results = _run_extracted(submitted, db, "P1")
@@ -469,7 +469,7 @@ def test_pdf_ingestion_produces_pages(tmp_path):
 
 
 def test_xer_ingestion_produces_activities(tmp_path):
-    xer_path = CORPUS / "PredecessorCalendar.xer"
+    xer_path = specimen("PredecessorCalendar.xer")
     db = _db(tmp_path)
     vid, submitted = _ingest(db, "P1", str(xer_path), ".xer")
     results = _run_extracted(submitted, db, "P1")
