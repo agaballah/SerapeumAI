@@ -172,7 +172,9 @@ class IngestFileJob(Job):
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
             from src.engine.extractors.mpxj_wrapper import retry_mpp
             retry_schedule = bool(prior and prior[0]=="PARTIAL" and os.path.splitext(filename)[1].lower()==".mpp" and retry_mpp(json.loads(prior[1] or "{}")))
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not needs_reindex:
+            retry_xer_raw=bool(prior and prior[0]=="SUCCESS" and os.path.splitext(filename)[1].lower()==".xer"
+                               and not db.execute("SELECT 1 FROM p6_raw_rows WHERE file_version_id=? LIMIT 1",(version_id,)).fetchone())
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

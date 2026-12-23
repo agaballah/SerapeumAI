@@ -423,6 +423,18 @@ class ExtractJob(Job):
                 encoded=json.dumps(data["raw"],ensure_ascii=False,default=str)
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
                        (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],encoded,data["derivative_sha256"]))
+        # Preserve every source XER row, separate from calculated projections.
+        elif rtype == "p6_raw_row":
+            fields=json.dumps(data["field_names"],ensure_ascii=False)
+            values=json.dumps(data["field_values"],ensure_ascii=False)
+            previous=db.execute(
+                "SELECT source_table,field_names_json,field_values_json FROM p6_raw_rows WHERE file_version_id=? AND source_line=?",
+                (vid,data["source_line"])).fetchone()
+            if previous is not None and tuple(previous)!=(data["source_table"],fields,values):
+                raise ValueError("Raw XER source line conflicts with previously captured evidence")
+            db.execute(
+                "INSERT OR IGNORE INTO p6_raw_rows(file_version_id,source_line,source_table,run_id,field_names_json,field_values_json) VALUES (?,?,?,?,?,?)",
+                (vid,data["source_line"],data["source_table"],data["run_id"],fields,values))
         # P6 Logic
         elif rtype.startswith("p6_"):
             if rtype == "p6_project":

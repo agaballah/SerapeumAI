@@ -1,0 +1,18 @@
+"""Acquire only the native-format operation cases from the accepted public manifest."""
+import argparse,hashlib,json,urllib.request
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument("output",type=Path);args=parser.parse_args()
+    args.output.mkdir(parents=True,exist_ok=False)
+    manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
+    selected=[x for x in manifest["artifacts"] if Path(x["file"]).suffix.lower() in {".dwg",".rvt",".mpp"}]
+    for x in selected:
+        # These inputs are exact committed public URLs, not user or project content.
+        assert x["source_url"].startswith(("https://raw.githubusercontent.com/","https://media.githubusercontent.com/")) and not x.get("archive_member")
+        req=urllib.request.Request(x["source_url"],headers={"User-Agent":"SerapeumAI-public-corpus-verification"})
+        with urllib.request.urlopen(req,timeout=90) as response: data=response.read()
+        assert len(data)==x["bytes"] and hashlib.sha256(data).hexdigest()==x["sha256"],x["file"]
+        (args.output/x["file"]).write_bytes(data);print(x["file"],"verified",flush=True)
+    assert len(selected)==10
+if __name__=="__main__":main()

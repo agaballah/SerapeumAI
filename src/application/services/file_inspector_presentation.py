@@ -620,7 +620,7 @@ def build_versioned_inspector_payload(db,version,page_no=None):
         if info.get(key):
             summaries.append(f"{key}: "+json.dumps(info[key],ensure_ascii=False))
     tables=("pdf_pages","register_rows","ifc_projects","ifc_spatial_structure","ifc_elements",
-            "p6_projects","p6_activities","p6_relations","p6_calendars",
+            "p6_projects","p6_activities","p6_relations","p6_raw_rows","p6_calendars",
             "cad_drawings","cad_entities","cad_layers","cad_blocks")
     counts={}
     raw=["Exact-version deterministic / parser evidence only.",

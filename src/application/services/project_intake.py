@@ -193,8 +193,18 @@ class ProjectIntake:
                         if path.suffix.lower()==".mpp" and prior:
                             from src.engine.extractors.mpxj_wrapper import retry_mpp
                             retry_native=retry_mpp(json.loads(prior[0] or "{}"))
+                    # Only previously successful XER versions missing the newly
+                    # introduced immutable raw-row evidence need requalification.
+                    retry_xer_raw = False
+                    if path.suffix.lower() == ".xer" and registered.get(key) == digest:
+                        retry_xer_raw = bool(db.execute(
+                            """SELECT 1 FROM file_versions fv
+                               WHERE fv.source_path=? AND fv.sha256=?
+                               AND (SELECT er.status FROM extraction_runs er WHERE er.file_version_id=fv.file_version_id ORDER BY er.rowid DESC LIMIT 1)='SUCCESS'
+                               AND NOT EXISTS (SELECT 1 FROM p6_raw_rows rr WHERE rr.file_version_id=fv.file_version_id)
+                               ORDER BY fv.imported_at DESC LIMIT 1""",(key,digest)).fetchone())
                     retry_extract = (key, digest) in failed_extractions
-                    if registered.get(key) != digest or retry_native or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(

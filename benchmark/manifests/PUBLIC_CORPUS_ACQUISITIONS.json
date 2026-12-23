@@ -697,6 +697,42 @@
       ".webp",
       ".tiff"
     ],
-    "note": "Acquisition only; no per-extension semantic acceptance. 28 native extension families plus three codec/alias routes."
+    "note": "Acquisition coverage complete, not semantic benchmark acceptance. Three equivalent image codec fixtures are valid for testing their routes; preserve original Gold V1 manifest and 95% independent accuracy gate.",
+    "accepted_successor_route_extensions": [
+      ".bmp",
+      ".csv",
+      ".dgn",
+      ".doc",
+      ".docx",
+      ".dwg",
+      ".dxf",
+      ".ifc",
+      ".jpeg",
+      ".jpg",
+      ".json",
+      ".log",
+      ".md",
+      ".mpp",
+      ".pdf",
+      ".png",
+      ".ppt",
+      ".pptx",
+      ".rvt",
+      ".tif",
+      ".tiff",
+      ".tsv",
+      ".txt",
+      ".webp",
+      ".xer",
+      ".xls",
+      ".xlsm",
+      ".xlsx",
+      ".xml",
+      ".yaml",
+      ".yml"
+    ],
+    "route_coverage_status": "COMPLETE_31_OF_31",
+    "equivalent_codec_fixtures_accepted": true,
+    "materialization_receipt": "59/59 exact SHA-256 and byte length verified; 50 source inputs, 9 reference outputs; source binaries not vendored"
   }
 }
