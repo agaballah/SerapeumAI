@@ -60,9 +60,25 @@ class BuildFactsJob(Job):
             priority=data.get("priority"),
         )
 
+    def _build_source_assertions(self, db):
+        from src.application.services.fact_source_review import (
+            build_numeric_source_assertions, current_numeric_assertion_group,
+        )
+        from src.domain.intelligence.conflict_detector import detect_and_store_conflicts
+        facts = build_numeric_source_assertions(db, self.project_id, self.snapshot_id)
+        FactRepository(db).save_facts(facts)
+        conflicts = []
+        for label,unit in sorted({(f.subject_id,f.unit) for f in facts}):
+            group = current_numeric_assertion_group(db,self.project_id,label,unit)
+            conflicts.extend(detect_and_store_conflicts(db,self.project_id,group))
+        return {"source_assertion_v1":True,"source_assertion_count":len(facts),
+                "source_assertion_conflicts":len(conflicts)}
+
     def run(self, context) -> Any:
         db = context["db"]
-        
+        if self.builder_type == "source_assertion":
+            return self._build_source_assertions(db)
+
         # 1. Resolve Builder
         builder_cls = self.BUILDERS.get(self.builder_type)
         if not builder_cls:
@@ -91,6 +107,7 @@ class BuildFactsJob(Job):
                     "fact_type": f.fact_type,
                     "subject_id": f.subject_id,
                     "subject_kind": f.subject_kind,
+                    "unit": f.unit,
                     "value": f.value,
                     "status": f.status.value,
                     "confidence": f.confidence,
@@ -103,4 +120,7 @@ class BuildFactsJob(Job):
         except Exception as e:
             logger.warning(f"[BUILD_FACTS] Conflict detection skipped (non-fatal): {e}")
         
-        return {"count": len(facts)}
+        result = {"count": len(facts)}
+        if self.builder_type == "document":
+            result.update(self._build_source_assertions(db))
+        return result

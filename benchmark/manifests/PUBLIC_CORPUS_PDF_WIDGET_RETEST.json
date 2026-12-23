@@ -1,0 +1,519 @@
+{
+  "scope": "Independent original PDF widget inventory versus restored PDFium extraction metadata; exact field name/type/rectangles, source literal value presence distinct from displayed blank, no appearance/JavaScript evaluation.",
+  "results": [
+    {
+      "file": "Std501-1.pdf",
+      "source_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+      "independent_widget_count": 6,
+      "source_widget_count": 6,
+      "matching_names": 6,
+      "matching_types": 6,
+      "matching_rectangles": 6,
+      "explicit_value_count": 0,
+      "independent_display_blank_count": 6,
+      "holds": [],
+      "observations": [
+        {
+          "page": 1,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 1,
+          "name": "501-1",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 1,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "M501-1",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        }
+      ]
+    },
+    {
+      "file": "Std601.pdf",
+      "source_sha256": "663e68922ae8d9566ade72a5e5acfa8609e809267ebbdf6f71b7735174df5ff2",
+      "independent_widget_count": 48,
+      "source_widget_count": 48,
+      "matching_names": 48,
+      "matching_types": 48,
+      "matching_rectangles": 48,
+      "explicit_value_count": 0,
+      "independent_display_blank_count": 48,
+      "holds": [],
+      "observations": [
+        {
+          "page": 1,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 1,
+          "name": "601-1",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 1,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "M601-1",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 2,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 3,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 3,
+          "name": "601-2",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 3,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 4,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 4,
+          "name": "M601-2",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 4,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 5,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 5,
+          "name": "601-3",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 5,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 6,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 6,
+          "name": "M601-3",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 6,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 7,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 7,
+          "name": "601-4",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 7,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 8,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 8,
+          "name": "M601-4",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 8,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 9,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 9,
+          "name": "601-5",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 9,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 10,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 10,
+          "name": "M601-5",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 10,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 11,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 11,
+          "name": "601-6",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 11,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 12,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 12,
+          "name": "M601-6",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 12,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 13,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 13,
+          "name": "601-7",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 13,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 14,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 14,
+          "name": "M601-7",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 14,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 15,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 15,
+          "name": "601-8",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 15,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 16,
+          "name": "Proj-Num",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 16,
+          "name": "M601-8",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        },
+        {
+          "page": 16,
+          "name": "NPS",
+          "name_match": true,
+          "type_match": true,
+          "rectangle_match": true,
+          "source_explicit_value_present": false,
+          "independent_display_blank": true
+        }
+      ]
+    }
+  ]
+}

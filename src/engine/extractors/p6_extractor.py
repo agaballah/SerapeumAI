@@ -20,7 +20,7 @@ class P6Extractor(BaseExtractor):
         
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.1.0"
         
     @property
     def supported_extensions(self) -> List[str]:
@@ -34,10 +34,22 @@ class P6Extractor(BaseExtractor):
             with open(file_path, 'r', encoding='latin-1') as f: # XER often latin-1 or cp1252
                 content = f.read()
                 
-            tables = self._parse_xer(content)
+            raw_rows = []
+            tables = self._parse_xer(content, raw_rows=raw_rows)
             if not tables.get('PROJECT') or not tables.get('TASK'):
                 raise ValueError('XER project or activity records missing; no schedule accepted')
             
+            # Keep every source row before the derived projection mutates task
+            # fields or joins relationships. The original byte archive remains
+            # authoritative; the Latin-1 decode is reversible.
+            context = context or {}
+            for raw in raw_rows:
+                records.append({
+                    "type": "p6_raw_row",
+                    "data": {**raw, "run_id": context.get("run_id")},
+                    "provenance": {"table": raw["source_table"], "line": raw["source_line"]},
+                })
+
             # Map XER tables to Staging Records
             
             # 1. Projects
@@ -116,13 +128,17 @@ class P6Extractor(BaseExtractor):
                         "provenance": {"table": "TASKPRED"}
                     })
             
-            return ExtractionResult(records=records, diagnostics=diagnostics, success=True)
+            return ExtractionResult(records=records, diagnostics=diagnostics, success=True,
+                metadata={"raw_xer_row_count":len(raw_rows),
+                          "raw_xer_table_counts":{k:len(v) for k,v in tables.items()},
+                          "raw_xer_encoding":"latin-1",
+                          "calendar_status":"RAW_SOURCE_ONLY_NOT_INTERPRETED"})
             
         except Exception as e:
             logger.error(f"P6 Extraction failed: {e}")
             return ExtractionResult(success=False, diagnostics=[str(e)])
 
-    def _parse_xer(self, content: str) -> Dict[str, List[Dict[str, str]]]:
+    def _parse_xer(self, content: str, *, raw_rows=None) -> Dict[str, List[Dict[str, str]]]:
         """
         Custom XER Parser.
         XER structure:
@@ -136,7 +152,7 @@ class P6Extractor(BaseExtractor):
         current_table = None
         fields = []
         
-        for line in lines:
+        for line_no, line in enumerate(lines, 1):
             if not line.strip(): continue
             
             parts = line.split('\t')
@@ -144,7 +160,7 @@ class P6Extractor(BaseExtractor):
             
             if type_code == '%T':
                 current_table = parts[1]
-                tables[current_table] = []
+                tables.setdefault(current_table, [])
                 fields = []
             elif type_code == '%F':
                 fields = parts[1:]
@@ -155,6 +171,9 @@ class P6Extractor(BaseExtractor):
                 if len(values)>len(fields):
                     raise ValueError(f'XER row has extra fields in {current_table}')
                 # Omitted trailing fields remain unknown, not zero or inferred.
+                if raw_rows is not None:
+                    raw_rows.append({"source_table":current_table,"source_line":line_no,
+                                     "field_names":list(fields),"field_values":list(values)})
                 values += ['']*(len(fields)-len(values))
                 row = dict(zip(fields, values))
                 tables[current_table].append(row)

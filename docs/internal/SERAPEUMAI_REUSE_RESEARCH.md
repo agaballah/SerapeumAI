@@ -185,3 +185,19 @@ Initial per-record SQLite sizes 11,591,680 / 2,535,424 / 3,239,936 B. Bounded pa
 - Canonical README, INSTALL, ENGINEER_QUICKSTART, SUPPORT, TROUBLESHOOTING and CLEAN_MACHINE_README updated in place: development status and latest verified package vs pending full kit; no global provider/account/manual Python; missing runtime holds model tasks, local review continues; source, governing clause and professional method roles, RFI Working/not issued, currentness and historical review, exact original empty disposable path restore (no relocation, no overwrite). Five supported tasks have explicit practice oracles, negative controls and matched manual/assisted elapsed time including source/review/corrections; bilingual quickstart. No actual engineer trial or H07/G05 sign-off.
 - Actual portable package dependency evidence: EV132 artifact 17540502039 verified ZIP SHA256 0aeeeaaa96b1b35b93afaac40512f6e99052194ac883161b2de814725a42ba4c; EV133 17540817482 verified ZIP SHA256 9304be56d419d53940bb25fa16cf1dd9872ae5c3b4fc32c97ce54f4852d2b744. Actual pinned Windows CPU PE imports across 23 selected runtime members (objdump) have 14 MSVC/UCRT direct import names, all present in both exact portable receipts in _internal, plus ucrtbase.dll. Other imports OS DLLs or pinned runtime files. Current child PATH includes app _internal; actual clean-laptop loaded modules, minimum OS and redistribution not established. Do not download an additional CRT based on assumption.
 - EV132 startup run 51042040581 11/11 pass; its separate legacy-office job failed before application test (external LibreOffice installation), EV133 source 51044424559 all three jobs passed. EV133 offline setup job 157603539892 failed before compilation on exact llama-LICENSE digest, after runtime/model availability. Committed source blobs independently match pinned upstream LF SHA256 and Windows conversion would change them. Added exact path .gitattributes eol=lf for llama/Qwen license bytes, no normalization at verification or pin change. Targeted retry branch marker reuses EV133 app ZIP/EXE verified against exact source receipt, rather than rebuild unchanged binaries or rerun unrelated GUI jobs; same setup, exact source asset and actual installed-model/recovery gates. Receipt distinguishes old app source fcf328cd from new installer revision. No model training, release, count or clean offline acceptance.
+
+### Selective OpenQTO kernel integration (source-only)
+
+Source-qualified the pinned Apache-2.0 straight closed polyline path/geometry
+kernel inside the existing U04 drawing/specification/BOQ route, preserving
+the existing rectangle route's deterministic checks. General simple straight
+planar polygons now measure concave outlines. Native layer/item/handle and
+explicit DXF units, exact archived source and pure Decimal shoelace oracle
+remain mandatory; invalid/self-intersecting boundaries are held instead of
+upstream automatic repair. Actual mounted L-shaped 5×4 minus 2×2 m fixture
+measured 16 m² against issued 18 m² (difference −2 m²), produced the existing
+review workbook with source IDs, no model or approval. Edited saved quantity
+refuses approval on recomputation. Full upstream calculation engine with
+dimension-value binding defect is not admitted; no curved/widened outline,
+holes, automatic classification, inferred height, extrusion or POMI/NRM2
+compliance claim. No installer build.

@@ -50,7 +50,7 @@ from src.ui.pages.project_explorer import ProjectExplorerPage
 from src.utils.hardening import safe_ui_command
 
 from src.ui.styles.theme import Theme
-from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, inspector_bounds, shell_copy
+from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, inspector_bounds, shell_copy, managed_assistant_caption
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +107,8 @@ class MainApp(ctk.CTk):
         self._intake_scan_ticket = None
         self._auto_after = None
         self._last_intake_result = None
+        self._intake_files_dialog = None
+        self._intake_files_editor = None
         self._backup_busy = False
 
         # Initialize Global DB
@@ -141,6 +143,7 @@ class MainApp(ctk.CTk):
         self._safe_after(400, lambda: self._refresh_runtime_status(prompt_if_needed=False))
         self._safe_after(900, self._refresh_runtime_platform_sidebar)
         self._safe_after(1500, self._poll_runtime_alerts)
+        self._safe_after(10000, self._poll_trial_resources)
 
     def _wrap_safe_callback(self, callback):
         def _runner():
@@ -455,8 +458,9 @@ class MainApp(ctk.CTk):
         self.inspector_status.pack(fill="x", padx=10, pady=(4, 6))
         for label, action in (
             ("Local database", lambda:self.show_page("explorer")),
-            ("Facts and sources", self._inspect_facts),
+            ("Facts and sources", lambda:self.show_page("facts")),
             ("Engine diagnostics", lambda:self.show_page("dashboard")),
+            ("Export trial diagnostics", self._export_trial_diagnostics),
         ):
             ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
                           anchor="w", command=action).pack(fill="x", padx=10, pady=3)
@@ -472,6 +476,34 @@ class MainApp(ctk.CTk):
         y = max(0, min(self.winfo_rooty()+y, self.winfo_screenheight()-height-55))
         # inspector_bounds returns native pixels, not logical CTk units.
         tk.Wm.wm_geometry(self.inspector, f"{width}x{height}+{x}+{y}")
+
+    def _poll_trial_resources(self):
+        if getattr(self,"_is_closing",False):
+            return
+        db,project=getattr(self,"db",None),getattr(self,"active_project_id",None)
+        if db and project:
+            from src.infra.telemetry.trial_events import sample_resources
+            threading.Thread(target=sample_resources,args=(db,project),daemon=True).start()
+        self._safe_after(15000,self._poll_trial_resources)
+
+    def _export_trial_diagnostics(self):
+        from tkinter import filedialog
+        from src.application.services.trial_diagnostics import export_report
+        if not self.db or not self.active_project_id:
+            messagebox.showinfo("Trial diagnostics","Open a project first to export its diagnostics.",parent=self)
+            return
+        destination=filedialog.asksaveasfilename(parent=self,title="Save local, privacy-safe trial diagnostics",
+                    initialfile="SerapeumAI-Trial-Diagnostics.zip",defaultextension=".zip",
+                    filetypes=[("ZIP report","*.zip")])
+        if not destination:
+            return
+        try:
+            export_report(self.db,self.active_project_id,self._intake_readiness,destination)
+        except Exception:
+            logger.exception("Trial diagnostics export failed")
+            messagebox.showerror("Trial diagnostics","Could not save the report. Choose a new writable filename.",parent=self)
+            return
+        messagebox.showinfo("Trial diagnostics","Saved locally. Project contents, file paths and chat text are excluded. Review the ZIP before sharing.",parent=self)
 
     def _dismiss_inspector(self, _event=None):
         if not self._inspector_open:
@@ -512,7 +544,10 @@ class MainApp(ctk.CTk):
         if self.inspector is not None:
             state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
             db = "Local project database" if self.db else "No project database mounted"
-            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
+            from src.infra.services.managed_runtime import session
+            active=session()
+            detail=("\n"+active.reason) if active is not None and not active.is_live() else ""
+            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nLocal assistant: {state}{detail}\nOptional: browse records, review sources or check processing.")
         self.btn_inspector.configure(fg_color=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
         desk = self.pages.get("dashboard")
         if desk:
@@ -569,6 +604,10 @@ class MainApp(ctk.CTk):
         anchor = "e" if self._shell_arabic else "w"
         self.workspace_title.configure(text=title, anchor=anchor)
         self.workspace_guide.configure(text=guide, anchor=anchor, justify="right" if self._shell_arabic else "left")
+        from src.infra.services.managed_runtime import session
+        active=session()
+        if active is not None:
+            project+="\n"+managed_assistant_caption(active.is_live(),active.reason,self._shell_arabic)
         self.workspace_caption.configure(text=project)
         self.workspace_language.configure(text="English" if self._shell_arabic else "العربية")
 
@@ -655,6 +694,7 @@ class MainApp(ctk.CTk):
 
         self._update_runtime_controls()
         self._refresh_inspector()
+        self._refresh_workspace_bar()
         logger.info("[MainApp] Runtime state %s - %s", status, message)
 
     def _apply_runtime_progress(self, payload):
@@ -922,7 +962,7 @@ class MainApp(ctk.CTk):
         chat = self.pages.get("chat")
         if chat:
             chat.refresh_project_chat_readiness()
-        candidates = [row for row in readiness.sources if row.state == "extracting"]
+        candidates = [row for row in readiness.sources if row.state in ("extracting","building_facts")]
         total = len(readiness.sources)
         prefix = (f"قراءة الملفات: {readiness.dispositioned}/{total}" if self._shell_arabic
                   else f"Intake: {readiness.dispositioned}/{total} files checked")
@@ -938,7 +978,7 @@ class MainApp(ctk.CTk):
         # bar and per-file details remain accessible while intake is paused.
         label = ("القراءة متوقفة" if self._shell_arabic else "Intake paused") if paused else f"{prefix} ({detail_hint})"
         self.lbl_intake.configure(text=label, anchor="e" if self._shell_arabic else "w",
-            fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready else "orange"))
+            fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready and all(r.state == "extracted" for r in readiness.sources) else "orange"))
         self.intake_progress.grid()
         self.intake_progress.stop()
         if readiness.enumerated:
@@ -947,6 +987,10 @@ class MainApp(ctk.CTk):
         else:
             self.intake_progress.configure(mode="indeterminate")
             self.intake_progress.start()
+        self._update_intake_files_dialog()
+        desk = self.pages.get("dashboard")
+        if desk:
+            desk.refresh_workspace_actions()
         if readiness.dispositioned < total:
             self._intake_progress_after = self._safe_after(900, self._refresh_intake_progress)
 
@@ -954,29 +998,58 @@ class MainApp(ctk.CTk):
         if not self.db:
             return
         ar = self._shell_arabic
+        if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
+            self._intake_files_dialog.lift()
+            self._update_intake_files_dialog()
+            return
         dlg = ctk.CTkToplevel(self)
+        self._intake_files_dialog = dlg
         dlg.title("حالة قراءة ملفات المشروع" if ar else "Project file intake")
         dlg.geometry(f"{min(700, dlg.winfo_screenwidth()-60)}x{min(480, dlg.winfo_screenheight()-120)}")
         dlg.transient(self)
         editor = ctk.CTkTextbox(dlg, wrap="word")
         editor.pack(fill="both", expand=True, padx=12, pady=12)
+        self._intake_files_editor = editor
+        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
+        self._update_intake_files_dialog()
+
+    def _update_intake_files_dialog(self):
+        if self._intake_files_dialog is None or not self._intake_files_dialog.winfo_exists():
+            return
+        ar = self._shell_arabic
+        editor = self._intake_files_editor
         readiness = self._intake_readiness
         labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تم الاستخراج",
                      "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
-                     "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة"}
+                     "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة",
+                     "building_facts":"جارٍ بناء الحقائق", "fact_review_required":"بناء الحقائق يحتاج مراجعة"}
         lines = []
         if readiness:
             for source in readiness.sources:
                 status = labels_ar[source.state] if ar else source.state.replace("_", " ")
-                pages = (f" ({source.observed_pages}/{source.total_pages})"
-                         if source.observed_pages is not None else "")
-                lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{pages}")
+                coverage=[]
+                if source.structure_unit=="DXF_LAYOUT_ENTITIES_VISITED":
+                    coverage.append((f"عناصر الرسم المقروءة {source.structure_observed}/{source.structure_expected}" if ar
+                                     else f"layout entities visited {source.structure_observed}/{source.structure_expected}"))
+                elif source.observed_pages is not None:
+                    coverage.append((f"الصفحات {source.observed_pages}/{source.total_pages}" if ar
+                                     else f"pages recorded {source.observed_pages}/{source.total_pages}"))
+                if source.record_count is not None:
+                    coverage.append((f"{source.record_count} سجل" if ar else f"{source.record_count} records"))
+                if source.provenance_field_fraction is not None:
+                    score=source.provenance_field_fraction*100
+                    coverage.append((f"حقول المصدر {score:.1f}%" if ar else f"source-field coverage {score:.1f}%"))
+                suffix=" ("+"; ".join(coverage)+")" if coverage else ""
+                lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{suffix}")
+            lines.append("اكتمال المحتوى غير مقاس إلا بمرجع مستقل." if ar else
+                         "Recorded pages/entities and source-field coverage are not measured content accuracy.")
         lines.extend((self._last_intake_result or {}).get("blocked", ()))
         if not lines:
             lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.")
+        editor.configure(state="normal")
+        editor.delete("1.0", "end")
         editor.insert("1.0", "\n".join(lines))
         editor.configure(state="disabled")
-        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
 
     def _show_intake_holds(self, _event=None):
         if not self.db:
@@ -1063,6 +1136,7 @@ class MainApp(ctk.CTk):
             if intake is not current_intake or arrived is not ticket:
                 continue
             self._intake_scan_ticket = None
+            previous_result = self._last_intake_result or {}
             self._last_intake_result = result
             # Schedule the next scan independently of view rendering, so a
             # transient widget/DB failure cannot stop background intake.
@@ -1076,7 +1150,9 @@ class MainApp(ctk.CTk):
                 self._safe_after_cancel(self._intake_progress_after)
                 self._intake_progress_after = None
             self._refresh_intake_progress()
-            if missing or blocked or failed:
+            if (missing or blocked or failed) and any(
+                sorted(previous_result.get(k, [])) != sorted(result[k]) for k in ("missing", "blocked", "failed")
+            ):
                 logger.warning("Intake holds: missing=%s blocked=%s failed=%s",
                                result["missing"], result["blocked"], result["failed"])
             if count:
@@ -1180,6 +1256,9 @@ class MainApp(ctk.CTk):
     def _reset_shell_state(self, for_shutdown: bool = False):
         if self.inspector is not None:
             self._close_inspector()
+        if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
+            self._intake_files_dialog.destroy()
+        self._intake_files_dialog = self._intake_files_editor = None
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None

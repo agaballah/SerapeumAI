@@ -11,11 +11,12 @@ import os
 import re
 import shutil
 import tempfile
+from src.infra.persistence.windows_paths import io_path
 
 
 def sha256_file(path):
     digest = hashlib.sha256()
-    with open(path, "rb") as stream:
+    with open(io_path(path), "rb") as stream:
         while data := stream.read(1024 * 1024):
             digest.update(data)
     return digest.hexdigest()
@@ -56,7 +57,7 @@ def capture_original(source, root, hash_file=sha256_file, expected_sha=None):
     try:
         with tempfile.NamedTemporaryFile(dir=staging, prefix=".capture-", delete=False) as out:
             temp = Path(out.name)
-            with source.open("rb") as inp:
+            with open(io_path(source), "rb") as inp:
                 # On Windows path stat and handle fstat can disagree on
                 # identity attributes, especially after a replacement. Compare
                 # observations from the same open handle, not different APIs.
@@ -72,7 +73,7 @@ def capture_original(source, root, hash_file=sha256_file, expected_sha=None):
         # Re-open the named path and check its actual bytes against the captured
         # copy. This detects replacement during capture even when Windows reports
         # different path/handle stat identities, or timestamps were restored.
-        with source.open("rb") as observed:
+        with open(io_path(source), "rb") as observed:
             verify_before = os.fstat(observed.fileno())
             verification = hashlib.sha256()
             while chunk := observed.read(1024 * 1024):

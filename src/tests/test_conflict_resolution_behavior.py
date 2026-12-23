@@ -29,16 +29,13 @@ from src.domain.intelligence.conflict_detector import (
 # ──────────────────────────────────────────────────────────────
 
 @pytest.fixture
-def tmp_db():
-    """Create a temporary database with all required tables."""
-    db_path = os.path.join(tempfile.gettempdir(), f"wp05a_test_{os.getpid()}.db")
-    if os.path.exists(db_path):
-        os.unlink(db_path)
-    db = DatabaseManager(db_path)
-    yield db
-    db.close_all_instances()
-    if os.path.exists(db_path):
-        os.unlink(db_path)
+def tmp_db(tmp_path):
+    """Use a unique canonical database for each independent test."""
+    db = DatabaseManager(str(tmp_path / ".serapeum"))
+    try:
+        yield db
+    finally:
+        db.close_all_connections()
 
 
 def _seed_facts(db: DatabaseManager, project_id: str = "proj-a") -> List[Dict]:
@@ -69,26 +66,33 @@ def _seed_facts(db: DatabaseManager, project_id: str = "proj-a") -> List[Dict]:
         ("fv-b", "file_2", "hash_b", 200, ".pdf", 2000, "D:/docs/drawing.pdf"),
     )
 
+    # Current projections are required by the product's revision-safe
+    # qualification; historical archive-only facts must not be trusted.
+    for fid,path,digest in (("file_1","D:/docs/spec.pdf","hash_a"),
+                            ("file_2","D:/docs/drawing.pdf","hash_b")):
+        db._exec("INSERT INTO documents(doc_id,project_id,abs_path,file_hash) VALUES(?,?,?,?)",
+                 (fid,project_id,path,digest))
+
     # facts (conflicting pair + non-conflicting)
     facts_data = [
         {
             "fact_id": "fact_a", "project_id": project_id, "fact_type": "bim.element",
             "subject_kind": "element", "subject_id": "WALL_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "fire_rating=120min",
+            "as_of_json": json.dumps({"file_version_id":"fv-a"}), "value_type": "json", "value_json": "fire_rating=120min",
             "status": "VALIDATED", "confidence": 0.95, "method_id": "ifc_extractor",
             "created_at": 1000, "updated_at": 1000,
         },
         {
             "fact_id": "fact_b", "project_id": project_id, "fact_type": "bim.element",
             "subject_kind": "element", "subject_id": "WALL_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "fire_rating=60min",
+            "as_of_json": json.dumps({"file_version_id":"fv-b"}), "value_type": "json", "value_json": "fire_rating=60min",
             "status": "VALIDATED", "confidence": 0.85, "method_id": "pdf_extractor",
             "created_at": 2000, "updated_at": 2000,
         },
         {
             "fact_id": "fact_c", "project_id": project_id, "fact_type": "schedule.activity",
             "subject_kind": "activity", "subject_id": "ACT_001",
-            "as_of_json": "{}", "value_type": "json", "value_json": "duration=14days",
+            "as_of_json": json.dumps({"file_version_id":"fv-a"}), "value_type": "json", "value_json": "duration=14days",
             "status": "VALIDATED", "confidence": 1.0, "method_id": "p6_extractor",
             "created_at": 3000, "updated_at": 3000,
         },
@@ -405,3 +409,90 @@ def test_different_value_facts_produce_conflict(tmp_db):
     ]
     conflicts = detect_and_store_conflicts(tmp_db, "p", fact_dicts)
     assert len(conflicts) == 1, "Different-value facts MUST produce a conflict"
+
+
+def test_resolution_does_not_supersede_other_conflict_or_accept_outside_member(tmp_db):
+    _seed_facts(tmp_db)
+    first=_make_fact_dicts_for_detector()
+    cid=detect_and_store_conflicts(tmp_db,"proj-a",first)[0]["conflict_id"]
+    tmp_db.execute("""INSERT INTO facts(fact_id,project_id,fact_type,subject_kind,subject_id,
+        as_of_json,value_type,value_json,status,confidence,method_id,created_at,updated_at)
+        VALUES('fact_d','proj-a','schedule.activity','activity','ACT_001',
+        '{}','json','duration=30days','VALIDATED',1.0,'p6_extractor',1,1)""")
+    tmp_db.commit()
+    second=[{"fact_id":fid,"project_id":"proj-a","fact_type":"schedule.activity",
+        "subject_kind":"activity","subject_id":"ACT_001","value":value,"status":"VALIDATED"}
+        for fid,value in (("fact_c","duration=14days"),("fact_d","duration=30days"))]
+    other=detect_and_store_conflicts(tmp_db,"proj-a",second)[0]["conflict_id"]
+    assert not tmp_db.resolve_conflict(cid,"fact_c","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["resolution"]=="UNRESOLVED"
+    assert tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["accepted_fact_id"]=="fact_a"
+    assert tmp_db.get_conflict_by_id(other)["resolution"]=="UNRESOLVED"
+    assert [r[0] for r in tmp_db.execute("SELECT status FROM facts WHERE fact_id IN ('fact_c','fact_d')")]==["VALIDATED","VALIDATED"]
+    # Rerun cannot erase the stored decision.
+    assert detect_and_store_conflicts(tmp_db,"proj-a",list(reversed(first)))==[]
+    record=tmp_db.get_conflict_by_id(cid)
+    assert (record["resolution"],record["accepted_fact_id"])==("RESOLVED","fact_a")
+    assert not tmp_db.resolve_conflict(cid,"fact_b","engineer")
+    assert len(tmp_db.get_project_conflicts("proj-a")[0]["values_parsed"])==2
+
+
+def test_conflicts_group_by_project_subject_kind_and_unit(tmp_db):
+    base={"project_id":"p","fact_type":"item","subject_id":"id","subject_kind":"element","unit":"mm","status":"VALIDATED"}
+    cases=[dict(base,fact_id="a",value=1),dict(base,fact_id="b",value=2,project_id="else"),
+           dict(base,fact_id="c",value=3,unit="m"),dict(base,fact_id="d",value=4,subject_kind="task")]
+    assert detect_and_store_conflicts(tmp_db,"p",cases)==[]
+
+
+def test_stale_or_certified_conflict_cannot_be_silently_resolved(tmp_db):
+    _seed_facts(tmp_db)
+    cid=detect_and_store_conflicts(tmp_db,"proj-a",_make_fact_dicts_for_detector())[0]["conflict_id"]
+    tmp_db.execute("UPDATE documents SET file_hash='new-revision' WHERE doc_id='file_2'")
+    tmp_db.commit()
+    assert not tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.get_conflict_by_id(cid)["resolution"]=="UNRESOLVED"
+    tmp_db.execute("UPDATE documents SET file_hash='hash_b' WHERE doc_id='file_2'")
+    tmp_db.execute("UPDATE facts SET status='HUMAN_CERTIFIED' WHERE fact_id='fact_b'")
+    tmp_db.commit()
+    assert not tmp_db.resolve_conflict(cid,"fact_a","engineer")
+    assert tmp_db.execute("SELECT status FROM facts WHERE fact_id='fact_b'").fetchone()[0]=="HUMAN_CERTIFIED"
+
+
+def test_mounted_conflict_never_selects_verified_or_missing_alternative(tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from src.tests.test_engineering_document_workflow import run_ingest
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.rag_service import RAGService
+    from src.infra.persistence.original_archive import resolve_archive
+    root=tmp_path/"project";root.mkdir()
+    a=root/"Spec.txt";a.write_text("Wall classification FIRE-A.",encoding="utf-8")
+    b=root/"Drawing.txt";b.write_text("Wall classification FIRE-B.",encoding="utf-8")
+    db=run_ingest(root,[a,b])
+    try:
+        versions=[]
+        for i,path in enumerate((a,b)):
+            v=db.execute("SELECT file_version_id,sha256,archive_relpath FROM file_versions WHERE source_path=?",(str(path),)).fetchone()
+            versions.append(tuple(v))
+            fid="conflict-"+str(i)
+            db.execute("""INSERT INTO facts(fact_id,project_id,fact_type,subject_kind,subject_id,status,domain,created_at,updated_at,value_type,as_of_json,method_id,value_json)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",(fid,"offline","bim.element","element","WALL-001","VALIDATED","BIM",db._ts(),db._ts(),"TEXT",json.dumps({"file_version_id":v[0]}),"test",json.dumps({"classification":"FIRE-"+("A" if i==0 else "B")})))
+            db.execute("INSERT INTO fact_inputs(fact_id,file_version_id,location_json,input_kind) VALUES (?,?,?,?)",(fid,v[0],'{"line":1}',"evidence"))
+        db.commit()
+        llm=MagicMock()
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db,None),global_db=None),job_manager=None)
+        query="Show BIM element information"
+        result=run_mounted_chat_query(c,query)
+        assert result["mode"]=="refused" and result["truth_authority"]=="UNRESOLVED_SOURCE_CONFLICT",result
+        assert result["output_classification"]["category"]=="UNRESOLVED"
+        assert "FIRE-A" in result["answer_presentation"]["main_answer_text"] and "FIRE-B" in result["answer_presentation"]["main_answer_text"]
+        assert versions[0][0] in result["answer"] and versions[1][0] in result["answer"]
+        assert result["answer_presentation"]["candidate_fact_suggestions"]==[] and not llm.chat.called
+        corrupt=resolve_archive(db.root_dir,versions[1][1],versions[1][2])
+        corrupt.write_bytes(b"controlled missing alternative")
+        result=run_mounted_chat_query(c,query)
+        assert result["mode"]=="refused" and "1 alternative(s) unavailable" in result["answer"],result
+        assert "FIRE-A" in result["answer"] and "FIRE-B" not in result["answer"]
+        assert not llm.chat.called and result["source_lanes"]["unresolved_conflicts"]==1
+    finally:db.close_all_connections()

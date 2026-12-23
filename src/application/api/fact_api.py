@@ -117,7 +117,7 @@ class FactQueryAPI:
         rows = self._query_certified_raw(
             f"SELECT * FROM facts WHERE fact_type=? AND subject_id=? "
             f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) "
-            + (self._current_document_fact_clause() if fact_type.startswith("document.") else self._current_source_fact_clause() if fact_type.startswith(("bim.","schedule.")) else "")
+            + (self._current_document_fact_clause() if fact_type.startswith("document.") else self._current_source_fact_clause() if fact_type.startswith(("bim.","schedule.","project.assertion.")) else "")
             + " ORDER BY created_at DESC LIMIT 1",
             (fact_type, subject_id),
         )
@@ -163,7 +163,7 @@ class FactQueryAPI:
                     params += (project_id,)
                 if req_type.startswith("document."):
                     sql += self._current_document_fact_clause()
-                elif req_type.startswith(("bim.","schedule.")):
+                elif req_type.startswith(("bim.","schedule.","project.assertion.")):
                     sql += self._current_source_fact_clause()
                 sql += " LIMIT 1"
 
@@ -470,7 +470,7 @@ class FactQueryAPI:
             # Explicit PDF file-version requests are distinct from logical
             # fact snapshots. Both must remain narrow; never fall back to the
             # entire project's trusted facts.
-            if str(fact_type).startswith(("document.","bim.","schedule.")):
+            if str(fact_type).startswith(("document.","bim.","schedule.","project.assertion.")):
                 scope = "SELECT fv.file_version_id FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=?"
                 args = [snapshot_id]
                 if project_id:
@@ -494,7 +494,9 @@ class FactQueryAPI:
                     sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
         elif str(fact_type).startswith("document."):
             sql += self._current_document_fact_clause()
-        elif str(fact_type).startswith(("bim.","schedule.")):
+        elif str(fact_type).startswith(("bim.","schedule.","project.assertion.")):
+            sql += self._current_source_fact_clause()
+        if snapshot_id and str(fact_type).startswith("project.assertion."):
             sql += self._current_source_fact_clause()
         if str(fact_type).startswith("document."):
             sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
@@ -509,7 +511,17 @@ class FactQueryAPI:
             JOIN documents d ON d.abs_path=fv.source_path AND d.file_hash=fv.sha256 AND d.project_id=fr.project_id
             WHERE fi.fact_id=facts.fact_id AND fr.project_id=facts.project_id
             AND json_extract(facts.as_of_json,'$.file_version_id')=fv.file_version_id
-        )"""
+        )
+        AND (facts.fact_type <> 'project.assertion.numeric' OR NOT EXISTS (
+            SELECT 1 FROM facts other
+            JOIN file_versions fv ON fv.file_version_id=json_extract(other.as_of_json,'$.file_version_id')
+            JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=other.project_id
+            JOIN documents d ON d.project_id=other.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
+            WHERE other.project_id=facts.project_id AND other.fact_type=facts.fact_type
+              AND other.subject_kind=facts.subject_kind AND other.subject_id=facts.subject_id
+              AND other.unit=facts.unit AND other.value_json<>facts.value_json
+              AND other.status IN ('CANDIDATE','VALIDATED','HUMAN_CERTIFIED')
+        ))"""
 
     @staticmethod
     def _current_document_fact_clause() -> str:

@@ -24,11 +24,17 @@ class FactRepository:
             raise ValueError(f"Unsupported fact status: {new_status}")
 
         existing = self.db.execute(
-            "SELECT fact_id FROM facts WHERE fact_id = ?",
+            "SELECT fact_id,project_id,fact_type,subject_id,unit FROM facts WHERE fact_id = ?",
             (fact_id,),
         ).fetchone()
         if not existing:
             return False
+
+        if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":
+            from src.application.services.fact_source_review import current_numeric_assertion_group
+            members=current_numeric_assertion_group(self.db,existing["project_id"],existing["subject_id"],existing["unit"])
+            if fact_id not in {m["fact_id"] for m in members} or len({m["value"] for m in members}) != 1:
+                return False
 
         self.db.execute(
             "UPDATE facts SET status = ?, updated_at = ? WHERE fact_id = ?",
@@ -64,7 +70,7 @@ class FactRepository:
                 if existing:
                     if existing["project_id"] != fact.project_id:
                         raise ValueError("Fact ID belongs to another project")
-                    reviewed = normalize_rejection_status(existing["status"]) in ("HUMAN_CERTIFIED", "REJECTED")
+                    reviewed = normalize_rejection_status(existing["status"]) in ("HUMAN_CERTIFIED", "REJECTED", "SUPERSEDED")
                     if reviewed:
                         def canonical(raw):
                             try:
@@ -207,10 +213,24 @@ class FactRepository:
     # CAD evidence queries — deterministic lookups for DXF-derived data
     # ──────────────────────────────────────────────────────────────────────
 
+    def _cad_version_in_project(self, project_id, file_version_id):
+        if not project_id or not file_version_id:
+            return False
+        mounted = getattr(self.db, "project_id", None)
+        if mounted and mounted != project_id:
+            return False
+        return self.db.execute(
+            "SELECT 1 FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id "
+            "WHERE fv.file_version_id=? AND fr.project_id=?",
+            (file_version_id, project_id)
+        ).fetchone() is not None
+
     def query_cad_layers(
         self, project_id: str, file_version_id: str
     ) -> List[Dict[str, Any]]:
         """Return all layer records for a file version, with entity counts."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return []
         rows = self.db.execute(
             """
             SELECT l.layer_name, l.color, l.linetype, l.frozen, l.locked, l.on_flag,
@@ -232,6 +252,8 @@ class FactRepository:
         self, project_id: str, file_version_id: str, entity_type: str
     ) -> int:
         """Return count of entities of a given type on a file version."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return 0
         row = self.db.execute(
             """
             SELECT COUNT(*) AS cnt FROM cad_entities
@@ -245,6 +267,8 @@ class FactRepository:
         self, project_id: str, file_version_id: str, layer_name: str
     ) -> int:
         """Return count of entities on a given layer."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return 0
         row = self.db.execute(
             """
             SELECT COUNT(*) AS cnt FROM cad_entities
@@ -258,6 +282,8 @@ class FactRepository:
         self, project_id: str, file_version_id: str, layer_name: str
     ) -> List[Dict[str, Any]]:
         """Return INSERT entities on a specific layer (for counting/retrieval)."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return []
         rows = self.db.execute(
             """
             SELECT handle, raw_json FROM cad_entities
@@ -280,38 +306,73 @@ class FactRepository:
         self, project_id: str, file_version_id: str
     ) -> List[Dict[str, Any]]:
         """Return all TEXT/MTEXT annotations for a file version."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return []
         rows = self.db.execute(
             """
             SELECT handle, entity_type, layer, text_content, x, y, z,
-                   rotation_deg, height, source_file
+                   rotation_deg, height, source_file, raw_json
             FROM cad_text_annotations
             WHERE file_version_id = ?
             ORDER BY handle
             """,
             (file_version_id,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        result=[]
+        for row in rows:
+            item=dict(row)
+            try:
+                raw=json.loads(item.pop("raw_json") or "{}")
+                if not isinstance(raw,dict):raw={}
+            except (ValueError,TypeError):
+                raw={}
+            item["raw_text"]=raw.get("raw_text",item["text_content"])
+            item["plain_text"]=raw.get("plain_text",item["text_content"])
+            result.append(item)
+        return result
 
     def list_cad_dimensions(
         self, project_id: str, file_version_id: str
     ) -> List[Dict[str, Any]]:
         """Return all dimension records for a file version."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return []
         rows = self.db.execute(
             """
             SELECT handle, layer, dimension_type, measurement,
-                   text_override, dimstyle
+                   text_override, dimstyle, raw_json
             FROM cad_dimensions
             WHERE file_version_id = ?
             ORDER BY handle
             """,
             (file_version_id,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        out = []
+        for row in rows:
+            item = dict(row)
+            try:
+                raw = json.loads(item.pop("raw_json") or "{}")
+                if not isinstance(raw, dict):
+                    raw = {}
+            except (ValueError, TypeError):
+                raw = {}
+            item.update({k: raw.get(k) for k in ("measurement_status", "source_recorded_measurement",
+                "geometry_derived_measurement", "measurement_unit")})
+            if item["measurement_status"] not in ("SOURCE_AND_GEOMETRY_AGREE", "SOURCE_RECORDED_ONLY",
+                    "GEOMETRY_DERIVED_ONLY", "SOURCE_GEOMETRY_CONFLICT_HOLD", "SCALAR_UNAVAILABLE"):
+                item["measurement_status"] = "LEGACY_DIMENSION_REEXTRACTION_REQUIRED"
+                item["measurement"] = None
+            elif item["measurement_status"] in ("SOURCE_GEOMETRY_CONFLICT_HOLD","SCALAR_UNAVAILABLE"):
+                item["measurement"] = None
+            out.append(item)
+        return out
 
     def get_cad_drawing_summary(
         self, project_id: str, file_version_id: str
     ) -> Optional[Dict[str, Any]]:
         """Return the drawing-level metadata summary."""
+        if not self._cad_version_in_project(project_id, file_version_id):
+            return None
         row = self.db.execute(
             """
             SELECT drawing_version, modelspace_entity_count, layer_count,

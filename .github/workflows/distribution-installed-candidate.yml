@@ -16,6 +16,7 @@ jobs:
       DISTRIBUTION_AUDIT: 'false'
       DISTRIBUTION_INPUT_LOCK: 'true'
       COMBINED_MANAGED: 'true'
+      SERAPEUM_EXPECT_MANAGED_MODEL: 'Qwen3.5-9B-Q4_K_M.gguf'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -247,8 +248,8 @@ jobs:
       - uses: actions/cache/restore@v4
         if: env.COMBINED_MANAGED == 'true'
         with:
-          path: ${{ runner.temp }}/qwen2.5-1.5b-instruct-q4_k_m.gguf
-          key: qwen25-15b-q4km-6a1a2eb6d156
+          path: ${{ runner.temp }}/Qwen3.5-9B-Q4_K_M.gguf
+          key: qwen35-9b-q4km-cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13
       - name: Stage exact existing app-owned CPU runtime and model
         if: env.COMBINED_MANAGED == 'true'
         shell: pwsh
@@ -256,12 +257,12 @@ jobs:
           $zip=Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
           curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
           if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime unavailable' }
-          $model=Join-Path $env:RUNNER_TEMP 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
+          $model=Join-Path $env:RUNNER_TEMP 'Qwen3.5-9B-Q4_K_M.gguf'
           if (!(Test-Path $model)) {
-            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf' -o $model
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/d9006465af6fc714af653e381fbfa55ead5af84b/Qwen3.5-9B-Q4_K_M.gguf' -o $model
             if ($LASTEXITCODE -ne 0) { throw 'Pinned internal model unavailable' }
           }
-          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/managed-runtime-candidate/qwen-LICENSE staging-runtime
+          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/qwen35-9b-candidate/qwen-LICENSE staging-runtime --profile qwen35-9b --quantization-notice packaging/third_party/qwen35-9b-candidate/quantization-README.md --link-model
           if ($LASTEXITCODE -ne 0) { throw 'Exact runtime staging failed' }
       - name: Stage, install and verify the exact candidate notices
         if: env.DISTRIBUTION_AUDIT != 'true'
@@ -281,7 +282,13 @@ jobs:
           if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' } }
           $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'
           $nsisArgs=@("/DAPP_STAGE=$app","/DOCR_STAGE=$ocr","/DOUTPUT_EXE=$setup","/DPACKAGE_TAG=ocr-notice-test")
-          if ($env:COMBINED_MANAGED -eq 'true') { $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path) }
+          if ($env:COMBINED_MANAGED -eq 'true') {
+            $model=Join-Path $env:RUNNER_TEMP $env:SERAPEUM_EXPECT_MANAGED_MODEL
+            $sha='cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13'
+            if ((Get-FileHash $model).Hash -ne $sha) { throw 'Exact offline companion model missing/changed' }
+            $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path)
+            $nsisArgs+=("/DEXTERNAL_MODEL_NAME="+$env:SERAPEUM_EXPECT_MANAGED_MODEL,"/DEXTERNAL_MODEL_SHA256=$sha","/DEXTERNAL_MODEL_BYTES="+(Get-Item $model).Length)
+          }
           & $nsis @nsisArgs packaging/SerapeumAI_Offline_Setup.nsi
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $setup)) { throw 'Hosted installer build failed' }
           $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
@@ -309,6 +316,8 @@ jobs:
           if ($env:COMBINED_MANAGED -eq 'true') {
             py -3.12 scripts/verify_combined_managed_payload.py $app $ocr staging-runtime $dest $setup evidence/combined-managed-payload.json
             if ($LASTEXITCODE -ne 0) { throw 'Full installed exact payload verification failed' }
+            $selected=Join-Path $dest "managed_runtime/$env:SERAPEUM_EXPECT_MANAGED_MODEL"
+            if (!(Test-Path $selected) -or (Get-FileHash $selected -Algorithm SHA256).Hash -ne 'cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13') { throw 'Installed selected coordinator asset differs from expected profile' }
           }
           $ocr=$installed
           Add-Type -AssemblyName System.Drawing

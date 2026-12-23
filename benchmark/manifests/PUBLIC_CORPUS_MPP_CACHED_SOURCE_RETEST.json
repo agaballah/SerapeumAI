@@ -1,0 +1,316 @@
+{
+  "scope": "Pinned MPXJ pre-writer cache; restored sidecar hashes verified. Explicit zero cache values retained. Current MPXJ total slack not stored in cache, do not promote computed getter. Original companion DurationFormat 53 is null per Microsoft specification; writer display choices are not original format equality.",
+  "results": [
+    {
+      "file": "calendar-calendars.mpp",
+      "source_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+      "reference": "calendar-calendars.xml",
+      "reference_sha256": "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
+      "cache_record_count": 1,
+      "cache_archive_sha256": "2fd731b746e0405367a38321a3f0c30a3d8de4b3858e005af77bbf652ef0b13d",
+      "slack_fields": {
+        "total_slack": {
+          "expected": 0,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 0
+        },
+        "free_slack": {
+          "expected": 0,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 0
+        },
+        "start_slack": {
+          "expected": 0,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 0
+        },
+        "finish_slack": {
+          "expected": 0,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 0
+        }
+      },
+      "companion_duration_format_null_count": 0,
+      "companion_duration_format_task_count": 0,
+      "cached_duration_observations": 0,
+      "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+    },
+    {
+      "file": "task-durations.mpp",
+      "source_sha256": "801206e2b5976faf411e7b5de3bb829d105fddf79579417a793176b0055513a3",
+      "reference": "task-durations.xml",
+      "reference_sha256": "acbcd44d9a159a8b7f931b5cb4e476873f879ad5c489ef5754f8a7f25efc1cea",
+      "cache_record_count": 111,
+      "cache_archive_sha256": "3576585d7398f01a08ab8e2e12140a604dbfa79daedaa8054f6e1860c3a5dad5",
+      "slack_fields": {
+        "total_slack": {
+          "expected": 110,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 110
+        },
+        "free_slack": {
+          "expected": 110,
+          "observed": 110,
+          "matching": 110,
+          "unknown": 0
+        },
+        "start_slack": {
+          "expected": 110,
+          "observed": 110,
+          "matching": 110,
+          "unknown": 0
+        },
+        "finish_slack": {
+          "expected": 110,
+          "observed": 110,
+          "matching": 110,
+          "unknown": 0
+        }
+      },
+      "companion_duration_format_null_count": 110,
+      "companion_duration_format_task_count": 110,
+      "cached_duration_observations": 110,
+      "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+    },
+    {
+      "file": "task-links-modern-variant.mpp",
+      "source_sha256": "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
+      "reference": "task-links.xml",
+      "reference_sha256": "0f62aee93bf52df56b0726151b7e9cfa973fe9f2fcf77b89f52e6dbe81bc7c2d",
+      "cache_record_count": 17,
+      "cache_archive_sha256": "267b86b42a1b4debec3e84a1e4cb8c9e6994f1098395b89e50e68b7e7be905b9",
+      "slack_fields": {
+        "total_slack": {
+          "expected": 16,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 16
+        },
+        "free_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 16,
+          "unknown": 0
+        },
+        "start_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 14,
+          "unknown": 0
+        },
+        "finish_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 14,
+          "unknown": 0
+        }
+      },
+      "companion_duration_format_null_count": 16,
+      "companion_duration_format_task_count": 16,
+      "cached_duration_observations": 16,
+      "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+    },
+    {
+      "file": "task-links.mpp",
+      "source_sha256": "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
+      "reference": "task-links.xml",
+      "reference_sha256": "0f62aee93bf52df56b0726151b7e9cfa973fe9f2fcf77b89f52e6dbe81bc7c2d",
+      "cache_record_count": 17,
+      "cache_archive_sha256": "8be1735812bcbba48a6675391ba625c694e988f6691e073093345f236887ab87",
+      "slack_fields": {
+        "total_slack": {
+          "expected": 16,
+          "observed": 0,
+          "matching": 0,
+          "unknown": 16
+        },
+        "free_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 16,
+          "unknown": 0
+        },
+        "start_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 16,
+          "unknown": 0
+        },
+        "finish_slack": {
+          "expected": 16,
+          "observed": 16,
+          "matching": 16,
+          "unknown": 0
+        }
+      },
+      "companion_duration_format_null_count": 16,
+      "companion_duration_format_task_count": 16,
+      "cached_duration_observations": 16,
+      "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+    }
+  ],
+  "windows_receipt": {
+    "run_id": 51372402978,
+    "artifact_id": 17678774952,
+    "artifact_sha256": "c62bf8e2f8837c92ac1e28930737e7ef6313c544a733fd8bde775c9ec1737a58",
+    "results": [
+      {
+        "file": "calendar-calendars.mpp",
+        "source_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+        "reference": "calendar-calendars.xml",
+        "reference_sha256": "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
+        "cache_record_count": 1,
+        "cache_archive_sha256": "86c00c3fe2237d7f6ceb7d411c87fb470756e1841377abae320db604b0db88ba",
+        "slack_fields": {
+          "total_slack": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 0
+          },
+          "free_slack": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 0
+          },
+          "start_slack": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 0
+          },
+          "finish_slack": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 0
+          }
+        },
+        "companion_duration_format_null_count": 0,
+        "companion_duration_format_task_count": 0,
+        "cached_duration_observations": 0,
+        "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+      },
+      {
+        "file": "task-durations.mpp",
+        "source_sha256": "801206e2b5976faf411e7b5de3bb829d105fddf79579417a793176b0055513a3",
+        "reference": "task-durations.xml",
+        "reference_sha256": "acbcd44d9a159a8b7f931b5cb4e476873f879ad5c489ef5754f8a7f25efc1cea",
+        "cache_record_count": 111,
+        "cache_archive_sha256": "3576585d7398f01a08ab8e2e12140a604dbfa79daedaa8054f6e1860c3a5dad5",
+        "slack_fields": {
+          "total_slack": {
+            "expected": 110,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 110
+          },
+          "free_slack": {
+            "expected": 110,
+            "observed": 110,
+            "matching": 110,
+            "unknown": 0
+          },
+          "start_slack": {
+            "expected": 110,
+            "observed": 110,
+            "matching": 110,
+            "unknown": 0
+          },
+          "finish_slack": {
+            "expected": 110,
+            "observed": 110,
+            "matching": 110,
+            "unknown": 0
+          }
+        },
+        "companion_duration_format_null_count": 110,
+        "companion_duration_format_task_count": 110,
+        "cached_duration_observations": 110,
+        "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+      },
+      {
+        "file": "task-links-modern-variant.mpp",
+        "source_sha256": "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
+        "reference": "task-links.xml",
+        "reference_sha256": "0f62aee93bf52df56b0726151b7e9cfa973fe9f2fcf77b89f52e6dbe81bc7c2d",
+        "cache_record_count": 17,
+        "cache_archive_sha256": "7becbe006b48c0035077930ac9bdd570f4ec3b76ef98ed4027757847026f72d6",
+        "slack_fields": {
+          "total_slack": {
+            "expected": 16,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 16
+          },
+          "free_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16,
+            "unknown": 0
+          },
+          "start_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 14,
+            "unknown": 0
+          },
+          "finish_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 14,
+            "unknown": 0
+          }
+        },
+        "companion_duration_format_null_count": 16,
+        "companion_duration_format_task_count": 16,
+        "cached_duration_observations": 16,
+        "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+      },
+      {
+        "file": "task-links.mpp",
+        "source_sha256": "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
+        "reference": "task-links.xml",
+        "reference_sha256": "0f62aee93bf52df56b0726151b7e9cfa973fe9f2fcf77b89f52e6dbe81bc7c2d",
+        "cache_record_count": 17,
+        "cache_archive_sha256": "93ad36d5607f84223d43915d0ec89e0aa1188126d550f33a646784e39f8920a3",
+        "slack_fields": {
+          "total_slack": {
+            "expected": 16,
+            "observed": 0,
+            "matching": 0,
+            "unknown": 16
+          },
+          "free_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16,
+            "unknown": 0
+          },
+          "start_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16,
+            "unknown": 0
+          },
+          "finish_slack": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16,
+            "unknown": 0
+          }
+        },
+        "companion_duration_format_null_count": 16,
+        "companion_duration_format_task_count": 16,
+        "cached_duration_observations": 16,
+        "scope": "MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM."
+      }
+    ]
+  }
+}

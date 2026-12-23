@@ -1,12 +1,11 @@
 """Read optional PDF viewport declarations. They are not verified scales."""
 import math
-import re
+from src.engine.extractors.pdf_written_anchor import NTS, NO_SCALE
 
 from pypdf.generic import ArrayObject, DictionaryObject, TextStringObject
 
 MAX_VIEWPORTS = 32
 SCHEMA = "pdf-rectilinear-viewport/v1"
-NTS = re.compile(r"\bN\s*\.?\s*T\s*\.?\s*S\b|NOT\s+TO\s+SCALE", re.I)
 
 
 def _bounded_text(obj, key):
@@ -59,7 +58,7 @@ def read_viewport_declarations(page):
                 if isinstance(measure, DictionaryObject):
                     view["measure_subtype"] = str(measure.get("/Subtype", "/RL"))[:32]
                     view["declared_ratio"] = _bounded_text(measure, "/R")
-                if NTS.search(view["name"]) or NTS.search(view.get("declared_ratio", "")):
+                if NTS.search(view["name"]) or NTS.search(view.get("declared_ratio", "")) or NO_SCALE.search(view["name"]) or NO_SCALE.search(view.get("declared_ratio", "")):
                     view["reason"] = "EXPLICIT_NOT_TO_SCALE"
                 elif not isinstance(measure, DictionaryObject):
                     view["reason"] = "MEASURE_DICTIONARY_MISSING"

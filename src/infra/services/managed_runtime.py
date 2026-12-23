@@ -1,6 +1,7 @@
 """Application-owned, pinned offline CPU runtime candidate.
 
-This is an internal installation test model, not a trained engineering model.
+Supports exact legacy trial and selected coordinator kit profiles; neither
+is an independent engineering authority or automatically downloaded.
 No discovery/download, external provider, user account or system mutation. The
 installer marker makes missing or altered assets fail closed to local review.
 """
@@ -13,10 +14,15 @@ import secrets
 import socket
 import subprocess
 import time
+import tempfile
 
 RUNTIME_ZIP_SHA="60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f"
 MODEL_NAME="qwen2.5-1.5b-instruct-q4_k_m.gguf"
 MODEL_SHA="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+SELECTED_MODEL_NAME="Qwen3.5-9B-Q4_K_M.gguf"
+SELECTED_MODEL_SHA="cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
+SELECTED_MODEL_LICENSE_SHA="bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+SELECTED_QUANT_NOTICE_SHA="96c83488a77028fe35234a401cb6166102701e3ae4593d692e7ec5f53eb5a6a9"
 ALIAS="serapeum-managed-offline-candidate"
 MARKER="managed-runtime.required"
 RUNTIME_DIR="managed_runtime"
@@ -68,17 +74,46 @@ def _verify_file(root,relative,digest):
     return path
 
 
+def model_profile(name):
+    """Only exact app-owned kit profiles; no project-controlled model paths."""
+    if name==MODEL_NAME:
+        return {"name":MODEL_NAME,"sha":MODEL_SHA,"notices":dict(LICENSE_PINS),
+                "context":3072,"min_available_gib":3,"extra_args":[]}
+    if name==SELECTED_MODEL_NAME:
+        return {"name":SELECTED_MODEL_NAME,"sha":SELECTED_MODEL_SHA,
+                "notices":{"llama-LICENSE":LICENSE_PINS["llama-LICENSE"],"qwen-LICENSE":SELECTED_MODEL_LICENSE_SHA,
+                           "quantization-README.md":SELECTED_QUANT_NOTICE_SHA},
+                # 9.04 GiB runtime peak on hosted CPU at 8192 context;
+                # 11 GiB available startup floor is conservative, not a
+                # physical laptop or continuous whole-process guarantee.
+                "context":8192,"min_available_gib":11,"extra_args":["--reasoning","off"]}
+    raise ValueError("Unrecognized app-owned offline model.")
+
+
 def verify_payload(root):
-    """Verify pinned runtime, model and notices before any child is started."""
+    """Verify one exact pinned runtime, model and notices before any child."""
     root=Path(root)
     if not root.is_dir() or root.is_symlink():
         raise ValueError("Verified local runtime payload is missing.")
-    expected=set(RUNTIME_PINS)|set(LICENSE_PINS)|{MODEL_NAME}
-    if {p.name for p in root.iterdir()}!=expected:
+    names={p.name for p in root.iterdir()}
+    models=names & {MODEL_NAME,SELECTED_MODEL_NAME}
+    if len(models)!=1:
         raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
-    for name,digest in {**RUNTIME_PINS,**LICENSE_PINS,MODEL_NAME:MODEL_SHA}.items():
+    profile=model_profile(models.pop())
+    pins={**RUNTIME_PINS,**profile["notices"],profile["name"]:profile["sha"]}
+    if names!=set(pins):
+        raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
+    for name,digest in pins.items():
         _verify_file(root,name,digest)
-    return root/"llama-server.exe",root/MODEL_NAME
+    return root/"llama-server.exe",root/profile["name"]
+
+
+def require_memory_headroom(profile):
+    import psutil
+    minimum=profile["min_available_gib"]
+    available=psutil.virtual_memory().available/(1024**3)
+    if available<minimum:
+        raise ValueError(f"Not enough available RAM for the local assistant ({available:.1f} GiB available; {minimum} GiB startup minimum). Local document review is available. Close other applications and restart SerapeumAI to retry.")
 
 
 class ManagedRuntime:
@@ -89,6 +124,8 @@ class ManagedRuntime:
         self.token=None
         self.reason="Offline runtime not started."
         self.ready=False
+        self.context_tokens=3072
+        self._private_temp=None
 
     def start(self,timeout=120):
         from src.infra.services.local_http import local_get
@@ -96,19 +133,24 @@ class ManagedRuntime:
             exe,model=verify_payload(self.root/RUNTIME_DIR)
             if os.name!="nt":
                 raise ValueError("The pinned CPU payload is Windows-only.")
+            profile=model_profile(model.name)
+            require_memory_headroom(profile)
+            self.context_tokens=profile["context"]
             with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as sock:
                 sock.bind(("127.0.0.1",0))
                 port=sock.getsockname()[1]
             self.url=f"http://127.0.0.1:{port}"
             self.token=secrets.token_urlsafe(32)
-            # Do not inherit any LLAMA_ARG_* from a workstation or an external
-            # runtime configuration; retain only the app-local/system DLL path.
-            env={k:v for k,v in os.environ.items() if not k.upper().startswith("LLAMA_")}
-            system=env.get("SystemRoot",r"C:\Windows")
-            env["PATH"]=os.pathsep.join([str(exe.parent),str(self.root/"_internal"),str(Path(system)/"System32"),system])
+            # Private process environment: no inherited credentials,
+            # runtime options or user caches. No download or external provider.
+            from src.infra.services.reader_process_environment import reader_environment
+            self._private_temp=tempfile.TemporaryDirectory(prefix="serapeum-local-runtime-")
+            env=reader_environment(exe,self._private_temp.name)
+            paths=env["PATH"].split(os.pathsep)
+            env["PATH"]=os.pathsep.join([paths[0],str(self.root/"_internal"),*paths[1:]])
             env.update(LLAMA_API_KEY=self.token,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1")
             self.process=subprocess.Popen([str(exe),"-m",str(model),"--alias",ALIAS,
-                "--host","127.0.0.1","--port",str(port),"--no-webui","-ngl","0","-c","3072","-t","4"],
+                "--host","127.0.0.1","--port",str(port),"--no-webui","-ngl","0","-c",str(self.context_tokens),"-t","4",*profile["extra_args"]],
                 cwd=str(exe.parent),env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             deadline=time.monotonic()+timeout
@@ -126,7 +168,7 @@ class ManagedRuntime:
                             protected=response.status_code in (401,403)
                         if aliases==[ALIAS] and protected:
                             self.ready=True
-                            self.reason="App-owned local CPU runtime ready (candidate model)."
+                            self.reason=f"App-owned local CPU runtime ready ({model.name})."
                             return
                         raise ValueError("Local runtime identity or authentication check failed.")
                 except (OSError,TimeoutError):
@@ -157,6 +199,10 @@ class ManagedRuntime:
                 proc.wait(timeout=5)
         self.process=None
         self.token=None
+        if self._private_temp is not None:
+            try:self._private_temp.cleanup()
+            except OSError:pass # Do not obscure the recorded runtime hold.
+            self._private_temp=None
 
 
 _SESSION=None
@@ -194,7 +240,7 @@ def apply_config(config):
         lm.update(enabled=True,url=active.url,autostart_server=False,autostart_confirmed=False,
                   tokens={})
         models=dict(out.get("models") or {})
-        models["n_ctx"]=3072
+        models["n_ctx"]=active.context_tokens
         models["auto_select"]={"enabled":False}
         for role in ("chat","analysis","universal","summarization","vision"):
             models[role]={"backend":"lm_studio","model":ALIAS}

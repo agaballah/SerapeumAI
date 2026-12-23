@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 DGNExtractor — BaseExtractor wrapper for .dgn (MicroStation) files.
 
@@ -30,7 +30,7 @@ class DGNExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.2.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -54,7 +54,7 @@ class DGNExtractor(BaseExtractor):
             update_stage("INITIALIZING", "Loading DGN processor", source_path=source_path)
 
             from src.document_processing.ezdgn_reader import read_dgn
-            native_meta = read_dgn(source_path)
+            native_meta = read_dgn(source_path, include_records=True)
             result = {"status": native_meta.get("status", "hold"), "meta": native_meta}
 
             status = result.get("status", "unknown")
@@ -78,6 +78,18 @@ class DGNExtractor(BaseExtractor):
             update_stage("EXTRACTING_TEXT", f"DGN status={status}, xrefs={len(xrefs)}")
 
             records: List[Dict[str, Any]] = []
+            # Native decoded records are review-only, separate from certified
+            # CAD/BIM projections or facts. The historical hash column is
+            # bound to the original source here, not a nonexistent derivative.
+            decoded=native_meta.pop("decoded_records",[])
+            if context.get("run_id"):
+                digest=native_meta.get("source_sha256")
+                for ordinal,item in enumerate(decoded):
+                    records.append({"type":"native_reader_record","data":{
+                        "run_id":context["run_id"],"ordinal":ordinal,
+                        "native_or_derivative_id":item["identifier"],"record_type":item["type"],
+                        "raw":item["raw"],"derivative_sha256":digest}})
+
 
             update_stage("FINALIZING", "DGN extraction complete")
 
@@ -94,7 +106,15 @@ class DGNExtractor(BaseExtractor):
                     "file_name": file_name,
                     "file_size": self._safe_size(source_path),
                     "native_ezdgn": native_meta,
-                    "partial": status != "read_only",
+                    "partial": True,
+                    "native_reader_status":"NATIVE_REVIEW_ONLY" if records else "ARCHIVE_OR_SUMMARY_ONLY",
+                    "raw_record_count":len(records),
+                    "source_record_hash_kind":"ORIGINAL_SHA256",
+                    "native_inventory_version":native_meta.get("native_inventory_version",1),
+                    "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
+                       ([f"{native_meta['unsupported_count']} native object records remain uninterpreted; raw bytes only."]
+                        if native_meta.get("unsupported_count") else [])+
+                       ([native_meta["decoded_record_hold"]] if native_meta.get("decoded_record_hold") else []),
                     "review_only": True,
                 },
                 success=True,

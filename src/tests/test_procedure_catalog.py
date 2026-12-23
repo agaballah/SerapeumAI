@@ -9,7 +9,7 @@ from src.application.services.engineering_context import set_engineering_context
 from src.application.services.procedure_catalog import adopt,status,resolve_reference_roles,PROCEDURES,POLICY_TARGETS
 
 
-def test_project_policy_and_all_five_method_bindings(tmp_path):
+def test_project_policy_and_all_method_bindings(tmp_path):
     project=DatabaseManager(str(tmp_path/"project"),project_id="A")
     project.upsert_project(project_id="A",name="A",root=str(tmp_path))
     global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
@@ -66,9 +66,9 @@ def test_project_policy_and_all_five_method_bindings(tmp_path):
         project.close_all_connections()
         project=DatabaseManager(str(tmp_path/"project"),project_id="A")
         assert status(project,global_db,"A","U03")["state"]=="HOLD"
-        assert project.execute("SELECT COUNT(*) FROM engineering_procedure_bindings").fetchone()[0]==8
+        assert project.execute("SELECT COUNT(*) FROM engineering_procedure_bindings").fetchone()[0]==len(PROCEDURES)+3
         assert project.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
-        print("PROCEDURE_BINDING: 5 internal templates, ethics/practice/method exact sources, no unapproved/wrong type, revision and context holds, persisted history")
+        print("PROCEDURE_BINDING: all internal templates, ethics/practice/method exact sources, no unapproved/wrong type, revision and context holds, persisted history")
     finally:
         project.close_all_connections()
         global_db.close_all_connections()
@@ -149,3 +149,106 @@ def test_fhwa_fp24_errata_succeeds_original_source_without_silent_governance(tmp
         print("FHWA_FP24_ERRATA_SUCCESSION: original archived; 2026-10-16 errata explicitly selected; old binding held, new binding review-only")
     finally:
         project.close_all_connections(); global_db.close_all_connections()
+
+
+def test_five_mounted_journeys_bound_methods_and_currentness(tmp_path):
+    """One mounted project, five ordinary requests, one selected reference DB."""
+    import json
+    from src.tests.test_engineering_document_workflow import run_ingest,replace
+    from src.tests.test_engineering_boq_workflow import write_plan,write_boq
+    from src.tests.test_p6_relation_fidelity import XER_WITH_PARALLEL_RELATIONS
+    from src.tests.test_engineering_quantity_workflow import Planner
+    from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
+    from src.application.services.rag_service import RAGService
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    from src.application.services.engineering_review_state import saved_review_currentness
+    from src.application.services.engineering_dossier import export_engineering_dossier
+    from src.compliance.standards_db import StandardsDatabase
+    project_root=tmp_path/"project";project_root.mkdir()
+    def write(name,text):
+        p=project_root/name;p.write_text(text,encoding="utf-8");return p
+    concrete=write("Concrete.txt","Concrete strength requirement: 25 MPa.")
+    revision=write("Revision.txt","Access description: Old access.")
+    room=write("plant_room.txt","Plant room length: 4 m. width: 3000 mm. height: 2.5 m.")
+    spec=write("Spec.txt","ITEM A1: Ceramic tile finish")
+    plan=project_root/"Plan.dxf";write_plan(plan)
+    boq=project_root/"Issued.xlsx";write_boq(boq)
+    schedule=write("Programme.xer",XER_WITH_PARALLEL_RELATIONS)
+    db=run_ingest(project_root,[concrete,revision,room,spec,plan,boq,schedule])
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    manager=ReferenceManager(db);chosen=manager.create_set("Selected",meta={"project_id":"offline"})
+    standards=StandardsDatabase(global_db.db_path)
+    def pin(code,kind,text,edition="1"):
+        path=tmp_path/(code+edition+".txt");path.write_text(text,encoding="utf-8")
+        sid=standards.import_reference_document(path,code=code,edition=edition,region="Test",publisher="Synthetic scope",
+            source_type=kind,share_confirmed=True)["standard_id"]
+        manager.pin_standard("offline",chosen["id"],global_db,sid)
+        loc=global_db.execute("SELECT path FROM clauses WHERE standard_id=?",(sid,)).fetchone()[0]
+        return sid,loc
+    def bind(target,ref):
+        return adopt(db,global_db,"offline",target,*ref,reason="Synthetic method binding for mounted regression",confirmed=True)
+    class ScopedPlanner(Planner):
+        def chat_json(self,*,user,**kwargs):
+            data=json.loads(user)
+            if "project_choices" in data:
+                return {"project_token":next(k for k,v in data["project_choices"].items() if "Concrete strength requirement: 25 MPa" in v["text"]),"reference_token":"R1"}
+            return super().chat_json(user=user,**kwargs)
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Five-journey fixture")
+        replace(db,revision,"Access description: New access.")
+        bind("ETHICS",pin("ETHICS","ETHICS","Disclose uncertainty and do not certify."))
+        bind("PRACTICE",pin("PRACTICE","PRACTICE","Use exact current originals, source evidence and review."))
+        code=pin("CODE","CODE","Concrete strength requirement: 35 MPa.")
+        methods={}
+        for journey,method in (("U01","Compare exact requirements and report unresolved differences."),
+                               ("U02","Compare exact revisions and retain prior/current native text."),
+                               ("U03","Room volume = length times width times height."),
+                               ("U04","Measure native item area and compare exact issued item and units."),
+                               ("U05","Review recorded tasks, dependencies and calendar evidence.")):
+            ref=pin(journey,"TECHNIQUE",method)
+            methods[journey]=bind(journey,ref)
+        c=SimpleNamespace(active_project_id="offline",db=db,global_db=global_db,
+            orchestrator=AgentOrchestrator(db=db,llm=ScopedPlanner(),rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
+        cases=[
+          ("U01","What does the project specification and selected code say about concrete strength?",{"standard_id":code[0],"path":code[1]},0),
+          ("U02","What changed from the previous version of Revision.txt?",None,0),
+          ("U03","Calculate the room volume for the plant room.",None,4),
+          ("U04","Review the BOQ in Issued.xlsx against Plan.dxf and Spec.txt",None,5),
+          ("U05","Review the current programme and tell me what needs attention",None,0)]
+        works={}
+        for journey,request,reference,calls in cases:
+            response=run_mounted_chat_query(c,request,governing_reference=reference)
+            assert response.get("engineering_work_run"),response
+            w=response["engineering_work_run"];e=w["request_envelope"]
+            assert w["state"]=="PROPOSED" and e["journey"]==journey,(journey,w)
+            assert e["method_authority"]=="BOUND_REVIEW_ONLY",(journey,e)
+            assert e["procedure_bindings"][journey]["binding_id"]==methods[journey]["binding_id"]
+            assert e["procedure_bindings"]["ETHICS"] and e["procedure_bindings"]["PRACTICE"]
+            assert [t["stage"] for t in e["transitions"]]==["RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED","PROPOSED"]
+            assert len(w["tool_results"])==calls and len(e["attempts"])==calls
+            assert all(t["status"]=="SUCCEEDED" for t in e["attempts"])
+            assert w["inputs"] and not w["can_govern_truth"] and not e["can_govern_truth"]
+            authority=w["output_classification"]
+            assert authority["category"]==("PROVISIONAL_CALCULATION" if journey in ("U03","U04") else "SOURCE_EVIDENCE_REVIEW")
+            assert authority["stage_use_category"]=="TENDER_ESTIMATE_INPUT_ONLY" and not authority["model_output_is_authority"]
+            from src.application.services.chat_answer_presentation import build_engineering_presentation
+            assert authority["category"].replace("_"," ").title() in build_engineering_presentation(w)["main_answer_text"]
+            assert saved_review_currentness(db,global_db,"offline",w["run_id"])["can_approve"]
+            assert export_engineering_dossier(db,global_db,"offline",w["run_id"])["status"]=="PROPOSED_REVIEW_ONLY"
+            works[journey]=w
+        assert works["U03"]["result"]["computed_result"]=="30"
+        assert works["U04"]["result"]["difference_m2"]=="2"
+        assert works["U01"]["result"]["issues"][0]["project_value"]=="25"
+        assert works["U01"]["result"]["issues"][0]["reference_value"]=="35"
+        # A policy successor between binding and execution must stop the
+        # new attempt before tool calls, not merely invalidate approval later.
+        def change_policy(run,stage):
+            if stage=="EVIDENCE_BOUND":pin("PRACTICE","PRACTICE","Revised method governance.",edition="2")
+        stopped=run_mounted_chat_query(c,cases[3][1],progress=change_policy)["engineering_work_run"]
+        assert stopped["state"]=="HOLD" and not stopped["request_envelope"]["attempts"]
+        assert "professional reference source changed" in stopped["reason"],stopped
+        # Existing fully checked results are now historical, no re-export.
+        for w in works.values():
+            assert not saved_review_currentness(db,global_db,"offline",w["run_id"])["can_export"]
+        print("FIVE_JOURNEYS_BOUND: native requirements, revision, quantity, BOQ, programme; current methods and policy; exact outputs; superseded policy holds")
+    finally:db.close_all_connections();global_db.close_all_connections()

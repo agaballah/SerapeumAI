@@ -6,7 +6,7 @@ native policy page never grants scale permission; no OCR or model is used.
 import json
 from pypdf import PdfReader
 
-from src.engine.extractors.pdf_written_anchor import NO_SCALING, Hold
+from src.engine.extractors.pdf_written_anchor import NO_SCALING, NO_SCALE, Hold
 from src.infra.persistence.original_archive import sha256_file
 
 
@@ -40,6 +40,9 @@ def require_scale_policy(db, version, archive, selected_page, *, backend):
             raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
         # Include the local sheet as well as all general notes / other sheets.
         match=NO_SCALING.search(native) or NO_SCALING.search(independent)
+        # NO SCALE is an explicit sheet declaration, not a document-wide ban.
+        if index+1 == selected_page:
+            match=match or NO_SCALE.search(native) or NO_SCALE.search(independent)
         if match:
             restriction_page=index+1
             raise ScalePolicyHold("SOURCE_PROHIBITS_SCALING",

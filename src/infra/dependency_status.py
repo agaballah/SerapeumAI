@@ -101,7 +101,8 @@ class DependencyHealthChecker:
             try:
                 result = subprocess.run(
                     check_cmd.split(),
-                    capture_output=True, text=True, timeout=5
+                    capture_output=True, text=True, timeout=5,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
                 )
                 if result.returncode == 0:
                     version = result.stdout.strip().split()[0] if result.stdout else "found"

@@ -1,0 +1,156 @@
+{
+  "scope": "Original PDF paint operators independently counted by pypdf, compared to PDFium path occurrence count; all archived/restored source manifests verified; no path coordinate or engineering interpretation certification.",
+  "file": "Std601.pdf",
+  "source_sha256": "663e68922ae8d9566ade72a5e5acfa8609e809267ebbdf6f71b7735174df5ff2",
+  "page_count": 16,
+  "pages_exact_count": 16,
+  "expected_path_occurrences": 67901,
+  "restored_path_occurrences": 67901,
+  "total_source_chunk_bytes": 128166611,
+  "pages": [
+    {
+      "page": 1,
+      "expected_paint_occurrences": 5985,
+      "restored_path_occurrences": 5985,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 13577601,
+      "chunks": 213,
+      "chunk_set_sha256": "3113d8de5d8b21603d4ac80ac020866cf0f85942b00866e420c7653c8a387c5a"
+    },
+    {
+      "page": 2,
+      "expected_paint_occurrences": 5390,
+      "restored_path_occurrences": 5390,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 12136280,
+      "chunks": 191,
+      "chunk_set_sha256": "137aa97bb4aab96e27a5cd54a783a0829ea1fe3c99e4699730cb99c75852a994"
+    },
+    {
+      "page": 3,
+      "expected_paint_occurrences": 6995,
+      "restored_path_occurrences": 6995,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 14044862,
+      "chunks": 220,
+      "chunk_set_sha256": "282808aa39f9c94193d24c5a2caa14ba364b1916bf34dc6ad1fbed9e0a2322dc"
+    },
+    {
+      "page": 4,
+      "expected_paint_occurrences": 6625,
+      "restored_path_occurrences": 6625,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 13010032,
+      "chunks": 204,
+      "chunk_set_sha256": "490cc493203f3b91adce39712660c4d40157ee671411c144f5cc55a8c2191273"
+    },
+    {
+      "page": 5,
+      "expected_paint_occurrences": 3601,
+      "restored_path_occurrences": 3601,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 8046912,
+      "chunks": 127,
+      "chunk_set_sha256": "84e8ea86aed1dad45fc9e3bd8eac2c58ef35462903dea68463eef9a4adc4c898"
+    },
+    {
+      "page": 6,
+      "expected_paint_occurrences": 3591,
+      "restored_path_occurrences": 3591,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 8190093,
+      "chunks": 130,
+      "chunk_set_sha256": "5e7d0737b591ce7436617f85fbcfbb99279a017a7c2d2cd6ceb4560c2f41341b"
+    },
+    {
+      "page": 7,
+      "expected_paint_occurrences": 2156,
+      "restored_path_occurrences": 2156,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 3878599,
+      "chunks": 61,
+      "chunk_set_sha256": "f8eb4310b3ae4c2173ca08613c92ccea57305415cabfaef409994254bbbc183c"
+    },
+    {
+      "page": 8,
+      "expected_paint_occurrences": 1879,
+      "restored_path_occurrences": 1879,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 4373984,
+      "chunks": 69,
+      "chunk_set_sha256": "f51b9f5f963b1c396ad7ec5662e40f872985f6a26f56bfc301b791f128e7951f"
+    },
+    {
+      "page": 9,
+      "expected_paint_occurrences": 5123,
+      "restored_path_occurrences": 5123,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 8337415,
+      "chunks": 132,
+      "chunk_set_sha256": "c15e054b5a6f1378ed03e269d47c957cebde8361e7662d2cf16058b9fb0b5b55"
+    },
+    {
+      "page": 10,
+      "expected_paint_occurrences": 4684,
+      "restored_path_occurrences": 4684,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 8707644,
+      "chunks": 137,
+      "chunk_set_sha256": "67ecd74191f3a365ef49d98f00f937953db1809839c0e57fee49306c83cfb7f9"
+    },
+    {
+      "page": 11,
+      "expected_paint_occurrences": 3839,
+      "restored_path_occurrences": 3839,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 5872090,
+      "chunks": 93,
+      "chunk_set_sha256": "81b01af76a1f2f97901691bd5a55daeda73a4a3f4dfa80a07fe02998559eab2e"
+    },
+    {
+      "page": 12,
+      "expected_paint_occurrences": 3455,
+      "restored_path_occurrences": 3455,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 6192929,
+      "chunks": 98,
+      "chunk_set_sha256": "45d094c6b21c9f1acb84f311ec8cc4efffb60f8be2a385a4003c4a6486d70d5c"
+    },
+    {
+      "page": 13,
+      "expected_paint_occurrences": 2745,
+      "restored_path_occurrences": 2745,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 4072869,
+      "chunks": 65,
+      "chunk_set_sha256": "364319a275f0328797f9a606cb2cc418f7a0264745b9a9e18b58368bf79a6100"
+    },
+    {
+      "page": 14,
+      "expected_paint_occurrences": 2707,
+      "restored_path_occurrences": 2707,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 4482076,
+      "chunks": 71,
+      "chunk_set_sha256": "bfb421ff7af29d0d01d5ea31714feca27e67f8fed5ff4584f8df5c7960f62981"
+    },
+    {
+      "page": 15,
+      "expected_paint_occurrences": 4666,
+      "restored_path_occurrences": 4666,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 6471498,
+      "chunks": 103,
+      "chunk_set_sha256": "0661e027468b4a41857c3a27e05430c534c296d04038f6e02da9b4358fb2004e"
+    },
+    {
+      "page": 16,
+      "expected_paint_occurrences": 4460,
+      "restored_path_occurrences": 4460,
+      "exact_count_match": true,
+      "stored_source_chunk_bytes": 6771727,
+      "chunks": 108,
+      "chunk_set_sha256": "a94d52030e21b2b82ead9dfa544ca29c5a42c10bdfac4a8460842560b4d46f8d"
+    }
+  ]
+}

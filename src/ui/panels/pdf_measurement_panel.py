@@ -59,6 +59,8 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.area_calculate_button=ctk.CTkButton(area_bar,text="Area using width",width=130,command=self._calculate_area,state="disabled")
             self.area_calculate_button.pack(side="left",padx=4)
             ctk.CTkButton(area_bar,text="Clear area",width=80,command=self._clear_area).pack(side="left",padx=4)
+            self.edge_button=ctk.CTkButton(area_bar,text="Find parallel edges",width=145,command=self._find_edges,state="disabled")
+            self.edge_button.pack(side="left",padx=4)
         viewport=tk.Frame(self)
         viewport.pack(padx=10)
         w,h=self.fit_size
@@ -137,6 +139,28 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             ready=self.measurement_result is not None
             self.area_length_button.configure(state="normal" if ready else "disabled")
             self.area_calculate_button.configure(state="normal" if ready and self.area_first else "disabled")
+            if hasattr(self,"edge_button"):
+                self.edge_button.configure(state="normal" if ready else "disabled")
+
+    def _find_edges(self):
+        if not self.measurement_result:
+            return
+        from src.application.services.drawing_quantity_inputs import find_parallel_edges
+        try:
+            result=find_parallel_edges(self.database,self.source["registry_project_id"],self.measurement_result)
+        except (ValueError,RuntimeError,OSError,KeyError) as exc:
+            self._prompt("Edge review unavailable: "+str(exc))
+            return
+        rows=result["candidates"]
+        if not rows:
+            self._prompt("No parallel edge within 500 mm in the selected view.")
+            return
+        # Draw candidate edges without asserting any element identity. Show
+        # the first five nearest; the exact source occurrence remains visible.
+        for row in rows[:5]:
+            self._line(row["points"],"#b366ab")
+        detail="; ".join(f"{r['separation_mm']:.1f} mm over {r['overlap_mm']:.1f} mm (stroke {r['source_occurrence']})" for r in rows[:5])
+        self._prompt(f"{len(rows)} geometric edge candidate(s), showing {min(5,len(rows))}: {detail}. Not confirmed elements.")
 
     def _keep_length(self):
         if self.measurement_result is None:

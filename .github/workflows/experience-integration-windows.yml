@@ -1,0 +1,515 @@
+name: Engineer experience integration Windows
+on:
+  push:
+    branches: [task/engineer-experience-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-regressions:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Prepare source test environment
+        shell: pwsh
+        run: |
+          python -m pip install pytest reportlab pypdf==7.4.2 pypdfium2==5.15.2 pytesseract==0.3.13 pymupdf==2.3 customtkinter pillow==13.0.0 matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32 ijson==3.4.0.post0
+          if ($LASTEXITCODE -ne 0) { throw 'Test dependencies failed' }
+      - name: Check mounted request diagnostics, persistence and affected engineer workflows
+        shell: pwsh
+        run: |
+          python tools/run_gold_benchmark.py --inventory-only
+          if ($LASTEXITCODE -ne 0) { throw 'Gold manifest inventory failed' }
+          python -m pytest -q src/tests/test_managed_runtime.py src/tests/test_clean_shutdown.py src/tests/test_runtime_displayed_truth_contract.py src/tests/test_engineering_site_draft_workflow.py src/tests/test_procedure_catalog.py::test_project_policy_and_all_method_bindings src/tests/test_procedure_catalog.py::test_five_mounted_journeys_bound_methods_and_currentness src/tests/test_automatic_project_assertions.py src/tests/test_fact_source_review.py src/tests/test_fact_api.py src/tests/test_fact_review_presentation.py src/tests/test_pdfium_written_observation.py src/tests/test_pdf_drawing_markers.py src/tests/test_pdfium_source_measurement.py src/tests/test_pdf_written_anchor.py src/tests/test_pdf_written_observation.py src/tests/test_rvt_derivative_material_evidence.py src/tests/test_legacy_doc_dynamic_fields.py src/tests/test_ezdgn_reader_contract.py src/tests/test_image_ocr_candidates.py src/tests/test_raster_observation_review.py src/tests/test_msproject_schedule.py src/tests/test_p6_raw_source_rows.py src/tests/test_p6_relation_fidelity.py src/tests/test_p6_truth.py src/tests/test_p6_critical_path_unknown_honesty.py src/tests/test_project_intake.py src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_dxf_dimension_source_evidence.py src/tests/test_cad_evidence_integration.py src/tests/test_iter4_cad_desktop_workflow.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_task_interpretation_model.py src/tests/test_chat_project_isolation.py src/tests/test_mounted_current_evidence.py src/tests/test_untrusted_document_preflight.py src/tests/test_request_source_readiness.py src/tests/test_synthesis_literal_guard.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
+          if ($LASTEXITCODE -ne 0) { throw 'Engineer experience regression failed' }
+      - name: Qualify capability-free Windows reader AppContainer on disposable data
+        if: contains(github.event.head_commit.message, '[reader-appcontainer]')
+        shell: pwsh
+        run: |
+          python tools/qualify_windows_reader_isolation.py
+          if ($LASTEXITCODE -ne 0) { throw 'AppContainer feasibility proof failed; no production reader switch' }
+      - name: Requalify historical format support contracts on pinned public alternatives
+        if: contains(github.event.head_commit.message, '[public-support-contracts]')
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_PUBLIC_SUPPORT_CORPUS=Join-Path $env:RUNNER_TEMP 'public-support-corpus'
+          python tools/materialize_public_support_corpus.py "$env:SERAPEUM_PUBLIC_SUPPORT_CORPUS"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned public substitute acquisition failed' }
+          python -m pytest -q src/tests/test_iter5b_support_contract_repair.py
+          if ($LASTEXITCODE -ne 0) { throw 'Historical-format routing and evidence contracts failed' }
+      - name: Verify current programme review against pinned public XER
+        if: contains(github.event.head_commit.message, '[programme-review]')
+        shell: pwsh
+        run: |
+          $env:SERAPEUM_P6_PUBLIC_BEFORE = Join-Path $env:RUNNER_TEMP 'PredecessorCalendar.xer'
+          $env:SERAPEUM_P6_PUBLIC_AFTER = Join-Path $env:RUNNER_TEMP 'SuccessorCalendar.xer'
+          $upstream = 'https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data'
+          curl.exe -fL --retry 2 --max-time 40 "$upstream/PredecessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_BEFORE
+          if ($LASTEXITCODE -ne 0) { throw "Pinned predecessor fixture missing" }
+          curl.exe -fL --retry 2 --max-time 40 "$upstream/SuccessorCalendar.xer" -o $env:SERAPEUM_P6_PUBLIC_AFTER
+          if ($LASTEXITCODE -ne 0) { throw "Pinned successor fixture missing" }
+          python -m pytest -v -s --tb=short src/tests/test_public_xer_schedule_options.py
+          if ($LASTEXITCODE -ne 0) { throw "Public programme review failed" }
+      - name: Verify actual pinned OCR binary with language-only data
+        shell: pwsh
+        run: |
+          $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          $setup=Join-Path $env:RUNNER_TEMP 'tesseract-556-ocr-preflight.exe'
+          $upstream='https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6'
+          curl.exe -fL --max-time 180 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.exe" -o $setup
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $setup).Hash -ne $receipt.upstream_setup_sha256) { throw 'Pinned OCR setup unavailable or mismatched' }
+          $unpack=Join-Path $env:RUNNER_TEMP 'ocr-preflight-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $setup "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'OCR preflight unpack failed' }
+          $native=Join-Path $env:RUNNER_TEMP 'ocr-preflight-native'
+          $data=Join-Path $native 'tessdata'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          foreach ($item in $receipt.native_files.PSObject.Properties) {
+            $file=Join-Path $unpack $item.Name
+            if ((Get-FileHash $file).Hash -ne $item.Value.sha256) { throw "OCR native component differs: $($item.Name)" }
+            Copy-Item -LiteralPath $file -Destination $native
+          }
+          $pins=@{'eng.traineddata'='7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'ara.traineddata'='e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path $data $name
+            curl.exe -fL --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $target).Hash -ne $pins[$name]) { throw "OCR asset differs: $name" }
+          }
+          python tools/verify_configless_ocr.py "$native/tesseract.exe" $data "$env:SystemRoot/Fonts/arial.ttf"
+          if ($LASTEXITCODE -ne 0) { throw 'Configless OCR preflight failed' }
+      - name: Benchmark supplemental raster observations through restored source databases
+        if: contains(github.event.head_commit.message, '[successor-ocr-operation]')
+        shell: pwsh
+        run: |
+          $native=Join-Path $env:RUNNER_TEMP 'ocr-preflight-native'
+          $env:PATH="$native;$env:PATH"
+          $env:TESSDATA_PREFIX=Join-Path $native 'tessdata'
+          $env:OMP_THREAD_LIMIT='2'
+          python tools/materialize_successor_raster.py successor-raster
+          if ($LASTEXITCODE -ne 0) { throw 'Exact raster receipts unavailable' }
+          python tools/run_successor_operation.py --corpus successor-raster --work successor-raster-operation --extension .png --extension .jpg --extension .jpeg --extension .bmp --extension .tif --extension .tiff --extension .webp
+          if ($LASTEXITCODE -ne 0) { throw 'Raster operation failed' }
+          $rows=Get-Content -Raw successor-raster-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 7 -or @($rows | Where-Object { -not $_.required_data_presence -or -not $_.independent_restore_exact }).Count) { throw 'Raster operation or restoration missing' }
+          python tools/benchmark_successor_ocr_anchors.py --work successor-raster-operation --output successor-raster-operation/ocr-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'Raster source benchmark failed' }
+          python -m tools.verify_successor_raster_review --work successor-raster-operation --output successor-raster-operation/ocr-review-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'Raster mounted review failed' }
+          $metrics=(Get-Content -Raw successor-raster-operation/ocr-results.json | ConvertFrom-Json).results
+          if ($metrics.Count -ne 7 -or @($metrics | Where-Object { -not $_.candidate_union_is_not_certified }).Count) { throw 'Raster benchmark missing explicit review-only status' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-ocr-operation]')
+        with:
+          name: successor-raster-source-benchmark-results
+          path: |
+            successor-raster-operation/operation-results.json
+            successor-raster-operation/ocr-results.json
+            successor-raster-operation/ocr-review-results.json
+      - name: Validate complete native DGN inventory through restored project database
+        if: contains(github.event.head_commit.message, '[successor-dgn-operation]')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory successor-dgn | Out-Null
+          curl.exe -fL --max-time 90 https://highways.dot.gov/federal-lands/std-drawings/Std501-1.dgn -o successor-dgn/Std501-1.dgn
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash successor-dgn/Std501-1.dgn).Hash -ne '45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9') { throw 'Exact public DGN unavailable' }
+          python tools/run_successor_operation.py --corpus successor-dgn --work successor-dgn-operation --extension .dgn
+          if ($LASTEXITCODE -ne 0) { throw 'DGN source worker failed' }
+          $row=@(Get-Content -Raw successor-dgn-operation/operation-results.json | ConvertFrom-Json)[0]
+          if (!$row.required_data_presence -or !$row.independent_restore_exact -or $row.observations.persisted_native_entity_records -ne 414 -or $row.observations.persisted_native_unknown_records -ne 956 -or $row.observations.persisted_native_model_records -ne 4) { throw 'DGN native inventory restoration mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-dgn-operation]')
+        with:
+          name: successor-dgn-source-inventory-results
+          path: successor-dgn-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Validate native IFC instance dimensions against public publisher reports and restored database
+        shell: pwsh
+        run: |
+          python -m pytest -q src/tests/test_ifc_dependency_contract.py src/tests/test_ifc_extractor_persistence_contract.py src/tests/test_ifc_isolated_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'Existing IFC regression failed' }
+          python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --fetch --require-native --persist
+          if ($LASTEXITCODE -ne 0) { throw 'Independent public IFC source or persistence gate failed' }
+          $env:SERAPEUM_PUBLIC_IFC_QUANTITY = "$env:RUNNER_TEMP/public-ifc-publisher/Duplex_A_20110907.ifc"
+          python -m pytest -q src/tests/test_ifc_quantity_review.py src/tests/test_ifc_geometry_review.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native authored IFC quantity gate failed' }
+      - name: Verify actual capability-free IFC private runtime and independent public source records
+        if: contains(github.event.head_commit.message, '[reader-appcontainer-ifc]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_IFC_HASH_LOCK=(Resolve-Path packaging/distribution-ifc-win-py312.lock).Path
+          python scripts/build_ifc_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'Exact private incumbent IFC reader staging failed' }
+          $root=(Resolve-Path dist/SerapeumAI_Portable).Path
+          $size=(Get-ChildItem "$root/native_readers/ifc" -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "IFC_PRIVATE_RUNTIME_BYTES=$size"
+          python tools/verify_public_ifc_publisher_counts.py "$env:RUNNER_TEMP/public-ifc-publisher" --require-native --persist --isolated-runtime-root "$root"
+          if ($LASTEXITCODE -ne 0) { throw 'IFC AppContainer actual extraction/persistence or independent publisher parity failed' }
+      - name: Validate PDF annotation holds against publisher source
+        shell: pwsh
+        run: |
+          python -m pytest -q src/tests/test_pdf_widget_source_fields.py src/tests/test_pdfium_raw_vector_intake.py src/tests/test_pdf_embedded_3d.py src/tests/test_pdfium_extractor_candidate.py src/tests/test_pdf_metadata_completeness.py src/tests/test_pdf_routing_fixture_pack.py src/tests/test_pdf_routing.py
+          if ($LASTEXITCODE -ne 0) { throw 'Existing PDF regression failed' }
+          python tools/verify_public_pdf_corpus.py "$env:RUNNER_TEMP/public-pdf-corpus" --fetch --publisher-3d-only
+          if ($LASTEXITCODE -ne 0) { throw 'Publisher 3D annotation hold gate failed' }
+      - name: Validate DXF native curved geometry against raw entities
+        shell: pwsh
+        run: |
+          python tools/verify_public_dxf_corpus.py "$env:RUNNER_TEMP/public-dxf" --fetch --restore-verify
+          if ($LASTEXITCODE -ne 0) { throw 'Independent public DXF geometry gate failed' }
+          $env:SERAPEUM_PUBLIC_DXF_FLOORPLAN = "$env:RUNNER_TEMP/public-dxf/sample-floorplan.dxf"
+          python -m pytest -q src/tests/test_cad_parallel_review.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native DXF parallel edge review gate failed' }
+      - name: Validate public Office native text and formula evidence
+        shell: pwsh
+        run: |
+          python -m pip install --no-deps python-calamine==0.5.4
+          if ($LASTEXITCODE -ne 0) { throw 'Independent legacy spreadsheet test reader failed' }
+          python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py src/tests/test_untrusted_document_preflight.py src/tests/test_online_reference_discovery.py src/tests/test_project_backup.py src/tests/test_candidate_path_containment.py
+          if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
+      - uses: actions/setup-java@v4
+        if: contains(github.event.head_commit.message, '[successor-native-operation]') || contains(github.event.head_commit.message, '[successor-mpp-cache]')
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Qualify DWG detailed source fields through independent restore
+        if: contains(github.event.head_commit.message, '[successor-dwg-source]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          cargo build --manifest-path scripts/reader_qualification/dwg_probe/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'DWG source helper build failed' }
+          New-Item -ItemType Directory -Force native_readers | Out-Null
+          Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe native_readers/
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python -m pytest -q src/tests/test_native_reader_integration.py::test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback
+          if ($LASTEXITCODE -ne 0) { throw 'DWG fail-closed behavior failed' }
+          python tools/materialize_successor_native.py successor-dwg --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG source acquisition failed' }
+          python tools/run_successor_operation.py --corpus successor-dwg --work successor-dwg-operation --extension .dwg
+          if ($LASTEXITCODE -ne 0) { throw 'DWG actual intake failed' }
+          $rows=Get-Content -Raw successor-dwg-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'DWG isolated operation or restore failed' }
+          python -m tools.benchmark_successor_native --corpus successor-dwg --work successor-dwg-operation --output successor-dwg-operation/independent-metrics.json --dwg-only
+          if ($LASTEXITCODE -ne 0) { throw 'Detailed DWG source metric extraction failed' }
+          $metrics=(Get-Content -Raw successor-dwg-operation/independent-metrics.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            if ($case.derived_modelspace_identity) {
+              foreach ($metric in @($case.derived_modelspace_identity,$case.derived_geometry)) {
+                if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "Isolated DWG geometry regression: $($case.file)" }
+              }
+              if (!$case.units_match) { throw "Isolated DWG unit regression: $($case.file)" }
+            } elseif (@($case.publisher_property_checks.PSObject.Properties | Where-Object { !$_.Value }).Count) {
+              throw "Isolated DWG publisher property regression: $($case.file)"
+            }
+          }
+      - name: Qualify real DWG reader inside capability-free Windows AppContainer
+        if: contains(github.event.head_commit.message, '[reader-appcontainer-dwg]')
+        shell: pwsh
+        run: |
+          python tools/qualify_windows_reader_isolation.py --dwg-helper native_readers/serapeum-dwg-probe.exe --dwg-corpus successor-dwg
+          if ($LASTEXITCODE -ne 0) { throw 'Real confined DWG reader proof failed; keep production reader unchanged' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-dwg-source]')
+        with:
+          name: successor-dwg-detailed-source-results
+          path: |
+            successor-dwg-operation/operation-results.json
+            successor-dwg-operation/independent-metrics.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Qualify native RVT/RFA catalogue and internal element table
+        if: contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install --only-binary=:all: rvt==0.29.0 olefile==0.47 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw 'RVT source test dependencies failed' }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath native_readers scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'RVT helper build failed' }
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python scripts/native_readers/prepare_fixtures.py rvt successor-rvt-metadata
+          if ($LASTEXITCODE -ne 0) { throw 'RVT pinned fixture source acquisition failed' }
+          python -m tools.verify_public_rvt_family_metadata --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/metadata-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT/RFA native catalogue or table source qualification failed' }
+          python -m tools.benchmark_rvt_material_source --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/material-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT material source comparison failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        with:
+          name: successor-rvt-native-metadata-results
+          path: |
+            successor-rvt-metadata-operation/metadata-results.json
+            successor-rvt-metadata-operation/material-results.json
+            successor-rvt-metadata-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Verify large external companion model setup transport without building the app
+        if: contains(github.event.head_commit.message, '[external-model-setup]')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force external-model-evidence | Out-Null
+          & scripts/test_external_model_setup.ps1 -Evidence "external-model-evidence/transport.json"
+          if ($LASTEXITCODE -ne 0) { throw 'External model setup transport failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[external-model-setup]')
+        with:
+          name: external-model-setup-evidence-only
+          path: external-model-evidence/
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Stage pinned RVT and MPP delivery companions without building the app
+        if: contains(github.event.head_commit.message, '[native-delivery-stage]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          New-Item -ItemType Directory -Force native-stage-evidence | Out-Null
+          python scripts/stage_rvt_mpp_trial_readers.py native_readers "$env:RUNNER_TEMP/native-reader-corresponding-sources.zip" native-stage-evidence/receipt.json "$env:RUNNER_TEMP/native-delivery-stage"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned native delivery companion staging failed' }
+          python -m pip install --only-binary=:all: olefile==0.47
+          if ($LASTEXITCODE -ne 0) { throw 'Source oracle dependency unavailable' }
+          python scripts/native_readers/prepare_fixtures.py rvt native-stage-rvt
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned RVT/RFA qualification corpus unavailable' }
+          python -m tools.verify_public_rvt_family_metadata --corpus native-stage-rvt --work native-stage-rvt-op --output native-stage-evidence/rvt-metadata.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged RVT/RFA source metadata verification failed' }
+          python -m tools.benchmark_rvt_material_source --corpus native-stage-rvt --work native-stage-rvt-op --output native-stage-evidence/rvt-material.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged RVT material candidate verification failed' }
+          $rvtOps=Get-Content -Raw native-stage-rvt-op/operation-results.json | ConvertFrom-Json
+          if ($rvtOps.Count -ne 3 -or @($rvtOps | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'RVT/RFA isolated intake or restore regression' }
+          $mat=(Get-Content -Raw native-stage-evidence/rvt-material.json | ConvertFrom-Json).total
+          if ($mat.native_id_matches -ne 834 -or $mat.combined_candidate_matches -lt 967) { throw 'RVT qualified candidate evidence regression' }
+          python tools/materialize_successor_native.py native-stage-mpp --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP source corpus unavailable' }
+          python tools/run_successor_operation.py --corpus native-stage-mpp --work native-stage-mpp-op --extension .mpp
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP operation failed' }
+          $mppOps=Get-Content -Raw native-stage-mpp-op/operation-results.json | ConvertFrom-Json
+          if ($mppOps.Count -ne 4 -or @($mppOps | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'MPP isolated intake or restore regression' }
+          python -m tools.benchmark_successor_native --corpus native-stage-mpp --work native-stage-mpp-op --output native-stage-evidence/mpp-raw.json --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP independent source comparison failed' }
+          $metrics=(Get-Content -Raw native-stage-evidence/mpp-raw.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            $selected=@($case.task_fields | Where-Object { $_.field -in @('name','wbs','start','finish','duration_iso') })
+            foreach ($metric in @($case.task_identity)+$selected) {
+              if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "MPP source-field regression: $($case.file) $($metric.field)" }
+            }
+          }
+          python tools/benchmark_mpp_cached_source.py --corpus native-stage-mpp --work native-stage-mpp-op --output native-stage-evidence/mpp-cache.json
+          if ($LASTEXITCODE -ne 0) { throw 'Staged MPP independent cached source comparison failed' }
+          $cache=(Get-Content -Raw native-stage-evidence/mpp-cache.json | ConvertFrom-Json).results
+          if (($cache | ForEach-Object {$_.slack_fields.free_slack.matching} | Measure-Object -Sum).Sum -ne 142) { throw 'MPP free-slack cache regression' }
+          Copy-Item native-stage-rvt-op/operation-results.json native-stage-evidence/rvt-operation.json
+          Copy-Item native-stage-mpp-op/operation-results.json native-stage-evidence/mpp-operation.json
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[native-delivery-stage]')
+        with:
+          name: staged-native-reader-evidence-only
+          path: native-stage-evidence/
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Prepare existing native source helpers, not an application installer
+        if: contains(github.event.head_commit.message, '[successor-native-operation]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          cargo build --manifest-path scripts/reader_qualification/dwg_probe/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'DWG helper build failed' }
+          New-Item -ItemType Directory -Force native_readers | Out-Null
+          Copy-Item scripts/reader_qualification/dwg_probe/target/debug/serapeum-dwg-probe.exe native_readers/
+          python -m pip install --only-binary=:all: rvt==0.29.0 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw 'RVT helper dependency failed' }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath native_readers scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'RVT source helper build failed' }
+          $base=Join-Path (Get-Location).Path native_readers/mpp
+          $lib=Join-Path $base lib
+          $classes=Join-Path $base classes
+          New-Item -ItemType Directory -Force -Path $lib,$classes | Out-Null
+          mvn -B -f scripts/native_readers/mpp/pom.xml dependency:copy-dependencies "-DoutputDirectory=$lib"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPXJ dependencies failed' }
+          javac -cp "$lib/*" -d $classes scripts/native_readers/mpp/MppReader.java
+          if ($LASTEXITCODE -ne 0) { throw 'MPP helper compilation failed' }
+          jlink --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output "$base/runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture Java runtime failed' }
+      - name: Native source-only operation on accepted public corpus cases
+        if: contains(github.event.head_commit.message, '[successor-native-operation]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python -m pytest -q src/tests/test_native_reader_integration.py::test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback src/tests/test_msproject_schedule.py::test_windows_mpp_isolation_failure_preserves_source_no_unrestricted_fallback
+          if ($LASTEXITCODE -ne 0) { throw 'Native isolation failure path regression' }
+          python tools/materialize_successor_native.py successor-native
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned public native corpus acquisition failed' }
+          python tools/run_successor_operation.py --corpus successor-native --work successor-native-operation --extension .dwg --extension .rvt --extension .mpp
+          if ($LASTEXITCODE -ne 0) { throw 'Native project intake operation runner failed' }
+          $rows=Get-Content -Raw successor-native-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 10 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'One or more isolated native operation cases failed; inspect the evidence' }
+          python -m tools.benchmark_successor_native --corpus successor-native --work successor-native-operation --output successor-native-operation/independent-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Independent native source metric extraction failed' }
+          $metrics=(Get-Content -Raw successor-native-operation/independent-metrics.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            if ($case.extension -eq '.dwg') {
+              if ($case.derived_modelspace_identity) {
+                foreach ($metric in @($case.derived_modelspace_identity,$case.derived_geometry)) {
+                  if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "DWG geometry regression: $($case.file)" }
+                }
+                if (!$case.units_match) { throw "DWG unit regression: $($case.file)" }
+              } elseif (@($case.publisher_property_checks.PSObject.Properties | Where-Object { !$_.Value }).Count) {
+                throw "DWG publisher property regression: $($case.file)"
+              }
+            } elseif ($case.extension -eq '.mpp') {
+              $selected=@($case.task_fields | Where-Object { $_.field -in @('name','wbs','start','finish','duration_iso') })
+              foreach ($metric in @($case.task_identity)+$selected) {
+                if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "MPP source-field regression: $($case.file) $($metric.field)" }
+              }
+            }
+          }
+          python tools/benchmark_mpp_cached_source.py --corpus successor-native --work successor-native-operation --output successor-native-operation/cached-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated MPP restored cache source benchmark failed' }
+          python tools/benchmark_rvt_material_source.py --corpus successor-native --work successor-native-operation --output successor-native-operation/material-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated RVT restored material source benchmark failed' }
+          $cache=(Get-Content -Raw successor-native-operation/cached-metrics.json | ConvertFrom-Json).results
+          $mat=(Get-Content -Raw successor-native-operation/material-metrics.json | ConvertFrom-Json).total
+          if (($cache | ForEach-Object {$_.slack_fields.free_slack.matching} | Measure-Object -Sum).Sum -ne 142) { throw 'MPP free slack cache regression' }
+          if ($mat.native_id_matches -ne 834 -or $mat.combined_candidate_matches -lt 967) { throw 'RVT qualified material or element evidence regression' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-native-operation]')
+        with:
+          name: successor-native-operation-results
+          path: |
+            successor-native-operation/operation-results.json
+            successor-native-operation/independent-metrics.json
+            successor-native-operation/cached-metrics.json
+            successor-native-operation/material-metrics.json
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Qualify MPP pre-writer cached evidence through actual source worker
+        if: contains(github.event.head_commit.message, '[successor-mpp-cache]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          $base=Join-Path $env:SERAPEUM_APP_ROOT native_readers/mpp
+          $lib=Join-Path $base lib
+          $classes=Join-Path $base classes
+          New-Item -ItemType Directory -Force -Path $lib,$classes | Out-Null
+          mvn -B -f scripts/native_readers/mpp/pom.xml dependency:copy-dependencies "-DoutputDirectory=$lib"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP helper dependencies failed' }
+          javac -cp "$lib/*" -d $classes scripts/native_readers/mpp/MppReader.java
+          if ($LASTEXITCODE -ne 0) { throw 'MPP helper compile failed' }
+          jlink --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output "$base/runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'MPP Java runtime failed' }
+          python tools/materialize_successor_native.py successor-mpp --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP source/reference acquisition failed' }
+          $env:SERAPEUM_MPP_FIXTURES=(Resolve-Path successor-mpp).Path
+          python -m pytest -q src/tests/test_msproject_schedule.py
+          if ($LASTEXITCODE -ne 0) { throw 'MPP source evidence regression failed' }
+          python tools/run_successor_operation.py --corpus successor-mpp --work successor-mpp-operation --extension .mpp
+          if ($LASTEXITCODE -ne 0) { throw 'MPP source operation failed' }
+          $rows=Get-Content -Raw successor-mpp-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 4 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.independent_restore_exact }).Count) { throw 'MPP source recovery failed' }
+          python tools/benchmark_mpp_cached_source.py --corpus successor-mpp --work successor-mpp-operation --output successor-mpp-operation/cached-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'MPP cached source benchmark failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-mpp-cache]')
+        with:
+          name: successor-mpp-source-cache-results
+          path: |
+            successor-mpp-operation/operation-results.json
+            successor-mpp-operation/cached-metrics.json
+      - name: Qualify restored RVT material source and derivative associations
+        if: contains(github.event.head_commit.message, '[successor-rvt-material]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python -m pip install --only-binary=:all: rvt==0.29.0 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned RVT helper dependency failed' }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath native_readers scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'Source RVT helper build failed' }
+          python tools/materialize_successor_native.py successor-rvt --rvt-only
+          if ($LASTEXITCODE -ne 0) { throw 'Exact paired RVT source unavailable' }
+          python tools/run_successor_operation.py --corpus successor-rvt --work successor-rvt-operation --extension .rvt
+          if ($LASTEXITCODE -ne 0) { throw 'Native RVT operation failed' }
+          $row=@(Get-Content -Raw successor-rvt-operation/operation-results.json | ConvertFrom-Json)[0]
+          if (!$row.required_data_presence -or !$row.archive_exact -or !$row.independent_restore_exact) { throw 'RVT source/restoration gate failed' }
+          python tools/benchmark_rvt_material_source.py --corpus successor-rvt --work successor-rvt-operation --output successor-rvt-operation/material-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Independent RVT association comparison failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-rvt-material]')
+        with:
+          name: successor-rvt-material-source-results
+          path: |
+            successor-rvt-operation/operation-results.json
+            successor-rvt-operation/material-metrics.json
+          retention-days: 3
+      - name: Build independent PRC helper for internal source qualification only
+        if: contains(github.event.head_commit.message, '[successor-prc-operation]')
+        shell: pwsh
+        run: |
+          & scripts/native_readers/build_prc_qualification_helper.ps1 -Work "$env:RUNNER_TEMP/prc-source-qualification" -Output (Join-Path (Get-Location).Path native_readers/prc)
+          if ($LASTEXITCODE -ne 0) { throw 'PRC independent helper qualification build failed' }
+      - name: Verify actual embedded 3D PDF raw records and independent project recovery
+        if: contains(github.event.head_commit.message, '[successor-prc-operation]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python tools/run_successor_operation.py --corpus "$env:RUNNER_TEMP/public-pdf-corpus" --work successor-prc-operation --file Duplex_MEP_20110907_optimized.pdf
+          if ($LASTEXITCODE -ne 0) { throw 'PRC source operation runner failed' }
+          $rows=Get-Content -Raw successor-prc-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 1 -or -not $rows[0].required_data_presence -or -not $rows[0].independent_restore_exact) { throw 'Embedded PRC operation or restoration failed' }
+          $receipt=$rows[0].observations.embedded_3d_receipts[0]
+          if ($receipt.status -ne 'DECODED_REVIEW_ONLY' -or $receipt.node_count -ne 1981 -or $receipt.tessellation_count -ne 1133 -or $receipt.mesh_count -ne 1037 -or $receipt.wire_tessellation_count -ne 96 -or $receipt.vertex_count -ne 848649 -or $receipt.triangle_count -ne 330354) { throw 'Decoded source counts differ; investigate, do not promote' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-prc-operation]')
+        with:
+          name: successor-prc-operation-results
+          path: successor-prc-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
+
+      - name: Validate pinned public Office publisher corpus when Office inputs change
+        shell: pwsh
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # Keep the strict external-source gate for Office changes/manual rechecks.
+          # Unrelated source-only changes do not re-request already-denied URLs.
+          $recheck = $true
+          if ($env:EVENT_NAME -eq 'push' -and $env:BEFORE_SHA -match '^[0-9a-f]{40}$') {
+            git cat-file -e "$env:BEFORE_SHA^{commit}" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              $changed = git diff --name-only $env:BEFORE_SHA $env:HEAD_SHA
+              if ($LASTEXITCODE -eq 0) {
+                $recheck = [bool]($changed | Where-Object { $_ -match '^src/engine/extractors/(excel_extractor|word_extractor|pptx_extractor|legacy_office|csv_extractor|text_extractor|coverage_metrics)\.py$|^tools/verify_public_office_corpus\.py$|(^|/)(requirements[^/]*|pyproject\.toml|poetry\.lock)$' })
+                if (-not $recheck -and $changed -contains 'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json') {
+                  $beforeManifest=(git show "$($env:BEFORE_SHA):benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json" | Out-String | ConvertFrom-Json)
+                  $afterManifest=Get-Content -Raw benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json | ConvertFrom-Json
+                  $officePattern='\.(doc|docx|xls|xlsx|xlsm|ppt|pptx)$'
+                  $a=@($beforeManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
+                  $b=@($afterManifest.artifacts | Where-Object {$_.file -match $officePattern}) | ConvertTo-Json -Depth 10 -Compress
+                  $recheck=$a -ne $b
+                }
+              }
+            }
+          }
+          if (-not $recheck) {
+            Write-Host "::notice::Public Office corpus not reacquired on unrelated change. Last full-source gate remains blocked by three publisher access denials; this run does not qualify full Office coverage."
+            "Public Office external corpus: NOT RERUN (unchanged inputs); last full-source gate blocked." >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          python tools/verify_public_office_corpus.py "$env:RUNNER_TEMP/public-office-corpus" --fetch --require-bounded
+          if ($LASTEXITCODE -ne 0) { throw 'Independent public Office extraction gate failed' }
+

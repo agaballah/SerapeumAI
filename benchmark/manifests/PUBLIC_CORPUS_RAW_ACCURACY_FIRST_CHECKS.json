@@ -1,0 +1,339 @@
+{
+  "scope": "Independent raw fidelity by relevant information type, not blanket engineering accuracy. Missing or unmeasured domains remain open.",
+  "cases": [
+    {
+      "file": "calendar-calendars.xml",
+      "extension": ".xml",
+      "source_sha256": "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
+      "raw_fidelity_metrics": {
+        "complete_source_xml_elements_and_values": {
+          "expected": 1040,
+          "observed": 1040,
+          "correct": 1040,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "top_level_sections": {
+          "expected": 74,
+          "observed": 74,
+          "correct": 74,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "task-durations.xml",
+      "extension": ".xml",
+      "source_sha256": "acbcd44d9a159a8b7f931b5cb4e476873f879ad5c489ef5754f8a7f25efc1cea",
+      "raw_fidelity_metrics": {
+        "complete_source_xml_elements_and_values": {
+          "expected": 32368,
+          "observed": 32368,
+          "correct": 32368,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "top_level_sections": {
+          "expected": 74,
+          "observed": 74,
+          "correct": 74,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "task-links.xml",
+      "extension": ".xml",
+      "source_sha256": "0f62aee93bf52df56b0726151b7e9cfa973fe9f2fcf77b89f52e6dbe81bc7c2d",
+      "raw_fidelity_metrics": {
+        "complete_source_xml_elements_and_values": {
+          "expected": 5048,
+          "observed": 5048,
+          "correct": 5048,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "top_level_sections": {
+          "expected": 74,
+          "observed": 74,
+          "correct": 74,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "PredecessorCalendar.xer",
+      "extension": ".xer",
+      "source_sha256": "46f3c1c68552429cf32191ebc8f48d12f52e517481b6fb588ad1955937c5cd1d",
+      "raw_fidelity_metrics": {
+        "source_rows": {
+          "expected": 24,
+          "observed": 24,
+          "correct": 24,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "source_fields": {
+          "expected": 384,
+          "observed": 384,
+          "correct": 384,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "SuccessorCalendar.xer",
+      "extension": ".xer",
+      "source_sha256": "ab420cc573be248ef7ef344f77b204176c3263fceb45c27866276929bf1e59e2",
+      "raw_fidelity_metrics": {
+        "source_rows": {
+          "expected": 24,
+          "observed": 24,
+          "correct": 24,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "source_fields": {
+          "expected": 384,
+          "observed": 384,
+          "correct": 384,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "design_loads.csv",
+      "extension": ".csv",
+      "source_sha256": "1a585c32ace0b01bbf2569ef04a4ea363ef7c9168f7e612f6c06a835a8cf4295",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 114,
+          "observed": 114,
+          "correct": 114,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "source_cells_via_retained_text": {
+          "expected": 639,
+          "observed": 639,
+          "correct": 639,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "results.json",
+      "extension": ".json",
+      "source_sha256": "68672b3220c0a390e23f1141a198ed187308287b1ca17b60b880b8bd6079689f",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 14,
+          "observed": 14,
+          "correct": 14,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "scalar_paths_via_retained_text": {
+          "expected": 9,
+          "observed": 9,
+          "correct": 9,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "run.log",
+      "extension": ".log",
+      "source_sha256": "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 2,
+          "observed": 2,
+          "correct": 2,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "project.yaml",
+      "extension": ".yaml",
+      "source_sha256": "0f3055434ece1406210a7c1c8872abe54e90d9aa5cf8509f30d44d40ceed8efb",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 334,
+          "observed": 334,
+          "correct": 334,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "scalar_paths_via_retained_text": {
+          "expected": 58,
+          "observed": 58,
+          "correct": 58,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "project-readme.md",
+      "extension": ".md",
+      "source_sha256": "c2bb4eb91d04078529f3991e6fff9e1ce4bb07a0003244bd8495bf80cfc26bad",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 3,
+          "observed": 3,
+          "correct": 3,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "door_area.tsv",
+      "extension": ".tsv",
+      "source_sha256": "79594328fd0c7d0d9953391eb741b15e9aeb23ff99d4d04bf492d83ae9c3eb4e",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 5,
+          "observed": 5,
+          "correct": 5,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "source_cells_via_retained_text": {
+          "expected": 7,
+          "observed": 7,
+          "correct": 7,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "national_baseline.yml",
+      "extension": ".yml",
+      "source_sha256": "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 104,
+          "observed": 104,
+          "correct": 104,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        },
+        "scalar_paths_via_retained_text": {
+          "expected": 41,
+          "observed": 41,
+          "correct": 41,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    },
+    {
+      "file": "solver_notes.txt",
+      "extension": ".txt",
+      "source_sha256": "c02210ec23bb9cab9c3292197699865d5816eb62ca3a836762c838618fa45811",
+      "raw_fidelity_metrics": {
+        "source_lines": {
+          "expected": 215,
+          "observed": 215,
+          "correct": 215,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0
+        }
+      },
+      "scope": "Actual independently restored extraction records; no certified facts or measurement."
+    }
+  ]
+}

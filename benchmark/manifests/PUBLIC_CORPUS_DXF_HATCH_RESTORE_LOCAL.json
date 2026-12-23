@@ -1,0 +1,245 @@
+{
+  "scope": "ENTITIES identity, native LWPOLYLINE, DIMENSION and HATCH source fields; not quantities or all CAD semantics",
+  "results": [
+    {
+      "file": "sample-bracket.dxf",
+      "expected_entity_identities": 46,
+      "matching_entity_identities": 46,
+      "lwpolyline_entities": 6,
+      "expected_vertices": 28,
+      "exact_vertices": 28,
+      "expected_nonzero_bulges": 6,
+      "exact_nonzero_bulges": 6,
+      "raw_ocs_only": true,
+      "dimension_group42_matches": [
+        {
+          "handle": "11C",
+          "expected_group42": 8.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11D",
+          "expected_group42": 5.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11E",
+          "expected_group42": 6.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11F",
+          "expected_group42": 2.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "120",
+          "expected_group42": 3.0,
+          "dimension_kind_code": 3,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "121",
+          "expected_group42": 0.3125000000000002,
+          "dimension_kind_code": 4,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": "4X <>"
+        }
+      ],
+      "hatch_native_matches": [
+        {
+          "handle": "118",
+          "pattern_name": "ANSI31",
+          "vertices": [
+            [
+              11.0,
+              4.375,
+              0.0
+            ],
+            [
+              11.5,
+              4.375,
+              0.0
+            ],
+            [
+              11.5,
+              6.0,
+              0.0
+            ],
+            [
+              11.0,
+              6.0,
+              0.0
+            ]
+          ],
+          "pattern_line": [
+            45.0,
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.08838834764831845,
+              0.08838834764831845
+            ],
+            []
+          ],
+          "boundary_path_flags": 3
+        },
+        {
+          "handle": "119",
+          "pattern_name": "ANSI31",
+          "vertices": [
+            [
+              11.0,
+              1.0,
+              0.0
+            ],
+            [
+              11.5,
+              1.0,
+              0.0
+            ],
+            [
+              11.5,
+              2.625,
+              0.0
+            ],
+            [
+              11.0,
+              2.625,
+              0.0
+            ]
+          ],
+          "pattern_line": [
+            45.0,
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.08838834764831845,
+              0.08838834764831845
+            ],
+            []
+          ],
+          "boundary_path_flags": 3
+        },
+        {
+          "handle": "11A",
+          "pattern_name": "ANSI31",
+          "vertices": [
+            [
+              11.5,
+              4.375,
+              0.0
+            ],
+            [
+              13.0,
+              4.375,
+              0.0
+            ],
+            [
+              13.0,
+              5.0,
+              0.0
+            ],
+            [
+              11.5,
+              5.0,
+              0.0
+            ]
+          ],
+          "pattern_line": [
+            45.0,
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.08838834764831845,
+              0.08838834764831845
+            ],
+            []
+          ],
+          "boundary_path_flags": 3
+        },
+        {
+          "handle": "11B",
+          "pattern_name": "ANSI31",
+          "vertices": [
+            [
+              11.5,
+              2.0,
+              0.0
+            ],
+            [
+              13.0,
+              2.0,
+              0.0
+            ],
+            [
+              13.0,
+              2.625,
+              0.0
+            ],
+            [
+              11.5,
+              2.625,
+              0.0
+            ]
+          ],
+          "pattern_line": [
+            45.0,
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.08838834764831845,
+              0.08838834764831845
+            ],
+            []
+          ],
+          "boundary_path_flags": 3
+        }
+      ],
+      "coverage_holds": [],
+      "source_sha256": "c8c97a604c84f0be1c114b41c180abe0ace641db6187060e6cb8335cdf37b734",
+      "independent_restore_exact": true
+    },
+    {
+      "file": "sample-floorplan.dxf",
+      "expected_entity_identities": 16,
+      "matching_entity_identities": 16,
+      "lwpolyline_entities": 4,
+      "expected_vertices": 16,
+      "exact_vertices": 16,
+      "expected_nonzero_bulges": 0,
+      "exact_nonzero_bulges": 0,
+      "raw_ocs_only": true,
+      "dimension_group42_matches": [
+        {
+          "handle": "10D",
+          "expected_group42": 360.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        }
+      ],
+      "hatch_native_matches": [],
+      "coverage_holds": [],
+      "source_sha256": "3cc14ef2bcfbb77d7a9c311f3d8ecea71c39267202fd7cfb051c0ace9f944cf0",
+      "independent_restore_exact": true
+    }
+  ]
+}

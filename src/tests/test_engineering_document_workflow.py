@@ -90,6 +90,9 @@ def test_native_revision_mounted_exact_difference_review_and_holds(tmp_path):
             assert saved_review_currentness(reopened,global_db,"offline",run)["can_approve"]
             assert review_revision_workflow(reopened,"offline",run,"APPROVE","Text differences reviewed, engineering decision unresolved")["decision"]=="APPROVE"
             assert saved_review_currentness(reopened,global_db,"offline",run)["can_save_deliverables"]
+            from src.tests.review_decision_contract import assert_decisions
+            assert_decisions(reopened,global_db,run,lambda:run_mounted_chat_query(c,query)["engineering_work_run"],
+                 lambda rid,decision,note:review_revision_workflow(reopened,"offline",rid,decision,note,global_db=global_db))
             second=run_mounted_chat_query(c,query)["engineering_work_run"]
             assert second["state"]=="PROPOSED"
             replace(reopened,source,updated+"\nClause 5: Third issue.")
@@ -197,6 +200,9 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         assert work["result"]["decision"]=="UNRESOLVED" and work["can_govern_truth"] is False
         assert work["request_envelope"]["journey"]=="U01" and work["request_envelope"]["method_authority"]=="HOLD"
         assert review_requirement_workflow(db,global_db,"offline",work["run_id"],"APPROVE","Reviewed evidence only")["decision"]=="APPROVE"
+        from src.tests.review_decision_contract import assert_decisions
+        assert_decisions(db,global_db,work["run_id"],lambda:run_mounted_chat_query(c,query)["engineering_work_run"],
+             lambda rid,decision,note:review_requirement_workflow(db,global_db,"offline",rid,decision,note))
         stale=run_mounted_chat_query(c,query)["engineering_work_run"]
         refs.pin_standard("offline",selection["id"],global_db,imports[0]["standard_id"])
         with pytest.raises(ValueError,match="not selected|changed"):
@@ -227,7 +233,9 @@ def test_requirement_selected_edition_literal_conflict_and_stale_review(tmp_path
         resolved=run_mounted_chat_query(controller(Planner()),query)["engineering_work_run"]
         assert resolved["state"]=="PROPOSED" and resolved["project_source_review"]["status"]=="REVIEW_ONLY"
         assert review_requirement_workflow(db,global_db,"offline",resolved["run_id"],"APPROVE","Reviewed matching source evidence")["decision"]=="APPROVE"
-        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        # Intake may create exact source assertion candidates. The review
+        # workflow must never create or certify governing facts.
+        assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_type<>'project.assertion.numeric' OR status<>'CANDIDATE'").fetchone()[0]==0
         assert source.read_text()=="Concrete strength requirement: 25 MPa."
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     finally:db.close_all_connections();global_db.close_all_connections()
@@ -280,6 +288,16 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
         assert unsupported["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
         work=request(code)
         assert work["state"]=="PROPOSED" and not work["can_govern_truth"],work
+        for wording in ("What does the project specification and selected code say about concrete strength?",
+                        "راجع مواصفات المشروع والكود بخصوص Concrete strength"):
+            normal=run_mounted_chat_query(controller,wording,governing_reference=code)
+            assert normal["task_interpretation"]["route"]=="U01",normal
+            assert normal["engineering_work_run"]["result"]==work["result"]
+            assert normal["engineering_work_run"]["reference_roles"]==work["reference_roles"]
+        for text in ("Does the project specification comply with the code about concrete strength?",
+                     "What does the project specification and selected code say about concrete strength in Missing.txt?"):
+            normal=run_mounted_chat_query(controller,text,governing_reference=code)
+            assert normal["mode"]=="refused",normal
         roles=work["reference_roles"]
         assert roles["governing"]["source"]["standard_id"]==code["standard_id"]
         assert roles["method"]["source"]["standard_id"]==method["standard_id"]
@@ -298,7 +316,9 @@ def test_explicit_requirement_keeps_code_and_review_method_separate_and_exact(tm
         stale_code=request(code)
         assert stale_code["state"]=="HOLD" and stale_code["reference_roles"]["governing"]["state"]=="HOLD"
         assert stale_code["reference_roles"]["method"]["state"]=="BOUND_REVIEW_ONLY"
-        assert db.execute("SELECT COUNT(*) FROM facts").fetchone()[0]==0
+        # Intake may create exact source assertion candidates. The review
+        # workflow must never create or certify governing facts.
+        assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_type<>'project.assertion.numeric' OR status<>'CANDIDATE'").fetchone()[0]==0
     finally:db.close_all_connections();global_db.close_all_connections()
 
 
@@ -386,8 +406,22 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
             export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working")
         draft=export_engineering_dossier(db,global_db,"offline",held_work["run_id"],project_output="Working",clarification=True)
         assert draft["status"]=="DRAFT_CLARIFICATION_NOT_ISSUED" and draft["relative_path"].startswith("Working/")
+        controller.global_db=global_db
+        chat_draft=run_mounted_chat_query(controller,"Draft RFI for latest engineering review.")
+        assert chat_draft["artifact_receipt"]==draft
+        ordinary=run_mounted_chat_query(controller,"Export latest review as Word and Excel.")
+        assert ordinary["mode"]=="refused" and "proposed" in ordinary["answer"]
+        email=run_mounted_chat_query(controller,"Draft email for latest engineering review.")
+        assert email["artifact_receipt"]["status"]=="DRAFT_EMAIL_NOT_SENT"
+        email_text=(root/email["artifact_receipt"]["relative_path"]/"email_draft.txt").read_text()
+        assert "900 mm" in email_text and "1000 mm" in email_text and "NOT SENT" in email_text
         path=root/draft["relative_path"]
         text=(path/"clarification.txt").read_text(encoding="utf-8")
+        from docx import Document
+        saved_draft=Document(path/"clarification.docx")
+        assert [p.text for p in saved_draft.paragraphs]==text.splitlines()
+        assert "NOT ISSUED" in saved_draft.paragraphs[0].text
+        assert (path/"review.xlsx").is_file()
         assert "900 mm" in text and "1000 mm" in text and "NOT ISSUED" in text
         assert "Page 1" in text and "Paragraph 1" in text and first in text and changed in text
         assert hashlib.sha256((path/"clarification.txt").read_bytes()).hexdigest()==draft["sha256"]["clarification.txt"]

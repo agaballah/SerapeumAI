@@ -28,9 +28,18 @@ installed_ifc_gui=(os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and bool(
 assert not installed_ifc_gui or (not managed_gui and os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and os.environ.get("SERAPEUM_PUBLIC_IFC_GUI"))
 # Installed IFC fixture uses app-local OCR, but holds the model outside the app
 # for its independent persistence/recovery proof, just like the no-model lane.
-installed_png_ocr=managed_gui or installed_ifc_gui
+installed_native_gui=(bool(os.environ.get("SERAPEUM_NATIVE_GUI_FIXTURES") or os.environ.get("SERAPEUM_MPP_GUI_FIXTURES")) and (root/"managed-runtime.required").is_file())
+assert not installed_native_gui or not managed_gui
+installed_png_ocr=managed_gui or installed_ifc_gui or installed_native_gui
 if installed_png_ocr:
-    managed_model=root/"managed_runtime"/"qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    # The final kit uses the selected pinned profile; historical kits retain
+    # their exact legacy model. Never silently test a different asset.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from src.infra.services.managed_runtime import verify_payload
+    _,managed_model=verify_payload(root/"managed_runtime")
+    expected_model=os.environ.get("SERAPEUM_EXPECT_MANAGED_MODEL")
+    if expected_model and managed_model.name!=expected_model:
+        raise AssertionError("Installed model profile differs from the required candidate")
     managed_held_model=root.parent/("serapeum-ci-held-model-"+root.name+".gguf")
     assert (root/"managed-runtime.required").is_file() and managed_model.is_file() and not managed_held_model.exists()
     managed_model.rename(managed_held_model)
@@ -793,7 +802,7 @@ def exercise_engineering_context(proc,main,db,cycle):
             click(coords=point)
             send_keys(value,with_spaces=True,pause=0.01)
         screenshot(dlg,"context-filled")
-        point=wait(lambda:locate_text(dlg,"Save context revision","context-save"),"save context revision",15)
+        point=wait(lambda:locate_text(dlg,"Save project context","context-save"),"save context revision",15)
         click(coords=point)
         wait(lambda:not window(proc.pid,"Project engineering context"),"context dialog closed after save",20)
         wait(lambda:inspect_context(db),"context exact values committed through GUI",20)
@@ -881,6 +890,8 @@ def inspect_native_gui_db(db):
                 return None
             info=json.loads(row[4])
             assert info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",info
+            if installed_native_gui:
+                assert (info.get("reader_diagnostics") or {}).get("process_isolation")=="WINDOWS_APPCONTAINER",info
             expected=hashlib.sha256((native_fixtures/fixture).read_bytes()).hexdigest()
             assert expected==row[1]==hashlib.sha256(path.read_bytes()).hexdigest()
             assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
@@ -953,6 +964,8 @@ def inspect_schedule_gui_db(db):
             assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
             if name.endswith(".mpp"):
                 assert info["source_kind"]=="MPP_DERIVATIVE"
+                if installed_native_gui:
+                    assert info.get("process_isolation")=="WINDOWS_APPCONTAINER",info
                 assert hashlib.sha256((db.parent/info["derivative_archive_relpath"]).read_bytes()).hexdigest()==info["derivative_sha256"]
             else:
                 assert info["source_kind"]=="MSPDI_SOURCE"
@@ -1057,6 +1070,9 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     assert conn.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]==1
                 if tag=="public_ifc":
                     assert row[1]=="SUCCESS"
+                    if installed_ifc_gui:
+                        meta=conn.execute("SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
+                        assert json.loads(meta[0]).get("ifc_process_isolation")=="WINDOWS_APPCONTAINER"
                     rows=conn.execute("""SELECT element_id,lower(entity_type),spatial_container_id FROM ifc_elements
                                          WHERE file_version_id=? AND lower(entity_type) IN
                                          ('ifcdoor','ifcwindow','ifcwallstandardcase')""",(digest,)).fetchall()
@@ -1491,7 +1507,7 @@ def exercise_reference_gui(proc,main,db,cycle):
         for label,value in (("Enter project substage","Design development"),("Enter context reason","Shared library GUI fixture")):
             click(coords=wait(lambda:locate_text(dlg,label,"shared-b-context-entry"),"B "+label,20))
             send_keys(value,with_spaces=True,pause=0.01)
-        click(coords=wait(lambda:locate_text(dlg,"Save context revision","shared-b-context-save"),"B save context",20))
+        click(coords=wait(lambda:locate_text(dlg,"Save project context","shared-b-context-save"),"B save context",20))
         wait(lambda:not window(proc.pid,"Project engineering context"),"B context saved",25)
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             assert conn.execute("SELECT revision,role,discipline,stage,substage FROM engineering_project_contexts").fetchall()==[
@@ -1962,8 +1978,7 @@ def second_private_project():
     proc=subprocess.Popen([str(exe)],cwd=root)
     try:
         main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"second main window")
-        warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional warning",30)
-        warning.post_message(0x0010);wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+        handle_pdf_tools_warning(proc,"second-project")
         second=open_project(proc,main,"second_project")
         private_reuse_gui(proc,main,second,"second_project")
         main.post_message(0x0010);assert proc.wait(timeout=30)==0
@@ -2413,18 +2428,30 @@ def exercise_initial_intake_gate(proc, main):
     wait(lambda: not window(proc.pid,"Select SerapeumAI Project Folder"),"close temporary picker",20)
 
 
+def handle_pdf_tools_warning(proc, cycle):
+    # A fully offline PDFium + bundled OCR package needs no Poppler warning.
+    # Other package configurations retain the optional-tool warning as tested.
+    marker=root/"_internal"/"serapeum_pdf_backend.txt"
+    ocr=root/"optional_tools"/"tesseract"
+    fully_bundled=marker.is_file() and marker.read_text(encoding="ascii").strip()=="pdfium" and (ocr/"tesseract.exe").is_file() and all((ocr/"tessdata"/(lang+".traineddata")).is_file() for lang in ("eng","ara"))
+    if fully_bundled:
+        time.sleep(2)
+        assert not window(proc.pid,"PDF Tools Setup Required"), "Unnecessary PDF tools popup in complete offline package"
+        record("bundled-pdf-tools-warning-absent",cycle=cycle)
+        return
+    warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
+    screenshot(warning,f"{cycle}-optional-warning")
+    warning.post_message(0x0010)
+    wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+    assert proc.poll() is None
+    record("warning-dismissed",cycle=cycle)
+
+
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
         main = wait(lambda: window(proc.pid, "Serapeum AI | Engineering Truth Engine"), "main window")
-        warning = wait(lambda: window(proc.pid, "PDF Tools Setup Required"), "optional tools warning", 30)
-        screenshot(warning, f"{cycle}-optional-warning")
-        # WM_CLOSE is the actual window close action (same effect as its X button).
-        warning.post_message(0x0010)
-        wait(lambda: not window(proc.pid, "PDF Tools Setup Required"), "warning dismissal", 20)
-        if proc.poll() is not None:
-            raise RuntimeError("Dismissing warning exited application")
-        record("warning-dismissed", cycle=cycle)
+        handle_pdf_tools_warning(proc,cycle)
         if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1":
             def shell_text(label, tag):
                 return locate_grouped_text(main,label,tag) or locate_text(main,label,tag)
@@ -2707,9 +2734,7 @@ def exercise_engineering_interruption(db):
         proc=subprocess.Popen([str(exe)], cwd=root,env=env)
         try:
             main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"engineering interruption app",35)
-            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
-            warning.post_message(0x0010)
-            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            handle_pdf_tools_warning(proc,tag)
             assert open_project(proc,main,tag)==db
             inspect_context(db)
             click(coords=wait(lambda:locate_text(main,"Chat",tag+"-chat") or locate_grouped_text(main,"Expert Chat",tag+"-expert"),"actual Chat",25))
@@ -2823,9 +2848,7 @@ def prove_actual_packaged_model(db):
         proc=subprocess.Popen([str(exe)],cwd=root,env=use_env)
         try:
             main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",150 if managed_gui else 35)
-            warning=wait(lambda:window(proc.pid,"PDF Tools Setup Required"),"optional tools warning",30)
-            warning.post_message(0x0010)
-            wait(lambda:not window(proc.pid,"PDF Tools Setup Required"),"warning dismissal",20)
+            handle_pdf_tools_warning(proc,cycle)
             if backup is None:
                 assert open_project(proc,main,cycle)==db
             else:
@@ -2895,6 +2918,26 @@ def prove_actual_packaged_model(db):
         wait(lambda:locate_grouped_text(dlg,"30","real-model-history-quantity") or locate_grouped_text(dlg,"room_volume","real-model-history-type"),"actual quantity record visible",30)
         close_engineering_history(proc,dlg)
         record("packaged-real-model-review-recovered",alias=alias,result_m3="30",tool_calls=4,no_replay=True,run_id=run_id)
+        if managed_gui and os.environ.get("SERAPEUM_REAL_SCOPE_TRIAL_GUI")=="1":
+            import tkinter as tk
+            def submit_text(message,tag):
+                attach=wait(lambda:locate_text(main,"Attach",tag+"-attach"),"Attach",25)
+                send=wait(lambda:locate_text(main,"Send",tag+"-send"),"Send",25)
+                prepare_exact_chat_input(main,message,tag,attach,send)
+                click(coords=send)
+            submit_text("Hi","trial-greeting")
+            wait(lambda:locate_grouped_text(main,"What would you like to work on", "trial-greeting-response"),"visible greeting response",35)
+            submit_text("What is the scope of this project?","trial-scope")
+            wait(lambda:locate_grouped_text(main,"generator room","trial-scope-answer"),"visible scope response grounded in fixture",100)
+            click(coords=wait(lambda:locate_grouped_text(main,"Copy Evidence","trial-scope-copy-evidence"),"scope source evidence",25))
+            clipboard=tk.Tk();clipboard.withdraw()
+            try:
+                scope_text=wait(lambda:clipboard.clipboard_get() if "Technical-Scope.pdf" in clipboard.clipboard_get() else None,"scope source clipboard",20)
+            finally:clipboard.destroy()
+            assert "generator room" in scope_text.casefold() and "Technical-Scope.pdf" in scope_text
+            assert pdf_digest in scope_text,scope_text
+            record("installed-greeting-and-source-linked-scope",source_sha256=pdf_digest,fixture="Technical-Scope.pdf",scope_marker="generator room",actual_managed_runtime=True)
+
         if os.environ.get("SERAPEUM_PACKAGED_CHECKPOINT_GUI")=="1":
             checkpoint_id,continued=check_packaged_saved_checkpoint(proc,main,db,query,raw)
         if os.environ.get("SERAPEUM_PACKAGED_U03_RESTORE")=="1":

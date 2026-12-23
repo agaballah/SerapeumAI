@@ -7,9 +7,11 @@ No critical-path computation or source value replacement is performed.
 from pathlib import Path
 from collections import Counter
 import os
+import json
 import sys
 import subprocess
 import tempfile
+import shutil
 import xml.etree.ElementTree as ET
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -23,11 +25,9 @@ VERSION="16.11.0"
 def _root(path):
     if Path(path).stat().st_size>MAX_BYTES:
         raise ValueError("Schedule XML exceeds reader budget")
+    from src.engine.extractors.document_preflight import validate_xml_source
+    validate_xml_source(path)
     data=Path(path).read_bytes()
-    # Reject DTD/entities in known Unicode encodings before parsing.
-    cleaned=data.replace(b"\x00",b"").upper()
-    if b"<!DOCTYPE" in cleaned or b"<!ENTITY" in cleaned:
-        raise ValueError("External entities/DTD are not allowed")
     root=ET.fromstring(data)
     if root.tag!=NS+"Project":
         raise ValueError("Not a Microsoft Project MSPDI document")
@@ -105,12 +105,23 @@ def decode_schedule(path,source_kind):
             weekdays.append(daydata)
         records.append(("calendar",raw.get("UID",""),{"fields":raw,"weekdays":weekdays,
              "raw_xml":ET.tostring(cal,encoding="unicode")}))
+    # Retain complete source XML data, including resources, assignments,
+    # extended attributes and nested task fields that the typed projection
+    # intentionally does not interpret. Keep exact top-level order and namespace.
+    # Original/derivative bytes remain separately archived.
+    for index, child in enumerate(root):
+        records.append(("raw_xml_section",str(index),{
+            "section_index":index,"tag":child.tag,
+            "xml":ET.tostring(child,encoding="unicode")}))
+    records.append(("raw_xml_root","root",{"tag":root.tag,"attributes":dict(root.attrib),
+                    "text":root.text}))
     if len(records)>MAX_RECORDS:
         raise ValueError("Schedule exceeds total record budget")
     diagnostics={"unnamed_resource_calendar_count":sum(r[0]=="calendar" and r[2]["fields"].get("Name")=="Unnamed Resource" for r in records),
                  "task_count":len(seen),"relation_count":relation_count,"calendar_count":len(calendars),
                  "missing_or_duplicate_task_uids":missing_ids,
                  "unresolved_predecessor_count":sum(r[0]=="relation" and r[2]["predecessor_uid"] not in seen for r in records),
+                 "raw_xml_sections":len(root),
                  "unknown_float_count":sum(r[0]=="task" and r[2]["total_slack_tenths_minute"] is None for r in records)}
     return records,diagnostics
 
@@ -125,6 +136,12 @@ def helper_paths():
     if not java.resolve().is_relative_to(base.resolve()):
         return None
     return java,classes,lib
+
+def _windows_mpp_isolation_required():
+    return os.name=='nt'
+
+def _safe_regular_output(path):
+    return path.is_file() and not path.is_symlink() and not (getattr(path.lstat(),'st_file_attributes',0)&0x400)
 
 def retry_mpp(diagnostics):
     return helper_paths() is not None and bool(diagnostics.get("mpp_reader_pending") or diagnostics.get("unsupported_format")==".mpp")
@@ -179,19 +196,73 @@ class MPXJWrapper(BaseExtractor):
         try:
             with tempfile.TemporaryDirectory(prefix="mpp-read-") as temp:
                 base=Path(temp)
+                isolated=_windows_mpp_isolation_required()
+                if isolated:
+                    base=base/'work'
+                    base.mkdir()
                 output=base/"schedule.xml"
-                # Java reads the verified disposable original copy only.
-                cp=os.pathsep.join((str(classes),str(lib/"*")))
-                subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
-                    cwd=temp,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
-                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
-                    timeout=120,check=True)
-                if not output.is_file() or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
+                # Windows must never run the reader unrestricted on failure.
+                if isolated:
+                    from src.infra.services.windows_dwg_isolation import run_mpp
+                    local_input=base/"source.mpp"
+                    shutil.copyfile(src,local_input)
+                    if sha256_file(local_input)!=digest:
+                        return hold("MPP disposable source changed during staging",True)
+                    try:
+                        run_mpp(java,classes,lib,local_input,output,sha256_file(java))
+                    except Exception as exc:
+                        return hold("Windows isolated MPP reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],True)
+                    if not _safe_regular_output(local_input) or sha256_file(local_input)!=digest:
+                        return hold("MPP disposable source changed during isolated read")
+                else:
+                    cp=os.pathsep.join((str(classes),str(lib/"*")))
+                    from src.infra.services.reader_process_environment import reader_environment
+                    subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
+                        cwd=temp,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
+                        timeout=120,check=True)
+                if not _safe_regular_output(output) or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
                     return hold("MPP derivative unavailable, over budget, or original changed")
-                result=_result(output,context,"MPP_DERIVATIVE",{"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION})
+                result=_result(output,context,"MPP_DERIVATIVE",{"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION,
+                    "process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY"})
                 sha,rel,_,_=capture_original(str(output),context["db_root"])
                 result.metadata.update({"derivative_sha256":sha,"derivative_archive_relpath":rel,
                     "derivative_format":".xml","mpp_reader_pending":False})
+                # MSPDIWriter omits zero-valued slack and can invoke lazy
+                # calculated getters. Preserve pre-writer cache observations
+                # separately without replacing the raw derivative or claiming
+                # that the reader cache proves the stored native field.
+                cached=base/"schedule.cached.json"
+                result.metadata["mpp_cached_observations_status"]="UNAVAILABLE"
+                if _safe_regular_output(cached) and cached.stat().st_size<=MAX_BYTES:
+                    try:
+                        receipt=json.loads(cached.read_text(encoding="utf-8"))
+                        if receipt.get("schema")!=1 or receipt.get("source_sha256")!=digest or receipt.get("status")!="MPXJ_CACHED_READER_OBSERVATIONS_NOT_NATIVE_CERTIFIED":
+                            raise ValueError("Cached observation source receipt mismatch")
+                        tasks=receipt["tasks"]
+                        if not isinstance(tasks,list) or len(tasks)+len(result.records)>MAX_RECORDS:
+                            raise ValueError("Cached observation record budget exceeded")
+                        uids=[t["uid"] for t in tasks]
+                        if len(uids)!=len(set(uids)) or any(not isinstance(u,str) or not u for u in uids):
+                            raise ValueError("Cached observation task identity unavailable or duplicate")
+                        cached_sha,cached_rel,_,_=capture_original(str(cached),context["db_root"])
+                        fields=("duration","scheduled_duration","estimated","total_slack","free_slack","start_slack","finish_slack")
+                        offset=len(result.records)
+                        for i,t in enumerate(tasks):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_cached_field",
+                                "source_uid":t["uid"],"source_kind":"MPP_READER_CACHE","raw":{
+                                    "status":receipt["status"],"cache_sha256":cached_sha,
+                                    "minutes_per_day":receipt.get("minutes_per_day"),
+                                    "minutes_per_week":receipt.get("minutes_per_week"),
+                                    "fields":{field:t.get(field) for field in fields}}}})
+                        result.metadata.update({"mpp_cached_observations_status":"REVIEW_ONLY",
+                            "mpp_cached_observations_count":len(tasks),"mpp_cached_observations_sha256":cached_sha,
+                            "mpp_cached_observations_archive_relpath":cached_rel})
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError) as exc:
+                        result.metadata["coverage_holds"].append("MPXJ cache observations unavailable: "+str(exc)[:200])
+                if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
+                    result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result
         except Exception as exc:
             return hold("MPXJ read failed: "+type(exc).__name__+" "+str(exc)[:200])

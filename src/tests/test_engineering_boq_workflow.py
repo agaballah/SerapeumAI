@@ -47,6 +47,15 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
     query=f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".'
     try:
         set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        plain=run_mounted_chat_query(controller(db),"Please review this BOQ against quantities and specifications and show discrepancies")
+        assert plain["engineering_work_run"]["state"]=="PROPOSED",plain
+        assert plain["task_interpretation"]["route"]=="U04"
+        assert plain["engineering_work_run"]["result"]["difference_m2"]=="2"
+        assert set(plain["task_interpretation"]["selection"]["file_version_ids"])==set(initial.values())
+        ar=run_mounted_chat_query(controller(db),"راجع جدول الكميات للبند A1")
+        assert ar["engineering_work_run"]["result"]["difference_m2"]=="2",ar
+        for text in ("Review missing.xlsx BOQ against Plan.dxf and Spec.txt","Review the BOQ and overwrite it","Do not review the BOQ"):
+            assert run_mounted_chat_query(controller(db),text)["mode"]=="refused",text
         response=run_mounted_chat_query(controller(db),query)
         assert "engineering_work_run" in response,response
         work=response["engineering_work_run"]
@@ -67,6 +76,9 @@ def test_actual_native_boq_comparison_and_workbook_recovery(tmp_path):
         assert saved_review_currentness(db,None,"offline",run)["can_approve"]
         assert review_boq_workflow(db,"offline",run,"APPROVE","Synthetic evidence only")["decision"]=="APPROVE"
         assert saved_review_currentness(db,None,"offline",run)["can_save_deliverables"]
+        from src.tests.review_decision_contract import assert_decisions
+        assert_decisions(db,None,run,lambda:run_mounted_chat_query(controller(db),query)["engineering_work_run"],
+             lambda rid,decision,note:review_boq_workflow(db,"offline",rid,decision,note))
         new=run_mounted_chat_query(controller(db),query)["engineering_work_run"];assert new["state"]=="PROPOSED"
         write_boq(boq,19);reingest(db,boq)
         past=saved_review_currentness(db,None,"offline",run)
@@ -97,4 +109,107 @@ def test_geometry_holds_before_tools(tmp_path,units,curved,reason):
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
         work=run_mounted_chat_query(c,f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".')["engineering_work_run"]
         assert work["state"]=="HOLD" and not work["request_envelope"]["attempts"] and reason in work["reason"],work
+    finally:db.close_all_connections()
+
+
+def test_openqto_concave_polygon_through_same_boq_workflow(tmp_path):
+    plan=tmp_path/"Plan.dxf"
+    drawing=ezdxf.new("R2010");drawing.header["$INSUNITS"]=4;drawing.layers.new("A1")
+    # Independent L-shape: 5×4 minus 2×2 = 16 square metres.
+    ent=drawing.modelspace().add_lwpolyline([(0,0),(5000,0),(5000,2000),(3000,2000),(3000,4000),(0,4000)],close=True,dxfattribs={"layer":"A1"})
+    drawing.saveas(plan);handle=ent.dxf.handle
+    boq=tmp_path/"Issued.xlsx";write_boq(boq,quantity=18)
+    spec=tmp_path/"Spec.txt";spec.write_text("ITEM A1: Ceramic tile finish\n",encoding="utf-8")
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        work=run_mounted_chat_query(c,f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".')["engineering_work_run"]
+        assert work["state"]=="PROPOSED",work
+        assert work["geometry_basis"]["shape"]=="SIMPLE_POLYGON"
+        assert (work["result"]["measured_m2"],work["result"]["issued_m2"],work["result"]["difference_m2"])==("16","18","-2")
+        assert len(work["tool_results"])==3
+        assert not work["result"]["can_govern_truth"]
+        assert saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+        # A modified value cannot pass approval merely because archived
+        # file hashes and the original workbook still match.
+        work["result"]["measured_m2"]="99"
+        db.execute("UPDATE engineering_work_runs SET payload_json=? WHERE run_id=?",
+                   (json.dumps(work),work["run_id"]));db.commit()
+        assert not saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+    finally:db.close_all_connections()
+
+
+def test_openqto_invalid_outline_is_not_automatically_repaired():
+    from src.engine.quantity.openqto_polygon import straight_closed_polyline
+    doc=ezdxf.new()
+    ent=doc.modelspace().add_lwpolyline([(0,0),(10,10),(0,10),(10,0)],close=True)
+    with pytest.raises(ValueError,match="self-intersecting"):
+        straight_closed_polyline(ent)
+
+def test_ordinary_boq_ambiguous_outline_held(tmp_path):
+    plan=tmp_path/"Plan.dxf";write_plan(plan)
+    drawing=ezdxf.readfile(plan)
+    drawing.modelspace().add_lwpolyline([(6000,0),(7000,0),(7000,1000),(6000,1000)],close=True,dxfattribs={"layer":"A1"})
+    drawing.saveas(plan)
+    boq=tmp_path/"Issued.xlsx";write_boq(boq)
+    spec=tmp_path/"Spec.txt";spec.write_text("ITEM A1: Ceramic tile finish",encoding="utf-8")
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        r=run_mounted_chat_query(c,"Review BOQ item A1 against the drawing and specification")
+        assert r["mode"]=="refused" and "matching handles" in r["answer"],r
+        assert not db.execute("SELECT 1 FROM engineering_work_runs").fetchone()
+    finally:db.close_all_connections()
+
+def test_batch_boq_independent_held_rows_and_recovery(tmp_path):
+    plan=tmp_path/"Plan.dxf"
+    drawing=ezdxf.new("R2010");drawing.header["$INSUNITS"]=4
+    for item,points in (("A1",[(0,0),(5000,0),(5000,4000),(0,4000)]),("A2",[(0,5000),(3000,5000),(3000,7000),(0,7000)])):
+        drawing.layers.new(item);drawing.modelspace().add_lwpolyline(points,close=True,dxfattribs={"layer":item})
+    drawing.saveas(plan)
+    boq=tmp_path/"Issued.xlsx";spec=tmp_path/"Spec.txt"
+    spec.write_text("ITEM A1: Ceramic tile finish\nITEM A2: Paint\nITEM B1: Missing outline",encoding="utf-8")
+    def rows(extra):
+        wb=Workbook();ws=wb.active;ws.title="BOQ";ws.append(["Item","Description","Unit","Quantity"])
+        ws.append(["A1","Ceramic tile finish","m2",18]);ws.append(["A2","Paint","m2",7])
+        for row in extra:ws.append(row)
+        wb.save(boq);wb.close()
+    rows([["B1","Missing outline","m2",2],["DUP","Dup","m2",1],["DUP","Dup","m2",1],[None,"Unidentified","m2",3]])
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic worksheet")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        q="Review the BOQ against quantities and specifications and show discrepancies"
+        response=run_mounted_chat_query(c,q)
+        work=response["engineering_work_run"]
+        assert work["state"]=="HOLD" and work["result"] is None,work
+        batch=work["batch_review"];assert batch,work["reason"];r=batch["rows"]
+        assert len(r)==6 and [x["status"] for x in r]==["PROPOSED","PROPOSED","HOLD","HOLD","HOLD","HOLD"]
+        assert [(x["measured_m2"],x["issued_m2"],x["difference_m2"]) for x in r[:2]]==[("20","18","2"),("6","7","-1")]
+        assert len(work["tool_results"])==10
+        assert all("duplicated" in x["reason"] for x in r[3:])
+        assert not saved_review_currentness(db,None,"offline",work["run_id"])["can_approve"]
+        with pytest.raises(ValueError):review_boq_workflow(db,"offline",work["run_id"],"APPROVE","No")
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        with pytest.raises(ValueError):export_engineering_dossier(db,None,"offline",work["run_id"])
+        from src.application.services.chat_answer_presentation import build_engineering_presentation
+        view=build_engineering_presentation(work)
+        assert "2/6" in view["main_answer_text"] and any(s["title"]=="BOQ row review" and len(s["items"])==6 for s in view["sections"])
+        book=load_workbook(Path(db.root_dir)/batch["workbook"]["relative_path"])
+        assert book["BOQ review"].max_row==7
+        assert book["BOQ review"]["D2"].value=="20" and book["BOQ review"]["D4"].value is None
+        book.close()
+        rows([]);reingest(db,boq)
+        new=run_mounted_chat_query(c,"راجع جدول الكميات")["engineering_work_run"]
+        assert new["state"]=="PROPOSED",new
+        assert len(new["result"]["rows"])==2 and saved_review_currentness(db,None,"offline",new["run_id"])["can_approve"]
+        run=new["run_id"]
+        db.close_all_connections()
+        db=DatabaseManager(str(tmp_path/".serapeum"),project_id="offline")
+        assert saved_review_currentness(db,None,"offline",run)["can_export"]
+        review_boq_workflow(db,"offline",run,"APPROVE","Evidence only")
+        rows([["B1","Missing outline","m2",2]]);reingest(db,boq)
+        assert not saved_review_currentness(db,None,"offline",run)["can_export"]
     finally:db.close_all_connections()

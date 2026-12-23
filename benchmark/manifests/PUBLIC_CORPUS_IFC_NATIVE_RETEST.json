@@ -1,0 +1,281 @@
+{
+  "source_status": "LOCAL_SOURCE_AND_REAL_DATABASE_RESTORE_PASS_WINDOWS_PENDING",
+  "comparison": [
+    {
+      "file": "Duplex_A_20110907.ifc",
+      "oracle": "Duplex_A_20110907_ifc.xlsx",
+      "expected_physical_ids": 268,
+      "recorded_physical_ids": 268,
+      "by_class": {
+        "IfcBeam": {
+          "expected": 8,
+          "recorded": 8
+        },
+        "IfcCovering": {
+          "expected": 13,
+          "recorded": 13
+        },
+        "IfcDoor": {
+          "expected": 14,
+          "recorded": 14
+        },
+        "IfcFooting": {
+          "expected": 7,
+          "recorded": 7
+        },
+        "IfcFurnishingElement": {
+          "expected": 61,
+          "recorded": 61
+        },
+        "IfcMember": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcOpeningElement": {
+          "expected": 50,
+          "recorded": 50
+        },
+        "IfcRailing": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcRoof": {
+          "expected": 1,
+          "recorded": 1
+        },
+        "IfcSlab": {
+          "expected": 21,
+          "recorded": 21
+        },
+        "IfcStair": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcStairFlight": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcWall": {
+          "expected": 1,
+          "recorded": 1
+        },
+        "IfcWallStandardCase": {
+          "expected": 56,
+          "recorded": 56
+        },
+        "IfcWindow": {
+          "expected": 24,
+          "recorded": 24
+        }
+      },
+      "expected_native_dimensions": 76,
+      "direct_native_dimensions_matching_publisher": 76,
+      "type_dimensions_equal_to_native": 72,
+      "type_dimension_differences": [
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDocD",
+          "field": "OverallHeight",
+          "native": 0.6348000000000008,
+          "type_value": 1.17
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDocD",
+          "field": "OverallWidth",
+          "native": 1.172537682966587,
+          "type_value": 1.118
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDoy2",
+          "field": "OverallHeight",
+          "native": 0.6348000000000008,
+          "type_value": 1.17
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDoy2",
+          "field": "OverallWidth",
+          "native": 1.172537682966587,
+          "type_value": 1.118
+        }
+      ],
+      "persisted_and_restored_dimensions": 76
+    },
+    {
+      "file": "Duplex_A_20110907_optimized.ifc",
+      "oracle": "Duplex_A_20110907_optimized_ifc.xlsx",
+      "expected_physical_ids": 268,
+      "recorded_physical_ids": 268,
+      "by_class": {
+        "IfcBeam": {
+          "expected": 8,
+          "recorded": 8
+        },
+        "IfcCovering": {
+          "expected": 13,
+          "recorded": 13
+        },
+        "IfcDoor": {
+          "expected": 14,
+          "recorded": 14
+        },
+        "IfcFooting": {
+          "expected": 7,
+          "recorded": 7
+        },
+        "IfcFurnishingElement": {
+          "expected": 61,
+          "recorded": 61
+        },
+        "IfcMember": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcOpeningElement": {
+          "expected": 50,
+          "recorded": 50
+        },
+        "IfcRailing": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcRoof": {
+          "expected": 1,
+          "recorded": 1
+        },
+        "IfcSlab": {
+          "expected": 21,
+          "recorded": 21
+        },
+        "IfcStair": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcStairFlight": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcWall": {
+          "expected": 1,
+          "recorded": 1
+        },
+        "IfcWallStandardCase": {
+          "expected": 56,
+          "recorded": 56
+        },
+        "IfcWindow": {
+          "expected": 24,
+          "recorded": 24
+        }
+      },
+      "expected_native_dimensions": 76,
+      "direct_native_dimensions_matching_publisher": 76,
+      "type_dimensions_equal_to_native": 72,
+      "type_dimension_differences": [
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDocD",
+          "field": "OverallHeight",
+          "native": 0.6348000000000008,
+          "type_value": 1.17
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDocD",
+          "field": "OverallWidth",
+          "native": 1.172537682966587,
+          "type_value": 1.118
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDoy2",
+          "field": "OverallHeight",
+          "native": 0.6348000000000008,
+          "type_value": 1.17
+        },
+        {
+          "GlobalId": "1Eo2$BaHX42AEkDvQQDoy2",
+          "field": "OverallWidth",
+          "native": 1.172537682966587,
+          "type_value": 1.118
+        }
+      ],
+      "persisted_and_restored_dimensions": 76
+    },
+    {
+      "file": "Duplex_MEP_20110907.ifc",
+      "oracle": "Duplex_MEP_20110907_ifc.xlsx",
+      "expected_physical_ids": 926,
+      "recorded_physical_ids": 926,
+      "by_class": {
+        "IfcDistributionControlElement": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcEnergyConversionDevice": {
+          "expected": 16,
+          "recorded": 16
+        },
+        "IfcFlowController": {
+          "expected": 14,
+          "recorded": 14
+        },
+        "IfcFlowFitting": {
+          "expected": 358,
+          "recorded": 358
+        },
+        "IfcFlowMovingDevice": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcFlowSegment": {
+          "expected": 427,
+          "recorded": 427
+        },
+        "IfcFlowTerminal": {
+          "expected": 105,
+          "recorded": 105
+        }
+      },
+      "expected_native_dimensions": 0,
+      "direct_native_dimensions_matching_publisher": 0,
+      "type_dimensions_equal_to_native": 0,
+      "type_dimension_differences": []
+    },
+    {
+      "file": "Duplex_MEP_20110907_optimized.ifc",
+      "oracle": "Duplex_MEP_20110907_optimized_ifc.xlsx",
+      "expected_physical_ids": 926,
+      "recorded_physical_ids": 926,
+      "by_class": {
+        "IfcDistributionControlElement": {
+          "expected": 2,
+          "recorded": 2
+        },
+        "IfcEnergyConversionDevice": {
+          "expected": 16,
+          "recorded": 16
+        },
+        "IfcFlowController": {
+          "expected": 14,
+          "recorded": 14
+        },
+        "IfcFlowFitting": {
+          "expected": 358,
+          "recorded": 358
+        },
+        "IfcFlowMovingDevice": {
+          "expected": 4,
+          "recorded": 4
+        },
+        "IfcFlowSegment": {
+          "expected": 427,
+          "recorded": 427
+        },
+        "IfcFlowTerminal": {
+          "expected": 105,
+          "recorded": 105
+        }
+      },
+      "expected_native_dimensions": 0,
+      "direct_native_dimensions_matching_publisher": 0,
+      "type_dimensions_equal_to_native": 0,
+      "type_dimension_differences": []
+    }
+  ]
+}

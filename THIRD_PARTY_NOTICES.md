@@ -24,6 +24,13 @@ The application may interact with or depend on components in these families, dep
 
 Local language models are not distributed by this notice unless explicitly bundled in a release artifact. Users are responsible for ensuring that any local model they install or load is used under its own license and terms.
 
+### Selected coordinator profile (source preparation only; no new package)
+
+- Qwen3.5-9B Q4_K_M, quantization by LM Studio team with llama.cpp b8185 (runtime used for evaluation is b13494). [Exact GGUF upload](https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/tree/d9006465af6fc714af653e381fbfa55ead5af84b), SHA-256 `cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13`, 5.63 GB. The original model and quantization card identify Apache-2.0. Preserve source license and the quantizer changes/attribution in any authorized redistribution; no independent authority, physical laptop qualification or release is implied.
+- [Original model license at checked revision c202236](https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE), unchanged [local copy](packaging/third_party/qwen35-9b-candidate/qwen-LICENSE), SHA-256 `bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a`.
+- [Quantizer source card at checked revision 1379f25](https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/blob/1379f25c6b505a3fc737bd7818cb09389cf807c1/README.md), unchanged [local attribution copy](packaging/third_party/qwen35-9b-candidate/quantization-README.md), SHA-256 `96c83488a77028fe35234a401cb6166102701e3ae4593d692e7ec5f53eb5a6a9`. The stager requires both notices for the selected profile. It never downloads, substitutes or accepts two model weights. Old trial profile remains separate.
+- nanoPRC b27448c402b8705c5ecc9bad550fd4cb635318c8 and zlib f9dd6009be3ed32415edf1e89d1bc38380ecb95d used by the internal embedded-PRC qualification helper only; no AGPL binary distribution authorization. Do not silently bundle this optional helper with the final app.
+
 ## No compliance warranty
 
 Third-party notices do not change SerapeumAI's product boundary. SerapeumAI provides review assistance and does not provide guaranteed legal, contractual, regulatory, or compliance approval.
@@ -119,3 +126,25 @@ EV149 run 51083100750 passed exact source DLL stage, eight schema/publisher prob
 ### EV153 hosted distribution candidate technical acceptance
 
 [Run 51113022984](https://github.com/agaballah/SerapeumAI/actions/runs/51113022984) and [verified final receipt](docs/internal/SERAPEUMAI_EV152_FINAL_DISTRIBUTION_RECEIPT.json) establish exact hosted installed package, 76-archive corresponding-source candidate, 46 locked Python scopes with no missing/unmapped notices, verified IFC native source build, modern OS-copy exclusion, OCR and real local model, independent restore, occupied-target refusal and scoped uninstall. No actual installer or model binary in uploaded evidence. All final workflow steps passed. Owner-approved individual Visual Studio Community route is recorded, actual acceptance of applicable terms is not asserted; no public delivery approved. Actual distribution requires corresponding-source and notices delivered with the exact qualified package and applicable license obligations, and clean offline physical acceptance.
+
+### OpenQTO source reuse (source-only next candidate)
+
+Pinned historical Apache-2.0 OpenQTO 0.0.1 revision
+`9459357913b1a7d5057747fcb3389050fff61e5e`, Copyright 2026 Kareem Safwat.
+Adapted straight closed LWPOLYLINE geometry kernel only; exact upstream
+license and NOTICE retained in `src/engine/quantity`, attribution in root
+NOTICE. No newer noncommercial upstream source admitted, no agent/plugin
+or complete calculation engine imported. Uses already locked ezdxf and
+Shapely, not a new proprietary SDK. No unverified repair, curves, scale
+guess or 3D extrusion. U04 modelspace source/handle/layer/explicit units
+gate remains, independent Decimal geometry checks and pre-approval
+recomputation required. Future consolidated distribution audit must
+confirm actual installed notice and dependency/source scope; no new EXE.
+
+## Native RVT/RFA and MPP delivery companions (source-qualified; final installed acceptance pending)
+
+The previous private trial omitted these independently qualified readers. The next authorized owner-only candidate must include their exact app-owned binaries, notices and corresponding-source companion; the selected reader stage passed seven isolated source and restore cases on [Windows 51456034945](https://github.com/agaballah/SerapeumAI/actions/runs/51456034945). No Autodesk, Microsoft Project or separate engineer Java installation is required for these staged readers. Derived model/material/quantity and schedule evidence remains review-only.
+
+- [rvt 0.29.0](https://pypi.org/project/rvt/0.29.0/) (Apache-2.0, independent clean-room reader) official Windows ABI3 wheel and source sdist are pinned. The wheel's CycloneDX SBOM and exact source Cargo.lock match 66 registry dependency archives; 136 exact notice files have been staged. License, NOTICE, SBOM, Cargo receipts and builder notices reside under `_internal/native_readers/serapeum-rvt-reader/notices` in an installed candidate. Do not bundle Autodesk sample files.
+- [MPXJ 16.11.0](https://github.com/joniles/mpxj/releases/tag/v16.11.0) (LGPL-2.1-or-later) is an unmodified isolated Java library with the exact 25 Maven jar/POM/source-jar set and publisher release notices/source/build files. Keep the jars separately replaceable; do not imply that derived outputs are certified source values. [Eclipse Temurin 17.0.21.1+2](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2) is the pinned open-source JDK build input (GPL-2.0 with Classpath Exception); the generated app-local jlink runtime includes its legal directory and the corresponding exact source archive is carried separately. Retain the `_internal/native_readers/mpp/notices` and `runtime/legal` directories.
+- [Exact native input lock](packaging/native-reader-distribution-inputs.json), [RVT crate receipt](packaging/rvt-crate-source-receipt.json), and source-only stage `scripts/stage_rvt_mpp_trial_readers.py` identify the reproducible inputs. The accepted source stage emitted a 166,848,219-byte corresponding-source candidate (SHA256 2230d566ebac9c3af2933d68903d64eca1055f3894cbe9393fa8a1aec73559f1). Final build must generate and preserve its own exact source-bundle hash and runtime inventory, with companion source ZIP and notices alongside the authorized installer. Public test engineering files are not redistributed. The separately pinned selected 9B model is supplied as an exact offline companion beside setup because it exceeds NSIS's 2 GB executable limit; retain both its license and quantizer attribution. These source and notice receipts are not independent legal clearance or approval to publicly distribute.

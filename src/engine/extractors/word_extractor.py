@@ -15,7 +15,7 @@ class WordExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.1.0"
+        return "1.2.1"
 
     @property
     def supported_extensions(self):
@@ -30,6 +30,9 @@ class WordExtractor(BaseExtractor):
         try:
             if not os.path.isfile(path):
                 raise FileNotFoundError(path)
+            if path.lower().endswith((".docx",".odt")):
+                from src.engine.extractors.document_preflight import validate_office_package, external_content_holds
+                meta["external_relationship_counts"]=validate_office_package(path)
             if path.lower().endswith(".odt"):
                 # LibreOffice's native interchange preserves ODF table cells.
                 # Read the converted XML explicitly, with original DOC provenance
@@ -45,11 +48,20 @@ class WordExtractor(BaseExtractor):
                 body=tree.find(".//office:text",ns)
                 if body is None:
                     raise ValueError("Converted ODT has no text body")
-                records,holds=[],[]
+                records,holds=[],external_content_holds(meta["external_relationship_counts"])
+                dynamic_fields=[]
                 def text_of(node):
                     result=node.text or ""
                     for child in node:
-                        if child.tag==tag("text","s"):
+                        if child.tag in {tag("text",x) for x in ("date","time","page-number","page-count",
+                                "file-name","modification-date","creation-date","print-date")} and child.get(tag("text","fixed"))!="true":
+                            # Converter may refresh these fields using the current
+                            # clock or pagination. Preserve the observed derivative
+                            # separately, never masquerade as original DOC text.
+                            dynamic_fields.append({"field":child.tag.split("}")[-1],
+                                "converted_display":"".join(child.itertext()),
+                                "attributes":dict(child.attrib),"status":"CONVERTED_DYNAMIC_FIELD_UNVERIFIED"})
+                        elif child.tag==tag("text","s"):
                             result+=" "*min(1000,int(child.get(tag("text","c"),"1")))
                         elif child.tag==tag("text","tab"):
                             result+="\t"
@@ -60,28 +72,47 @@ class WordExtractor(BaseExtractor):
                         result+=child.tail or ""
                     return result
                 def emit(text,label,kind):
+                    fields=list(dynamic_fields)
+                    dynamic_fields.clear()
+                    if fields:
+                        holds.append(f"{label}: {len(fields)} converted dynamic fields excluded from source text; review original")
                     records.append({"type":"pdf_page","data":{"page_no":len(records)+1,"text_content":text,
-                        "metadata":{"source_type":"odt","location_kind":kind,"location":label,"evidence_quality":"CONVERTED_UNVERIFIED"}},
+                        "metadata":{"source_type":"odt","location_kind":kind,"location":label,"evidence_quality":"CONVERTED_UNVERIFIED",
+                                    "converted_dynamic_field_observations":fields}},
                         "provenance":{"source":"odt_xml","location":label}})
                 para_no=table_no=0
-                for child in body:
-                    if child.tag in (tag("text","p"),tag("text","h")):
-                        para_no+=1
-                        value=text_of(child)
-                        if value.strip():
-                            emit(value,f"Paragraph {para_no}","paragraph")
-                    elif child.tag==tag("table","table"):
-                        table_no+=1
-                        for row_num,row in enumerate(child.findall(".//table:table-row",ns),1):
-                            cells=[]
-                            for col,cell in enumerate(list(row),1):
-                                if cell.tag==tag("table","table-cell"):
-                                    cells.append(f"Cell {col}: "+"\n".join(text_of(para) for para in cell.findall(".//text:p",ns)))
-                                if cell.get(tag("table","number-columns-repeated")) or cell.tag==tag("table","covered-table-cell"):
-                                    holds.append(f"Table {table_no} row {row_num}: repeated or covered cell requires review")
-                            emit("\n".join(cells),f"Table {table_no}, row {row_num}","table_row")
-                    else:
-                        holds.append("Converted ODT non-paragraph/table content needs review")
+                def walk(parent,prefix=""):
+                    nonlocal para_no,table_no
+                    for child in parent:
+                        if child.tag in (tag("text","p"),tag("text","h")):
+                            para_no+=1
+                            value=text_of(child)
+                            if value.strip() or dynamic_fields:
+                                emit(value,prefix+f"Paragraph {para_no}","paragraph")
+                        elif child.tag==tag("table","table"):
+                            table_no+=1
+                            for row_num,row in enumerate(child.findall(".//table:table-row",ns),1):
+                                cells=[]
+                                for col,cell in enumerate(list(row),1):
+                                    if cell.tag==tag("table","table-cell"):
+                                        cells.append(f"Cell {col}: "+"\n".join(text_of(para) for para in cell.findall(".//text:p",ns)))
+                                    if cell.get(tag("table","number-columns-repeated")) or cell.tag==tag("table","covered-table-cell"):
+                                        holds.append(f"Table {table_no} row {row_num}: repeated or covered cell requires review")
+                                emit("\n".join(cells),prefix+f"Table {table_no}, row {row_num}","table_row")
+                        elif child.tag==tag("text","section"):
+                            walk(child,prefix+"Section / ")
+                        elif child.tag==tag("text","table-of-content"):
+                            index=child.find("text:index-body",ns)
+                            if index is not None:
+                                walk(index,prefix+"Converted contents index / ")
+                                holds.append("Converted contents index retained; page numbers may have changed")
+                            else:
+                                holds.append("Converted contents index has no rendered index body")
+                        elif child.tag==tag("text","index-title"):
+                            walk(child,prefix+"Index title / ")
+                        else:
+                            holds.append("Converted ODT non-paragraph/table content needs review")
+                walk(body)
                 meta.update({"logical_record_count":len(records),"physical_page_count":None,
                              "char_count":sum(len(r["data"]["text_content"]) for r in records),
                              "partial":True,"coverage_holds":holds})
@@ -93,7 +124,7 @@ class WordExtractor(BaseExtractor):
             from docx.table import Table
             from docx.oxml.ns import qn
             doc = Document(path)
-            records, holds = [], []
+            records, holds = [], external_content_holds(meta["external_relationship_counts"])
             def emit(text, label, kind):
                 n = len(records) + 1
                 records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
@@ -123,9 +154,25 @@ class WordExtractor(BaseExtractor):
                         # paragraphs/hyperlinks; do not duplicate merged cells.
                         cells=[]
                         for col,tc in enumerate(row._tr.tc_lst,1):
-                            paragraphs=["".join((node.text or "") if node.tag==qn("w:t") else ("\t" if node.tag==qn("w:tab") else "\n")
-                                                for node in para.xpath(".//w:t | .//w:tab | .//w:br"))
-                                        for para in tc.xpath(".//w:p")]
+                            # Only actual run children are text. Paragraph tab-stop
+                            # declarations are formatting, not source characters.
+                            # Keep literal no-break hyphens and textual line breaks,
+                            # which carry engineering durations and dimensions.
+                            def cell_paragraph_text(para):
+                                content=[]
+                                for run in para.xpath(".//w:r"):
+                                    for node in run.iterchildren():
+                                        if node.tag==qn("w:t"):
+                                            content.append(node.text or "")
+                                        elif node.tag==qn("w:tab"):
+                                            content.append("\t")
+                                        elif node.tag==qn("w:noBreakHyphen"):
+                                            content.append("-")
+                                        elif node.tag==qn("w:cr") or (node.tag==qn("w:br")
+                                                and node.get(qn("w:type"),"textWrapping")=="textWrapping"):
+                                            content.append("\n")
+                                return "".join(content)
+                            paragraphs=[cell_paragraph_text(para) for para in tc.xpath(".//w:p")]
                             cells.append(f"Cell {col}: "+ "\n".join(paragraphs))
                         text="\n".join(cells)
                         emit(text, f"Table {table_no}, row {row_index}", "table_row")

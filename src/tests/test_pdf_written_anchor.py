@@ -21,6 +21,8 @@ def sample(tmp_path, mode="normal", rotation=0):
         page.insert_text((110,84),"70.56 mm",fontsize=10)
         if mode=="visible_nts":
             page.insert_text((95,154),"NOT TO SCALE",fontsize=10)
+        if mode=="no_scale":
+            page.insert_text((245,190),"NO SCALE",fontsize=10)
         if mode=="written_only":
             # Title block note is outside the selected viewport and on two lines.
             page.insert_text((245,190),"Do Not\nScale this sheet.",fontsize=10)
@@ -65,7 +67,7 @@ def test_rotated_cropped_native_page_extraction_and_measurement(tmp_path,rotatio
     ("nts","VIEW_HOLD_OR_MISSING"),("conflict","DECLARED_SCALE_CONFLICT"),
     ("cross","LINE_OR_LABEL_OUTSIDE_VIEW"),("overlap","OVERLAPPING_VIEWPORTS"),
     ("userunit","PAGE_GEOMETRY_OR_LABELS_INCOMPLETE"),("visible_nts","VISIBLE_NOT_TO_SCALE"),
-    ("written_only","SOURCE_PROHIBITS_SCALING"),
+    ("written_only","SOURCE_PROHIBITS_SCALING"),("no_scale","SOURCE_PROHIBITS_SCALING"),
 ])
 def test_refuse_uncertain_native_measurements(tmp_path,mode,reason):
     _,meta=sample(tmp_path,mode)

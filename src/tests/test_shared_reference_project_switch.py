@@ -27,6 +27,7 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
                     ("Contractor","TENDER","CONTRACTOR_TENDER_ESTIMATE_REVIEW"),
                     ("Technical Consultant","DESIGN","CONSULTANT_DESIGN_QUANTITY_REVIEW"),
                     ("Contractor","CONSTRUCTION","CONSTRUCTION_QUANTITY_REVIEW"),
+                    ("Facility Operator","OPERATIONS_MAINTENANCE","OPERATIONS_MAINTENANCE_QUANTITY_REVIEW"),
                 ):
                     ctx=set_engineering_context(db,"P",role=role,discipline="Arch",stage=stage,
                                                 substage="Fixture",reason="Test context")
@@ -36,7 +37,7 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
                     self.assertEqual(line["quantity_use_basis"],expected)
                     self.assertEqual(line["state"],"HOLD")
                     self.assertEqual(line["tool_results"],[])
-                    self.assertIn(("adopted measurement method" if stage=="CONSTRUCTION"
+                    self.assertIn(("adopted measurement method" if stage in ("CONSTRUCTION","OPERATIONS_MAINTENANCE")
                                    else "No matching project-selected reference"),line["reason"])
             finally:
                 db.close_all_connections()
@@ -50,10 +51,11 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
             standards = StandardsDatabase(shared.db_path)
             shared_file = Path(shared.db_path).resolve()
             fingerprint = (shared_file.stat().st_dev,shared_file.stat().st_ino)
-            roots = {project: base/project for project in ("A","B")}
+            roots = {project: base/project for project in ("A","B","C")}
             contexts={
                 "A":dict(role="Contractor", discipline="Arch", stage="TENDER", substage="Concept estimate", reason="Tender basis"),
                 "B":dict(role="Technical Consultant", discipline="Str", stage="DESIGN", substage="Design development", reason="Design review"),
+                "C":dict(role="Facility Operator", discipline="Facilities / O&M", stage="OPERATIONS_MAINTENANCE", substage="Asset condition review", reason="O&M review"),
             }
             references={}
             for year in ("2024","2026"):
@@ -69,7 +71,7 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
                 region="Test jurisdiction",publisher="Fixture issuer",source_type="MANUAL",share_confirmed=True)
             self.assertEqual(manual["status"],"SUCCESS",manual)
 
-            for project,year in (("A","2024"),("B","2026")):
+            for project,year in (("A","2024"),("B","2026"),("C","2024")):
                 db=DatabaseManager(str(roots[project]/".serapeum"),project_id=project)
                 try:
                     db.upsert_project(project_id=project,name=project,root=str(roots[project]))
@@ -83,7 +85,7 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
                     db.close_all_connections()
 
             seen_paths={}
-            for project,year in (("A","2024"),("B","2026"),("A","2024")):
+            for project,year in (("A","2024"),("B","2026"),("C","2024"),("A","2024")):
                 db=DatabaseManager(str(roots[project]/".serapeum"),project_id=project)
                 try:
                     seen_paths[project]=Path(db.db_path).resolve()
@@ -100,6 +102,6 @@ class SharedReferenceProjectSwitchTest(unittest.TestCase):
                     self.assertEqual((shared_file.stat().st_dev,shared_file.stat().st_ino),fingerprint)
                 finally:
                     db.close_all_connections()
-            self.assertNotEqual(seen_paths["A"],seen_paths["B"])
+            self.assertEqual(len(set(seen_paths.values())),3)
             self.assertEqual(shared.execute("SELECT COUNT(*) FROM standards").fetchone()[0],3)
             shared.close_all_connections()

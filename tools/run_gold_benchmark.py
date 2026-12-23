@@ -26,6 +26,7 @@ This script does NOT modify the gold corpus or any extractor.
 from __future__ import annotations
 
 import hashlib
+import csv
 import json
 import os
 import sys
@@ -49,36 +50,10 @@ from src.engine.extractors.base import ExtractionResult
 # A record scores 1.0 if its provenance contains ALL required fields.
 # DXF uses data.source_file as its provenance equivalent (no top-level key).
 
-PROVENANCE_REQUIREMENTS: dict[str, dict] = {
-    ".pdf": {
-        "key": "provenance",
-        "fields": ["page", "method"],
-        "per_type": {
-            "pdf_page": ["page", "method"],
-            "doc_classification": ["source"],
-            "doc_blocks": ["method"],
-        },
-    },
-    ".docx":     {"key": "provenance", "fields": ["page", "source"]},
-    ".doc":      {"key": "provenance", "fields": ["page", "source"]},
-    ".pptx":     {"key": "provenance", "fields": ["page", "source"]},
-    ".ppt":      {"key": "provenance", "fields": ["page", "source"]},
-    ".xlsx":     {"key": "provenance", "fields": ["sheet", "row"]},
-    ".xlsm":     {"key": "provenance", "fields": ["sheet", "row"]},
-    ".xls":      {"key": "provenance", "fields": ["sheet", "row"]},
-    ".ifc":      {"key": "provenance", "fields": ["entity"]},
-    ".xer":      {"key": "provenance", "fields": ["table"]},
-    ".dxf":      {"key": "data", "fields": ["source_file"]},
-    ".csv":      {"key": "provenance", "fields": ["source"]},
-    ".tsv":      {"key": "provenance", "fields": ["source"]},
-    ".txt":      {"key": "provenance", "fields": ["source"]},
-    ".md":       {"key": "provenance", "fields": ["source"]},
-    ".log":      {"key": "provenance", "fields": ["source"]},
-    ".json":     {"key": "provenance", "fields": ["source"]},
-    ".xml":      {"key": "provenance", "fields": ["source"]},
-    ".yaml":     {"key": "provenance", "fields": ["source"]},
-    ".yml":      {"key": "provenance", "fields": ["source"]},
-}
+# Shared unchanged legacy score functions; the mounted pipeline uses these too.
+from src.engine.extractors.coverage_metrics import (
+    PROVENANCE_REQUIREMENTS, _provenance_rate, _provenance_quality_rate,
+)
 
 # Entity/record ID field per format (for stability checks)
 ENTITY_ID_FIELD: dict[str, dict] = {
@@ -101,53 +76,6 @@ def _sha256(path: Path) -> str:
 
 def _file_size_kb(path: Path) -> float:
     return round(path.stat().st_size / 1024.0, 1)
-
-
-def _provenance_rate(records: list) -> float:
-    """Binary key-presence rate (original metric)."""
-    if not records:
-        return 0.0
-    has_key = sum(1 for r in records if isinstance(r, dict) and "provenance" in r)
-    return round(has_key / len(records), 4)
-
-
-def _provenance_quality_rate(records: list, ext: str) -> float:
-    """Format-aware provenance quality.
-
-    For DXF: checks data.source_file (no top-level provenance key by design).
-    For all others: checks provenance key has all required fields.
-    When per_type requirements are defined, uses the record's type to select
-    the appropriate field set (e.g., PDF doc_classification needs source,
-    not page+method).
-    """
-    if not records:
-        return 0.0
-    req = PROVENANCE_REQUIREMENTS.get(ext)
-    if not req:
-        return 1.0 if _provenance_rate(records) > 0 else 0.0
-    key = req["key"]
-    default_fields = req["fields"]
-    per_type = req.get("per_type", {})
-    qualified = 0
-    for r in records:
-        if not isinstance(r, dict):
-            continue
-        # Select field set: per-type override if available, else default
-        rtype = r.get("type", "")
-        fields = per_type.get(rtype, default_fields)
-        if key == "data":
-            data = r.get("data", {})
-            if not isinstance(data, dict):
-                continue
-            if all(f in data and data[f] for f in fields):
-                qualified += 1
-        elif key == "provenance":
-            prov = r.get("provenance")
-            if not isinstance(prov, dict):
-                continue
-            if all(f in prov and prov[f] is not None for f in fields):
-                qualified += 1
-    return round(qualified / len(records), 4)
 
 
 def _type_distribution(records: list) -> dict:
@@ -488,8 +416,42 @@ def _build_output(all_results, by_ext) -> dict:
     }
 
 
+def verify_original_corpus(corpus: Path, manifest: Path) -> dict:
+    """Validate original frozen corpus bytes before claiming the old benchmark.
+
+    Only counts and aggregate format names are reported, never source paths.
+    Missing data stays a blocked benchmark; do not replace original truth by
+    a different file just because its name or extension matches.
+    """
+    raw=manifest.read_bytes()
+    encoding="utf-16" if raw.startswith((b"\xff\xfe",b"\xfe\xff")) else "utf-8-sig"
+    rows=list(csv.DictReader(raw.decode(encoding).splitlines()))
+    expected={(r["SHA256"].strip().lower(),r["Extension"].strip().lower()) for r in rows}
+    if len(expected)!=len(rows) or any(len(h)!=64 or any(c not in "0123456789abcdef" for c in h) for h,_ in expected):
+        raise ValueError("Original benchmark manifest has missing, invalid or duplicate identities")
+    observed=Counter()
+    if corpus.is_dir():
+        for f in corpus.iterdir():
+            if f.is_file() and not f.is_symlink():
+                observed[(_sha256(f),f.suffix.lower())]+=1
+    matched=expected & set(observed)
+    unexpected=sum(n for k,n in observed.items() if k not in expected)
+    duplicates=sum(n-1 for k,n in observed.items() if k in expected and n>1)
+    return {"manifest_rows":len(rows),"matched_originals":len(matched),"missing_originals":len(expected-matched),
+            "unexpected_files":unexpected,"duplicate_files":duplicates,
+            "formats":len({ext for _,ext in expected}),
+            "status":"READY" if len(matched)==len(expected) and not unexpected and not duplicates else "BLOCKED_ORIGINAL_CORPUS"}
+
+
 def main():
     compare_mode = "--compare" in sys.argv
+    identity=verify_original_corpus(CORPUS,ROOT/"benchmark/manifests/GOLD_BENCHMARK_V1_MANIFEST.csv")
+    print(json.dumps(identity,indent=2))
+    if "--inventory-only" in sys.argv:
+        return
+    if identity["status"]!="READY":
+        print("Original gold corpus unavailable or mismatched; no new original benchmark score produced.")
+        sys.exit(2)
 
     if compare_mode:
         if not BASELINE_PATH.exists():

@@ -35,7 +35,7 @@ def intended_formula(query):
 def project_phases(query):
     q=query.casefold()
     matches=[phase for phase,words in (("TENDER",("tender","مناقصة","تندر")),("DESIGN",("design","تصميم")),
-                  ("CONSTRUCTION",("construction","تنفيذ"))) if any(re.search(r"(?<!\\w)"+re.escape(word)+r"(?!\\w)",q) for word in words)]
+                  ("CONSTRUCTION",("construction","تنفيذ")),("OPERATIONS_MAINTENANCE",("operations and maintenance","operation and maintenance","o&m","maintenance","facility management","تشغيل وصيانة","صيانة"))) if any(re.search(r"(?<!\w)"+re.escape(word)+r"(?!\w)",q) for word in words)]
     return matches
 
 
@@ -49,7 +49,41 @@ def _measurements(text,field):
     return [(Decimal(m.group(1)),UNITS[m.group(2).lower()],m.group(0)) for m in re.finditer(pattern,text,flags=re.I)]
 
 
-def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,target="U03"):
+def _coherent_measurement_group(inputs, texts, query=None):
+    """The current text calculator is a single measurement-group workflow.
+
+    Independent literals do not prove they refer to the same object. Until a
+    reviewed cross-object linkage exists, require adjacent labeled measurements
+    within one native source block and reject an explicitly different subject.
+    """
+    keys={(i["doc_id"],i["block_id"],i["file_version_id"]) for i in inputs}
+    if len(keys)!=1:
+        raise ValueError("Measurements are not bound to one source group; select the exact object before calculating.")
+    text=texts[next(iter(keys))]
+    spans=[]
+    for item in inputs:
+        matches=list(re.finditer(re.escape(item["quote"]),text))
+        if len(matches)!=1:
+            raise ValueError("Measurement group contains repeated or ambiguous source labels.")
+        spans.append(matches[0].span())
+    spans.sort()
+    for previous,current in zip(spans,spans[1:]):
+        between=text[previous[1]:current[0]]
+        if current[0]<previous[1] or not re.fullmatch(r"(?:[\s.,:;،؛/()\-]|\band\b|و)*",between,re.I):
+            raise ValueError("Measurements are separated by unqualified object or scope text; select one object.")
+    if query:
+        # Current explicit English bounded formula grammar. No fuzzy subject
+        # match or substitution from a different source. A request with no
+        # named subject still needs one unambiguous measurement group.
+        named=re.search(r"\b(?:room volume|concrete volume|rectangle area)\s+(?:of|for)\s+(?:the\s+)?([\w -]+?)[.?!]?\s*$",query,re.I)
+        if named:
+            subject=" ".join(named[1].casefold().split())
+            prefix=" ".join(text[:spans[0][0]].casefold().split())
+            if not re.search(r"(?<!\w)"+re.escape(subject)+r"(?!\w)",prefix):
+                raise ValueError("Requested object is not identified in the selected measurement group.")
+    return True
+
+def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,target="U03",query=None):
     if get_engineering_context(db,project_id)!=context:
         raise ValueError("Engineering context changed during the calculation.")
     actual=resolve_clause(db,global_db,project_id,target,reference["standard_id"],reference["path"])
@@ -57,6 +91,7 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
         actual["file_version_id"]!=reference["file_version_id"] or
         reference["method_quote"] not in actual["excerpt"]):
         raise ValueError("Selected reference changed during the calculation.")
+    source_texts={}
     for item in inputs:
         if item.get("input_kind")=="DRAWING_MEASUREMENT":
             from src.application.services.drawing_quantity_inputs import revalidate_input
@@ -72,9 +107,14 @@ def _validate_bound_inputs(db,global_db,project_id,context,inputs,reference,*,ta
                     (project_id,item["doc_id"],item["block_id"],item["file_version_id"])).fetchone()
         if not row or row[1]!=item["source_sha256"] or row[2]!=item["archive_relpath"] or item["quote"] not in row[0]:
             raise ValueError("Source revision changed or exact measurement changed during the calculation.")
+        source_texts[(item["doc_id"],item["block_id"],item["file_version_id"])]=row[0]
         archive=resolve_archive(db.root_dir,item["source_sha256"],item["archive_relpath"])
         if not archive.is_file() or sha256_file(archive)!=item["source_sha256"]:
             raise ValueError("Project source archive integrity check failed.")
+    if source_texts:
+        if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in inputs):
+            raise ValueError("Mixed drawing and text measurement groups are unsupported.")
+        _coherent_measurement_group(inputs,source_texts,query)
 
 _FACTORS={"m":Decimal("1"),"mm":Decimal("0.001"),"cm":Decimal("0.01"),"ft":Decimal("0.3048"),"in":Decimal("0.0254")}
 
@@ -113,7 +153,7 @@ def _run_bound_calculation(task,db,global_db,project_id,context,inputs,ref,formu
 def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_reference=None,drawing_inputs=None):
     if db.project_id and db.project_id!=project_id:
         raise ValueError("Workflow project mismatch")
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U03",intent="QUANTITY",deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),max_calls=4)
     run_id=task.run_id
     context=get_engineering_context(db,project_id)
     requested_phases=project_phases(query)
@@ -159,10 +199,10 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
     task.advance("METHOD_SELECTED",method={"formula_id":expected,"required_fields":list(FORMULA_CONTRACTS[expected]["required"]),"policy":"SELECTED_SOURCE_REVIEW_ONLY"})
     if not global_db:
         return finish("HOLD","No canonical reference library is available.")
-    if phase == "CONSTRUCTION":
-        review_method = procedure_status(db,global_db,project_id,"U03")
+    review_method = procedure_status(db,global_db,project_id,"U03")
+    if phase in ("CONSTRUCTION","OPERATIONS_MAINTENANCE"):
         if review_method["state"] != "BOUND_REVIEW_ONLY":
-            return finish("HOLD","Construction quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
+            return finish("HOLD",("Operations and maintenance" if phase=="OPERATIONS_MAINTENANCE" else "Construction")+" quantity review requires a current adopted measurement method and professional references: "+"; ".join(review_method["holds"]))
     if drawing_inputs is not None:
         # The engineer's two exact source selections are the input plan. No
         # model is asked to invent dimensions or reinterpret a view.
@@ -195,7 +235,13 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
             return finish("PROPOSED",basis_note+" Engineer-selected drawing rectangle; provisional gross area only.",result)
         except (ValueError,OSError,KeyError,TypeError,ArithmeticError) as exc:
             return finish("HOLD",str(exc))
-    references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
+    if review_method["state"]=="BOUND_REVIEW_ONLY":
+        # The engineer already chose the exact method. Do not make the
+        # coordinator guess between unrelated code/practice/search results.
+        bound=review_method["binding"]["source"]
+        references.append({**bound,"path":bound["locator"],"standard_title":bound["code"],"text":bound["excerpt"]})
+    else:
+        references.extend(ReferenceManager(db).retrieve_pinned_references(project_id,global_db,query,limit=3))
     if not references:
         return finish("HOLD","No matching project-selected reference edition was found. Select the applicable reference before calculating.")
     evidence=db.search_current_evidence(query+" length width height thickness",project_id=project_id,limit=8,native_only=True)
@@ -268,7 +314,7 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
                "archive_relpath":row.get("archive_relpath"),"source_sha256":row.get("sha256"),"source_unit":unit,
                "classification":"NATIVE_SOURCE_UNCERTIFIED"})
     try:
-        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref)
+        _validate_bound_inputs(db,global_db,project_id,context,source_inputs,selected_ref,query=query)
         method_status=procedure_status(db,global_db,project_id,"U03")
         governing_status={"state":"NOT_REQUESTED"}
         bound=(method_status.get("binding") or {}).get("source") if isinstance(method_status,dict) else None
@@ -310,6 +356,8 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
             if (bound["standard_id"]!=selected_ref["standard_id"] or bound["source_sha256"]!=selected_ref["source_sha256"] or
                 bound["locator"]!=selected_ref["path"]):
                 method_status={**method_status,"state":"HOLD","holds":["Chosen method excerpt differs from the explicitly bound procedure."]}
+        if phase in ("CONSTRUCTION","OPERATIONS_MAINTENANCE") and method_status["state"]!="BOUND_REVIEW_ONLY":
+            return finish("HOLD","Adopted measurement method changed or could not be verified before tool execution.")
         task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,reference_roles=reference_roles,
                      model_proposal=plan,method_authority=method_status["state"],
                      authority_holds=method_status["holds"])
@@ -364,7 +412,7 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
     if env.get("procedure_bindings") is not None:
         from src.application.services.procedure_catalog import verify_review_bindings
         verify_review_bindings(db,global_db,project_id,"U03",env["procedure_bindings"])
-    task=EngineeringRequest(db,project_id,query,journey="U03",intent="QUANTITY",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U03",intent="QUANTITY",
         deliverable="Provisional source-linked quantity",allowed_tools=("unit_conversion.local","quantity_formula.local"),
         max_calls=4-len(ids),continuation_of={"run_id":parent_id,"reused_request_ids":ids,"completed_fields":list(reused)})
     task.advance("CONTEXT_RESOLVED",context=context)
@@ -372,9 +420,9 @@ def continue_cancelled_quantity(db,global_db,project_id,parent_id):
     holds=env.get("authority_holds",[])
     task.advance("EVIDENCE_BOUND",evidence_plan=inputs,reference=reference,model_proposal=env.get("model_proposal"),
                  method_authority=env.get("method_authority"),authority_holds=holds)
-    task.advance("EXECUTING")
     result=None
     try:
+        task.advance("EXECUTING")
         result=_run_bound_calculation(task,db,global_db,project_id,context,inputs,reference,formula,values,receipts,holds,reused)
         state="PROPOSED"
         reason=f"Finished from {len(ids)} verified checkpoint conversion(s) without rerunning them. Provisional {context['stage']} quantity. Engineer review required."
@@ -395,6 +443,9 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
         raise ValueError("Wrong or unbound quantity review route.")
     if not validate_current_context(work.get("engineering_context")) or get_engineering_context(db,project_id)!=work["engineering_context"]:
         raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
+    if work.get("formula_id") in ("ifc_authored_quantity_sum","ifc_rectangular_solid_volume_sum"):
+        from src.application.services.ifc_quantity_review import validate_saved_ifc_quantity_report
+        return validate_saved_ifc_quantity_report(db,global_db,project_id,query,work)
     if work.get("request_envelope"):
         _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
     if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):
@@ -479,21 +530,7 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
 
 
 def review_quantity_workflow(db,global_db,project_id,run_id,decision,note):
-    """Explicit human UI action only; never promotes an engineering fact."""
-    if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():
-        raise ValueError("Specify review decision and reason")
-    if db.project_id and db.project_id!=project_id:
-        raise ValueError("Project mismatch")
-    row=db.execute("SELECT state,payload_json,query FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
-    if not row or row[0]!="PROPOSED":
-        raise ValueError("No provisional calculation to review")
-    work=json.loads(row[1])
-    with db.transaction() as conn:
-        if decision=="APPROVE":
-            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
-            require_approval_eligible(conn,project_id,run_id)
-            validate_current_work(db,global_db,project_id,row[2],work)
-            require_same_context(conn,project_id,work.get("engineering_context"))
-        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
-                     (run_id,project_id,decision,str(note).strip(),db._ts()))
-    return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
+    from src.application.services.engineering_review_state import record_engineering_review
+    return record_engineering_review(db,global_db,project_id,run_id,decision,note,
+                                     journeys=('U03',),missing_message='No provisional calculation to review')
+

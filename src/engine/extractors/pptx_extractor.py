@@ -14,7 +14,7 @@ class PPTXExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.1.0"
+        return "1.1.1"
 
     @property
     def supported_extensions(self):
@@ -26,10 +26,12 @@ class PPTXExtractor(BaseExtractor):
               "file_name":os.path.basename(path),"file_size":os.path.getsize(path) if os.path.isfile(path) else 0,
               "page_count":0,"char_count":0}
         try:
+            from src.engine.extractors.document_preflight import validate_office_package, external_content_holds
+            meta["external_relationship_counts"]=validate_office_package(path)
             from pptx import Presentation
             from pptx.enum.shapes import MSO_SHAPE_TYPE
             presentation=Presentation(path)
-            records, holds=[], []
+            records, holds=[], external_content_holds(meta["external_relationship_counts"])
             def collect(shapes, parts, slide, locations):
                 for shape in shapes:
                     if shape.shape_type==MSO_SHAPE_TYPE.GROUP:

@@ -44,17 +44,18 @@ from src.tests.fixtures.dxf.generate import (
 
 
 def _build_db(tmp_path):
-    """Build a DB with baseline + CAD migrations applied."""
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    migration = Path("src/infra/persistence/migrations/001_baseline_v14.sql")
-    db.execute_script(migration.read_text(encoding="utf-8-sig"))
-    cad_mig = Path("src/infra/persistence/migrations/019_cad_evidence.sql")
-    db.execute_script(cad_mig.read_text(encoding="utf-8-sig"))
-    db.commit()
-    return db
+    """Isolated test database using the application's current migration chain."""
+    return DatabaseManager(root_dir=str(tmp_path), db_name="cad-test.sqlite3")
 
 
 def _seed_dxf(db, project_id, file_version_id, dxf_path, *, status="SUCCESS"):
+    from src.infra.persistence.original_archive import capture_original
+    path=Path(dxf_path)
+    if path.is_file():
+        digest,archive,size,_=capture_original(path,db.root_dir)
+    else:
+        # Explicit unavailable-source fixture for failed/in-progress state UI.
+        digest,archive,size="0"*64,None,0
     now = db._ts()
     doc_id = f"doc_{project_id}"
     file_id = f"file_{project_id}"
@@ -63,21 +64,22 @@ def _seed_dxf(db, project_id, file_version_id, dxf_path, *, status="SUCCESS"):
         (project_id, "TestProject", str(Path(dxf_path).parent), now, now),
     )
     db.execute(
-        "INSERT OR REPLACE INTO documents (doc_id, project_id, file_name, abs_path, file_ext, created, updated) VALUES (?,?,?,?,?,?,?)",
-        (doc_id, project_id, Path(dxf_path).name, dxf_path, ".dxf", now, now),
+        "INSERT OR REPLACE INTO documents (doc_id, project_id, file_name, abs_path, file_ext, file_hash, created, updated) VALUES (?,?,?,?,?,?,?,?)",
+        (doc_id, project_id, Path(dxf_path).name, dxf_path, ".dxf", digest, now, now),
     )
     db.execute(
         "INSERT OR REPLACE INTO file_registry (file_id, project_id, first_seen_path, created_at) VALUES (?,?,?,?)",
         (file_id, project_id, dxf_path, now),
     )
     db.execute(
-        "INSERT OR REPLACE INTO file_versions (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path) VALUES (?,?,?,?,?,?,?)",
-        (file_version_id, file_id, f"sha-{file_version_id}", 1024, ".dxf", now, dxf_path),
+        "INSERT OR REPLACE INTO file_versions (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path, archive_relpath) VALUES (?,?,?,?,?,?,?,?)",
+        (file_version_id, file_id, digest, size, ".dxf", now, dxf_path, archive),
     )
-    db.execute(
-        "INSERT OR REPLACE INTO extraction_runs (run_id, file_version_id, extractor_id, extractor_version, started_at, status) VALUES (?,?,?,?,?,?)",
-        (f"run_{file_version_id}", file_version_id, "dxf", "1.0.0", now, status),
-    )
+    if status!="SUCCESS":
+        db.execute(
+            "INSERT OR REPLACE INTO extraction_runs (run_id, file_version_id, extractor_id, extractor_version, started_at, status) VALUES (?,?,?,?,?,?)",
+            (f"run_{file_version_id}", file_version_id, "dxf", "1.0.0", now, status),
+        )
     db.commit()
     return doc_id
 

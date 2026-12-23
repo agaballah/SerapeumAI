@@ -61,6 +61,15 @@ def test_public_p6_schedule_options_change_is_not_lost(tmp_path):
                                     stage="TENDER",substage="Concept estimate",reason="Public P6 review only")
             controller = SimpleNamespace(active_project_id="offline",db=db,
                 orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+            current=run_mounted_chat_query(controller,"Check the current programme for issues")["engineering_work_run"]
+            assert current["state"]=="PROPOSED",current
+            assert current["result"]["comparison_scope"]=="CURRENT_XER"
+            assert current["result"]["native_record_counts"]=={"activities":len(raw_fields(versions[0],"TASK")),"relationships":len(raw_fields(versions[0],"TASKPRED")),"calendars":len(raw_fields(versions[0],"CALENDAR"))}
+            assert current["inputs"][0]["source_sha256"]==digests[0]
+            native_missing={r["task_id"] for r in raw_fields(versions[0],"TASK") if not r["total_float_hr_cnt"]}
+            assert {i["location"].removeprefix("TASK ") for i in current["result"]["issues"] if i["kind"]=="FLOAT_UNKNOWN"}==native_missing
+            from src.application.services.engineering_review_state import saved_review_currentness
+            assert saved_review_currentness(db,None,"offline",current["run_id"])["can_approve"]
             using_bytes = Path.write_text
             def exact_write(self, text, *args, **kwargs):
                 if self == path:
@@ -72,6 +81,7 @@ def test_public_p6_schedule_options_change_is_not_lost(tmp_path):
                 assert path.read_bytes()==data
             ingest_exact(versions[1])
             assert path.read_bytes() == versions[1]
+            assert not saved_review_currentness(db,None,"offline",current["run_id"])["can_export"]
             result = run_mounted_chat_query(controller, "Compare latest and prior revisions of Programme.xer.")["engineering_work_run"]
             assert result["state"] == "PROPOSED", result
             assert result["result"]["programme_identity_basis"] == "MATCHING_NATIVE_GUID"

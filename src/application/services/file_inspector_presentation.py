@@ -438,6 +438,17 @@ def build_native_reader_payload(db, file_version_id):
              "Reader status: "+str(info.get("native_reader_status",run["status"] if run else "PENDING")),
              "Derivative SHA-256: "+str(info.get("derivative_sha256","not available")),
              "Coverage: "+"; ".join(info.get("coverage_holds",[])), "Raw records: "+str(info.get("raw_record_count",0))])
+    family=info.get("reader_diagnostics",{}).get("family_catalogue_summary")
+    if family:
+        summary+=f"\nNative family catalogue: {family.get('family_title')}; declared variations {family.get('declared_variation_count')}. Source catalogue only, not installed quantity."
+    inv=info.get("reader_diagnostics",{}).get("element_inventory_summary")
+    if inv:
+        summary+=f"\nNative internal element table: {inv.get('row_count')} records; {inv.get('source_field_status')}. These are not physical model quantities."
+    if run and family:
+        f=db.execute("SELECT raw_json FROM native_reader_records WHERE run_id=? AND file_version_id=? AND record_type='rvt_native_family_catalogue'",(run["run_id"],file_version_id)).fetchone()
+        if f:
+            catalogue=json.loads(f[0])
+            records.insert(0,{"type":"rvt_native_family_catalogue","id":"PartAtom","raw":catalogue})
     return {"title":_basename(row["source_path"]), "consolidated_review":summary,
             "full_metadata":json.dumps({"source":dict(row),"reader":info},indent=2,ensure_ascii=False),
             "raw_deterministic_extraction":header+"\nFirst 200 records; full raw records preserved in project database.\n"+json.dumps(records,indent=2,ensure_ascii=False),
@@ -620,12 +631,23 @@ def build_versioned_inspector_payload(db,version,page_no=None):
         if info.get(key):
             summaries.append(f"{key}: "+json.dumps(info[key],ensure_ascii=False))
     tables=("pdf_pages","register_rows","ifc_projects","ifc_spatial_structure","ifc_elements",
-            "p6_projects","p6_activities","p6_relations","p6_calendars",
+            "p6_projects","p6_activities","p6_relations","p6_raw_rows","p6_calendars",
             "cad_drawings","cad_entities","cad_layers","cad_blocks")
     counts={}
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    if info.get("pdf_embedded_3d_receipts"):
+        for rec in info["pdf_embedded_3d_receipts"]:
+            summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))
+        # Mesh payloads can be large; preserve the full archive and database,
+        # but preview only bounded model nodes and counts in the Inspector.
+        for kind in ("pdf_3d_model_node","pdf_3d_tessellation"):
+            count=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND record_type=?",(vid,kind)).get("n",0)
+            counts[kind]=count
+        preview=_query_rows(db,"SELECT native_or_derivative_id,raw_json FROM native_reader_records WHERE file_version_id=? AND record_type='pdf_3d_model_node' ORDER BY ordinal LIMIT 10",(vid,))
+        for item in preview:
+            raw.extend([f"--- {item['native_or_derivative_id']} | 3D review-only ---",_trim(item["raw_json"],1200),""])
     if scope=="GLOBAL" and info.get("standard_id"):
         standard=_query_one(db,"SELECT * FROM standards WHERE id=?",(info["standard_id"],))
         authority=_safe_json(standard.get("meta")) or {}
@@ -695,6 +717,14 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     else:
                         raw.append(f"PDFium raw geometry: stored manifest {pdfium_manifest.get('status','UNKNOWN')}; select exact page to verify. Review only.")
 
+                drawing_markers=meta.get("pdf_drawing_markers")
+                if isinstance(drawing_markers,dict):
+                    markers=drawing_markers.get("markers",[])
+                    raw.append(f"PDF drawing labels: {len(markers)} located native observations; {drawing_markers.get('status','HOLD')}. View identity and scale assignment require review.")
+                    for marker in markers[:12]:
+                        raw.append(f"  {marker['kind']}: {_trim(marker['literal'],80)}")
+                    meta={**meta,"pdf_drawing_markers":{**drawing_markers,"markers":markers[:12],"inspector_preview_only":len(markers)>12}}
+
                 anchors=meta.get("pdf_written_anchor_evidence")
                 if isinstance(anchors,dict):
                     labels=anchors.get("labels", [])
@@ -703,6 +733,22 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     meta={**meta,"pdf_written_anchor_evidence":{**anchors,"labels":labels[:12],
                           "inspector_preview_labels":min(len(labels),12)}}
 
+                widget_fields=meta.get("pdf_widget_source_fields")
+                if isinstance(widget_fields,list) and widget_fields:
+                    filled=sum(w.get("value_status")=="SOURCE_VALUE_PRESENT_UNVERIFIED" for w in widget_fields)
+                    captured=sum(w.get("evidence_status")=="FORM_FIELD_REVIEW_ONLY" for w in widget_fields)
+                    raw.append(f"Native PDF fields: {captured}/{len(widget_fields)} captured; {filled} explicit source values. "
+                               "Missing values remain unknown. Appearance and actions are not evaluated.")
+                ocr_candidates=meta.get("ocr_candidates")
+                if isinstance(ocr_candidates,dict):
+                    passes=ocr_candidates.get("passes",[])
+                    total=sum(len(p.get("words",[])) for p in passes)
+                    raw.append(f"Supplemental OCR: {total} unverified word observations across {len(passes)} passes. "
+                               "May disagree with the primary OCR; not facts or measured dimensions.")
+                    meta={**meta,"ocr_candidates":{**ocr_candidates,
+                          "passes":[{**p,"word_count":len(p.get("words",[])),
+                                     "words":p.get("words",[])[:12]} for p in passes],
+                          "inspector_preview_only":True}}
                 if page_no is not None: location=label
                 raw.extend([f"--- {label} | {meta.get('evidence_quality','UNCLASSIFIED')} ---",
                             str(row["text_content"] or ""),json.dumps(meta,indent=2,ensure_ascii=False),""])

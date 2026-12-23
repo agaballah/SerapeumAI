@@ -160,3 +160,36 @@ def test_pdf_reader_build_marker_is_not_a_project_setting(tmp_path, monkeypatch)
     marker.write_text("unknown", encoding="ascii")
     with pytest.raises(RuntimeError, match="Invalid PDF reader"):
         application_pdf_backend()
+
+
+@pytest.mark.parametrize("backend", ["pymupdf", "pdfium"])
+def test_annotation_only_pdf_is_held_not_empty(tmp_path, backend):
+    from pypdf import PdfWriter
+    from pypdf.generic import ArrayObject, DictionaryObject, NameObject
+
+    path = tmp_path / "interactive.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=300, height=220)
+    page = writer.add_blank_page(width=300, height=220)
+    # Simulated annotation declaration to test routing only. Actual publisher
+    # WBDG 3D payloads are independently checked by the public corpus gate.
+    annotation = DictionaryObject({
+        NameObject("/Type"): NameObject("/Annot"),
+        NameObject("/Subtype"): NameObject("/3D"),
+    })
+    page[NameObject("/Annots")] = ArrayObject([annotation])
+    with path.open("wb") as stream:
+        writer.write(stream)
+    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    result = UniversalPdfExtractor(page_backend=backend).extract(str(path))
+    assert result.success and result.metadata["partial"] is True
+    assert result.metadata["page_composition_counts"]["empty"] == 1
+    assert result.metadata["page_composition_counts"]["interactive"] == 1
+    assert result.metadata["pdf_annotation_holds"][0]["types"] == ["/3D"]
+    records = [r["data"] for r in result.records if r["type"] == "pdf_page"]
+    assert json.loads(records[0]["metadata"])["evidence_quality"] == "EMPTY"
+    second = json.loads(records[1]["metadata"])
+    assert second["evidence_quality"] == "ANNOTATION_UNVERIFIED"
+    assert second["native_annotation_hold"]["status"] == "SOURCE_REVIEW_REQUIRED"
+    assert not result.metadata["ocr_holds"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == before

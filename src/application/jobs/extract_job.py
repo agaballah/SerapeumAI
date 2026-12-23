@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import json
 import uuid
 import hashlib
@@ -153,6 +153,7 @@ class ExtractJob(Job):
         )
         db.commit()
         
+        pdf_spool=None
         try:
             # 4. Get doc_id for context (needed for block extraction)
             doc_id_row = db.execute(
@@ -181,6 +182,10 @@ class ExtractJob(Job):
                 "run_id": run_id,
                 "db_root": db.root_dir
             }
+            if self.extractor_name=="pdf":
+                from src.engine.extractors.pdf_record_spool import PdfRecordSpool
+                pdf_spool=PdfRecordSpool(db.root_dir)
+                extraction_context["pdf_record_spool"]=pdf_spool
             # Legacy records are recoverable only if the working source still
             # matches their recorded digest. Never read a changed working path.
             archive_relpath = row["archive_relpath"]
@@ -309,6 +314,16 @@ class ExtractJob(Job):
 
             if self.extractor_name=="dxf":
                 result.metadata["drawing_fact_status"]="RAW_CAD_ONLY_NO_AUTOMATIC_FACT_BUILDER"
+            # Reuse the original benchmark's provenance scoring on the
+            # same result actually persisted, without inventing semantic accuracy.
+            from src.engine.extractors.coverage_metrics import intake_coverage
+            coverage=intake_coverage(result,str(row["file_ext"]))
+            result.metadata["intake_coverage"]=coverage
+            structural=coverage["structure"]
+            if structural and structural["observed"]<structural["expected"]:
+                result.metadata["partial"]=True
+                result.metadata["coverage_holds"]=list(result.metadata.get("coverage_holds",[]))+[
+                    "Structural coverage incomplete"]
             # 6. Success or recorded coverage hold
             end_ts = db._ts()
             db.execute(
@@ -336,6 +351,16 @@ class ExtractJob(Job):
                 )
                 context["manager"].submit(build_job)
                 logger.info(f"Triggered BuildFactsJob ({builder_map[self.extractor_name]})")
+
+            # The numeric assertion builder compares current native source
+            # observations across independently ingested documents.
+            if self.extractor_name != "pdf" and str(row["file_ext"]).lower() in (".pdf",".docx",".txt",".md",".log") and not result.metadata.get("partial"):
+                from src.application.jobs.build_facts_job import BuildFactsJob
+                context["manager"].submit(BuildFactsJob(
+                    job_id=f"assert_{uuid.uuid4().hex[:8]}", project_id=self.project_id,
+                    builder_type="source_assertion", snapshot_id=self.file_version_id,
+                    priority=EARLY_DOCUMENT_BUILD_PRIORITY,
+                ))
 
             # PDF fact build + analysis trigger
             if self.extractor_name == "pdf":
@@ -388,6 +413,9 @@ class ExtractJob(Job):
             )
             db.commit()
             raise
+        finally:
+            if pdf_spool is not None:
+                pdf_spool.close()
 
     def _is_current_document(self, db, doc_id):
         row = db.execute(
@@ -409,10 +437,25 @@ class ExtractJob(Job):
             if data["record_type"]=="pdf_raw_vector_chunk":
                 from src.engine.extractors.pdfium_vector_evidence import canonical
                 encoded=canonical(data["raw"])
+            elif data["record_type"] in ("pdf_3d_model_node","pdf_3d_tessellation"):
+                # Producer already emitted bounded canonical review-only record JSON.
+                encoded=data["raw"]
             else:
                 encoded=json.dumps(data["raw"],ensure_ascii=False,default=str)
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
                        (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],encoded,data["derivative_sha256"]))
+        # Preserve every source XER row, separate from calculated projections.
+        elif rtype == "p6_raw_row":
+            fields=json.dumps(data["field_names"],ensure_ascii=False)
+            values=json.dumps(data["field_values"],ensure_ascii=False)
+            previous=db.execute(
+                "SELECT source_table,field_names_json,field_values_json FROM p6_raw_rows WHERE file_version_id=? AND source_line=?",
+                (vid,data["source_line"])).fetchone()
+            if previous is not None and tuple(previous)!=(data["source_table"],fields,values):
+                raise ValueError("Raw XER source line conflicts with previously captured evidence")
+            db.execute(
+                "INSERT OR IGNORE INTO p6_raw_rows(file_version_id,source_line,source_table,run_id,field_names_json,field_values_json) VALUES (?,?,?,?,?,?)",
+                (vid,data["source_line"],data["source_table"],data["run_id"],fields,values))
         # P6 Logic
         elif rtype.startswith("p6_"):
             if rtype == "p6_project":
@@ -477,6 +520,16 @@ class ExtractJob(Job):
                  "properties": data.get("Properties", {}),
                  "is_quantity": data.get("IsQuantity", False),
              }
+             # Keep native instance attributes alongside, never inside, the
+             # type/property-set values. The enclosing element row binds the
+             # evidence to its exact archived source version.
+             if "NativeAttributes" in data:
+                 raw_properties[pset_name]["native_attributes"] = data["NativeAttributes"]
+                 raw_properties[pset_name]["native_attribute_source"] = data.get("NativeAttributeSource", {})
+             if "NativeQuantityEvidence" in data:
+                 raw_properties[pset_name]["native_quantity_evidence"] = data["NativeQuantityEvidence"]
+             if "NativeGeometryEvidence" in data:
+                 raw_properties[pset_name]["native_geometry_evidence"] = data["NativeGeometryEvidence"]
              db.execute(
                  "INSERT OR REPLACE INTO ifc_elements (element_id, file_version_id, spatial_container_id, entity_type, name, tag, raw_properties_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
                  (

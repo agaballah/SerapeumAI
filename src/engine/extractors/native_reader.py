@@ -29,6 +29,12 @@ def helper_for(extension):
         return None
     return candidate.resolve()
 
+def _dwg_isolation_required(kind):
+    return kind=="dwg" and os.name=="nt"
+
+def _rvt_isolation_required(kind):
+    return kind=="rvt" and os.name=="nt"
+
 def available(extension):
     return helper_for(extension) is not None
 
@@ -49,7 +55,7 @@ class NativeReaderExtractor(BaseExtractor):
         return "native-"+self.kind+"-review"
     @property
     def version(self):
-        return "1.0.0"
+        return "1.2.0" if self.kind=="rvt" else "1.0.0"
     @property
     def supported_extensions(self):
         return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]
@@ -65,11 +71,15 @@ class NativeReaderExtractor(BaseExtractor):
         helper=helper_for(ext)
         if not helper:
             return _hold(ext,"Optional local native reader not installed",pending=True)
+        isolated_native=_dwg_isolation_required(self.kind) or _rvt_isolation_required(self.kind)
         source_digest=sha256_file(source)
         helper_digest=sha256_file(helper)
         try:
             with tempfile.TemporaryDirectory(prefix="native-read-") as folder:
                 base=Path(folder)
+                if isolated_native:
+                    base=base/"work"
+                    base.mkdir()
                 # Normalize suffix for the bounded native helper; this is
                 # already a verified disposable copy, never the project original.
                 ext_out=".dxf" if self.kind=="dwg" else ".ifc"
@@ -83,12 +93,24 @@ class NativeReaderExtractor(BaseExtractor):
                 if self.kind=="rvt":
                     argv.append(str(raw))
                 try:
-                    flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
-                    subprocess.run(argv,cwd=str(base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
-                    if not output.is_file() or output.is_symlink() or output.stat().st_size>MAX_OUTPUT_BYTES:
+                    if isolated_native:
+                        from src.infra.services.windows_dwg_isolation import run_dwg,run_rvt
+                        try:
+                            if self.kind=="dwg":
+                                run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
+                            else:
+                                run_rvt(helper,local_input,output,raw,helper_digest,TIMEOUT_SECONDS)
+                        except Exception as exc:
+                            return _hold(ext,"Windows isolated "+self.kind.upper()+" reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],pending=True)
+                    else:
+                        flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
+                        from src.infra.services.reader_process_environment import reader_environment
+                        subprocess.run(argv,cwd=str(base),env=reader_environment(helper,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
+                    # Never adopt a reparse-point output from an untrusted parser.
+                    if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),"st_file_attributes",0)&0x400) or output.stat().st_size>MAX_OUTPUT_BYTES:
                         return _hold(ext,"Native reader did not produce a bounded derivative")
-                    if sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
+                    if not local_input.is_file() or local_input.is_symlink() or (getattr(local_input.lstat(),"st_file_attributes",0)&0x400) or sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
                         return _hold(ext,"Reader unexpectedly modified its disposable input")
                     data=[]
                     if self.kind=="dwg":
@@ -107,12 +129,13 @@ class NativeReaderExtractor(BaseExtractor):
                             # original DWG handle equivalence is not asserted.
                             data.append((str(record.get("handle","")),rec["type"],record))
                         diagnostics={"modelspace_entity_counts":counts,"units_insunits":int(doc.header.get("$INSUNITS",0)),
+                            "process_isolation":"WINDOWS_APPCONTAINER" if isolated_native else "MINIMAL_ENVIRONMENT_ONLY",
                             "derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
                             "record_cap_reached":len(parsed.records)>MAX_RECORDS}
                         reader="acadrust"
                         revision="efa49d8054bc5de81ad7d025b8f2bba7351def23"
                     else:
-                        if not raw.is_file() or raw.is_symlink() or raw.stat().st_size>MAX_OUTPUT_BYTES:
+                        if not raw.is_file() or raw.is_symlink() or (getattr(raw.lstat(),"st_file_attributes",0)&0x400) or raw.stat().st_size>MAX_OUTPUT_BYTES:
                             return _hold(ext,"RVT reader diagnostics unavailable or exceed budget")
                         decoded=json.loads(raw.read_text(encoding="utf-8"))
                         elements=decoded.pop("elements")
@@ -120,12 +143,58 @@ class NativeReaderExtractor(BaseExtractor):
                             return _hold(ext,"RVT reader did not return typed element records")
                         for el in elements[:MAX_RECORDS]:
                             data.append((str(el.get("id","")),str(el.get("class_name","UNKNOWN")),el))
+                        metadata=decoded.pop("native_source_metadata",{})
+                        inventory=metadata.get("element_inventory")
+                        family=metadata.get("family_catalogue")
+                        if isinstance(inventory,dict):
+                            raw_rows=inventory.pop("record_rows")
+                            declared=inventory.pop("declared_ids")
+                            if len(raw_rows)!=inventory["row_count"] or len(declared)!=inventory["declared_id_count"]:
+                                raise ValueError("Native source inventory count mismatch")
+                            # Distinct, bounded raw records keep the actual
+                            # decoded element records and table observations
+                            # separate. A declared ID is not a physical element.
+                            chunks=[]
+                            for start in range(0,len(raw_rows),500):
+                                chunks.append((f"element-table:{start//500}","rvt_native_element_table_chunk",
+                                               {"use":"NATIVE_ELEMENT_TABLE_INVENTORY_REVIEW_ONLY",
+                                                "stream_sha256":inventory["stream_sha256"],"first_ordinal":start,
+                                                "rows":raw_rows[start:start+500]}))
+                            for start in range(0,len(declared),1000):
+                                chunks.append((f"declared-id:{start//1000}","rvt_native_declared_ids_chunk",
+                                               {"use":"NATIVE_ELEMENT_TABLE_INVENTORY_REVIEW_ONLY",
+                                                "stream_sha256":inventory["stream_sha256"],"first_ordinal":start,
+                                                "declared_ids":declared[start:start+1000]}))
+                            if len(data)+len(chunks)+1<=MAX_RECORDS:
+                                data.append(("element-table","rvt_native_element_table_summary",inventory))
+                                data.extend(chunks)
+                                decoded["element_inventory_summary"]=inventory
+                            else:decoded["element_inventory_hold"]="Raw record budget exceeded"
+                        if isinstance(family,dict) and len(data)<MAX_RECORDS:
+                            data.append(("PartAtom","rvt_native_family_catalogue",family))
+                            decoded["family_catalogue_summary"]={k:family[k] for k in (
+                                "family_title","declared_variation_count","categories","stream_sha256")}
+                        for k in ("element_inventory_hold","family_catalogue_hold"):
+                            if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
+                        diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'
                         diagnostics["record_cap_reached"]=len(elements)>MAX_RECORDS or bool(decoded.get("record_cap_reached"))
                         reader="rvt-rs"
                         revision="0.29.0"
                         if str(decoded.get("reader_version"))!=revision:
                             return _hold(ext,"Unexpected native reader version")
+                        # The archived scaffold already contains material relations
+                        # not included in decoded_elements (e.g. wall layer sets).
+                        # Persist them separately as derivative observations only.
+                        try:
+                            from src.engine.extractors.rvt_derivative_material_evidence import capture_associations
+                            derived_materials=capture_associations(output,{str(el.get("id","")) for el in elements[:MAX_RECORDS]},MAX_RECORDS-len(data))
+                            data.extend(derived_materials)
+                            diagnostics["derivative_material_association_count"]=len(derived_materials)
+                            diagnostics["derivative_material_association_status"]="REVIEW_ONLY"
+                        except (ValueError,TypeError,AttributeError,RuntimeError,ImportError,OSError,OverflowError) as exc:
+                            diagnostics["derivative_material_association_status"]="HOLD"
+                            diagnostics["derivative_material_association_hold"]=str(exc)[:200]
                     if not data:
                         return _hold(ext,"No raw review records decoded; derivative not adopted")
                     # Captured derivative is immutable, separately addressed and
@@ -137,6 +206,8 @@ class NativeReaderExtractor(BaseExtractor):
                     holds=["Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."]
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
+                        if diagnostics.get("derivative_material_association_status")=="HOLD":
+                            holds.append("RVT derivative material association unavailable: "+diagnostics.get("derivative_material_association_hold","unknown"))
                     return ExtractionResult(records=results,metadata={"partial":True,"native_reader_pending":False,
                         "native_reader_status":"DERIVATIVE_REVIEW_ONLY","original_format":ext,"reader":reader,"reader_revision":revision,
                         "helper_sha256":helper_digest,"original_sha256":source_digest,"derivative_sha256":digest,
@@ -144,7 +215,8 @@ class NativeReaderExtractor(BaseExtractor):
                         "identity_kind":"DERIVATIVE_HANDLE" if self.kind=="dwg" else "REVIT_ELEMENT_ID",
                         "reader_diagnostics":diagnostics,"coverage_holds":holds,"quantity_status":"NO_CERTIFIED_TAKEOFF"})
                 finally:
-                    local_input.chmod(0o644)
+                    if local_input.is_file() and not local_input.is_symlink() and not (getattr(local_input.lstat(),"st_file_attributes",0)&0x400):
+                        local_input.chmod(0o644)
         except subprocess.TimeoutExpired:
             return _hold(ext,"Native reader timed out at 120 seconds")
         except Exception as exc:

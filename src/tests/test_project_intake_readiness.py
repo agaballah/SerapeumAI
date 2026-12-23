@@ -70,3 +70,19 @@ class IntakeReadinessTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_project_waits_for_fact_builder():
+    test=IntakeReadinessTest()
+    test.setUp()
+    try:
+        version=test.add_document("scope.pdf","a")
+        test.db.execute("INSERT INTO job_queue VALUES(?,?,?,?)",("project","BUILD_FACTS","PENDING",json.dumps({"builder_type":"source_assertion","snapshot_id":version})))
+        assert not test.state({"scope.pdf":"a"}).chat_ready
+        assert test.state({"scope.pdf":"a"}).sources[0].state=="building_facts"
+        test.db.execute("UPDATE job_queue SET status='COMPLETED'")
+        assert test.state({"scope.pdf":"a"}).chat_ready
+        test.db.execute("UPDATE job_queue SET status='FAILED'")
+        assert test.state({"scope.pdf":"a"}).sources[0].state=="fact_review_required"
+    finally:
+        test.doCleanups()

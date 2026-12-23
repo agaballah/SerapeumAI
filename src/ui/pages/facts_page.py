@@ -33,13 +33,15 @@ class FactsPage(BasePage):
 
         self.lbl_scope = tk.Label(
             self.frame_header,
-            text="Review facts stored for the current project fact set. The imported-date selector is informational only and does not change fact or chat authority yet. Select a fact to inspect its meaning, provenance, and approval state.",
+            text="Select a fact to review its source, meaning and approval status.",
             font=Theme.FONT_BODY,
             fg=Theme.TEXT_MUTED,
             bg=Theme.BG_DARKEST,
             justify="left",
+            wraplength=500,
         )
-        self.lbl_scope.pack(side="left", padx=(16, 0))
+        self.lbl_scope.pack(side="left", padx=(16, 0), fill="x", expand=True)
+        self.frame_header.bind("<Configure>", lambda e: self.lbl_scope.configure(wraplength=max(180, e.width-280)))
 
         # Fact Table
         self.tbl_facts = FactTable(self.scroll_body, controller.db if controller else None)
@@ -68,7 +70,7 @@ class FactsPage(BasePage):
         if snapshot_label:
             self.lbl_scope.configure(text=f"Review facts shown for the current project fact set. Display context: {snapshot_label}. Select a fact to inspect meaning, provenance, and approval state.")
         else:
-            self.lbl_scope.configure(text="Review facts stored for the current project fact set. The imported-date selector is informational only and does not change fact or chat authority yet. Select a fact to inspect its meaning, provenance, and approval state.")
+            self.lbl_scope.configure(text="Select a fact to review its source, meaning and approval status.")
 
         self.tbl_facts.load_facts(snapshot_id=snapshot_id)
 

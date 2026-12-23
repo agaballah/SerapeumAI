@@ -31,6 +31,10 @@ def make_drawing(path, width=75):
     c.line(50,200,150,200)   # calibrated 100 pt = 4000 mm
     c.line(60,100,160,100)   # length 100 pt = 4 m
     c.line(160,100,160,100+width)  # width 75 pt = 3 m
+    c.line(80,105,150,105)  # parallel 200 mm separation, 2800 mm overlap
+    c.line(230,105,260,105) # disjoint, not a paired edge
+    c.line(80,109,150,110) # not parallel
+    c.line(80,100,150,100) # coincident, not a paired edge
     c.showPage();c.save()
 
 
@@ -87,6 +91,25 @@ def test_actual_drawing_area_and_source_tamper_restore(tmp_path,monkeypatch):
             assert r["status"]=="REVIEW_ONLY",r
             picks[field]=r
         assert picks["length"]["length_mm"]==4000 and picks["width"]["length_mm"]==3000
+        from src.application.services.drawing_quantity_inputs import find_parallel_edges
+        edges=find_parallel_edges(db,"offline",picks["length"])
+        assert edges["status"]=="PARALLEL_EDGE_REVIEW_ONLY" and not edges["engineering_element_verified"]
+        pair,=edges["candidates"]
+        assert pair["separation_mm"]==pytest.approx(200) and pair["overlap_mm"]==pytest.approx(2800)
+        assert pair["edge_length_mm"]==pytest.approx(2800) and pair["classification"]=="UNCONFIRMED_GEOMETRY_HINT"
+        assert pair["source_occurrence"]!=picks["length"]["measured_occurrence"]
+        bad=copy.deepcopy(picks["length"]);bad["mm_per_page_point"]=100
+        with pytest.raises(ValueError,match="recomputed"):
+            find_parallel_edges(db,"offline",bad)
+        assert find_parallel_edges(db,"offline",picks["length"],max_separation_mm=100)["candidates"]==[]
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        edge_messages=[]; edge_marks=[]
+        edge_panel=SimpleNamespace(database=db,source={"registry_project_id":"offline"},
+             measurement_result=picks["length"],_prompt=edge_messages.append,
+             _line=lambda points,color:edge_marks.append((points,color)))
+        PdfMeasurementPanel._find_edges(edge_panel)
+        assert len(edge_marks)==1 and "200.0 mm over 2800.0 mm" in edge_messages[0]
+        assert "Not confirmed elements" in edge_messages[0]
         set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Synthetic fixture")
         ctl=controller_for(db,global_db)
         query="Calculate rectangle area from selected drawing sides."
@@ -123,6 +146,7 @@ def test_actual_drawing_area_and_source_tamper_restore(tmp_path,monkeypatch):
         restore_backup(backup,project)
         restored=DatabaseManager(str(project/".serapeum"),project_id="offline")
         try:
+            assert find_parallel_edges(restored,"offline",picks["length"])==edges
             saved=json.loads(restored.execute("SELECT payload_json FROM engineering_work_runs WHERE run_id=?",(work["run_id"],)).fetchone()[0])
             assert saved==work and restored.execute("SELECT COUNT(*) FROM job_queue").fetchone()[0]==count
             forged=copy.deepcopy(saved);forged["result"]["computed_result"]="99"
@@ -138,6 +162,8 @@ def test_actual_drawing_area_and_source_tamper_restore(tmp_path,monkeypatch):
             ctl=controller_for(restored,global_db)
             rejected=run(picks)
             assert rejected["state"]=="HOLD" and "revision" in rejected["reason"] and not rejected["tool_results"]
+            with pytest.raises(ValueError,match="revision"):
+                find_parallel_edges(restored,"offline",picks["length"])
         finally:restored.close_all_connections()
     finally:
         db.close_all_connections();global_db.close_all_connections()

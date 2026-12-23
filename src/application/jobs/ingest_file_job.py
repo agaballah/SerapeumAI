@@ -11,6 +11,7 @@ from src.application.jobs.job_queue import JobStatus
 from src.application.jobs.extract_job import ExtractJob
 from src.application.jobs.file_linker_job import FileLinkerJob
 from src.infra.persistence.original_archive import capture_original
+from src.infra.persistence.windows_paths import io_path
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +72,7 @@ class IngestFileJob(Job):
             authorized_source(self.authorized_root, self.file_path)
             if self.is_global or os.path.normcase(os.path.realpath(db.root_dir)) != os.path.normcase(os.path.realpath(os.path.join(self.authorized_root, ".serapeum"))):
                 raise ValueError("Automatic intake is outside mounted project")
-        if not os.path.exists(self.file_path):
+        if not os.path.exists(io_path(self.file_path)):
             raise FileNotFoundError(f"File not found: {self.file_path}")
             
         if self.is_global:
@@ -129,6 +130,11 @@ class IngestFileJob(Job):
         # 4.5 Register in 'documents' table for UI and RAG compatibility
         # This ensures the file appears in the document library and is accessible to agents.
         doc_id = f"doc_{file_id[:12]}"
+        prior_projection = db.execute(
+            "SELECT file_hash FROM documents WHERE doc_id=? AND project_id=?",
+            (doc_id, self.project_id),
+        ).fetchone()
+        projection_changed = prior_projection is None or prior_projection[0] != sha256
         rel_path = self.rel_path or filename
         db.execute(
             """INSERT INTO documents
@@ -164,10 +170,30 @@ class IngestFileJob(Job):
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
             from src.engine.extractors.native_reader import retry_needed
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
-            from src.engine.extractors.mpxj_wrapper import retry_mpp
+            from src.engine.extractors.mpxj_wrapper import retry_mpp, helper_paths as mpp_helper_paths
             retry_schedule = bool(prior and prior[0]=="PARTIAL" and os.path.splitext(filename)[1].lower()==".mpp" and retry_mpp(json.loads(prior[1] or "{}")))
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not needs_reindex:
+            retry_xer_raw=bool(prior and prior[0]=="SUCCESS" and os.path.splitext(filename)[1].lower()==".xer"
+                               and not db.execute("SELECT 1 FROM p6_raw_rows WHERE file_version_id=? LIMIT 1",(version_id,)).fetchone())
+            retry_schedule_raw=bool(prior and prior[0]=="PARTIAL" and
+                (os.path.splitext(filename)[1].lower()==".xml" or
+                 (os.path.splitext(filename)[1].lower()==".mpp" and mpp_helper_paths() is not None)) and
+                json.loads(prior[1] or "{}").get("schedule_status")=="REVIEW_ONLY" and
+                not db.execute("SELECT 1 FROM mspdi_records WHERE file_version_id=? AND record_kind='raw_xml_root' LIMIT 1",(version_id,)).fetchone())
+            from importlib.util import find_spec
+            retry_dgn_raw=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and
+                os.path.splitext(filename)[1].lower()==".dgn" and
+                json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
+                json.loads(prior[1] or "{}").get("native_inventory_version",0)<2 and
+                find_spec("ezdgn") is not None)
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
+                if projection_changed:
+                    # A previously captured revision has become current again.
+                    # Refresh only candidate links; never repeat extraction.
+                    manager.submit(FileLinkerJob(
+                        job_id=f"link_{uuid.uuid4().hex[:8]}",
+                        project_id=self.project_id, target_file_id=file_id,
+                    ))
                 return {"status": "unchanged", "version_id": version_id}
 
         # 5. Trigger Downstream Jobs

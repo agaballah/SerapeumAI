@@ -51,7 +51,8 @@ class MetricsCollector:
             tags=all_tags
         )
         self.metrics_buffer.append(metric)
-        logger.debug(f"Metric recorded: {name}={value}{unit} Tags={all_tags}")
+        # Persist on record: no caller needs to remember a later flush.
+        self.flush()
         
     def record_latency(self, component: str, duration: float, tags: Optional[Dict] = None):
         """Helper to record component latency."""
@@ -62,25 +63,17 @@ class MetricsCollector:
         self.record_metric(f"confidence_{field_name}", confidence, "ratio", tags)
         
     def flush(self):
-        """
-        Persist buffered metrics to database.
-        
-        In Phase 3.2, this writes to the extraction_accuracy table or a 
-        new telemetry table if implemented.
-        """
-        if not self.db or not self.metrics_buffer:
-            self.metrics_buffer = []
-            return
-            
-        try:
-            # For now, we log as structured JSON in telemetry stream
-            # Phase 3.3 will integrate deeper with SQLite tables
-            for metric in self.metrics_buffer:
-                # Mock DB insertion logic
-                pass
-            
-            logger.info(f"Flushed {len(self.metrics_buffer)} metrics")
-            self.metrics_buffer = []
-        except Exception as e:
-            logger.error(f"Failed to flush metrics: {e}")
-
+        """Persist safe numerical measurements; retain any unwritten samples."""
+        from src.infra.telemetry.trial_events import normalize_metric,try_record_event
+        project=getattr(self.db,"project_id",None)
+        if not project:
+            return 0
+        written=0
+        while self.metrics_buffer:
+            metric=self.metrics_buffer[0]
+            if not try_record_event(self.db,project,normalize_metric(metric.metric_name),"sample",
+                                    value=metric.value,unit=metric.unit,created_at=metric.timestamp):
+                break
+            self.metrics_buffer.pop(0)
+            written+=1
+        return written

@@ -117,7 +117,7 @@ def _compare(before,after):
     return changes
 
 def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
-    task=EngineeringRequest(db,project_id,query,journey="U02",intent="REVISION_COMPARISON",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U02",intent="REVISION_COMPARISON",
                             deliverable="Source-linked native text change register",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None
     def finish(state,reason):
@@ -175,26 +175,9 @@ def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
     return finish("PROPOSED",result["summary"]+". Prior/current original hashes preserved; not a geometric or contractual approval.")
 
 def review_revision_workflow(db,project_id,run_id,decision,note,*,global_db=None):
-    if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():
-        raise ValueError("Specify review decision and reason")
-    if db.project_id and db.project_id!=project_id:
-        raise ValueError("Project mismatch")
-    row=db.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
-    if not row or row[0]!="PROPOSED":
-        raise ValueError("No proposed revision comparison to review")
-    work=json.loads(row[2]);ctx=work.get("engineering_context")
-    if work.get("request_envelope",{}).get("journey")!="U02":
-        raise ValueError("Wrong workflow")
-    with db.transaction() as conn:
-        if decision=="APPROVE":
-            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
-            require_approval_eligible(conn,project_id,run_id)
-            validate_current_work(db,global_db,project_id,row[1],work)
-            require_same_context(conn,project_id,ctx)
-        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
-                     (run_id,project_id,decision,str(note).strip(),db._ts()))
-    return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
-
+    from src.application.services.engineering_review_state import record_engineering_review
+    return record_engineering_review(db,global_db,project_id,run_id,decision,note,
+                                     journeys=('U02',),missing_message='No proposed revision comparison to review')
 
 def requirement_intent(query):
     q=query.casefold()
@@ -238,7 +221,7 @@ def _review_method_role(method):
 
 
 def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_reference=None):
-    task=EngineeringRequest(db,project_id,query,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U01",intent="APPLICABLE_REQUIREMENT_REVIEW",
                             deliverable="Exact current project and selected reference excerpts",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];refs=[];result=None;proposal=None;source_review=None
     explicit=governing_reference is not None
@@ -381,22 +364,7 @@ def run_requirement_workflow(db,global_db,llm,project_id,query,*,governing_refer
     return finish("PROPOSED",result["summary"]+" No automatic governing requirement or approval.")
 
 def review_requirement_workflow(db,global_db,project_id,run_id,decision,note):
-    if decision not in ("APPROVE","REJECT","REVISE") or not str(note).strip():
-        raise ValueError("Specify review decision and reason")
-    if db.project_id and db.project_id!=project_id:
-        raise ValueError("Project mismatch")
-    row=db.execute("SELECT state,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
-    if not row or row[0]!="PROPOSED":
-        raise ValueError("No proposed requirement review")
-    work=json.loads(row[1]);ctx=work.get("engineering_context")
-    if work.get("request_envelope",{}).get("journey")!="U01":
-        raise ValueError("Wrong workflow")
-    with db.transaction() as conn:
-        if decision=="APPROVE":
-            from src.application.services.engineering_review_state import validate_current_work,require_approval_eligible
-            require_approval_eligible(conn,project_id,run_id)
-            validate_current_work(db,global_db,project_id,"",work)
-            require_same_context(conn,project_id,ctx)
-        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
-                     (run_id,project_id,decision,str(note).strip(),db._ts()))
-    return {"run_id":run_id,"decision":decision,"note":note,"can_govern_truth":False}
+    from src.application.services.engineering_review_state import record_engineering_review
+    return record_engineering_review(db,global_db,project_id,run_id,decision,note,
+                                     journeys=('U01',),missing_message='No proposed requirement review')
+

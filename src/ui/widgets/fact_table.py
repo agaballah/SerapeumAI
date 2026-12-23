@@ -375,7 +375,7 @@ class FactTable(ctk.CTkFrame):
         try:
             params = []
             query = """
-                  SELECT f.fact_id, f.fact_type, f.subject_id,
+                  SELECT f.fact_id, f.project_id, f.fact_type, f.subject_id,
                          f.value_text, f.value_num, f.value_json, f.unit,
                          f.status, f.method_id, f.created_at, f.conflict_flag,
                          (
@@ -568,6 +568,8 @@ class FactTable(ctk.CTkFrame):
             conflicts = self.db.get_project_conflicts(
                 row.get("project_id", ""), resolution_filter=None
             )
+            # Prefer current evidence over a historical receipt.
+            conflicts.sort(key=lambda c: c.get("current_evidence", True), reverse=True)
             # Find the conflict that includes this fact
             target_conflict = None
             for c in conflicts:
@@ -596,9 +598,29 @@ class FactTable(ctk.CTkFrame):
                 except Exception:
                     values = []
 
-            # Set up labels
-            val_a = values[0] if len(values) > 0 else {}
-            val_b = values[1] if len(values) > 1 else {}
+            # Group agreeing observation sources for an exact numeric label.
+            # Existing generic conflicts retain the original per-fact display.
+            numeric = target_conflict.get("fact_type") == "project.assertion.numeric"
+            grouped = {}
+            if numeric:
+                for v in values:
+                    grouped.setdefault(v.get("value"), []).append(v)
+                choices = [group[0] for group in grouped.values()]
+            else:
+                choices = values
+            val_a = choices[0] if len(choices) > 0 else {}
+            val_b = choices[1] if len(choices) > 1 else {}
+            def sources(v):
+                if not numeric:
+                    return f"{v.get('source',v.get('method_id','unknown'))} (confidence: {v.get('confidence','n/a')})"
+                import ntpath
+                labels=[]
+                for obs in grouped.get(v.get("value"),[]):
+                    for inp in obs.get("inputs",[]):
+                        loc=inp.get("location",{})
+                        for occ in loc.get("occurrences",[loc]):
+                            labels.append(f"{ntpath.basename(occ.get('source_file','Unknown'))} • {occ.get('location_label','source')}")
+                return "\n".join(labels)
 
             self.lbl_conflict_status.configure(
                 text=f"Conflict Status: {resolution}",
@@ -606,16 +628,15 @@ class FactTable(ctk.CTkFrame):
             )
             self.lbl_conflict_value_a.configure(text=f"Value A: {val_a.get('value', '—')}")
             self.lbl_conflict_source_a.configure(
-                text=f"Source A: {val_a.get('source', val_a.get('method_id', 'unknown'))} "
-                     f"(confidence: {val_a.get('confidence', 'n/a')})"
+                text=f"Source A: {sources(val_a)}"
             )
             self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}")
             self.lbl_conflict_source_b.configure(
-                text=f"Source B: {val_b.get('source', val_b.get('method_id', 'unknown'))} "
-                     f"(confidence: {val_b.get('confidence', 'n/a')})"
+                text=f"Source B: {sources(val_b)}"
             )
 
-            # Show the frame
+            # Show the frame. A two-choice control must not silently resolve
+            # a conflict with additional undisplayed observations.
             self.frame_conflict.grid()
 
             # Enable/disable buttons based on resolution state
@@ -638,6 +659,18 @@ class FactTable(ctk.CTkFrame):
                     text_color=Theme.SUCCESS,
                 )
 
+            if len(choices) != 2:
+                self.btn_conflict_accept_a.configure(state="disabled")
+                self.btn_conflict_accept_b.configure(state="disabled")
+                extras = "\n".join(f"Additional value: {v.get('value', '—')}" for v in choices[2:])
+                if extras:
+                    self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}\n{extras}")
+                self.lbl_conflict_status.configure(text=f"Conflict Status: {resolution}; {len(values)} observations — review all sources.")
+            if target_conflict.get("current_evidence") is False and resolution != "RESOLVED":
+                self.lbl_conflict_status.configure(text="Historical conflict — sources superseded or unavailable")
+                self.btn_conflict_reviewed.configure(state="disabled")
+                self.btn_conflict_accept_a.configure(state="disabled")
+                self.btn_conflict_accept_b.configure(state="disabled")
             # Store conflict_id for handler methods
             self._current_conflict_id = target_conflict.get("conflict_id", "")
             self._conflict_value_a_id = val_a.get("fact_id", "")
@@ -671,11 +704,14 @@ class FactTable(ctk.CTkFrame):
         if not self._current_conflict_id or not accepted_fact_id or not self.db:
             return
         try:
-            self.db.resolve_conflict(
+            changed = self.db.resolve_conflict(
                 self._current_conflict_id,
                 accepted_fact_id=accepted_fact_id,
                 resolver=f"engineer:accepted_{label}",
             )
+            if not changed:
+                self.lbl_selected.configure(text="Conflict remains open: selection or authority changed.", text_color=Theme.DANGER)
+                return
             self.load_facts(snapshot_id=self.snapshot_id)
             self.lbl_selected.configure(
                 text=f"Conflict resolved — accepted Value {label}. Original evidence preserved.",
@@ -705,7 +741,7 @@ class FactTable(ctk.CTkFrame):
             repo = FactRepository(self.db)
             updated = repo.update_fact_status(self.selected_fact_id, new_status)
             if not updated:
-                self.lbl_selected.configure(text="Update Failed: selected fact was not found", text_color=Theme.DANGER)
+                self.lbl_selected.configure(text="Update refused: unavailable source or unresolved conflicting evidence", text_color=Theme.DANGER)
                 return
 
             self.load_facts(snapshot_id=self.snapshot_id)

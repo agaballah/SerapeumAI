@@ -27,7 +27,7 @@ class XmlExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.0.1"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -50,6 +50,8 @@ class XmlExtractor(BaseExtractor):
 
             update_stage("INITIALIZING", "Loading XML file", source_path=source_path)
 
+            from src.engine.extractors.document_preflight import validate_xml_source
+            validate_xml_source(source_path)
             with open(source_path, "rb") as f:
                 raw_bytes = f.read()
 

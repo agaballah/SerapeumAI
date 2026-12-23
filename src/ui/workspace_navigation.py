@@ -41,6 +41,16 @@ def shell_copy(key, arabic, project=None):
         project_caption = ("No active project", "لا يوجد مشروع مفتوح")[lang]
     return route.title[lang], route.guide[lang], project_caption
 
+def managed_assistant_caption(ready, reason, arabic=False):
+    """Small user-facing runtime status, without exposing model controls."""
+    lang=int(bool(arabic))
+    if ready:
+        return ("Local assistant ready", "المساعد المحلي جاهز")[lang]
+    if "not enough available ram" in str(reason or "").casefold():
+        return ("Review mode: free RAM and restart", "وضع المراجعة: حرّر الذاكرة وأعد التشغيل")[lang]
+    return ("Review mode: see Inspector", "وضع المراجعة: راجع الفاحص")[lang]
+
+
 def inspector_bounds(client_width, client_height, toolbar_bottom, scale=1.0):
     """Fit the drawer to the window client area, independent of page grid requests."""
     margin = max(4, round(10 * scale))

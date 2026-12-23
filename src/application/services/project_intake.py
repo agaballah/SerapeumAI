@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from src.infra.persistence.original_archive import sha256_file
+from src.infra.persistence.windows_paths import io_path
 
 SOURCE_EXTENSIONS = frozenset(
     ".xer .ifc .mpp .pdf .dxf .doc .docx .pptx .xls .xlsx .xlsm .txt .md .log .json .xml .yaml .yml .csv .tsv .png .jpg .jpeg .bmp .tif .tiff .webp .ppt .dwg .dgn .rvt .rfa .nwd .nwc .skp .3dm .zip .rar .7z".split()
@@ -16,7 +17,7 @@ SOURCE_EXTENSIONS = frozenset(
 
 def is_link(path):
     """Reject symbolic links and Windows reparse points (including junctions)."""
-    info = os.lstat(path)
+    info = os.lstat(io_path(path))
     return stat.S_ISLNK(info.st_mode) or bool(
         getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024)
     )
@@ -57,9 +58,9 @@ def authorized_source(root, path):
         current = current / part
         if is_link(current):
             raise ValueError("Linked source outside automatic intake policy")
-        if current.is_dir() and (current / ".serapeum").exists():
+        if Path(io_path(current)).is_dir() and Path(io_path(current / ".serapeum")).exists():
             raise ValueError("Separate project workspace")
-    if not path.is_file():
+    if not Path(io_path(path)).is_file():
         raise ValueError("Not a source file")
     return path
 
@@ -109,6 +110,26 @@ class ProjectIntake:
                     ongoing.add(path)
             except (ValueError, KeyError, TypeError):
                 continue
+        # Explicit Sync retries failed extraction for unchanged archived bytes;
+        # it must not rerun accepted files or keep automatically looping failures.
+        failed_extractions = set()
+        if manual:
+            extract_states = {}
+            for payload, status in db.execute(
+                "SELECT payload_json,status FROM job_queue WHERE project_id=? AND type_name='EXTRACT' ORDER BY rowid",
+                (self.project_id,),
+            ).fetchall():
+                try:
+                    extract_states[json.loads(payload)["file_version_id"]] = status
+                except (ValueError, KeyError, TypeError):
+                    continue
+            for path, digest, version_id in db.execute(
+                "SELECT d.abs_path,d.file_hash,v.file_version_id FROM documents d JOIN file_versions v "
+                "ON v.source_path=d.abs_path AND v.sha256=d.file_hash WHERE d.project_id=?",
+                (self.project_id,),
+            ).fetchall():
+                if extract_states.get(version_id) in ("FAILED", "CANCELLED"):
+                    failed_extractions.add((path,digest))
         found, blocked = set(), []
         inventory, walk_failed = {}, False
         count = 0
@@ -116,7 +137,9 @@ class ProjectIntake:
             nonlocal walk_failed
             walk_failed = True
             blocked.append(str(exc))
-        for parent, dirs, files in os.walk(self.root, followlinks=False, onerror=walk_error):
+        walk_root = Path(io_path(self.root))
+        for native_parent, dirs, files in os.walk(walk_root, followlinks=False, onerror=walk_error):
+            parent = self.root / Path(native_parent).relative_to(walk_root)
             if stopped():
                 break
             for name in dirs[:]:
@@ -125,7 +148,7 @@ class ProjectIntake:
                     dirs.remove(name)
                     continue
                 try:
-                    if is_link(path) or (path / ".serapeum").exists():
+                    if is_link(path) or Path(io_path(path / ".serapeum")).exists():
                         dirs.remove(name)
                         blocked.append(str(path) + " (linked or separate workspace)")
                 except OSError as exc:
@@ -145,13 +168,13 @@ class ProjectIntake:
                     if path.suffix.lower() not in SOURCE_EXTENSIONS:
                         inventory[key] = "unsupported"
                         continue
-                    info = path.stat()
+                    info = Path(io_path(path)).stat()
                     signature = (info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
                     if not manual and self._seen.get(key) == signature and key in self._digests:
                         inventory[key] = self._digests[key]
                         continue
                     digest = sha256_file(path)
-                    after = path.stat()
+                    after = Path(io_path(path)).stat()
                     if signature != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino):
                         blocked.append(key + " (changing; retry next scan)")
                         inventory[key] = "queued"
@@ -170,12 +193,23 @@ class ProjectIntake:
                         if path.suffix.lower()==".mpp" and prior:
                             from src.engine.extractors.mpxj_wrapper import retry_mpp
                             retry_native=retry_mpp(json.loads(prior[0] or "{}"))
-                    if registered.get(key) != digest or retry_native or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    # Only previously successful XER versions missing the newly
+                    # introduced immutable raw-row evidence need requalification.
+                    retry_xer_raw = False
+                    if path.suffix.lower() == ".xer" and registered.get(key) == digest:
+                        retry_xer_raw = bool(db.execute(
+                            """SELECT 1 FROM file_versions fv
+                               WHERE fv.source_path=? AND fv.sha256=?
+                               AND (SELECT er.status FROM extraction_runs er WHERE er.file_version_id=fv.file_version_id ORDER BY er.rowid DESC LIMIT 1)='SUCCESS'
+                               AND NOT EXISTS (SELECT 1 FROM p6_raw_rows rr WHERE rr.file_version_id=fv.file_version_id)
+                               ORDER BY fv.imported_at DESC LIMIT 1""",(key,digest)).fetchone())
+                    retry_extract = (key, digest) in failed_extractions
+                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(
                             "scan_" + uuid.uuid4().hex, self.project_id, key,
-                            str(path.relative_to(self.root)), authorized_root=str(self.root)))
+                            str(path.relative_to(self.root)), force=retry_extract, authorized_root=str(self.root)))
                         count += 1
                     self._seen[key] = signature
                     self._digests[key] = digest
@@ -189,10 +223,58 @@ class ProjectIntake:
                 Path(key).relative_to(self.root)
             except ValueError:
                 continue
-            if key not in found and not Path(key).exists():
+            if key not in found and not Path(io_path(key)).exists():
                 missing.append(key)
                 self._seen.pop(key, None)
                 self._digests.pop(key, None)
-        return {"queued": count, "missing": sorted(missing), "blocked": blocked,
+        # An upgraded project can already have fully extracted originals but
+        # lack the new deterministic fact pass. Reuse its current extraction
+        # rows and persistent job queue; never re-ingest just for facts.
+        fact_count = 0
+        if not stopped():
+            from src.application.jobs.build_facts_job import BuildFactsJob
+            pending, accepted, failed = set(), set(), set()
+            for payload,status in db.execute("""
+                SELECT payload_json,status FROM job_queue WHERE project_id=?
+                AND type_name='EXTRACT' AND status IN ('PENDING','RUNNING')
+                """,(self.project_id,)):
+                try:
+                    pending.add(json.loads(payload)["file_version_id"])
+                except (TypeError,ValueError,KeyError):
+                    continue
+            for payload,status,result in db.execute("""
+                SELECT payload_json,status,result_json FROM job_queue
+                WHERE project_id=? AND type_name='BUILD_FACTS' ORDER BY rowid
+                """,(self.project_id,)):
+                try:
+                    data=json.loads(payload or "{}")
+                    if data.get("builder_type") not in ("document","source_assertion"):
+                        continue
+                    version=data["snapshot_id"]
+                    if status in ("PENDING","RUNNING"):
+                        pending.add(version)
+                    elif status=="COMPLETED" and json.loads(result or "{}").get("source_assertion_v1"):
+                        accepted.add(version)
+                    elif status in ("FAILED","CANCELLED"):
+                        failed.add(version)
+                except (TypeError,ValueError,KeyError,AttributeError):
+                    continue
+            for path,digest,version in db.execute("""
+                SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id
+                FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                WHERE d.project_id=? AND fv.file_ext IN ('.pdf','.docx','.txt','.md','.log')
+                AND (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id
+                     ORDER BY rowid DESC LIMIT 1)='SUCCESS'
+                """,(self.project_id,)):
+                if (stopped() or inventory.get(str(Path(path)))!=digest
+                        or version in pending or version in accepted
+                        or (version in failed and not manual)):
+                    continue
+                self.manager.submit(BuildFactsJob("assert_backfill_"+uuid.uuid4().hex,
+                    self.project_id,"source_assertion",version))
+                pending.add(version)
+                fact_count+=1
+        return {"queued": count, "fact_builds_queued":fact_count,"missing": sorted(missing), "blocked": blocked,
                 "inventory": inventory, "enumerated": not walk_failed and not stopped(),
                 "failed": sorted(k for k, v in last.items() if v == "FAILED")}

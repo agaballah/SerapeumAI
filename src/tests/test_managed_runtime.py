@@ -88,6 +88,13 @@ def test_stage_source_integrity_and_exact_member_copy(tmp_path,monkeypatch):
     assert stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)==dest
     assert not (dest/"unnecessary.exe").exists()
     assert managed.verify_payload(dest)
+    # Large selected-profile build staging may explicitly hard-link the
+    # verified model to avoid redundant multi-GB copies; default stays copied.
+    import os
+    linked=tmp_path/"linked-stage"
+    assert stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",linked,link_model=True)==linked
+    assert os.path.samefile(root/managed.MODEL_NAME,linked/managed.MODEL_NAME)
+    assert managed.verify_payload(linked)
     with pytest.raises(ValueError,match="absent"):
         stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)
 
@@ -170,3 +177,57 @@ def test_managed_authenticated_openai_contract_never_probes_native_management(tm
         db.close_all_connections();library.close_all_connections()
     finally:
         server.shutdown();server.server_close();worker.join(timeout=2)
+
+
+def test_selected_coordinator_profile_exact_assets_and_memory_gate(tmp_path,monkeypatch):
+    import os,zipfile
+    from scripts import stage_managed_runtime as stager
+    import psutil
+    root=fixture(tmp_path,monkeypatch)
+    (root/managed.MODEL_NAME).unlink()
+    (root/managed.SELECTED_MODEL_NAME).write_bytes(b"selected-model")
+    (root/"qwen-LICENSE").write_bytes(b"selected-model-license")
+    (root/"quantization-README.md").write_bytes(b"quantizer-notice")
+    monkeypatch.setattr(managed,"SELECTED_MODEL_SHA",h(b"selected-model"))
+    monkeypatch.setattr(managed,"SELECTED_MODEL_LICENSE_SHA",h(b"selected-model-license"))
+    monkeypatch.setattr(managed,"SELECTED_QUANT_NOTICE_SHA",h(b"quantizer-notice"))
+    assert managed.verify_payload(root)==(root/"llama-server.exe",root/managed.SELECTED_MODEL_NAME)
+    selected=managed.model_profile(managed.SELECTED_MODEL_NAME)
+    assert selected["context"]==8192 and selected["extra_args"]==["--reasoning","off"]
+    assert selected["min_available_gib"]==11
+    monkeypatch.setattr(psutil,"virtual_memory",lambda:SimpleNamespace(available=10*1024**3))
+    with pytest.raises(ValueError,match="Not enough available RAM"):
+        managed.require_memory_headroom(selected)
+    if os.name=="nt":
+        holder=managed.ManagedRuntime(tmp_path)
+        with patch("subprocess.Popen") as child:
+            holder.start(timeout=1)
+            child.assert_not_called()
+        assert not holder.ready and "Not enough available RAM" in holder.reason
+    monkeypatch.setattr(psutil,"virtual_memory",lambda:SimpleNamespace(available=12*1024**3))
+    managed.require_memory_headroom(selected)
+    # Both models may not coexist, and the notice cannot be missing or altered.
+    (root/managed.MODEL_NAME).write_bytes(b"other")
+    with pytest.raises(ValueError,match="unexpected"):
+        managed.verify_payload(root)
+    (root/managed.MODEL_NAME).unlink()
+    (root/"quantization-README.md").unlink()
+    with pytest.raises(ValueError,match="missing"):
+        managed.verify_payload(root)
+    (root/"quantization-README.md").write_bytes(b"quantizer-notice")
+    runtime=tmp_path/"runtime.zip"
+    with zipfile.ZipFile(runtime,"w") as z:
+        for file in managed.RUNTIME_PINS:z.write(root/file,file)
+    monkeypatch.setattr(stager,"RUNTIME_ZIP_SHA",h(runtime.read_bytes()))
+    monkeypatch.setattr(stager,"RUNTIME_PINS",managed.RUNTIME_PINS)
+    dest=tmp_path/"staged-selected"
+    args=(runtime,root/managed.SELECTED_MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)
+    with pytest.raises(ValueError,match="notice is required"):
+        stager.stage(*args,profile="qwen35-9b")
+    assert not dest.exists()
+    assert stager.stage(*args,profile="qwen35-9b",quantization_notice=root/"quantization-README.md")==dest
+    assert managed.verify_payload(dest)[1].name==managed.SELECTED_MODEL_NAME
+    active=managed.ManagedRuntime(tmp_path);active.context_tokens=8192
+    active.url="http://127.0.0.1:19499";active.ready=True;active.process=MagicMock();active.process.poll.return_value=None
+    monkeypatch.setattr(managed,"_SESSION",active)
+    assert managed.apply_config({})["models"]["n_ctx"]==8192

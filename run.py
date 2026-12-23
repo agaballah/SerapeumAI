@@ -49,7 +49,8 @@ def configure_bundled_ocr() -> bool:
     data=ocr/"tessdata"
     if not (ocr/"tesseract.exe").is_file() or not all((data/(lang+".traineddata")).is_file() for lang in ("eng","ara")):
         return False
-    os.environ["PATH"]=str(ocr)+os.pathsep+os.environ.get("PATH","")
+    import pytesseract
+    pytesseract.pytesseract.tesseract_cmd=str((ocr/"tesseract.exe").resolve())
     os.environ["TESSDATA_PREFIX"]=str(data)
     return True
 
@@ -57,10 +58,16 @@ def configure_bundled_ocr() -> bool:
 def missing_pdf_tools():
     """Return human-readable names of optional PDF tools not on PATH."""
     import shutil
-    return [label for command, label in (
-        ("tesseract", "Tesseract OCR"),
-        ("pdfinfo", "Poppler (pdfinfo)"),
-    ) if not shutil.which(command)]
+    from src.infra.config.pdf_backend import application_pdf_backend
+    missing=[]
+    try:
+        from src.engine.extractors.local_ocr import _ocr_runtime
+        _ocr_runtime()
+    except (OSError,RuntimeError):
+        missing.append("Tesseract OCR")
+    if application_pdf_backend()!="pdfium" and not shutil.which("pdfinfo"):
+        missing.append("Poppler (pdfinfo)")
+    return missing
 
 
 def show_pdf_tools_warning(app, missing):

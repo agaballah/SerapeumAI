@@ -81,6 +81,14 @@ def _values_are_equivalent(v1: Any, v2: Any) -> bool:
     return False
 
 
+def _observation_signature(values):
+    """Exact member values and sources, independent of review state/order."""
+    return json.dumps(sorted(({
+        "fact_id": v["fact_id"], "value": v.get("value"),
+        "inputs": sorted(v.get("inputs") or [], key=lambda x: json.dumps(x, sort_keys=True, default=str)),
+    } for v in values), key=lambda v: v["fact_id"]), sort_keys=True, default=str)
+
+
 def _detect_conflicts_in_batch(
     facts: List[Dict[str, Any]],
     project_id: str,
@@ -92,14 +100,17 @@ def _detect_conflicts_in_batch(
     Formatting-only differences are ignored (false positive control).
     """
     # Group by (subject_id, fact_type)
-    groups: Dict[Tuple[str, str], List[Dict]] = {}
+    groups: Dict[Tuple[str, str, str, str], List[Dict]] = {}
     for fact in facts:
-        key = (fact.get("subject_id", ""), fact.get("fact_type", ""))
+        if fact.get("project_id") != project_id:
+            continue
+        key = (fact.get("subject_id", ""), fact.get("fact_type", ""),
+               fact.get("subject_kind", ""), fact.get("unit", ""))
         if key[0] and key[1]:
             groups.setdefault(key, []).append(fact)
 
     conflicts = []
-    for (subject_id, fact_type), group in groups.items():
+    for (subject_id, fact_type, subject_kind, unit), group in groups.items():
         if len(group) < 2:
             continue  # Need at least 2 facts to have a conflict
 
@@ -131,9 +142,12 @@ def _detect_conflicts_in_batch(
                     "inputs": f.get("inputs", []),
                 })
 
-        # Generate deterministic conflict ID
-        cid_data = f"{project_id}:{subject_id}:{fact_type}"
-        conflict_id = "conflict_" + hashlib.sha256(cid_data.encode()).hexdigest()[:12]
+        # Bind a decision to exact observations and their lineage, not just
+        # a subject label. New revisions form a different review set.
+        identity = _observation_signature(values_list)
+        cid_data = json.dumps([project_id, subject_id, fact_type, subject_kind, unit, identity],
+                              sort_keys=True, default=str)
+        conflict_id = "conflict_" + hashlib.sha256(cid_data.encode()).hexdigest()
 
         conflicts.append(FactConflict(
             conflict_id=conflict_id,
@@ -171,30 +185,41 @@ def detect_and_store_conflicts(
         result = []
         for c in conflicts:
             c.created_at = now
-            result.append(c.to_dict())
-
-            # Store in database
+            # Reuse a legacy receipt when the same exact inputs and values
+            # were already reviewed. A new source/revision gets a new record.
+            signature = _observation_signature(json.loads(c.values_json))
+            for prior in db.execute(
+                "SELECT conflict_id,values_json FROM fact_conflicts WHERE project_id=? AND subject_id=? AND fact_type=?",
+                (c.project_id,c.subject_id,c.fact_type)
+            ).fetchall():
+                try:
+                    if _observation_signature(json.loads(prior["values_json"])) == signature:
+                        c.conflict_id = prior["conflict_id"]
+                        break
+                except (TypeError, ValueError, KeyError):
+                    continue
+            # Never replace an existing review or accepted decision on the
+            # exact same observation set.
             db.execute(
                 """
-                INSERT OR REPLACE INTO fact_conflicts
+                INSERT OR IGNORE INTO fact_conflicts
                 (conflict_id, project_id, subject_id, fact_type, source_count,
                  values_json, conflict_type, resolution, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 'UNRESOLVED', ?)
                 """,
-                (
-                    c.conflict_id, c.project_id, c.subject_id, c.fact_type,
-                    c.source_count, c.values_json, c.conflict_type, c.created_at,
-                ),
+                (c.conflict_id, c.project_id, c.subject_id, c.fact_type,
+                 c.source_count, c.values_json, c.conflict_type, c.created_at),
             )
-
-            # Flag affected facts
-            values = json.loads(c.values_json)
-            for v in values:
+            existing = db.get_conflict_by_id(c.conflict_id)
+            if not existing or existing["resolution"] == "RESOLVED":
+                continue
+            result.append(c.to_dict() | {"resolution":existing["resolution"]})
+            for v in json.loads(c.values_json):
                 fid = v.get("fact_id")
                 if fid:
                     db.execute(
-                        "UPDATE facts SET conflict_flag = 1 WHERE fact_id = ?",
-                        (fid,),
+                        "UPDATE facts SET conflict_flag=1 WHERE fact_id=? AND project_id=?",
+                        (fid, project_id),
                     )
 
         db.commit()

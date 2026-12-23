@@ -12,6 +12,170 @@ from src.engine.extractors.base import BaseExtractor, ExtractionResult
 
 logger = logging.getLogger(__name__)
 
+# Only explicit authored occurrence quantities. Type quantities inherited by
+# get_psets are intentionally excluded from this evidence lane.
+_QUANTITY_KIND = {"IfcQuantityLength":("LengthValue","LENGTHUNIT","m",1),
+                  "IfcQuantityArea":("AreaValue","AREAUNIT","m²",2),
+                  "IfcQuantityVolume":("VolumeValue","VOLUMEUNIT","m³",3),
+                  "IfcQuantityCount":("CountValue",None,"count",0)}
+_PREFIX_EXP = {"EXA":18,"PETA":15,"TERA":12,"GIGA":9,"MEGA":6,"KILO":3,
+               "HECTO":2,"DECA":1,"DECI":-1,"CENTI":-2,"MILLI":-3,
+               "MICRO":-6,"NANO":-9,"PICO":-12,"FEMTO":-15,"ATTO":-18}
+
+
+def _ifc_quantity_unit(unit, unit_type, power, depth=0):
+    from decimal import Decimal
+    if unit is None or depth>4 or getattr(unit,"UnitType",None)!=unit_type:
+        return None
+    if unit.is_a("IfcSIUnit"):
+        expected={1:"METRE",2:"SQUARE_METRE",3:"CUBIC_METRE"}[power]
+        prefix=getattr(unit,"Prefix",None)
+        if unit.Name!=expected or (prefix is not None and prefix not in _PREFIX_EXP):
+            return None
+        return Decimal(10)**(_PREFIX_EXP.get(prefix,0)*power)
+    if unit.is_a("IfcConversionBasedUnit") and not unit.is_a("IfcConversionBasedUnitWithOffset"):
+        component=unit.ConversionFactor
+        token=getattr(component.ValueComponent,"wrappedValue",None)
+        factor=_ifc_quantity_unit(component.UnitComponent,unit_type,power,depth+1)
+        if type(token) not in (float,int) or factor is None:
+            return None
+        value=Decimal(str(token))
+        return value*factor if value.is_finite() and value>0 else None
+    return None
+
+
+def _native_occurrence_quantities(product,projects):
+    """Direct relationship, STEP entity IDs and independently explicit unit basis."""
+    from decimal import Decimal
+    out=[]
+    for rel in getattr(product,"IsDefinedBy",[]):
+        if not rel.is_a("IfcRelDefinesByProperties"):
+            continue
+        definition=rel.RelatingPropertyDefinition
+        if not hasattr(definition,"is_a"):
+            # IFC4 complex relationship selections are not silently omitted.
+            out.append({"relationship_step":rel.id(),"status":"UNSUPPORTED_QUANTITY_RELATIONSHIP"})
+            continue
+        if not definition.is_a("IfcElementQuantity"):
+            continue
+        for q in definition.Quantities:
+            kind=q.is_a()
+            rule=_QUANTITY_KIND.get(kind)
+            raw={"relationship_step":rel.id(),"set_step":definition.id(),"set_id":definition.GlobalId,
+                 "set_name":definition.Name,"method":definition.MethodOfMeasurement,
+                 "quantity_step":q.id(),"quantity_name":q.Name,"quantity_type":kind,
+                 "raw_quantity":str(q),"status":"UNIT_OR_VALUE_UNVERIFIED"}
+            if rule:
+                field,unit_type,label,power=rule
+                value=getattr(q,field,None)
+                unit=getattr(q,"Unit",None)
+                raw.update(value=value,unit_basis="EXPLICIT_QUANTITY_UNIT" if unit else "IFC_PROJECT_UNIT",
+                           unit_step=unit.id() if unit else None,unit_raw=str(unit) if unit else None,
+                           normalized_unit=label)
+                factor=None
+                if unit_type is None and unit is None:
+                    factor=Decimal(1);raw["unit_basis"]="DIMENSIONLESS_COUNT"
+                elif unit_type is not None:
+                    if unit is None and len(projects)==1:
+                        units=[u for u in getattr(getattr(projects[0],"UnitsInContext",None),"Units",[])
+                               if getattr(u,"UnitType",None)==unit_type]
+                        if len(units)==1:
+                            unit=units[0]
+                            raw.update(unit_step=unit.id(),unit_raw=str(unit))
+                    if unit is not None:
+                        factor=_ifc_quantity_unit(unit,unit_type,power)
+                if type(value) in (int,float) and factor is not None:
+                    number=Decimal(str(value))
+                    if number.is_finite() and number>=0 and (kind!="IfcQuantityCount" or number==number.to_integral_value()):
+                        raw.update(status="AUTHORED_VALUE_UNIT_VERIFIED",factor_to_si=str(factor),normalized_value=str(number*factor))
+            else:
+                raw["status"]="UNSUPPORTED_QUANTITY_KIND"
+            out.append(raw)
+    return out
+
+
+def _native_rectangular_solid(product,projects):
+    """Bounded analytic source descriptors, no mesh, inferred dimensions or netting.
+
+    Exactly one body, one direct non-boolean normal rectangular extrusion,
+    normal local placements and no declared openings. All other shapes remain
+    explicit holds; native authoring quantities are kept separately.
+    """
+    import math
+    result={"status":"GEOMETRY_HOLD","reason":"NO_SUPPORTED_DIRECT_RECTANGULAR_SOLID"}
+    if not hasattr(product,"id"):
+        return result
+    result["product_step"]=product.id()
+    representation=getattr(product,"Representation",None)
+    bodies=[r for r in getattr(representation,"Representations",[]) if r.RepresentationIdentifier=="Body"]
+    if len(bodies)!=1 or len(bodies[0].Items)!=1:
+        return result
+    body=bodies[0];solid=body.Items[0]
+    result.update(body_step=body.id(),solid_step=solid.id(),solid_type=solid.is_a())
+    if solid.is_a()!="IfcExtrudedAreaSolid" or solid.SweptArea.is_a()!="IfcRectangleProfileDef":
+        return result
+    profile=solid.SweptArea
+    result.update(profile_step=profile.id(),profile_type=profile.is_a(),profile_raw=str(profile),
+                  solid_raw=str(solid))
+    if getattr(product,"HasOpenings",[]):
+        return {**result,"reason":"DECLARED_OPENINGS_REQUIRE_NET_GEOMETRY"}
+    if profile.ProfileType!="AREA":
+        return {**result,"reason":"PROFILE_NOT_AREA"}
+    d=tuple(solid.ExtrudedDirection.DirectionRatios)
+    if len(d)!=3 or not all(math.isfinite(x) for x in d) or d[0]!=0 or d[1]!=0 or abs(d[2])<=0:
+        return {**result,"reason":"EXTRUSION_NOT_NORMAL_TO_PROFILE"}
+    # IFC local placement is rigid, not mapped/scaled geometry. Refuse
+    # unsupported placement classes/cycles or invalid axis vectors.
+    def valid_placement(axis,dimensions):
+        if axis is None:
+            return True
+        if axis.is_a()!=f"IfcAxis2Placement{dimensions}D":
+            return False
+        loc=tuple(axis.Location.Coordinates)
+        if len(loc)!=dimensions or not all(math.isfinite(x) for x in loc):
+            return False
+        vectors=[]
+        for attr in ("Axis","RefDirection"):
+            direction=getattr(axis,attr,None)
+            if direction is None:continue
+            v=tuple(direction.DirectionRatios)
+            if len(v)!=dimensions or not all(math.isfinite(x) for x in v) or not math.hypot(*v)>0:
+                return False
+            vectors.append(v)
+        if dimensions==3 and len(vectors)==2:
+            u,v=vectors
+            cross=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+            if not math.hypot(*cross)>1e-12*math.hypot(*u)*math.hypot(*v):return False
+        return True
+    if not valid_placement(getattr(profile,"Position",None),2) or not valid_placement(getattr(solid,"Position",None),3):
+        return {**result,"reason":"UNVERIFIED_PROFILE_OR_SOLID_PLACEMENT"}
+    placement=getattr(product,"ObjectPlacement",None);visited=set()
+    while placement is not None:
+        if placement.id() in visited or len(visited)>=64 or placement.is_a()!="IfcLocalPlacement":
+            return {**result,"reason":"UNSUPPORTED_PRODUCT_PLACEMENT"}
+        visited.add(placement.id())
+        axis=placement.RelativePlacement
+        if not valid_placement(axis,3):
+            return {**result,"reason":"UNVERIFIED_PRODUCT_PLACEMENT"}
+        placement=placement.PlacementRelTo
+    dims=(profile.XDim,profile.YDim,solid.Depth)
+    if any(type(v) not in (float,int) or not math.isfinite(v) or v<=0 for v in dims):
+        return {**result,"reason":"INVALID_SOLID_DIMENSIONS"}
+    units=[u for u in getattr(getattr(projects[0],"UnitsInContext",None),"Units",[])
+           if getattr(u,"UnitType",None)=="LENGTHUNIT"] if len(projects)==1 else []
+    factor=_ifc_quantity_unit(units[0],"LENGTHUNIT",1) if len(units)==1 else None
+    if factor is None:
+        return {**result,"reason":"EXPLICIT_LENGTH_UNIT_UNVERIFIED"}
+    return {**result,"status":"RECTANGULAR_EXTRUSION_SOURCE_VERIFIED","reason":None,
+            "dimensions_raw":[str(x) for x in dims],"direction_ratios":list(d),
+            "unit_step":units[0].id(),"unit_raw":str(units[0]),"length_factor_to_m":str(factor),
+            "opening_count":0,"scope":"SINGLE_DIRECT_RECTANGULAR_SOLID_NO_DECLARED_OPENINGS"}
+
+
+def _ifc_os_isolation_required():
+    return os.name=="nt"
+
+
 class IFCExtractor(BaseExtractor):
     """
     Extracts deterministic engineering evidence from IFC files using the optional
@@ -63,38 +227,54 @@ class IFCExtractor(BaseExtractor):
                 return self._hold("IFC exceeds 256 MiB reader budget; original retained")
             digest = sha256_file(source)
             with tempfile.TemporaryDirectory(prefix="ifc-read-") as temp:
-                output = Path(temp) / "records.json"
-                # No PATH lookup, project-controlled executable, inherited Python
-                # import paths, network, or access to the project database.
-                env = {k:v for k,v in os.environ.items()
-                       if not k.upper().startswith(("PYTHON","_PYI"))}
-                env["PATH"] = str(base) + os.pathsep + str(Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32")
-                env["PYTHONNOUSERSITE"] = "1"
-                args = [str(python), "-I", str(runner), str(source), str(output)]
-                logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
-                # PyInstaller alters DLL lookup on Windows. The independent
-                # interpreter must not inherit the frozen app's native libraries.
-                if os.name == "nt" and getattr(sys,"frozen",False):
-                    import ctypes
-                    kernel = ctypes.windll.kernel32
-                    kernel.SetDllDirectoryW(None)
-                try:
-                    proc = subprocess.Popen(args, cwd=temp, env=env,
-                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-                finally:
-                    if os.name == "nt" and getattr(sys,"frozen",False) and getattr(sys,"_MEIPASS",None):
-                        kernel.SetDllDirectoryW(sys._MEIPASS)
-                try:
-                    proc.wait(timeout=120)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait()
-                    return self._hold("IFC isolated reader timed out; original retained")
-                if proc.returncode != 0:
-                    return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
-                if not output.is_file() or output.is_symlink() or output.stat().st_size > 128 * 1024 * 1024:
+                isolated=_ifc_os_isolation_required()
+                base_work=Path(temp)
+                if isolated:
+                    base_work=base_work/"work"
+                    base_work.mkdir()
+                output=base_work/"records.json"
+                if isolated:
+                    import shutil
+                    from src.infra.services.windows_dwg_isolation import run_ifc
+                    local_input=base_work/"source.ifc"
+                    shutil.copyfile(source,local_input)
+                    if sha256_file(local_input)!=digest:
+                        return self._hold("IFC disposable source changed during staging")
+                    try:
+                        run_ifc(python,runner,local_input,output,sha256_file(python))
+                    except Exception as exc:
+                        return self._hold("Windows isolated IFC reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:140])
+                    if not local_input.is_file() or local_input.is_symlink() or (getattr(local_input.lstat(),"st_file_attributes",0)&0x400) or sha256_file(local_input)!=digest:
+                        return self._hold("IFC disposable source changed during isolated read")
+                else:
+                    # Source test compatibility path only; this is not Windows OS isolation.
+                    from src.infra.services.reader_process_environment import reader_environment
+                    env=reader_environment(python,temp)
+                    args = [str(python), "-I", str(runner), str(source), str(output)]
+                    logger.info("IFC isolated reader starting (original SHA %s)", digest[:12])
+                    # PyInstaller alters DLL lookup on Windows. The independent
+                    # interpreter must not inherit the frozen app's native libraries.
+                    if os.name == "nt" and getattr(sys,"frozen",False):
+                        import ctypes
+                        kernel = ctypes.windll.kernel32
+                        kernel.SetDllDirectoryW(None)
+                    try:
+                        proc = subprocess.Popen(args, cwd=temp, env=env,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                            creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                    finally:
+                        if os.name == "nt" and getattr(sys,"frozen",False) and getattr(sys,"_MEIPASS",None):
+                            kernel.SetDllDirectoryW(sys._MEIPASS)
+                    try:
+                        proc.wait(timeout=120)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
+                        return self._hold("IFC isolated reader timed out; original retained")
+                    if proc.returncode != 0:
+                        return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
+                if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),'st_file_attributes',0)&0x400) or output.stat().st_size > 128 * 1024 * 1024:
                     return self._hold("IFC reader returned no bounded evidence")
                 if sha256_file(source) != digest:
                     return self._hold("IFC source changed during extraction")
@@ -110,6 +290,7 @@ class IFCExtractor(BaseExtractor):
                 if meta.get("ifc_reader_version") != "0.8.5" or not meta.get("ifc_schema"):
                     return self._hold("IFC reader version or schema not verified")
                 meta.update({"ifc_execution":"ISOLATED_CPYTHON","original_sha256":digest,
+                             "ifc_process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY",
                              "quantity_status":"RAW_SOURCE_NOT_VALIDATED"})
                 logger.info("IFC isolated reader %s schema %s returned %d records",
                     meta["ifc_reader_version"],meta["ifc_schema"],len(records))
@@ -131,7 +312,8 @@ class IFCExtractor(BaseExtractor):
             logger.info("IFC reader opened source with schema %s",f.schema)
             
             # 1. Project-wide Metadata
-            for proj in f.by_type("IfcProject"):
+            projects=f.by_type("IfcProject")
+            for proj in projects:
                 records.append({
                     "type": "ifc_project",
                     "data": {
@@ -180,7 +362,30 @@ class IFCExtractor(BaseExtractor):
                 # Every product is retained, including those without property sets.
                 container = next((rel.RelatingStructure.GlobalId for rel in getattr(product,"ContainedInStructure",[])
                                   if getattr(rel,"RelatingStructure",None)),None)
-                for pset_name, props in (psets or {"_no_property_sets":{}}).items():
+                # Native IFC instance dimensions are not interchangeable with
+                # authoring-software type properties (e.g. Revit Height/Width).
+                # Preserve them as raw source attributes, in project length
+                # units; do not infer or approve a quantity from them.
+                native_attributes = {
+                    name: getattr(product, name)
+                    for name in ("OverallHeight", "OverallWidth")
+                    if hasattr(product, name)
+                }
+                native_evidence = (
+                    {"NativeAttributes": native_attributes,
+                     "NativeAttributeSource": {
+                         "step_id": product.id(),
+                         "unit_basis": "IFC_PROJECT_LENGTH_UNIT",
+                         "quantity_status": "RAW_SOURCE_NOT_VALIDATED"}}
+                    if native_attributes else {}
+                )
+                native_quantities = _native_occurrence_quantities(product,projects)
+                try:
+                    native_geometry = _native_rectangular_solid(product,projects)
+                except (AttributeError,TypeError,ValueError,ArithmeticError,RuntimeError):
+                    native_geometry={"status":"GEOMETRY_HOLD","reason":"MALFORMED_NATIVE_GEOMETRY",
+                                     "product_step":product.id() if hasattr(product,"id") else None}
+                for pset_index,(pset_name, props) in enumerate((psets or {"_no_property_sets":{}}).items()):
                         records.append({
                             "type": "ifc_element_metadata",
                             "data": {
@@ -191,7 +396,10 @@ class IFCExtractor(BaseExtractor):
                                 "SpatialContainerId": container,
                                 "PSetName": pset_name,
                                 "Properties": props,
-                                "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_")
+                                "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
+                                **native_evidence,
+                                **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
+                                     "occurrence_quantities":native_quantities}, "NativeGeometryEvidence":native_geometry} if pset_index==0 else {})
                             },
                             "provenance": {"entity": product.is_a(), "pset": pset_name}
                         })

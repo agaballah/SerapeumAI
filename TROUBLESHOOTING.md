@@ -10,31 +10,17 @@ For the full managed offline test kit, check the **Local assistant** indicator. 
 
 If a result says **Re-review required**, use the exact older source for audit, not as a current result. Sync the changed source, check project context and selected editions/method, and make a new request. **Recheck current evidence** verifies the saved record without rerunning the model. A possible source discrepancy can be saved only as an unissued clarification to Working; it is not an approved Deliverable.
 
-## GPU, VRAM, or thermal warnings
+## Memory and performance
 
-On constrained laptops, especially around 8 GB VRAM, you may see:
+The selected development profile is Qwen3.5-9B Q4_K_M using the app-owned CPU runtime. It needs at least 11 GiB available RAM before startup. The earlier authorized trial's small profile is separate. Check the candidate receipt; the app shows ready or review mode and why. Close unrelated applications and restart to retry if memory is low. Do not connect a provider, switch models, or change hardware settings to force a pass. Whole-machine performance on the intended engineer laptop still requires acceptance.
 
-- GPU temperature warnings;
-- VRAM-limited model routing downgrade;
-- embedding model loading on CPU;
-- analysis model downgraded to chat model.
+## Incomplete readings or unavailable isolation
 
-These are performance/runtime caveats. They do not automatically invalidate deterministic extraction or stored facts.
-
-## Page-level model output parse retries
-
-Some pages may produce model-output parse retries during AI-assisted analysis.
-
-Interpretation:
-
-- deterministic extraction can still succeed;
-- Facts and File Inspector evidence lanes may still be valid;
-- AI Output Only remains non-governing unless promoted through review/certification;
-- retry or inspect the affected page when analysis quality matters.
+If a native reader reports archive-only, a hold, or isolated reader startup failure, preserve the original and review the File Inspector receipt. It may still provide read-only native or derived evidence; missing data is not proof of absence. Retry only after addressing the displayed problem with an approved candidate. Do not run untrusted files through a manually configured helper or bypass isolation.
 
 ## Missing OCR/PDF tools
 
-Some document-processing paths may require tools such as Tesseract OCR or Poppler/PDF utilities. If they are missing, PDF/OCR processing may be limited.
+The selected offline candidate is intended to contain local OCR and its English/Arabic language data, and the PDFium reader inside the app. A missing asset in an approved full kit is a distribution failure, not an instruction to install a global dependency or download something while offline. Verify recognition against the actual document; use review-only state if the reader cannot provide usable evidence.
 
 ## Shutdown observations
 

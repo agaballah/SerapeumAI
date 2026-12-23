@@ -16,6 +16,10 @@ class FakePypdfPage:
     def extract_text(self):
         return self._text
 
+    def get(self, key, default=None):
+        # These four fixtures have no PDF annotations.
+        return default
+
 
 class FakeReader:
     def __init__(self, pages):

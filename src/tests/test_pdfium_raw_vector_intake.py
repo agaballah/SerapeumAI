@@ -100,6 +100,7 @@ def test_pdfium_full_raw_vectors_and_restore(tmp_path, monkeypatch):
             build_versioned_inspector_payload, resolve_inspector_version)
         payload=build_versioned_inspector_payload(db,resolve_inspector_version(db,file_version_id=version),page_no=1)
         assert "4505 path occurrences verified" in payload["raw_deterministic_extraction"]
+        assert "SCALE_RATIO: 1:100" in payload["raw_deterministic_extraction"]
         assert db.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?", (version,)).fetchone()[0].strip() == "DRAWING SHEET 1:100"
         assert not any(r[0] == "pdf_raw_vector_chunk" for r in db.execute("SELECT source_type FROM doc_blocks").fetchall())
         real = None
@@ -153,3 +154,50 @@ def test_raw_vector_budget_is_explicit_hold(tmp_path, monkeypatch):
     page = next(r for r in result.records if r["type"]=="pdf_page")
     assert json.loads(page["data"]["metadata"])["pdfium_raw_vector_manifest"]["status"] == "HOLD"
     assert "DRAWING SHEET" in page["data"]["text_content"]
+
+def test_mounted_disk_staging_preserves_pages_beyond_memory_budget(tmp_path, monkeypatch):
+    from src.engine.extractors import pdfium_vector_evidence as ve
+    from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
+    from src.tests.test_real_legacy_office import run_ingest
+    source=tmp_path/"three-sheets.pdf"
+    c=canvas.Canvas(str(source),pagesize=(842,595))
+    for page in range(3):
+        c.drawString(20,550,f"SHEET {page+1}")
+        for i in range(100):
+            c.line(20+i,20,20+i,100)
+        c.showPage()
+    c.save()
+    original=UniversalPdfExtractor(page_backend="pdfium").extract(str(source))
+    first=next(json.loads(r["data"]["metadata"])["pdfium_raw_vector_manifest"]["bytes"] for r in original.records if r["type"]=="pdf_page")
+    monkeypatch.setattr(ve,"MAX_DOCUMENT_BYTES",first+10)
+    limited=UniversalPdfExtractor(page_backend="pdfium").extract(str(source))
+    assert limited.metadata["pdfium_raw_vector_holds"]
+    monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
+    db=run_ingest(tmp_path,[source],deferred_count=1)
+    try:
+        row,info=status(db,source)
+        assert info["pdfium_raw_vector_storage_mode"]=="BOUNDED_DISK_STAGING"
+        assert info["pdfium_raw_vector_holds"]==[]
+        for i in range(1,4):
+            page=read_page(db,row["file_version_id"],i)
+            assert page["status"]=="RAW_VECTOR_CAPTURED" and page["manifest"]["counts"]["paths"]==100
+        assert sha256_file(source)==row["sha256"]
+    finally:
+        db.close_all_connections()
+
+
+def test_pdf_disk_spool_reiterates_and_fails_closed(tmp_path):
+    from src.engine.extractors.pdf_record_spool import PdfRecordSpool
+    spool=PdfRecordSpool(tmp_path)
+    try:
+        rows=[{"type":"pdf_page","data":{"text":"α"}},{"type":"native_reader_record","data":{"raw":{"a":[1,2,3]}}}]
+        spool.extend(rows)
+        assert list(spool)==rows==list(spool)
+        assert len(spool)==2
+        spool._budget=spool._bytes
+        with pytest.raises(ValueError,match="disk budget"):
+            spool.append({"extra":1})
+        assert list(spool)==rows
+    finally:
+        spool.close()
+    assert not list(tmp_path.iterdir())

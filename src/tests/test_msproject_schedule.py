@@ -239,3 +239,65 @@ def test_mounted_two_binary_mpp_versions_and_derivative_integrity(tmp_path):
         assert corrupt["state"]=="HOLD" and "derivative archive" in corrupt["reason"],corrupt
         assert sha256_file(source)==new
     finally:db.close_all_connections()
+
+
+def test_mspdi_raw_source_preserves_unprojected_information(tmp_path):
+    from xml.etree import ElementTree as ET
+    path=tmp_path/"raw.xml"
+    path.write_text('<Project xmlns="http://schemas.microsoft.com/project"><Name>Raw</Name>'
+        '<Tasks><Task><UID>1</UID><ExtendedAttribute><FieldID>42</FieldID><Value>XX</Value></ExtendedAttribute></Task></Tasks>'
+        '<Resources><Resource><UID>8</UID><Name>Engineer</Name></Resource></Resources>'
+        '<Assignments><Assignment><TaskUID>1</TaskUID><ResourceUID>8</ResourceUID><TimephasedData><Value>PT2H</Value></TimephasedData></Assignment></Assignments></Project>')
+    db=run_ingest(tmp_path,[path])
+    try:
+        records=query_msproject(db,record_kind="raw_xml_section")
+        assert len(records)==4
+        actual=[json.loads(r["raw_json"]) for r in records]
+        def structure(el): return (el.tag, dict(el.attrib), el.text, [structure(c) for c in el])
+        assert [structure(ET.fromstring(x["xml"])) for x in actual]==[structure(c) for c in ET.parse(path).getroot()]
+        assert len(query_msproject(db,record_kind="task"))==1
+        assert query_msproject(db,record_kind="raw_xml_root")
+    finally:
+        db.close_all_connections()
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_MPP_FIXTURES"),reason="Pinned public MPP reader-cache qualification")
+def test_mpp_pre_writer_cache_preserves_explicit_zero_and_unknown(tmp_path):
+    fixtures=Path(os.environ["SERAPEUM_MPP_FIXTURES"])
+    path=tmp_path/"task-durations.mpp"
+    import shutil
+    shutil.copy2(fixtures/"task-durations.mpp",path)
+    db=run_ingest(tmp_path,[path])
+    try:
+        row=db.execute("SELECT diagnostics_json FROM extraction_runs ORDER BY rowid DESC LIMIT 1").fetchone()
+        info=json.loads(row[0])
+        assert info["mpp_cached_observations_status"]=="REVIEW_ONLY"
+        assert info["mpp_cached_observations_count"]==111
+        assert sha256_file(Path(db.root_dir)/info["mpp_cached_observations_archive_relpath"])==info["mpp_cached_observations_sha256"]
+        records=query_msproject(db,record_kind="mpp_cached_field",limit=200)
+        assert len(records)==111
+        for record in records:
+            fields=json.loads(record["raw_json"])["fields"]
+            assert fields["free_slack"]=={"value":0.0,"units":"DAYS"}
+            assert fields["total_slack"] is None
+        assert "reader observations" in schedule_inspector(db,records[0]["file_version_id"])["consolidated_review"]
+    finally:
+        db.close_all_connections()
+
+
+def test_windows_mpp_isolation_failure_preserves_source_no_unrestricted_fallback(tmp_path):
+    from src.engine.extractors.mpxj_wrapper import MPXJWrapper
+    source=tmp_path/"source.mpp"
+    helper=tmp_path/"java.exe"
+    source.write_bytes(b"MPP source")
+    helper.write_bytes(b"trusted helper")
+    with patch("src.engine.extractors.mpxj_wrapper.helper_paths",return_value=(helper,tmp_path,tmp_path)), \
+         patch("src.engine.extractors.mpxj_wrapper._windows_mpp_isolation_required",return_value=True), \
+         patch("src.infra.services.windows_dwg_isolation.run_mpp",side_effect=RuntimeError("isolation unavailable")) as isolated, \
+         patch("subprocess.run") as unrestricted:
+        result=MPXJWrapper().extract(str(source))
+        assert isolated.call_count==1
+        unrestricted.assert_not_called()
+    assert result.metadata["schedule_status"]=="ARCHIVE_ONLY"
+    assert result.metadata["mpp_reader_pending"] and not result.records
+    assert "no unrestricted fallback" in result.metadata["coverage_holds"][0]
+    assert source.read_bytes()==b"MPP source"

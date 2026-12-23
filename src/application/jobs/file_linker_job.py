@@ -1,10 +1,9 @@
 import os
+import hashlib
+import json
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 from src.application.jobs.job_base import Job
-from src.domain.facts.models import Link, LinkStatus
-from src.domain.facts.repository import FactRepository
-from src.domain.models.relationship_types import RelationshipType
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +11,7 @@ class FileLinkerJob(Job):
     """
     Job: FILE_LINKER
     Scans the registry for "Sibling Files" (same basename, different extension)
-    and creates REPRESENTATION_OF links (e.g. Layout.pdf is representation of Layout.dwg).
+    and proposes unverified REPRESENTATION_OF links for engineer review.
     """
     
     TYPE_NAME = "FILE_LINKER"
@@ -43,88 +42,64 @@ class FileLinkerJob(Job):
     def run(self, context) -> Any:
         db = context["db"]
         
-        # 1. Get Target File Info
-        target = db.execute(
-            "SELECT file_id, first_seen_path, file_id as fid FROM file_registry WHERE file_id = ?", 
-            (self.target_file_id,)
-        ).fetchone()
-        
-        if not target:
-            return {"status": "skipped", "reason": "target_not_found"}
+        if getattr(db, "project_id", None) and db.project_id != self.project_id:
+            return {"status": "skipped", "reason": "outside_mounted_project"}
 
-        path = target["first_seen_path"]
-        if not path:
-             return {"status": "skipped", "reason": "no_path"}
-             
-        directory = os.path.dirname(path)
-        basename = os.path.splitext(os.path.basename(path))[0]
-        
-        # 2. Find Candidates in Registry with same Directory and Basename
-        # We search by partial path match effectively (or by project_id and python filter if DB lacks path splitting)
-        # For SQLite, we can use a LIKE if paths are normalized.
-        
-        # Heuristic: Scan all files in project, match dirname/basename.
-        # Efficient approach: We assume files are in `file_registry` with `first_seen_path`.
-        
-        candidates = db.execute(
-            """
-            SELECT file_id, first_seen_path 
-            FROM file_registry 
-            WHERE project_id = ? AND file_id != ?
-            """, 
-            (self.project_id, self.target_file_id)
-        ).fetchall()
-        
-        linked_count = 0
-        
-        for cand in candidates:
-            c_path = cand["first_seen_path"]
-            if not c_path: continue
-            
-            c_dir = os.path.dirname(c_path)
-            c_base = os.path.splitext(os.path.basename(c_path))[0]
-            
-            if c_dir == directory and c_base == basename:
-                # MATCH FOUND!
-                # Determine direction. 
-                # Rule: Richer Data (XER, DWG, RVT) -> Representation (PDF, PNG)
-                
-                t_ext = os.path.splitext(path)[1].lower()
-                c_ext = os.path.splitext(c_path)[1].lower()
-                
+        # Match names only as a review suggestion. Both endpoints must be
+        # the exact current document projections in this project. Keep any
+        # human decision and any existing evidence on that version pair.
+        with db.transaction():
+            target = db.execute(
+                "SELECT file_id, first_seen_path FROM file_registry WHERE file_id=? AND project_id=?",
+                (self.target_file_id, self.project_id)
+            ).fetchone()
+            if not target or not target["first_seen_path"]:
+                return {"status": "skipped", "reason": "target_not_found_or_unbound"}
+
+            path = target["first_seen_path"]
+            directory = os.path.dirname(path)
+            basename = os.path.splitext(os.path.basename(path))[0]
+            candidates = db.execute(
+                "SELECT file_id, first_seen_path FROM file_registry WHERE project_id=? AND file_id<>?",
+                (self.project_id, self.target_file_id)
+            ).fetchall()
+
+            linked_count = 0
+            for cand in candidates:
+                c_path = cand["first_seen_path"]
+                if not c_path or os.path.dirname(c_path) != directory:
+                    continue
+                if os.path.splitext(os.path.basename(c_path))[0] != basename:
+                    continue
+
                 parent_id, child_id = self._determine_hierarchy(
-                    (self.target_file_id, t_ext), 
-                    (cand["file_id"], c_ext)
+                    (self.target_file_id, os.path.splitext(path)[1].lower()),
+                    (cand["file_id"], os.path.splitext(c_path)[1].lower())
                 )
-                
-                if parent_id and child_id:
-                    v_parent = self._get_latest_version(db, parent_id)
-                    v_child = self._get_latest_version(db, child_id)
-                    
-                    if v_parent and v_child:
-                        repo = FactRepository(db)
-                        link_id = f"link_file_auto_{v_parent[:8]}_{v_child[:8]}"
-                        
-                        # Truth Engine V2: Set to AUTO_VALIDATED for highly deterministic basename matches
-                        new_link = Link(
-                            link_id=link_id,
-                            project_id=self.project_id,
-                            link_type="REPRESENTATION_OF",
-                            from_kind="file_version",
-                            from_id=v_parent,
-                            to_kind="file_version",
-                            to_id=v_child,
-                            status=LinkStatus.AUTO_VALIDATED,
-                            confidence=1.0,
-                            confidence_tier="AUTO_VALIDATED",
-                            method_id="heuristic_exact_basename_v2",
-                            created_at=db._ts(),
-                            validated_at=db._ts()
-                        )
-                        
-                        repo.save_links([new_link])
-                        linked_count += 1
-                        logger.info(f"Auto-validated link: {v_parent} -> {v_child}")
+                if not parent_id or not child_id:
+                    continue
+                v_parent = self._get_current_version(db, parent_id)
+                v_child = self._get_current_version(db, child_id)
+                if not v_parent or not v_child:
+                    continue
+
+                # Do not truncate version digests and never REPLACE reviewed rows.
+                key = json.dumps([self.project_id, v_parent, v_child], separators=(",", ":"))
+                link_id = "link_file_candidate_" + hashlib.sha256(key.encode("utf-8")).hexdigest()
+                cur = db.execute("""
+                    INSERT INTO links(link_id, project_id, link_type, from_kind, from_id,
+                        to_kind, to_id, status, confidence, confidence_tier, method_id, created_at, validated_at)
+                    SELECT ?,?, 'REPRESENTATION_OF', 'file_version', ?, 'file_version', ?,
+                        'CANDIDATE', 0.0, 'CANDIDATE', 'heuristic_exact_basename_candidate_v3', ?, NULL
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM links WHERE project_id=? AND link_type='REPRESENTATION_OF'
+                        AND from_kind='file_version' AND to_kind='file_version'
+                        AND ((from_id=? AND to_id=?) OR (from_id=? AND to_id=?))
+                    )
+                    ON CONFLICT(link_id) DO NOTHING
+                    """, (link_id, self.project_id, v_parent, v_child, db._ts(),
+                          self.project_id, v_parent, v_child, v_child, v_parent))
+                linked_count += max(cur.rowcount, 0)
 
         return {"status": "success", "linked": linked_count}
 
@@ -143,9 +118,14 @@ class FileLinkerJob(Job):
             
         return None, None
 
-    def _get_latest_version(self, db, file_id):
-        row = db.execute(
-            "SELECT file_version_id FROM file_versions WHERE file_id=? ORDER BY imported_at DESC LIMIT 1",
-            (file_id,)
-        ).fetchone()
-        return row[0] if row else None
+    def _get_current_version(self, db, file_id):
+        # imported_at alone is not current: a user may restore an older
+        # source at the same path. The current document's hash is authoritative.
+        rows = db.execute("""
+            SELECT DISTINCT fv.file_version_id FROM file_versions fv
+            JOIN file_registry fr ON fr.file_id=fv.file_id
+            JOIN documents d ON d.project_id=fr.project_id
+                AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
+            WHERE fr.file_id=? AND fr.project_id=?
+            """, (file_id, self.project_id)).fetchall()
+        return rows[0][0] if len(rows) == 1 else None

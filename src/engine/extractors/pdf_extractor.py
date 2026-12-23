@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import json
 import re
 import os
@@ -51,14 +51,15 @@ class UniversalPdfExtractor(BaseExtractor):
         
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.1.0"
         
     @property
     def supported_extensions(self) -> List[str]:
         return [".pdf"]
 
     def extract(self, file_path: str, context: Dict[str, Any] = None) -> ExtractionResult:
-        records = []
+        spool=(context or {}).get("pdf_record_spool")
+        records=spool if spool is not None else []
         diagnostics = []
         doc = None
         
@@ -73,10 +74,17 @@ class UniversalPdfExtractor(BaseExtractor):
             
             full_text = ""
             page_texts = {}
+            image_count = 0
             page_quality = {}
             vector_budget = MAX_DOCUMENT_ITEMS
             ocr_holds = []
             vector_holds = []
+            annotation_holds = []
+            widget_total=0
+            widget_captured=0
+            embedded_3d_receipts = []
+            embedded_3d_records = []
+            embedded_3d_budget = 192*1024*1024
             raw_vector_ordinal = 0
             raw_vector_budget = 0
             source_sha = None
@@ -86,7 +94,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 source_sha = sha256_file(file_path)
                 if (context or {}).get("source_sha256", source_sha) != source_sha:
                     raise RuntimeError("PDF source does not match registered version")
-                raw_vector_budget = MAX_DOCUMENT_BYTES
+                # Direct library callers retain the old capped in-memory path.
+                # Mounted jobs write ordered records to bounded temporary disk
+                # staging and persist with the same existing transaction.
+                raw_vector_budget=spool.vector_budget if spool is not None else MAX_DOCUMENT_BYTES
             ocr_language = local_ocr.requested_languages()
             page_composition_counts = {
                 "empty": 0,
@@ -104,7 +115,61 @@ class UniversalPdfExtractor(BaseExtractor):
                 p_fitz = doc[i]
                 
                 # 1. Sniff composition
-                composition = self._sniff_composition(p_pypdf, p_fitz)
+                if self._page_backend == "pdfium":
+                    # The distribution reader must not decode the same complex
+                    # page stream via pypdf merely to count images or read text.
+                    native = p_fitz.get_native_text()
+                    images = len(p_fitz.get_image_info())
+                    image_count += images
+                    composition = ("combined" if native else "scanned") if images else (
+                        "vector" if native else ("scanned" if p_fitz.get_drawings() else "empty"))
+                else:
+                    composition = self._sniff_composition(p_pypdf, p_fitz)
+                    image_count += len(p_pypdf.images)
+                    native = self._extract_native(p_pypdf) if composition != "empty" else ""
+                # Interactive annotation content is not part of the ordinary
+                # native text/page stream. A publisher 3D PDF can have no page
+                # content stream at all. Never label that source complete/empty,
+                # nor execute annotation actions, media, or embedded files.
+                annotation_types = []
+                widgets=[]
+                try:
+                    annots = p_pypdf.get("/Annots", [])
+                    if hasattr(annots, "get_object"):
+                        annots = annots.get_object()
+                    for annotation_index, annotation in enumerate(annots):
+                        obj = annotation.get_object()
+                        subtype = str(obj.get("/Subtype", "/Unknown"))
+                        if subtype != "/Link":
+                            annotation_types.append(subtype)
+                        if subtype=="/Widget":
+                            from src.engine.extractors.pdf_widget_evidence import capture_widget
+                            widget_total+=1
+                            if widget_total<=10000:
+                                w=capture_widget(obj,i+1,annotation_index)
+                                widgets.append(w)
+                                widget_captured+=w["evidence_status"]=="FORM_FIELD_REVIEW_ONLY"
+                        if subtype == "/3D":
+                            from src.engine.extractors.pdf_embedded_3d import capture_annotation
+                            capture_context=dict(context or {})
+                            if source_sha: capture_context.setdefault("source_sha256",source_sha)
+                            if len(embedded_3d_receipts)>=4:
+                                embedded_3d_receipts.append({"page":i+1,"annotation_index":annotation_index,"status":"HOLD","reason":"Document 3D annotation budget exhausted"})
+                            else:
+                                capture_context["3d_decode_budget"]=embedded_3d_budget
+                                receipt,records3d=capture_annotation(obj,i+1,annotation_index,capture_context)
+                                embedded_3d_budget=max(0,embedded_3d_budget-int(receipt.get("decoded_bytes",0)))
+                                embedded_3d_receipts.append(receipt)
+                                embedded_3d_records.extend(records3d)
+                except Exception:
+                    annotation_types.append("/UnreadableAnnotation")
+                if annotation_types:
+                    kinds = sorted(set(annotation_types))
+                    annotation_holds.append({"page": i + 1, "types": kinds,
+                        "count": len(annotation_types),
+                        "reason": "PDF annotation content retained in original; native annotation decoding not qualified"})
+                    if composition == "empty":
+                        composition = "interactive"
                 page_composition_counts[composition] = page_composition_counts.get(composition, 0) + 1
                 
                 # 2. Route to appropriate handler
@@ -115,13 +180,15 @@ class UniversalPdfExtractor(BaseExtractor):
                 if composition == "empty":
                     text = ""
                     method = "skipped_empty"
+                elif composition == "interactive":
+                    method = "interactive_annotation_held"
+                    page_quality[i] = "ANNOTATION_UNVERIFIED"
                 elif composition == "vector":
-                    text = self._extract_native(p_pypdf)
-                    method = "pypdf_vector"
+                    text = native
+                    method = "pdfium_vector" if self._page_backend == "pdfium" else "pypdf_vector"
                 elif composition in ("scanned", "combined"):
                     # OCR is evidence for review, never native/verified wording.
                     # Preserve any native layer even when local OCR is absent.
-                    native = self._extract_native(p_pypdf)
                     try:
                         recognized, ocr_regions = self._extract_ocr(p_fitz, ocr_language, with_regions=True)
                         if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
@@ -152,11 +219,15 @@ class UniversalPdfExtractor(BaseExtractor):
                     raw_vector_ordinal += len(raw_records)
                     raw_vector_budget -= used_bytes
                     records.extend(raw_records)
+                    del raw_records
                     if raw_vector_manifest["status"] == "HOLD":
                         vector_holds.append({"page": i + 1, "reason": raw_vector_manifest["reason"]})
                 viewports = read_viewport_declarations(p_pypdf)
                 written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
                                    if vector and vector.get('status') == 'CAPTURED' else None)
+
+                drawing_markers = (p_fitz.get_drawing_markers(p_pypdf,source_sha,i+1)
+                                   if self._page_backend == "pdfium" and native else None)
 
                 # Register Page Record
                 records.append({
@@ -170,17 +241,28 @@ class UniversalPdfExtractor(BaseExtractor):
                             "method": method,
                             "evidence_quality": page_quality[i],
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
-                            "is_visual": composition in ("scanned", "combined"),
+                            "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
+                            **({"pdf_widget_source_fields":widgets} if widgets else {}),
+                            **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
+                                "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
+                            **({"pdf_drawing_markers": drawing_markers} if drawing_markers is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
                             **({"pdf_written_anchor_evidence": written_anchors} if written_anchors is not None else {})
                         })
                     },
                     "provenance": {"page": i + 1, "method": method, "composition": composition}
                 })
+                if self._page_backend == "pdfium":
+                    p_fitz.close()
                 
+            # Keep native vector ordinal/count unchanged; assign unique 3D ordinals after it.
+            for ordinal,record in enumerate(embedded_3d_records,raw_vector_ordinal):
+                record["data"]["ordinal"]=ordinal
+                records.append(record)
+
             # 2. Classify Document
             doc_type = self._classify_document(file_path, full_text)
             
@@ -217,9 +299,15 @@ class UniversalPdfExtractor(BaseExtractor):
                 "pdf_page_count": len(reader.pages),
                 "char_count": len(full_text),
                 "block_count": len(blocks),
-                "image_count": sum(len(p.images) for p in reader.pages),
+                "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds),
+                "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
+                                   for h in annotation_holds],
+                "pdf_annotation_holds": annotation_holds,
+                "pdf_widget_source_fields_observed":widget_total,
+                "pdf_widget_source_fields_captured":widget_captured,
+                "pdf_embedded_3d_receipts": embedded_3d_receipts,
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
@@ -229,7 +317,8 @@ class UniversalPdfExtractor(BaseExtractor):
                     raise RuntimeError("PDF source changed during vector capture")
                 metadata.update({"pdfium_raw_vector_chunks": raw_vector_ordinal,
                                  "pdfium_raw_vector_holds": vector_holds,
-                                 "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY"})
+                                 "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY",
+                                 "pdfium_raw_vector_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY"})
             metadata.update(pdf_document_metadata)
             metadata["pdf_page_backend"] = self._page_backend
             

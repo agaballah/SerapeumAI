@@ -40,8 +40,13 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         changes=initial.replace("2026-01-10","2026-01-20").replace("TK_Active\t8","TK_Active\t").replace("\tA1\tSS\t16","\tUNKNOWN\tSS\t16").replace("Five day","Six day")
         revise(db,path,changes)
         new=hashlib.sha256(path.read_bytes()).hexdigest()
+        ar="قارن البرنامج الزمني مع الإصدار السابق"
+        ordinary=run_mounted_chat_query(c,ar)
+        assert ordinary["engineering_work_run"]["state"]=="PROPOSED",ordinary
+        assert ordinary["task_interpretation"]["route"]=="U05"
         w=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert w["state"]=="PROPOSED" and w["request_envelope"]["journey"]=="U05",w
+        assert ordinary["engineering_work_run"]["result"]==w["result"]
         assert [r["source_sha256"] for r in w["inputs"]]==[old,new]
         issues=w["result"]["issues"]
         update=next(i for i in issues if i["kind"]=="ACTIVITY_CHANGED")
@@ -57,18 +62,40 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
             export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
         draft=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
         assert draft["relative_path"].startswith("Working/")
+        from_chat=run_mounted_chat_query(c,"Export latest engineering review as Word and Excel.")
+        assert from_chat["artifact_receipt"]==draft
         draft_file=tmp_path/draft["relative_path"]/"dossier.json"
         draft_bytes=draft_file.read_bytes()
 
         assert saved_review_currentness(db,None,"offline",w["run_id"])["can_approve"]
         assert review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","=Comparison only")["decision"]=="APPROVE"
         assert saved_review_currentness(db,None,"offline",w["run_id"])["can_save_deliverables"]
+        with pytest.raises(ValueError,match="already recorded"):
+            review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Duplicate review")
         reviewed=export_engineering_dossier(db,None,"offline",w["run_id"])
         with pytest.raises(ValueError,match="Review status changed"):
             export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
         delivery=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
         assert delivery["relative_path"].startswith("Deliverables/")
         assert delivery["sha256"]==reviewed["sha256"]
+        from docx import Document
+        from openpyxl import load_workbook
+        deliver_folder=tmp_path/delivery["relative_path"]
+        review_doc=Document(deliver_folder/"review.docx")
+        assert "not certified" in review_doc.paragraphs[0].text.lower()
+        assert any("2026-01-20" in cell.text for table in review_doc.tables for row in table.rows for cell in row.cells)
+        review_book=load_workbook(deliver_folder/"review.xlsx")
+        try:
+            assert "Source evidence" in review_book.sheetnames
+            assert any(c.value=="=Comparison only" and c.data_type=="s" for row in review_book["Review and lineage"] for c in row)
+            assert not any(c.data_type=="f" for ws in review_book for row in ws for c in row)
+        finally:review_book.close()
+        x=deliver_folder/"review.xlsx";saved=x.read_bytes()
+        x.write_bytes(b"deliberate corruption")
+        with pytest.raises(ValueError,match="Office review document differs"):
+            export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")
+        x.write_bytes(saved)
+        assert export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Deliverables")==delivery
         assert draft_file.read_bytes()==draft_bytes
         assert path.read_bytes().decode("latin-1").splitlines()==changes.splitlines()
 
@@ -146,6 +173,10 @@ def test_native_mspdi_revision_and_record_lineage(tmp_path):
         text=original.replace("2026-01-10","2026-01-15").replace("<TotalSlack>1200</TotalSlack>","")
         revise(db,path,text)
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        check=run_mounted_chat_query(c,"Review the current programme")["engineering_work_run"]
+        assert check["state"]=="PROPOSED" and check["result"]["comparison_scope"]=="CURRENT_MSPDI_SOURCE",check
+        assert {i["kind"] for i in check["result"]["issues"]}>={"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}
+        assert saved_review_currentness(db,None,"offline",check["run_id"])["can_export"]
         q="Compare latest and prior programme revisions of Programme.xml."
         w=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert w["state"]=="PROPOSED" and w["result"]["comparison_scope"]=="SAME_LOGICAL_MSPDI_SOURCE_REVISIONS",w
@@ -155,6 +186,38 @@ def test_native_mspdi_revision_and_record_lineage(tmp_path):
         assert {"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}<={i["kind"] for i in issues}
         newer=w["inputs"][1]["file_version_id"]
         db.execute("DELETE FROM mspdi_records WHERE file_version_id=? AND record_kind='relation'",(newer,));db.commit()
+        assert not saved_review_currentness(db,None,"offline",check["run_id"])["can_export"]
         held=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert held["state"]=="HOLD" and "lineage" in held["reason"],held
+    finally:db.close_all_connections()
+
+def test_current_programme_review_without_prior_and_stale_output(tmp_path):
+    path=tmp_path/"Programme.xer"
+    initial=XER_WITH_PARALLEL_RELATIONS.replace("TK_Active\t8","TK_Active\t-8")+"%T\tCALENDAR\n%F\tclndr_id\tclndr_name\n%R\tCAL1\tFive day\n"
+    path.write_text(initial,encoding="latin-1")
+    db=run_ingest(tmp_path,[path])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",substage="Concept estimate",reason="Current native review")
+        c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
+        q="Review the current programme and tell me what needs attention"
+        w=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert w["state"]=="PROPOSED" and len(w["inputs"])==1,w
+        assert w["result"]["comparison_scope"]=="CURRENT_XER"
+        assert w["result"]["native_record_counts"]["activities"]==2
+        assert any(i["kind"]=="NEGATIVE_RECORDED_FLOAT" and i["location"]=="TASK A2" and i["after"]["float_hours_raw"]=="-8" for i in w["result"]["issues"])
+        assert not w["result"]["critical_path_computed"]
+        ar=run_mounted_chat_query(c,"راجع البرنامج الزمني الحالي")
+        assert ar["engineering_work_run"]["result"]==w["result"]
+        for text in ("Review missing.xer schedule","Review the programme and calculate critical path","Do not review the programme"):
+            assert run_mounted_chat_query(c,text)["mode"]=="refused"
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        assert export_engineering_dossier(db,None,"offline",w["run_id"])["status"]=="PROPOSED_REVIEW_ONLY"
+        assert saved_review_currentness(db,None,"offline",w["run_id"])["can_approve"]
+        review_schedule_workflow(db,"offline",w["run_id"],"APPROVE","Recorded issues reviewed")
+        revise(db,path,initial.replace("TK_Active\t-8","TK_Active\t8"))
+        assert not saved_review_currentness(db,None,"offline",w["run_id"])["can_export"]
+        newer=run_mounted_chat_query(c,q)["engineering_work_run"]
+        assert newer["state"]=="PROPOSED"
+        assert not any(i["kind"]=="NEGATIVE_RECORDED_FLOAT" for i in newer["result"]["issues"])
+        assert newer["inputs"][0]["source_sha256"]!=w["inputs"][0]["source_sha256"]
     finally:db.close_all_connections()

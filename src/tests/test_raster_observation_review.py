@@ -1,0 +1,38 @@
+"""Mounted review of persisted alternatives without supplying them to a model."""
+from types import SimpleNamespace
+from pathlib import Path
+from PIL import Image
+
+from src.engine.extractors import local_ocr
+from src.tests.test_real_legacy_office import run_ingest
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+
+def test_candidate_review_current_source_and_no_fact_promotion(tmp_path,monkeypatch):
+    p=tmp_path/"chart.png"
+    Image.new("RGB",(100,80),"white").save(p)
+    def word(text,box,n=1):
+        return {"text":text,"bbox_px":box,"block":1,"paragraph":1,"line":1,"word":n}
+    primary={"status":"OCR_UNVERIFIED","width":100,"height":80,"words":[word("800",[10,10,25,20])]}
+    candidate={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"original_image_pixels_top_left",
+               "width":100,"height":80,"passes":[{"status":"UNVERIFIED","angle_degrees":0,"psm":6,
+               "strategy":"SOURCE_LINE_ATLAS","words":[word("900",[10,10,25,20])]}]}
+    monkeypatch.setattr(local_ocr,"recognize_evidence",lambda *a:("800",primary))
+    monkeypatch.setattr(local_ocr,"recognize_image_candidates",lambda *a:candidate)
+    db=run_ingest(tmp_path,[p])
+    try:
+        ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=None,job_manager=None)
+        query='Review OCR "900" in "chart.png"'
+        result=run_mounted_chat_query(ctl,query)
+        assert result["mode"]=="answered" and result["supporting_only"],result
+        assert "PRIMARY: 800" in result["answer"] and "900" in result["answer"]
+        report=result["raster_observation_review"]
+        assert report["hits"][0]["bbox_px"]==[10,10,25,20] and not report["can_govern_truth"]
+        assert result["citations"][0]["authority"]=="support_only"
+        assert not db.search_current_evidence("900","offline")
+        assert run_mounted_chat_query(ctl,'Review OCR "0" in "chart.png"')["mode"]=="refused"
+        assert run_mounted_chat_query(ctl,'Review OCR "900" in "other.png"')["mode"]=="refused"
+        version=db.execute("SELECT archive_relpath FROM file_versions").fetchone()
+        (Path(db.root_dir)/version[0]).write_bytes(b"corrupt")
+        assert run_mounted_chat_query(ctl,query)["mode"]=="refused"
+    finally:
+        db.close_all_connections()

@@ -31,10 +31,11 @@ def engineering_control(cancel=None,progress=None):
 
 
 class EngineeringRequest:
-    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None,continuation_of=None):
+    def __init__(self,db,project_id,query,*,journey,intent,deliverable,allowed_tools,max_calls=8,revision_of=None,continuation_of=None,global_db=None):
         if db.project_id and db.project_id!=project_id:
             raise ValueError("Workflow project mismatch")
         self.db=db
+        self.global_db=global_db
         self.project_id=project_id
         self.query=query
         self.run_id=uuid.uuid4().hex
@@ -48,6 +49,10 @@ class EngineeringRequest:
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
                    "classification":"UNRESOLVED","can_govern_truth":False}
+        from src.application.services.task_interpretation import current_interpretation
+        interpretation=current_interpretation()
+        if interpretation and interpretation.get("canonical_request")==query:
+            self.data["task_interpretation"]=interpretation
         if revision_of is not None:
             self.data["revision_of"]=dict(revision_of)
         if continuation_of is not None:
@@ -77,7 +82,7 @@ class EngineeringRequest:
         if not self.control or not self.control[0] or not self.control[0].is_set():
             return
         reason="Cancelled before completing the engineering request. No result was approved."
-        if (self.data["journey"]=="U03" and any(a["status"]=="SUCCEEDED" for a in self.data["attempts"])
+        if (self.data["journey"]=="U03" and self.data["intent"] not in ("IFC_AUTHORED_QUANTITY_REPORT","IFC_SOLID_VOLUME_REPORT") and any(a["status"]=="SUCCEEDED" for a in self.data["attempts"])
                 and not any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in self.data["evidence_plan"])):
             reason+=" Check saved reviews for a safe continuation."
         else:
@@ -97,13 +102,31 @@ class EngineeringRequest:
                         (state,json.dumps(payload if payload is not None else self._partial(),ensure_ascii=False),self.project_id,self.run_id))
         self.db.commit()
 
+    def _check_method_snapshot(self):
+        snapshot=self.data.get("procedure_bindings")
+        if snapshot is None:return
+        from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
+        if review_binding_snapshot(self.db,self.project_id,self.data["journey"])!=snapshot:
+            raise ValueError("Review method or professional policy changed during the request; regenerate.")
+        if self.data.get("method_authority")=="BOUND_REVIEW_ONLY":
+            verify_review_bindings(self.db,self.global_db,self.project_id,self.data["journey"],snapshot)
+
     def advance(self,stage,**values):
         self._checkpoint()
         if self.terminal or STAGES.index(stage)!=STAGES.index(self.stage)+1:
             raise ValueError("Invalid engineering task transition")
-        if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05"):
+        if stage=="EVIDENCE_BOUND":
+            selection=(self.data.get("task_interpretation") or {}).get("selection",{})
+            selected_version=selection.get("file_version_id")
+            selected_versions=set(selection.get("file_version_ids") or ())
+            if selected_version:selected_versions.add(selected_version)
+            if not selected_versions.issubset({x.get("file_version_id") for x in values.get("evidence_plan",[])}):
+                raise ValueError("Selected source revision changed during task interpretation; retry.")
+        if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
             from src.application.services.procedure_catalog import review_binding_snapshot
             values["procedure_bindings"]=review_binding_snapshot(self.db,self.project_id,self.data["journey"])
+        if stage in ("EXECUTING","CHECKED"):
+            self._check_method_snapshot()
         self.data.update(values)
         self.stage=stage
         self.data["transitions"].append({"stage":stage,"at":self.db._ts()})
@@ -114,6 +137,7 @@ class EngineeringRequest:
         self._checkpoint()
         if self.terminal or self.stage!="EXECUTING":
             raise ValueError("Tool execution requires bound evidence and valid stage")
+        self._check_method_snapshot()
         if len(self.data["attempts"])>=self.max_calls:
             raise ValueError("Engineering task tool call limit reached")
         req_id=uuid.uuid4().hex
@@ -151,6 +175,8 @@ class EngineeringRequest:
         self.data["classification"]=classification
         self.data["holds"]=list(holds)
         self.data["transitions"].append({"stage":state,"at":self.db._ts()})
+        from src.application.services.engineering_output_classification import classify_output
+        payload["output_classification"]=classify_output(payload,self.data,state,classification,holds)
         payload["request_envelope"]=self.data
         payload["audit_events"]=list(self.sink.events())
         self._save(state,payload)

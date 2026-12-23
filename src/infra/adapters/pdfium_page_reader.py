@@ -34,6 +34,17 @@ class PdfiumPage:
     def rotation(self):
         return self._page.get_rotation()
 
+    def get_native_text(self):
+        text_page = self._page.get_textpage()
+        try:
+            return text_page.get_text_range().replace("\r\n", "\n").strip()
+        finally:
+            text_page.close()
+
+    def get_drawing_markers(self, pdf_page, source_sha, page_no):
+        from src.engine.extractors.pdf_drawing_markers import capture_pdfium_drawing_markers
+        return capture_pdfium_drawing_markers(self._page,self._raw,pdf_page,source_sha,page_no)
+
     def get_image_info(self):
         return list(self._page.get_objects(filter=[self._raw.FPDF_PAGEOBJ_IMAGE]))
 

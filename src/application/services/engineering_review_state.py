@@ -17,7 +17,12 @@ def validate_current_work(db,global_db,project_id,query,work):
     ctx=work["engineering_context"]
     if not validate_current_context(ctx) or get_engineering_context(db,project_id)!=ctx:
         raise ValueError("Engineering context changed. Run the task again before export.")
-    journey=work["request_envelope"]["journey"]
+    envelope=work["request_envelope"]
+    if "output_classification" in work:
+        from src.application.services.engineering_output_classification import classify_output
+        if work["output_classification"]!=classify_output(work,envelope,work["state"],envelope["classification"],envelope["holds"]):
+            raise ValueError("Saved output classification differs from the recorded engineering scope.")
+    journey=envelope["journey"]
     inputs=work["inputs"]
     snapshot=(work.get("request_envelope") or {}).get("procedure_bindings")
     from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
@@ -59,20 +64,38 @@ def validate_current_work(db,global_db,project_id,query,work):
         if compared!=work["result"]["issues"]:
             raise ValueError("Revision comparison evidence changed.")
     elif journey=="U04":
-        from src.application.services.engineering_boq_workflow import _current_check
+        from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq,validate_saved_boq_batch
         from src.infra.persistence.original_archive import sha256_file
         _current_check(db,project_id,ctx,inputs)
+        if work["request_envelope"].get("intent")=="BOQ_BATCH_RECONCILIATION":
+            validate_saved_boq_batch(db,project_id,query,work)
+        else:validate_saved_boq(db,project_id,work)
         root=Path(db.root_dir).resolve();p=root/work["result"]["workbook"]["relative_path"]
         if not p.resolve().is_relative_to(root) or not p.is_file() or sha256_file(p)!=work["result"]["workbook"]["sha256"]:
             raise ValueError("Separate verified BOQ workbook is missing or changed.")
+    elif journey in ("U06","U07"):
+        from src.application.services.engineering_site_draft_workflow import validate_saved_site_draft
+        validate_saved_site_draft(db,global_db,project_id,query,work)
+    elif journey=="SCOPE":
+        from src.application.services.engineering_scope_workflow import validate_saved_scope
+        validate_saved_scope(db,project_id,work)
     elif journey=="U05":
-        from src.application.services.engineering_schedule_workflow import _verify,_versions,_compare,_read
-        if len(inputs)!=2:
-            raise ValueError("Saved programme source pair incomplete.")
+        from src.application.services.engineering_schedule_workflow import (_verify,_versions,_compare,_read,
+            _current_schedule,_current_issues,schedule_current_intent)
+        current_only=schedule_current_intent(query)
+        if len(inputs)!=(1 if current_only else 2):
+            raise ValueError("Saved programme source scope incomplete.")
         _verify(db,project_id,query,ctx,inputs)
-        prior,current=_versions(db,project_id,query)
-        if _compare(_read(db,prior),_read(db,current))!=work["result"]["issues"]:
-            raise ValueError("Programme comparison evidence changed.")
+        if current_only:
+            source=_read(db,_current_schedule(db,project_id,query))
+            if work["result"].get("native_record_counts")!={"activities":len(source[1]),"relationships":len(source[2]),"calendars":len(source[3])}:
+                raise ValueError("Programme native record counts changed.")
+            issues=_current_issues(source)
+        else:
+            prior,current=_versions(db,project_id,query)
+            issues=_compare(_read(db,prior),_read(db,current))
+        if issues!=work["result"]["issues"]:
+            raise ValueError("Programme review evidence changed.")
     else:raise ValueError("This saved route is not qualified for dossier export.")
     for item in inputs:
         v=resolve_inspector_version(db,file_version_id=item["file_version_id"])
@@ -133,3 +156,38 @@ def saved_review_currentness(db,global_db,project_id,run_id):
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError,sqlite3.Error) as exc:
         result.update(state="REVIEW_REQUIRED",reason=str(exc) or "Current evidence could not be verified.")
     return result
+
+
+def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,journeys,missing_message="No proposed engineering review."):
+    """Single atomic human decision path used by every saved engineering route.
+
+    Reject/Revise never promotes a result. An approval is a stage-only receipt
+    after exact currentness checks, never professional certification. One final
+    decision per run; further review requires a new request.
+    """
+    from src.application.services.engineering_context import require_same_context
+    if decision not in ("APPROVE","REJECT","REVISE") or not isinstance(note,str) or not note.strip():
+        raise ValueError("Specify review decision and reason.")
+    if db.project_id!=project_id:
+        raise ValueError("Wrong project for engineering review.")
+    with db.transaction() as conn:
+        row=conn.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
+        if not row or row[0]!="PROPOSED":
+            raise ValueError(missing_message)
+        work=json.loads(row[2])
+        if (work.get("request_envelope",{}).get("journey") not in journeys
+                or work.get("run_id")!=run_id or work.get("project_id")!=project_id
+                or work.get("state")!="PROPOSED" or work.get("can_govern_truth") is not False):
+            raise ValueError("Wrong or inconsistent saved review route.")
+        prior=conn.execute("SELECT decision FROM engineering_work_reviews WHERE project_id=? AND run_id=? ORDER BY rowid DESC LIMIT 1",
+                           (project_id,run_id)).fetchone()
+        if prior and prior[0] in ("REJECT","REVISE"):
+            raise ValueError("Rejected or revision-requested work requires a new engineering request.")
+        if decision=="APPROVE":
+            validate_current_work(db,global_db,project_id,row[1],work)
+            require_same_context(conn,project_id,work["engineering_context"])
+        if prior:
+            raise ValueError("A stage decision is already recorded; start a new engineering request.")
+        conn.execute("INSERT INTO engineering_work_reviews(run_id,project_id,decision,note,created_at) VALUES (?,?,?,?,?)",
+                     (run_id,project_id,decision,note.strip(),db._ts()))
+    return {"run_id":run_id,"decision":decision,"note":note.strip(),"can_govern_truth":False}

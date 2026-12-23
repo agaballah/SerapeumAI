@@ -1,0 +1,1240 @@
+{
+  "scope": "One per-extension status, not a universal score. 95% is the target for independently enumerated required information; bounded matches are not complete engineering acceptance. Existing historical Gold is unchanged.",
+  "source_run": {
+    "windows_native": "51364115589",
+    "conclusion": "success",
+    "artifact_id": 17674969038,
+    "sha256": "91dd64d708937b935e11faa2db335773d370d10d40c269725d0080aa5cb9b4cf",
+    "windows_ocr": {
+      "run_id": 51366861351,
+      "conclusion": "success",
+      "artifact_id": 17677351597,
+      "artifact_sha256": "c134d6131875a64207569a9fd63f11c7601b993d5cfe1575e51fb74f57610d5c"
+    },
+    "windows_dgn_regression": {
+      "run_id": 51368066729,
+      "conclusion": "success",
+      "note": "source regressions; real DGN raw fixture local exact restore and independent publisher PDF comparison"
+    },
+    "windows_native_companion": {
+      "run_id": 51369549752,
+      "artifact_id": 17678352056,
+      "artifact_sha256": "89098415555c4b42630e276f8bcf6880c640bb488a07283ab705cf7f90a28f06",
+      "native_source_step": "PASS",
+      "overall_workflow": "FAIL_EXTERNAL_OFFICE_HTTP_403",
+      "office_denied_sources": 3
+    },
+    "windows_dgn_full_inventory": {
+      "run_id": 51371310247,
+      "conclusion": "blocked_external_publisher_403",
+      "note": "Exact public DGN fetch denied on hosted Windows, local actual 1374 raw records restored. No repeated request."
+    },
+    "windows_mpp_cache": {
+      "run_id": 51372402978,
+      "conclusion": "success",
+      "artifact_id": 17678774952,
+      "artifact_sha256": "c62bf8e2f8837c92ac1e28930737e7ef6313c544a733fd8bde775c9ec1737a58"
+    },
+    "windows_pdf_spool_widget_regression": {
+      "run_id": 51374607079,
+      "conclusion": "success",
+      "note": "synthetic mounted multi-sheet and form source tests; actual 16-page and 54-widget public oracles local"
+    }
+  },
+  "operational_extension_routes": 31,
+  "operational_inputs": 50,
+  "measured_extension_types": 31,
+  "complete_engineering_acceptance": false,
+  "extensions": [
+    {
+      "extension": ".bmp",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.bmp",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.bmp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
+    },
+    {
+      "extension": ".csv",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "design_loads.csv",
+          "metrics": {
+            "source_lines": {
+              "expected": 114,
+              "observed": 114,
+              "correct": 114,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_cells_via_retained_text": {
+              "expected": 639,
+              "observed": 639,
+              "correct": 639,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".dgn",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_DGN_FIRST_CHECKS.json",
+      "description": "All 414 decoded native entity records (345 formerly selected plus 69 children), 956 unknown native object records raw-only and 4 model records preserved. Independent PDF labels 17/23; six printed dimensions absent from DGN text. No semantic interpretation of unknown records or geometry accuracy claim.",
+      "metrics": []
+    },
+    {
+      "extension": ".doc",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH_WITH_FIELD_HOLD",
+      "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
+      "description": "Independent Antiword text inventory 3714/3718 matching (99.89%) after contents-index recovery. Four original date tokens remain unextracted; converter-refreshed date is explicitly isolated, not evidence.",
+      "metrics": []
+    },
+    {
+      "extension": ".docx",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "16323/16324 exact logical locations; chart textbox and visual content held.",
+      "metrics": []
+    },
+    {
+      "extension": ".dwg",
+      "operation_input_count": 5,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
+      "description": "62/62 paired modelspace identities, 51/51 measured geometry records persisted and restored, 11/11 independent AutoCAD checks. Units match both pairs. Other geometry/attributes and certified quantities remain unqualified.",
+      "metrics": [
+        {
+          "file": "Arc.dwg",
+          "source_sha256": "22f3275c5cd7d2899068043b07b19eacabbc38b3bbd785b8cc02cdc5b824c2a1",
+          "persisted_raw_records": 4,
+          "publisher_property_checks": {
+            "one_entity": true,
+            "center": true,
+            "radius": true,
+            "start_angle": true,
+            "end_angle": true
+          },
+          "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+          "extension": ".dwg"
+        },
+        {
+          "file": "Line.dwg",
+          "source_sha256": "1f4edd4c11aaf28b3295fd69fa59376f9cb911c637aa47a6073408ecac4797a3",
+          "persisted_raw_records": 4,
+          "publisher_property_checks": {
+            "one_entity": true,
+            "start": true,
+            "end": true
+          },
+          "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+          "extension": ".dwg"
+        },
+        {
+          "file": "Text.dwg",
+          "source_sha256": "7aa9601e7add926b36feccbaec2a9cd3371f5d105b67dae734befd577f70c335",
+          "persisted_raw_records": 4,
+          "publisher_property_checks": {
+            "one_entity": true,
+            "text": true,
+            "insertion": true
+          },
+          "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+          "extension": ".dwg"
+        },
+        {
+          "file": "sample-bracket.dwg",
+          "source_sha256": "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
+          "persisted_raw_records": 62,
+          "derived_modelspace_identity": {
+            "expected": 46,
+            "observed": 46,
+            "matching": 46
+          },
+          "derived_geometry": {
+            "expected": 36,
+            "observed": 36,
+            "matching": 36
+          },
+          "units_match": true,
+          "persisted_modelspace_supported_geometry": {
+            "expected": 36,
+            "observed": 36,
+            "matching": 36
+          },
+          "scope": "paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields",
+          "extension": ".dwg"
+        },
+        {
+          "file": "sample-floorplan.dwg",
+          "source_sha256": "6b893bbc67ada5ed4b4375da46bd5a7682f154b0a3023e5e169af05b9d58380a",
+          "persisted_raw_records": 25,
+          "derived_modelspace_identity": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16
+          },
+          "derived_geometry": {
+            "expected": 15,
+            "observed": 15,
+            "matching": 15
+          },
+          "units_match": true,
+          "persisted_modelspace_supported_geometry": {
+            "expected": 15,
+            "observed": 15,
+            "matching": 15
+          },
+          "scope": "paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields",
+          "extension": ".dwg"
+        }
+      ]
+    },
+    {
+      "extension": ".dxf",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_DXF_FIRST_CHECKS.json",
+      "description": "Entity identities 62/62; vertices 44/44; nonzero curvature 6/6; no total quantity certification.",
+      "metrics": []
+    },
+    {
+      "extension": ".ifc",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_IFC_NATIVE_RETEST.json",
+      "description": "Independent publisher instance identities 2388/2388; direct dimensions 152/152; no general quantity certification.",
+      "metrics": []
+    },
+    {
+      "extension": ".jpeg",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "Comparison_of_Simlated_and_Measured.jpeg",
+          "correct": 3,
+          "expected": 8,
+          "recall_pct": 37.5,
+          "candidate_recovered": 2,
+          "candidate_union_recall_pct": 62.5,
+          "nonmatching_alternatives": 28
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "Comparison_of_Simlated_and_Measured.jpeg",
+        "correct": 3,
+        "expected": 8,
+        "recall_pct": 37.5,
+        "candidate_recovered": 2,
+        "candidate_union_recall_pct": 62.5,
+        "nonmatching_alternatives": 28
+      }
+    },
+    {
+      "extension": ".jpg",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007v.jpg",
+          "correct": 7,
+          "expected": 10,
+          "recall_pct": 70.0,
+          "candidate_recovered": 2,
+          "candidate_union_recall_pct": 90.0,
+          "nonmatching_alternatives": 22
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "00007v.jpg",
+        "correct": 5,
+        "expected": 10,
+        "recall_pct": 50.0,
+        "candidate_recovered": 4,
+        "candidate_union_recall_pct": 90.0,
+        "nonmatching_alternatives": 25
+      }
+    },
+    {
+      "extension": ".json",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "results.json",
+          "metrics": {
+            "source_lines": {
+              "expected": 14,
+              "observed": 14,
+              "correct": 14,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 9,
+              "observed": 9,
+              "correct": 9,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".log",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "run.log",
+          "metrics": {
+            "source_lines": {
+              "expected": 2,
+              "observed": 2,
+              "correct": 2,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".md",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "project-readme.md",
+          "metrics": {
+            "source_lines": {
+              "expected": 3,
+              "observed": 3,
+              "correct": 3,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".mpp",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
+      "description": "142/142 task identity and six core task fields each match; 16/16 link signatures; 8/8 calendar names plus four extras. Duration-format 0/142, total float 26/142, free float 14/142. Existing converter float review-only, no certified CPM. Direct MPXJ cache qualification recovered 142/142 free slack values including explicit zeros, 140/142 start and finish slack (modern variant difference); cached total slack 0/142, unknown. Companion duration-format 53 is a null code, not a verified display unit; keep writer choice distinct. Cache observations review-only and not certified CPM.",
+      "metrics": [
+        {
+          "file": "calendar-calendars.mpp",
+          "source_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+          "paired_xml": "calendar-calendars.xml",
+          "task_identity": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0
+          },
+          "task_fields": [
+            {
+              "field": "name",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "wbs",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "outline_level",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "start",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "finish",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "duration_iso",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "duration_format_code",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "total_slack_tenths_minute",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            },
+            {
+              "field": "free_slack_tenths_minute",
+              "expected": 0,
+              "observed": 0,
+              "matching": 0
+            }
+          ],
+          "relation_signatures": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0
+          },
+          "calendar_names": {
+            "expected": 5,
+            "observed": 6,
+            "matching": 5
+          },
+          "raw_xml_sections": 61,
+          "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+          "extension": ".mpp"
+        },
+        {
+          "file": "task-durations.mpp",
+          "source_sha256": "801206e2b5976faf411e7b5de3bb829d105fddf79579417a793176b0055513a3",
+          "paired_xml": "task-durations.xml",
+          "task_identity": {
+            "expected": 110,
+            "observed": 110,
+            "matching": 110
+          },
+          "task_fields": [
+            {
+              "field": "name",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "wbs",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "outline_level",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "start",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "finish",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "duration_iso",
+              "expected": 110,
+              "observed": 110,
+              "matching": 110
+            },
+            {
+              "field": "duration_format_code",
+              "expected": 110,
+              "observed": 110,
+              "matching": 0
+            },
+            {
+              "field": "total_slack_tenths_minute",
+              "expected": 110,
+              "observed": 110,
+              "matching": 0
+            },
+            {
+              "field": "free_slack_tenths_minute",
+              "expected": 110,
+              "observed": 110,
+              "matching": 0
+            }
+          ],
+          "relation_signatures": {
+            "expected": 0,
+            "observed": 0,
+            "matching": 0
+          },
+          "calendar_names": {
+            "expected": 1,
+            "observed": 2,
+            "matching": 1
+          },
+          "raw_xml_sections": 61,
+          "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+          "extension": ".mpp"
+        },
+        {
+          "file": "task-links-modern-variant.mpp",
+          "source_sha256": "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
+          "paired_xml": "task-links.xml",
+          "task_identity": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16
+          },
+          "task_fields": [
+            {
+              "field": "name",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "wbs",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "outline_level",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "start",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "finish",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "duration_iso",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "duration_format_code",
+              "expected": 16,
+              "observed": 16,
+              "matching": 0
+            },
+            {
+              "field": "total_slack_tenths_minute",
+              "expected": 16,
+              "observed": 16,
+              "matching": 12
+            },
+            {
+              "field": "free_slack_tenths_minute",
+              "expected": 16,
+              "observed": 16,
+              "matching": 7
+            }
+          ],
+          "relation_signatures": {
+            "expected": 8,
+            "observed": 8,
+            "matching": 8
+          },
+          "calendar_names": {
+            "expected": 1,
+            "observed": 2,
+            "matching": 1
+          },
+          "raw_xml_sections": 61,
+          "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+          "extension": ".mpp"
+        },
+        {
+          "file": "task-links.mpp",
+          "source_sha256": "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
+          "paired_xml": "task-links.xml",
+          "task_identity": {
+            "expected": 16,
+            "observed": 16,
+            "matching": 16
+          },
+          "task_fields": [
+            {
+              "field": "name",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "wbs",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "outline_level",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "start",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "finish",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "duration_iso",
+              "expected": 16,
+              "observed": 16,
+              "matching": 16
+            },
+            {
+              "field": "duration_format_code",
+              "expected": 16,
+              "observed": 16,
+              "matching": 0
+            },
+            {
+              "field": "total_slack_tenths_minute",
+              "expected": 16,
+              "observed": 16,
+              "matching": 14
+            },
+            {
+              "field": "free_slack_tenths_minute",
+              "expected": 16,
+              "observed": 16,
+              "matching": 7
+            }
+          ],
+          "relation_signatures": {
+            "expected": 8,
+            "observed": 8,
+            "matching": 8
+          },
+          "calendar_names": {
+            "expected": 1,
+            "observed": 2,
+            "matching": 1
+          },
+          "raw_xml_sections": 61,
+          "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+          "extension": ".mpp"
+        }
+      ],
+      "additional_receipt": "PUBLIC_CORPUS_MPP_CACHED_SOURCE_RETEST.json"
+    },
+    {
+      "extension": ".pdf",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
+      "description": "20/20 pages; native glyph inventory 47353 observed source glyphs; extra glyphs, per-page token misses, widget/measurement/geometry holds; PRC raw review separately qualified. Std601 actual PDFium worker now captures all 16 sheets: 67,901/67,901 independent original paint occurrence counts, raw 128,166,611 bytes restored. Prior five-page storage hold removed via bounded disk staging. Token grouping, annotation and geometric interpretation still held. All 54 source form widgets across two FHWA drawings match independent MuPDF field names, types and rectangles; no explicit source values, no rendering/appearance certification. Selected explicit imperial and note-linked metric dimensions on restored FHWA pages match Poppler 9/9 and 7/7, exact source spans/locations; NO SCALE, no measurement authority.",
+      "metrics": [],
+      "additional_receipt": "PUBLIC_CORPUS_PDF_DISK_VECTOR_RETEST.json",
+      "widget_receipt": "PUBLIC_CORPUS_PDF_WIDGET_RETEST.json",
+      "written_dimensions_receipt": "PUBLIC_CORPUS_PDF_WRITTEN_DIMENSIONS_RETEST.json"
+    },
+    {
+      "extension": ".png",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.png",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.png",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
+    },
+    {
+      "extension": ".ppt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
+      "description": "121/121 live slides, 998/998 non-placeholder native text regions. 121 slide-number meta-character placeholders changed in conversion; retained as unverified placeholder distinction. Visuals and notes not qualified.",
+      "metrics": []
+    },
+    {
+      "extension": ".pptx",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "590/590 logical regions and 69/69 notes; visual chart/geometry content held.",
+      "metrics": []
+    },
+    {
+      "extension": ".rvt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
+      "description": "Selected publisher IFC geometry categories match counts; material count 87 versus 10. 1056 unique raw Revit IDs retained, but material/geometry/element identity comparison unqualified. Native 86 material definitions and 9/9 independently named IFC materials; exporter library count 87 vs 10 not a valid material completeness denominator. 834/834 publisher tags match native IDs. 538/979 explicit native named associations, 955/979 scaffold derivative associations, candidate union 967/979 with 12 unnamed and six additional window candidate names; union not certified. 412 derivative material graph association rows persisted separately and restored. Windows run 51375940409 passed; downloaded artifact independently matched local metrics and exact restore of all 1468 raw records.",
+      "metrics": [
+        {
+          "file": "2024_Core_Interior.rvt",
+          "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+          "paired_ifc_category_counts": [
+            {
+              "category": "IfcBuildingStorey",
+              "expected": 15,
+              "observed": 15
+            },
+            {
+              "category": "IfcWall",
+              "expected": 360,
+              "observed": 360
+            },
+            {
+              "category": "IfcSlab",
+              "expected": 80,
+              "observed": 80
+            },
+            {
+              "category": "IfcDoor",
+              "expected": 132,
+              "observed": 132
+            },
+            {
+              "category": "IfcWindow",
+              "expected": 6,
+              "observed": 6
+            },
+            {
+              "category": "IfcColumn",
+              "expected": 256,
+              "observed": 256
+            },
+            {
+              "category": "IfcBeam",
+              "expected": 0,
+              "observed": 0
+            },
+            {
+              "category": "IfcRoof",
+              "expected": 0,
+              "observed": 0
+            },
+            {
+              "category": "IfcSpace",
+              "expected": 116,
+              "observed": 116
+            },
+            {
+              "category": "IfcMaterial",
+              "expected": 10,
+              "observed": 87
+            },
+            {
+              "category": "IfcUnitAssignment",
+              "expected": 1,
+              "observed": 1
+            }
+          ],
+          "persisted_raw_records": 1056,
+          "unique_native_ids": 1056,
+          "scope": "publisher companion IFC categorical counts only, not element-ID equivalence, material or geometry qualification",
+          "extension": ".rvt"
+        }
+      ],
+      "additional_receipt": "PUBLIC_CORPUS_RVT_MATERIAL_RETEST.json"
+    },
+    {
+      "extension": ".tif",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007a.tif",
+          "correct": 9,
+          "expected": 10,
+          "recall_pct": 90.0,
+          "candidate_recovered": 1,
+          "candidate_union_recall_pct": 100.0,
+          "nonmatching_alternatives": 16
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "00007a.tif",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90.0,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100.0,
+        "nonmatching_alternatives": 19
+      }
+    },
+    {
+      "extension": ".tiff",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007a.tiff",
+          "correct": 9,
+          "expected": 10,
+          "recall_pct": 90.0,
+          "candidate_recovered": 1,
+          "candidate_union_recall_pct": 100.0,
+          "nonmatching_alternatives": 16
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "00007a.tiff",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90.0,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100.0,
+        "nonmatching_alternatives": 19
+      }
+    },
+    {
+      "extension": ".tsv",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "door_area.tsv",
+          "metrics": {
+            "source_lines": {
+              "expected": 5,
+              "observed": 5,
+              "correct": 5,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_cells_via_retained_text": {
+              "expected": 7,
+              "observed": 7,
+              "correct": 7,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".txt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "solver_notes.txt",
+          "metrics": {
+            "source_lines": {
+              "expected": 215,
+              "observed": 215,
+              "correct": 215,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".webp",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.webp",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ],
+      "windows_candidate_scope": {
+        "file": "annual_end_use_comparison.webp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 7,
+        "candidate_union_recall_pct": 82.14,
+        "nonmatching_alternatives": 81
+      }
+    },
+    {
+      "extension": ".xer",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "PredecessorCalendar.xer",
+          "metrics": {
+            "source_rows": {
+              "expected": 24,
+              "observed": 24,
+              "correct": 24,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_fields": {
+              "expected": 384,
+              "observed": 384,
+              "correct": 384,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "SuccessorCalendar.xer",
+          "metrics": {
+            "source_rows": {
+              "expected": 24,
+              "observed": 24,
+              "correct": 24,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_fields": {
+              "expected": 384,
+              "observed": 384,
+              "correct": 384,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".xls",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "Legacy 499/499 coordinates; typed/scalar equality 497/499, two raw date serials equivalent; formula/cache distinction and graphics not qualified.",
+      "metrics": []
+    },
+    {
+      "extension": ".xlsm",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "OOXML source-cell identities 7677/7677 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".xlsx",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "OOXML source-cell identities 131714/131714 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".xml",
+      "operation_input_count": 3,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "calendar-calendars.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 1040,
+              "observed": 1040,
+              "correct": 1040,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "task-durations.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 32368,
+              "observed": 32368,
+              "correct": 32368,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "task-links.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 5048,
+              "observed": 5048,
+              "correct": 5048,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".yaml",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "project.yaml",
+          "metrics": {
+            "source_lines": {
+              "expected": 334,
+              "observed": 334,
+              "correct": 334,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 58,
+              "observed": 58,
+              "correct": 58,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".yml",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "national_baseline.yml",
+          "metrics": {
+            "source_lines": {
+              "expected": 104,
+              "observed": 104,
+              "correct": 104,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 41,
+              "observed": 41,
+              "correct": 41,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

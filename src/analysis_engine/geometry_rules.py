@@ -171,3 +171,30 @@ def classify_wall_kind(thickness_mm: float, layer_name: str) -> tuple[str, float
 
 def thickness_band_debug(thk: float) -> str:
     return f"thickness={thk:.1f}mm bands={THICKNESS_BANDS_MM}"
+
+
+def parallel_edge_metrics(p, q, r, s, units_scale_to_mm, max_separation_mm):
+    """Strictly bounded, overlapping straight-edge geometry, not classification.
+
+    Inputs must already share a source coordinate frame and verified units.
+    """
+    if not all(math.isfinite(v) for point in (p,q,r,s) for v in point):
+        return None
+    if not math.isfinite(units_scale_to_mm) or units_scale_to_mm<=0:
+        return None
+    length=line_length(p,q)
+    other=line_length(r,s)
+    if min(length,other)<=.001 or angle_diff_deg(line_angle_deg(p,q),line_angle_deg(r,s))>0.0005:
+        return None
+    direction=((q[0]-p[0])/length,(q[1]-p[1])/length)
+    def projection(point):
+        return (point[0]-p[0])*direction[0]+(point[1]-p[1])*direction[1]
+    low,high=sorted((projection(r),projection(s)))
+    overlap=min(length,high)-max(0,low)
+    if overlap<=.001:
+        return None
+    separation=parallel_thickness_mm(p,q,r,s,units_scale_to_mm)
+    if not .001<separation<=max_separation_mm:
+        return None
+    return {"separation_mm":separation,"overlap_mm":overlap*units_scale_to_mm,
+            "edge_length_mm":other*units_scale_to_mm}

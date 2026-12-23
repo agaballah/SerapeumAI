@@ -43,6 +43,7 @@ class ChatPage(BasePage):
         self._last_user_query = ""
         self._chat_session_token = 0
         self._engineering_cancel=None
+        self._context_window=None
         self._wrapped_message_labels=[]
         self.bind("<Configure>", self._resize_message_text, add="+")
 
@@ -175,7 +176,14 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Engineering context",str(exc),parent=self)
             return
+        existing = self._context_window
+        if existing is not None and existing.winfo_exists():
+            existing.lift()
+            existing.focus_set()
+            return
         window=ctk.CTkToplevel(self)
+        self._context_window = window
+        window.transient(self.winfo_toplevel())
         window.title("Project engineering context")
         width=min(740,window.winfo_screenwidth()-40)
         height=min(560,window.winfo_screenheight()-140)
@@ -185,11 +193,11 @@ class ChatPage(BasePage):
         # Keep the save action visible even when the policy content scrolls.
         header=ctk.CTkFrame(window)
         header.pack(fill="x",padx=12,pady=(12,0))
-        save_button=ctk.CTkButton(header,text="Save context revision")
+        save_button=ctk.CTkButton(header,text="Save project context")
         save_button.pack(side="right",padx=8,pady=6)
         frame=ctk.CTkScrollableFrame(window)
         frame.pack(fill="both",expand=True,padx=12,pady=12)
-        ctk.CTkLabel(frame,text="Select role, discipline and stage explicitly. Changes create a new revision; prior approvals remain historical.").pack(anchor="w",pady=6)
+        ctk.CTkLabel(frame,text="Choose your role, discipline and current project stage. Complete the substage and reason, then save.").pack(anchor="w",pady=6)
         ctk.CTkLabel(frame,text=f"Context revision {context['revision']}" if context else "No saved context").pack(anchor="w",pady=(0,6))
         fields={}
         for key,label,values in (("role","Role",ROLES),("discipline","Discipline",DISCIPLINES),("stage","Stage",STAGES)):
@@ -198,8 +206,13 @@ class ChatPage(BasePage):
             row.pack(fill="x",pady=2)
             choice=tk.StringVar(master=window,value=context.get(key,""))
             fields[key]=choice
-            for value in values:
-                ctk.CTkRadioButton(row,text=value,variable=choice,value=value,width=max(65,9*len(value)+30)).pack(side="left",padx=(0,8),pady=2)
+            # Keep all expanded AECO choices visible at normal laptop widths.
+            columns=2 if key in ("discipline","stage") else 2
+            for column in range(columns):
+                row.grid_columnconfigure(column,weight=1)
+            for index,value in enumerate(values):
+                label="OPERATIONS & MAINTENANCE" if value=="OPERATIONS_MAINTENANCE" else value
+                ctk.CTkRadioButton(row,text=label,variable=choice,value=value,width=max(65,8*len(label)+30)).grid(row=index//columns,column=index%columns,sticky="w",padx=(0,8),pady=2)
         ctk.CTkLabel(frame,text="Substage (project-specific)").pack(anchor="w",pady=(8,0))
         substage=ctk.CTkEntry(frame,width=580,placeholder_text="Enter project substage")
         if context.get("substage"):
@@ -207,16 +220,22 @@ class ChatPage(BasePage):
         substage.pack(anchor="w",pady=3)
         ctk.CTkLabel(frame,text="Reason / basis for this context").pack(anchor="w",pady=(8,0))
         reason=ctk.CTkEntry(frame,width=580,placeholder_text="Enter context reason")
+        if context.get("reason"):
+            reason.insert(0,context["reason"])
         reason.pack(anchor="w",pady=3)
+        validation = ctk.CTkLabel(header, text="", text_color=Theme.DANGER_RED, wraplength=390, justify="left")
+        validation.pack(side="left", padx=8)
         ctk.CTkLabel(frame,text=POLICY_VERSION+"\n"+"\n".join("• "+rule for rule in POLICY_RULES)+"\nInternal workflow rules, not an external professional code or signature.",wraplength=620,justify="left").pack(anchor="w",pady=12)
         def save():
             if getattr(self.controller,"active_project_id",None)!=project_id or getattr(self.controller,"db",None) is not db:
-                messagebox.showerror("Project changed","Reopen the context for the current project.",parent=window)
+                validation.configure(text="Project changed. Close and reopen this form.")
                 return
             try:
-                set_engineering_context(db,project_id,role=fields["role"].get(),discipline=fields["discipline"].get(),stage=fields["stage"].get(),substage=substage.get(),reason=reason.get())
+                saved = set_engineering_context(db,project_id,role=fields["role"].get(),discipline=fields["discipline"].get(),stage=fields["stage"].get(),substage=substage.get(),reason=reason.get())
+                if get_engineering_context(db,project_id) != saved:
+                    raise RuntimeError("Saved context could not be verified")
             except Exception as exc:
-                messagebox.showerror("Context not saved",str(exc),parent=window)
+                validation.configure(text=str(exc))
                 return
             self._refresh_engineering_context()
             window.destroy()
@@ -247,6 +266,9 @@ class ChatPage(BasePage):
         self.add_message("System", message)
 
     def reset_view(self):
+        if self._context_window is not None and self._context_window.winfo_exists():
+            self._context_window.destroy()
+        self._context_window = None
         if self._engineering_cancel:
             self._engineering_cancel.set()
         self._clear_engineering_control()
@@ -342,6 +364,7 @@ class ChatPage(BasePage):
             mounted=SimpleNamespace(active_project_id=request_project_id,db=self.controller.db,
                                     orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None),
                                     project_root=getattr(self.controller,"project_root",None),
+                                    global_db=getattr(self.controller,"global_db",None),
                                     intake_observed_paths=tuple(intake.get("inventory", ())))
             cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
             if cancel:
@@ -356,8 +379,10 @@ class ChatPage(BasePage):
                 if cancel:self.safe_ui_after(0,show)
             from src.application.services.engineering_quantity_workflow import calculation_intent
             from src.application.services.engineering_document_workflow import requirement_intent
+            from src.application.services.ifc_quantity_review import is_ifc_report_request
+            from src.application.services.task_interpretation import potential_alias
             governing_reference=capture_governing_reference(
-                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg))
+                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg) or is_ifc_report_request(msg) or potential_alias(msg))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,
@@ -382,6 +407,8 @@ class ChatPage(BasePage):
                             source_lanes=source_lanes,
                             query_text=msg,
                             engineering_work_run=engineering_work_run,
+                            artifact_receipt=res.get("artifact_receipt"),
+                            trial_request_id=res.get("trial_request_id"),
                         )
                     self.safe_ui_after(0, _deliver)
                 except Exception as e:
@@ -405,6 +432,8 @@ class ChatPage(BasePage):
         source_lanes: Optional[Dict[str, Any]] = None,
         query_text: Optional[str] = None,
         engineering_work_run: Optional[Dict[str,Any]] = None,
+        trial_request_id: Optional[str] = None,
+        artifact_receipt: Optional[Dict[str,Any]] = None,
     ):
         if self._page_closing or (self.controller is not None and getattr(self.controller, "_is_closing", False)):
             return
@@ -468,10 +497,19 @@ class ChatPage(BasePage):
                 font=("Segoe UI", 11),
             ).pack(anchor="w")
 
+        if sender=="Serapeum" and artifact_receipt:
+            relative=artifact_receipt.get("relative_path","")
+            names=", ".join(artifact_receipt.get("sha256",{}))
+            ctk.CTkLabel(bubble,text=f"Saved to {relative}\nFiles: {names}",wraplength=self._message_wrap(),
+                         justify="left",text_color=Theme.TEXT_MAIN).pack(anchor="w",padx=15,pady=6)
+            project=getattr(self.controller,"active_project_id",None)
+            ctk.CTkButton(bubble,text="Open saved files",
+                command=lambda r=relative,p=project:self._open_saved_output_folder(r,p)).pack(anchor="w",padx=15,pady=(0,8))
+
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
-            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+            for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
         elif sender == "Serapeum" and engineering_work_run:
             from src.application.services.engineering_dossier import can_draft_clarification
@@ -502,13 +540,9 @@ class ChatPage(BasePage):
                 font=("Segoe UI", 10),
             )
 
-            payload = {
-                "query": query_text or self._last_user_query,
-                "answer": text,
-                "answer_presentation": answer_presentation or {},
-                "candidate_fact_suggestions": candidate_fact_suggestions or [],
-                "source_lanes": source_lanes or {},
-            }
+            # Feedback refers to a captured project and request, not raw contents.
+            payload = {"project_id":getattr(self.controller,"active_project_id",None),
+                       "trial_request_id":trial_request_id}
 
             btn_up = ctk.CTkButton(
                 footer,
@@ -535,6 +569,29 @@ class ChatPage(BasePage):
 
         self._scroll_to_bottom()
 
+    def _open_saved_output_folder(self,relative,project_id):
+        if project_id!=getattr(self.controller,"active_project_id",None):
+            messagebox.showerror("Wrong project","Open the original project first.",parent=self)
+            return
+        try:
+            import os
+            from pathlib import Path
+            from src.application.services.project_intake import is_link
+            root=Path(self.controller.db.root_dir).resolve().parent
+            rel=Path(relative)
+            parts=rel.parts
+            if rel.is_absolute() or len(parts)!=2 or parts[0].casefold() not in ("working","deliverables") or any(p in (".","..") for p in parts):
+                raise ValueError("Output folder is outside the project output scope.")
+            folder=root/rel
+            if not folder.is_dir() or is_link(folder) or is_link(folder.parent) or folder.resolve().parent.parent!=root:
+                raise ValueError("Saved output folder is missing or unsafe.")
+            if hasattr(os,"startfile"):
+                os.startfile(str(folder))
+            else:
+                messagebox.showinfo("Saved files",str(folder),parent=self)
+        except (ValueError,OSError) as exc:
+            messagebox.showerror("Cannot open saved files",str(exc),parent=self)
+
     def _review_engineering_run(self,run,decision):
         project_id=getattr(self.controller,"active_project_id",None)
         if project_id!=run.get("project_id"):
@@ -554,6 +611,12 @@ class ChatPage(BasePage):
             elif journey=="U04":
                 from src.application.services.engineering_boq_workflow import review_boq_workflow
                 result=review_boq_workflow(self.controller.db,project_id,run["run_id"],decision,note,global_db=self.controller.global_db)
+            elif journey in ("U06","U07"):
+                from src.application.services.engineering_site_draft_workflow import review_site_draft
+                result=review_site_draft(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
+            elif journey=="SCOPE":
+                from src.application.services.engineering_scope_workflow import review_scope_workflow
+                result=review_scope_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
             elif journey=="U01":
                 from src.application.services.engineering_document_workflow import review_requirement_workflow
                 result=review_requirement_workflow(self.controller.db,self.controller.global_db,project_id,run["run_id"],decision,note)
@@ -576,9 +639,9 @@ class ChatPage(BasePage):
             root=Path(self.controller.db.root_dir)
             folder=(root.parent if project_output else root)/receipt["relative_path"]
             if clarification:
-                messagebox.showinfo("Clarification draft saved",f"Unissued draft, exact sources and evidence saved to:\n{folder/'clarification.txt'}",parent=parent or self)
+                messagebox.showinfo("Clarification draft saved",f"Unissued draft, exact sources and evidence saved to:\n{folder/'clarification.docx'}\nText and source register: {folder}",parent=parent or self)
             else:
-                messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as JSON and CSV to:\n{folder}",parent=parent or self)
+                messagebox.showinfo("Dossier exported",f"Review record (not construction approval) saved as Word, Excel, JSON and CSV to:\n{folder}",parent=parent or self)
         except Exception as exc:
             messagebox.showerror("Dossier not exported",str(exc),parent=parent or self)
 
@@ -716,6 +779,11 @@ class ChatPage(BasePage):
                     detail+="\nBefore: "+str(issue.get("before"))+" | After: "+str(issue.get("after"))
                 elif "project_value" in issue:
                     detail+=f"\nPotential conflict: project {issue['project_value']} {issue['unit']}; reference {issue['reference_value']} {issue['unit']}. Unresolved."
+            batch=run.get("batch_review") or {}
+            if batch:
+                detail+="\n"+batch["summary"]+"\nSeparate review workbook: "+batch["workbook"]["relative_path"]
+                for r in batch["rows"]:
+                    detail+=f'\nRow {r["boq_row"]} | {r["item"]} | {r["status"]}: '+(f'{r["measured_m2"]} vs {r["issued_m2"]} m²' if r["status"]=="PROPOSED" else r["reason"])
             comparison=run.get("project_source_review") or {}
             matches=[m for assertion in comparison.get("assertions",[]) for m in assertion.get("matches",[])]
             matches.sort(key=lambda m:m["relation"]!="POSSIBLE_DIFFERING_VALUE")
@@ -739,7 +807,7 @@ class ChatPage(BasePage):
                 button=ctk.CTkButton(box,text=text,state="disabled",command=command)
                 button.pack(anchor="w",padx=8,pady=5)
                 controls.append((button,permission))
-            if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05"):
+            if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
                 add_control("Export dossier","can_export",lambda r=run:self._export_engineering_dossier(r,parent=window))
                 add_control("Save draft to Working","can_save_working",lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window))
                 add_control("Save to Deliverables","can_save_deliverables",lambda r=run:self._export_engineering_dossier(r,project_output="Deliverables",parent=window))
@@ -756,7 +824,7 @@ class ChatPage(BasePage):
                 def review_and_check(action,r):
                     self._review_engineering_run(r,action)
                     request_check(r["run_id"])
-                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05") else "Approve stage quantity"
+                label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"
                 add_control(label,"can_approve",lambda r=run:review_and_check("APPROVE",r))
                 for label,action in (("Reject","REJECT"),("Request revision","REVISE")):
                     ctk.CTkButton(box,text=label,command=lambda a=action,r=run:review_and_check(a,r)).pack(side="left",padx=4,pady=6)
@@ -955,16 +1023,16 @@ class ChatPage(BasePage):
         )
 
     def capture_feedback(self, verdict: str, payload: Dict[str, Any], status_label, btn_up, btn_down):
-        event = {
-            "verdict": verdict,
-            "query": payload.get("query"),
-            "answer": payload.get("answer"),
-            "source_lanes": payload.get("source_lanes", {}),
-            "candidate_fact_suggestions": payload.get("candidate_fact_suggestions", []),
-            "answer_presentation": payload.get("answer_presentation", {}),
-        }
-        self.feedback_events.append(event)
-        status_label.configure(text="Feedback captured for follow-up fact review.")
+        from src.infra.telemetry.trial_events import try_record_event
+        project=payload.get("project_id")
+        request=payload.get("trial_request_id")
+        if not request or not project or project!=getattr(self.controller,"active_project_id",None):
+            status_label.configure(text="Feedback unavailable for this request.")
+            return
+        if not try_record_event(self.controller.db,project,"feedback",verdict,request_id=request):
+            status_label.configure(text="Feedback not saved; please retry.")
+            return
+        status_label.configure(text="Feedback saved locally.")
         btn_up.configure(state="disabled")
         btn_down.configure(state="disabled")
 

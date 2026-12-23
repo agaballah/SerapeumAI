@@ -84,7 +84,7 @@ def make_dimension_dxf(path: str) -> None:
     msp = doc.modelspace()
     msp.add_line((0, 0, 0), (10, 0, 0), dxfattribs={"layer": "BASE"})
     # linear_dim(p1, p2, def_point) — def_point is the text position.
-    msp.add_linear_dim((0, 0), (10, 0), (5, 2), dxfattribs={"layer": "DIM_LINEAR"})
+    msp.add_linear_dim(base=(5, 2), p1=(0, 0), p2=(10, 0), dxfattribs={"layer": "DIM_LINEAR"})
     # aligned_dim(p1, p2, distance) — distance is perpendicular offset.
     msp.add_aligned_dim((0, 0), (5, 5), 1.5, dxfattribs={"layer": "DIM_ALIGNED"})
     # radius_dim(center, hole_corner, leader_length).

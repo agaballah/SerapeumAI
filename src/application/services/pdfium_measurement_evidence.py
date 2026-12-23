@@ -10,7 +10,7 @@ import json
 from pypdf import PdfReader
 from src.application.services.pdfium_raw_vector_review import read_page
 from src.engine.extractors.pdf_written_anchor import (
-    DIMENSION, MAX_LABELS, MAX_WORDS, NTS, NO_SCALING, Hold, _box, _contains)
+    DIMENSION, MAX_LABELS, MAX_WORDS, NTS, NO_SCALING, NO_SCALE, Hold, _box, _contains)
 from src.engine.extractors.pdf_viewport_evidence import read_viewport_declarations
 from src.infra.persistence.original_archive import resolve_archive, sha256_file
 
@@ -102,7 +102,7 @@ def build_review_metadata(db, file_version_id, page_no):
                 all_text=text.get_text_range()
                 independent=page.extract_text() or ""
                 # Global scale prohibitions may never be silently bypassed.
-                match=NO_SCALING.search(all_text) or NO_SCALING.search(independent)
+                match=NO_SCALING.search(all_text) or NO_SCALING.search(independent) or NO_SCALE.search(all_text) or NO_SCALE.search(independent)
                 if match:
                     frame["scaling_restriction"]=match.group(0)
                 n=text.count_rects()
