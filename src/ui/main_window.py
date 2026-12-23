@@ -50,7 +50,7 @@ from src.ui.pages.project_explorer import ProjectExplorerPage
 from src.utils.hardening import safe_ui_command
 
 from src.ui.styles.theme import Theme
-from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, inspector_bounds, shell_copy
+from src.ui.workspace_navigation import ROUTES, KEY_ROUTES, inspector_bounds, shell_copy, managed_assistant_caption
 
 logger = logging.getLogger(__name__)
 
@@ -544,7 +544,10 @@ class MainApp(ctk.CTk):
         if self.inspector is not None:
             state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
             db = "Local project database" if self.db else "No project database mounted"
-            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nLocal assistant: {state}\nOptional: browse records, review sources or check processing.")
+            from src.infra.services.managed_runtime import session
+            active=session()
+            detail=("\n"+active.reason) if active is not None and not active.is_live() else ""
+            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nLocal assistant: {state}{detail}\nOptional: browse records, review sources or check processing.")
         self.btn_inspector.configure(fg_color=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
         desk = self.pages.get("dashboard")
         if desk:
@@ -601,6 +604,10 @@ class MainApp(ctk.CTk):
         anchor = "e" if self._shell_arabic else "w"
         self.workspace_title.configure(text=title, anchor=anchor)
         self.workspace_guide.configure(text=guide, anchor=anchor, justify="right" if self._shell_arabic else "left")
+        from src.infra.services.managed_runtime import session
+        active=session()
+        if active is not None:
+            project+="\n"+managed_assistant_caption(active.is_live(),active.reason,self._shell_arabic)
         self.workspace_caption.configure(text=project)
         self.workspace_language.configure(text="English" if self._shell_arabic else "العربية")
 
@@ -687,6 +694,7 @@ class MainApp(ctk.CTk):
 
         self._update_runtime_controls()
         self._refresh_inspector()
+        self._refresh_workspace_bar()
         logger.info("[MainApp] Runtime state %s - %s", status, message)
 
     def _apply_runtime_progress(self, payload):

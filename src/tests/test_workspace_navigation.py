@@ -23,3 +23,32 @@ def test_inspector_fits_client_area_independently_of_page_width():
         x,y,w,h=inspector_bounds(width,height,toolbar,scale)
         assert x >= 0 and y > toolbar and x+w < width and y+h < height
         assert w >= 260 and h >= 200
+
+
+def test_managed_assistant_status_visible_and_bilingual_no_model_settings(monkeypatch):
+    from types import SimpleNamespace
+    from src.ui.workspace_navigation import managed_assistant_caption
+    from src.ui.main_window import MainApp
+    from src.infra.services import managed_runtime
+    class Label:
+        def __init__(self): self.values={}
+        def configure(self,**kw):self.values.update(kw)
+    h=SimpleNamespace(_selected_page="chat",_shell_arabic=False,active_project_id="Test project",
+                      workspace_title=Label(),workspace_guide=Label(),workspace_caption=Label(),workspace_language=Label())
+    low="Not enough available RAM for the local assistant (5.0 GiB available; 11 GiB startup minimum)."
+    holder=SimpleNamespace(is_live=lambda:False,reason=low)
+    monkeypatch.setattr(managed_runtime,"_SESSION",holder)
+    MainApp._refresh_workspace_bar(h)
+    assert h.workspace_caption.values["text"]=="Test project\nReview mode: free RAM and restart"
+    assert h.workspace_guide.values["text"]==shell_copy("chat",False,"Test project")[1]
+    h._shell_arabic=True
+    MainApp._refresh_workspace_bar(h)
+    assert "حرّر الذاكرة وأعد التشغيل" in h.workspace_caption.values["text"]
+    holder.is_live=lambda:True
+    h._shell_arabic=False
+    MainApp._refresh_workspace_bar(h)
+    assert h.workspace_caption.values["text"]=="Test project\nLocal assistant ready"
+    assert managed_assistant_caption(False,"Offline asset missing.")=="Review mode: see Inspector"
+    monkeypatch.setattr(managed_runtime,"_SESSION",None)
+    MainApp._refresh_workspace_bar(h)
+    assert h.workspace_caption.values["text"]=="Test project"
