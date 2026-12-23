@@ -30,6 +30,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Gold manifest inventory failed' }
           python -m pytest -q src/tests/test_scope_evidence_integration.py src/tests/test_intake_coverage_wiring.py src/tests/test_gold_regression_hardening.py src/tests/test_dxf_extractor.py src/tests/test_project_intake_readiness.py src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py src/tests/test_filename_link_requalification.py src/tests/test_conflict_resolution_behavior.py src/tests/test_model_independent_sync.py
           if ($LASTEXITCODE -ne 0) { throw 'Engineer experience regression failed' }
+      - name: Verify actual pinned OCR binary with language-only data
+        shell: pwsh
+        run: |
+          $receipt=Get-Content -Raw docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json | ConvertFrom-Json
+          $setup=Join-Path $env:RUNNER_TEMP 'tesseract-556-ocr-preflight.exe'
+          $upstream='https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6'
+          curl.exe -fL --max-time 180 "$upstream/tesseract-ocr-w64-setup-5.5.6.20261219.exe" -o $setup
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $setup).Hash -ne $receipt.upstream_setup_sha256) { throw 'Pinned OCR setup unavailable or mismatched' }
+          $unpack=Join-Path $env:RUNNER_TEMP 'ocr-preflight-unpacked'
+          & 'C:\Program Files\7-Zip\7z.exe' x $setup "-o$unpack" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'OCR preflight unpack failed' }
+          $native=Join-Path $env:RUNNER_TEMP 'ocr-preflight-native'
+          $data=Join-Path $native 'tessdata'
+          New-Item -ItemType Directory -Force $data | Out-Null
+          foreach ($item in $receipt.native_files.PSObject.Properties) {
+            $file=Join-Path $unpack $item.Name
+            if ((Get-FileHash $file).Hash -ne $item.Value.sha256) { throw "OCR native component differs: $($item.Name)" }
+            Copy-Item -LiteralPath $file -Destination $native
+          }
+          $pins=@{'eng.traineddata'='7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'; 'ara.traineddata'='e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729'}
+          foreach ($name in $pins.Keys) {
+            $target=Join-Path $data $name
+            curl.exe -fL --max-time 90 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/$name" -o $target
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $target).Hash -ne $pins[$name]) { throw "OCR asset differs: $name" }
+          }
+          python tools/verify_configless_ocr.py "$native/tesseract.exe" $data "$env:SystemRoot/Fonts/arial.ttf"
+          if ($LASTEXITCODE -ne 0) { throw 'Configless OCR preflight failed' }
       - name: Validate native IFC instance dimensions against public publisher reports and restored database
         shell: pwsh
         run: |
@@ -71,7 +98,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) {
               $changed = git diff --name-only $env:BEFORE_SHA $env:HEAD_SHA
               if ($LASTEXITCODE -eq 0) {
-                $recheck = [bool]($changed | Where-Object { $_ -match '^src/engine/extractors/|^tools/verify_public_office_corpus\.py$|^benchmark/manifests/PUBLIC_CORPUS_|(^|/)(requirements[^/]*|pyproject\.toml|poetry\.lock)$' })
+                $recheck = [bool]($changed | Where-Object { $_ -match '^src/engine/extractors/(?!local_ocr\.py$)|^tools/verify_public_office_corpus\.py$|^benchmark/manifests/PUBLIC_CORPUS_|(^|/)(requirements[^/]*|pyproject\.toml|poetry\.lock)$' })
               }
             }
           }

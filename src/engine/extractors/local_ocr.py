@@ -8,6 +8,8 @@ import os
 import subprocess
 import csv
 import io
+import tempfile
+from pathlib import Path
 import pytesseract
 from src.infra.config.configuration_manager import get_config
 
@@ -41,6 +43,26 @@ def recognize(image, lang):
     return pytesseract.image_to_string(image, lang=lang, timeout=60).strip()
 
 
+def _recognize_text_and_regions(image, lang, timeout=60):
+    """Explicit Tesseract output flags; no optional tessdata/configs files."""
+    # pytesseract's multi-output helper appends the named "txt" config.
+    # Our minimal offline package contains language data, not config files;
+    # requesting TSV alone can therefore suppress the text renderer.
+    with tempfile.TemporaryDirectory(prefix="serapeum-ocr-") as tmp:
+        directory = Path(tmp)
+        source = directory / "input.png"
+        output = directory / "result"
+        image.save(source, format="PNG")
+        args = [pytesseract.pytesseract.tesseract_cmd, str(source), str(output),
+                "-l", lang, "-c", "tessedit_create_txt=1", "-c", "tessedit_create_tsv=1"]
+        options = {"capture_output": True, "timeout": timeout, "check": True}
+        if os.name == "nt":
+            options["creationflags"] = subprocess.CREATE_NO_WINDOW
+        subprocess.run(args, **options)
+        return (output.with_suffix(".txt").read_text(encoding="utf-8"),
+                output.with_suffix(".tsv").read_text(encoding="utf-8"))
+
+
 def recognize_evidence(image, lang):
     """Text + exact OCR pixel regions; never infer table cells or certified values."""
     coverage={"coordinate_space":"rendered_image_pixels_top_left",
@@ -50,7 +72,7 @@ def recognize_evidence(image, lang):
     try:
         # One hidden OCR invocation for text and regions. Avoid the unhidden
         # get_tesseract_version probe inside image_to_data and a second full OCR.
-        text, tsv = pytesseract.run_and_get_multiple_output(image, ["txt", "tsv"], lang=lang, timeout=60)
+        text, tsv = _recognize_text_and_regions(image, lang, timeout=60)
     except Exception as exc:
         text=recognize(image,lang)
         coverage.update({"status":"REGIONS_UNAVAILABLE","reason":str(exc)[:200]})

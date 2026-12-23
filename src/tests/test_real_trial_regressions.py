@@ -86,13 +86,17 @@ def test_ocr_text_and_word_regions_share_one_invocation(monkeypatch):
     from src.engine.extractors import local_ocr
     monkeypatch.setattr(local_ocr,'require_languages',lambda lang:None)
     calls=[]
-    def recognize(image, extensions, *, lang,timeout):
-        calls.append((extensions,lang,timeout))
-        return ['Door 900 mm\n','level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t10\t10\t12\t10\t96.5\tDoor\n']
-    monkeypatch.setattr(local_ocr.pytesseract,'run_and_get_multiple_output',recognize)
+    def recognize(args, **kwargs):
+        calls.append((args,kwargs))
+        output=Path(args[2])
+        output.with_suffix('.txt').write_text('Door 900 mm\n',encoding='utf-8')
+        output.with_suffix('.tsv').write_text('level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t10\t10\t12\t10\t96.5\tDoor\n',encoding='utf-8')
+    monkeypatch.setattr(local_ocr.subprocess,'run',recognize)
     text, regions=local_ocr.recognize_evidence(Image.new('RGB',(80,80)),'eng+ara')
     assert text=='Door 900 mm' and regions['words'][0]['bbox_px']==[10,10,22,20]
-    assert calls==[(['txt','tsv'],'eng+ara',60)]
+    assert len(calls)==1
+    assert calls[0][0][3:]==['-l','eng+ara','-c','tessedit_create_txt=1','-c','tessedit_create_tsv=1']
+    assert calls[0][1]['timeout']==60 and calls[0][1]['check'] is True
 
 
 def test_greeting_is_guidance_not_failed_source_query():
