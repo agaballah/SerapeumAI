@@ -1,0 +1,669 @@
+{
+  "scope": "One per-extension status, not a universal score. 95% is the target for independently enumerated required information; bounded matches are not complete engineering acceptance. Existing historical Gold is unchanged.",
+  "source_run": {
+    "windows_native": "51364115589",
+    "conclusion": "success",
+    "artifact_id": 17674969038,
+    "sha256": "91dd64d708937b935e11faa2db335773d370d10d40c269725d0080aa5cb9b4cf"
+  },
+  "operational_extension_routes": 31,
+  "operational_inputs": 50,
+  "measured_extension_types": 25,
+  "complete_engineering_acceptance": false,
+  "extensions": [
+    {
+      "extension": ".bmp",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.bmp",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ]
+    },
+    {
+      "extension": ".csv",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "design_loads.csv",
+          "metrics": {
+            "source_lines": {
+              "expected": 114,
+              "observed": 114,
+              "correct": 114,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_cells_via_retained_text": {
+              "expected": 639,
+              "observed": 639,
+              "correct": 639,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".dgn",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "345 native entity identities in reader metadata with typed and geometry observations; independent accuracy and per-entity evidence completeness pending.",
+      "metrics": []
+    },
+    {
+      "extension": ".doc",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "Legacy native DOC converted and extracted; independent complete original logical locations and conversion losses remain unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".docx",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "16323/16324 exact logical locations; chart textbox and visual content held.",
+      "metrics": []
+    },
+    {
+      "extension": ".dwg",
+      "operation_input_count": 5,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "5 source files operated and restored; paired independent properties/geometry tests exist; current comprehensive per-entity score pending.",
+      "metrics": []
+    },
+    {
+      "extension": ".dxf",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_DXF_FIRST_CHECKS.json",
+      "description": "Entity identities 62/62; vertices 44/44; nonzero curvature 6/6; no total quantity certification.",
+      "metrics": []
+    },
+    {
+      "extension": ".ifc",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_IFC_NATIVE_RETEST.json",
+      "description": "Independent publisher instance identities 2388/2388; direct dimensions 152/152; no general quantity certification.",
+      "metrics": []
+    },
+    {
+      "extension": ".jpeg",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "Comparison_of_Simlated_and_Measured.jpeg",
+          "correct": 3,
+          "expected": 8,
+          "recall_pct": 37.5,
+          "candidate_recovered": 2,
+          "candidate_union_recall_pct": 62.5,
+          "nonmatching_alternatives": 28
+        }
+      ]
+    },
+    {
+      "extension": ".jpg",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007v.jpg",
+          "correct": 7,
+          "expected": 10,
+          "recall_pct": 70.0,
+          "candidate_recovered": 2,
+          "candidate_union_recall_pct": 90.0,
+          "nonmatching_alternatives": 22
+        }
+      ]
+    },
+    {
+      "extension": ".json",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "results.json",
+          "metrics": {
+            "source_lines": {
+              "expected": 14,
+              "observed": 14,
+              "correct": 14,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 9,
+              "observed": 9,
+              "correct": 9,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".log",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "run.log",
+          "metrics": {
+            "source_lines": {
+              "expected": 2,
+              "observed": 2,
+              "correct": 2,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".md",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "project-readme.md",
+          "metrics": {
+            "source_lines": {
+              "expected": 3,
+              "observed": 3,
+              "correct": 3,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".mpp",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "4 source files operated/restored; raw derivative XML preserved in latest Windows source run, independent field score pending.",
+      "metrics": []
+    },
+    {
+      "extension": ".pdf",
+      "operation_input_count": 4,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
+      "source_receipt": "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
+      "description": "20/20 pages; native glyph inventory 47353 observed source glyphs; extra glyphs, per-page token misses, widget/measurement/geometry holds; PRC raw review separately qualified.",
+      "metrics": []
+    },
+    {
+      "extension": ".png",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.png",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ]
+    },
+    {
+      "extension": ".ppt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "Legacy native PPT converted and extracted; independent complete original logical locations and conversion losses remain unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".pptx",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "590/590 logical regions and 69/69 notes; visual chart/geometry content held.",
+      "metrics": []
+    },
+    {
+      "extension": ".rvt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "OPERATION_ONLY",
+      "source_receipt": "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+      "description": "1 native model operated/restored; independent category count tests exist, materials and semantics unqualified.",
+      "metrics": []
+    },
+    {
+      "extension": ".tif",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007a.tif",
+          "correct": 9,
+          "expected": 10,
+          "recall_pct": 90.0,
+          "candidate_recovered": 1,
+          "candidate_union_recall_pct": 100.0,
+          "nonmatching_alternatives": 16
+        }
+      ]
+    },
+    {
+      "extension": ".tiff",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "00007a.tiff",
+          "correct": 9,
+          "expected": 10,
+          "recall_pct": 90.0,
+          "candidate_recovered": 1,
+          "candidate_union_recall_pct": 100.0,
+          "nonmatching_alternatives": 16
+        }
+      ]
+    },
+    {
+      "extension": ".tsv",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "door_area.tsv",
+          "metrics": {
+            "source_lines": {
+              "expected": 5,
+              "observed": 5,
+              "correct": 5,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_cells_via_retained_text": {
+              "expected": 7,
+              "observed": 7,
+              "correct": 7,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".txt",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "solver_notes.txt",
+          "metrics": {
+            "source_lines": {
+              "expected": 215,
+              "observed": 215,
+              "correct": 215,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".webp",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BELOW_TARGET_UNVERIFIED",
+      "source_receipt": "PUBLIC_CORPUS_OCR_ANCHORS_CANDIDATE_RETEST.json",
+      "description": "Baseline selected-label recall below 95%; candidate union independent anchors recover additional labels, but competing alternatives unverified; no certified precision.",
+      "metrics": [
+        {
+          "file": "annual_end_use_comparison.webp",
+          "correct": 14,
+          "expected": 28,
+          "recall_pct": 50.0,
+          "candidate_recovered": 11,
+          "candidate_union_recall_pct": 89.29,
+          "nonmatching_alternatives": 75
+        }
+      ]
+    },
+    {
+      "extension": ".xer",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "PredecessorCalendar.xer",
+          "metrics": {
+            "source_rows": {
+              "expected": 24,
+              "observed": 24,
+              "correct": 24,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_fields": {
+              "expected": 384,
+              "observed": 384,
+              "correct": 384,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "SuccessorCalendar.xer",
+          "metrics": {
+            "source_rows": {
+              "expected": 24,
+              "observed": 24,
+              "correct": 24,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "source_fields": {
+              "expected": 384,
+              "observed": 384,
+              "correct": 384,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".xls",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "Legacy 499/499 coordinates; typed/scalar equality 497/499, two raw date serials equivalent; formula/cache distinction and graphics not qualified.",
+      "metrics": []
+    },
+    {
+      "extension": ".xlsm",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "OOXML source-cell identities 7677/7677 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".xlsx",
+      "operation_input_count": 2,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+      "description": "OOXML source-cell identities 131714/131714 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+      "metrics": []
+    },
+    {
+      "extension": ".xml",
+      "operation_input_count": 3,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "calendar-calendars.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 1040,
+              "observed": 1040,
+              "correct": 1040,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "task-durations.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 32368,
+              "observed": 32368,
+              "correct": 32368,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        },
+        {
+          "file": "task-links.xml",
+          "metrics": {
+            "complete_source_xml_elements_and_values": {
+              "expected": 5048,
+              "observed": 5048,
+              "correct": 5048,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "top_level_sections": {
+              "expected": 74,
+              "observed": 74,
+              "correct": 74,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".yaml",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "project.yaml",
+          "metrics": {
+            "source_lines": {
+              "expected": 334,
+              "observed": 334,
+              "correct": 334,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 58,
+              "observed": 58,
+              "correct": 58,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "extension": ".yml",
+      "operation_input_count": 1,
+      "operation_raw_data_present": true,
+      "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
+      "source_receipt": "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json",
+      "description": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+      "metrics": [
+        {
+          "file": "national_baseline.yml",
+          "metrics": {
+            "source_lines": {
+              "expected": 104,
+              "observed": 104,
+              "correct": 104,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            },
+            "scalar_paths_via_retained_text": {
+              "expected": 41,
+              "observed": 41,
+              "correct": 41,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

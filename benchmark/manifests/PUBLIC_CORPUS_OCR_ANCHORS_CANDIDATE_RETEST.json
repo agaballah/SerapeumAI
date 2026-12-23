@@ -1,0 +1,5459 @@
+{
+  "scope": "Manually transcribed visible selected labels; limited OCR anchor recall only; exact numeric token comparison; candidate union not accepted accuracy, alternatives may conflict; no full OCR accuracy or drawing geometry claims.",
+  "results": [
+    {
+      "file": "00007a.tif",
+      "extension": ".tif",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "correct": 9,
+      "expected": 10,
+      "recall_pct": 90.0,
+      "candidate_recovered": 1,
+      "candidate_union_recall_pct": 100.0,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 16,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe oo L",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS eee",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "be Yo) Cay",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "py L",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "NORTH ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "so I iu of",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "xO os! Ss",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WEST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WEST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Mes, On",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "LY oF we",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "SECTION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "SECTION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\u00a2O 4",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Yes 8, Xp On, ae kg %& Ws",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe ps ee oe We ss ae fey)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS |",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe SS OF ows we) pe Koes",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "STAIR SECTION DETAIL ne",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "STAIR SECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "STAIR SECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Yay",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ry e\u00e9 \u00abo> KJ pe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "z 2 \u0645\u200e 2 = ya 0 GH O a \u0644\u200e \u062d\u0645\u200e \u0639\u0645\u200e 0 \u0627\u0643\u200e oY > \u0643\u062f + 2 03 tu =",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "wie? 294 | eh \u00a9) \u2014Zz A<s",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "KENDALL COUNTY EDITH FARNSWORTH HOUSE PLANO",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "S Vy RS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "4 (igh) % \u2018ot XG va A",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        }
+      ]
+    },
+    {
+      "file": "00007v.jpg",
+      "extension": ".jpg",
+      "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "correct": 7,
+      "expected": 10,
+      "recall_pct": 70.0,
+      "candidate_recovered": 2,
+      "candidate_union_recall_pct": 90.0,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 22,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Ay op BE py",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe ape Cy",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "big 8,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "RS gv",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "[NORTH ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "Zz 28 Zz gs Gr Ba zo zs",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "Ox 23 Zin Pa Z< 25 ao ne 29",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Von,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "mie eo ow",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION,",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Sg \u201ctangs",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "on oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST REVADON",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WEST REVADON",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WEST REVATION",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Hey, \u201cYang",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ae Ca",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "SECTION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "(GUEST BATHROOM ELEVATIONS",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "et ye oo > fo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ge hoe > 3 We 3\u00b0",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": ")SIARSECHONDEAL",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "STAIRSECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "STAIR SECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "we xP",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "Fa 5 2 |& 2",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "we OF",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "SENOALL COUNTY PANO. w Ba Ss \u00b0 = = 3 = 2) Zz a <= \u00e9 x = fay w",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "SASH HINOMSNYWS Hilda",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "EDITH FARNSWORTH HOUSE |",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "X%. Ve, %",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "extension": ".png",
+      "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "candidate_recovered": 11,
+      "candidate_union_recall_pct": 89.29,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 75,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\u201c yes) of et pee wet we aA ew? oO? ex we cot Vx oo yo pe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "&",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ia",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu O",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "JO 8s\n2\t1\t5\t0\t0\t0\t1701\t533\t165\t109\t-1\t\n3\t1\t5\t1\t0\t0\t1701\t533\t166\t109\t-1\t\n4\t1\t5\t1\t1\t0\t1701\t533\t165\t109\t-1\t\n5\t1\t5\t1\t1\t1\t1701\t533\t64\t55\t79.496674\tAn\n5\t1\t5\t1\t1\t2\t1762\t569\t104\t73\t41.762703\tNua,\n2\t1\t6\t0\t0\t0\t558\t637\t59\t57\t-1\t\n3\t1\t6\t1\t0\t0\t558\t637\t59\t57\t-1\t\n4\t1\t6\t1\t1\t0\t558\t637\t59\t57\t-1\t\n5\t1\t6\t1\t1\t1\t558\t637\t59\t57\t67.178848\tS\n2\t1\t7\t0\t0\t0\t680\t577\t142\t98\t-1\t\n3\t1\t7\t1\t0\t0\t680\t577\t142\t98\t-1\t\n4\t1\t7\t1\t1\t0\t680\t577\t142\t98\t-1\t\n5\t1\t7\t1\t1\t1\t680\t577\t142\t98\t36.796970\t\u201cC09,\n2\t1\t8\t0\t0\t0\t506\t761\t42\t43\t-1\t\n3\t1\t8\t1\t0\t0\t506\t761\t42\t43\t-1\t\n4\t1\t8\t1\t1\t0\t506\t761\t42\t43\t-1\t\n5\t1\t8\t1\t1\t1\t506\t761\t42\t43\t66.620056\t&\n2\t1\t9\t0\t0\t0\t612\t746\t117\t88\t-1\t\n3\t1\t9\t1\t0\t0\t612\t746\t117\t88\t-1\t\n4\t1\t9\t1\t1\t0\t612\t746\t117\t88\t-1\t\n5\t1\t9\t1\t1\t1\t612\t746\t48\t52\t66.211533\tSO,\n5\t1\t9\t1\t1\t2\t657\t776\t72\t58\t57.259125\tCo\n2\t1\t10\t0\t0\t0\t460\t822\t50\t49\t-1\t\n3\t1\t10\t1\t0\t0\t460\t822\t50\t49\t-1\t\n4\t1\t10\t1\t1\t0\t460\t822\t50\t49\t-1\t\n5\t1\t10\t1\t1\t1\t460\t822\t50\t49\t39.067589\toe\n2\t1\t11\t0\t0\t0\t1870\t624\t402\t255\t-1\t\n3\t1\t11\t1\t0\t0\t1870\t624\t404\t255\t-1\t\n4\t1\t11\t1\t1\t0\t1870\t624\t402\t255\t-1\t\n5\t1\t11\t1\t1\t1\t1870\t624\t179\t129\t25.245811\tCay\n5\t1\t11\t1\t1\t2\t2067\t740\t205\t139\t26.377045\t08\n2\t1\t12\t0\t0\t0\t962\t858\t95\t64\t-1\t\n3\t1\t12\t1\t0\t0\t962\t858\t95\t64\t-1\t\n4\t1\t12\t1\t1\t0\t962\t858\t95\t64\t-1\t\n5\t1\t12\t1\t1\t1\t962\t858\t95\t64\t20.431099\t*209\n2\t1\t13\t0\t0\t0\t1091\t935\t31\t28\t-1\t\n3\t1\t13\t1\t0\t0\t1091\t935\t31\t28\t-1\t\n4\t1\t13\t1\t1\t0\t1091\t935\t31\t28\t-1\t\n5\t1\t13\t1\t1\t1\t1091\t935\t31\t28\t29.963562\t4\n2\t1\t14\t0\t0\t0\t2351\t902\t64\t56\t-1\t\n3\t1\t14\t1\t0\t0\t2351\t902\t64\t56\t-1\t\n4\t1\t14\t1\t1\t0\t2351\t902\t64\t56\t-1\t\n5\t1\t14\t1\t1\t1\t2351\t902\t64\t56\t44.311317\tey\n2\t1\t15\t0\t0\t0\t521\t911\t116\t82\t-1\t\n3\t1\t15\t1\t0\t0\t521\t911\t116\t82\t-1\t\n4\t1\t15\t1\t1\t0\t521\t911\t116\t82\t-1\t\n5\t1\t15\t1\t1\t1\t521\t911\t116\t82\t33.911072\tCoo,\n2\t1\t16\t0\t0\t0\t426\t1070\t119\t82\t-1\t\n3\t1\t16\t1\t0\t0\t426\t1070\t119\t82\t-1\t\n4\t1\t16\t1\t1\t0\t426\t1070\t119\t82\t-1\t\n5\t1\t16\t1\t1\t1\t426\t1070\t119\t82\t13.075790\t%00,\n2\t1\t17\t0\t0\t0\t2434\t952\t382\t234\t-1\t\n3\t1\t17\t1\t0\t0\t2434\t952\t382\t234\t-1\t\n4\t1\t17\t1\t1\t0\t2434\t952\t382\t234\t-1\t\n5\t1\t17\t1\t1\t1\t2434\t952\t48\t47\t63.565178\tky\n5\t1\t17\t1\t1\t2\t2494\t987\t176\t119\t31.318146\tPeng.\n5\t1\t17\t1\t1\t3\t2663\t1052\t41\t77\t17.999023\teS\n5\t1\t17\t1\t1\t4\t2706\t1107\t110\t79\t57.827362\tOn,\n2\t1\t18\t0\t0\t0\t333\t1227\t120\t85\t-1\t\n3\t1\t18\t1\t0\t0\t333\t1227\t120\t85\t-1\t\n4\t1\t18\t1\t1\t0\t333\t1227\t120\t85\t-1\t\n5\t1\t18\t1\t1\t1\t333\t1227\t120\t85\t59.511101\t\u201cC00,\n2\t1\t19\t0\t0\t0\t2573\t1316\t56\t38\t-1\t\n3\t1\t19\t1\t0\t0\t2573\t1316\t56\t38\t-1\t\n4\t1\t19\t1\t1\t0\t2573\t1316\t56\t38\t-1\t\n5\t1\t19\t1\t1\t1\t2573\t1316\t56\t38\t71.260834\tOo.\n2\t1\t20\t0\t0\t0\t2944\t1250\t216\t142\t-1\t\n3\t1\t20\t1\t0\t0\t2944\t1250\t216\t142\t-1\t\n4\t1\t20\t1\t1\t0\t2944\t1250\t216\t142\t-1\t\n5\t1\t20\t1\t1\t1\t2944\t1250\t103\t80\t46.318588\tLap.\n5\t1\t20\t1\t1\t2\t3038\t1305\t122\t87\t35.158852\tMeng\n2\t1\t21\t0\t0\t0\t1101\t1414\t74\t51\t-1\t\n3\t1\t21\t1\t0\t0\t1101\t1414\t74\t51\t-1\t\n4\t1\t21\t1\t1\t0\t1101\t1414\t74\t51\t-1\t\n5\t1\t21\t1\t1\t1\t1101\t1414\t74\t51\t70.480103\t*l5\n2\t1\t22\t0\t0\t0\t1179\t1455\t59\t41\t-1\t\n3\t1\t22\t1\t0\t0\t1179\t1455\t59\t41\t-1\t\n4\t1\t22\t1\t1\t0\t1179\t1455\t59\t41\t-1\t\n5\t1\t22\t1\t1\t1\t1179\t1455\t59\t41\t19.561874\t22\n2\t1\t23\t0\t0\t0\t1220\t1490\t16\t16\t-1\t\n3\t1\t23\t1\t0\t0\t1220\t1490\t16\t16\t-1\t\n4\t1\t23\t1\t1\t0\t1220\t1490\t16\t16\t-1\t\n5\t1\t23\t1\t1\t1\t1220\t1490\t16\t16\t44.368645\t\u00b0\n2\t1\t24\t0\t0\t0\t3273\t1432\t90\t82\t-1\t\n3\t1\t24\t1\t0\t0\t3273\t1432\t90\t82\t-1\t\n4\t1\t24\t1\t1\t0\t3273\t1432\t90\t82\t-1\t\n5\t1\t24\t1\t1\t1\t3273\t1436\t50\t50\t61.127720\tve\n5\t1\t24\t1\t1\t2\t3315\t1432\t48\t82\t0.000000\tYr)\n2\t1\t25\t0\t0\t0\t313\t1633\t281\t41\t-1\t\n3\t1\t25\t1\t0\t0\t313\t1633\t281\t41\t-1\t\n4\t1\t25\t1\t1\t0\t313\t1633\t281\t41\t-1\t\n5\t1\t25\t1\t1\t1\t313\t1633\t156\t41\t96.752449\tHeating\n5\t1\t25\t1\t1\t2\t488\t1633\t106\t39\t96.129021\t(Gas)\n2\t1\t26\t0\t0\t0\t1425\t1662\t90\t48\t-1\t\n3\t1\t26\t1\t0\t0\t1425\t1662\t90\t48\t-1\t\n4\t1\t26\t1\t1\t0\t1425\t1662\t90\t48\t-1\t\n5\t1\t26\t1\t1\t1\t1425\t1662\t38\t28\t0.000000\toO\n5\t1\t26\t1\t1\t2\t1470\t1681\t45\t29\t0.000000\t>0\n2\t1\t27\t0\t0\t0\t1497\t1703\t31\t28\t-1\t\n3\t1\t27\t1\t0\t0\t1497\t1703\t31\t28\t-1\t\n4\t1\t27\t1\t1\t0\t1497\t1703\t31\t28\t-1\t\n5\t1\t27\t1\t1\t1\t1497\t1703\t31\t28\t38.401169\t<J\n2\t1\t28\t0\t0\t0\t645\t1826\t284\t41\t-1\t\n3\t1\t28\t1\t0\t0\t645\t1826\t284\t41\t-1\t\n4\t1\t28\t1\t1\t0\t645\t1826\t284\t41\t-1\t\n5\t1\t28\t1\t1\t1\t645\t1826\t152\t41\t96.775177\tCooling\n5\t1\t28\t1\t1\t2\t816\t1826\t113\t39\t96.781120\t(Elec)\n2\t1\t29\t0\t0\t0\t3531\t1801\t96\t65\t-1\t\n3\t1\t29\t1\t0\t0\t3531\t1801\t96\t65\t-1\t\n4\t1\t29\t1\t1\t0\t3531\t1801\t96\t65\t-1\t\n5\t1\t29\t1\t1\t1\t3531\t1801\t96\t65\t17.538742\t295",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ke ow or",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "[um] A6seug",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "% ics)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "2409,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee ak",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "009,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee AO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "we ge",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ww eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "a\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "1\u00b0)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gle 2\u00b0\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+15.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ee x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.3%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "8",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "s",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S asl",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201cO Oo. \u00b0",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "? ec",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-1.0%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "3s",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "as",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201clo 60 %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ele xv",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "BS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201c$6 ae %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Jo oO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "6",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Bs gle x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oo oo?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "<) wy %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "%s @ oY",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oO a",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "eee gw?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "2 Y so)",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "& & &",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "O x S",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo Ee) yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "% 2 %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "1S S, S$",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< S) SS",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo or of",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%, % 2 2,",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "7 iF % ZS,",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Ext. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< SS) ay",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe op? yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Equipment",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S) SI",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "aw?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Fans",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "ew or?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Pumps",
+              "match": true
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "O y",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "@ oY",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "DHW (Gas)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ey",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        }
+      ]
+    },
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "extension": ".jpeg",
+      "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "correct": 3,
+      "expected": 8,
+      "recall_pct": 37.5,
+      "candidate_recovered": 2,
+      "candidate_union_recall_pct": 62.5,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 28,
+      "anchors": [
+        {
+          "anchor": "plot_title",
+          "expected": "Normal Probability Plot",
+          "reference_bbox_px": [
+            565,
+            0,
+            685,
+            14
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "ONT FTOURERY FS",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "Normal Prooability Plot",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Normal Prooability Plot",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "&",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "legend_standard",
+          "expected": "Standard",
+          "reference_bbox_px": [
+            309,
+            226,
+            373,
+            242
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "Standard",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Standard",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Se Vey",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "legend_symmetry",
+          "expected": "symmetry",
+          "reference_bbox_px": [
+            309,
+            242,
+            375,
+            259
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "symmetry",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "symmetry",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "ves or",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "aes 2a",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "legend_error",
+          "expected": "10% error",
+          "reference_bbox_px": [
+            309,
+            258,
+            378,
+            274
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "109",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "10% error",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "or s",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "2",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "7p,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\\ e@ oh",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "reference_bbox_px": [
+            270,
+            199,
+            325,
+            222
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "FP \u0645\u0645\u0645\u200e",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "R* =0.802",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "R? 20.802)",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "89",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "cag",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "right_y",
+          "expected": "Frequency",
+          "reference_bbox_px": [
+            398,
+            118,
+            423,
+            183
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "8 5 3 2 \u00a9",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "= \u00ab",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Frequency",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "Aouenbai4",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "Frequency",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "reference_bbox_px": [
+            142,
+            300,
+            280,
+            317
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "Simulated [W m7?)\u200f \u0648\u0646",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "a Simulated [W m~\u2018]",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "a Simulated [W m~*}",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201chy, Yay ny D3,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "aN w ge oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "reference_bbox_px": [
+            510,
+            299,
+            758,
+            317
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "measured - simulated difference [ % ]",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "measured \u2014 simulated difference [ % ]",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "measured \u2014 simulated difference [ % ]",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "4",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Se, %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "joy e ee we vr we",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 5
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.bmp",
+      "extension": ".bmp",
+      "source_sha256": "7aa8ae2d88a137cb5ac852233e0ada5943b004ce21ac4455609d4d21b06d207d",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "candidate_recovered": 11,
+      "candidate_union_recall_pct": 89.29,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 75,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\u201c yes) of et pee wet we aA ew? oO? ex we cot Vx oo yo pe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "&",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ia",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu O",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "JO 8s\n2\t1\t5\t0\t0\t0\t1701\t533\t165\t109\t-1\t\n3\t1\t5\t1\t0\t0\t1701\t533\t166\t109\t-1\t\n4\t1\t5\t1\t1\t0\t1701\t533\t165\t109\t-1\t\n5\t1\t5\t1\t1\t1\t1701\t533\t64\t55\t79.496674\tAn\n5\t1\t5\t1\t1\t2\t1762\t569\t104\t73\t41.762703\tNua,\n2\t1\t6\t0\t0\t0\t558\t637\t59\t57\t-1\t\n3\t1\t6\t1\t0\t0\t558\t637\t59\t57\t-1\t\n4\t1\t6\t1\t1\t0\t558\t637\t59\t57\t-1\t\n5\t1\t6\t1\t1\t1\t558\t637\t59\t57\t67.178848\tS\n2\t1\t7\t0\t0\t0\t680\t577\t142\t98\t-1\t\n3\t1\t7\t1\t0\t0\t680\t577\t142\t98\t-1\t\n4\t1\t7\t1\t1\t0\t680\t577\t142\t98\t-1\t\n5\t1\t7\t1\t1\t1\t680\t577\t142\t98\t36.796970\t\u201cC09,\n2\t1\t8\t0\t0\t0\t506\t761\t42\t43\t-1\t\n3\t1\t8\t1\t0\t0\t506\t761\t42\t43\t-1\t\n4\t1\t8\t1\t1\t0\t506\t761\t42\t43\t-1\t\n5\t1\t8\t1\t1\t1\t506\t761\t42\t43\t66.620056\t&\n2\t1\t9\t0\t0\t0\t612\t746\t117\t88\t-1\t\n3\t1\t9\t1\t0\t0\t612\t746\t117\t88\t-1\t\n4\t1\t9\t1\t1\t0\t612\t746\t117\t88\t-1\t\n5\t1\t9\t1\t1\t1\t612\t746\t48\t52\t66.211533\tSO,\n5\t1\t9\t1\t1\t2\t657\t776\t72\t58\t57.259125\tCo\n2\t1\t10\t0\t0\t0\t460\t822\t50\t49\t-1\t\n3\t1\t10\t1\t0\t0\t460\t822\t50\t49\t-1\t\n4\t1\t10\t1\t1\t0\t460\t822\t50\t49\t-1\t\n5\t1\t10\t1\t1\t1\t460\t822\t50\t49\t39.067589\toe\n2\t1\t11\t0\t0\t0\t1870\t624\t402\t255\t-1\t\n3\t1\t11\t1\t0\t0\t1870\t624\t404\t255\t-1\t\n4\t1\t11\t1\t1\t0\t1870\t624\t402\t255\t-1\t\n5\t1\t11\t1\t1\t1\t1870\t624\t179\t129\t25.245811\tCay\n5\t1\t11\t1\t1\t2\t2067\t740\t205\t139\t26.377045\t08\n2\t1\t12\t0\t0\t0\t962\t858\t95\t64\t-1\t\n3\t1\t12\t1\t0\t0\t962\t858\t95\t64\t-1\t\n4\t1\t12\t1\t1\t0\t962\t858\t95\t64\t-1\t\n5\t1\t12\t1\t1\t1\t962\t858\t95\t64\t20.431099\t*209\n2\t1\t13\t0\t0\t0\t1091\t935\t31\t28\t-1\t\n3\t1\t13\t1\t0\t0\t1091\t935\t31\t28\t-1\t\n4\t1\t13\t1\t1\t0\t1091\t935\t31\t28\t-1\t\n5\t1\t13\t1\t1\t1\t1091\t935\t31\t28\t29.963562\t4\n2\t1\t14\t0\t0\t0\t2351\t902\t64\t56\t-1\t\n3\t1\t14\t1\t0\t0\t2351\t902\t64\t56\t-1\t\n4\t1\t14\t1\t1\t0\t2351\t902\t64\t56\t-1\t\n5\t1\t14\t1\t1\t1\t2351\t902\t64\t56\t44.311317\tey\n2\t1\t15\t0\t0\t0\t521\t911\t116\t82\t-1\t\n3\t1\t15\t1\t0\t0\t521\t911\t116\t82\t-1\t\n4\t1\t15\t1\t1\t0\t521\t911\t116\t82\t-1\t\n5\t1\t15\t1\t1\t1\t521\t911\t116\t82\t33.911072\tCoo,\n2\t1\t16\t0\t0\t0\t426\t1070\t119\t82\t-1\t\n3\t1\t16\t1\t0\t0\t426\t1070\t119\t82\t-1\t\n4\t1\t16\t1\t1\t0\t426\t1070\t119\t82\t-1\t\n5\t1\t16\t1\t1\t1\t426\t1070\t119\t82\t13.075790\t%00,\n2\t1\t17\t0\t0\t0\t2434\t952\t382\t234\t-1\t\n3\t1\t17\t1\t0\t0\t2434\t952\t382\t234\t-1\t\n4\t1\t17\t1\t1\t0\t2434\t952\t382\t234\t-1\t\n5\t1\t17\t1\t1\t1\t2434\t952\t48\t47\t63.565178\tky\n5\t1\t17\t1\t1\t2\t2494\t987\t176\t119\t31.318146\tPeng.\n5\t1\t17\t1\t1\t3\t2663\t1052\t41\t77\t17.999023\teS\n5\t1\t17\t1\t1\t4\t2706\t1107\t110\t79\t57.827362\tOn,\n2\t1\t18\t0\t0\t0\t333\t1227\t120\t85\t-1\t\n3\t1\t18\t1\t0\t0\t333\t1227\t120\t85\t-1\t\n4\t1\t18\t1\t1\t0\t333\t1227\t120\t85\t-1\t\n5\t1\t18\t1\t1\t1\t333\t1227\t120\t85\t59.511101\t\u201cC00,\n2\t1\t19\t0\t0\t0\t2573\t1316\t56\t38\t-1\t\n3\t1\t19\t1\t0\t0\t2573\t1316\t56\t38\t-1\t\n4\t1\t19\t1\t1\t0\t2573\t1316\t56\t38\t-1\t\n5\t1\t19\t1\t1\t1\t2573\t1316\t56\t38\t71.260834\tOo.\n2\t1\t20\t0\t0\t0\t2944\t1250\t216\t142\t-1\t\n3\t1\t20\t1\t0\t0\t2944\t1250\t216\t142\t-1\t\n4\t1\t20\t1\t1\t0\t2944\t1250\t216\t142\t-1\t\n5\t1\t20\t1\t1\t1\t2944\t1250\t103\t80\t46.318588\tLap.\n5\t1\t20\t1\t1\t2\t3038\t1305\t122\t87\t35.158852\tMeng\n2\t1\t21\t0\t0\t0\t1101\t1414\t74\t51\t-1\t\n3\t1\t21\t1\t0\t0\t1101\t1414\t74\t51\t-1\t\n4\t1\t21\t1\t1\t0\t1101\t1414\t74\t51\t-1\t\n5\t1\t21\t1\t1\t1\t1101\t1414\t74\t51\t70.480103\t*l5\n2\t1\t22\t0\t0\t0\t1179\t1455\t59\t41\t-1\t\n3\t1\t22\t1\t0\t0\t1179\t1455\t59\t41\t-1\t\n4\t1\t22\t1\t1\t0\t1179\t1455\t59\t41\t-1\t\n5\t1\t22\t1\t1\t1\t1179\t1455\t59\t41\t19.561874\t22\n2\t1\t23\t0\t0\t0\t1220\t1490\t16\t16\t-1\t\n3\t1\t23\t1\t0\t0\t1220\t1490\t16\t16\t-1\t\n4\t1\t23\t1\t1\t0\t1220\t1490\t16\t16\t-1\t\n5\t1\t23\t1\t1\t1\t1220\t1490\t16\t16\t44.368645\t\u00b0\n2\t1\t24\t0\t0\t0\t3273\t1432\t90\t82\t-1\t\n3\t1\t24\t1\t0\t0\t3273\t1432\t90\t82\t-1\t\n4\t1\t24\t1\t1\t0\t3273\t1432\t90\t82\t-1\t\n5\t1\t24\t1\t1\t1\t3273\t1436\t50\t50\t61.127720\tve\n5\t1\t24\t1\t1\t2\t3315\t1432\t48\t82\t0.000000\tYr)\n2\t1\t25\t0\t0\t0\t313\t1633\t281\t41\t-1\t\n3\t1\t25\t1\t0\t0\t313\t1633\t281\t41\t-1\t\n4\t1\t25\t1\t1\t0\t313\t1633\t281\t41\t-1\t\n5\t1\t25\t1\t1\t1\t313\t1633\t156\t41\t96.752449\tHeating\n5\t1\t25\t1\t1\t2\t488\t1633\t106\t39\t96.129021\t(Gas)\n2\t1\t26\t0\t0\t0\t1425\t1662\t90\t48\t-1\t\n3\t1\t26\t1\t0\t0\t1425\t1662\t90\t48\t-1\t\n4\t1\t26\t1\t1\t0\t1425\t1662\t90\t48\t-1\t\n5\t1\t26\t1\t1\t1\t1425\t1662\t38\t28\t0.000000\toO\n5\t1\t26\t1\t1\t2\t1470\t1681\t45\t29\t0.000000\t>0\n2\t1\t27\t0\t0\t0\t1497\t1703\t31\t28\t-1\t\n3\t1\t27\t1\t0\t0\t1497\t1703\t31\t28\t-1\t\n4\t1\t27\t1\t1\t0\t1497\t1703\t31\t28\t-1\t\n5\t1\t27\t1\t1\t1\t1497\t1703\t31\t28\t38.401169\t<J\n2\t1\t28\t0\t0\t0\t645\t1826\t284\t41\t-1\t\n3\t1\t28\t1\t0\t0\t645\t1826\t284\t41\t-1\t\n4\t1\t28\t1\t1\t0\t645\t1826\t284\t41\t-1\t\n5\t1\t28\t1\t1\t1\t645\t1826\t152\t41\t96.775177\tCooling\n5\t1\t28\t1\t1\t2\t816\t1826\t113\t39\t96.781120\t(Elec)\n2\t1\t29\t0\t0\t0\t3531\t1801\t96\t65\t-1\t\n3\t1\t29\t1\t0\t0\t3531\t1801\t96\t65\t-1\t\n4\t1\t29\t1\t1\t0\t3531\t1801\t96\t65\t-1\t\n5\t1\t29\t1\t1\t1\t3531\t1801\t96\t65\t17.538742\t295",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ke ow or",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "[um] A6seug",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "% ics)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "2409,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee ak",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "009,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee AO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "we ge",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ww eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "a\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "1\u00b0)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gle 2\u00b0\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+15.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ee x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.3%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "8",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "s",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S asl",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201cO Oo. \u00b0",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "? ec",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-1.0%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "3s",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "as",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201clo 60 %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ele xv",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "BS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201c$6 ae %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Jo oO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "6",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Bs gle x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oo oo?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "<) wy %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "%s @ oY",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oO a",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "eee gw?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "2 Y so)",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "& & &",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "O x S",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo Ee) yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "% 2 %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "1S S, S$",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< S) SS",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo or of",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%, % 2 2,",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "7 iF % ZS,",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Ext. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< SS) ay",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe op? yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Equipment",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S) SI",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "aw?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Fans",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "ew or?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Pumps",
+              "match": true
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "O y",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "@ oY",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "DHW (Gas)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ey",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.webp",
+      "extension": ".webp",
+      "source_sha256": "dd0085020a81138e2762b7873f559470d2f42aed2897491ac70b266b60d6381a",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "candidate_recovered": 11,
+      "candidate_union_recall_pct": 89.29,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 75,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\u201c yes) of et pee wet we aA ew? oO? ex we cot Vx oo yo pe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "E+",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "&",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ia",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "OpenBSE",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "wu O",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "om",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "JO 8s\n2\t1\t5\t0\t0\t0\t1701\t533\t165\t109\t-1\t\n3\t1\t5\t1\t0\t0\t1701\t533\t166\t109\t-1\t\n4\t1\t5\t1\t1\t0\t1701\t533\t165\t109\t-1\t\n5\t1\t5\t1\t1\t1\t1701\t533\t64\t55\t79.496674\tAn\n5\t1\t5\t1\t1\t2\t1762\t569\t104\t73\t41.762703\tNua,\n2\t1\t6\t0\t0\t0\t558\t637\t59\t57\t-1\t\n3\t1\t6\t1\t0\t0\t558\t637\t59\t57\t-1\t\n4\t1\t6\t1\t1\t0\t558\t637\t59\t57\t-1\t\n5\t1\t6\t1\t1\t1\t558\t637\t59\t57\t67.178848\tS\n2\t1\t7\t0\t0\t0\t680\t577\t142\t98\t-1\t\n3\t1\t7\t1\t0\t0\t680\t577\t142\t98\t-1\t\n4\t1\t7\t1\t1\t0\t680\t577\t142\t98\t-1\t\n5\t1\t7\t1\t1\t1\t680\t577\t142\t98\t36.796970\t\u201cC09,\n2\t1\t8\t0\t0\t0\t506\t761\t42\t43\t-1\t\n3\t1\t8\t1\t0\t0\t506\t761\t42\t43\t-1\t\n4\t1\t8\t1\t1\t0\t506\t761\t42\t43\t-1\t\n5\t1\t8\t1\t1\t1\t506\t761\t42\t43\t66.620056\t&\n2\t1\t9\t0\t0\t0\t612\t746\t117\t88\t-1\t\n3\t1\t9\t1\t0\t0\t612\t746\t117\t88\t-1\t\n4\t1\t9\t1\t1\t0\t612\t746\t117\t88\t-1\t\n5\t1\t9\t1\t1\t1\t612\t746\t48\t52\t66.211533\tSO,\n5\t1\t9\t1\t1\t2\t657\t776\t72\t58\t57.259125\tCo\n2\t1\t10\t0\t0\t0\t460\t822\t50\t49\t-1\t\n3\t1\t10\t1\t0\t0\t460\t822\t50\t49\t-1\t\n4\t1\t10\t1\t1\t0\t460\t822\t50\t49\t-1\t\n5\t1\t10\t1\t1\t1\t460\t822\t50\t49\t39.067589\toe\n2\t1\t11\t0\t0\t0\t1870\t624\t402\t255\t-1\t\n3\t1\t11\t1\t0\t0\t1870\t624\t404\t255\t-1\t\n4\t1\t11\t1\t1\t0\t1870\t624\t402\t255\t-1\t\n5\t1\t11\t1\t1\t1\t1870\t624\t179\t129\t25.245811\tCay\n5\t1\t11\t1\t1\t2\t2067\t740\t205\t139\t26.377045\t08\n2\t1\t12\t0\t0\t0\t962\t858\t95\t64\t-1\t\n3\t1\t12\t1\t0\t0\t962\t858\t95\t64\t-1\t\n4\t1\t12\t1\t1\t0\t962\t858\t95\t64\t-1\t\n5\t1\t12\t1\t1\t1\t962\t858\t95\t64\t20.431099\t*209\n2\t1\t13\t0\t0\t0\t1091\t935\t31\t28\t-1\t\n3\t1\t13\t1\t0\t0\t1091\t935\t31\t28\t-1\t\n4\t1\t13\t1\t1\t0\t1091\t935\t31\t28\t-1\t\n5\t1\t13\t1\t1\t1\t1091\t935\t31\t28\t29.963562\t4\n2\t1\t14\t0\t0\t0\t2351\t902\t64\t56\t-1\t\n3\t1\t14\t1\t0\t0\t2351\t902\t64\t56\t-1\t\n4\t1\t14\t1\t1\t0\t2351\t902\t64\t56\t-1\t\n5\t1\t14\t1\t1\t1\t2351\t902\t64\t56\t44.311317\tey\n2\t1\t15\t0\t0\t0\t521\t911\t116\t82\t-1\t\n3\t1\t15\t1\t0\t0\t521\t911\t116\t82\t-1\t\n4\t1\t15\t1\t1\t0\t521\t911\t116\t82\t-1\t\n5\t1\t15\t1\t1\t1\t521\t911\t116\t82\t33.911072\tCoo,\n2\t1\t16\t0\t0\t0\t426\t1070\t119\t82\t-1\t\n3\t1\t16\t1\t0\t0\t426\t1070\t119\t82\t-1\t\n4\t1\t16\t1\t1\t0\t426\t1070\t119\t82\t-1\t\n5\t1\t16\t1\t1\t1\t426\t1070\t119\t82\t13.075790\t%00,\n2\t1\t17\t0\t0\t0\t2434\t952\t382\t234\t-1\t\n3\t1\t17\t1\t0\t0\t2434\t952\t382\t234\t-1\t\n4\t1\t17\t1\t1\t0\t2434\t952\t382\t234\t-1\t\n5\t1\t17\t1\t1\t1\t2434\t952\t48\t47\t63.565178\tky\n5\t1\t17\t1\t1\t2\t2494\t987\t176\t119\t31.318146\tPeng.\n5\t1\t17\t1\t1\t3\t2663\t1052\t41\t77\t17.999023\teS\n5\t1\t17\t1\t1\t4\t2706\t1107\t110\t79\t57.827362\tOn,\n2\t1\t18\t0\t0\t0\t333\t1227\t120\t85\t-1\t\n3\t1\t18\t1\t0\t0\t333\t1227\t120\t85\t-1\t\n4\t1\t18\t1\t1\t0\t333\t1227\t120\t85\t-1\t\n5\t1\t18\t1\t1\t1\t333\t1227\t120\t85\t59.511101\t\u201cC00,\n2\t1\t19\t0\t0\t0\t2573\t1316\t56\t38\t-1\t\n3\t1\t19\t1\t0\t0\t2573\t1316\t56\t38\t-1\t\n4\t1\t19\t1\t1\t0\t2573\t1316\t56\t38\t-1\t\n5\t1\t19\t1\t1\t1\t2573\t1316\t56\t38\t71.260834\tOo.\n2\t1\t20\t0\t0\t0\t2944\t1250\t216\t142\t-1\t\n3\t1\t20\t1\t0\t0\t2944\t1250\t216\t142\t-1\t\n4\t1\t20\t1\t1\t0\t2944\t1250\t216\t142\t-1\t\n5\t1\t20\t1\t1\t1\t2944\t1250\t103\t80\t46.318588\tLap.\n5\t1\t20\t1\t1\t2\t3038\t1305\t122\t87\t35.158852\tMeng\n2\t1\t21\t0\t0\t0\t1101\t1414\t74\t51\t-1\t\n3\t1\t21\t1\t0\t0\t1101\t1414\t74\t51\t-1\t\n4\t1\t21\t1\t1\t0\t1101\t1414\t74\t51\t-1\t\n5\t1\t21\t1\t1\t1\t1101\t1414\t74\t51\t70.480103\t*l5\n2\t1\t22\t0\t0\t0\t1179\t1455\t59\t41\t-1\t\n3\t1\t22\t1\t0\t0\t1179\t1455\t59\t41\t-1\t\n4\t1\t22\t1\t1\t0\t1179\t1455\t59\t41\t-1\t\n5\t1\t22\t1\t1\t1\t1179\t1455\t59\t41\t19.561874\t22\n2\t1\t23\t0\t0\t0\t1220\t1490\t16\t16\t-1\t\n3\t1\t23\t1\t0\t0\t1220\t1490\t16\t16\t-1\t\n4\t1\t23\t1\t1\t0\t1220\t1490\t16\t16\t-1\t\n5\t1\t23\t1\t1\t1\t1220\t1490\t16\t16\t44.368645\t\u00b0\n2\t1\t24\t0\t0\t0\t3273\t1432\t90\t82\t-1\t\n3\t1\t24\t1\t0\t0\t3273\t1432\t90\t82\t-1\t\n4\t1\t24\t1\t1\t0\t3273\t1432\t90\t82\t-1\t\n5\t1\t24\t1\t1\t1\t3273\t1436\t50\t50\t61.127720\tve\n5\t1\t24\t1\t1\t2\t3315\t1432\t48\t82\t0.000000\tYr)\n2\t1\t25\t0\t0\t0\t313\t1633\t281\t41\t-1\t\n3\t1\t25\t1\t0\t0\t313\t1633\t281\t41\t-1\t\n4\t1\t25\t1\t1\t0\t313\t1633\t281\t41\t-1\t\n5\t1\t25\t1\t1\t1\t313\t1633\t156\t41\t96.752449\tHeating\n5\t1\t25\t1\t1\t2\t488\t1633\t106\t39\t96.129021\t(Gas)\n2\t1\t26\t0\t0\t0\t1425\t1662\t90\t48\t-1\t\n3\t1\t26\t1\t0\t0\t1425\t1662\t90\t48\t-1\t\n4\t1\t26\t1\t1\t0\t1425\t1662\t90\t48\t-1\t\n5\t1\t26\t1\t1\t1\t1425\t1662\t38\t28\t0.000000\toO\n5\t1\t26\t1\t1\t2\t1470\t1681\t45\t29\t0.000000\t>0\n2\t1\t27\t0\t0\t0\t1497\t1703\t31\t28\t-1\t\n3\t1\t27\t1\t0\t0\t1497\t1703\t31\t28\t-1\t\n4\t1\t27\t1\t1\t0\t1497\t1703\t31\t28\t-1\t\n5\t1\t27\t1\t1\t1\t1497\t1703\t31\t28\t38.401169\t<J\n2\t1\t28\t0\t0\t0\t645\t1826\t284\t41\t-1\t\n3\t1\t28\t1\t0\t0\t645\t1826\t284\t41\t-1\t\n4\t1\t28\t1\t1\t0\t645\t1826\t284\t41\t-1\t\n5\t1\t28\t1\t1\t1\t645\t1826\t152\t41\t96.775177\tCooling\n5\t1\t28\t1\t1\t2\t816\t1826\t113\t39\t96.781120\t(Elec)\n2\t1\t29\t0\t0\t0\t3531\t1801\t96\t65\t-1\t\n3\t1\t29\t1\t0\t0\t3531\t1801\t96\t65\t-1\t\n4\t1\t29\t1\t1\t0\t3531\t1801\t96\t65\t-1\t\n5\t1\t29\t1\t1\t1\t3531\t1801\t96\t65\t17.538742\t295",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ke ow or",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "[um] A6seug",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "Energy [kWh]",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "% ics)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "140000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "2409,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee ak",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "120000",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "009,",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "100000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gee AO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "80000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "we ge",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "60000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ww eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "40000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "20000",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "a\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "1\u00b0)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+200.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "gle 2\u00b0\"",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+15.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ee x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.3%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "8",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "s",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S asl",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-0.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "PS",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201cO Oo. \u00b0",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "? ec",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "-1.0%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "3s",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "x",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+12.6%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "as",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201clo 60 %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ele xv",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+46.2%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "se",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "BS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "\u201c$6 ae %",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Jo oO",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "+198.5%",
+              "match": true
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "a",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "SS",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "6",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Bs gle x?",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oo oo?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "<) wy %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "%s @ oY",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oO a",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "eee gw?",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "2 Y so)",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "& & &",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "O x S",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo Ee) yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "% 2 %",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "1S S, S$",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< S) SS",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "yo or of",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%, % 2 2,",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "7 iF % ZS,",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Ext. Lighting",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "< SS) ay",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe op? yr",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "%",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Int. Equipment",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "S) SI",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "aw?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Fans",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "eo",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "ew or?",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Pumps",
+              "match": true
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "oe",
+              "match": false
+            },
+            {
+              "angle": 90,
+              "psm": 11,
+              "observed": "O y",
+              "match": false
+            },
+            {
+              "angle": -90,
+              "psm": 11,
+              "observed": "@ oY",
+              "match": false
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "DHW (Gas)",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "Ey",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 4
+        }
+      ]
+    },
+    {
+      "file": "00007a.tiff",
+      "extension": ".tiff",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "correct": 9,
+      "expected": 10,
+      "recall_pct": 90.0,
+      "candidate_recovered": 1,
+      "candidate_union_recall_pct": 100.0,
+      "candidate_union_is_not_certified": true,
+      "nonmatching_alternatives": 16,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE PLAN",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe oo L",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS eee",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WARDROBE DETAILS",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "be Yo) Cay",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "py L",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "NORTH ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "NORTH ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "so I iu of",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "EAST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "xO os! Ss",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST ELEVATION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "WEST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "WEST ELEVATION",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Mes, On",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "LY oF we",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "SECTION",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "SECTION",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "\u00a2O 4",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "GUEST BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Yes 8, Xp On, ae kg %& Ws",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe ps ee oe We ss ae fey)",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS |",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "MASTER BATHROOM ELEVATIONS",
+              "match": true
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "oe SS OF ows we) pe Koes",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 1
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "STAIR SECTION DETAIL ne",
+          "match": true,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "STAIR SECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "STAIR SECTION DETAIL",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "Yay",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "ry e\u00e9 \u00abo> KJ pe",
+              "match": false
+            }
+          ],
+          "candidate_recovered": false,
+          "competing_nonmatching_candidates": 2
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "z 2 \u0645\u200e 2 = ya 0 GH O a \u0644\u200e \u062d\u0645\u200e \u0639\u0645\u200e 0 \u0627\u0643\u200e oY > \u0643\u062f + 2 03 tu =",
+          "match": false,
+          "alternatives": [
+            {
+              "angle": 0,
+              "psm": 11,
+              "observed": "wie? 294 | eh \u00a9) \u2014Zz A<s",
+              "match": false
+            },
+            {
+              "angle": 0,
+              "psm": 3,
+              "observed": "KENDALL COUNTY EDITH FARNSWORTH HOUSE PLANO",
+              "match": true
+            },
+            {
+              "angle": -30,
+              "psm": 11,
+              "observed": "S Vy RS",
+              "match": false
+            },
+            {
+              "angle": 30,
+              "psm": 11,
+              "observed": "4 (igh) % \u2018ot XG va A",
+              "match": false
+            }
+          ],
+          "candidate_recovered": true,
+          "competing_nonmatching_candidates": 3
+        }
+      ]
+    }
+  ]
+}

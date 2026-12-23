@@ -14,7 +14,7 @@ class ImageExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.1.0"
+        return "1.2.0"
 
     @property
     def supported_extensions(self):
@@ -39,10 +39,16 @@ class ImageExtractor(BaseExtractor):
                     except Exception as exc:
                         quality="OCR_REQUIRED"
                         holds.append({"page":n,"reason":str(exc)})
+                    candidates=None
+                    if regions is not None:
+                        try:
+                            candidates=local_ocr.recognize_image_candidates(frame.convert("RGB"),lang)
+                        except Exception as exc:
+                            candidates={"status":"UNAVAILABLE","reason":str(exc)[:200],"passes":[]}
                     records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,
-                                    "format":fmt,"mode":frame.mode,"ocr_regions":regions}},
+                                    "format":fmt,"mode":frame.mode,"ocr_regions":regions,"ocr_candidates":candidates}},
                         "provenance":{"source":"image_extractor","page":n}})
             return ExtractionResult(records=records,metadata={"page_count":len(records),
                 "char_count":sum(len(r["data"]["text_content"]) for r in records),"partial":bool(holds),

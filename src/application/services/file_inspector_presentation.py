@@ -714,6 +714,16 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     meta={**meta,"pdf_written_anchor_evidence":{**anchors,"labels":labels[:12],
                           "inspector_preview_labels":min(len(labels),12)}}
 
+                ocr_candidates=meta.get("ocr_candidates")
+                if isinstance(ocr_candidates,dict):
+                    passes=ocr_candidates.get("passes",[])
+                    total=sum(len(p.get("words",[])) for p in passes)
+                    raw.append(f"Supplemental OCR: {total} unverified word observations across {len(passes)} passes. "
+                               "May disagree with the primary OCR; not facts or measured dimensions.")
+                    meta={**meta,"ocr_candidates":{**ocr_candidates,
+                          "passes":[{**p,"word_count":len(p.get("words",[])),
+                                     "words":p.get("words",[])[:12]} for p in passes],
+                          "inspector_preview_only":True}}
                 if page_no is not None: location=label
                 raw.extend([f"--- {label} | {meta.get('evidence_quality','UNCLASSIFIED')} ---",
                             str(row["text_content"] or ""),json.dumps(meta,indent=2,ensure_ascii=False),""])

@@ -20,16 +20,37 @@ def main():
   name=r['file'];ext=r['extension']
   if ext not in ('.png','.jpg','.jpeg','.bmp','.tif','.tiff','.webp'):continue
   q=next(q for q in a.work.glob('project_'+r['expected_sha256'][:12]+'_'+ext[1:]+'_*') if not q.name.endswith('__original'))
-  con=sqlite3.connect(next(q.rglob('*.sqlite3')));m=json.loads(con.execute('select metadata_json from pdf_pages').fetchone()[0])['ocr_regions'];con.close()
+  con=sqlite3.connect(next(q.rglob('*.sqlite3')));meta=json.loads(con.execute('select metadata_json from pdf_pages').fetchone()[0]);m=meta['ocr_regions'];con.close()
   anchors,base= (CHART,(1800,900)) if 'annual_end' in name else (SCATTER,(800,317)) if ext=='.jpeg' else (DRAWING,(1024,683))
   result=[]
   for key,expected,box in anchors:
    x0,y0,x1,y1=box;fx,fy=m['width']/base[0],m['height']/base[1];x0,x1=x0*fx,x1*fx;y0,y1=y0*fy,y1*fy
-   words=[]
-   for w in m['words']:
-    x,y,X,Y=w['bbox_px'];cx,cy=(x+X)/2,(y+Y)/2
-    if x0<=cx<=x1 and y0<=cy<=y1:words.append(w['text'])
-   actual=' '.join(words);result.append({'anchor':key,'expected':expected,'reference_bbox_px':box,'reference_dimensions':base,'observed':actual,'match':norm(expected) in norm(actual)})
-  matches=sum(x['match'] for x in result);results.append({'file':name,'extension':ext,'source_sha256':r['expected_sha256'],'correct':matches,'expected':len(result),'recall_pct':round(matches*100/len(result),2),'anchors':result})
- a.output.write_text(json.dumps({'scope':'Manually transcribed visible selected labels; limited OCR anchor recall only; no full OCR accuracy or drawing geometry claims.','results':results},indent=2)+'\n')
+   def observe(words):
+    found=[]
+    for w in words:
+     x,y,X,Y=w['bbox_px'];cx,cy=(x+X)/2,(y+Y)/2
+     if x0<=cx<=x1 and y0<=cy<=y1:found.append(w['text'])
+    return ' '.join(found),found
+   def match(text,words):
+    # A numeric label or percentage must be a complete recognized token,
+    # never a substring (e.g. 0 inside 140000).
+    if re.fullmatch(r'[+-]?\d+(?:\.\d+)?%?',expected):
+     return any(norm(expected)==norm(w) for w in words)
+    return norm(expected) in norm(text)
+   actual,words=observe(m['words'])
+   alternatives=[]
+   for candidate in (meta.get('ocr_candidates') or {}).get('passes',[]):
+    observed,tokens=observe(candidate.get('words',[]))
+    if observed:
+     alternatives.append({'angle':candidate['angle_degrees'],'psm':candidate['psm'],'observed':observed,'match':match(observed,tokens)})
+   matched=match(actual,words)
+   result.append({'anchor':key,'expected':expected,'reference_bbox_px':box,'reference_dimensions':base,'observed':actual,'match':matched,
+                  'alternatives':alternatives,'candidate_recovered':not matched and any(x['match'] for x in alternatives),
+                  'competing_nonmatching_candidates':sum(not x['match'] for x in alternatives)})
+  matches=sum(x['match'] for x in result)
+  recovered=sum(x['candidate_recovered'] for x in result)
+  results.append({'file':name,'extension':ext,'source_sha256':r['expected_sha256'],'correct':matches,'expected':len(result),'recall_pct':round(matches*100/len(result),2),'candidate_recovered':recovered,
+                  'candidate_union_recall_pct':round((matches+recovered)*100/len(result),2),'candidate_union_is_not_certified':True,
+                  'nonmatching_alternatives':sum(x['competing_nonmatching_candidates'] for x in result),'anchors':result})
+ a.output.write_text(json.dumps({'scope':'Manually transcribed visible selected labels; limited OCR anchor recall only; exact numeric token comparison; candidate union not accepted accuracy, alternatives may conflict; no full OCR accuracy or drawing geometry claims.','results':results},indent=2)+'\n')
 if __name__=='__main__':main()
