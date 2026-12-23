@@ -88,6 +88,13 @@ def test_stage_source_integrity_and_exact_member_copy(tmp_path,monkeypatch):
     assert stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)==dest
     assert not (dest/"unnecessary.exe").exists()
     assert managed.verify_payload(dest)
+    # Large selected-profile build staging may explicitly hard-link the
+    # verified model to avoid redundant multi-GB copies; default stays copied.
+    import os
+    linked=tmp_path/"linked-stage"
+    assert stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",linked,link_model=True)==linked
+    assert os.path.samefile(root/managed.MODEL_NAME,linked/managed.MODEL_NAME)
+    assert managed.verify_payload(linked)
     with pytest.raises(ValueError,match="absent"):
         stager.stage(runtime,root/managed.MODEL_NAME,root/"llama-LICENSE",root/"qwen-LICENSE",dest)
 

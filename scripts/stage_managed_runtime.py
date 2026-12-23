@@ -1,5 +1,6 @@
 """Stage only exact, previously used internal runtime/model assets; no downloads."""
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -11,7 +12,7 @@ from src.infra.services.managed_runtime import (
 )
 
 
-def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",quantization_notice=None):
+def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",quantization_notice=None,link_model=False):
     runtime_zip,model,llama_license,model_license,dest=map(Path,(runtime_zip,model,llama_license,model_license,dest))
     if dest.exists():
         raise ValueError("Choose an absent staging directory.")
@@ -40,7 +41,12 @@ def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",
                     raise ValueError("Exact runtime member missing or duplicated: "+name)
                 with archive.open(members[0]) as source,(dest/name).open("xb") as output:
                     shutil.copyfileobj(source,output)
-        shutil.copy2(model,dest/selected["name"])
+        if link_model:
+            # Build-only same-volume hard link avoids a second multi-GB copy.
+            # Fail explicitly if linking is unavailable; do not silently copy.
+            os.link(model,dest/selected["name"])
+        else:
+            shutil.copy2(model,dest/selected["name"])
         for name,path in notices.items():shutil.copy2(path,dest/name)
         verify_payload(dest)
         return dest
@@ -55,6 +61,7 @@ if __name__=="__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--profile",choices=("legacy","qwen35-9b"),default="legacy")
     parser.add_argument("--quantization-notice",type=Path)
+    parser.add_argument("--link-model",action="store_true",help="Build-only exact same-volume model hard link")
     args=parser.parse_args()
-    result=stage(args.runtime_zip,args.model,args.llama_license,args.model_license,args.dest,profile=args.profile,quantization_notice=args.quantization_notice)
+    result=stage(args.runtime_zip,args.model,args.llama_license,args.model_license,args.dest,profile=args.profile,quantization_notice=args.quantization_notice,link_model=args.link_model)
     print(f"Matched pinned runtime/model and source licenses: {result.name}; internal candidate only.")

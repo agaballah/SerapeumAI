@@ -253,6 +253,20 @@ jobs:
             successor-rvt-metadata-operation/operation-results.json
           retention-days: 3
           if-no-files-found: warn
+      - name: Verify large external companion model setup transport without building the app
+        if: contains(github.event.head_commit.message, '[external-model-setup]')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force external-model-evidence | Out-Null
+          & scripts/test_external_model_setup.ps1 -Evidence "external-model-evidence/transport.json"
+          if ($LASTEXITCODE -ne 0) { throw 'External model setup transport failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[external-model-setup]')
+        with:
+          name: external-model-setup-evidence-only
+          path: external-model-evidence/
+          retention-days: 3
+          if-no-files-found: warn
       - name: Stage pinned RVT and MPP delivery companions without building the app
         if: contains(github.event.head_commit.message, '[native-delivery-stage]')
         shell: pwsh

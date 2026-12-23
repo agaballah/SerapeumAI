@@ -14,6 +14,17 @@ Unicode true
 !ifndef PACKAGE_TAG
   !error "Pass PACKAGE_TAG to isolate the candidate version."
 !endif
+!ifdef EXTERNAL_MODEL_NAME
+  !ifndef LOCAL_RUNTIME_STAGE
+    !error "External model requires app-owned runtime."
+  !endif
+  !ifndef EXTERNAL_MODEL_SHA256
+    !error "External model requires exact SHA-256."
+  !endif
+  !ifndef EXTERNAL_MODEL_BYTES
+    !error "External model requires exact byte count."
+  !endif
+!endif
 
 Name "SerapeumAI Offline Setup (branch candidate)"
 OutFile "${OUTPUT_EXE}"
@@ -29,10 +40,14 @@ SetCompressor /SOLID lzma
 !endif
 ShowInstDetails show
 !define MUI_ABORTWARNING
+!ifdef EXTERNAL_MODEL_NAME
+!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI, local CPU runtime and supplied offline model. Keep the model file beside this setup executable after extracting the delivery bundle. Setup verifies and copies it automatically. No internet, external provider or account."
+!else
 !ifdef LOCAL_RUNTIME_STAGE
 !define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI and its verified app-local CPU runtime and internal candidate model without internet. Python is included. OCR installs Tesseract and Arabic/English data only in this app folder. No external provider, account or project changes."
 !else
 !define MUI_WELCOMEPAGE_TEXT "Installs the SerapeumAI application locally without internet. Python is already included in the app. Optional OCR installs Tesseract and Arabic/English data only in this app folder. No shared system settings or project files are changed."
+!endif
 !endif
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
@@ -55,6 +70,21 @@ Section "SerapeumAI desktop application" SEC_APP
   SetErrorLevel 3
   Abort
   app_install_ok:
+!ifdef EXTERNAL_MODEL_NAME
+  ; NSIS's 2 GiB embedded payload limit is smaller than the selected 9B
+  ; GGUF. Verify and copy an exact offline companion before writing the app.
+  ; Missing, changed, or uncopyable data must never lead to a partial EXE.
+  DetailPrint "Verifying the supplied model and copying it locally; this can take several minutes."
+  InitPluginsDir
+  File /oname=$PLUGINSDIR\copy_external_model.ps1 "${__FILEDIR__}\copy_external_model.ps1"
+  nsExec::ExecToLog `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\copy_external_model.ps1" -Source "$EXEDIR\${EXTERNAL_MODEL_NAME}" -Destination "$INSTDIR\managed_runtime\${EXTERNAL_MODEL_NAME}" -ExpectedSha256 "${EXTERNAL_MODEL_SHA256}" -ExpectedBytes "${EXTERNAL_MODEL_BYTES}"`
+  Pop $0
+  StrCmp $0 "0" external_model_ok
+    MessageBox MB_ICONSTOP "The supplied model is missing, changed, or could not be copied. Extract the whole offline bundle and check available disk space." /SD IDOK
+    SetErrorLevel 4
+    Abort
+  external_model_ok:
+!endif
   SetOutPath "$INSTDIR"
   File /r "${APP_STAGE}\*"
   WriteUninstaller "$INSTDIR\Uninstall-SerapeumAI.exe"
@@ -67,7 +97,11 @@ SectionEnd
 Section "App-owned offline CPU runtime (internal candidate)" SEC_RUNTIME
   SectionIn RO
   SetOutPath "$INSTDIR\managed_runtime"
+!ifdef EXTERNAL_MODEL_NAME
+  File /r /x "*.gguf" "${LOCAL_RUNTIME_STAGE}\*"
+!else
   File /r "${LOCAL_RUNTIME_STAGE}\*"
+!endif
   ; Persistent requirement marker remains even if an asset is removed.
   FileOpen $0 "$INSTDIR\managed-runtime.required" w
   FileWrite $0 "Pinned offline candidate; model development deferred.$\r$\n"

@@ -28,7 +28,9 @@ installed_ifc_gui=(os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and bool(
 assert not installed_ifc_gui or (not managed_gui and os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and os.environ.get("SERAPEUM_PUBLIC_IFC_GUI"))
 # Installed IFC fixture uses app-local OCR, but holds the model outside the app
 # for its independent persistence/recovery proof, just like the no-model lane.
-installed_png_ocr=managed_gui or installed_ifc_gui
+installed_native_gui=(bool(os.environ.get("SERAPEUM_NATIVE_GUI_FIXTURES") or os.environ.get("SERAPEUM_MPP_GUI_FIXTURES")) and (root/"managed-runtime.required").is_file())
+assert not installed_native_gui or not managed_gui
+installed_png_ocr=managed_gui or installed_ifc_gui or installed_native_gui
 if installed_png_ocr:
     # The final kit uses the selected pinned profile; historical kits retain
     # their exact legacy model. Never silently test a different asset.
@@ -888,6 +890,8 @@ def inspect_native_gui_db(db):
                 return None
             info=json.loads(row[4])
             assert info["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",info
+            if installed_native_gui:
+                assert (info.get("reader_diagnostics") or {}).get("process_isolation")=="WINDOWS_APPCONTAINER",info
             expected=hashlib.sha256((native_fixtures/fixture).read_bytes()).hexdigest()
             assert expected==row[1]==hashlib.sha256(path.read_bytes()).hexdigest()
             assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
@@ -960,6 +964,8 @@ def inspect_schedule_gui_db(db):
             assert hashlib.sha256((db.parent/row[2]).read_bytes()).hexdigest()==expected
             if name.endswith(".mpp"):
                 assert info["source_kind"]=="MPP_DERIVATIVE"
+                if installed_native_gui:
+                    assert info.get("process_isolation")=="WINDOWS_APPCONTAINER",info
                 assert hashlib.sha256((db.parent/info["derivative_archive_relpath"]).read_bytes()).hexdigest()==info["derivative_sha256"]
             else:
                 assert info["source_kind"]=="MSPDI_SOURCE"
@@ -1064,6 +1070,9 @@ def exercise_exact_inspector_gui(proc,main,db,cycle):
                     assert conn.execute("SELECT COUNT(*) FROM extraction_runs WHERE file_version_id=?",(digest,)).fetchone()[0]==1
                 if tag=="public_ifc":
                     assert row[1]=="SUCCESS"
+                    if installed_ifc_gui:
+                        meta=conn.execute("SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
+                        assert json.loads(meta[0]).get("ifc_process_isolation")=="WINDOWS_APPCONTAINER"
                     rows=conn.execute("""SELECT element_id,lower(entity_type),spatial_container_id FROM ifc_elements
                                          WHERE file_version_id=? AND lower(entity_type) IN
                                          ('ifcdoor','ifcwindow','ifcwallstandardcase')""",(digest,)).fetchall()

@@ -262,7 +262,7 @@ jobs:
             curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/d9006465af6fc714af653e381fbfa55ead5af84b/Qwen3.5-9B-Q4_K_M.gguf' -o $model
             if ($LASTEXITCODE -ne 0) { throw 'Pinned internal model unavailable' }
           }
-          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/qwen35-9b-candidate/qwen-LICENSE staging-runtime --profile qwen35-9b --quantization-notice packaging/third_party/qwen35-9b-candidate/quantization-README.md
+          py -3.12 scripts/stage_managed_runtime.py $zip $model packaging/third_party/managed-runtime-candidate/llama-LICENSE packaging/third_party/qwen35-9b-candidate/qwen-LICENSE staging-runtime --profile qwen35-9b --quantization-notice packaging/third_party/qwen35-9b-candidate/quantization-README.md --link-model
           if ($LASTEXITCODE -ne 0) { throw 'Exact runtime staging failed' }
       - name: Stage, install and verify the exact candidate notices
         if: env.DISTRIBUTION_AUDIT != 'true'
@@ -282,7 +282,13 @@ jobs:
           if (!(Test-Path $nsis)) { choco install nsis --version 3.11 --yes --no-progress; if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' } }
           $setup=Join-Path $env:RUNNER_TEMP 'serapeum-ocr-notices-hosted-only.exe'
           $nsisArgs=@("/DAPP_STAGE=$app","/DOCR_STAGE=$ocr","/DOUTPUT_EXE=$setup","/DPACKAGE_TAG=ocr-notice-test")
-          if ($env:COMBINED_MANAGED -eq 'true') { $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path) }
+          if ($env:COMBINED_MANAGED -eq 'true') {
+            $model=Join-Path $env:RUNNER_TEMP $env:SERAPEUM_EXPECT_MANAGED_MODEL
+            $sha='cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13'
+            if ((Get-FileHash $model).Hash -ne $sha) { throw 'Exact offline companion model missing/changed' }
+            $nsisArgs+=("/DLOCAL_RUNTIME_STAGE="+(Resolve-Path staging-runtime).Path)
+            $nsisArgs+=("/DEXTERNAL_MODEL_NAME="+$env:SERAPEUM_EXPECT_MANAGED_MODEL,"/DEXTERNAL_MODEL_SHA256=$sha","/DEXTERNAL_MODEL_BYTES="+(Get-Item $model).Length)
+          }
           & $nsis @nsisArgs packaging/SerapeumAI_Offline_Setup.nsi
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $setup)) { throw 'Hosted installer build failed' }
           $dest=Join-Path $env:RUNNER_TEMP 'serapeum-pdf-ocr-install'
