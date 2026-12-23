@@ -17,8 +17,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_scope_workflow import scope_report_intent
     from src.application.services.engineering_site_draft_workflow import site_draft_intent
     from src.application.services.ifc_quantity_review import is_ifc_report_request
-    from src.application.services.task_interpretation import potential_alias
-    if is_ifc_report_request(query) or potential_alias(query):return True
+    from src.application.services.task_interpretation import potential_alias,model_candidate_intent
+    if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
@@ -167,8 +167,13 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     if project and db:
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
-        from src.application.services.task_interpretation import interpret_request,interpretation_context
+        from src.application.services.task_interpretation import interpret_request,interpretation_context,select_bounded_model_route
         interpretation=interpret_request(db,project,query) if drawing_inputs is None else None
+        if interpretation is None and drawing_inputs is None and db is not None and project:
+            from src.application.services.engineering_document_workflow import revision_intent
+            from src.application.services.engineering_schedule_workflow import schedule_revision_intent
+            if not revision_intent(query) and not schedule_revision_intent(query):
+                interpretation=select_bounded_model_route(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None))
         if interpretation and interpretation["status"]=="CLARIFICATION_REQUIRED":
             result={"answer":interpretation["answer"],"mode":"refused","citations":[],
                     "compliance_status":"CONSEQUENTIAL_CLARIFICATION_REQUIRED","task_interpretation":interpretation}
@@ -176,7 +181,13 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
             with interpretation_context(interpretation):
                 result=_run_mounted_chat_query(controller,interpretation["canonical_request"] if interpretation else query,
                             cancel=cancel,progress=progress,governing_reference=governing_reference,drawing_inputs=drawing_inputs)
-            if interpretation:result["task_interpretation"]=interpretation
+            if interpretation:
+                selected=interpretation.get("selection",{}).get("file_version_id")
+                direct=result.get("ifc_quantity_review") or result.get("ifc_solid_review") or result.get("cad_edge_review")
+                if selected and direct and direct.get("file_version_id")!=selected:
+                    result={"answer":"Selected source revision changed during task interpretation; retry.","mode":"refused","citations":[],
+                            "compliance_status":"PROJECT_SOURCE_NOT_READY"}
+                result["task_interpretation"]=interpretation
         mode=result.get("mode","other")
         if mode not in {"answered","refused","error","informational"}:mode="other"
         if project and db:

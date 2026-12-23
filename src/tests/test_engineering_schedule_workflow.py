@@ -40,8 +40,13 @@ def test_schedule_issue_register_and_stale_review(tmp_path):
         changes=initial.replace("2026-01-10","2026-01-20").replace("TK_Active\t8","TK_Active\t").replace("\tA1\tSS\t16","\tUNKNOWN\tSS\t16").replace("Five day","Six day")
         revise(db,path,changes)
         new=hashlib.sha256(path.read_bytes()).hexdigest()
+        ar="قارن البرنامج الزمني مع الإصدار السابق"
+        ordinary=run_mounted_chat_query(c,ar)
+        assert ordinary["engineering_work_run"]["state"]=="PROPOSED",ordinary
+        assert ordinary["task_interpretation"]["route"]=="U05"
         w=run_mounted_chat_query(c,q)["engineering_work_run"]
         assert w["state"]=="PROPOSED" and w["request_envelope"]["journey"]=="U05",w
+        assert ordinary["engineering_work_run"]["result"]==w["result"]
         assert [r["source_sha256"] for r in w["inputs"]]==[old,new]
         issues=w["result"]["issues"]
         update=next(i for i in issues if i["kind"]=="ACTIVITY_CHANGED")

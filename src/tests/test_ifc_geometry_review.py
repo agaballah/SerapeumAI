@@ -118,9 +118,18 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
         assert no_basis["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED" and "authored" in no_basis["answer"]
         unknown=run_mounted_chat_query(ctl,"Calculate footing volume from missing.ifc")
         assert unknown["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED"
+        for query_bad in ("Calculate net volume of footings from IFC model.",
+                          "احسب حجم الخرسانة للقواعد من الموديل IFC",
+                          "Calculate footing volume from IFC model for construction.",
+                          "Calculate footing volume from Duplex_A_20110907.ifc and missing.ifc",
+                          "Calculate wall volume from the IFC model."):
+            held_alias=run_mounted_chat_query(ctl,query_bad)
+            assert held_alias["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED",held_alias
+            assert "engineering_work_run" not in held_alias
         ar=run_mounted_chat_query(ctl,"احسب حجم القواعد من الموديل IFC")
         assert ar["ifc_solid_review"]["complete_class_solid_sum_m3"]==result["complete_class_solid_sum_m3"]
         assert ar["task_interpretation"]["route"]=="IFC_GEOMETRY_REVIEW"
+        assert work["request_envelope"]["task_interpretation"]["selection"]["file_version_id"]==result["file_version_id"]
         assert work["result"]["computed_result"]==result["complete_class_solid_sum_m3"]
         assert len(work["inputs"])==7 and len(work["tool_results"])==15 and not work["can_govern_truth"]
         assert work["model_proposal"] is None
@@ -169,4 +178,14 @@ def test_published_footing_solid_volumes_and_restore(tmp_path):
             revised=run_mounted_chat_query(ctl,query)["engineering_work_run"]
             assert revised["state"]=="PROPOSED" and revised["result"]["computed_result"]!=work["result"]["computed_result"]
         finally:restored.close_all_connections();gd.close_all_connections()
+    finally:db.close_all_connections()
+
+
+def test_actual_duplicate_ifc_names_are_ambiguous(tmp_path):
+    from src.application.services.task_interpretation import interpret_request
+    a=tmp_path/"A";b=tmp_path/"B";a.mkdir();b.mkdir()
+    one=a/"model.ifc";two=b/"model.ifc";fixture(one);fixture(two)
+    db=run_ingest(tmp_path,[one,two])
+    try:
+        assert interpret_request(db,"offline","Calculate wall volume from model.ifc")["status"]=="CLARIFICATION_REQUIRED"
     finally:db.close_all_connections()

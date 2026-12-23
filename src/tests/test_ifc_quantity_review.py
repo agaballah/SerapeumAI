@@ -89,6 +89,11 @@ def test_publisher_space_areas_and_restore(tmp_path):
         ctl=SimpleNamespace(db=db,active_project_id="offline",orchestrator=None)
         response=run_mounted_chat_query(ctl,query)
         result=response["ifc_quantity_review"]
+        natural=run_mounted_chat_query(ctl,'Show the authored IFC quantity "GSA BIM Area" from "GSA Space Areas" for spaces in the model.')
+        assert natural["ifc_quantity_review"]==result
+        assert natural["task_interpretation"]["selection"]["quantity_name"]=="GSA BIM Area"
+        wrong=run_mounted_chat_query(ctl,'Show authored IFC quantity "Wrong area" in "GSA Space Areas" for spaces in the model.')
+        assert wrong["compliance_status"]=="CONSEQUENTIAL_CLARIFICATION_REQUIRED"
         assert result["instance_count"]==21 and len(result["measured"])==21 and not result["held"]
         assert abs(Decimal(result["complete_class_authored_total"])-expected)<Decimal("0.000000001")
         for measured in result["measured"]:

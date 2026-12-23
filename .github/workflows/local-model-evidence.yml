@@ -1,6 +1,11 @@
 name: Actual Windows CPU model retrieval smoke (loopback)
 on:
   workflow_dispatch:
+  push:
+    branches: [task/engineer-experience-integration]
+    paths:
+      - .github/workflows/local-model-evidence.yml
+      - src/tests/test_task_interpretation_model.py
 permissions:
   contents: read
 jobs:
@@ -60,7 +65,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
           } finally {
             if (!$runtime.HasExited) { Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue }
