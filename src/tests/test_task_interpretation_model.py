@@ -62,7 +62,8 @@ def test_actual_app_local_model_interpretation(tmp_path):
     url=urlsplit(endpoint)
     assert url.hostname=="127.0.0.1" and url.scheme=="http" and url.port
     model=Path(os.environ["SERAPEUM_TEST_GGUF"])
-    assert hashlib.file_digest(model.open("rb"),"sha256").hexdigest()=="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+    from src.tests.local_model_test_identity import assert_pinned_test_model
+    assert_pinned_test_model(model)
     config=get_config()
     config.set("runtime.selected_provider","lm_studio")
     config.set("runtime.selected_chat_model","startup-verified-local-smoke")

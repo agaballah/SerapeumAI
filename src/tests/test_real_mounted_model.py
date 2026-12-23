@@ -25,7 +25,8 @@ from src.application.services.mounted_chat_runtime import run_mounted_chat_query
 def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_path):
     model=Path(os.environ["SERAPEUM_TEST_GGUF"])
     assert model.is_file()
-    assert hashlib.file_digest(model.open("rb"),"sha256").hexdigest()=="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+    from src.tests.local_model_test_identity import assert_pinned_test_model
+    assert_pinned_test_model(model)
     config=get_config()
     transport=os.getenv("SERAPEUM_TEST_MODEL_SERVER")
     config.set("runtime.selected_provider","lm_studio" if transport else "legacy_llama_cpp")
@@ -86,7 +87,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
             assert result["citations"][0]["file_version_id"]==hashlib.sha256(source.read_bytes()).hexdigest()
             absent=run_mounted_chat_query(controller,"ZXQUNKNOWNCLAUSE123")
             assert absent["mode"]=="refused" and len(llm.responses)==1
-            print("Actual offline Qwen GGUF synthesis:",response,"elapsed_seconds",round(elapsed,2))
+            print("Actual offline pinned GGUF synthesis:",response,"elapsed_seconds",round(elapsed,2))
             from src.infra.persistence.database_manager import DatabaseManager
             from src.compliance.standards_db import StandardsDatabase
             from src.reference_service.reference_manager import ReferenceManager
@@ -129,6 +130,24 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 assert volume["state"]=="PROPOSED",volume["reason"]
                 assert volume["result"]["computed_result"]=="30" and len(volume["audit_events"])==4,volume
                 print("Actual model selected source quotes; deterministic tools produced 30 m3, pending human review")
+                if os.environ.get("SERAPEUM_TEST_MODEL_ID", "").startswith("granite42-"):
+                    arabic = tmp_path / "arabic_commissioning.txt"
+                    arabic.write_text("معرف بوابة التشغيل للمشروع هو BASALT-57. هذه معلومة موثقة.", encoding="utf-8")
+                    jobs.clear()
+                    IngestFileJob("arabic", "offline", str(arabic)).run({"db":db,"manager":manager_stub})
+                    for job in list(jobs):
+                        if isinstance(job,ExtractJob): job.run({"db":db,"manager":manager_stub})
+                    before=len(llm.responses)
+                    started=time.monotonic()
+                    answer=run_mounted_chat_query(controller,"ما معرف بوابة التشغيل؟")
+                    assert answer["mode"]=="answered" and answer["supporting_only"],answer
+                    assert len(llm.responses)==before+1,answer
+                    message=llm.responses[-1]["choices"][0]["message"]["content"]
+                    assert "BASALT-57" in message,message
+                    assert any("\u0600" <= c <= "\u06ff" for c in message),message
+                    assert any(c.get("file_version_id")==hashlib.sha256(arabic.read_bytes()).hexdigest() for c in answer["citations"]),answer
+                    print("Arabic grounded completion:",message,"elapsed_seconds",round(time.monotonic()-started,2),flush=True)
+
             finally:
                 global_db.close_all_connections()
     finally:

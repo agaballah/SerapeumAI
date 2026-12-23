@@ -1,0 +1,105 @@
+name: Granite coordinator comparison Windows CPU (source only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [task/granite-coordinator-qualification]
+    paths:
+      - .github/workflows/granite-coordinator-comparison.yml
+permissions:
+  contents: read
+jobs:
+  windows-cpu:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: granite42-3b
+            size: 3b
+            digest: e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5
+          - id: granite42-8b
+            size: 8b
+            digest: 16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311
+    env:
+      SERAPEUM_TEST_MODEL_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/granite-4.2-${{ matrix.size }}-Q4_K_M.gguf
+          key: granite42-${{ matrix.size }}-q4km-${{ matrix.digest }}
+      - name: Prepare local-only runtime and pinned public sample model
+        shell: pwsh
+        run: |
+          python -m pip install pytest customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pymupdf pypdf pytesseract pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw "Dependency install failed" }
+          $zip = Join-Path $env:RUNNER_TEMP 'llama-b13494-bin-win-cpu-x64.zip'
+          curl.exe -fL --retry 2 --max-time 180 'https://github.com/ggml-org/llama.cpp/releases/download/b13494/llama-b13494-bin-win-cpu-x64.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne '60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f') { throw "Pinned CPU runtime unavailable or digest mismatch" }
+          $bin = Join-Path $env:RUNNER_TEMP 'llama-win-cpu-pinned'
+          Expand-Archive $zip $bin
+          $server = Get-ChildItem $bin -Filter llama-server.exe -Recurse | Select-Object -First 1
+          if (!$server) { throw "Verified archive lacked llama-server.exe" }
+          "SERAPEUM_TEST_MODEL_EXE=$($server.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $model = Join-Path $env:RUNNER_TEMP 'granite-4.2-${{ matrix.size }}-Q4_K_M.gguf'
+          if (!(Test-Path $model)) {
+            curl.exe -fL --retry 2 --max-time 900 'https://huggingface.co/ibm-granite/granite-4.2-${{ matrix.size }}-GGUF/resolve/main/granite-4.2-${{ matrix.size }}-Q4_K_M.gguf' -o $model
+            if ($LASTEXITCODE -ne 0) { throw "Model download failed" }
+          }
+          if ((Get-FileHash $model -Algorithm SHA256).Hash -ne '${{ matrix.digest }}') { throw "Model digest mismatch" }
+          "SERAPEUM_TEST_GGUF=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run real model via mounted production path
+        shell: pwsh
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          $endpoint = 'http://127.0.0.1:19492'
+          $runtime = Start-Process -FilePath $env:SERAPEUM_TEST_MODEL_EXE -ArgumentList @('-m', ('"{0}"' -f $env:SERAPEUM_TEST_GGUF), '--alias', 'startup-verified-local-smoke', '--host', '127.0.0.1', '--port', '19492', '-ngl', '0', '-c', '3072', '-t', '4', '--reasoning', 'off') -PassThru -RedirectStandardOutput runtime.stdout.log -RedirectStandardError runtime.stderr.log
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 90; $i++) {
+              if ($runtime.HasExited) { throw "Runtime exited at startup: $($runtime.ExitCode)" }
+              try { $ready = ((Invoke-RestMethod "$endpoint/health" -TimeoutSec 2).status -eq 'ok') } catch {}
+              if ($ready) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "Local CPU runtime health deadline exceeded" }
+            $inventory = Invoke-RestMethod "$endpoint/v1/models" -TimeoutSec 5
+            if ($inventory.data.id -notcontains 'startup-verified-local-smoke') { throw "Unexpected served model identity" }
+            $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
+            $env:SERAPEUM_LM_STUDIO_URL = $endpoint
+            $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py --junitxml=local-model-evidence.xml
+            if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
+          } finally {
+            if (!$runtime.HasExited) {
+              $proc = Get-Process -Id $runtime.Id
+              [pscustomobject]@{
+                model=$env:SERAPEUM_TEST_MODEL_ID
+                peak_working_set_bytes=$proc.PeakWorkingSet64
+                peak_paged_memory_bytes=$proc.PeakPagedMemorySize64
+                host_physical_memory_bytes=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
+                cpu_threads=4
+                context_tokens=3072
+              } | ConvertTo-Json | Set-Content runtime-memory.json
+              Stop-Process -Id $runtime.Id -ErrorAction SilentlyContinue
+            }
+            if (Test-Path runtime.stderr.log) { Get-Content runtime.stderr.log -Tail 100 }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coordinator-comparison-${{ matrix.id }}
+          path: |
+            local-model-evidence.xml
+            runtime.stdout.log
+            runtime.stderr.log
+            runtime-memory.json
+          retention-days: 3
