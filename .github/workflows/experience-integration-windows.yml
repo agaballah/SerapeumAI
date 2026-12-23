@@ -186,6 +186,12 @@ jobs:
           if ($rows.Count -ne 5 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'DWG operation or restore failed' }
           python -m tools.benchmark_successor_native --corpus successor-dwg --work successor-dwg-operation --output successor-dwg-operation/independent-metrics.json --dwg-only
           if ($LASTEXITCODE -ne 0) { throw 'Detailed DWG source metric extraction failed' }
+      - name: Qualify real DWG reader inside capability-free Windows AppContainer
+        if: contains(github.event.head_commit.message, '[reader-appcontainer-dwg]')
+        shell: pwsh
+        run: |
+          python tools/qualify_windows_reader_isolation.py --dwg-helper native_readers/serapeum-dwg-probe.exe --dwg-corpus successor-dwg
+          if ($LASTEXITCODE -ne 0) { throw 'Real confined DWG reader proof failed; keep production reader unchanged' }
       - uses: actions/upload-artifact@v4
         if: always() && contains(github.event.head_commit.message, '[successor-dwg-source]')
         with:

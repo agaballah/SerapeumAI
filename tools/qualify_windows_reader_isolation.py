@@ -9,7 +9,7 @@ beyond a local test listener, no real project data, no public release.
 from pathlib import Path
 import ctypes as C
 from ctypes import wintypes as W
-import json,os,shutil,socket,subprocess,sys,tempfile,uuid
+import argparse,hashlib,json,os,shutil,socket,subprocess,sys,tempfile,uuid
 
 SECURITY_CAPABILITIES_ATTRIBUTE=0x00020009
 EXTENDED_STARTUPINFO_PRESENT=0x80000
@@ -61,7 +61,7 @@ except OSError: result["loopback_denied"]=True
 pathlib.Path(output).write_text(json.dumps(result))
 '''
 
-def probe():
+def probe(dwg_helper=None,dwg_corpus=None):
     if os.name!='nt':raise RuntimeError('Windows AppContainer qualification requires Windows')
     import win32job
     kernel=C.WinDLL('kernel32',use_last_error=True); adv=C.WinDLL('advapi32',use_last_error=True); userenv=C.WinDLL('userenv',use_last_error=True)
@@ -115,7 +115,6 @@ def probe():
             if not kernel.UpdateProcThreadAttribute(C.cast(attributes,C.c_void_p),0,SECURITY_CAPABILITIES_ATTRIBUTE,C.byref(caps),C.sizeof(caps),None,None):raise C.WinError(C.get_last_error())
             si=StartupInfoEx();si.StartupInfo.cb=C.sizeof(si);si.lpAttributeList=C.cast(attributes,C.c_void_p)
             exe=runtime/'python.exe';argv=[str(exe),'-I',str(script),str(source),str(output),str(sentinel),str(port)]
-            cmd=C.create_unicode_buffer(subprocess.list2cmdline(argv))
             env={'SystemRoot':str(system),'WINDIR':str(system),'PATH':str(runtime)+os.pathsep+str(system/'System32'),'HOME':str(work),'USERPROFILE':str(work),'TEMP':str(work),'TMP':str(work),
                  # Windows lowbox creation needs the real profile-store root
                  # to locate its own AppContainer package. This grants no ACL
@@ -124,23 +123,62 @@ def probe():
                  'LOCALAPPDATA':os.environ['LOCALAPPDATA']}
             block=C.create_unicode_buffer('\0'.join(f'{k}={v}' for k,v in sorted(env.items(),key=lambda x:x[0].casefold()))+'\0\0')
             flags=EXTENDED_STARTUPINFO_PRESENT|CREATE_UNICODE_ENVIRONMENT|CREATE_NO_WINDOW|CREATE_SUSPENDED
-            if not kernel.CreateProcessW(str(exe),cmd,None,None,False,flags,C.cast(block,C.c_void_p),str(work),C.byref(si),C.byref(info)):raise C.WinError(C.get_last_error())
-            job=win32job.CreateJobObject(None,'')
-            limits=win32job.QueryInformationJobObject(job,win32job.JobObjectExtendedLimitInformation)
-            limits['BasicLimitInformation']['LimitFlags']=win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY
-            limits['ProcessMemoryLimit']=512*1024*1024
-            win32job.SetInformationJobObject(job,win32job.JobObjectExtendedLimitInformation,limits)
-            win32job.AssignProcessToJobObject(job,info.hProcess)
-            if kernel.ResumeThread(info.hThread)==0xffffffff:raise C.WinError(C.get_last_error())
-            wait=kernel.WaitForSingleObject(info.hProcess,30000)
-            if wait==WAIT_TIMEOUT:raise RuntimeError('AppContainer probe timed out')
-            if wait!=0:raise C.WinError(C.get_last_error())
-            code=W.DWORD()
-            if not kernel.GetExitCodeProcess(info.hProcess,C.byref(code)):raise C.WinError(C.get_last_error())
-            if code.value or not output.is_file():raise RuntimeError(f'AppContainer probe child failed: exit {code.value:#010x}')
+            def launch(executable,arguments):
+                nonlocal info,job
+                info=ProcessInfo()
+                cmd=C.create_unicode_buffer(subprocess.list2cmdline(arguments))
+                if not kernel.CreateProcessW(str(executable),cmd,None,None,False,flags,C.cast(block,C.c_void_p),str(work),C.byref(si),C.byref(info)):raise C.WinError(C.get_last_error())
+                job=win32job.CreateJobObject(None,'')
+                try:
+                    limits=win32job.QueryInformationJobObject(job,win32job.JobObjectExtendedLimitInformation)
+                    limits['BasicLimitInformation']['LimitFlags']=win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY
+                    limits['ProcessMemoryLimit']=512*1024*1024
+                    win32job.SetInformationJobObject(job,win32job.JobObjectExtendedLimitInformation,limits)
+                    win32job.AssignProcessToJobObject(job,info.hProcess)
+                    if kernel.ResumeThread(info.hThread)==0xffffffff:raise C.WinError(C.get_last_error())
+                    wait=kernel.WaitForSingleObject(info.hProcess,30000)
+                    if wait==WAIT_TIMEOUT:raise RuntimeError('AppContainer child timed out')
+                    if wait!=0:raise C.WinError(C.get_last_error())
+                    code=W.DWORD()
+                    if not kernel.GetExitCodeProcess(info.hProcess,C.byref(code)):raise C.WinError(C.get_last_error())
+                    return code.value
+                finally:
+                    if info.hProcess:
+                        if kernel.WaitForSingleObject(info.hProcess,0)==WAIT_TIMEOUT:kernel.TerminateProcess(info.hProcess,1)
+                        kernel.WaitForSingleObject(info.hProcess,5000);kernel.CloseHandle(info.hProcess)
+                    if info.hThread:kernel.CloseHandle(info.hThread)
+                    info=ProcessInfo()
+                    if job is not None:job.Close();job=None
+            code=launch(exe,argv)
+            if code or not output.is_file():raise RuntimeError(f'AppContainer probe child failed: exit {code:#010x}')
             result=json.loads(output.read_text());result['sentinel_unchanged']=sentinel.read_text()=='unrelated private sentinel'
             print(json.dumps(result,sort_keys=True),flush=True)
             assert result=={'is_appcontainer':True,'allowed_input':True,'private_read_denied':True,'private_write_denied':True,'loopback_denied':True,'sentinel_unchanged':True},result
+            if dwg_helper is not None:
+                import ezdxf
+                sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"/"reader_qualification"))
+                from probe import CAD_HASHES,dxf_fingerprint,digest
+                local_helper=runtime/'serapeum-dwg-probe.exe'
+                shutil.copy2(dwg_helper,local_helper)
+                helper_sha=digest(dwg_helper)
+                assert digest(local_helper)==helper_sha
+                # The new helper is read/execute only from the container.
+                grant(local_helper,'(RX)')
+                for stem in ('sample-bracket','sample-floorplan'):
+                    original=Path(dwg_corpus)/(stem+'.dwg');reference=Path(dwg_corpus)/(stem+'.dxf')
+                    assert digest(original)==CAD_HASHES[original.name] and digest(reference)==CAD_HASHES[reference.name]
+                    local=work/(stem+'.dwg');derived=work/(stem+'-derived.dxf')
+                    shutil.copy2(original,local)
+                    code=launch(local_helper,[str(local_helper),str(local),str(derived)])
+                    assert code==0 and derived.is_file() and derived.stat().st_size<=64*1024*1024,(stem,code)
+                    assert digest(local)==digest(original)==CAD_HASHES[original.name]
+                    expected=dxf_fingerprint(ezdxf.readfile(reference));observed=dxf_fingerprint(ezdxf.readfile(derived))
+                    assert observed==expected,(stem,observed,expected)
+                    assert sentinel.read_text()=='unrelated private sentinel'
+                    print(json.dumps({'APP_CONTAINER_DWG_PASS':stem,'native_sha256':digest(original),'derived_sha256':digest(derived),
+                          'helper_sha256':helper_sha,'entity_count':sum(observed[0].values()),'geometry_count':sum(observed[1].values()),
+                          'review_only':True},sort_keys=True),flush=True)
+
     finally:
         if info.hProcess:
             if kernel.WaitForSingleObject(info.hProcess,0)==WAIT_TIMEOUT:kernel.TerminateProcess(info.hProcess,1)
@@ -154,4 +192,7 @@ def probe():
         if scratch is not None:scratch.cleanup()
         if hr!=0:raise RuntimeError(f'DeleteAppContainerProfile HRESULT {hr & 0xffffffff:#010x}')
 
-if __name__=='__main__':probe()
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--dwg-helper',type=Path);p.add_argument('--dwg-corpus',type=Path);a=p.parse_args()
+    if bool(a.dwg_helper)!=bool(a.dwg_corpus):p.error('Both DWG arguments are required')
+    probe(a.dwg_helper,a.dwg_corpus)
