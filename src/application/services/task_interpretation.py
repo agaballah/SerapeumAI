@@ -141,6 +141,8 @@ def _boq_selection(db,project_id,q):
         row=choices[0];verified,archive=_source(db,project_id,row["name"],ext)
         if verified["file_version_id"]!=row["file_version_id"]:raise ValueError("Source changed during selection; retry.")
         picked[ext]=(row,archive)
+    if re.search(r"\bitems?\s+[A-Z0-9]+\s*(?:,|and|to)\s*[A-Z0-9]+",q,re.I):
+        raise ValueError("Specify one exact item or request the complete bounded worksheet.")
     m=re.search(r'(?<!\w)(?:item|البند|بند)\s+["\']?([A-Za-z0-9][A-Za-z0-9._-]*)["\']?',q,re.I)
     item=m[1] if m else None
     wb,archive=picked["xlsx"]
@@ -159,8 +161,13 @@ def _boq_selection(db,project_id,q):
                 rows=ws.iter_rows(values_only=True)
                 headers=[str(x or "").strip().casefold() for x in next(rows,())]
                 if headers.count("item")!=1:raise ValueError("Specify an exact BOQ item identifier.")
-                cells=[str(row[headers.index("item")]) for row in rows if row[headers.index("item")] is not None]
-                if len(cells)!=1:raise ValueError("Select one item to reconcile: "+", ".join(cells[:8]))
+                cells=[str(row[headers.index("item")]) if row[headers.index("item")] is not None else None for row in rows if any(v is not None for v in row)]
+                if len(cells)!=1 or any(v is None for v in cells) or re.search(r"\b(?:all items|every item|entire)\b|كل البنود",q,re.I):
+                    if re.search(r"\bhandle\b",q,re.I):raise ValueError("A handle selects one exact item, not a worksheet.")
+                    names={ext:pair[0]["name"] for ext,pair in picked.items()}
+                    if any(c in sheet for c in '"\r\n'):raise ValueError("Unsupported worksheet name.")
+                    canonical=f'Review BOQ in "{names["xlsx"]}" sheet "{sheet}" against "{names["dxf"]}" and specification "{names["txt"]}".'
+                    return canonical,{"file_version_ids":[pair[0]["file_version_id"] for pair in picked.values()],"sheet":sheet,"files":names}
                 item=cells[0]
         finally:book.close()
     description,*_=_boq(archive,sheet,item)
@@ -197,12 +204,12 @@ def interpret_request(db,project_id,query):
     low=q.casefold()
     from src.application.services.engineering_scope_workflow import COMMAND as SCOPE
     from src.application.services.engineering_site_draft_workflow import COMMAND as SITE
-    from src.application.services.engineering_boq_workflow import COMMAND as BOQ
+    from src.application.services.engineering_boq_workflow import COMMAND as BOQ,BATCH_COMMAND as BOQ_BATCH
     from src.application.services.ifc_quantity_review import COMMAND as IFCQ,PREPARE_COMMAND as IFCP
     from src.application.services.ifc_geometry_review import COMMAND as IFCG,PREPARE_COMMAND as IFCGP
     from src.application.services.cad_parallel_review import COMMAND as CAD,LAYER_COMMAND
     from src.application.services.engineering_dossier import saved_review_export_intent
-    for cmd,route in ((SCOPE,"SCOPE"),(SITE,"SITE_DRAFT"),(BOQ,"U04"),(IFCQ,"IFC_AUTHORED_REVIEW"),(IFCP,"IFC_AUTHORED_REPORT"),
+    for cmd,route in ((SCOPE,"SCOPE"),(SITE,"SITE_DRAFT"),(BOQ,"U04"),(BOQ_BATCH,"U04"),(IFCQ,"IFC_AUTHORED_REVIEW"),(IFCP,"IFC_AUTHORED_REPORT"),
                       (IFCG,"IFC_GEOMETRY_REVIEW"),(IFCGP,"IFC_GEOMETRY_REPORT"),(CAD,"CAD_EDGE_REVIEW"),(LAYER_COMMAND,"CAD_EDGE_REVIEW")):
         if cmd.fullmatch(q):
             return _mapped(query,q,route) if q!=query else None
@@ -222,8 +229,8 @@ def interpret_request(db,project_id,query):
             return _clarify(query,"The requested stage differs from the saved project context. Confirm/change the project context before this engineering task.",
                             "مرحلة العمل المطلوبة تختلف عن سياق المشروع المسجل. أكد أو غيّر سياق المشروع قبل تنفيذ المهمة.")
     if _boq_alias(q):
-        if re.search(r"\b(?:price|pricing|cost|rate|approve|send|update|replace|overwrite|all items|every item|entire|net|deduct|overlap|openings)\b|سعر|تسعير|اعتمد|ارسل|عدل|كل البنود",low):
-            return _clarify(query,"I can reconcile one explicitly mapped drawing/BOQ/specification item, not price, approve or overwrite the BOQ. Which item should I review?",
+        if re.search(r"\b(?:price|pricing|cost|rate|approve|send|update|replace|overwrite|net|deduct|overlap|openings|exclude|except|only)\b|سعر|تسعير|اعتمد|ارسل|عدل",low):
+            return _clarify(query,"I can review explicitly item-coded drawing/BOQ/specification rows, not price, approve or overwrite the BOQ. Which item should I review?",
                             "يمكنني مطابقة بند محدد من الرسم والمواصفات وجدول الكميات، وليس التسعير أو الاعتماد أو تعديل الأصل. ما البند المطلوب؟")
         try:
             canonical,selection=_boq_selection(db,project_id,q)

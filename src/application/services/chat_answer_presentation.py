@@ -720,7 +720,7 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
     state=work.get("state")
     proposed=state=="PROPOSED" and work.get("can_govern_truth") is False and isinstance(work.get("result"),dict)
     reason=str(work.get("reason") or "No completed engineering result is available.")
-    result=work["result"] if proposed else {}
+    result=work["result"] if proposed else (work.get("batch_review") or {})
     summary=str(result.get("summary") or "")
     if proposed and journey=="U03" and result.get("computed_result") is not None:
         unit={"rectangle_area":"m²","room_volume":"m³","concrete_volume":"m³"}.get(work.get("formula_id"))
@@ -811,6 +811,10 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
         detail_items.append(item(origin,body,str(issue)))
     if len(issues)>12:detail_items.append(item("Full record",f"{len(issues)} issues total. Open saved reviews for the full register."))
     section("Observed differences",detail_items)
+    if result.get("rows") and work.get("batch_review"):
+        section("BOQ row review",[item(f'Row {r["boq_row"]} | {r["item"]} | {r["status"]}',
+            f'{r["measured_m2"]} vs {r["issued_m2"]} m²; difference {r["difference_m2"]} m²' if r["status"]=="PROPOSED" else r["reason"],
+            " | ".join(str(x.get("location","")) for x in r.get("evidence",[]))) for r in result["rows"]])
     if result.get("workbook"):
         section("Separate output",[item("Review workbook",result["workbook"].get("relative_path",""),result["workbook"].get("sha256",""))])
     return {"main_answer_text":main,"source_basis_banner":title+" | Not certified",

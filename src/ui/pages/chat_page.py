@@ -779,6 +779,11 @@ class ChatPage(BasePage):
                     detail+="\nBefore: "+str(issue.get("before"))+" | After: "+str(issue.get("after"))
                 elif "project_value" in issue:
                     detail+=f"\nPotential conflict: project {issue['project_value']} {issue['unit']}; reference {issue['reference_value']} {issue['unit']}. Unresolved."
+            batch=run.get("batch_review") or {}
+            if batch:
+                detail+="\n"+batch["summary"]+"\nSeparate review workbook: "+batch["workbook"]["relative_path"]
+                for r in batch["rows"]:
+                    detail+=f'\nRow {r["boq_row"]} | {r["item"]} | {r["status"]}: '+(f'{r["measured_m2"]} vs {r["issued_m2"]} m²' if r["status"]=="PROPOSED" else r["reason"])
             comparison=run.get("project_source_review") or {}
             matches=[m for assertion in comparison.get("assertions",[]) for m in assertion.get("matches",[])]
             matches.sort(key=lambda m:m["relation"]!="POSSIBLE_DIFFERING_VALUE")

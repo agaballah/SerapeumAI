@@ -59,10 +59,12 @@ def validate_current_work(db,global_db,project_id,query,work):
         if compared!=work["result"]["issues"]:
             raise ValueError("Revision comparison evidence changed.")
     elif journey=="U04":
-        from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq
+        from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq,validate_saved_boq_batch
         from src.infra.persistence.original_archive import sha256_file
         _current_check(db,project_id,ctx,inputs)
-        validate_saved_boq(db,project_id,work)
+        if work["request_envelope"].get("intent")=="BOQ_BATCH_RECONCILIATION":
+            validate_saved_boq_batch(db,project_id,query,work)
+        else:validate_saved_boq(db,project_id,work)
         root=Path(db.root_dir).resolve();p=root/work["result"]["workbook"]["relative_path"]
         if not p.resolve().is_relative_to(root) or not p.is_file() or sha256_file(p)!=work["result"]["workbook"]["sha256"]:
             raise ValueError("Separate verified BOQ workbook is missing or changed.")
