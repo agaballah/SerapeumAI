@@ -94,3 +94,121 @@ def answer_ifc_quantity_command(db,project_id,query):
             "table":"ifc_elements","file_version_id":result["file_version_id"],"source_sha256":result["source_sha"],
             "location":f"{m[3]} / {m[2]} / {m[1]}"}],"mode":"answered","scope_authority":"PROJECT_EVIDENCE",
             "compliance_status":"ANSWERED_WITH_PROJECT_GROUNDED_SUPPORT","supporting_only":True,"ifc_quantity_review":result}
+
+
+PREPARE_COMMAND=re.compile(COMMAND.pattern.replace("review","prepare",1),re.I)
+FORMULA="ifc_authored_quantity_sum"
+
+
+def _report_inputs(db,project_id,review):
+    row,_=_source(db,project_id,review["source_path"],"ifc")
+    if row["file_version_id"]!=review["file_version_id"] or row["sha256"]!=review["source_sha"]:
+        raise ValueError("IFC source revision changed.")
+    return [{"input_kind":"IFC_AUTHORED_QUANTITY","field":q["element_id"],"source_path":row["source_path"],
+             "file_version_id":row["file_version_id"],"source_sha256":row["sha256"],
+             "archive_relpath":row["archive_relpath"],
+             "location":f"STEP #{q['product_step']} / set #{q['set_step']} / quantity #{q['quantity_step']}",
+             "quote":q["raw_quantity"],"source_value":str(q["value"]),"source_unit":q["unit_raw"] or q["unit_basis"],
+             "normalized_value":q["normalized_value"],"normalized_unit":q["normalized_unit"],
+             "quantity_evidence":q,"classification":"NATIVE_AUTHORED_VALUE_NOT_GEOMETRY_VERIFIED"}
+            for q in review["measured"]]
+
+
+def _report_result(review):
+    if review["complete_class_authored_total"] is None or review["held"]:
+        raise ValueError(f"Complete class authored quantity unavailable: {len(review['held'])} held of {review['instance_count']} instances.")
+    if len(review["measured"])>120:
+        raise ValueError("Quantity report exceeds bounded evidence schedule; narrow the requested class.")
+    return {"formula_id":FORMULA,"formula_or_operation":"Sum of direct authored occurrence values in compatible verified units",
+            "computed_result":review["complete_class_authored_total"],"result_unit":review["normalized_unit"],
+            "summary":f"{review['instance_count']} {review['entity_type']} instances: authored total {review['complete_class_authored_total']} {review['normalized_unit']}. Not an independently measured quantity.",
+            "entity_type":review["entity_type"],"set_name":review["set_name"],"quantity_name":review["quantity_name"],
+            "instance_count":review["instance_count"],"classification":"AUTHORED_QUANTITY_REVIEW_ONLY",
+            "geometry_independently_verified":False,"can_govern_truth":False}
+
+
+def _method_reference(db,global_db,project_id):
+    from src.application.services.procedure_catalog import status
+    method=status(db,global_db,project_id,"U03")
+    if method["state"]!="BOUND_REVIEW_ONLY":
+        raise ValueError("IFC quantity report requires a current adopted measurement method and professional policies: "+"; ".join(method["holds"]))
+    bound=method["binding"]["source"]
+    return {**bound,"path":bound["locator"],"standard_title":bound["code"],"method_quote":bound["excerpt"]}
+
+
+def prepare_ifc_quantity_report(db,global_db,project_id,query,*,governing_reference=None):
+    """Use the existing durable U03 review pipeline; do not approve source quantities."""
+    m=PREPARE_COMMAND.fullmatch(query)
+    if not m:return None
+    from src.application.services.engineering_request import EngineeringRequest
+    from src.application.services.engineering_context import get_engineering_context,validate_current_context,quantity_use_basis
+    from src.application.services.procedure_catalog import resolve_reference_roles
+    context=get_engineering_context(db,project_id)
+    task=EngineeringRequest(db,project_id,query,journey="U03",intent="IFC_AUTHORED_QUANTITY_REPORT",
+                            deliverable="Native authored IFC quantity schedule, review only",allowed_tools=("calculator.local",),max_calls=1)
+    inputs=[];references=[];roles={};results=[];basis=None
+    hold_note="Authored IFC quantity values are not independently geometry-measured; method applicability, exclusions and reporting basis require engineer review."
+    def finish(state,reason,result=None):
+        payload={"run_id":task.run_id,"project_id":project_id,"phase":(context or {}).get("stage"),
+                 "engineering_context":context,"quantity_use_basis":basis,"formula_id":FORMULA,
+                 "state":state,"reason":reason,"inputs":inputs,"references":references,"reference_roles":roles,
+                 "tool_results":results,"result":result,"model_proposal":None,"can_govern_truth":False}
+        task.finish(state,payload,classification="AUTHORED_QUANTITY_REVIEW_ONLY" if state=="PROPOSED" else "UNRESOLVED",
+                    holds=[hold_note] if state=="PROPOSED" else [reason])
+        return {"answer":reason+("\n"+result["summary"]+"\nSaved review can be exported as Word and Excel." if result else ""),
+                "mode":"answered" if result else "refused","engineering_work_run":payload,"supporting_only":True,
+                "citations":[{"source_path":i["source_path"],"file_version_id":i["file_version_id"],"location":i["location"]} for i in inputs[:20]]}
+    try:
+        if not validate_current_context(context):
+            raise ValueError("Configure Engineering context before preparing an IFC quantity report.")
+        if global_db is None:
+            raise ValueError("No canonical reference library is available.")
+        basis,_=quantity_use_basis(context)
+        task.advance("CONTEXT_RESOLVED",context=context,quantity_use_basis=basis)
+        task.advance("METHOD_SELECTED",method={"formula_id":FORMULA,"policy":"DIRECT_AUTHORED_QUANTITY_ONLY"})
+        ref=_method_reference(db,global_db,project_id)
+        references.append(ref)
+        method={"standard_id":ref["standard_id"],"path":ref["path"]}
+        roles.update(resolve_reference_roles(db,global_db,project_id,governing_reference=governing_reference or method,method_reference=method,allow_same_source=governing_reference is None))
+        review=review_ifc_quantity(db,project_id,m[4],m[3],m[2],m[1])
+        result=_report_result(review)
+        inputs.extend(_report_inputs(db,project_id,review))
+        task.advance("EVIDENCE_BOUND",evidence_plan=inputs,reference=ref,reference_roles=roles,
+                     method_authority="BOUND_REVIEW_ONLY",authority_holds=[hold_note])
+        task.advance("EXECUTING")
+        response=task.execute("calculator.local",{"operation":"sum","inputs":[i["normalized_value"] for i in inputs]})
+        results.append(response)
+        calculated=response["tool_response"]["result"]
+        if Decimal(calculated["computed_result"])!=Decimal(result["computed_result"]) or calculated["can_govern_truth"] is not False:
+            raise ValueError("Independent authored quantity sum check failed.")
+        if get_engineering_context(db,project_id)!=context or _method_reference(db,global_db,project_id)!=ref:
+            raise ValueError("Engineering context or adopted method changed during review.")
+        task.advance("CHECKED",checks=[{"check":"source_units_and_complete_exact_class","status":"PASS"},
+                                       {"check":"independent_sum","status":"PASS","computed":result["computed_result"]},
+                                       {"check":"geometry_independent_measurement","status":"NOT_PERFORMED"}])
+        return finish("PROPOSED","Authored IFC quantity schedule recorded for stage review.",result)
+    except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError) as exc:
+        from src.application.services.engineering_request import EngineeringWorkCancelled
+        if isinstance(exc,EngineeringWorkCancelled):raise
+        return finish("HOLD",str(exc))
+
+
+def validate_saved_ifc_quantity_report(db,global_db,project_id,query,work):
+    from src.application.services.engineering_context import get_engineering_context
+    from src.application.services.procedure_catalog import resolve_reference_roles
+    m=PREPARE_COMMAND.fullmatch(query or "")
+    if not m or work.get("formula_id")!=FORMULA or work.get("can_govern_truth") is not False:
+        raise ValueError("Invalid saved native authored IFC quantity request.")
+    if get_engineering_context(db,project_id)!=work["engineering_context"]:
+        raise ValueError("Engineering context changed.")
+    ref=_method_reference(db,global_db,project_id)
+    method={"standard_id":ref["standard_id"],"path":ref["path"]}
+    previous=work["reference_roles"]["governing"]
+    governing={"standard_id":previous["standard_id"],"path":previous["locator"]}
+    roles=resolve_reference_roles(db,global_db,project_id,governing_reference=governing,method_reference=method,allow_same_source=governing==method)
+    if work["references"]!=[ref] or work["reference_roles"]!=roles:
+        raise ValueError("Adopted IFC quantity method or source changed.")
+    review=review_ifc_quantity(db,project_id,m[4],m[3],m[2],m[1])
+    if work["inputs"]!=_report_inputs(db,project_id,review) or work["result"]!=_report_result(review):
+        raise ValueError("Saved IFC quantity schedule differs from independently recomputed source.")
+    return True

@@ -16,6 +16,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_dossier import saved_review_export_intent
     from src.application.services.engineering_scope_workflow import scope_report_intent
     from src.application.services.engineering_site_draft_workflow import site_draft_intent
+    from src.application.services.ifc_quantity_review import PREPARE_COMMAND
+    if PREPARE_COMMAND.fullmatch(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
@@ -60,7 +62,14 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         edge_answer=answer_cad_edge_command(db,project_id,query)
         if edge_answer is not None:
             return edge_answer
-        from src.application.services.ifc_quantity_review import answer_ifc_quantity_command
+        from src.application.services.ifc_quantity_review import answer_ifc_quantity_command,PREPARE_COMMAND,prepare_ifc_quantity_report
+        if PREPARE_COMMAND.fullmatch(query):
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return prepare_ifc_quantity_report(db,getattr(controller,"global_db",None),project_id,query,governing_reference=governing_reference)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"citations":[],"supporting_only":True,"mode":"refused","engineering_work_run":exc.payload}
         ifc_answer=answer_ifc_quantity_command(db,project_id,query)
         if ifc_answer is not None:
             return ifc_answer

@@ -403,6 +403,9 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
         raise ValueError("Wrong or unbound quantity review route.")
     if not validate_current_context(work.get("engineering_context")) or get_engineering_context(db,project_id)!=work["engineering_context"]:
         raise ValueError("Engineering context changed or is missing; regenerate under the current context before approval")
+    if work.get("formula_id")=="ifc_authored_quantity_sum":
+        from src.application.services.ifc_quantity_review import validate_saved_ifc_quantity_report
+        return validate_saved_ifc_quantity_report(db,global_db,project_id,query,work)
     if work.get("request_envelope"):
         _validate_bound_inputs(db,global_db,project_id,work["engineering_context"],work["inputs"],work["references"][0])
     if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):

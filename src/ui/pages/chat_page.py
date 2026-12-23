@@ -379,8 +379,9 @@ class ChatPage(BasePage):
                 if cancel:self.safe_ui_after(0,show)
             from src.application.services.engineering_quantity_workflow import calculation_intent
             from src.application.services.engineering_document_workflow import requirement_intent
+            from src.application.services.ifc_quantity_review import PREPARE_COMMAND
             governing_reference=capture_governing_reference(
-                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg))
+                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg) or bool(PREPARE_COMMAND.fullmatch(msg)))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,
