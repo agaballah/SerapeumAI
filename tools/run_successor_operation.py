@@ -106,6 +106,9 @@ def fields(db,ext,vid,meta,counts,source):
         return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"],out
     return False,out
 def one(x,corpus,work,pdf_backend=None):
+    # Direct callers may provide relative CLI paths. The mounted DB and
+    # independent SQLite restore URI must refer to the same absolute root.
+    corpus,work=Path(corpus).resolve(),Path(work).resolve()
     source=corpus/x["file"];ext=source.suffix.lower()
     entry={"file":source.name,"extension":ext,"expected_sha256":x["sha256"],"benchmark_accuracy":None}
     if not source.is_file() or sha(source)!=x["sha256"] or source.stat().st_size!=x["bytes"]:

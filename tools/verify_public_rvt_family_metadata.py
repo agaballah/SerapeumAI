@@ -23,7 +23,8 @@ def main():
         source=args.corpus/name;assert sha(source.read_bytes())==digest
         result=one({"file":name,"sha256":digest,"bytes":source.stat().st_size},args.corpus,args.work)
         operations.append(result)
-        assert result["independent_restore_exact"] and result["archive_exact"] and result["required_data_presence"],result
+        (args.work/"operation-results.json").write_text(json.dumps(operations,indent=2)+"\n",encoding="utf-8")
+        assert result.get("independent_restore_exact") and result.get("archive_exact") and result.get("required_data_presence"),result
         ext=source.suffix.lower()[1:]
         project=next(q for q in args.work.glob("project_"+digest[:12]+"_"+ext+"_*") if not q.name.endswith("__original"))
         db=next(project.rglob("*.sqlite3"))
