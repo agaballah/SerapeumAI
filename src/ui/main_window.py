@@ -143,6 +143,7 @@ class MainApp(ctk.CTk):
         self._safe_after(400, lambda: self._refresh_runtime_status(prompt_if_needed=False))
         self._safe_after(900, self._refresh_runtime_platform_sidebar)
         self._safe_after(1500, self._poll_runtime_alerts)
+        self._safe_after(10000, self._poll_trial_resources)
 
     def _wrap_safe_callback(self, callback):
         def _runner():
@@ -459,6 +460,7 @@ class MainApp(ctk.CTk):
             ("Local database", lambda:self.show_page("explorer")),
             ("Facts and sources", lambda:self.show_page("facts")),
             ("Engine diagnostics", lambda:self.show_page("dashboard")),
+            ("Export trial diagnostics", self._export_trial_diagnostics),
         ):
             ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
                           anchor="w", command=action).pack(fill="x", padx=10, pady=3)
@@ -474,6 +476,34 @@ class MainApp(ctk.CTk):
         y = max(0, min(self.winfo_rooty()+y, self.winfo_screenheight()-height-55))
         # inspector_bounds returns native pixels, not logical CTk units.
         tk.Wm.wm_geometry(self.inspector, f"{width}x{height}+{x}+{y}")
+
+    def _poll_trial_resources(self):
+        if getattr(self,"_is_closing",False):
+            return
+        db,project=getattr(self,"db",None),getattr(self,"active_project_id",None)
+        if db and project:
+            from src.infra.telemetry.trial_events import sample_resources
+            threading.Thread(target=sample_resources,args=(db,project),daemon=True).start()
+        self._safe_after(15000,self._poll_trial_resources)
+
+    def _export_trial_diagnostics(self):
+        from tkinter import filedialog
+        from src.application.services.trial_diagnostics import export_report
+        if not self.db or not self.active_project_id:
+            messagebox.showinfo("Trial diagnostics","Open a project first to export its diagnostics.",parent=self)
+            return
+        destination=filedialog.asksaveasfilename(parent=self,title="Save local, privacy-safe trial diagnostics",
+                    initialfile="SerapeumAI-Trial-Diagnostics.zip",defaultextension=".zip",
+                    filetypes=[("ZIP report","*.zip")])
+        if not destination:
+            return
+        try:
+            export_report(self.db,self.active_project_id,self._intake_readiness,destination)
+        except Exception:
+            logger.exception("Trial diagnostics export failed")
+            messagebox.showerror("Trial diagnostics","Could not save the report. Choose a new writable filename.",parent=self)
+            return
+        messagebox.showinfo("Trial diagnostics","Saved locally. Project contents, file paths and chat text are excluded. Review the ZIP before sharing.",parent=self)
 
     def _dismiss_inspector(self, _event=None):
         if not self._inspector_open:

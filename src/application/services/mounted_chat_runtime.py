@@ -15,7 +15,7 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_quantity_workflow import calculation_intent
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,calculation_intent))
 
-def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
+def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
     """
     Canonical mounted Expert Chat runtime path.
 
@@ -117,3 +117,29 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         result = dict(result)
         result["answer"] = "No response from brain."
     return result
+
+
+def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
+    """Record the actual mounted request without persisting the query or response."""
+    import time,uuid
+    from src.infra.telemetry.trial_events import try_record_event
+    project=getattr(controller,"active_project_id",None)
+    db=getattr(controller,"db",None)
+    request_id=uuid.uuid4().hex
+    started=time.monotonic()
+    if project and db:
+        try_record_event(db,project,"chat","started",request_id=request_id)
+    try:
+        result=_run_mounted_chat_query(controller,query,cancel=cancel,progress=progress,
+                    governing_reference=governing_reference,drawing_inputs=drawing_inputs)
+        mode=result.get("mode","other")
+        if mode not in {"answered","refused","error","informational"}:mode="other"
+        if project and db:
+            try_record_event(db,project,"chat",mode,request_id=request_id,
+                             value=time.monotonic()-started,unit="seconds")
+        return {**result,"trial_request_id":request_id}
+    except Exception:
+        if project and db:
+            try_record_event(db,project,"chat","error",request_id=request_id,
+                             value=time.monotonic()-started,unit="seconds")
+        raise

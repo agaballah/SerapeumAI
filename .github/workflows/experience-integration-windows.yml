@@ -1,0 +1,28 @@
+name: Engineer experience integration Windows
+on:
+  push:
+    branches: [task/engineer-experience-integration]
+permissions:
+  contents: read
+jobs:
+  windows-regressions:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Prepare source test environment
+        shell: pwsh
+        run: |
+          python -m pip install pytest reportlab pypdf==7.4.2 pypdfium2==5.15.2 pytesseract==0.3.13 pymupdf==2.3 customtkinter pillow matplotlib numpy pandas pyyaml requests httpx openai pydantic psutil pdf2image python-docx python-pptx openpyxl ezdxf ifcopenshell==0.8.5 ezdgn==0.3.2 xlrd pywin32
+          if ($LASTEXITCODE -ne 0) { throw 'Test dependencies failed' }
+      - name: Check mounted request diagnostics, persistence and affected engineer workflows
+        shell: pwsh
+        run: |
+          python -m pytest -q src/tests/test_trial_diagnostics.py src/tests/test_mounted_chat_wiring.py src/tests/test_mounted_current_evidence.py src/tests/test_mounted_global_route_alignment.py src/tests/test_real_trial_regressions.py src/tests/test_retrieval_project_isolation.py src/tests/test_workspace_navigation.py src/tests/test_dashboard_honesty.py src/tests/test_dashboard_honesty_schema_resilience.py src/tests/test_engineering_quantity_workflow.py src/tests/test_engineering_document_workflow.py src/tests/test_engineering_boq_workflow.py src/tests/test_engineering_schedule_workflow.py src/tests/test_drawing_quantity_workflow.py
+          if ($LASTEXITCODE -ne 0) { throw 'Engineer experience regression failed' }

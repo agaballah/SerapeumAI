@@ -399,6 +399,7 @@ class ChatPage(BasePage):
                             source_lanes=source_lanes,
                             query_text=msg,
                             engineering_work_run=engineering_work_run,
+                            trial_request_id=res.get("trial_request_id"),
                         )
                     self.safe_ui_after(0, _deliver)
                 except Exception as e:
@@ -422,6 +423,7 @@ class ChatPage(BasePage):
         source_lanes: Optional[Dict[str, Any]] = None,
         query_text: Optional[str] = None,
         engineering_work_run: Optional[Dict[str,Any]] = None,
+        trial_request_id: Optional[str] = None,
     ):
         if self._page_closing or (self.controller is not None and getattr(self.controller, "_is_closing", False)):
             return
@@ -519,13 +521,9 @@ class ChatPage(BasePage):
                 font=("Segoe UI", 10),
             )
 
-            payload = {
-                "query": query_text or self._last_user_query,
-                "answer": text,
-                "answer_presentation": answer_presentation or {},
-                "candidate_fact_suggestions": candidate_fact_suggestions or [],
-                "source_lanes": source_lanes or {},
-            }
+            # Feedback refers to a captured project and request, not raw contents.
+            payload = {"project_id":getattr(self.controller,"active_project_id",None),
+                       "trial_request_id":trial_request_id}
 
             btn_up = ctk.CTkButton(
                 footer,
@@ -972,16 +970,16 @@ class ChatPage(BasePage):
         )
 
     def capture_feedback(self, verdict: str, payload: Dict[str, Any], status_label, btn_up, btn_down):
-        event = {
-            "verdict": verdict,
-            "query": payload.get("query"),
-            "answer": payload.get("answer"),
-            "source_lanes": payload.get("source_lanes", {}),
-            "candidate_fact_suggestions": payload.get("candidate_fact_suggestions", []),
-            "answer_presentation": payload.get("answer_presentation", {}),
-        }
-        self.feedback_events.append(event)
-        status_label.configure(text="Feedback captured for follow-up fact review.")
+        from src.infra.telemetry.trial_events import try_record_event
+        project=payload.get("project_id")
+        request=payload.get("trial_request_id")
+        if not request or not project or project!=getattr(self.controller,"active_project_id",None):
+            status_label.configure(text="Feedback unavailable for this request.")
+            return
+        if not try_record_event(self.controller.db,project,"feedback",verdict,request_id=request):
+            status_label.configure(text="Feedback not saved; please retry.")
+            return
+        status_label.configure(text="Feedback saved locally.")
         btn_up.configure(state="disabled")
         btn_down.configure(state="disabled")
 
