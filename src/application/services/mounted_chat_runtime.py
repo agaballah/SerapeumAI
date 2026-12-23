@@ -44,15 +44,19 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         return export_latest_review_from_chat(db,getattr(controller,"global_db",None),project_id,query)
 
     project_root = getattr(controller, "project_root", None)
+    scoped_paths=[];scoped_references=[]
     if query.strip().casefold().rstrip("!.") in {"hi", "hello", "hey", "مرحبا", "أهلا", "السلام عليكم"}:
         return {"answer": ("Hello. I can help you review project files, compare revisions, check requirements or calculate quantities. What would you like to work on?"
                            if project_id else "Hello. Open a project folder to get started."),
                 "citations": [], "support_facts": [], "mode": "informational",
                 "compliance_status": "WORKSPACE_GUIDANCE"}
     if project_id and db is not None and project_root:
-        from src.application.services.request_source_readiness import explicit_project_source_hold
+        from src.application.services.request_source_readiness import explicit_project_source_hold,selected_reference_source_paths
+        scope_global=getattr(controller,"global_db",None) or getattr(getattr(controller,"orchestrator",None),"global_db",None)
+        reference_sources=selected_reference_source_paths(db,scope_global,project_id)
         reason = explicit_project_source_hold(
-            db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ())
+            db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
+            reference_sources=reference_sources,resolved_reference_paths=scoped_references
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],
@@ -133,7 +137,9 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             args["governing_reference"] = governing_reference
         if drawing_inputs is not None:
             args["drawing_inputs"] = drawing_inputs
-        return orchestrator.answer_question(**args)
+        from src.application.services.request_source_readiness import explicit_source_scope
+        with explicit_source_scope(scoped_paths,scoped_references):
+            return orchestrator.answer_question(**args)
     try:
         with engineering_control(cancel,progress):
             if job_manager and hasattr(job_manager, "interactive_session"):

@@ -160,10 +160,14 @@ class AgentOrchestrator:
         from src.application.services.engineering_quantity_workflow import calculation_intent,run_quantity_workflow
         if calculation_intent(query):
             return run_quantity_workflow(self.db,self.global_db,self.llm,project_id,query,governing_reference=governing_reference)
+        from src.application.services.request_source_readiness import current_explicit_source_scope,current_explicit_reference_scope
+        scoped_paths=current_explicit_source_scope()
+        scoped_references=current_explicit_reference_scope()
+        explicit_scope=bool(scoped_paths or scoped_references)
         # Exact current project assertion groups take precedence over free
         # synthesis, including candidate-only contradictory source statements.
         # Historical snapshot queries keep their own scoped retrieval.
-        if snapshot_id is None and not self._is_scope_overview(query):
+        if not explicit_scope and snapshot_id is None and not self._is_scope_overview(query):
             from src.application.services.fact_source_review import answer_project_assertions
             assertion_answer=answer_project_assertions(self.db,project_id,query)
             if assertion_answer is not None:
@@ -191,7 +195,9 @@ class AgentOrchestrator:
         trusted_conflicts: List[Dict[str, Any]] = []
         citations: List[Dict[str, Any]] = []
         try:
-            fact_result = self.fact_api.get_certified_facts(
+            # A question about an exact file is a raw source review, not
+            # a project-wide fact or conflict adjudication.
+            fact_result = {} if explicit_scope else self.fact_api.get_certified_facts(
                 query_intent=query,
                 project_id=project_id,
                 snapshot_id=snapshot_id,
@@ -218,13 +224,14 @@ class AgentOrchestrator:
 
         # ── Step 3: Lower provenance lanes ──────────────────────────────
         extracted_evidence = self._retrieve_extracted_evidence(query=query, project_id=project_id)
-        if self.global_db and not self._is_scope_overview(query):
+        if (not explicit_scope or scoped_references) and self.global_db and not self._is_scope_overview(query):
             from src.reference_service.reference_manager import ReferenceManager
             for ref in ReferenceManager(self.db).retrieve_pinned_references(project_id,self.global_db,query,limit=4):
+                if scoped_references and ref["source_path"] not in scoped_references:continue
                 extracted_evidence.append({"source_path":ref["source_path"],"file_version_id":ref["file_version_id"],"source_type":"global_reference",
                     "location":f"{ref['standard_title']} edition {ref['edition']} | {ref['publisher']} | {ref['region']} | {ref['path']}", "text":ref["text"], "provenance":"Project-selected reference; wording review-only", "reference_identity":{k:ref.get(k) for k in ("edition","publisher","region","source_type","source_sha256","applicability","quality")}})
         citations += [{"source_path":e["source_path"],"file_version_id":e["file_version_id"],"location":e["location"],"source_type":e["source_type"],"authority":"support_only",**({"reference_identity":e["reference_identity"]} if "reference_identity" in e else {})} for e in extracted_evidence]
-        linked_support = self._retrieve_linked_support(query=query, project_id=project_id)
+        linked_support = [] if explicit_scope else self._retrieve_linked_support(query=query, project_id=project_id)
         ai_lane = {"analysis_support":[],"synthesis":None} if trusted_conflicts else self._build_ai_generated_lane(
             query=query,
             project_id=project_id,
@@ -445,7 +452,15 @@ class AgentOrchestrator:
     def _retrieve_extracted_evidence(self, query: str, project_id: str, limit: int = 6) -> List[Dict[str, Any]]:
         # The version-bound SQLite index is the authority, never the legacy
         # mutable page projection or unqualified vector results.
-        if self._is_scope_overview(query):
+        from src.application.services.request_source_readiness import current_explicit_source_scope,current_explicit_reference_scope
+        scoped_paths=current_explicit_source_scope()
+        scoped_references=current_explicit_reference_scope()
+        explicit_scope=bool(scoped_paths or scoped_references)
+        if scoped_references and not scoped_paths:
+            rows=[]
+        elif scoped_paths:
+            rows=self.db.search_current_evidence(query,project_id=project_id,limit=limit,source_paths=scoped_paths)
+        elif self._is_scope_overview(query):
             # Scope may be authored in Arabic while the engineer asks in English,
             # or the filename may be the only scope label. Never weaken version/hash
             # checks or send an entire project to the model.
