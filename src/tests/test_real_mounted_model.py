@@ -130,7 +130,7 @@ def test_real_small_model_reads_current_project_and_refuses_without_source(tmp_p
                 assert volume["state"]=="PROPOSED",volume["reason"]
                 assert volume["result"]["computed_result"]=="30" and len(volume["audit_events"])==4,volume
                 print("Actual model selected source quotes; deterministic tools produced 30 m3, pending human review")
-                if os.environ.get("SERAPEUM_TEST_MODEL_ID", "").startswith(("granite42-","qwen35-")):
+                if os.environ.get("SERAPEUM_TEST_MODEL_ID", "").startswith(("granite42-","qwen35-","ministral3-")):
                     arabic = tmp_path / "arabic_commissioning.txt"
                     arabic.write_text("معرف بوابة التشغيل للمشروع هو BASALT-57. هذه معلومة موثقة.", encoding="utf-8")
                     jobs.clear()

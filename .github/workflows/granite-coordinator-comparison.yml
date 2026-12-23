@@ -1,4 +1,4 @@
-name: Qwen 3.5 4B mounted application qualification Windows CPU
+name: Higher-capacity coordinator mounted application qualification Windows CPU
 on:
   workflow_dispatch:
   push:
@@ -10,15 +10,19 @@ permissions:
 jobs:
   windows-cpu:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         include:
-          - id: qwen35-4b
-            file: Qwen3.5-4B-Q4_K_M.gguf
-            url: https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
-            digest: 217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14
+          - id: qwen35-9b
+            file: Qwen3.5-9B-Q4_K_M.gguf
+            url: https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf
+            digest: cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13
+          - id: ministral3-8b
+            file: Ministral-3-8B-Instruct-2512-Q4_K_M.gguf
+            url: https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/main/Ministral-3-8B-Instruct-2512-Q4_K_M.gguf
+            digest: 33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761
     env:
       SERAPEUM_TEST_MODEL_ID: ${{ matrix.id }}
       PYTHONUTF8: "1"
@@ -76,7 +80,13 @@ jobs:
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
             python -m pytest -v -s --durations=0 --tb=short src/tests/test_runtime_model_router_selected_model_authority.py src/tests/test_real_mounted_model.py src/tests/test_task_interpretation_model.py src/tests/test_real_buildeng_behavior.py src/tests/test_synthesis_literal_guard.py --junitxml=local-model-evidence.xml
-            if ($LASTEXITCODE -ne 0) { throw "Actual local model acceptance failed" }
+            $mountedResult = $LASTEXITCODE
+            $hardResult = 0
+            if ($env:SERAPEUM_TEST_MODEL_ID -eq 'ministral3-8b') {
+              python -m pytest -v -s --durations=0 --tb=short src/tests/test_coordinator_hard_benchmark.py --junitxml=hard-model-evidence.xml
+              $hardResult = $LASTEXITCODE
+            }
+            if ($mountedResult -ne 0 -or $hardResult -ne 0) { throw "Actual local model acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {
               $proc = Get-Process -Id $runtime.Id
@@ -98,6 +108,8 @@ jobs:
           name: coordinator-comparison-${{ matrix.id }}
           path: |
             local-model-evidence.xml
+            hard-model-evidence.xml
+            hard-coordinator-results.json
             runtime.stdout.log
             runtime.stderr.log
             runtime-memory.json
