@@ -30,13 +30,14 @@ def schedule_inspector(db,file_version_id):
         raise ValueError("Schedule version is outside mounted project")
     run=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(file_version_id,)).fetchone()
     info=json.loads(run[1] or "{}") if run else {}
-    records={kind:[json.loads(r["raw_json"]) for r in query_msproject(db,file_version_id,kind,200)] for kind in ("project","task","relation","calendar")}
+    records={kind:[json.loads(r["raw_json"]) for r in query_msproject(db,file_version_id,kind,200)] for kind in ("project","task","relation","calendar","mpp_cached_field")}
     from pathlib import Path
     title=Path(row["source_path"]).name
     report="\n".join(["Microsoft Project schedule - review only","Source: "+row["source_path"],"Version: "+file_version_id,
         "Original SHA-256: "+row["sha256"],"Status: "+str(info.get("schedule_status","ARCHIVE_ONLY")),
         "Derivative SHA-256: "+str(info.get("derivative_sha256","not applicable")),
         "Counts: "+json.dumps(info.get("schedule_diagnostics",{})),"Critical path: not computed",
+        "Pre-writer cache: "+str(info.get("mpp_cached_observations_status","not applicable"))+"; cached fields are reader observations, not certified native float.",
         "Coverage: "+"; ".join(info.get("coverage_holds",[]))])
     return {"title":title,"consolidated_review":report,"full_metadata":json.dumps(info,indent=2),
             "raw_deterministic_extraction":"First 200 records per kind; full retained raw records in local DB. No certified CPM.\n"+json.dumps(records,indent=2),

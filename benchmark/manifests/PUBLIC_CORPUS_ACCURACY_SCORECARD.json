@@ -23,6 +23,11 @@
       "native_source_step": "PASS",
       "overall_workflow": "FAIL_EXTERNAL_OFFICE_HTTP_403",
       "office_denied_sources": 3
+    },
+    "windows_dgn_full_inventory": {
+      "run_id": 51371310247,
+      "conclusion": "blocked_external_publisher_403",
+      "note": "Exact public DGN fetch denied on hosted Windows, local actual 1374 raw records restored. No repeated request."
     }
   },
   "operational_extension_routes": 31,
@@ -379,7 +384,7 @@
       "operation_raw_data_present": true,
       "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
       "source_receipt": "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
-      "description": "142/142 task identity and six core task fields each match; 16/16 link signatures; 8/8 calendar names plus four extras. Duration-format 0/142, total float 26/142, free float 14/142. Existing converter float review-only, no certified CPM.",
+      "description": "142/142 task identity and six core task fields each match; 16/16 link signatures; 8/8 calendar names plus four extras. Duration-format 0/142, total float 26/142, free float 14/142. Existing converter float review-only, no certified CPM. Direct MPXJ cache qualification recovered 142/142 free slack values including explicit zeros, 140/142 start and finish slack (modern variant difference); cached total slack 0/142, unknown. Companion duration-format 53 is a null code, not a verified display unit; keep writer choice distinct. Cache observations review-only and not certified CPM.",
       "metrics": [
         {
           "file": "calendar-calendars.mpp",
@@ -697,7 +702,8 @@
           "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
           "extension": ".mpp"
         }
-      ]
+      ],
+      "additional_receipt": "PUBLIC_CORPUS_MPP_CACHED_SOURCE_RETEST.json"
     },
     {
       "extension": ".pdf",

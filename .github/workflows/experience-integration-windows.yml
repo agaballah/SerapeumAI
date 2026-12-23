@@ -127,7 +127,7 @@ jobs:
           python -m pytest -q src/tests/test_modern_office_source_coverage.py src/tests/test_excel_register_extractor_hygiene.py src/tests/test_pptx_extractor.py src/tests/test_offline_document_formats.py
           if ($LASTEXITCODE -ne 0) { throw 'Existing Office regression failed' }
       - uses: actions/setup-java@v4
-        if: contains(github.event.head_commit.message, '[successor-native-operation]')
+        if: contains(github.event.head_commit.message, '[successor-native-operation]') || contains(github.event.head_commit.message, '[successor-mpp-cache]')
         with:
           distribution: temurin
           java-version: '17'
@@ -177,6 +177,40 @@ jobs:
             successor-native-operation/independent-metrics.json
           retention-days: 3
           if-no-files-found: warn
+      - name: Qualify MPP pre-writer cached evidence through actual source worker
+        if: contains(github.event.head_commit.message, '[successor-mpp-cache]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          $base=Join-Path $env:SERAPEUM_APP_ROOT native_readers/mpp
+          $lib=Join-Path $base lib
+          $classes=Join-Path $base classes
+          New-Item -ItemType Directory -Force -Path $lib,$classes | Out-Null
+          mvn -B -f scripts/native_readers/mpp/pom.xml dependency:copy-dependencies "-DoutputDirectory=$lib"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP helper dependencies failed' }
+          javac -cp "$lib/*" -d $classes scripts/native_readers/mpp/MppReader.java
+          if ($LASTEXITCODE -ne 0) { throw 'MPP helper compile failed' }
+          jlink --add-modules java.se,jdk.unsupported,jdk.charsets,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output "$base/runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'MPP Java runtime failed' }
+          python tools/materialize_successor_native.py successor-mpp --mpp-only
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned MPP source/reference acquisition failed' }
+          $env:SERAPEUM_MPP_FIXTURES=(Resolve-Path successor-mpp).Path
+          python -m pytest -q src/tests/test_msproject_schedule.py
+          if ($LASTEXITCODE -ne 0) { throw 'MPP source evidence regression failed' }
+          python tools/run_successor_operation.py --corpus successor-mpp --work successor-mpp-operation --extension .mpp
+          if ($LASTEXITCODE -ne 0) { throw 'MPP source operation failed' }
+          $rows=Get-Content -Raw successor-mpp-operation/operation-results.json | ConvertFrom-Json
+          if ($rows.Count -ne 4 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.independent_restore_exact }).Count) { throw 'MPP source recovery failed' }
+          python tools/benchmark_mpp_cached_source.py --corpus successor-mpp --work successor-mpp-operation --output successor-mpp-operation/cached-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'MPP cached source benchmark failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-mpp-cache]')
+        with:
+          name: successor-mpp-source-cache-results
+          path: |
+            successor-mpp-operation/operation-results.json
+            successor-mpp-operation/cached-metrics.json
       - name: Build independent PRC helper for internal source qualification only
         if: contains(github.event.head_commit.message, '[successor-prc-operation]')
         shell: pwsh

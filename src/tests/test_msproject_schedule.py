@@ -259,3 +259,26 @@ def test_mspdi_raw_source_preserves_unprojected_information(tmp_path):
         assert query_msproject(db,record_kind="raw_xml_root")
     finally:
         db.close_all_connections()
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_MPP_FIXTURES"),reason="Pinned public MPP reader-cache qualification")
+def test_mpp_pre_writer_cache_preserves_explicit_zero_and_unknown(tmp_path):
+    fixtures=Path(os.environ["SERAPEUM_MPP_FIXTURES"])
+    path=tmp_path/"task-durations.mpp"
+    import shutil
+    shutil.copy2(fixtures/"task-durations.mpp",path)
+    db=run_ingest(tmp_path,[path])
+    try:
+        row=db.execute("SELECT diagnostics_json FROM extraction_runs ORDER BY rowid DESC LIMIT 1").fetchone()
+        info=json.loads(row[0])
+        assert info["mpp_cached_observations_status"]=="REVIEW_ONLY"
+        assert info["mpp_cached_observations_count"]==111
+        assert sha256_file(Path(db.root_dir)/info["mpp_cached_observations_archive_relpath"])==info["mpp_cached_observations_sha256"]
+        records=query_msproject(db,record_kind="mpp_cached_field",limit=200)
+        assert len(records)==111
+        for record in records:
+            fields=json.loads(record["raw_json"])["fields"]
+            assert fields["free_slack"]=={"value":0.0,"units":"DAYS"}
+            assert fields["total_slack"] is None
+        assert "reader observations" in schedule_inspector(db,records[0]["file_version_id"])["consolidated_review"]
+    finally:
+        db.close_all_connections()

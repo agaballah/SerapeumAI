@@ -7,6 +7,7 @@ No critical-path computation or source value replacement is performed.
 from pathlib import Path
 from collections import Counter
 import os
+import json
 import sys
 import subprocess
 import tempfile
@@ -203,6 +204,41 @@ class MPXJWrapper(BaseExtractor):
                 sha,rel,_,_=capture_original(str(output),context["db_root"])
                 result.metadata.update({"derivative_sha256":sha,"derivative_archive_relpath":rel,
                     "derivative_format":".xml","mpp_reader_pending":False})
+                # MSPDIWriter omits zero-valued slack and can invoke lazy
+                # calculated getters. Preserve pre-writer cache observations
+                # separately without replacing the raw derivative or claiming
+                # that the reader cache proves the stored native field.
+                cached=base/"schedule.cached.json"
+                result.metadata["mpp_cached_observations_status"]="UNAVAILABLE"
+                if cached.is_file() and not cached.is_symlink() and cached.stat().st_size<=MAX_BYTES:
+                    try:
+                        receipt=json.loads(cached.read_text(encoding="utf-8"))
+                        if receipt.get("schema")!=1 or receipt.get("source_sha256")!=digest or receipt.get("status")!="MPXJ_CACHED_READER_OBSERVATIONS_NOT_NATIVE_CERTIFIED":
+                            raise ValueError("Cached observation source receipt mismatch")
+                        tasks=receipt["tasks"]
+                        if not isinstance(tasks,list) or len(tasks)+len(result.records)>MAX_RECORDS:
+                            raise ValueError("Cached observation record budget exceeded")
+                        uids=[t["uid"] for t in tasks]
+                        if len(uids)!=len(set(uids)) or any(not isinstance(u,str) or not u for u in uids):
+                            raise ValueError("Cached observation task identity unavailable or duplicate")
+                        cached_sha,cached_rel,_,_=capture_original(str(cached),context["db_root"])
+                        fields=("duration","scheduled_duration","estimated","total_slack","free_slack","start_slack","finish_slack")
+                        offset=len(result.records)
+                        for i,t in enumerate(tasks):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_cached_field",
+                                "source_uid":t["uid"],"source_kind":"MPP_READER_CACHE","raw":{
+                                    "status":receipt["status"],"cache_sha256":cached_sha,
+                                    "minutes_per_day":receipt.get("minutes_per_day"),
+                                    "minutes_per_week":receipt.get("minutes_per_week"),
+                                    "fields":{field:t.get(field) for field in fields}}}})
+                        result.metadata.update({"mpp_cached_observations_status":"REVIEW_ONLY",
+                            "mpp_cached_observations_count":len(tasks),"mpp_cached_observations_sha256":cached_sha,
+                            "mpp_cached_observations_archive_relpath":cached_rel})
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError) as exc:
+                        result.metadata["coverage_holds"].append("MPXJ cache observations unavailable: "+str(exc)[:200])
+                if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
+                    result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result
         except Exception as exc:
             return hold("MPXJ read failed: "+type(exc).__name__+" "+str(exc)[:200])
