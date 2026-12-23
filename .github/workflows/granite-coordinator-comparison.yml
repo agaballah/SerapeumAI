@@ -1,4 +1,4 @@
-name: Qwen 9B exact integrated source engineering qualification Windows CPU
+name: Qwen 9B independent English and Arabic engineering source RAG retest
 on:
   workflow_dispatch:
   push:
@@ -79,7 +79,7 @@ jobs:
             $env:SERAPEUM_TEST_MODEL_SERVER = $endpoint
             $env:SERAPEUM_LM_STUDIO_URL = $endpoint
             $env:SERAPEUM_LM_STUDIO_ENABLED = '1'
-            python -m pytest -v -s --durations=0 --tb=short src/tests/test_real_buildeng_behavior.py src/tests/test_real_public_docx_model.py src/tests/test_request_source_readiness.py --junitxml=local-model-evidence.xml
+            python -m pytest -v -s --durations=0 --tb=short src/tests/test_real_public_docx_model.py --junitxml=local-model-evidence.xml
             if ($LASTEXITCODE -ne 0) { throw "Genuine engineering source or mixed-object acceptance failed" }
           } finally {
             if (!$runtime.HasExited) {

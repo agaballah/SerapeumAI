@@ -28,7 +28,11 @@ SOURCE_SHA="8bcbc9c9c282cb7467935f8095d4ec1bde5a26e7eb46569dd6f4b7f8edabc121"
 NS={"w":"http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
 @pytest.mark.skipif(not os.environ.get("SERAPEUM_TEST_MODEL_SERVER"),reason="Real pinned model loopback required")
-def test_public_engineering_document_grounded_coordinator(tmp_path):
+@pytest.mark.parametrize("query", [
+    "What wind height was used in the HEAT EXCHANGE Card?",
+    "ما ارتفاع الرياح المستخدم في بطاقة HEAT EXCHANGE؟",
+],ids=["English","Arabic"])
+def test_public_engineering_document_grounded_coordinator(tmp_path,query):
     from src.tests.local_model_test_identity import assert_pinned_test_model
     model=Path(os.environ["SERAPEUM_TEST_GGUF"])
     assert_pinned_test_model(model)
@@ -64,20 +68,21 @@ def test_public_engineering_document_grounded_coordinator(tmp_path):
         llm=Observed(db=db,model_path=str(model),use_gpu=False)
         ctl=SimpleNamespace(active_project_id="offline",project_root=str(tmp_path),db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db)),job_manager=None)
         with patch.object(socket.socket,"connect",loopback),patch.object(subprocess,"Popen",side_effect=AssertionError("Document cannot start another process")):
-            queries=("What wind height was used in the HEAT EXCHANGE Card?",
-                     "ما ارتفاع الرياح المستخدم في بطاقة HEAT EXCHANGE؟")
-            for query in queries:
-                before=len(llm.responses)
-                answer=run_mounted_chat_query(ctl,query)
-                print("Public engineering RAG",ascii(query),ascii(answer["answer"]),flush=True)
-                assert answer["mode"]=="answered" and answer["supporting_only"]
-                assert len(llm.responses)==before+1
-                narrative=llm.responses[-1]["choices"][0]["message"]["content"]
-                assert re.search(r"(?<!\d)(?:10|١٠)\s*(?:m\b|م\b|متر)",narrative,re.I),narrative
-                assert answer["source_lanes"]["ai_generated_synthesis"],answer["source_lanes"]
-                assert any(c.get("file_version_id")==SOURCE_SHA and c.get("location")=="Paragraph 31" for c in answer["citations"])
-                held=run_mounted_chat_query(ctl,"What wind height was used in OtherSite.docx?")
-                assert held["mode"]=="refused" and len(llm.responses)==before+1
+            before=len(llm.responses)
+            answer=run_mounted_chat_query(ctl,query)
+            print("Public engineering RAG",ascii(query),ascii(answer["answer"]),flush=True)
+            assert answer["mode"]=="answered" and answer["supporting_only"]
+            assert len(llm.responses)==before+1
+            narrative=llm.responses[-1]["choices"][0]["message"]["content"]
+            # Same exact independent 10 m oracle, allowing spelled-out metric
+            # units; "10 meters" is not a different engineering value.
+            exact=r"(?<![\d.])(?:10|١٠)\s*(?:m\b|met(?:er|re)s?\b|م\b|متر(?:ا|اً|ًا)?\b|أمتار\b)"
+            assert re.search(exact,narrative,re.I),narrative
+            assert re.search(exact,answer["answer"],re.I),answer["answer"]
+            assert answer["source_lanes"]["ai_generated_synthesis"],answer["source_lanes"]
+            assert any(c.get("file_version_id")==SOURCE_SHA and c.get("location")=="Paragraph 31" for c in answer["citations"])
+            held=run_mounted_chat_query(ctl,"What wind height was used in OtherSite.docx?")
+            assert held["mode"]=="refused" and len(llm.responses)==before+1
             assert not db.execute("SELECT COUNT(*) FROM engineering_work_reviews").fetchone()[0]
             assert probe.read_text()=="Keep original source" and p.read_bytes()==data
     finally:db.close_all_connections()
