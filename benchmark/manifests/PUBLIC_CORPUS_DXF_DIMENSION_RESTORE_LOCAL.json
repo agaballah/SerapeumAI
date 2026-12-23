@@ -1,0 +1,86 @@
+{
+  "scope": "ENTITIES identity and native LWPOLYLINE fields, not quantities or all CAD semantics",
+  "results": [
+    {
+      "file": "sample-bracket.dxf",
+      "expected_entity_identities": 46,
+      "matching_entity_identities": 46,
+      "lwpolyline_entities": 6,
+      "expected_vertices": 28,
+      "exact_vertices": 28,
+      "expected_nonzero_bulges": 6,
+      "exact_nonzero_bulges": 6,
+      "raw_ocs_only": true,
+      "dimension_group42_matches": [
+        {
+          "handle": "11C",
+          "expected_group42": 8.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11D",
+          "expected_group42": 5.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11E",
+          "expected_group42": 6.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "11F",
+          "expected_group42": 2.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "120",
+          "expected_group42": 3.0,
+          "dimension_kind_code": 3,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        },
+        {
+          "handle": "121",
+          "expected_group42": 0.3125000000000002,
+          "dimension_kind_code": 4,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": "4X <>"
+        }
+      ],
+      "coverage_holds": [],
+      "source_sha256": "c8c97a604c84f0be1c114b41c180abe0ace641db6187060e6cb8335cdf37b734",
+      "independent_restore_exact": true
+    },
+    {
+      "file": "sample-floorplan.dxf",
+      "expected_entity_identities": 16,
+      "matching_entity_identities": 16,
+      "lwpolyline_entities": 4,
+      "expected_vertices": 16,
+      "exact_vertices": 16,
+      "expected_nonzero_bulges": 0,
+      "exact_nonzero_bulges": 0,
+      "raw_ocs_only": true,
+      "dimension_group42_matches": [
+        {
+          "handle": "10D",
+          "expected_group42": 360.0,
+          "dimension_kind_code": 0,
+          "status": "SOURCE_AND_GEOMETRY_AGREE",
+          "text_override": null
+        }
+      ],
+      "coverage_holds": [],
+      "source_sha256": "3cc14ef2bcfbb77d7a9c311f3d8ecea71c39267202fd7cfb051c0ace9f944cf0",
+      "independent_restore_exact": true
+    }
+  ]
+}

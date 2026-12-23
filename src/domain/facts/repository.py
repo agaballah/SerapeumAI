@@ -305,14 +305,32 @@ class FactRepository:
         rows = self.db.execute(
             """
             SELECT handle, layer, dimension_type, measurement,
-                   text_override, dimstyle
+                   text_override, dimstyle, raw_json
             FROM cad_dimensions
             WHERE file_version_id = ?
             ORDER BY handle
             """,
             (file_version_id,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        out = []
+        for row in rows:
+            item = dict(row)
+            try:
+                raw = json.loads(item.pop("raw_json") or "{}")
+                if not isinstance(raw, dict):
+                    raw = {}
+            except (ValueError, TypeError):
+                raw = {}
+            item.update({k: raw.get(k) for k in ("measurement_status", "source_recorded_measurement",
+                "geometry_derived_measurement", "measurement_unit")})
+            if item["measurement_status"] not in ("SOURCE_AND_GEOMETRY_AGREE", "SOURCE_RECORDED_ONLY",
+                    "GEOMETRY_DERIVED_ONLY", "SOURCE_GEOMETRY_CONFLICT_HOLD", "SCALAR_UNAVAILABLE"):
+                item["measurement_status"] = "LEGACY_DIMENSION_REEXTRACTION_REQUIRED"
+                item["measurement"] = None
+            elif item["measurement_status"] in ("SOURCE_GEOMETRY_CONFLICT_HOLD","SCALAR_UNAVAILABLE"):
+                item["measurement"] = None
+            out.append(item)
+        return out
 
     def get_cad_drawing_summary(
         self, project_id: str, file_version_id: str

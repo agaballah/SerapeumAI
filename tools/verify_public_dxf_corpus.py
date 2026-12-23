@@ -75,17 +75,38 @@ def compare(path):
             exact += all(close(ev[k], av[k]) for k in ev)
             if ev["bulge"]:
                 exact_curves += close(ev["bulge"], av["bulge"])
+    dimensions = []
+    for typ, values in entries:
+        if typ != "DIMENSION":
+            continue
+        tags = dict(values)
+        handle = tags[5]
+        got = actual[handle]
+        expected_value = float(tags[42])
+        expected_kind = int(tags[70]) & 15
+        assert got["dimension_kind_code"] == expected_kind
+        assert close(got["source_recorded_measurement"], expected_value)
+        assert close(got["geometry_derived_measurement"], expected_value)
+        assert got["measurement_status"] == "SOURCE_AND_GEOMETRY_AGREE"
+        assert close(got["measurement"], expected_value)
+        for code, field in ((10,"defpoint"),(13,"defpoint2"),(14,"defpoint3"),(15,"defpoint4"),(16,"defpoint5"),(11,"text_midpoint")):
+            if code in tags:
+                assert all(close(a,float(tags.get(c,0))) for a,c in zip(got["definition_points"][field],(code,code+10,code+20)))
+        assert got["text_override"] == tags.get(1)
+        dimensions.append({"handle":handle,"expected_group42":expected_value,"dimension_kind_code":expected_kind,
+                           "status":got["measurement_status"],"text_override":got["text_override"]})
     assert r.success and identities == len(expected) and exact == vertices and exact_curves == curves
     return {"file": path.name, "expected_entity_identities": len(expected), "matching_entity_identities": identities,
             "lwpolyline_entities": polylines, "expected_vertices": vertices, "exact_vertices": exact,
             "expected_nonzero_bulges": curves, "exact_nonzero_bulges": exact_curves,
-            "raw_ocs_only": True, "coverage_holds": r.metadata.get("coverage_holds")}
+            "raw_ocs_only": True, "dimension_group42_matches":dimensions, "coverage_holds": r.metadata.get("coverage_holds")}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--restore-verify", action="store_true")
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
     rows = {r["file"]: r for r in json.loads(
@@ -106,6 +127,22 @@ if __name__ == "__main__":
         result = compare(path)
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
         result["source_sha256"] = digest
+        if args.restore_verify:
+            import sqlite3
+            from tools.run_successor_operation import one
+            work=args.directory/"operation"
+            work.mkdir(exist_ok=True)
+            operation=one(row,args.directory,work)
+            assert operation["independent_restore_exact"],operation
+            root=next(q for q in work.glob("project_"+digest[:12]+"_dxf_*") if not q.name.endswith("__original"))
+            db=next(root.rglob("*.sqlite3"))
+            with sqlite3.connect(db) as conn:
+                records={r[0]:(r[1],json.loads(r[2])) for r in conn.execute("SELECT handle,measurement,raw_json FROM cad_dimensions")}
+                for dim in result["dimension_group42_matches"]:
+                    value,raw=records[dim["handle"]]
+                    assert close(value,dim["expected_group42"]) and raw["measurement_status"]=="SOURCE_AND_GEOMETRY_AGREE"
+                    assert raw["source_recorded_measurement"]==dim["expected_group42"]
+            result["independent_restore_exact"]=True
         out.append(result)
     print(json.dumps({"scope":"ENTITIES identity and native LWPOLYLINE fields, not quantities or all CAD semantics",
                       "results":out}, indent=2))

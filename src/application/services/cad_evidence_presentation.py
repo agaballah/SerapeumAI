@@ -322,6 +322,10 @@ def _list_dimensions(
             {
                 "dimension_type": r.get("dimension_type", ""),
                 "measurement": r.get("measurement"),
+                "measurement_status": r.get("measurement_status"),
+                "measurement_unit": r.get("measurement_unit"),
+                "source_recorded_measurement": r.get("source_recorded_measurement"),
+                "geometry_derived_measurement": r.get("geometry_derived_measurement"),
                 "text_override": r.get("text_override"),
                 "layer": r.get("layer", ""),
                 "dimstyle": r.get("dimstyle"),
@@ -569,10 +573,9 @@ def render_cad_evidence_text(view: Dict[str, Any]) -> str:
         for dim in dimensions:
             meas = dim.get("measurement")
             override = dim.get("text_override")
-            value = override if override else meas
-            lines.append(
-                f"  - {dim.get('dimension_type','')} ({dim.get('layer','')}) = {value}"
-            )
+            lines.append(f"  - {dim.get('dimension_type','')} ({dim.get('layer','')}) — "
+                         f"measurement {meas if meas is not None else 'HOLD'} ({dim.get('measurement_unit') or 'unit unknown'}; {dim.get('measurement_status')}); "
+                         f"recorded {dim.get('source_recorded_measurement')}; geometry {dim.get('geometry_derived_measurement')}; written override {override!r}. Review only.")
     entity_counts = view.get("entity_count_by_type") or {}
     if entity_counts:
         lines.append("")

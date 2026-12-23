@@ -78,7 +78,7 @@ class DXFExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.0"
+        return "1.1.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -199,7 +199,9 @@ class DXFExtractor(BaseExtractor):
             "layout_source_entity_count": entities_section_count,
             "orphan_entity_count": orphan_count,
             "drawing_version": str(doc.header.get("$ACADVER", "")),
-            "units": str(getattr(doc.header, "$MEASUREMENT", "")),
+            "units": str(doc.header.get("$INSUNITS", 0)),
+            "insunits": int(doc.header.get("$INSUNITS", 0)),
+            "measurement_system": int(doc.header.get("$MEASUREMENT", 0)),
             "cap_reached": cap_reached,
             "layout_count": layout_count,
         })
@@ -266,7 +268,9 @@ class DXFExtractor(BaseExtractor):
                 "drawing_version": str(doc.header.get("$ACADVER", "")),
                 "created": str(doc.header.get("$CREATED", "")),
                 "modified": str(doc.header.get("$LASTMODIFIED", "")),
-                "units": str(getattr(doc.header, "$MEASUREMENT", "")),
+                "units": str(doc.header.get("$INSUNITS", 0)),
+            "insunits": int(doc.header.get("$INSUNITS", 0)),
+            "measurement_system": int(doc.header.get("$MEASUREMENT", 0)),
                 "modelspace_entity_count": len(list(msp)),
                 "total_entity_count": total_entity_count,
                 "total_entity_types": len(type_counts),
@@ -485,44 +489,58 @@ class DXFExtractor(BaseExtractor):
             try:
                 p = ent.dxf
                 code = int(p.dimtype)
-                low = code & 31
-                label_parts = []
-                low_names = {
-                    1: "ORTHOGONAL", 2: "PARALLEL", 3: "ANGULAR",
-                    4: "ANGULAR_3PT", 5: "DIAMETER", 6: "RADIUS",
-                    8: "ORDINATE_X", 16: "ORDINATE_Y",
-                }
-                if low in low_names:
-                    label_parts.append(low_names[low])
-                if code & 32:
-                    label_parts.append("LINEAR")
-                if code & 64:
-                    label_parts.append("ANGULAR")
-                if code & 128:
-                    label_parts.append("DIAMETER")
-                if code & 256:
-                    label_parts.append("RADIUS")
-                if code & 512:
-                    label_parts.append("ORDINATE")
-                dim_type_str = "+".join(label_parts) if label_parts else "UNKNOWN"
-                dp = p.defpoint
-                dp2 = p.defpoint2
-                dx = dp2[0] - dp[0]
-                dy = dp2[1] - dp[1]
-                measurement = round(math.sqrt(dx * dx + dy * dy), 6)
+                kind = code & 15
+                names = {0: "ROTATED_LINEAR", 1: "ALIGNED_LINEAR", 2: "ANGULAR",
+                         3: "DIAMETER", 4: "RADIUS", 5: "ANGULAR_3PT", 6: "ORDINATE"}
+                points = {}
+                for attr in ("defpoint", "defpoint2", "defpoint3", "defpoint4", "defpoint5", "text_midpoint"):
+                    if p.hasattr(attr):
+                        v = p.get(attr)
+                        points[attr] = [float(v.x), float(v.y), float(v.z)]
+                recorded = float(p.actual_measurement) if p.hasattr("actual_measurement") else None
+                derived = None
+                derived_vector = None
+                try:
+                    value = ent.get_measurement()
+                    if isinstance(value, (int, float)) and math.isfinite(value):
+                        derived = float(value)
+                    elif hasattr(value, "xyz"):
+                        derived_vector = [float(v) for v in value.xyz]
+                except (TypeError, ValueError, AttributeError, ZeroDivisionError):
+                    pass
+                if recorded is not None and not math.isfinite(recorded):
+                    recorded = None
+                same = recorded is not None and derived is not None and math.isclose(recorded, derived, rel_tol=1e-9, abs_tol=1e-9)
+                if same:
+                    measurement, status = recorded, "SOURCE_AND_GEOMETRY_AGREE"
+                elif recorded is not None and derived is not None:
+                    measurement, status = None, "SOURCE_GEOMETRY_CONFLICT_HOLD"
+                elif recorded is not None:
+                    measurement, status = recorded, "SOURCE_RECORDED_ONLY"
+                elif derived is not None:
+                    measurement, status = derived, "GEOMETRY_DERIVED_ONLY"
+                else:
+                    measurement, status = None, "SCALAR_UNAVAILABLE"
+                unit_code = int(doc.header.get("$INSUNITS", 0))
                 base["data"].update({
-                    "dimension_type": dim_type_str,
-                    "dimtype_code": code,
-                    "measurement": measurement,
-                    "defpoint_x": float(dp[0]),
-                    "defpoint_y": float(dp[1]),
-                    "defpoint_z": float(dp[2] if len(dp) > 2 else 0.0),
-                    "defpoint2_x": float(dp2[0]),
-                    "defpoint2_y": float(dp2[1]),
-                    "defpoint2_z": float(dp2[2] if len(dp2) > 2 else 0.0),
-                    "text_override": str(p.text) if p.text else None,
-                    "dimstyle": str(p.dimstyle),
+                    "dimension_type": names.get(kind, "UNKNOWN"),
+                    "dimtype_code": code, "dimension_kind_code": kind,
+                    "dimension_flags": {"anonymous_geometry_block": bool(code & 32),
+                                        "ordinate_x": bool(code & 64) if kind == 6 else None,
+                                        "user_text_position": bool(code & 128)},
+                    "measurement": measurement, "measurement_status": status,
+                    "source_recorded_measurement": recorded,
+                    "geometry_derived_measurement": derived,
+                    "geometry_derived_ordinate_vector": derived_vector,
+                    "measurement_unit": "degrees" if kind in (2, 5) else f"DXF_INSUNITS_{unit_code}" if unit_code else "DRAWING_UNITS_UNSPECIFIED",
+                    "definition_points": points, "angle_deg": float(p.angle) if p.hasattr("angle") else None,
+                    "text_override": str(p.text) if p.hasattr("text") else None,
+                    "dimstyle": str(p.dimstyle), "geometry_block": str(p.geometry) if p.hasattr("geometry") else None,
+                    "engineering_authority": "REVIEW_ONLY",
                 })
+                for attr in ("defpoint", "defpoint2"):
+                    if attr in points:
+                        base["data"].update({f"{attr}_{axis}": points[attr][i] for i, axis in enumerate("xyz")})
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 

@@ -529,10 +529,11 @@ def _answer_dimensions(
     for r in rows:
         meas = r.get("measurement")
         override = r.get("text_override")
-        value = override if override else meas
-        body_lines.append(
-            f"  - {r.get('dimension_type','?')} ({r.get('layer','')}) = {value}"
-        )
+        status=r.get("measurement_status") or "UNQUALIFIED"
+        body_lines.append(f"  - {r.get('dimension_type','?')} ({r.get('layer','')}) — "
+                          f"measurement {meas if meas is not None else 'HOLD'} ({r.get('measurement_unit') or 'unit unknown'}; {status}); "
+                          f"source recorded {r.get('source_recorded_measurement')}; geometry {r.get('geometry_derived_measurement')}; "
+                          f"written override {override!r}. Review only.")
     body = "\n".join(body_lines)
     return {
         "answer": body,
@@ -550,6 +551,10 @@ def _answer_dimensions(
                         {
                             "dimension_type": r.get("dimension_type", ""),
                             "measurement": r.get("measurement"),
+                            "measurement_status": r.get("measurement_status"),
+                            "measurement_unit": r.get("measurement_unit"),
+                            "source_recorded_measurement": r.get("source_recorded_measurement"),
+                            "geometry_derived_measurement": r.get("geometry_derived_measurement"),
                             "text_override": r.get("text_override"),
                             "layer": r.get("layer", ""),
                         }

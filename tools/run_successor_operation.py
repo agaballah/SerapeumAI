@@ -17,7 +17,7 @@ from src.application.services.project_backup import create_backup, restore_backu
 from src.infra.persistence.database_manager import DatabaseManager
 
 TABLES=("pdf_pages","doc_blocks","native_reader_records","mspdi_records","register_rows","ifc_elements",
-        "ifc_spatial_structure","ifc_projects","cad_drawings","cad_entities","cad_layers","cad_blocks",
+        "ifc_spatial_structure","ifc_projects","cad_drawings","cad_entities","cad_layers","cad_blocks","cad_dimensions","cad_text_annotations",
         "p6_projects","p6_wbs","p6_activities","p6_relations","p6_raw_rows")
 IMAGES={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 TEXT={".txt",".md",".log",".csv",".tsv",".json",".yaml",".yml"}
