@@ -170,11 +170,16 @@ class IngestFileJob(Job):
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
             from src.engine.extractors.native_reader import retry_needed
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
-            from src.engine.extractors.mpxj_wrapper import retry_mpp
+            from src.engine.extractors.mpxj_wrapper import retry_mpp, helper_paths as mpp_helper_paths
             retry_schedule = bool(prior and prior[0]=="PARTIAL" and os.path.splitext(filename)[1].lower()==".mpp" and retry_mpp(json.loads(prior[1] or "{}")))
             retry_xer_raw=bool(prior and prior[0]=="SUCCESS" and os.path.splitext(filename)[1].lower()==".xer"
                                and not db.execute("SELECT 1 FROM p6_raw_rows WHERE file_version_id=? LIMIT 1",(version_id,)).fetchone())
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not needs_reindex:
+            retry_schedule_raw=bool(prior and prior[0]=="PARTIAL" and
+                (os.path.splitext(filename)[1].lower()==".xml" or
+                 (os.path.splitext(filename)[1].lower()==".mpp" and mpp_helper_paths() is not None)) and
+                json.loads(prior[1] or "{}").get("schedule_status")=="REVIEW_ONLY" and
+                not db.execute("SELECT 1 FROM mspdi_records WHERE file_version_id=? AND record_kind='raw_xml_root' LIMIT 1",(version_id,)).fetchone())
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

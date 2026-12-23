@@ -239,3 +239,23 @@ def test_mounted_two_binary_mpp_versions_and_derivative_integrity(tmp_path):
         assert corrupt["state"]=="HOLD" and "derivative archive" in corrupt["reason"],corrupt
         assert sha256_file(source)==new
     finally:db.close_all_connections()
+
+
+def test_mspdi_raw_source_preserves_unprojected_information(tmp_path):
+    from xml.etree import ElementTree as ET
+    path=tmp_path/"raw.xml"
+    path.write_text('<Project xmlns="http://schemas.microsoft.com/project"><Name>Raw</Name>'
+        '<Tasks><Task><UID>1</UID><ExtendedAttribute><FieldID>42</FieldID><Value>XX</Value></ExtendedAttribute></Task></Tasks>'
+        '<Resources><Resource><UID>8</UID><Name>Engineer</Name></Resource></Resources>'
+        '<Assignments><Assignment><TaskUID>1</TaskUID><ResourceUID>8</ResourceUID><TimephasedData><Value>PT2H</Value></TimephasedData></Assignment></Assignments></Project>')
+    db=run_ingest(tmp_path,[path])
+    try:
+        records=query_msproject(db,record_kind="raw_xml_section")
+        assert len(records)==4
+        actual=[json.loads(r["raw_json"]) for r in records]
+        def structure(el): return (el.tag, dict(el.attrib), el.text, [structure(c) for c in el])
+        assert [structure(ET.fromstring(x["xml"])) for x in actual]==[structure(c) for c in ET.parse(path).getroot()]
+        assert len(query_msproject(db,record_kind="task"))==1
+        assert query_msproject(db,record_kind="raw_xml_root")
+    finally:
+        db.close_all_connections()

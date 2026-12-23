@@ -105,12 +105,23 @@ def decode_schedule(path,source_kind):
             weekdays.append(daydata)
         records.append(("calendar",raw.get("UID",""),{"fields":raw,"weekdays":weekdays,
              "raw_xml":ET.tostring(cal,encoding="unicode")}))
+    # Retain complete source XML data, including resources, assignments,
+    # extended attributes and nested task fields that the typed projection
+    # intentionally does not interpret. Keep exact top-level order and namespace.
+    # Original/derivative bytes remain separately archived.
+    for index, child in enumerate(root):
+        records.append(("raw_xml_section",str(index),{
+            "section_index":index,"tag":child.tag,
+            "xml":ET.tostring(child,encoding="unicode")}))
+    records.append(("raw_xml_root","root",{"tag":root.tag,"attributes":dict(root.attrib),
+                    "text":root.text}))
     if len(records)>MAX_RECORDS:
         raise ValueError("Schedule exceeds total record budget")
     diagnostics={"unnamed_resource_calendar_count":sum(r[0]=="calendar" and r[2]["fields"].get("Name")=="Unnamed Resource" for r in records),
                  "task_count":len(seen),"relation_count":relation_count,"calendar_count":len(calendars),
                  "missing_or_duplicate_task_uids":missing_ids,
                  "unresolved_predecessor_count":sum(r[0]=="relation" and r[2]["predecessor_uid"] not in seen for r in records),
+                 "raw_xml_sections":len(root),
                  "unknown_float_count":sum(r[0]=="task" and r[2]["total_slack_tenths_minute"] is None for r in records)}
     return records,diagnostics
 

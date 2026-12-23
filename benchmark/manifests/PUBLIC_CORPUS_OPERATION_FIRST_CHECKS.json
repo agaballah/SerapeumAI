@@ -457,22 +457,24 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 7,
+      "raw_record_count": 82,
       "persisted_counts": {
-        "mspdi_records": 7
+        "mspdi_records": 82
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 5,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 74,
           "task": 1
         },
         "required_information": "Schedule project/tasks/dependencies/calendars where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.18
+      "seconds": 0.19
     },
     {
       "file": "task-durations.mpp",
@@ -505,22 +507,24 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 113,
+      "raw_record_count": 188,
       "persisted_counts": {
-        "mspdi_records": 113
+        "mspdi_records": 188
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 1,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 74,
           "task": 111
         },
         "required_information": "Schedule project/tasks/dependencies/calendars where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.19
+      "seconds": 0.24
     },
     {
       "file": "task-links-modern-variant.mpp",
@@ -579,15 +583,17 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 27,
+      "raw_record_count": 102,
       "persisted_counts": {
-        "mspdi_records": 27
+        "mspdi_records": 102
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 1,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 74,
           "relation": 8,
           "task": 17
         },
@@ -595,7 +601,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.17
+      "seconds": 0.19
     },
     {
       "file": "PredecessorCalendar.xer",

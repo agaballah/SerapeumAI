@@ -1,0 +1,2027 @@
+{
+  "scope": "Manually transcribed visible selected labels; limited OCR anchor recall only; no full OCR accuracy or drawing geometry claims.",
+  "results": [
+    {
+      "file": "00007a.tif",
+      "extension": ".tif",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "correct": 9,
+      "expected": 10,
+      "recall_pct": 90.0,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS eee",
+          "match": true
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS |",
+          "match": true
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "STAIR SECTION DETAIL ne",
+          "match": true
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "z 2 \u0645\u200e 2 = ya 0 GH O a \u0644\u200e \u062d\u0645\u200e \u0639\u0645\u200e 0 \u0627\u0643\u200e oY > \u0643\u062f + 2 03 tu =",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007v.jpg",
+      "extension": ".jpg",
+      "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "correct": 7,
+      "expected": 10,
+      "recall_pct": 70.0,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "[NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION,",
+          "match": true
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST REVADON",
+          "match": false
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "(GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": ")SIARSECHONDEAL",
+          "match": false
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "Fa 5 2 |& 2",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "extension": ".png",
+      "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "extension": ".jpeg",
+      "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "correct": 3,
+      "expected": 8,
+      "recall_pct": 37.5,
+      "anchors": [
+        {
+          "anchor": "plot_title",
+          "expected": "Normal Probability Plot",
+          "reference_bbox_px": [
+            565,
+            0,
+            685,
+            14
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "ONT FTOURERY FS",
+          "match": false
+        },
+        {
+          "anchor": "legend_standard",
+          "expected": "Standard",
+          "reference_bbox_px": [
+            309,
+            226,
+            373,
+            242
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "Standard",
+          "match": true
+        },
+        {
+          "anchor": "legend_symmetry",
+          "expected": "symmetry",
+          "reference_bbox_px": [
+            309,
+            242,
+            375,
+            259
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "symmetry",
+          "match": true
+        },
+        {
+          "anchor": "legend_error",
+          "expected": "10% error",
+          "reference_bbox_px": [
+            309,
+            258,
+            378,
+            274
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "109",
+          "match": false
+        },
+        {
+          "anchor": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "reference_bbox_px": [
+            270,
+            199,
+            325,
+            222
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "FP \u0645\u0645\u0645\u200e",
+          "match": false
+        },
+        {
+          "anchor": "right_y",
+          "expected": "Frequency",
+          "reference_bbox_px": [
+            398,
+            118,
+            423,
+            183
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "8 5 3 2 \u00a9",
+          "match": false
+        },
+        {
+          "anchor": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "reference_bbox_px": [
+            142,
+            300,
+            280,
+            317
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "Simulated [W m7?)\u200f \u0648\u0646",
+          "match": false
+        },
+        {
+          "anchor": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "reference_bbox_px": [
+            510,
+            299,
+            758,
+            317
+          ],
+          "reference_dimensions": [
+            800,
+            317
+          ],
+          "observed": "measured - simulated difference [ % ]",
+          "match": true
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.bmp",
+      "extension": ".bmp",
+      "source_sha256": "7aa8ae2d88a137cb5ac852233e0ada5943b004ce21ac4455609d4d21b06d207d",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.webp",
+      "extension": ".webp",
+      "source_sha256": "dd0085020a81138e2762b7873f559470d2f42aed2897491ac70b266b60d6381a",
+      "correct": 14,
+      "expected": 28,
+      "recall_pct": 50.0,
+      "anchors": [
+        {
+          "anchor": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "reference_bbox_px": [
+            480,
+            10,
+            1450,
+            50
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "anchor": "legend_eplus",
+          "expected": "E+",
+          "reference_bbox_px": [
+            215,
+            65,
+            270,
+            100
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "anchor": "legend_openbse",
+          "expected": "OpenBSE",
+          "reference_bbox_px": [
+            215,
+            95,
+            330,
+            130
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "anchor": "axis",
+          "expected": "Energy [kWh]",
+          "reference_bbox_px": [
+            15,
+            330,
+            50,
+            485
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "anchor": "140000",
+          "expected": "140000",
+          "reference_bbox_px": [
+            45,
+            110,
+            140,
+            140
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "anchor": "120000",
+          "expected": "120000",
+          "reference_bbox_px": [
+            45,
+            202,
+            140,
+            232
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "anchor": "100000",
+          "expected": "100000",
+          "reference_bbox_px": [
+            45,
+            293,
+            140,
+            323
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "anchor": "80000",
+          "expected": "80000",
+          "reference_bbox_px": [
+            45,
+            385,
+            140,
+            415
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "anchor": "60000",
+          "expected": "60000",
+          "reference_bbox_px": [
+            45,
+            477,
+            140,
+            507
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "anchor": "40000",
+          "expected": "40000",
+          "reference_bbox_px": [
+            45,
+            569,
+            140,
+            599
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "anchor": "20000",
+          "expected": "20000",
+          "reference_bbox_px": [
+            45,
+            661,
+            140,
+            691
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "anchor": "0",
+          "expected": "0",
+          "reference_bbox_px": [
+            45,
+            753,
+            140,
+            783
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u0644\u0645",
+          "match": false
+        },
+        {
+          "anchor": "+200.5%",
+          "expected": "+200.5%",
+          "reference_bbox_px": [
+            235,
+            340,
+            340,
+            375
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "anchor": "+15.2%",
+          "expected": "+15.2%",
+          "reference_bbox_px": [
+            432,
+            545,
+            530,
+            580
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "anchor": "-0.3%",
+          "expected": "-0.3%",
+          "reference_bbox_px": [
+            631,
+            570,
+            714,
+            600
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-0.6%",
+          "expected": "-0.6%",
+          "reference_bbox_px": [
+            830,
+            630,
+            912,
+            660
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "-1.0%",
+          "expected": "-1.0%",
+          "reference_bbox_px": [
+            1021,
+            137,
+            1095,
+            168
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+12.6%",
+          "expected": "+12.6%",
+          "reference_bbox_px": [
+            1204,
+            345,
+            1300,
+            378
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+46.2%",
+          "expected": "+46.2%",
+          "reference_bbox_px": [
+            1398,
+            738,
+            1490,
+            768
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "+198.5%",
+          "expected": "+198.5%",
+          "reference_bbox_px": [
+            1580,
+            105,
+            1690,
+            139
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "anchor": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "reference_bbox_px": [
+            145,
+            776,
+            290,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": ">) 3 at",
+          "match": false
+        },
+        {
+          "anchor": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "reference_bbox_px": [
+            340,
+            776,
+            480,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "reference_bbox_px": [
+            550,
+            776,
+            676,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "reference_bbox_px": [
+            735,
+            776,
+            870,
+            874
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "reference_bbox_px": [
+            908,
+            776,
+            1065,
+            880
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u064a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Fans",
+          "expected": "Fans",
+          "reference_bbox_px": [
+            1190,
+            776,
+            1260,
+            828
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "\u062a\u0645",
+          "match": false
+        },
+        {
+          "anchor": "Pumps",
+          "expected": "Pumps",
+          "reference_bbox_px": [
+            1370,
+            776,
+            1445,
+            835
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        },
+        {
+          "anchor": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "reference_bbox_px": [
+            1523,
+            776,
+            1645,
+            860
+          ],
+          "reference_dimensions": [
+            1800,
+            900
+          ],
+          "observed": "",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007a.tiff",
+      "extension": ".tiff",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "correct": 9,
+      "expected": 10,
+      "recall_pct": 90.0,
+      "anchors": [
+        {
+          "anchor": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "reference_bbox_px": [
+            147,
+            187,
+            243,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "anchor": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "reference_bbox_px": [
+            748,
+            190,
+            855,
+            208
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WARDROBE DETAILS eee",
+          "match": true
+        },
+        {
+          "anchor": "north",
+          "expected": "NORTH ELEVATION",
+          "reference_bbox_px": [
+            375,
+            162,
+            450,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "east",
+          "expected": "EAST ELEVATION",
+          "reference_bbox_px": [
+            528,
+            162,
+            601,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "west",
+          "expected": "WEST ELEVATION",
+          "reference_bbox_px": [
+            746,
+            162,
+            820,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "anchor": "section",
+          "expected": "SECTION",
+          "reference_bbox_px": [
+            909,
+            162,
+            950,
+            177
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "anchor": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            630,
+            386,
+            790,
+            404
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "anchor": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "reference_bbox_px": [
+            625,
+            575,
+            806,
+            594
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "MASTER BATHROOM ELEVATIONS |",
+          "match": true
+        },
+        {
+          "anchor": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "reference_bbox_px": [
+            174,
+            575,
+            282,
+            595
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "STAIR SECTION DETAIL ne",
+          "match": true
+        },
+        {
+          "anchor": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "reference_bbox_px": [
+            982,
+            265,
+            1000,
+            425
+          ],
+          "reference_dimensions": [
+            1024,
+            683
+          ],
+          "observed": "z 2 \u0645\u200e 2 = ya 0 GH O a \u0644\u200e \u062d\u0645\u200e \u0639\u0645\u200e 0 \u0627\u0643\u200e oY > \u0643\u062f + 2 03 tu =",
+          "match": false
+        }
+      ]
+    }
+  ]
+}
