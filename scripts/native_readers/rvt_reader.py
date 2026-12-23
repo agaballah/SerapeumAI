@@ -4,6 +4,7 @@ import sys
 import warnings
 from pathlib import Path
 import rvt
+from rvt_source_metadata import capture_family_catalogue,capture_element_inventory
 
 def main():
     if len(sys.argv)!=4:
@@ -23,6 +24,20 @@ def main():
           "unread_stream_count":len(f.unread_streams()),"warning_count":len(observed),
           "export_diagnostics":diagnostics,"record_cap_reached":len(elements)>50000,
           "elements":elements[:50000]}
+    source_metadata={}
+    streams=set(f.stream_names())
+    try:
+        if "Global/ElemTable" in streams:
+            source_metadata["element_inventory"]=capture_element_inventory(
+                f.read_stream("Global/ElemTable"),f.elem_table_header(),f.elem_table_records(),f.declared_element_ids(),f.version)
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+        source_metadata["element_inventory_hold"]=str(exc)[:200]
+    try:
+        if "PartAtom" in streams:
+            source_metadata["family_catalogue"]=capture_family_catalogue(f.read_stream("PartAtom"))
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+        source_metadata["family_catalogue_hold"]=str(exc)[:200]
+    data["native_source_metadata"]=source_metadata
     encoded=json.dumps(data,ensure_ascii=False,default=str)
     if len(encoded.encode("utf-8"))>256*1024*1024:
         return 5

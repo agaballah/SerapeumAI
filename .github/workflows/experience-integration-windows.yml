@@ -180,6 +180,32 @@ jobs:
             successor-dwg-operation/independent-metrics.json
           retention-days: 3
           if-no-files-found: warn
+      - name: Qualify native RVT/RFA catalogue and internal element table
+        if: contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install --only-binary=:all: rvt==0.29.0 olefile==0.47 "pyinstaller>=6,<7"
+          if ($LASTEXITCODE -ne 0) { throw 'RVT source test dependencies failed' }
+          python -m PyInstaller --noconfirm --onedir --collect-all rvt --name serapeum-rvt-reader --distpath native_readers scripts/native_readers/rvt_reader.py
+          if ($LASTEXITCODE -ne 0) { throw 'RVT helper build failed' }
+          $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python scripts/native_readers/prepare_fixtures.py rvt successor-rvt-metadata
+          if ($LASTEXITCODE -ne 0) { throw 'RVT pinned fixture source acquisition failed' }
+          python -m tools.verify_public_rvt_family_metadata --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/metadata-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT/RFA native catalogue or table source qualification failed' }
+          python -m tools.benchmark_rvt_material_source --corpus successor-rvt-metadata --work successor-rvt-metadata-operation --output successor-rvt-metadata-operation/material-results.json
+          if ($LASTEXITCODE -ne 0) { throw 'RVT material source comparison failed' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-rvt-source-metadata]')
+        with:
+          name: successor-rvt-native-metadata-results
+          path: |
+            successor-rvt-metadata-operation/metadata-results.json
+            successor-rvt-metadata-operation/material-results.json
+            successor-rvt-metadata-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
       - name: Prepare existing native source helpers, not an application installer
         if: contains(github.event.head_commit.message, '[successor-native-operation]')
         shell: pwsh

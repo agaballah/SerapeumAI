@@ -1,0 +1,48 @@
+{
+  "scope": "Native family catalogue and internal element-table inventory only; no geometry/physical count claim",
+  "results": [
+    {
+      "file": "Column_Sqaure.rfa",
+      "source_sha256": "0660610efb4b6c8dd8717be4c4c1b6f74f044643c7d427590e6c122a02720bf9",
+      "original_preserved": true,
+      "independent_restore_exact": true,
+      "table_rows_retained": 1788,
+      "declared_ids_retained": 1788,
+      "table_source_status": "SOURCE_2020_FIELDS_MATCH",
+      "physical_element_count_verified": false,
+      "family_title": "Column_Sqaure",
+      "variants": 2,
+      "exact_variant_parameter_rows": 4,
+      "direct_table_fields_matched": 1788,
+      "uninterpreted_trailing_bytes": 91,
+      "family_stream_sha256": "46c5c3a22039edb79ec0c97e21e8305666df1a97f661282d067cccf8192029d9"
+    },
+    {
+      "file": "I_Single-Flush.rfa",
+      "source_sha256": "66ae731f85416ba0544038d9e442aaf399ff99ae8e1f4388be980b6636549d1f",
+      "original_preserved": true,
+      "independent_restore_exact": true,
+      "table_rows_retained": 1721,
+      "declared_ids_retained": 1721,
+      "table_source_status": "SOURCE_2020_FIELDS_MATCH",
+      "physical_element_count_verified": false,
+      "family_title": "I_Single-Flush",
+      "variants": 3,
+      "exact_variant_parameter_rows": 38,
+      "direct_table_fields_matched": 1721,
+      "uninterpreted_trailing_bytes": 93,
+      "family_stream_sha256": "d030c0688d05e50e8d0e6b2735ead6c08bc82c84fa3e8568ebe1539485ff26f2"
+    },
+    {
+      "file": "2024_Core_Interior.rvt",
+      "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+      "original_preserved": true,
+      "independent_restore_exact": true,
+      "table_rows_retained": 26425,
+      "declared_ids_retained": 26425,
+      "table_source_status": "DECODER_TABLE_REVIEW_ONLY",
+      "physical_element_count_verified": false
+    }
+  ],
+  "notes": "Actual source-only intake with pinned local decoder and independent restore; RFA PartAtom exact source/parameters, 2020 table slots independently matched; 2024 inventory explicitly decoder review only. Door family Inspector summary and 2HR parameter locally verified. Windows full mounted metadata check pending."
+}

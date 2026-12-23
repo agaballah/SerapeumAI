@@ -49,7 +49,7 @@ class NativeReaderExtractor(BaseExtractor):
         return "native-"+self.kind+"-review"
     @property
     def version(self):
-        return "1.1.0" if self.kind=="rvt" else "1.0.0"
+        return "1.2.0" if self.kind=="rvt" else "1.0.0"
     @property
     def supported_extensions(self):
         return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]
@@ -120,6 +120,39 @@ class NativeReaderExtractor(BaseExtractor):
                             return _hold(ext,"RVT reader did not return typed element records")
                         for el in elements[:MAX_RECORDS]:
                             data.append((str(el.get("id","")),str(el.get("class_name","UNKNOWN")),el))
+                        metadata=decoded.pop("native_source_metadata",{})
+                        inventory=metadata.get("element_inventory")
+                        family=metadata.get("family_catalogue")
+                        if isinstance(inventory,dict):
+                            raw_rows=inventory.pop("record_rows")
+                            declared=inventory.pop("declared_ids")
+                            if len(raw_rows)!=inventory["row_count"] or len(declared)!=inventory["declared_id_count"]:
+                                raise ValueError("Native source inventory count mismatch")
+                            # Distinct, bounded raw records keep the actual
+                            # decoded element records and table observations
+                            # separate. A declared ID is not a physical element.
+                            chunks=[]
+                            for start in range(0,len(raw_rows),500):
+                                chunks.append((f"element-table:{start//500}","rvt_native_element_table_chunk",
+                                               {"use":"NATIVE_ELEMENT_TABLE_INVENTORY_REVIEW_ONLY",
+                                                "stream_sha256":inventory["stream_sha256"],"first_ordinal":start,
+                                                "rows":raw_rows[start:start+500]}))
+                            for start in range(0,len(declared),1000):
+                                chunks.append((f"declared-id:{start//1000}","rvt_native_declared_ids_chunk",
+                                               {"use":"NATIVE_ELEMENT_TABLE_INVENTORY_REVIEW_ONLY",
+                                                "stream_sha256":inventory["stream_sha256"],"first_ordinal":start,
+                                                "declared_ids":declared[start:start+1000]}))
+                            if len(data)+len(chunks)+1<=MAX_RECORDS:
+                                data.append(("element-table","rvt_native_element_table_summary",inventory))
+                                data.extend(chunks)
+                                decoded["element_inventory_summary"]=inventory
+                            else:decoded["element_inventory_hold"]="Raw record budget exceeded"
+                        if isinstance(family,dict) and len(data)<MAX_RECORDS:
+                            data.append(("PartAtom","rvt_native_family_catalogue",family))
+                            decoded["family_catalogue_summary"]={k:family[k] for k in (
+                                "family_title","declared_variation_count","categories","stream_sha256")}
+                        for k in ("element_inventory_hold","family_catalogue_hold"):
+                            if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
                         diagnostics["record_cap_reached"]=len(elements)>MAX_RECORDS or bool(decoded.get("record_cap_reached"))
                         reader="rvt-rs"

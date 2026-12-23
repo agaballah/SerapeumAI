@@ -75,7 +75,7 @@ def fields(db,ext,vid,meta,counts,source):
     if ext==".ifc":
         out["required_information"]="Native BIM element identities/attributes/properties with spatial structure."
         return count("ifc_elements")>0 and count("ifc_spatial_structure")>0,out
-    if ext in {".dwg",".rvt"}:
+    if ext in {".dwg",".rvt",".rfa"}:
         out["required_information"]="Native-derived engineering element/geometry records, review-only, original/derivative digest retained."
         out["derivative_sha256"]=meta.get("derivative_sha256")
         return count("native_reader_records")>0 and bool(out["derivative_sha256"]),out
@@ -152,7 +152,7 @@ def one(x,corpus,work,pdf_backend=None):
             entry["independent_restore_exact"]=True
             if row["status"]=="FAILED":entry["operation"]="FAIL"
             elif not present:entry["operation"]="HOLD_NO_REQUIRED_DATA"
-            elif row["status"]=="PARTIAL" or ext in IMAGES or ext in {".dwg",".rvt",".mpp",".dgn",".doc",".ppt",".xls"}:entry["operation"]="READ_REVIEW_OR_PARTIAL"
+            elif row["status"]=="PARTIAL" or ext in IMAGES or ext in {".dwg",".rvt",".rfa",".mpp",".dgn",".doc",".ppt",".xls"}:entry["operation"]="READ_REVIEW_OR_PARTIAL"
             else:entry["operation"]="READ_REQUIRED_DATA_PRESENT"
     except Exception as exc:
         entry.update({"operation":"FAIL_OR_HOLD","reason":f"{type(exc).__name__}: {exc}"})
