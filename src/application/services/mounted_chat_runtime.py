@@ -73,6 +73,10 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         ifc_answer=answer_ifc_quantity_command(db,project_id,query)
         if ifc_answer is not None:
             return ifc_answer
+        from src.application.services.ifc_geometry_review import answer_ifc_solid_volume_command
+        geometry_answer=answer_ifc_solid_volume_command(db,project_id,query)
+        if geometry_answer is not None:
+            return geometry_answer
 
     engineering_request = drawing_inputs is not None or is_engineering_chat_query(query)
     if project_id and db is not None and project_root and engineering_request:

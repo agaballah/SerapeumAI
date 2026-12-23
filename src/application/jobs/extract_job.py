@@ -528,6 +528,8 @@ class ExtractJob(Job):
                  raw_properties[pset_name]["native_attribute_source"] = data.get("NativeAttributeSource", {})
              if "NativeQuantityEvidence" in data:
                  raw_properties[pset_name]["native_quantity_evidence"] = data["NativeQuantityEvidence"]
+             if "NativeGeometryEvidence" in data:
+                 raw_properties[pset_name]["native_geometry_evidence"] = data["NativeGeometryEvidence"]
              db.execute(
                  "INSERT OR REPLACE INTO ifc_elements (element_id, file_version_id, spatial_container_id, entity_type, name, tag, raw_properties_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
                  (

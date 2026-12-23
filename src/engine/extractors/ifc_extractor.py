@@ -94,6 +94,84 @@ def _native_occurrence_quantities(product,projects):
     return out
 
 
+def _native_rectangular_solid(product,projects):
+    """Bounded analytic source descriptors, no mesh, inferred dimensions or netting.
+
+    Exactly one body, one direct non-boolean normal rectangular extrusion,
+    normal local placements and no declared openings. All other shapes remain
+    explicit holds; native authoring quantities are kept separately.
+    """
+    import math
+    result={"status":"GEOMETRY_HOLD","reason":"NO_SUPPORTED_DIRECT_RECTANGULAR_SOLID"}
+    if not hasattr(product,"id"):
+        return result
+    result["product_step"]=product.id()
+    representation=getattr(product,"Representation",None)
+    bodies=[r for r in getattr(representation,"Representations",[]) if r.RepresentationIdentifier=="Body"]
+    if len(bodies)!=1 or len(bodies[0].Items)!=1:
+        return result
+    body=bodies[0];solid=body.Items[0]
+    result.update(body_step=body.id(),solid_step=solid.id(),solid_type=solid.is_a())
+    if solid.is_a()!="IfcExtrudedAreaSolid" or solid.SweptArea.is_a()!="IfcRectangleProfileDef":
+        return result
+    profile=solid.SweptArea
+    result.update(profile_step=profile.id(),profile_type=profile.is_a(),profile_raw=str(profile),
+                  solid_raw=str(solid))
+    if getattr(product,"HasOpenings",[]):
+        return {**result,"reason":"DECLARED_OPENINGS_REQUIRE_NET_GEOMETRY"}
+    if profile.ProfileType!="AREA":
+        return {**result,"reason":"PROFILE_NOT_AREA"}
+    d=tuple(solid.ExtrudedDirection.DirectionRatios)
+    if len(d)!=3 or not all(math.isfinite(x) for x in d) or d[0]!=0 or d[1]!=0 or abs(d[2])<=0:
+        return {**result,"reason":"EXTRUSION_NOT_NORMAL_TO_PROFILE"}
+    # IFC local placement is rigid, not mapped/scaled geometry. Refuse
+    # unsupported placement classes/cycles or invalid axis vectors.
+    def valid_placement(axis,dimensions):
+        if axis is None:
+            return True
+        if axis.is_a()!=f"IfcAxis2Placement{dimensions}D":
+            return False
+        loc=tuple(axis.Location.Coordinates)
+        if len(loc)!=dimensions or not all(math.isfinite(x) for x in loc):
+            return False
+        vectors=[]
+        for attr in ("Axis","RefDirection"):
+            direction=getattr(axis,attr,None)
+            if direction is None:continue
+            v=tuple(direction.DirectionRatios)
+            if len(v)!=dimensions or not all(math.isfinite(x) for x in v) or not math.hypot(*v)>0:
+                return False
+            vectors.append(v)
+        if dimensions==3 and len(vectors)==2:
+            u,v=vectors
+            cross=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+            if not math.hypot(*cross)>1e-12*math.hypot(*u)*math.hypot(*v):return False
+        return True
+    if not valid_placement(getattr(profile,"Position",None),2) or not valid_placement(getattr(solid,"Position",None),3):
+        return {**result,"reason":"UNVERIFIED_PROFILE_OR_SOLID_PLACEMENT"}
+    placement=getattr(product,"ObjectPlacement",None);visited=set()
+    while placement is not None:
+        if placement.id() in visited or len(visited)>=64 or placement.is_a()!="IfcLocalPlacement":
+            return {**result,"reason":"UNSUPPORTED_PRODUCT_PLACEMENT"}
+        visited.add(placement.id())
+        axis=placement.RelativePlacement
+        if not valid_placement(axis,3):
+            return {**result,"reason":"UNVERIFIED_PRODUCT_PLACEMENT"}
+        placement=placement.PlacementRelTo
+    dims=(profile.XDim,profile.YDim,solid.Depth)
+    if any(type(v) not in (float,int) or not math.isfinite(v) or v<=0 for v in dims):
+        return {**result,"reason":"INVALID_SOLID_DIMENSIONS"}
+    units=[u for u in getattr(getattr(projects[0],"UnitsInContext",None),"Units",[])
+           if getattr(u,"UnitType",None)=="LENGTHUNIT"] if len(projects)==1 else []
+    factor=_ifc_quantity_unit(units[0],"LENGTHUNIT",1) if len(units)==1 else None
+    if factor is None:
+        return {**result,"reason":"EXPLICIT_LENGTH_UNIT_UNVERIFIED"}
+    return {**result,"status":"RECTANGULAR_EXTRUSION_SOURCE_VERIFIED","reason":None,
+            "dimensions_raw":[str(x) for x in dims],"direction_ratios":list(d),
+            "unit_step":units[0].id(),"unit_raw":str(units[0]),"length_factor_to_m":str(factor),
+            "opening_count":0,"scope":"SINGLE_DIRECT_RECTANGULAR_SOLID_NO_DECLARED_OPENINGS"}
+
+
 class IFCExtractor(BaseExtractor):
     """
     Extracts deterministic engineering evidence from IFC files using the optional
@@ -281,6 +359,11 @@ class IFCExtractor(BaseExtractor):
                     if native_attributes else {}
                 )
                 native_quantities = _native_occurrence_quantities(product,projects)
+                try:
+                    native_geometry = _native_rectangular_solid(product,projects)
+                except (AttributeError,TypeError,ValueError,ArithmeticError,RuntimeError):
+                    native_geometry={"status":"GEOMETRY_HOLD","reason":"MALFORMED_NATIVE_GEOMETRY",
+                                     "product_step":product.id() if hasattr(product,"id") else None}
                 for pset_index,(pset_name, props) in enumerate((psets or {"_no_property_sets":{}}).items()):
                         records.append({
                             "type": "ifc_element_metadata",
@@ -295,7 +378,7 @@ class IFCExtractor(BaseExtractor):
                                 "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
                                 **native_evidence,
                                 **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
-                                     "occurrence_quantities":native_quantities}} if pset_index==0 else {})
+                                     "occurrence_quantities":native_quantities}, "NativeGeometryEvidence":native_geometry} if pset_index==0 else {})
                             },
                             "provenance": {"entity": product.is_a(), "pset": pset_name}
                         })

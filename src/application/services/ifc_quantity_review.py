@@ -10,7 +10,7 @@ from src.infra.persistence.original_archive import sha256_file
 COMMAND=re.compile(r'^\s*review\s+IFC\s+quantity\s+"([^"\r\n]+)"\s+set\s+"([^"\r\n]+)"\s+for\s+(Ifc[A-Za-z0-9]+)\s+in\s+"([^"\r\n]+\.ifc)"\s*\.?\s*$',re.I)
 
 
-def review_ifc_quantity(db,project_id,name,entity_type,set_name,quantity_name):
+def _verified_native_class(db,project_id,name,entity_type,source_key,stored_key):
     if db.project_id!=project_id:
         raise ValueError("IFC project mismatch.")
     row,archive=_source(db,project_id,name,"ifc")
@@ -22,11 +22,11 @@ def review_ifc_quantity(db,project_id,name,entity_type,set_name,quantity_name):
     expected={}
     for record in source.records:
         data=record["data"]
-        if record["type"]=="ifc_element_metadata" and data["EntityType"].casefold()==entity_type.casefold() and "NativeQuantityEvidence" in data:
+        if record["type"]=="ifc_element_metadata" and data["EntityType"].casefold()==entity_type.casefold() and source_key in data:
             guid=data["ElementId"]
             if guid in expected:
                 raise ValueError("Duplicate source IFC GlobalId or quantity evidence record.")
-            expected[guid]=data["NativeQuantityEvidence"]
+            expected[guid]=data[source_key]
     if not expected or len(expected)>10000:
         raise ValueError("Exact IFC instance class missing or exceeds bounded review.")
     persisted=db.execute("SELECT element_id,raw_properties_json FROM ifc_elements WHERE file_version_id=? AND lower(entity_type)=?",
@@ -35,9 +35,14 @@ def review_ifc_quantity(db,project_id,name,entity_type,set_name,quantity_name):
         raise ValueError("Stored IFC element identities do not match exact source.")
     for r in persisted:
         psets=json.loads(r[1])
-        evidence=[p["native_quantity_evidence"] for p in psets.values() if "native_quantity_evidence" in p]
+        evidence=[p[stored_key] for p in psets.values() if stored_key in p]
         if len(evidence)!=1 or evidence[0]!=expected[r[0]]:
-            raise ValueError("Stored native IFC quantity evidence missing or differs; re-extract the current source.")
+            raise ValueError("Stored native IFC evidence missing or differs; re-extract the current source.")
+    return row,expected
+
+
+def review_ifc_quantity(db,project_id,name,entity_type,set_name,quantity_name):
+    row,expected=_verified_native_class(db,project_id,name,entity_type,"NativeQuantityEvidence","native_quantity_evidence")
     measured=[];held=[]
     for guid,record in sorted(expected.items()):
         qs=record["occurrence_quantities"]
