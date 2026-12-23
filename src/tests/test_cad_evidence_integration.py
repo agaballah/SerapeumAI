@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 test_cad_evidence_integration.py — Iteration 3: CAD evidence / truth engine integration.
 """
@@ -29,18 +29,19 @@ from src.tests.fixtures.dxf.generate import (
 
 
 def _build_db(tmp_path):
-    """Build a DB with baseline + CAD migrations applied."""
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    migration = Path("src/infra/persistence/migrations/001_baseline_v14.sql")
-    db.execute_script(migration.read_text(encoding="utf-8-sig"))
-    cad_mig = Path("src/infra/persistence/migrations/019_cad_evidence.sql")
-    db.execute_script(cad_mig.read_text(encoding="utf-8-sig"))
-    db.commit()
-    return db
+    """Isolated test database using the application's current migration chain."""
+    return DatabaseManager(root_dir=str(tmp_path), db_name="cad-test.sqlite3")
 
 
 def _seed_dxf(db, project_id, file_version_id, dxf_path):
     """Insert project/document/file_registry/file_version rows for a DXF ingestion test."""
+    from src.infra.persistence.original_archive import capture_original
+    path=Path(dxf_path)
+    if path.is_file():
+        digest,archive,size,_=capture_original(path,db.root_dir)
+    else:
+        # Explicit unavailable-source fixture for failed/in-progress state UI.
+        digest,archive,size="0"*64,None,0
     now = db._ts()
     doc_id = f"doc_{project_id}"
     file_id = f"file_{project_id}"
@@ -51,8 +52,8 @@ def _seed_dxf(db, project_id, file_version_id, dxf_path):
     )
     # documents table
     db.execute(
-        "INSERT OR REPLACE INTO documents (doc_id, project_id, file_name, abs_path, file_ext, created, updated) VALUES (?,?,?,?,?,?,?)",
-        (doc_id, project_id, "test.dxf", dxf_path, ".dxf", now, now),
+        "INSERT OR REPLACE INTO documents (doc_id, project_id, file_name, abs_path, file_ext, file_hash, created, updated) VALUES (?,?,?,?,?,?,?,?)",
+        (doc_id, project_id, Path(dxf_path).name, dxf_path, ".dxf", digest, now, now),
     )
     # file_registry + file_versions (baseline schema)
     db.execute(
@@ -60,14 +61,10 @@ def _seed_dxf(db, project_id, file_version_id, dxf_path):
         (file_id, project_id, dxf_path, now),
     )
     db.execute(
-        "INSERT OR REPLACE INTO file_versions (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path) VALUES (?,?,?,?,?,?,?)",
-        (file_version_id, file_id, "sha256-dxf", 1024, ".dxf", now, dxf_path),
+        "INSERT OR REPLACE INTO file_versions (file_version_id, file_id, sha256, size_bytes, file_ext, imported_at, source_path, archive_relpath) VALUES (?,?,?,?,?,?,?,?)",
+        (file_version_id, file_id, digest, size, ".dxf", now, dxf_path, archive),
     )
     # extraction_runs (baseline schema — no project_id column)
-    db.execute(
-        "INSERT OR REPLACE INTO extraction_runs (run_id, file_version_id, extractor_id, extractor_version, started_at, status) VALUES (?,?,?,?,?,?)",
-        (f"run_{file_version_id}", file_version_id, "dxf", "1.0.0", now, "SUCCESS"),
-    )
     db.commit()
     return doc_id
 
@@ -384,6 +381,12 @@ class TestProjectIsolation:
         assert "WALLS" not in layer_names_b
         layers_a = repo.query_cad_layers("proj_a", "fv_pa")
         assert any(l["layer_name"] == "WALLS" for l in layers_a)
+        assert repo.query_cad_layers("proj_b","fv_pa")==[]
+        assert repo.count_cad_entities_by_type("proj_b","fv_pa","LINE")==0
+        assert repo.count_cad_entities_on_layer("proj_b","fv_pa","WALLS")==0
+        assert repo.list_cad_text_annotations("proj_b","fv_pa")==[]
+        assert repo.list_cad_dimensions("proj_b","fv_pa")==[]
+        assert repo.get_cad_drawing_summary("proj_b","fv_pa") is None
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@ class DXFExtractor(BaseExtractor):
         "TEXT", "MTEXT", "INSERT", "DIMENSION",
         "XLINE", "RAY", "SOLID", "TRACE", "POINT",
         "ELLIPSE", "SPLINE", "HELIX", "WIPEOUT",
-        "MULTILEADER", "LEADER", "TOLERANCE",
+        "MULTILEADER", "LEADER", "TOLERANCE", "HATCH",
         "VIEWPORT",
         "ATTRIB", "SEQEND", "VERTEX", "ATTDEF",
     })
@@ -78,7 +78,7 @@ class DXFExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.1.0"
+        return "1.2.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -300,9 +300,9 @@ class DXFExtractor(BaseExtractor):
                 layer_name = str(layer.dxf.name)
                 color = getattr(layer.dxf, "color", None)
                 linetype = str(getattr(layer.dxf, "linetype", ""))
-                frozen = bool(getattr(layer.dxf, "frozen", False))
-                locked = bool(getattr(layer.dxf, "locked", False))
-                on = bool(getattr(layer.dxf, "on", True))
+                frozen = layer.is_frozen()
+                locked = layer.is_locked()
+                on = layer.is_on()
             except Exception as exc:
                 layer_name = "??"
                 color = None
@@ -541,6 +541,62 @@ class DXFExtractor(BaseExtractor):
                 for attr in ("defpoint", "defpoint2"):
                     if attr in points:
                         base["data"].update({f"{attr}_{axis}": points[attr][i] for i, axis in enumerate("xyz")})
+            except Exception as exc:
+                base["data"]["error"] = f"geometry_read_error: {exc}"
+
+        elif etype == "HATCH":
+            try:
+                p = ent.dxf
+                from ezdxf.entities.boundary_paths import PolylinePath, EdgePath
+                edge_fields = {
+                    "LineEdge": ("start", "end"),
+                    "ArcEdge": ("center", "radius", "start_angle", "end_angle", "ccw"),
+                    "EllipseEdge": ("center", "major_axis", "ratio", "start_angle", "end_angle", "ccw"),
+                    "SplineEdge": ("degree", "rational", "periodic", "knot_values", "control_points",
+                                   "fit_points", "weights", "start_tangent", "end_tangent"),
+                }
+                def native(value):
+                    if value is None or isinstance(value, (str, bool, int, float)):
+                        return value
+                    if isinstance(value, (list, tuple)) or hasattr(value, "__iter__"):
+                        return [native(v) for v in value]
+                    raise ValueError("Unsupported native hatch field")
+                boundaries = []
+                total = 0
+                for path in ent.paths.paths:
+                    raw = {"path_type_flags": int(path.path_type_flags),
+                           "source_boundary_handles": list(path.source_boundary_objects)}
+                    if isinstance(path, PolylinePath):
+                        raw.update({"path_type": "POLYLINE", "closed": bool(path.is_closed),
+                                    "vertices": [[float(x), float(y), float(bulge)] for x,y,bulge in path.vertices]})
+                        total += len(path.vertices)
+                    elif isinstance(path, EdgePath):
+                        edges = []
+                        for edge in path.edges:
+                            kind = type(edge).__name__
+                            if kind not in edge_fields:
+                                raise ValueError("Unsupported native hatch edge: "+kind)
+                            edges.append({"edge_type":kind, **{k:native(getattr(edge,k)) for k in edge_fields[kind]}})
+                            total += 1 + len(getattr(edge,"control_points",[])) + len(getattr(edge,"fit_points",[]))
+                        raw.update({"path_type":"EDGE", "edges":edges})
+                    else:
+                        raise ValueError("Unsupported native hatch boundary path")
+                    if total > 10000 or len(boundaries)>=1000:
+                        raise ValueError("Native hatch boundary review budget exceeded")
+                    boundaries.append(raw)
+                if ent.gradient is not None:
+                    # Gradient fill has different source semantics; keep explicit
+                    # coverage hold instead of asserting pattern equality.
+                    base["data"]["error"] = "HATCH gradient fields require separate source qualification"
+                base["data"].update({
+                    "coordinate_frame":"DXF_OCS", "elevation": native(p.elevation), "extrusion":native(p.extrusion),
+                    "pattern_name":str(p.pattern_name), "solid_fill":bool(p.solid_fill),
+                    "associative":bool(p.associative), "hatch_style":int(p.hatch_style),
+                    "pattern_type":int(p.pattern_type), "pattern_angle":float(p.pattern_angle),
+                    "pattern_scale":float(p.pattern_scale), "pattern_double":bool(p.pattern_double),
+                    "boundary_paths":boundaries, "pattern_lines":native(ent.pattern.as_list()) if ent.pattern else [],
+                    "seed_points":native(ent.seeds), "engineering_authority":"REVIEW_ONLY",
+                })
             except Exception as exc:
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 

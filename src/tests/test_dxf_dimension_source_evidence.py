@@ -31,3 +31,22 @@ def test_explicit_dimension_source_and_geometry_conflict(tmp_path):
         db.execute("UPDATE cad_dimensions SET raw_json=?,measurement=? WHERE handle=?", (json.dumps({"measurement":1234}),1234,a.dxf.handle))
         assert next(r for r in FactRepository(db).list_cad_dimensions("offline",version) if r["handle"]==a.dxf.handle)["measurement"] is None
     finally:db.close_all_connections()
+
+def test_layer_flags_and_hatch_source_boundary(tmp_path):
+    path=tmp_path/"fill.dxf"
+    doc=ezdxf.new()
+    l=doc.layers.new("HIDDEN")
+    l.off();l.freeze();l.lock()
+    hatch=doc.modelspace().add_hatch(dxfattribs={"layer":"HIDDEN"})
+    hatch.set_pattern_fill("ANSI31")
+    hatch.paths.add_polyline_path([(0,0,0),(4,0,0.5),(4,3,0),(0,3,0)],is_closed=True)
+    doc.saveas(path)
+    db=run_ingest(tmp_path,[path])
+    try:
+        v=db.execute("SELECT file_version_id FROM file_versions").fetchone()[0]
+        rows={r["layer_name"]:r for r in FactRepository(db).query_cad_layers("offline",v)}
+        assert rows["HIDDEN"]["locked"]==1 and rows["HIDDEN"]["frozen"]==1 and rows["HIDDEN"]["on_flag"]==0
+        raw=json.loads(db.execute("SELECT raw_json FROM cad_entities WHERE entity_type='HATCH'").fetchone()[0])
+        assert raw["boundary_paths"][0]["vertices"][1]==[4,0,0.5]
+        assert raw["pattern_name"]=="ANSI31" and raw["engineering_authority"]=="REVIEW_ONLY"
+    finally: db.close_all_connections()

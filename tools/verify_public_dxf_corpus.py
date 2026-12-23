@@ -95,11 +95,34 @@ def compare(path):
         assert got["text_override"] == tags.get(1)
         dimensions.append({"handle":handle,"expected_group42":expected_value,"dimension_kind_code":expected_kind,
                            "status":got["measurement_status"],"text_override":got["text_override"]})
+    hatches=[]
+    for typ,values in entries:
+        if typ!="HATCH":continue
+        tags=dict(values)
+        handle=tags[5];got=actual[handle]
+        # Pinned public bracket contains one closed polyline path and one pattern
+        # line per hatch. Check directly from source groups, not ezdxf.
+        assert int(tags[91])==1 and int(tags[92])&2 and int(tags[78])==1
+        offset=next(i for i,(c,v) in enumerate(values) if c==93)
+        points=[]
+        for c,v in values[offset+1:]:
+            if c==97:break
+            if c==10:points.append([float(v),0.,0.])
+            elif c in (20,42):points[-1][{20:1,42:2}[c]]=float(v)
+        assert len(points)==int(tags[93])
+        path_record=got["boundary_paths"][0]
+        assert path_record["vertices"]==points and path_record["closed"]==bool(int(tags[73]))
+        assert path_record["path_type_flags"]==int(tags[92])
+        assert got["pattern_name"]==tags[2] and got["solid_fill"]==bool(int(tags[70]))
+        assert got["pattern_lines"]==[[float(tags[53]),[float(tags[43]),float(tags[44])],
+                                       [float(tags[45]),float(tags[46])],[]]]
+        hatches.append({"handle":handle,"pattern_name":tags[2],"vertices":points,
+                        "pattern_line":got["pattern_lines"][0],"boundary_path_flags":int(tags[92])})
     assert r.success and identities == len(expected) and exact == vertices and exact_curves == curves
     return {"file": path.name, "expected_entity_identities": len(expected), "matching_entity_identities": identities,
             "lwpolyline_entities": polylines, "expected_vertices": vertices, "exact_vertices": exact,
             "expected_nonzero_bulges": curves, "exact_nonzero_bulges": exact_curves,
-            "raw_ocs_only": True, "dimension_group42_matches":dimensions, "coverage_holds": r.metadata.get("coverage_holds")}
+            "raw_ocs_only": True, "dimension_group42_matches":dimensions, "hatch_native_matches":hatches, "coverage_holds": r.metadata.get("coverage_holds")}
 
 
 if __name__ == "__main__":
@@ -142,7 +165,12 @@ if __name__ == "__main__":
                     value,raw=records[dim["handle"]]
                     assert close(value,dim["expected_group42"]) and raw["measurement_status"]=="SOURCE_AND_GEOMETRY_AGREE"
                     assert raw["source_recorded_measurement"]==dim["expected_group42"]
+                for hatch in result["hatch_native_matches"]:
+                    raw=json.loads(conn.execute("SELECT raw_json FROM cad_entities WHERE handle=? AND entity_type='HATCH'",(hatch["handle"],)).fetchone()[0])
+                    assert raw["boundary_paths"][0]["vertices"]==hatch["vertices"]
+                    assert raw["pattern_name"]==hatch["pattern_name"] and raw["pattern_lines"][0]==hatch["pattern_line"]
+
             result["independent_restore_exact"]=True
         out.append(result)
-    print(json.dumps({"scope":"ENTITIES identity and native LWPOLYLINE fields, not quantities or all CAD semantics",
+    print(json.dumps({"scope":"ENTITIES identity, native LWPOLYLINE, DIMENSION and HATCH source fields; not quantities or all CAD semantics",
                       "results":out}, indent=2))
