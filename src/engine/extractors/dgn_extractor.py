@@ -30,7 +30,7 @@ class DGNExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.1.0"
+        return "1.2.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -110,7 +110,10 @@ class DGNExtractor(BaseExtractor):
                     "native_reader_status":"NATIVE_REVIEW_ONLY" if records else "ARCHIVE_OR_SUMMARY_ONLY",
                     "raw_record_count":len(records),
                     "source_record_hash_kind":"ORIGINAL_SHA256",
+                    "native_inventory_version":native_meta.get("native_inventory_version",1),
                     "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
+                       ([f"{native_meta['unsupported_count']} native object records remain uninterpreted; raw bytes only."]
+                        if native_meta.get("unsupported_count") else [])+
                        ([native_meta["decoded_record_hold"]] if native_meta.get("decoded_record_hold") else []),
                     "review_only": True,
                 },

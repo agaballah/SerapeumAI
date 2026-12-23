@@ -82,6 +82,24 @@ jobs:
           path: |
             successor-raster-operation/operation-results.json
             successor-raster-operation/ocr-results.json
+      - name: Validate complete native DGN inventory through restored project database
+        if: contains(github.event.head_commit.message, '[successor-dgn-operation]')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory successor-dgn | Out-Null
+          curl.exe -fL --max-time 90 https://highways.dot.gov/federal-lands/std-drawings/Std501-1.dgn -o successor-dgn/Std501-1.dgn
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash successor-dgn/Std501-1.dgn).Hash -ne '45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9') { throw 'Exact public DGN unavailable' }
+          python tools/run_successor_operation.py --corpus successor-dgn --work successor-dgn-operation --extension .dgn
+          if ($LASTEXITCODE -ne 0) { throw 'DGN source worker failed' }
+          $row=@(Get-Content -Raw successor-dgn-operation/operation-results.json | ConvertFrom-Json)[0]
+          if (!$row.required_data_presence -or !$row.independent_restore_exact -or $row.observations.persisted_native_entity_records -ne 414 -or $row.observations.persisted_native_unknown_records -ne 956 -or $row.observations.persisted_native_model_records -ne 4) { throw 'DGN native inventory restoration mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[successor-dgn-operation]')
+        with:
+          name: successor-dgn-source-inventory-results
+          path: successor-dgn-operation/operation-results.json
+          retention-days: 3
+          if-no-files-found: warn
       - name: Validate native IFC instance dimensions against public publisher reports and restored database
         shell: pwsh
         run: |

@@ -73,6 +73,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         settings = getattr(drawing, "design_settings", None)
         units = getattr(settings, "master_unit_label", b"").decode("ascii", "replace") if settings else None
         geometry = [{"kind": type(entity).__name__} for entity in entities]
+    # V8 document.entities is a filtered projection, not every decoded
+    # child or every unrecognized graphical object. Count each independently.
+    all_known=sum((list(m.all_entities) for m in drawing.models),[]) if is_v8 else list(getattr(drawing,"all_entities",entities))
+    all_unknown=sum((list(m.unknown_elements) for m in drawing.models),[]) if is_v8 else list(getattr(drawing,"unsupported_elements",()))
     result = {
         "status": "read_only", "reader": "ezdgn", "reader_version": version,
         "source_sha256": digest, "source_size": size,
@@ -84,7 +88,11 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         "geometry": geometry,
         "global_origin_uor": (models[0]["global_origin_uor"] if models else None),
         "global_origin_master": None,
-        "unsupported_count": len(getattr(drawing, "unsupported_elements", ())),
+        "all_decoded_entity_count":len(all_known),
+        "unsupported_count":len(all_unknown),
+        "unknown_type_counts":dict(sorted(Counter(str(getattr(getattr(e,"raw",None),"element_type",getattr(e,"element_type",type(e).__name__))) for e in all_unknown).items())),
+        "native_inventory_version":2,
+
     }
 
     if include_records:
@@ -100,13 +108,26 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
             used+=size
             decoded.append({"type":kind,"identifier":str(identifier),"raw":raw})
         try:
-            for i,entity in enumerate(entities):
-                add("dgn_native_entity",getattr(entity,"index",i),entity)
             if is_v8:
                 for i,model in enumerate(drawing.models):
-                    add("dgn_native_model",i,model.metadata)
-            elif getattr(drawing,"design_settings",None) is not None:
-                add("dgn_native_design_settings",0,drawing.design_settings)
+                    # Model-local entity indexes repeat, so use exact model
+                    # storage + globally indexed raw object locator.
+                    modelref=model.metadata.storage_path
+                    for kind,objects in (("dgn_native_entity",model.all_entities),
+                                         ("dgn_native_unknown",model.unknown_elements)):
+                        for entity in objects:
+                            add(kind,f"{modelref}:{entity.raw.index}",{
+                                "model_storage_path":modelref,"model_index":i,
+                                "interpretation_status":"UNKNOWN_RAW_ONLY" if kind=="dgn_native_unknown" else "DECODED_REVIEW_ONLY",
+                                **_json_native(entity)})
+                    add("dgn_native_model",modelref,model.metadata)
+            else:
+                for i,entity in enumerate(all_known):
+                    add("dgn_native_entity",getattr(entity,"index",i),entity)
+                for i,entity in enumerate(all_unknown):
+                    add("dgn_native_unknown",f"unknown:{i}",entity)
+                if getattr(drawing,"design_settings",None) is not None:
+                    add("dgn_native_design_settings",0,drawing.design_settings)
             result["decoded_records"]=decoded
             result["decoded_record_count"]=len(decoded)
             result["decoded_record_bytes"]=used

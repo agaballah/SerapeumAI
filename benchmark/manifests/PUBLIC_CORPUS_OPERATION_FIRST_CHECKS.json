@@ -32,10 +32,12 @@
       "extension": ".dgn",
       "expected_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
       "operation": "READ_REVIEW_OR_PARTIAL",
-      "extraction_status": "SUCCESS",
+      "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 0,
-      "persisted_counts": {},
+      "raw_record_count": 1374,
+      "persisted_counts": {
+        "native_reader_records": 1374
+      },
       "observations": {
         "nonempty_source_text_records": 0,
         "native_entity_count": 345,
@@ -59,11 +61,16 @@
         ],
         "text_count": 128,
         "coordinate_entity_count": 301,
-        "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity."
+        "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+        "persisted_native_entity_records": 414,
+        "all_decoded_entity_count": 414,
+        "unknown_native_object_count": 956,
+        "persisted_native_unknown_records": 956,
+        "persisted_native_model_records": 4
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.34
+      "seconds": 0.75
     },
     {
       "file": "Std601.pdf",
@@ -300,7 +307,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.41
+      "seconds": 0.53
     },
     {
       "file": "Line.dwg",
@@ -320,7 +327,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.28
+      "seconds": 0.3
     },
     {
       "file": "Text.dwg",
@@ -340,7 +347,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.5
+      "seconds": 0.31
     },
     {
       "file": "sample-bracket.dwg",
@@ -402,7 +409,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.3
+      "seconds": 0.33
     },
     {
       "file": "sample-floorplan.dxf",
@@ -433,22 +440,24 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 8,
+      "raw_record_count": 70,
       "persisted_counts": {
-        "mspdi_records": 8
+        "mspdi_records": 70
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 6,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 61,
           "task": 1
         },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.98
+      "seconds": 1.22
     },
     {
       "file": "calendar-calendars.xml",
@@ -483,22 +492,24 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 114,
+      "raw_record_count": 176,
       "persisted_counts": {
-        "mspdi_records": 114
+        "mspdi_records": 176
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 2,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 61,
           "task": 111
         },
         "required_information": "Review-only schedule project/task/dependency/calendar records where present."
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 1.2
+      "seconds": 1.66
     },
     {
       "file": "task-durations.xml",
@@ -533,15 +544,17 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 28,
+      "raw_record_count": 90,
       "persisted_counts": {
-        "mspdi_records": 28
+        "mspdi_records": 90
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 2,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 61,
           "relation": 8,
           "task": 17
         },
@@ -549,7 +562,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 0.98
+      "seconds": 1.31
     },
     {
       "file": "task-links.mpp",
@@ -558,15 +571,17 @@
       "operation": "READ_REVIEW_OR_PARTIAL",
       "extraction_status": "PARTIAL",
       "required_data_presence": true,
-      "raw_record_count": 28,
+      "raw_record_count": 90,
       "persisted_counts": {
-        "mspdi_records": 28
+        "mspdi_records": 90
       },
       "observations": {
         "nonempty_source_text_records": 0,
         "record_kinds": {
           "calendar": 2,
           "project": 1,
+          "raw_xml_root": 1,
+          "raw_xml_section": 61,
           "relation": 8,
           "task": 17
         },
@@ -574,7 +589,7 @@
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 1.11
+      "seconds": 1.33
     },
     {
       "file": "task-links.xml",
@@ -699,11 +714,11 @@
       "observations": {
         "nonempty_source_text_records": 0,
         "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
-        "derivative_sha256": "4a9d35ede2826a801e25ef616ba58609ea15980871ecc3b6ff5310f6fd6ef697"
+        "derivative_sha256": "d109db105b8d18d67381b190d2ad90103e9b7f74e41d00c461b9637829ad6d12"
       },
       "archive_exact": true,
       "independent_restore_exact": true,
-      "seconds": 8.05
+      "seconds": 9.17
     },
     {
       "file": "00007a.tif",
@@ -1211,5 +1226,13 @@
     "inputs": 10,
     "actual_restore": 10
   },
-  "prc_distribution_status": "INTERNAL_QUALIFICATION_ONLY: separate AGPL-3.0 external CLI; no distribution approval, no certified mesh measurement."
+  "prc_distribution_status": "INTERNAL_QUALIFICATION_ONLY: separate AGPL-3.0 external CLI; no distribution approval, no certified mesh measurement.",
+  "windows_native_companion_receipt": {
+    "run_id": 51369549752,
+    "artifact_id": 17678352056,
+    "artifact_sha256": "89098415555c4b42630e276f8bcf6880c640bb488a07283ab705cf7f90a28f06",
+    "native_source_step": "PASS",
+    "overall_workflow": "FAIL_EXTERNAL_OFFICE_HTTP_403",
+    "office_denied_sources": 3
+  }
 }

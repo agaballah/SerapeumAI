@@ -74,11 +74,14 @@ def test_public_dgn_preserves_ellipse_model_and_original(tmp_path):
     digest=hashlib.sha256(path.read_bytes()).hexdigest()
     assert digest=='45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9'
     r=read_dgn(str(path),include_records=True)
-    assert r['entity_count']==345 and r['decoded_record_count']==349
+    assert r['entity_count']==345 and r['all_decoded_entity_count']==414 and r['unsupported_count']==956
+    assert r['decoded_record_count']==1374
+    assert len({x['identifier'] for x in r['decoded_records']})==1374
+    assert sum(x['type']=='dgn_native_unknown' for x in r['decoded_records'])==956
     ellipse=next(x for x in r['decoded_records'] if x['type']=='dgn_native_entity' and x['raw']['data']['kind']=='ELLIPSE')
     assert ellipse['raw']['data']['center']['master'] and ellipse['raw']['data']['primary_axis_master'] is not None
     assert ellipse['raw']['common']['element_id'] and ellipse['raw']['linkages']
     result=DGNExtractor().extract(str(path),{'run_id':'fixture'})
     assert result.metadata['partial'] and result.metadata['review_only']
-    assert len(result.records)==349 and result.records[0]['data']['derivative_sha256']==digest
+    assert len(result.records)==1374 and result.records[0]['data']['derivative_sha256']==digest
     assert hashlib.sha256(path.read_bytes()).hexdigest()==digest

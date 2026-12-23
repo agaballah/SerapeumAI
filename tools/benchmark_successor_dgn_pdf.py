@@ -27,7 +27,9 @@ def main():
  q=next(q for q in a.work.glob('project_*_dgn_*') if not q.name.endswith('__original'))
  c=sqlite3.connect(next(q.rglob('*.sqlite3')))
  rows=[(i,json.loads(raw)) for i,raw in c.execute("select native_or_derivative_id,raw_json from native_reader_records where record_type='dgn_native_entity'")]
- models=c.execute("select count(*) from native_reader_records where record_type='dgn_native_model'").fetchone()[0];c.close()
+ models=c.execute("select count(*) from native_reader_records where record_type='dgn_native_model'").fetchone()[0]
+ unknown=[json.loads(x[0]) for x in c.execute("select raw_json from native_reader_records where record_type='dgn_native_unknown'")]
+ c.close()
  observed=[(i,norm(r['data']['text'])) for i,r in rows if r['data'].get('text') and r['data']['text'].strip()]
  matches=[]
  for name,label in ANCHORS:
@@ -36,6 +38,6 @@ def main():
   found=[i for i,v in observed if v==expected]
   matches.append({'id':name,'expected_printed_label':label,'native_entity_ids':found,'exact_native_text_match':bool(found)})
  count=sum(x['exact_native_text_match'] for x in matches)
- d={'scope':'Independent publisher PDF exact selected printed labels; DGN native reader raw entity preservation distinct from engineering accuracy. Missing printed dimension labels explicitly held.','dgn_sha256':sha(dgn),'pdf_sha256':sha(pdf),'native_entity_records':len(rows),'native_model_records':models,'printed_labels_expected':len(matches),'exact_source_text_matches':count,'recall_pct':round(100*count/len(matches),2),'anchors':matches,'geometry_accuracy':None}
+ d={'scope':'Independent publisher PDF exact selected printed labels; DGN native reader raw entity preservation distinct from engineering accuracy. Missing printed dimension labels explicitly held.','dgn_sha256':sha(dgn),'pdf_sha256':sha(pdf),'native_entity_records':len(rows),'native_model_records':models,'unknown_raw_object_records':len(unknown),'unknown_type_counts':dict(__import__('collections').Counter(str(r['raw']['element_type']) for r in unknown)),'printed_labels_expected':len(matches),'exact_source_text_matches':count,'recall_pct':round(100*count/len(matches),2),'anchors':matches,'geometry_accuracy':None}
  a.output.write_text(json.dumps(d,indent=2)+'\n')
 if __name__=='__main__':main()

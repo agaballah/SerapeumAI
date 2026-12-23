@@ -2,8 +2,14 @@
   "scope": "Independent publisher PDF exact selected printed labels; DGN native reader raw entity preservation distinct from engineering accuracy. Missing printed dimension labels explicitly held.",
   "dgn_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
   "pdf_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
-  "native_entity_records": 345,
+  "native_entity_records": 414,
   "native_model_records": 4,
+  "unknown_raw_object_records": 956,
+  "unknown_type_counts": {
+    "106": 914,
+    "39": 1,
+    "33": 41
+  },
   "printed_labels_expected": 23,
   "exact_source_text_matches": 17,
   "recall_pct": 73.91,
@@ -12,8 +18,8 @@
       "id": "joint_transverse",
       "expected_printed_label": "Transverse contraction joint",
       "native_entity_ids": [
-        "27",
-        "67"
+        "/Dgn-Md/#000001:243",
+        "/Dgn-Md/#000001:283"
       ],
       "exact_native_text_match": true
     },
@@ -21,7 +27,7 @@
       "id": "joint_longitudinal",
       "expected_printed_label": "Longitudinal joint",
       "native_entity_ids": [
-        "32"
+        "/Dgn-Md/#000001:248"
       ],
       "exact_native_text_match": true
     },
@@ -29,7 +35,7 @@
       "id": "tie_bar",
       "expected_printed_label": "Tie bar",
       "native_entity_ids": [
-        "38"
+        "/Dgn-Md/#000001:254"
       ],
       "exact_native_text_match": true
     },
@@ -37,8 +43,8 @@
       "id": "dowel_bar",
       "expected_printed_label": "Dowel bar",
       "native_entity_ids": [
-        "46",
-        "51"
+        "/Dgn-Md/#000001:262",
+        "/Dgn-Md/#000001:267"
       ],
       "exact_native_text_match": true
     },
@@ -46,8 +52,8 @@
       "id": "plan",
       "expected_printed_label": "PLAN",
       "native_entity_ids": [
-        "54",
-        "55"
+        "/Dgn-Md/#000001:270",
+        "/Dgn-Md/#000001:271"
       ],
       "exact_native_text_match": true
     },
@@ -55,8 +61,8 @@
       "id": "profile",
       "expected_printed_label": "PROFILE",
       "native_entity_ids": [
-        "56",
-        "57"
+        "/Dgn-Md/#000001:272",
+        "/Dgn-Md/#000001:273"
       ],
       "exact_native_text_match": true
     },
@@ -64,7 +70,7 @@
       "id": "reinforced",
       "expected_printed_label": "REINFORCED MINOR CONCRETE PAVEMENT",
       "native_entity_ids": [
-        "58"
+        "/Dgn-Md/#000001:274"
       ],
       "exact_native_text_match": true
     },
@@ -72,7 +78,7 @@
       "id": "plain",
       "expected_printed_label": "PLAIN MINOR CONCRETE PAVEMENT",
       "native_entity_ids": [
-        "59"
+        "/Dgn-Md/#000001:275"
       ],
       "exact_native_text_match": true
     },
@@ -80,8 +86,8 @@
       "id": "see_note",
       "expected_printed_label": "See Note 2",
       "native_entity_ids": [
-        "15",
-        "22"
+        "/Dgn-Md/#000001:231",
+        "/Dgn-Md/#000001:238"
       ],
       "exact_native_text_match": true
     },
@@ -89,7 +95,7 @@
       "id": "scale",
       "expected_printed_label": "NO SCALE",
       "native_entity_ids": [
-        "12"
+        "/Dgn-Md/#000001:228"
       ],
       "exact_native_text_match": true
     },
@@ -97,7 +103,7 @@
       "id": "joint_spacing",
       "expected_printed_label": "JOINT SPACING",
       "native_entity_ids": [
-        "84"
+        "/Dgn-Md/#000001:300"
       ],
       "exact_native_text_match": true
     },
@@ -105,7 +111,7 @@
       "id": "note_imperial",
       "expected_printed_label": "See Standard 501-2 for joint and joint sealing details.",
       "native_entity_ids": [
-        "128"
+        "/Dgn-Md/#000003:2124"
       ],
       "exact_native_text_match": true
     },
@@ -113,7 +119,7 @@
       "id": "note_metric",
       "expected_printed_label": "See Standard M501-2 for joint and joint sealing details.",
       "native_entity_ids": [
-        "83"
+        "/Dgn-Md/#000004:2508"
       ],
       "exact_native_text_match": true
     },
@@ -121,7 +127,7 @@
       "id": "lap_imperial",
       "expected_printed_label": "less than 15 inches.",
       "native_entity_ids": [
-        "129"
+        "/Dgn-Md/#000003:2125"
       ],
       "exact_native_text_match": true
     },
@@ -129,7 +135,7 @@
       "id": "lap_metric",
       "expected_printed_label": "less than 380 mm.",
       "native_entity_ids": [
-        "84"
+        "/Dgn-Md/#000004:2509"
       ],
       "exact_native_text_match": true
     },
@@ -137,7 +143,7 @@
       "id": "imperial_thickness",
       "expected_printed_label": "6 \u2264 T <12",
       "native_entity_ids": [
-        "23"
+        "/Dgn-Md/#000003:2019"
       ],
       "exact_native_text_match": true
     },
@@ -145,7 +151,7 @@
       "id": "metric_thickness",
       "expected_printed_label": "150 \u2264 T < 300",
       "native_entity_ids": [
-        "43"
+        "/Dgn-Md/#000004:2468"
       ],
       "exact_native_text_match": true
     },

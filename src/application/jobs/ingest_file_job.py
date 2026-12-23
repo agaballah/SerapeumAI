@@ -183,7 +183,7 @@ class IngestFileJob(Job):
             retry_dgn_raw=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and
                 os.path.splitext(filename)[1].lower()==".dgn" and
                 json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
-                "source_record_hash_kind" not in json.loads(prior[1] or "{}") and
+                json.loads(prior[1] or "{}").get("native_inventory_version",0)<2 and
                 find_spec("ezdgn") is not None)
             if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)

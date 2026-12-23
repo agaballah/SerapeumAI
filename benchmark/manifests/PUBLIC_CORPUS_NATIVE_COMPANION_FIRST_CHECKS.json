@@ -1,0 +1,476 @@
+{
+  "run_id": 51369549752,
+  "artifact_id": 17678352056,
+  "artifact_sha256": "89098415555c4b42630e276f8bcf6880c640bb488a07283ab705cf7f90a28f06",
+  "native_source_step": "PASS",
+  "overall_workflow": "FAIL_EXTERNAL_OFFICE_HTTP_403",
+  "office_denied_sources": 3,
+  "scope": "independent scoped source comparisons on restored review-only native pipeline, no geometry/takeoff certification",
+  "results": [
+    {
+      "file": "Arc.dwg",
+      "source_sha256": "22f3275c5cd7d2899068043b07b19eacabbc38b3bbd785b8cc02cdc5b824c2a1",
+      "persisted_raw_records": 4,
+      "publisher_property_checks": {
+        "one_entity": true,
+        "center": true,
+        "radius": true,
+        "start_angle": true,
+        "end_angle": true
+      },
+      "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+      "extension": ".dwg"
+    },
+    {
+      "file": "Line.dwg",
+      "source_sha256": "1f4edd4c11aaf28b3295fd69fa59376f9cb911c637aa47a6073408ecac4797a3",
+      "persisted_raw_records": 4,
+      "publisher_property_checks": {
+        "one_entity": true,
+        "start": true,
+        "end": true
+      },
+      "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+      "extension": ".dwg"
+    },
+    {
+      "file": "Text.dwg",
+      "source_sha256": "7aa9601e7add926b36feccbaec2a9cd3371f5d105b67dae734befd577f70c335",
+      "persisted_raw_records": 4,
+      "publisher_property_checks": {
+        "one_entity": true,
+        "text": true,
+        "insertion": true
+      },
+      "scope": "independent AutoCAD property dump, exact selected text and geometry with 0.001 tolerance",
+      "extension": ".dwg"
+    },
+    {
+      "file": "sample-bracket.dwg",
+      "source_sha256": "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
+      "persisted_raw_records": 62,
+      "derived_modelspace_identity": {
+        "expected": 46,
+        "observed": 46,
+        "matching": 46
+      },
+      "derived_geometry": {
+        "expected": 36,
+        "observed": 36,
+        "matching": 36
+      },
+      "units_match": true,
+      "persisted_modelspace_supported_geometry": {
+        "expected": 36,
+        "observed": 36,
+        "matching": 36
+      },
+      "scope": "paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields",
+      "extension": ".dwg"
+    },
+    {
+      "file": "sample-floorplan.dwg",
+      "source_sha256": "6b893bbc67ada5ed4b4375da46bd5a7682f154b0a3023e5e169af05b9d58380a",
+      "persisted_raw_records": 25,
+      "derived_modelspace_identity": {
+        "expected": 16,
+        "observed": 16,
+        "matching": 16
+      },
+      "derived_geometry": {
+        "expected": 15,
+        "observed": 15,
+        "matching": 15
+      },
+      "units_match": true,
+      "persisted_modelspace_supported_geometry": {
+        "expected": 15,
+        "observed": 15,
+        "matching": 15
+      },
+      "scope": "paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields",
+      "extension": ".dwg"
+    },
+    {
+      "file": "calendar-calendars.mpp",
+      "source_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+      "paired_xml": "calendar-calendars.xml",
+      "task_identity": {
+        "expected": 0,
+        "observed": 0,
+        "matching": 0
+      },
+      "task_fields": [
+        {
+          "field": "name",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "wbs",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "outline_level",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "start",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "finish",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "duration_iso",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "duration_format_code",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "total_slack_tenths_minute",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        },
+        {
+          "field": "free_slack_tenths_minute",
+          "expected": 0,
+          "observed": 0,
+          "matching": 0
+        }
+      ],
+      "relation_signatures": {
+        "expected": 0,
+        "observed": 0,
+        "matching": 0
+      },
+      "calendar_names": {
+        "expected": 5,
+        "observed": 6,
+        "matching": 5
+      },
+      "raw_xml_sections": 61,
+      "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+      "extension": ".mpp"
+    },
+    {
+      "file": "task-durations.mpp",
+      "source_sha256": "801206e2b5976faf411e7b5de3bb829d105fddf79579417a793176b0055513a3",
+      "paired_xml": "task-durations.xml",
+      "task_identity": {
+        "expected": 110,
+        "observed": 110,
+        "matching": 110
+      },
+      "task_fields": [
+        {
+          "field": "name",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "wbs",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "outline_level",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "start",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "finish",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "duration_iso",
+          "expected": 110,
+          "observed": 110,
+          "matching": 110
+        },
+        {
+          "field": "duration_format_code",
+          "expected": 110,
+          "observed": 110,
+          "matching": 0
+        },
+        {
+          "field": "total_slack_tenths_minute",
+          "expected": 110,
+          "observed": 110,
+          "matching": 0
+        },
+        {
+          "field": "free_slack_tenths_minute",
+          "expected": 110,
+          "observed": 110,
+          "matching": 0
+        }
+      ],
+      "relation_signatures": {
+        "expected": 0,
+        "observed": 0,
+        "matching": 0
+      },
+      "calendar_names": {
+        "expected": 1,
+        "observed": 2,
+        "matching": 1
+      },
+      "raw_xml_sections": 61,
+      "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+      "extension": ".mpp"
+    },
+    {
+      "file": "task-links-modern-variant.mpp",
+      "source_sha256": "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
+      "paired_xml": "task-links.xml",
+      "task_identity": {
+        "expected": 16,
+        "observed": 16,
+        "matching": 16
+      },
+      "task_fields": [
+        {
+          "field": "name",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "wbs",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "outline_level",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "start",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "finish",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "duration_iso",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "duration_format_code",
+          "expected": 16,
+          "observed": 16,
+          "matching": 0
+        },
+        {
+          "field": "total_slack_tenths_minute",
+          "expected": 16,
+          "observed": 16,
+          "matching": 12
+        },
+        {
+          "field": "free_slack_tenths_minute",
+          "expected": 16,
+          "observed": 16,
+          "matching": 7
+        }
+      ],
+      "relation_signatures": {
+        "expected": 8,
+        "observed": 8,
+        "matching": 8
+      },
+      "calendar_names": {
+        "expected": 1,
+        "observed": 2,
+        "matching": 1
+      },
+      "raw_xml_sections": 61,
+      "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+      "extension": ".mpp"
+    },
+    {
+      "file": "task-links.mpp",
+      "source_sha256": "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
+      "paired_xml": "task-links.xml",
+      "task_identity": {
+        "expected": 16,
+        "observed": 16,
+        "matching": 16
+      },
+      "task_fields": [
+        {
+          "field": "name",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "wbs",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "outline_level",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "start",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "finish",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "duration_iso",
+          "expected": 16,
+          "observed": 16,
+          "matching": 16
+        },
+        {
+          "field": "duration_format_code",
+          "expected": 16,
+          "observed": 16,
+          "matching": 0
+        },
+        {
+          "field": "total_slack_tenths_minute",
+          "expected": 16,
+          "observed": 16,
+          "matching": 14
+        },
+        {
+          "field": "free_slack_tenths_minute",
+          "expected": 16,
+          "observed": 16,
+          "matching": 7
+        }
+      ],
+      "relation_signatures": {
+        "expected": 8,
+        "observed": 8,
+        "matching": 8
+      },
+      "calendar_names": {
+        "expected": 1,
+        "observed": 2,
+        "matching": 1
+      },
+      "raw_xml_sections": 61,
+      "scope": "publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM",
+      "extension": ".mpp"
+    },
+    {
+      "file": "2024_Core_Interior.rvt",
+      "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+      "paired_ifc_category_counts": [
+        {
+          "category": "IfcBuildingStorey",
+          "expected": 15,
+          "observed": 15
+        },
+        {
+          "category": "IfcWall",
+          "expected": 360,
+          "observed": 360
+        },
+        {
+          "category": "IfcSlab",
+          "expected": 80,
+          "observed": 80
+        },
+        {
+          "category": "IfcDoor",
+          "expected": 132,
+          "observed": 132
+        },
+        {
+          "category": "IfcWindow",
+          "expected": 6,
+          "observed": 6
+        },
+        {
+          "category": "IfcColumn",
+          "expected": 256,
+          "observed": 256
+        },
+        {
+          "category": "IfcBeam",
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "category": "IfcRoof",
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "category": "IfcSpace",
+          "expected": 116,
+          "observed": 116
+        },
+        {
+          "category": "IfcMaterial",
+          "expected": 10,
+          "observed": 87
+        },
+        {
+          "category": "IfcUnitAssignment",
+          "expected": 1,
+          "observed": 1
+        }
+      ],
+      "persisted_raw_records": 1056,
+      "unique_native_ids": 1056,
+      "scope": "publisher companion IFC categorical counts only, not element-ID equivalence, material or geometry qualification",
+      "extension": ".rvt"
+    }
+  ]
+}
