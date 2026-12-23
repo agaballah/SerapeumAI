@@ -226,6 +226,9 @@ class UniversalPdfExtractor(BaseExtractor):
                 written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
                                    if vector and vector.get('status') == 'CAPTURED' else None)
 
+                drawing_markers = (p_fitz.get_drawing_markers(p_pypdf,source_sha,i+1)
+                                   if self._page_backend == "pdfium" and native else None)
+
                 # Register Page Record
                 records.append({
                     "type": "pdf_page",
@@ -245,6 +248,7 @@ class UniversalPdfExtractor(BaseExtractor):
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
+                            **({"pdf_drawing_markers": drawing_markers} if drawing_markers is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
                             **({"pdf_written_anchor_evidence": written_anchors} if written_anchors is not None else {})
                         })

@@ -706,6 +706,14 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     else:
                         raw.append(f"PDFium raw geometry: stored manifest {pdfium_manifest.get('status','UNKNOWN')}; select exact page to verify. Review only.")
 
+                drawing_markers=meta.get("pdf_drawing_markers")
+                if isinstance(drawing_markers,dict):
+                    markers=drawing_markers.get("markers",[])
+                    raw.append(f"PDF drawing labels: {len(markers)} located native observations; {drawing_markers.get('status','HOLD')}. View identity and scale assignment require review.")
+                    for marker in markers[:12]:
+                        raw.append(f"  {marker['kind']}: {_trim(marker['literal'],80)}")
+                    meta={**meta,"pdf_drawing_markers":{**drawing_markers,"markers":markers[:12],"inspector_preview_only":len(markers)>12}}
+
                 anchors=meta.get("pdf_written_anchor_evidence")
                 if isinstance(anchors,dict):
                     labels=anchors.get("labels", [])

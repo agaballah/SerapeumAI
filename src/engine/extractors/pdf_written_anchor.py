@@ -9,6 +9,7 @@ DIMENSION = re.compile(r"([0-9]{1,9}(?:\.[0-9]{1,4})?)\s*(mm|cm|m)\Z", re.I)
 UNITS = {"mm": 1, "cm": 10, "m": 1000}
 FRAMES = ("pdf_default_user_space", "pymupdf_unrotated_page_points", "pdfium_unrotated_crop_relative_points")
 NTS = re.compile(r"\bN\s*\.?\s*T\s*\.?\s*S\b|NOT\s+TO\s+SCALE", re.I)
+NO_SCALE = re.compile(r"\bNO\s+SCALE\b", re.I)
 NO_SCALING = re.compile(r"\b(?:DO\s+NOT\s+SCALE|(?:USE\s+)?(?:WRITTEN|FIGURED)\s+DIMENSIONS\s+ONLY)\b", re.I)
 REL_TOL = 0.02
 
@@ -47,7 +48,7 @@ def scaling_restriction(words):
         if len(word) >= 8:
             blocks.setdefault(word[5], []).append(str(word[4]))
     for tokens in blocks.values():
-        match = NO_SCALING.search(" ".join(tokens))
+        match = NO_SCALING.search(" ".join(tokens)) or NO_SCALE.search(" ".join(tokens))
         if match:
             return match.group(0)
     return None
@@ -216,7 +217,7 @@ def measure_from_page(meta, *, source_sha, page_no, viewport_index, label_index,
                 raise Hold("VIEW_HOLD_OR_MISSING")
             ratio = view.get("declared_ratio","")
         else:
-            if viewport_index is not None or manual_box is None or not manual_view_note.strip() or NTS.search(manual_view_note):
+            if viewport_index is not None or manual_box is None or not manual_view_note.strip() or NTS.search(manual_view_note) or NO_SCALE.search(manual_view_note):
                 raise Hold("MANUAL_VIEW_REQUIRED_OR_NTS")
             box = _box(manual_box)
         if not all(_contains(page_box,pt) for pt in (box[:2],box[2:])):

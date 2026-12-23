@@ -100,6 +100,7 @@ def test_pdfium_full_raw_vectors_and_restore(tmp_path, monkeypatch):
             build_versioned_inspector_payload, resolve_inspector_version)
         payload=build_versioned_inspector_payload(db,resolve_inspector_version(db,file_version_id=version),page_no=1)
         assert "4505 path occurrences verified" in payload["raw_deterministic_extraction"]
+        assert "SCALE_RATIO: 1:100" in payload["raw_deterministic_extraction"]
         assert db.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=?", (version,)).fetchone()[0].strip() == "DRAWING SHEET 1:100"
         assert not any(r[0] == "pdf_raw_vector_chunk" for r in db.execute("SELECT source_type FROM doc_blocks").fetchall())
         real = None

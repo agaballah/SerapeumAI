@@ -22,7 +22,7 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
     monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
     project=tmp_path/"project";project.mkdir()
     cases=[("normal",0),("normal",90),("cross",0),("conflict",0),
-           ("nts",0),("visible_nts",0),("written_only",0)]
+           ("nts",0),("visible_nts",0),("written_only",0),("no_scale",0)]
     files={}
     for i,(mode,rotation) in enumerate(cases):
         stage=tmp_path/f"fixture-{i}";stage.mkdir()
@@ -75,7 +75,7 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
                 assert page.page(page.screen((30,60)))==pytest.approx((30,60))
         for key,reason in {("cross_note",0):"SOURCE_PROHIBITS_SCALING",("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
                             ("nts",0):"VIEW_HOLD_OR_MISSING",
-                            ("visible_nts",0):"VISIBLE_NOT_TO_SCALE",("written_only",0):"SOURCE_PROHIBITS_SCALING"}.items():
+                            ("visible_nts",0):"VISIBLE_NOT_TO_SCALE",("written_only",0):"SOURCE_PROHIBITS_SCALING",("no_scale",0):"SOURCE_PROHIBITS_SCALING"}.items():
             assert results[key]["status"]=="HOLD" and results[key]["reason"]==reason,(key,results[key])
             if key[0]=="cross_note":
                 assert results[key]["source_restriction_page"]==1
