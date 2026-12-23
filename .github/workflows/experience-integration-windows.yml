@@ -269,14 +269,42 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $env:SERAPEUM_APP_ROOT=(Get-Location).Path
+          python -m pytest -q src/tests/test_native_reader_integration.py::test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback src/tests/test_msproject_schedule.py::test_windows_mpp_isolation_failure_preserves_source_no_unrestricted_fallback
+          if ($LASTEXITCODE -ne 0) { throw 'Native isolation failure path regression' }
           python tools/materialize_successor_native.py successor-native
           if ($LASTEXITCODE -ne 0) { throw 'Pinned public native corpus acquisition failed' }
           python tools/run_successor_operation.py --corpus successor-native --work successor-native-operation --extension .dwg --extension .rvt --extension .mpp
           if ($LASTEXITCODE -ne 0) { throw 'Native project intake operation runner failed' }
           $rows=Get-Content -Raw successor-native-operation/operation-results.json | ConvertFrom-Json
-          if ($rows.Count -ne 10 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact }).Count) { throw 'One or more native operation cases failed; inspect the evidence' }
+          if ($rows.Count -ne 10 -or @($rows | Where-Object { !$_.required_data_presence -or !$_.archive_exact -or !$_.independent_restore_exact -or $_.observations.process_isolation -ne 'WINDOWS_APPCONTAINER' }).Count) { throw 'One or more isolated native operation cases failed; inspect the evidence' }
           python -m tools.benchmark_successor_native --corpus successor-native --work successor-native-operation --output successor-native-operation/independent-metrics.json
           if ($LASTEXITCODE -ne 0) { throw 'Independent native source metric extraction failed' }
+          $metrics=(Get-Content -Raw successor-native-operation/independent-metrics.json | ConvertFrom-Json).results
+          foreach ($case in $metrics) {
+            if ($case.extension -eq '.dwg') {
+              if ($case.derived_modelspace_identity) {
+                foreach ($metric in @($case.derived_modelspace_identity,$case.derived_geometry)) {
+                  if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "DWG geometry regression: $($case.file)" }
+                }
+                if (!$case.units_match) { throw "DWG unit regression: $($case.file)" }
+              } elseif (@($case.publisher_property_checks.PSObject.Properties | Where-Object { !$_.Value }).Count) {
+                throw "DWG publisher property regression: $($case.file)"
+              }
+            } elseif ($case.extension -eq '.mpp') {
+              $selected=@($case.task_fields | Where-Object { $_.field -in @('name','wbs','start','finish','duration_iso') })
+              foreach ($metric in @($case.task_identity)+$selected) {
+                if ($metric.expected -ne $metric.observed -or $metric.expected -ne $metric.matching) { throw "MPP source-field regression: $($case.file) $($metric.field)" }
+              }
+            }
+          }
+          python tools/benchmark_mpp_cached_source.py --corpus successor-native --work successor-native-operation --output successor-native-operation/cached-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated MPP restored cache source benchmark failed' }
+          python tools/benchmark_rvt_material_source.py --corpus successor-native --work successor-native-operation --output successor-native-operation/material-metrics.json
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated RVT restored material source benchmark failed' }
+          $cache=(Get-Content -Raw successor-native-operation/cached-metrics.json | ConvertFrom-Json).results
+          $mat=(Get-Content -Raw successor-native-operation/material-metrics.json | ConvertFrom-Json).total
+          if (($cache | ForEach-Object {$_.slack_fields.free_slack.matching} | Measure-Object -Sum).Sum -ne 142) { throw 'MPP free slack cache regression' }
+          if ($mat.native_id_matches -ne 834 -or $mat.combined_candidate_matches -lt 967) { throw 'RVT qualified material or element evidence regression' }
       - uses: actions/upload-artifact@v4
         if: always() && contains(github.event.head_commit.message, '[successor-native-operation]')
         with:
@@ -284,6 +312,8 @@ jobs:
           path: |
             successor-native-operation/operation-results.json
             successor-native-operation/independent-metrics.json
+            successor-native-operation/cached-metrics.json
+            successor-native-operation/material-metrics.json
           retention-days: 3
           if-no-files-found: warn
       - name: Qualify MPP pre-writer cached evidence through actual source worker

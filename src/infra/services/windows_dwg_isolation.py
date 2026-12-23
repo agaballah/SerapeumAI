@@ -1,9 +1,8 @@
-"""Capability-free Windows execution of the app-owned standalone DWG reader.
+"""Capability-free Windows execution of app-owned external engineering readers.
 
-Only a newly-created disposable input/work directory and read/execute copy
-of the app-owned executable are accessible. No fallback to an unrestricted
-process if any isolation step fails. Other reader types are not qualified
-by this module.
+Each file uses a disposable low-integrity work directory and read/execute
+runtime copied only from the existing app-owned helper. No reuse of another
+project's writable workspace, no unrestricted fallback, no installed ACL edit.
 """
 from pathlib import Path
 import ctypes as C
@@ -37,7 +36,6 @@ class ProcessInfo(C.Structure):
 def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
     if os.name != "nt":
         raise RuntimeError("Windows reader isolation requires Windows")
-    import win32job
     helper, source, output = map(Path, (helper, source, output))
     work = source.parent.resolve()
     root = work.parent
@@ -51,6 +49,87 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
     shutil.copyfile(helper, executable)
     if sha256_file(executable) != expected_helper_sha:
         raise RuntimeError("Native reader executable changed during staging")
+    _launch(root,work,runtime,executable,[str(source),str(output)],timeout_seconds,512)
+
+
+def _safe_runtime_copy(original, runtime):
+    """Stage only regular local files; refuse reparse points/links and excess."""
+    original=Path(original).resolve()
+    if runtime.exists() or not original.is_dir():
+        raise ValueError("Reader runtime staging unavailable")
+    runtime.mkdir()
+    count=total=0
+    for parent,dirs,files in os.walk(original,followlinks=False):
+        parent=Path(parent)
+        target=runtime/parent.relative_to(original)
+        for name in dirs+files:
+            item=parent/name
+            info=item.lstat()
+            if item.is_symlink() or getattr(info,"st_file_attributes",0)&0x400:
+                raise ValueError("Reader runtime contains a reparse point")
+        for name in dirs:
+            (target/name).mkdir()
+        for name in files:
+            item=parent/name
+            if not item.is_file():
+                raise ValueError("Nonregular file in reader runtime")
+            count+=1
+            total+=item.stat().st_size
+            if count>20000 or total>512*1024*1024:
+                raise ValueError("Reader runtime exceeds disposable staging budget")
+            shutil.copyfile(item,target/name)
+
+
+def _validate_work(source,outputs,prefix):
+    source=Path(source)
+    work=source.parent.resolve()
+    root=work.parent
+    if work.name!="work" or not root.name.startswith(prefix) or not source.is_file() or source.is_symlink():
+        raise ValueError("Reader requires a disposable input workspace")
+    for output in outputs:
+        output=Path(output)
+        if output.parent.resolve()!=work or output.exists():
+            raise ValueError("Reader output must be absent in disposable workspace")
+    return root,work
+
+
+def run_rvt(helper,source,output,raw,expected_helper_sha,timeout_seconds=120):
+    helper=Path(helper).resolve()
+    if helper.name!="serapeum-rvt-reader.exe" or helper.parent.name!="serapeum-rvt-reader":
+        raise ValueError("Unexpected app-owned RVT runtime layout")
+    root,work=_validate_work(source,[output,raw],"native-read-")
+    runtime=root/"runtime"
+    _safe_runtime_copy(helper.parent,runtime)
+    exe=runtime/helper.name
+    if sha256_file(exe)!=expected_helper_sha:
+        raise RuntimeError("RVT reader executable changed during staging")
+    _launch(root,work,runtime,exe,[str(source),str(output),str(raw)],timeout_seconds,1024)
+
+
+def run_mpp(java,classes,lib,source,output,expected_helper_sha,timeout_seconds=120):
+    java,classes,lib=map(lambda p:Path(p).resolve(),(java,classes,lib))
+    original=java.parents[2]
+    if java.relative_to(original).as_posix()!="runtime/bin/java.exe" or classes!=original/"classes" or lib!=original/"lib" or original.name!="mpp":
+        raise ValueError("Unexpected app-owned MPP runtime layout")
+    root,work=_validate_work(source,[output,work_cache(source)],"mpp-read-")
+    runtime=root/"runtime"
+    _safe_runtime_copy(original,runtime)
+    exe=runtime/"runtime"/"bin"/"java.exe"
+    if sha256_file(exe)!=expected_helper_sha:
+        raise RuntimeError("MPP reader executable changed during staging")
+    cp=os.pathsep.join((str(runtime/"classes"),str(runtime/"lib"/"*")))
+    _launch(root,work,runtime,exe,["-Xmx512m","-Djava.io.tmpdir="+str(work),"-Duser.home="+str(work),
+             "-cp",cp,"MppReader",str(source),str(output)],timeout_seconds,1024)
+
+
+def work_cache(source):
+    return Path(source).parent/"schedule.cached.json"
+
+
+def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
+    if os.name!="nt":
+        raise RuntimeError("Windows reader isolation requires Windows")
+    import win32job
     kernel=C.WinDLL('kernel32',use_last_error=True); adv=C.WinDLL('advapi32',use_last_error=True); userenv=C.WinDLL('userenv',use_last_error=True)
     userenv.CreateAppContainerProfile.argtypes=[W.LPCWSTR,W.LPCWSTR,W.LPCWSTR,C.c_void_p,W.DWORD,C.POINTER(C.c_void_p)]
     userenv.CreateAppContainerProfile.restype=C.c_long
@@ -71,9 +150,9 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
     adv.OpenProcessToken.restype=W.BOOL
     adv.GetTokenInformation.argtypes=[W.HANDLE,C.c_int,C.c_void_p,W.DWORD,C.POINTER(W.DWORD)]
     adv.GetTokenInformation.restype=W.BOOL
-    name = "SerapeumDwg" + uuid.uuid4().hex
+    name = "SerapeumReader" + uuid.uuid4().hex
     sid = C.c_void_p()
-    hr = userenv.CreateAppContainerProfile(name,name,"Disposable local DWG reader",None,0,C.byref(sid))
+    hr = userenv.CreateAppContainerProfile(name,name,"Disposable local engineering reader",None,0,C.byref(sid))
     if hr != 0:
         raise RuntimeError(f"CreateAppContainerProfile HRESULT {hr & 0xffffffff:#010x}")
     sid_text=W.LPWSTR()
@@ -110,13 +189,13 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
         si.StartupInfo.cb=C.sizeof(si)
         si.lpAttributeList=C.cast(attributes,C.c_void_p)
         env={"SystemRoot":str(system),"WINDIR":str(system),
-             "PATH":str(runtime)+os.pathsep+str(system/"System32"),
+             "PATH":str(executable.parent)+os.pathsep+str(system/"System32"),
              "HOME":str(work),"USERPROFILE":str(work),"TEMP":str(work),"TMP":str(work),
              # The Windows API requires the actual profile store for creating
              # the lowbox; this does not grant access to the user profile.
              "LOCALAPPDATA":os.environ["LOCALAPPDATA"]}
         block=C.create_unicode_buffer("\0".join(f"{k}={v}" for k,v in sorted(env.items(),key=lambda x:x[0].casefold()))+"\0\0")
-        argv=[str(executable),str(source),str(output)]
+        argv=[str(executable),*arguments]
         cmd=C.create_unicode_buffer(subprocess.list2cmdline(argv))
         flags=EXTENDED_STARTUPINFO_PRESENT|CREATE_UNICODE_ENVIRONMENT|CREATE_NO_WINDOW|CREATE_SUSPENDED
         if not kernel.CreateProcessW(str(executable),cmd,None,None,False,flags,C.cast(block,C.c_void_p),
@@ -129,7 +208,7 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
             flag=W.DWORD()
             length=W.DWORD()
             if not adv.GetTokenInformation(token,29,C.byref(flag),C.sizeof(flag),C.byref(length)) or not flag.value:
-                raise RuntimeError("DWG helper lacks required AppContainer token")
+                raise RuntimeError("Reader helper lacks required AppContainer token")
         finally:
             kernel.CloseHandle(token)
         job=win32job.CreateJobObject(None,"")
@@ -138,7 +217,7 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
             win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY|
             win32job.JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
         limits["BasicLimitInformation"]["ActiveProcessLimit"]=1
-        limits["ProcessMemoryLimit"]=512*1024*1024
+        limits["ProcessMemoryLimit"]=memory_mib*1024*1024
         win32job.SetInformationJobObject(job,win32job.JobObjectExtendedLimitInformation,limits)
         win32job.AssignProcessToJobObject(job,info.hProcess)
         if kernel.ResumeThread(info.hThread)==0xffffffff:

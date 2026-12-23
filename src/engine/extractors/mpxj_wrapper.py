@@ -11,6 +11,7 @@ import json
 import sys
 import subprocess
 import tempfile
+import shutil
 import xml.etree.ElementTree as ET
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -136,6 +137,12 @@ def helper_paths():
         return None
     return java,classes,lib
 
+def _windows_mpp_isolation_required():
+    return os.name=='nt'
+
+def _safe_regular_output(path):
+    return path.is_file() and not path.is_symlink() and not (getattr(path.lstat(),'st_file_attributes',0)&0x400)
+
 def retry_mpp(diagnostics):
     return helper_paths() is not None and bool(diagnostics.get("mpp_reader_pending") or diagnostics.get("unsupported_format")==".mpp")
 
@@ -189,17 +196,35 @@ class MPXJWrapper(BaseExtractor):
         try:
             with tempfile.TemporaryDirectory(prefix="mpp-read-") as temp:
                 base=Path(temp)
+                isolated=_windows_mpp_isolation_required()
+                if isolated:
+                    base=base/'work'
+                    base.mkdir()
                 output=base/"schedule.xml"
-                # Java reads the verified disposable original copy only.
-                cp=os.pathsep.join((str(classes),str(lib/"*")))
-                from src.infra.services.reader_process_environment import reader_environment
-                subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
-                    cwd=temp,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
-                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
-                    timeout=120,check=True)
-                if not output.is_file() or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
+                # Windows must never run the reader unrestricted on failure.
+                if isolated:
+                    from src.infra.services.windows_dwg_isolation import run_mpp
+                    local_input=base/"source.mpp"
+                    shutil.copyfile(src,local_input)
+                    if sha256_file(local_input)!=digest:
+                        return hold("MPP disposable source changed during staging",True)
+                    try:
+                        run_mpp(java,classes,lib,local_input,output,sha256_file(java))
+                    except Exception as exc:
+                        return hold("Windows isolated MPP reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],True)
+                    if not _safe_regular_output(local_input) or sha256_file(local_input)!=digest:
+                        return hold("MPP disposable source changed during isolated read")
+                else:
+                    cp=os.pathsep.join((str(classes),str(lib/"*")))
+                    from src.infra.services.reader_process_environment import reader_environment
+                    subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
+                        cwd=temp,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
+                        timeout=120,check=True)
+                if not _safe_regular_output(output) or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
                     return hold("MPP derivative unavailable, over budget, or original changed")
-                result=_result(output,context,"MPP_DERIVATIVE",{"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION})
+                result=_result(output,context,"MPP_DERIVATIVE",{"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION,
+                    "process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY"})
                 sha,rel,_,_=capture_original(str(output),context["db_root"])
                 result.metadata.update({"derivative_sha256":sha,"derivative_archive_relpath":rel,
                     "derivative_format":".xml","mpp_reader_pending":False})
@@ -209,7 +234,7 @@ class MPXJWrapper(BaseExtractor):
                 # that the reader cache proves the stored native field.
                 cached=base/"schedule.cached.json"
                 result.metadata["mpp_cached_observations_status"]="UNAVAILABLE"
-                if cached.is_file() and not cached.is_symlink() and cached.stat().st_size<=MAX_BYTES:
+                if _safe_regular_output(cached) and cached.stat().st_size<=MAX_BYTES:
                     try:
                         receipt=json.loads(cached.read_text(encoding="utf-8"))
                         if receipt.get("schema")!=1 or receipt.get("source_sha256")!=digest or receipt.get("status")!="MPXJ_CACHED_READER_OBSERVATIONS_NOT_NATIVE_CERTIFIED":

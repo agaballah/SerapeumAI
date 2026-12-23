@@ -48,17 +48,21 @@ def test_native_reader_timeout_malformed_hold(tmp_path):
             result=NativeRvtExtractor().extract(str(src))
             assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY" and not result.records
 
-def test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback(tmp_path):
-    source=tmp_path/"source.dwg"
+@pytest.mark.parametrize("kind,extractor,isolated_function",[
+    ("dwg",NativeDwgExtractor,"_dwg_isolation_required"),
+    ("rvt",NativeRvtExtractor,"_rvt_isolation_required"),
+])
+def test_windows_dwg_isolation_failure_is_archive_only_without_unrestricted_fallback(tmp_path,kind,extractor,isolated_function):
+    source=tmp_path/("source."+kind)
     helper=tmp_path/"reader.exe"
     source.write_bytes(b"DWG source")
     helper.write_bytes(b"trusted helper")
     before=sha256_file(source)
     with patch("src.engine.extractors.native_reader.helper_for",return_value=helper), \
-         patch("src.engine.extractors.native_reader._dwg_isolation_required",return_value=True), \
-         patch("src.infra.services.windows_dwg_isolation.run_dwg",side_effect=RuntimeError("isolation unavailable")) as isolated, \
+         patch("src.engine.extractors.native_reader."+isolated_function,return_value=True), \
+         patch("src.infra.services.windows_dwg_isolation.run_"+kind,side_effect=RuntimeError("isolation unavailable")) as isolated, \
          patch("subprocess.run") as unrestricted:
-        result=NativeDwgExtractor().extract(str(source))
+        result=extractor().extract(str(source))
         assert isolated.call_count==1
         unrestricted.assert_not_called()
     assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY"

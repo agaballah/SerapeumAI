@@ -13,6 +13,7 @@ def main():
  receipts={x['file']:x['sha256'] for x in manifest}
  results=[]
  for r in json.loads((a.work/'operation-results.json').read_text()):
+  if r['extension']!='.mpp':continue
   name=r['file'];src=a.corpus/name; ref=a.corpus/('task-links.xml' if name=='task-links-modern-variant.mpp' else Path(name).stem+'.xml')
   assert sha(src)==receipts[name] and sha(ref)==receipts[ref.name] and r['independent_restore_exact']
   q=next(q for q in a.work.glob('project_'+receipts[name][:12]+'_mpp_*') if not q.name.endswith('__original'))
@@ -42,5 +43,6 @@ def main():
                   'companion_duration_format_task_count':len(refrows),
                   'cached_duration_observations':sum(bool(t['fields']['duration']) for uid,t in rows.items() if uid!='0'),
                   'scope':'MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM.'})
+ assert len(results)==4
  a.output.write_text(json.dumps({'scope':'Pinned MPXJ pre-writer cache; restored sidecar hashes verified. Explicit zero cache values retained. Current MPXJ total slack not stored in cache, do not promote computed getter. Original companion DurationFormat 53 is null per Microsoft specification; writer display choices are not original format equality.','results':results},indent=2)+'\n')
 if __name__=='__main__':main()

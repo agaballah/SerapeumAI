@@ -81,6 +81,7 @@ def fields(db,ext,vid,meta,counts,source):
         out["process_isolation"]=(meta.get("reader_diagnostics") or {}).get("process_isolation")
         return count("native_reader_records")>0 and bool(out["derivative_sha256"]),out
     if ext==".mpp":
+        out["process_isolation"]=meta.get("process_isolation")
         out["record_kinds"]={r[0]:r[1] for r in db.execute("SELECT record_kind,COUNT(*) FROM mspdi_records WHERE file_version_id=? GROUP BY record_kind",(vid,))}
         out["required_information"]="Review-only schedule project/task/dependency/calendar records where present."
         return bool(out["record_kinds"].get("task")),out

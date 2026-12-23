@@ -32,6 +32,9 @@ def helper_for(extension):
 def _dwg_isolation_required(kind):
     return kind=="dwg" and os.name=="nt"
 
+def _rvt_isolation_required(kind):
+    return kind=="rvt" and os.name=="nt"
+
 def available(extension):
     return helper_for(extension) is not None
 
@@ -68,13 +71,13 @@ class NativeReaderExtractor(BaseExtractor):
         helper=helper_for(ext)
         if not helper:
             return _hold(ext,"Optional local native reader not installed",pending=True)
-        isolated_dwg=_dwg_isolation_required(self.kind)
+        isolated_native=_dwg_isolation_required(self.kind) or _rvt_isolation_required(self.kind)
         source_digest=sha256_file(source)
         helper_digest=sha256_file(helper)
         try:
             with tempfile.TemporaryDirectory(prefix="native-read-") as folder:
                 base=Path(folder)
-                if isolated_dwg:
+                if isolated_native:
                     base=base/"work"
                     base.mkdir()
                 # Normalize suffix for the bounded native helper; this is
@@ -90,12 +93,15 @@ class NativeReaderExtractor(BaseExtractor):
                 if self.kind=="rvt":
                     argv.append(str(raw))
                 try:
-                    if isolated_dwg:
-                        from src.infra.services.windows_dwg_isolation import run_dwg
+                    if isolated_native:
+                        from src.infra.services.windows_dwg_isolation import run_dwg,run_rvt
                         try:
-                            run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
+                            if self.kind=="dwg":
+                                run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
+                            else:
+                                run_rvt(helper,local_input,output,raw,helper_digest,TIMEOUT_SECONDS)
                         except Exception as exc:
-                            return _hold(ext,"Windows isolated DWG reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],pending=True)
+                            return _hold(ext,"Windows isolated "+self.kind.upper()+" reader failed; no unrestricted fallback: "+type(exc).__name__+" "+str(exc)[:160],pending=True)
                     else:
                         flags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0
                         from src.infra.services.reader_process_environment import reader_environment
@@ -123,13 +129,13 @@ class NativeReaderExtractor(BaseExtractor):
                             # original DWG handle equivalence is not asserted.
                             data.append((str(record.get("handle","")),rec["type"],record))
                         diagnostics={"modelspace_entity_counts":counts,"units_insunits":int(doc.header.get("$INSUNITS",0)),
-                            "process_isolation":"WINDOWS_APPCONTAINER" if isolated_dwg else "MINIMAL_ENVIRONMENT_ONLY",
+                            "process_isolation":"WINDOWS_APPCONTAINER" if isolated_native else "MINIMAL_ENVIRONMENT_ONLY",
                             "derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
                             "record_cap_reached":len(parsed.records)>MAX_RECORDS}
                         reader="acadrust"
                         revision="efa49d8054bc5de81ad7d025b8f2bba7351def23"
                     else:
-                        if not raw.is_file() or raw.is_symlink() or raw.stat().st_size>MAX_OUTPUT_BYTES:
+                        if not raw.is_file() or raw.is_symlink() or (getattr(raw.lstat(),"st_file_attributes",0)&0x400) or raw.stat().st_size>MAX_OUTPUT_BYTES:
                             return _hold(ext,"RVT reader diagnostics unavailable or exceed budget")
                         decoded=json.loads(raw.read_text(encoding="utf-8"))
                         elements=decoded.pop("elements")
@@ -171,6 +177,7 @@ class NativeReaderExtractor(BaseExtractor):
                         for k in ("element_inventory_hold","family_catalogue_hold"):
                             if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
+                        diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'
                         diagnostics["record_cap_reached"]=len(elements)>MAX_RECORDS or bool(decoded.get("record_cap_reached"))
                         reader="rvt-rs"
                         revision="0.29.0"

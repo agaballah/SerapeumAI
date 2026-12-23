@@ -282,3 +282,22 @@ def test_mpp_pre_writer_cache_preserves_explicit_zero_and_unknown(tmp_path):
         assert "reader observations" in schedule_inspector(db,records[0]["file_version_id"])["consolidated_review"]
     finally:
         db.close_all_connections()
+
+
+def test_windows_mpp_isolation_failure_preserves_source_no_unrestricted_fallback(tmp_path):
+    from src.engine.extractors.mpxj_wrapper import MPXJWrapper
+    source=tmp_path/"source.mpp"
+    helper=tmp_path/"java.exe"
+    source.write_bytes(b"MPP source")
+    helper.write_bytes(b"trusted helper")
+    with patch("src.engine.extractors.mpxj_wrapper.helper_paths",return_value=(helper,tmp_path,tmp_path)), \
+         patch("src.engine.extractors.mpxj_wrapper._windows_mpp_isolation_required",return_value=True), \
+         patch("src.infra.services.windows_dwg_isolation.run_mpp",side_effect=RuntimeError("isolation unavailable")) as isolated, \
+         patch("subprocess.run") as unrestricted:
+        result=MPXJWrapper().extract(str(source))
+        assert isolated.call_count==1
+        unrestricted.assert_not_called()
+    assert result.metadata["schedule_status"]=="ARCHIVE_ONLY"
+    assert result.metadata["mpp_reader_pending"] and not result.records
+    assert "no unrestricted fallback" in result.metadata["coverage_holds"][0]
+    assert source.read_bytes()==b"MPP source"
