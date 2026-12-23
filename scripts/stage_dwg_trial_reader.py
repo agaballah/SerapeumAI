@@ -123,7 +123,7 @@ def stage(app, source_zip, receipt_path):
         shutil.copy2(Path(__file__),root/"stage_dwg_trial_reader.py")
         (root/"BUILD.txt").write_text("Build on Windows x64 with the included Cargo.lock and vendor directory: cargo build --release --locked --offline\n",encoding="utf-8")
         # Keep complete sources, including hidden Cargo checksum/config files.
-        with zipfile.ZipFile(source_zip,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=5) as archive:
+        with zipfile.ZipFile(source_zip,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as archive:
             for file in sorted(root.rglob("*")):
                 if file.is_file() and file.relative_to(root).parts[0]!="target":
                     if file.is_symlink(): raise ValueError("Symlink in corresponding source bundle")
