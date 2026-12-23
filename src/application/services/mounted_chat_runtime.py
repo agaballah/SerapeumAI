@@ -32,6 +32,11 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     db = getattr(controller, "db", None)
 
     project_root = getattr(controller, "project_root", None)
+    if query.strip().casefold().rstrip("!.") in {"hi", "hello", "hey", "مرحبا", "أهلا", "السلام عليكم"}:
+        return {"answer": ("Hello. I can help you review project files, compare revisions, check requirements or calculate quantities. What would you like to work on?"
+                           if project_id else "Hello. Open a project folder to get started."),
+                "citations": [], "support_facts": [], "mode": "informational",
+                "compliance_status": "WORKSPACE_GUIDANCE"}
     if project_id and db is not None and project_root:
         from src.application.services.request_source_readiness import explicit_project_source_hold
         reason = explicit_project_source_hold(

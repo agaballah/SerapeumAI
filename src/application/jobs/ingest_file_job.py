@@ -11,6 +11,7 @@ from src.application.jobs.job_queue import JobStatus
 from src.application.jobs.extract_job import ExtractJob
 from src.application.jobs.file_linker_job import FileLinkerJob
 from src.infra.persistence.original_archive import capture_original
+from src.infra.persistence.windows_paths import io_path
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +72,7 @@ class IngestFileJob(Job):
             authorized_source(self.authorized_root, self.file_path)
             if self.is_global or os.path.normcase(os.path.realpath(db.root_dir)) != os.path.normcase(os.path.realpath(os.path.join(self.authorized_root, ".serapeum"))):
                 raise ValueError("Automatic intake is outside mounted project")
-        if not os.path.exists(self.file_path):
+        if not os.path.exists(io_path(self.file_path)):
             raise FileNotFoundError(f"File not found: {self.file_path}")
             
         if self.is_global:

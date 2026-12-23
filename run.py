@@ -57,10 +57,11 @@ def configure_bundled_ocr() -> bool:
 def missing_pdf_tools():
     """Return human-readable names of optional PDF tools not on PATH."""
     import shutil
-    return [label for command, label in (
-        ("tesseract", "Tesseract OCR"),
-        ("pdfinfo", "Poppler (pdfinfo)"),
-    ) if not shutil.which(command)]
+    from src.infra.config.pdf_backend import application_pdf_backend
+    checks = [("tesseract", "Tesseract OCR")]
+    if application_pdf_backend() != "pdfium":
+        checks.append(("pdfinfo", "Poppler (pdfinfo)"))
+    return [label for command, label in checks if not shutil.which(command)]
 
 
 def show_pdf_tools_warning(app, missing):

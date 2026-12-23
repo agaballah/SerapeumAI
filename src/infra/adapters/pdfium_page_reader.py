@@ -34,6 +34,13 @@ class PdfiumPage:
     def rotation(self):
         return self._page.get_rotation()
 
+    def get_native_text(self):
+        text_page = self._page.get_textpage()
+        try:
+            return text_page.get_text_range().replace("\r\n", "\n").strip()
+        finally:
+            text_page.close()
+
     def get_image_info(self):
         return list(self._page.get_objects(filter=[self._raw.FPDF_PAGEOBJ_IMAGE]))
 

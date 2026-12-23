@@ -6,6 +6,7 @@ from pathlib import Path
 
 from src.application.services.project_readiness import read_intake_readiness
 from src.infra.persistence.original_archive import sha256_file
+from src.infra.persistence.windows_paths import io_path
 
 
 def _mentioned(query, value):
@@ -55,9 +56,9 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=())
             return f"Project source is not supported: {relative.as_posix()}."
         try:
             local = authorized_source(root,path)
-            before = local.stat()
+            before = Path(io_path(local)).stat()
             digest = sha256_file(local)
-            after = local.stat()
+            after = Path(io_path(local)).stat()
         except (OSError, ValueError):
             return f"Project source is missing or cannot be read: {relative.as_posix()}."
         if (before.st_size,before.st_mtime_ns,before.st_ctime_ns,before.st_ino) != (

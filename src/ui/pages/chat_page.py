@@ -43,6 +43,7 @@ class ChatPage(BasePage):
         self._last_user_query = ""
         self._chat_session_token = 0
         self._engineering_cancel=None
+        self._context_window=None
         self._wrapped_message_labels=[]
         self.bind("<Configure>", self._resize_message_text, add="+")
 
@@ -175,7 +176,14 @@ class ChatPage(BasePage):
         except Exception as exc:
             messagebox.showerror("Engineering context",str(exc),parent=self)
             return
+        existing = self._context_window
+        if existing is not None and existing.winfo_exists():
+            existing.lift()
+            existing.focus_set()
+            return
         window=ctk.CTkToplevel(self)
+        self._context_window = window
+        window.transient(self.winfo_toplevel())
         window.title("Project engineering context")
         width=min(740,window.winfo_screenwidth()-40)
         height=min(560,window.winfo_screenheight()-140)
@@ -185,11 +193,11 @@ class ChatPage(BasePage):
         # Keep the save action visible even when the policy content scrolls.
         header=ctk.CTkFrame(window)
         header.pack(fill="x",padx=12,pady=(12,0))
-        save_button=ctk.CTkButton(header,text="Save context revision")
+        save_button=ctk.CTkButton(header,text="Save project context")
         save_button.pack(side="right",padx=8,pady=6)
         frame=ctk.CTkScrollableFrame(window)
         frame.pack(fill="both",expand=True,padx=12,pady=12)
-        ctk.CTkLabel(frame,text="Select role, discipline and stage explicitly. Changes create a new revision; prior approvals remain historical.").pack(anchor="w",pady=6)
+        ctk.CTkLabel(frame,text="Choose your role, discipline and current project stage. Complete the substage and reason, then save.").pack(anchor="w",pady=6)
         ctk.CTkLabel(frame,text=f"Context revision {context['revision']}" if context else "No saved context").pack(anchor="w",pady=(0,6))
         fields={}
         for key,label,values in (("role","Role",ROLES),("discipline","Discipline",DISCIPLINES),("stage","Stage",STAGES)):
@@ -247,6 +255,9 @@ class ChatPage(BasePage):
         self.add_message("System", message)
 
     def reset_view(self):
+        if self._context_window is not None and self._context_window.winfo_exists():
+            self._context_window.destroy()
+        self._context_window = None
         if self._engineering_cancel:
             self._engineering_cancel.set()
         self._clear_engineering_control()

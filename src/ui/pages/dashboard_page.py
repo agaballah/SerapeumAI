@@ -162,8 +162,16 @@ class DashboardPage(BasePage):
         if loaded:
             hint = ("Run an engineering task, then review the result, its source revision and method.",
                     "ابدأ مهمة هندسية وبعدها راجع النتيجة، إصدار المصدر وطريقة الشغل.")
+            readiness = getattr(controller, "_intake_readiness", None)
+            if readiness is not None:
+                counts = {state: sum(r.state == state for r in readiness.sources)
+                          for state in ("extracted", "failed", "unsupported", "partial", "needs_visual", "review_required")}
+                held = sum(n for state,n in counts.items() if state != "extracted")
+                hint = (f"Files checked: {readiness.dispositioned}/{len(readiness.sources)}. Extracted: {counts['extracted']}. Review/failed/unsupported: {held}. Open the intake list for details.",
+                        f"الملفات المفحوصة: {readiness.dispositioned}/{len(readiness.sources)}، قراءة: {counts['extracted']}، تحتاج مراجعة أو تعذرت: {held}.")
             actions = (
-                (("Start a task", "ابدأ مهمة"), lambda: controller.show_page("chat")),
+                (("Start a task", "ابدأ مهمة") if readiness and readiness.chat_ready else ("View intake", "حالة القراءة"),
+                 (lambda: controller.show_page("chat")) if readiness and readiness.chat_ready else controller._show_intake_files),
                 (("Review saved work", "راجع الشغل المحفوظ"), controller._open_work_review),
                 (("Project files", "ملفات المشروع"), lambda: controller.show_page("documents")),
             )
@@ -494,7 +502,7 @@ class DashboardPage(BasePage):
         t6 = self.tree_status.insert("", "end", text="Dependency Health & Capability Status", open=True)
         try:
             deps = DependencyHealthChecker.check_all()
-            critical_missing = DependencyHealthChecker.get_critical_missing()
+            critical_missing = [d.name for d in deps if d.status == "missing" and d.severity == "critical"]
             if critical_missing:
                 for dep_name in critical_missing:
                     dep = next(d for d in deps if d.name == dep_name)
@@ -504,19 +512,20 @@ class DashboardPage(BasePage):
                         text=f"{dep.name} (required for: {missing_fmts})",
                         values=(f"Missing — run: {dep.install_command}", "BLOCKED"),
                     )
-                remaining = [d for d in deps if d.status != "missing"]
+                remaining = [d for d in deps if d.name not in critical_missing]
                 if remaining:
                     for d in remaining:
                         ver = d.version if d.version else "available"
-                        self.tree_status.insert(t6, "end", text=d.name, values=(f"v{ver}", "OK"))
+                        self.tree_status.insert(t6, "end", text=d.name, values=(f"v{ver}" if d.status == "installed" else d.status, "OK" if d.status == "installed" else "REVIEW"))
             else:
                 for d in deps:
                     ver = d.version if d.version else "available"
-                    self.tree_status.insert(t6, "end", text=d.name, values=(f"v{ver}", "OK"))
-                summary = DependencyHealthChecker.get_summary()
+                    self.tree_status.insert(t6, "end", text=d.name, values=(f"v{ver}" if d.status == "installed" else d.status, "OK" if d.status == "installed" else "REVIEW"))
+                summary = {"installed": sum(d.status == "installed" for d in deps),
+                           "missing": sum(d.status == "missing" for d in deps)}
                 self.tree_status.insert(
                     t6, "end",
-                    text="All dependencies healthy",
+                    text="Dependency check summary",
                     values=(f"{summary['installed']} installed, {summary.get('missing', 0)} missing", "STABLE"),
                 )
         except Exception as e:

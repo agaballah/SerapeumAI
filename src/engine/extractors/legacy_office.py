@@ -49,9 +49,9 @@ def convert(path, target, filter_name):
         out.mkdir()
         cmd=[exe,f"-env:UserInstallation={profile.as_uri()}","--headless","--nologo","--nodefault","--norestore",
              "--convert-to",target+":"+filter_name,"--outdir",str(out),str(path)]
-        proc=subprocess.run(cmd,stdin=subprocess.DEVNULL,capture_output=True,timeout=90,check=False)
+        proc=subprocess.run(cmd,stdin=subprocess.DEVNULL,capture_output=True,timeout=90,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         output=out/(path.stem+"."+target)
         if proc.returncode or not output.is_file() or not output.stat().st_size:
             raise RuntimeError("Local Office conversion failed; original preserved")
-        version=subprocess.run([exe,"--version"],capture_output=True,timeout=10,check=False).stdout.decode(errors="replace").strip()
+        version=subprocess.run([exe,"--version"],capture_output=True,timeout=10,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)).stdout.decode(errors="replace").strip()
         yield output,version

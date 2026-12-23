@@ -793,7 +793,7 @@ def exercise_engineering_context(proc,main,db,cycle):
             click(coords=point)
             send_keys(value,with_spaces=True,pause=0.01)
         screenshot(dlg,"context-filled")
-        point=wait(lambda:locate_text(dlg,"Save context revision","context-save"),"save context revision",15)
+        point=wait(lambda:locate_text(dlg,"Save project context","context-save"),"save context revision",15)
         click(coords=point)
         wait(lambda:not window(proc.pid,"Project engineering context"),"context dialog closed after save",20)
         wait(lambda:inspect_context(db),"context exact values committed through GUI",20)
@@ -1491,7 +1491,7 @@ def exercise_reference_gui(proc,main,db,cycle):
         for label,value in (("Enter project substage","Design development"),("Enter context reason","Shared library GUI fixture")):
             click(coords=wait(lambda:locate_text(dlg,label,"shared-b-context-entry"),"B "+label,20))
             send_keys(value,with_spaces=True,pause=0.01)
-        click(coords=wait(lambda:locate_text(dlg,"Save context revision","shared-b-context-save"),"B save context",20))
+        click(coords=wait(lambda:locate_text(dlg,"Save project context","shared-b-context-save"),"B save context",20))
         wait(lambda:not window(proc.pid,"Project engineering context"),"B context saved",25)
         with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as conn:
             assert conn.execute("SELECT revision,role,discipline,stage,substage FROM engineering_project_contexts").fetchall()==[

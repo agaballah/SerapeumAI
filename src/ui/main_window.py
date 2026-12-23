@@ -107,6 +107,8 @@ class MainApp(ctk.CTk):
         self._intake_scan_ticket = None
         self._auto_after = None
         self._last_intake_result = None
+        self._intake_files_dialog = None
+        self._intake_files_editor = None
         self._backup_busy = False
 
         # Initialize Global DB
@@ -455,7 +457,7 @@ class MainApp(ctk.CTk):
         self.inspector_status.pack(fill="x", padx=10, pady=(4, 6))
         for label, action in (
             ("Local database", lambda:self.show_page("explorer")),
-            ("Facts and sources", self._inspect_facts),
+            ("Facts and sources", lambda:self.show_page("facts")),
             ("Engine diagnostics", lambda:self.show_page("dashboard")),
         ):
             ctk.CTkButton(inspector_body, text=label, fg_color=Theme.BG_DARKER, height=27,
@@ -512,7 +514,7 @@ class MainApp(ctk.CTk):
         if self.inspector is not None:
             state = (self._runtime_status_code or "not checked").replace("_", " ").lower()
             db = "Local project database" if self.db else "No project database mounted"
-            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nModel runtime: {state}")
+            self.inspector_status.configure(text=f"Read-only inspection\n{db}\nLocal assistant: {state}\nOptional: browse records, review sources or check processing.")
         self.btn_inspector.configure(fg_color=Theme.PRIMARY if self._inspector_open else Theme.SURFACE)
         desk = self.pages.get("dashboard")
         if desk:
@@ -938,7 +940,7 @@ class MainApp(ctk.CTk):
         # bar and per-file details remain accessible while intake is paused.
         label = ("القراءة متوقفة" if self._shell_arabic else "Intake paused") if paused else f"{prefix} ({detail_hint})"
         self.lbl_intake.configure(text=label, anchor="e" if self._shell_arabic else "w",
-            fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready else "orange"))
+            fg=Theme.TEXT_MUTED if paused else ("green" if readiness.chat_ready and all(r.state == "extracted" for r in readiness.sources) else "orange"))
         self.intake_progress.grid()
         self.intake_progress.stop()
         if readiness.enumerated:
@@ -947,6 +949,10 @@ class MainApp(ctk.CTk):
         else:
             self.intake_progress.configure(mode="indeterminate")
             self.intake_progress.start()
+        self._update_intake_files_dialog()
+        desk = self.pages.get("dashboard")
+        if desk:
+            desk.refresh_workspace_actions()
         if readiness.dispositioned < total:
             self._intake_progress_after = self._safe_after(900, self._refresh_intake_progress)
 
@@ -954,12 +960,26 @@ class MainApp(ctk.CTk):
         if not self.db:
             return
         ar = self._shell_arabic
+        if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
+            self._intake_files_dialog.lift()
+            self._update_intake_files_dialog()
+            return
         dlg = ctk.CTkToplevel(self)
+        self._intake_files_dialog = dlg
         dlg.title("حالة قراءة ملفات المشروع" if ar else "Project file intake")
         dlg.geometry(f"{min(700, dlg.winfo_screenwidth()-60)}x{min(480, dlg.winfo_screenheight()-120)}")
         dlg.transient(self)
         editor = ctk.CTkTextbox(dlg, wrap="word")
         editor.pack(fill="both", expand=True, padx=12, pady=12)
+        self._intake_files_editor = editor
+        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
+        self._update_intake_files_dialog()
+
+    def _update_intake_files_dialog(self):
+        if self._intake_files_dialog is None or not self._intake_files_dialog.winfo_exists():
+            return
+        ar = self._shell_arabic
+        editor = self._intake_files_editor
         readiness = self._intake_readiness
         labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تم الاستخراج",
                      "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
@@ -974,9 +994,10 @@ class MainApp(ctk.CTk):
         lines.extend((self._last_intake_result or {}).get("blocked", ()))
         if not lines:
             lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.")
+        editor.configure(state="normal")
+        editor.delete("1.0", "end")
         editor.insert("1.0", "\n".join(lines))
         editor.configure(state="disabled")
-        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
 
     def _show_intake_holds(self, _event=None):
         if not self.db:
@@ -1063,6 +1084,7 @@ class MainApp(ctk.CTk):
             if intake is not current_intake or arrived is not ticket:
                 continue
             self._intake_scan_ticket = None
+            previous_result = self._last_intake_result or {}
             self._last_intake_result = result
             # Schedule the next scan independently of view rendering, so a
             # transient widget/DB failure cannot stop background intake.
@@ -1076,7 +1098,9 @@ class MainApp(ctk.CTk):
                 self._safe_after_cancel(self._intake_progress_after)
                 self._intake_progress_after = None
             self._refresh_intake_progress()
-            if missing or blocked or failed:
+            if (missing or blocked or failed) and any(
+                sorted(previous_result.get(k, [])) != sorted(result[k]) for k in ("missing", "blocked", "failed")
+            ):
                 logger.warning("Intake holds: missing=%s blocked=%s failed=%s",
                                result["missing"], result["blocked"], result["failed"])
             if count:
@@ -1180,6 +1204,9 @@ class MainApp(ctk.CTk):
     def _reset_shell_state(self, for_shutdown: bool = False):
         if self.inspector is not None:
             self._close_inspector()
+        if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
+            self._intake_files_dialog.destroy()
+        self._intake_files_dialog = self._intake_files_editor = None
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None

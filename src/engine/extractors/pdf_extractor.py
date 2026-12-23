@@ -73,6 +73,7 @@ class UniversalPdfExtractor(BaseExtractor):
             
             full_text = ""
             page_texts = {}
+            image_count = 0
             page_quality = {}
             vector_budget = MAX_DOCUMENT_ITEMS
             ocr_holds = []
@@ -104,7 +105,18 @@ class UniversalPdfExtractor(BaseExtractor):
                 p_fitz = doc[i]
                 
                 # 1. Sniff composition
-                composition = self._sniff_composition(p_pypdf, p_fitz)
+                if self._page_backend == "pdfium":
+                    # The distribution reader must not decode the same complex
+                    # page stream via pypdf merely to count images or read text.
+                    native = p_fitz.get_native_text()
+                    images = len(p_fitz.get_image_info())
+                    image_count += images
+                    composition = ("combined" if native else "scanned") if images else (
+                        "vector" if native else ("scanned" if p_fitz.get_drawings() else "empty"))
+                else:
+                    composition = self._sniff_composition(p_pypdf, p_fitz)
+                    image_count += len(p_pypdf.images)
+                    native = self._extract_native(p_pypdf) if composition != "empty" else ""
                 page_composition_counts[composition] = page_composition_counts.get(composition, 0) + 1
                 
                 # 2. Route to appropriate handler
@@ -116,12 +128,11 @@ class UniversalPdfExtractor(BaseExtractor):
                     text = ""
                     method = "skipped_empty"
                 elif composition == "vector":
-                    text = self._extract_native(p_pypdf)
-                    method = "pypdf_vector"
+                    text = native
+                    method = "pdfium_vector" if self._page_backend == "pdfium" else "pypdf_vector"
                 elif composition in ("scanned", "combined"):
                     # OCR is evidence for review, never native/verified wording.
                     # Preserve any native layer even when local OCR is absent.
-                    native = self._extract_native(p_pypdf)
                     try:
                         recognized, ocr_regions = self._extract_ocr(p_fitz, ocr_language, with_regions=True)
                         if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
@@ -180,6 +191,8 @@ class UniversalPdfExtractor(BaseExtractor):
                     },
                     "provenance": {"page": i + 1, "method": method, "composition": composition}
                 })
+                if self._page_backend == "pdfium":
+                    p_fitz.close()
                 
             # 2. Classify Document
             doc_type = self._classify_document(file_path, full_text)
@@ -217,7 +230,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 "pdf_page_count": len(reader.pages),
                 "char_count": len(full_text),
                 "block_count": len(blocks),
-                "image_count": sum(len(p.images) for p in reader.pages),
+                "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
                 "partial": bool(ocr_holds or vector_holds),
                 "ocr_holds": ocr_holds,

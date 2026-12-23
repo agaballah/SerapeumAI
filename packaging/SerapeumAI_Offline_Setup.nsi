@@ -58,6 +58,9 @@ Section "SerapeumAI desktop application" SEC_APP
   SetOutPath "$INSTDIR"
   File /r "${APP_STAGE}\*"
   WriteUninstaller "$INSTDIR\Uninstall-SerapeumAI.exe"
+  CreateShortCut "$DESKTOP\SerapeumAI-${PACKAGE_TAG}.lnk" "$INSTDIR\SerapeumAI.exe"
+  CreateDirectory "$SMPROGRAMS\SerapeumAI"
+  CreateShortCut "$SMPROGRAMS\SerapeumAI\SerapeumAI-${PACKAGE_TAG}.lnk" "$INSTDIR\SerapeumAI.exe"
 SectionEnd
 
 !ifdef LOCAL_RUNTIME_STAGE
@@ -80,6 +83,9 @@ SectionEnd
 Section "Uninstall"
   ; Never recursively remove the application root or any project directory.
   ; App-local state remains preserved; remove executable and dedicated OCR payload only.
+  Delete "$DESKTOP\SerapeumAI-${PACKAGE_TAG}.lnk"
+  Delete "$SMPROGRAMS\SerapeumAI\SerapeumAI-${PACKAGE_TAG}.lnk"
+  RMDir "$SMPROGRAMS\SerapeumAI"
   Delete "$INSTDIR\SerapeumAI.exe"
   Delete "$INSTDIR\Uninstall-SerapeumAI.exe"
   RMDir /r "$INSTDIR\optional_tools\tesseract"

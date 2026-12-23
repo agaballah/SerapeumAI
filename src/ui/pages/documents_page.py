@@ -19,6 +19,7 @@ from src.application.jobs.ingest_file_job import IngestFileJob
 
 from src.ui.panels.file_detail_panel import FileDetailPanel
 from src.infra.dependency_status import DependencyHealthChecker
+from src.infra.persistence.windows_paths import io_path
 
 class DocumentsPage(BasePage):
     def __init__(self, parent, controller):
@@ -405,7 +406,7 @@ class DocumentsPage(BasePage):
                     details = json.loads(r[4] or "{}")
                 except (ValueError, TypeError):
                     details = {}
-                if not os.path.isfile(path):
+                if not os.path.isfile(io_path(path)):
                     status_text = "Source missing - archive retained"
                     status_fg = Theme.WARNING
                 elif details.get("schedule_status")=="REVIEW_ONLY":
