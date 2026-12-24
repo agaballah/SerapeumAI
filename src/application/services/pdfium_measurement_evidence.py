@@ -37,6 +37,9 @@ def build_review_metadata(db, file_version_id, page_no):
         raise Hold("NATIVE_VECTOR_PAGE_REQUIRED")
     reader = PdfReader(archive)
     page = reader.pages[page_no-1]
+    from src.engine.extractors.pdf_drawing_markers import source_text_origin
+    if source_text_origin(page)=="PDF_PRODUCER_REPORTS_OCR":
+        raise Hold("SOURCE_TEXT_ORIGIN_OCR_UNVERIFIED")
     if float(page.get("/UserUnit",1)) != 1:
         raise Hold("NON_DEFAULT_USER_UNIT")
     crop,media = _box(page.cropbox),_box(page.mediabox)

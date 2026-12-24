@@ -1649,6 +1649,11 @@
       "checkpoint": "EV223",
       "receipt": "benchmark/manifests/GENERAL_PDF_VECTOR_COORDINATES_RESULT.json",
       "summary": "MnDOT steel-p.pdf and WSDOT D-10.10-01.pdf, all three real restored pages exact source parent/local coordinate projection, independent pypdf paint-order oracle matched 58,683/58,683 paths and 368,657/368,657 path points, max 0.0000931pt; 9/9 explicit top-level clip shapes matched raw PDFium source geometry. 9 focused regressions including nested forms and existing measurement holds. No clip-visibility or semantic measurement interpretation; outlined drawing text, multiple-scale written relationships remain OPEN."
+    },
+    "vector_pdf_scale_annotations": {
+      "checkpoint": "EV224",
+      "receipt": "benchmark/manifests/GENERAL_PDF_SCALE_ANNOTATIONS_RESULT.json",
+      "summary": "Caltrans generic source marker baseline 1/7 due native curly U+2019 feet marks; 7/7 after typography fix and exact position/context. Fresh Caltrans DP-2 2/2 explicit horizontal/vertical scale labels. Both exact mounted/restored; 9/9 precision and recall scoped, max center error 0.613 pt vs independent Poppler. No scale operands as written dimensions; three decimal feet notes exact rational. Separate actual OCR-producer profile shows 0 matching native scale markers despite visually printed unequal scales, explicit origin flag and measurement hold. 7 regressions pass, 2 existing external fixture conditions skipped. No view or scale applicability inference."
     }
   }
 }

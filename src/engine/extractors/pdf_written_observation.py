@@ -30,9 +30,9 @@ UNIT_WORDS = {
 _INT = r"[0-9]{1,6}"
 _INCH = rf"(?:{_INT}[ \t-]+{_INT}/{_INT}|{_INT}/{_INT}|{_INT}(?:\.[0-9]{{1,4}})?)"
 IMPERIAL_DIMENSION = re.compile(
-    rf"(?<![\w.\-/'′\"″])(?:(?P<feet>{_INT})[ \t]*['′](?:[ \t]*-?[ \t]*(?P<inch_with_feet>{_INCH})[ \t]*[\"″])?"
-    rf"|(?P<inch>{_INCH})[ \t]*[\"″]|(?P<spelled>{_INCH})[ \t]+(?P<word>inches|inch|feet|foot)\b)"
-    r"(?![\w/'′\"″]|\.[0-9]|[ \t]*[-–][ \t]*[0-9])", re.I,
+    rf"(?<![\w.\-/'′’‘\"″“”])(?:(?P<feet>{_INT}(?:\.[0-9]{{1,4}})?)[ \t]*['′’‘](?:[ \t]*-?[ \t]*(?P<inch_with_feet>{_INCH})[ \t]*[\"″“”])?"
+    rf"|(?P<inch>{_INCH})[ \t]*[\"″“”]|(?P<spelled>{_INCH})[ \t]+(?P<word>inches|inch|feet|foot)\b)"
+    r"(?![\w/'′’‘\"″“”]|\.[0-9]|[ \t]*[-–][ \t]*[0-9])", re.I,
 )
 
 
@@ -46,7 +46,7 @@ def _imperial_value(match):
     try:
         if match["feet"] is not None:
             inches = number(match["inch_with_feet"])
-            if inches >= 12:
+            if inches >= 12 or ("." in match["feet"] and match["inch_with_feet"] is not None):
                 return None
             value = number(match["feet"])*12 + inches
         elif match["inch"] is not None:
@@ -200,9 +200,10 @@ def read_pdfium_written_page(archive, digest, page_no):
     frame={"page_box":[0,0,w,h],"rotation_degrees":rot}
     # No crossing line boundaries for explicit dimension tokens.
     dimension=re.compile(r"(?<![\w.])([0-9]{1,9}(?:\.[0-9]{1,4})?)[ \t]*(mm|cm|m)(?![\w/²³])",re.I)
-    imperial_pair=re.compile(r'(?<![\w.])([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″][ \t]*[x×][ \t]*([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″](?!\w)',re.I)
-    bare_token=re.compile(r"(?<![\w.\-/'\u2032])([0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.\-/'\u2032\"\u2033])")
-    candidates,notes,occupied=[],[],[]
+    imperial_pair=re.compile(r'(?<![\w.])([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”][ \t]*[x×][ \t]*([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”](?!\w)',re.I)
+    bare_token=re.compile(r"(?<![\w.\-/'\u2032’‘])([0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.\-/'\u2032’‘\"\u2033“”])")
+    from src.engine.extractors.pdf_drawing_markers import SCALE_RATIO,SCALE_EXPRESSION,scale_text_context,source_text_origin
+    candidates,notes,occupied,scale_observations=[],[],[],[]
     with pypdfium2.PdfDocument(data) as doc:
         if len(doc)!=len(reader.pages):
             raise Hold("The native page coordinate frame is incomplete.")
@@ -236,6 +237,15 @@ def read_pdfium_written_page(archive, digest, page_no):
                     box=bounds(match)
                     return {"literal":match[0],"bbox":box,"value":value,"unit":unit,
                             "source_char_range":[match.start(),match.end()],"kind":kind} if box else None
+                # A ratio is not a dimension. Preserve the exact source scale
+                # expression separately and never return either operand as a
+                # standalone engineering written dimension.
+                for pattern in (SCALE_RATIO,SCALE_EXPRESSION):
+                    for match in pattern.finditer(chars):
+                        occupied.append(match.span())
+                        box=bounds(match)
+                        if box:
+                            scale_observations.append({"literal":match[0],"bbox":box,"source_char_range":[match.start(),match.end()],"source_text_context":scale_text_context(chars,match.start()),"view_association":"UNVERIFIED","can_govern_scale":False})
                 for match in UNIT_NOTE.finditer(chars):
                     box=bounds(match)
                     if box:
@@ -277,4 +287,4 @@ def read_pdfium_written_page(archive, digest, page_no):
     if len(candidates)+len(notes)>MAX_WORDS:
         raise Hold("The native page exceeds the text review limit.")
     return {"source_sha":digest,"page_no":page_no,"coordinate_frame":FRAMES[2],
-            "page_frame":frame,"candidates":candidates,"unit_notes":notes}
+            "page_frame":frame,"candidates":candidates,"unit_notes":notes,"scale_observations":scale_observations,"source_text_origin":source_text_origin(source)}

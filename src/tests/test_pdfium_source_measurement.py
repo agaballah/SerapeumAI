@@ -40,6 +40,12 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
     cross_note=project/"cross-note.pdf"
     writer=PdfWriter();writer.append(str(note));writer.append(str(files["normal",0]));writer.write(str(cross_note))
     files["cross_note",0]=cross_note
+    # A real publication can contain vector outlines plus an unreliable
+    # embedded OCR layer. Producer-reported OCR may not govern measurement.
+    paper=project/"paper-capture.pdf"
+    writer=PdfWriter(clone_from=str(files["normal",0]))
+    writer.add_metadata({"/Producer":"Adobe Acrobat Paper Capture Plug-in"})
+    writer.write(paper);files["paper_capture",0]=paper
     db=DatabaseManager(str(project/".serapeum"),project_id="offline")
     db.upsert_project(project_id="offline",name="Offline",root=str(project))
     manager=create_manager(db)
@@ -73,7 +79,7 @@ def test_pdfium_measurement_exact_source_and_view_authority(tmp_path, monkeypatc
                 image=render_review_image(db.root_dir+"/"+row["archive_relpath"],1)
                 page=PageSelection(metadata,image.size)
                 assert page.page(page.screen((30,60)))==pytest.approx((30,60))
-        for key,reason in {("cross_note",0):"SOURCE_PROHIBITS_SCALING",("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
+        for key,reason in {("cross_note",0):"SOURCE_PROHIBITS_SCALING",("paper_capture",0):"SOURCE_TEXT_ORIGIN_OCR_UNVERIFIED",("clipped",0):"SOURCE_CLIPPING_REQUIRES_REVIEW",( "cross",0):"LINE_OR_LABEL_OUTSIDE_VIEW",("conflict",0):"DECLARED_SCALE_CONFLICT",
                             ("nts",0):"VIEW_HOLD_OR_MISSING",
                             ("visible_nts",0):"VISIBLE_NOT_TO_SCALE",("written_only",0):"SOURCE_PROHIBITS_SCALING",("no_scale",0):"SOURCE_PROHIBITS_SCALING"}.items():
             assert results[key]["status"]=="HOLD" and results[key]["reason"]==reason,(key,results[key])

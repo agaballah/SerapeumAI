@@ -84,3 +84,18 @@ def test_explicit_imperial_dimensions_and_unit_note(tmp_path):
         assert record["source_char_range"] and record["exact_inches_fraction"]
     assert next(r for r in imperial if r["value"]=="1/3")["exact_inches_fraction"]==[1,3]
     assert select_value(data,"20")["unit"]=="mm"
+
+def test_scale_operands_never_returned_as_written_dimensions(tmp_path):
+    p=tmp_path/"scale.pdf";c=canvas.Canvas(str(p),pagesize=(400,300))
+    c.drawString(30,260,'SCALE: 1" = 50\'')
+    c.drawString(30,230,'Horiz 1" = 50\'')
+    c.drawString(30,200,'Vert 1" = 5\'')
+    c.drawString(30,170,'1:100')
+    c.drawString(30,140,'2.8\'')
+    c.drawString(30,110,'350 mm')
+    c.save()
+    data=read_pdfium_written_page(p,sha256_file(p),1)
+    assert len(data["scale_observations"])==4
+    assert [x["literal"] for x in data["candidates"]]==["2.8'","350 mm"]
+    assert data["candidates"][0]["exact_inches_fraction"]==[168,5]
+    assert all(x["can_govern_scale"] is False for x in data["scale_observations"])

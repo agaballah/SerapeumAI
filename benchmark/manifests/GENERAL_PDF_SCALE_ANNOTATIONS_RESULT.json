@@ -1,0 +1,985 @@
+{
+  "scope": "Literal source text and directly authored scale/axis context, exact position independent Poppler bbox oracle. Generic sheet development (baseline 1/7 due to U+2019 foot mark); drainage sheet fresh same publisher with both horizontal and vertical scale declarations; both actual mounted/restored. No view boundary, scale applicability or geometry measurement inferred.",
+  "oracle_specs": [
+    {
+      "source_file": "caltrans-generic-layout.pdf",
+      "source_url": "https://dot.ca.gov/-/media/dot-media/programs/design/documents/cadd/ppm-examples-layouts-genericplanviewsheet-a11y.pdf",
+      "source_sha256": "ad9c3d265e5e11aebcef56a2609047625c5a14e7636069c17675362ccb47f9fd",
+      "oracle": "Independent Poppler bbox-layout exact three-word expressions. Rotation270 displayed frame. Fresh drainage axis labels spatially visually read before application output. Generic layout baseline inspected first; development only.",
+      "anchors": [
+        {
+          "literal": "1\" = 50’",
+          "display_bbox": [
+            301.95748,
+            403.444789,
+            329.755835,
+            407.870089
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 100’",
+          "display_bbox": [
+            185.563023,
+            418.897989,
+            216.698957,
+            423.323289
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 20\"",
+          "display_bbox": [
+            230.449629,
+            434.351189,
+            258.777409,
+            438.776489
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 20’",
+          "display_bbox": [
+            229.019581,
+            540.827789,
+            256.512554,
+            545.253089
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 50’",
+          "display_bbox": [
+            304.793709,
+            540.827789,
+            332.286682,
+            545.253089
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 100’",
+          "display_bbox": [
+            185.144833,
+            548.554389,
+            216.028115,
+            552.979689
+          ],
+          "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+        },
+        {
+          "literal": "1\" = 50’",
+          "display_bbox": [
+            1070.026936,
+            734.154499,
+            1110.3172,
+            739.686799
+          ],
+          "expected_context": "SCALE_LABEL_DECLARED"
+        }
+      ]
+    },
+    {
+      "source_file": "caltrans-drainage-dp2.pdf",
+      "source_url": "https://dot.ca.gov/-/media/dot-media/programs/design/documents/cadd/ppm-examples-drainage-hwy65-dp2-a11y.pdf",
+      "source_sha256": "6eb8ca798f5734d8b5c6dd54368b1cf30d044f21c6667463c695bd10e049773e",
+      "oracle": "Independent Poppler bbox-layout exact three-word expressions. Rotation270 displayed frame. Fresh drainage axis labels spatially visually read before application output. Generic layout baseline inspected first; development only.",
+      "anchors": [
+        {
+          "literal": "1\" = 10’",
+          "display_bbox": [
+            1030.309052,
+            731.147782,
+            1073.219189,
+            735.986722
+          ],
+          "expected_context": "HORIZONTAL_AXIS_DECLARED"
+        },
+        {
+          "literal": "1\" = 10’",
+          "display_bbox": [
+            1028.254516,
+            741.347782,
+            1073.93887,
+            746.186722
+          ],
+          "expected_context": "VERTICAL_AXIS_DECLARED"
+        }
+      ]
+    }
+  ],
+  "baseline_generic_layout": {
+    "captured_scale_expressions": 1,
+    "expected": 7,
+    "reason": "PDF encoded six literal curly foot marks U+2019, missing from prior regex. Source has an actual 1\" = 20\" literal in instructional note; retained without silently correcting to feet."
+  },
+  "actual_mounted_results": [
+    {
+      "source_file": "caltrans-generic-layout.pdf",
+      "source_sha256": "ad9c3d265e5e11aebcef56a2609047625c5a14e7636069c17675362ccb47f9fd",
+      "oracle": "Independent Poppler bbox-layout exact three-word expressions. Rotation270 displayed frame. Fresh drainage axis labels spatially visually read before application output. Generic layout baseline inspected first; development only.",
+      "expected": 7,
+      "correct": 7,
+      "emitted": 7,
+      "geometry_context_recall_pct": 100.0,
+      "geometry_context_precision_pct": 100.0,
+      "checks": [
+        {
+          "expected": {
+            "literal": "1\" = 50’",
+            "display_bbox": [
+              301.95748,
+              403.444789,
+              329.755835,
+              407.870089
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 50’",
+                "source_char_range": [
+                  1766,
+                  1774
+                ],
+                "bbox": [
+                  385.1329650878906,
+                  302.89111328125,
+                  388.5306396484375,
+                  328.78857421875
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.4895302018385752
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 100’",
+            "display_bbox": [
+              185.563023,
+              418.897989,
+              216.698957,
+              423.323289
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 100’",
+                "source_char_range": [
+                  1629,
+                  1638
+                ],
+                "bbox": [
+                  369.6797790527344,
+                  186.4713134765625,
+                  373.0675964355469,
+                  215.7579345703125
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.48460317815579257
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 20\"",
+            "display_bbox": [
+              230.449629,
+              434.351189,
+              258.777409,
+              438.776489
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 20\"",
+                "source_char_range": [
+                  1574,
+                  1582
+                ],
+                "bbox": [
+                  354.2265625,
+                  231.37994384765625,
+                  357.6143798828125,
+                  258.132080078125
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.5048372073979269
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 20’",
+            "display_bbox": [
+              229.019581,
+              540.827789,
+              256.512554,
+              545.253089
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 20’",
+                "source_char_range": [
+                  1956,
+                  1964
+                ],
+                "bbox": [
+                  247.74998474121094,
+                  229.9429931640625,
+                  251.13780212402344,
+                  255.55596923828125
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.48461635403048614
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 50’",
+            "display_bbox": [
+              304.793709,
+              540.827789,
+              332.286682,
+              545.253089
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 50’",
+                "source_char_range": [
+                  1980,
+                  1988
+                ],
+                "bbox": [
+                  247.74998474121094,
+                  305.71710205078125,
+                  251.1476287841797,
+                  331.330078125
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.48952748240190064
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 100’",
+            "display_bbox": [
+              185.144833,
+              548.554389,
+              216.028115,
+              552.979689
+            ],
+            "expected_context": "UNSCOPED_SOURCE_EXPRESSION"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 100’",
+                "source_char_range": [
+                  1914,
+                  1923
+                ],
+                "bbox": [
+                  240.02337646484375,
+                  186.0457763671875,
+                  243.41119384765625,
+                  215.0947265625
+                ],
+                "source_text_context": "UNSCOPED_SOURCE_EXPRESSION",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.48459576863014014
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 50’",
+            "display_bbox": [
+              1070.026936,
+              734.154499,
+              1110.3172,
+              739.686799
+            ],
+            "expected_context": "SCALE_LABEL_DECLARED"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 50’",
+                "source_char_range": [
+                  5780,
+                  5788
+                ],
+                "bbox": [
+                  53.56718826293945,
+                  1071.3800964355469,
+                  57.81476593017578,
+                  1108.915267944336
+                ],
+                "source_text_context": "SCALE_LABEL_DECLARED",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.6121120401710841
+            }
+          ]
+        }
+      ],
+      "unexpected": [],
+      "scale_operands_as_dimensions": 0,
+      "source_text_origin": "EMBEDDED_TEXT_ORIGIN_UNVERIFIED",
+      "decimal_foot_literals": [
+        {
+          "literal": "14.0’",
+          "bbox": [
+            240.02337646484375,
+            159.220703125,
+            243.41119384765625,
+            174.2930908203125
+          ],
+          "value": "168",
+          "unit": "in",
+          "source_char_range": [
+            1905,
+            1910
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            168,
+            1
+          ]
+        },
+        {
+          "literal": "2.8’",
+          "bbox": [
+            247.74998474121094,
+            205.93548583984375,
+            251.13780212402344,
+            217.89764404296875
+          ],
+          "value": "33.6",
+          "unit": "in",
+          "source_char_range": [
+            1948,
+            1952
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            168,
+            5
+          ]
+        },
+        {
+          "literal": "7.0’",
+          "bbox": [
+            247.74998474121094,
+            281.62646484375,
+            251.13780212402344,
+            293.6717529296875
+          ],
+          "value": "84",
+          "unit": "in",
+          "source_char_range": [
+            1972,
+            1976
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            84,
+            1
+          ]
+        }
+      ],
+      "operation": {
+        "file": "caltrans-generic-layout.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "ad9c3d265e5e11aebcef56a2609047625c5a14e7636069c17675362ccb47f9fd",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 162,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 159
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 159,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 4.86
+      }
+    },
+    {
+      "source_file": "caltrans-drainage-dp2.pdf",
+      "source_sha256": "6eb8ca798f5734d8b5c6dd54368b1cf30d044f21c6667463c695bd10e049773e",
+      "oracle": "Independent Poppler bbox-layout exact three-word expressions. Rotation270 displayed frame. Fresh drainage axis labels spatially visually read before application output. Generic layout baseline inspected first; development only.",
+      "expected": 2,
+      "correct": 2,
+      "emitted": 2,
+      "geometry_context_recall_pct": 100.0,
+      "geometry_context_precision_pct": 100.0,
+      "checks": [
+        {
+          "expected": {
+            "literal": "1\" = 10’",
+            "display_bbox": [
+              1030.309052,
+              731.147782,
+              1073.219189,
+              735.986722
+            ],
+            "expected_context": "HORIZONTAL_AXIS_DECLARED"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 10’",
+                "source_char_range": [
+                  1311,
+                  1319
+                ],
+                "bbox": [
+                  57.110103607177734,
+                  1031.7502136230469,
+                  60.81458282470703,
+                  1071.7261047363281
+                ],
+                "source_text_context": "HORIZONTAL_AXIS_DECLARED",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.5302311598741468
+            }
+          ]
+        },
+        {
+          "expected": {
+            "literal": "1\" = 10’",
+            "display_bbox": [
+              1028.254516,
+              741.347782,
+              1073.93887,
+              746.186722
+            ],
+            "expected_context": "VERTICAL_AXIS_DECLARED"
+          },
+          "match": true,
+          "observed": [
+            {
+              "marker": {
+                "kind": "SCALE_EXPRESSION",
+                "literal": "1\" = 10’",
+                "source_char_range": [
+                  1326,
+                  1334
+                ],
+                "bbox": [
+                  46.91010284423828,
+                  1029.7888488769531,
+                  50.61458206176758,
+                  1072.3492431640625
+                ],
+                "source_text_context": "VERTICAL_AXIS_DECLARED",
+                "view_association": "UNVERIFIED",
+                "can_govern_scale": false
+              },
+              "center_error_pt": 0.530315604264683
+            }
+          ]
+        }
+      ],
+      "unexpected": [],
+      "scale_operands_as_dimensions": 0,
+      "source_text_origin": "EMBEDDED_TEXT_ORIGIN_UNVERIFIED",
+      "decimal_foot_literals": [
+        {
+          "literal": "3.3’",
+          "bbox": [
+            641.6427001953125,
+            727.6797485351562,
+            644.6803588867188,
+            741.589599609375
+          ],
+          "value": "39.6",
+          "unit": "in",
+          "source_char_range": [
+            158,
+            162
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            198,
+            5
+          ]
+        },
+        {
+          "literal": "142.1’",
+          "bbox": [
+            573.9769897460938,
+            578.0147705078125,
+            576.9276733398438,
+            600.5038452148438
+          ],
+          "value": "1705.2",
+          "unit": "in",
+          "source_char_range": [
+            235,
+            241
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            8526,
+            5
+          ]
+        },
+        {
+          "literal": "1.8’",
+          "bbox": [
+            439.9241027832031,
+            415.84869384765625,
+            442.8876953125,
+            428.91302490234375
+          ],
+          "value": "21.6",
+          "unit": "in",
+          "source_char_range": [
+            247,
+            251
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            108,
+            5
+          ]
+        },
+        {
+          "literal": "130.6’",
+          "bbox": [
+            413.2840881347656,
+            794.9747924804688,
+            416.2476806640625,
+            817.4638671875
+          ],
+          "value": "1567.2",
+          "unit": "in",
+          "source_char_range": [
+            297,
+            303
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            7836,
+            5
+          ]
+        },
+        {
+          "literal": "3.3’",
+          "bbox": [
+            474.12408447265625,
+            933.8407592773438,
+            477.0876770019531,
+            947.7840881347656
+          ],
+          "value": "39.6",
+          "unit": "in",
+          "source_char_range": [
+            370,
+            374
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            198,
+            5
+          ]
+        },
+        {
+          "literal": "1.8’",
+          "bbox": [
+            214.8040771484375,
+            420.5286865234375,
+            217.76768493652344,
+            433.593017578125
+          ],
+          "value": "21.6",
+          "unit": "in",
+          "source_char_range": [
+            416,
+            420
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            108,
+            5
+          ]
+        },
+        {
+          "literal": "19.7’",
+          "bbox": [
+            150.08966064453125,
+            567.4408569335938,
+            153.08767700195312,
+            584.9720458984375
+          ],
+          "value": "236.4",
+          "unit": "in",
+          "source_char_range": [
+            524,
+            529
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            1182,
+            5
+          ]
+        },
+        {
+          "literal": "75.8’",
+          "bbox": [
+            192.24407958984375,
+            738.5360717773438,
+            195.21627807617188,
+            757.1143493652344
+          ],
+          "value": "909.6",
+          "unit": "in",
+          "source_char_range": [
+            541,
+            546
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            4548,
+            5
+          ]
+        },
+        {
+          "literal": "3.3’",
+          "bbox": [
+            255.0040740966797,
+            838.6802368164062,
+            257.9676818847656,
+            852.6064758300781
+          ],
+          "value": "39.6",
+          "unit": "in",
+          "source_char_range": [
+            598,
+            602
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            198,
+            5
+          ]
+        },
+        {
+          "literal": "75.3’",
+          "bbox": [
+            257.7626953125,
+            575.8963623046875,
+            260.8091735839844,
+            595.0186767578125
+          ],
+          "value": "903.6",
+          "unit": "in",
+          "source_char_range": [
+            774,
+            779
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            4518,
+            5
+          ]
+        },
+        {
+          "literal": "7.0’",
+          "bbox": [
+            676.5640869140625,
+            817.8558349609375,
+            679.5276489257812,
+            830.4137573242188
+          ],
+          "value": "84",
+          "unit": "in",
+          "source_char_range": [
+            979,
+            983
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            84,
+            1
+          ]
+        },
+        {
+          "literal": "3.9’",
+          "bbox": [
+            511.16741943359375,
+            1012.3108520507812,
+            514.2403564453125,
+            1024.6874084472656
+          ],
+          "value": "46.8",
+          "unit": "in",
+          "source_char_range": [
+            1064,
+            1068
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            234,
+            5
+          ]
+        },
+        {
+          "literal": "5.8’",
+          "bbox": [
+            297.4841003417969,
+            648.8575439453125,
+            300.456298828125,
+            661.330078125
+          ],
+          "value": "69.6",
+          "unit": "in",
+          "source_char_range": [
+            1149,
+            1153
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            348,
+            5
+          ]
+        },
+        {
+          "literal": "4.3’",
+          "bbox": [
+            298.0841064453125,
+            915.7064514160156,
+            301.0476989746094,
+            928.333740234375
+          ],
+          "value": "51.6",
+          "unit": "in",
+          "source_char_range": [
+            1234,
+            1238
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            258,
+            5
+          ]
+        },
+        {
+          "literal": "140.2’",
+          "bbox": [
+            577.2041015625,
+            231.30731201171875,
+            580.1676635742188,
+            254.396240234375
+          ],
+          "value": "1682.4",
+          "unit": "in",
+          "source_char_range": [
+            2534,
+            2540
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            8412,
+            5
+          ]
+        },
+        {
+          "literal": "128.73’",
+          "bbox": [
+            412.3240966796875,
+            480.18756103515625,
+            415.2876892089844,
+            508.17987060546875
+          ],
+          "value": "1544.76",
+          "unit": "in",
+          "source_char_range": [
+            2561,
+            2568
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            38619,
+            25
+          ]
+        },
+        {
+          "literal": "96.48’",
+          "bbox": [
+            177.68966674804688,
+            418.19891357421875,
+            180.68768310546875,
+            442.48724365234375
+          ],
+          "value": "1157.76",
+          "unit": "in",
+          "source_char_range": [
+            2589,
+            2595
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            28944,
+            25
+          ]
+        },
+        {
+          "literal": "155.09’",
+          "bbox": [
+            214.88966369628906,
+            291.6663818359375,
+            217.89627075195312,
+            319.62841796875
+          ],
+          "value": "1861.08",
+          "unit": "in",
+          "source_char_range": [
+            2633,
+            2640
+          ],
+          "kind": "PRINTED_DIMENSION",
+          "exact_inches_fraction": [
+            46527,
+            25
+          ]
+        }
+      ],
+      "operation": {
+        "file": "caltrans-drainage-dp2.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "6eb8ca798f5734d8b5c6dd54368b1cf30d044f21c6667463c695bd10e049773e",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 160,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 157
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 157,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 3.61
+      }
+    }
+  ],
+  "producer_reported_ocr_hold": {
+    "source_file": "caltrans-profile-65-p8.pdf",
+    "source_sha256": "2ea373fb97e40e2036f2222e1480b3de7b82d31bc9c9673b59cbbf53dc3709d2",
+    "source_url": "https://dot.ca.gov/-/media/dot-media/programs/design/documents/cadd/ppm-examples-profile-65-p8-a11y.pdf",
+    "producer": "Adobe Acrobat Pro DC (32-bit) 21 Paper Capture Plug-in",
+    "visual_independent_title": [
+      "Horiz 1\" = 50'",
+      "Vert 1\" = 5'"
+    ],
+    "visual_title_source_region_90dpi": [
+      1130,
+      840,
+      1500,
+      980
+    ],
+    "source_text_origin": "PDF_PRODUCER_REPORTS_OCR",
+    "read_status": "CAPTURED",
+    "native_scale_markers": [],
+    "decision": "No matching native scale expression. Actual printed source labels visible; OCR-generated embedded text is unreliable. Measure guard holds producer-reported OCR text. Source-only direct probe, not a mounted case."
+  },
+  "regression_tests": {
+    "passed": 7,
+    "conditional_historical_fixtures_skipped": 2,
+    "note": "Existing optional external fixture cases not recovered in newly reset cloud; no skipped test removed or used as passing evidence. New actual public source proofs independent."
+  },
+  "remaining": "Dimension-to-line/arrow association, region/view boundary and differing scale scope; outlined or producer-reported OCR annotation fidelity; general vector PDF gate still open."
+}

@@ -51,3 +51,12 @@ def test_fhwa_actual_no_scale_and_view_labels():
         labels=[r["literal"] for r in frame["markers"]]
         assert labels.count("PLAN")==2 and labels.count("PROFILE")==2
         assert "NO SCALE" in labels
+
+def test_curly_prime_scale_expression_and_axis_context(tmp_path):
+    from src.engine.extractors.pdf_drawing_markers import SCALE_EXPRESSION,scale_text_context
+    # Direct authored typographic punctuation must survive unchanged.
+    src='Note: 1" = 50’ must be checked.\r\nSCALE: 1" = 50’\r\nHoriz 1" = 50’\r\nVert 1" = 5’\r\n'
+    matches=list(SCALE_EXPRESSION.finditer(src))
+    assert [m[0] for m in matches]==['1" = 50’','1" = 50’','1" = 50’','1" = 5’']
+    assert [scale_text_context(src,m.start()) for m in matches]==['UNSCOPED_SOURCE_EXPRESSION','SCALE_LABEL_DECLARED','HORIZONTAL_AXIS_DECLARED','VERTICAL_AXIS_DECLARED']
+    assert SCALE_EXPRESSION.fullmatch('1½" = 1’-0”')
