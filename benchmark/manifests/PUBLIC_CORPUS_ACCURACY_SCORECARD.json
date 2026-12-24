@@ -4206,8 +4206,8 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 191,
-        "distinct_bytes": 189,
+        "distinct_restored_suffix_sha_receipts": 192,
+        "distinct_bytes": 190,
         "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
@@ -5887,6 +5887,14 @@
             "receipts": [
               "batch2_ev280_dgn_3d_dimension_source"
             ]
+          },
+          {
+            "extension": ".rvt",
+            "sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+            "file": "VillaSavoye.rvt",
+            "receipts": [
+              "whole_bim_model_ev286"
+            ]
           }
         ],
         "prior_observed_source_sha_exclusion": [
@@ -6149,7 +6157,9 @@
           "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
           "f97e94d137dfdb3088ca0e9261ea6518770e0876a08e7202009c1928288d046e",
           "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
-          "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6"
+          "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
+          "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+          "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5"
         ],
         "prior_source_family_receipts": [
           {
@@ -7465,6 +7475,18 @@
             "publisher": "North Carolina DOT",
             "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
             "receipt": "batch2_ev280_dgn_3d_dimension_source"
+          },
+          {
+            "sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+            "publisher": "Strategie Digitali, Villa Savoye project (same author family, not independent revisions)",
+            "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye.rvt",
+            "receipt": "whole_bim_model_ev286 development observed, not final holdout"
+          },
+          {
+            "sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+            "publisher": "Strategie Digitali, Villa Savoye project (same author family, not independent revisions)",
+            "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye_Revit.ifc",
+            "receipt": "whole_bim_model_ev286 development observed, not final holdout"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -71422,7 +71444,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "Engineering drawings first: evaluate complete whole-sheet notes, title/revision, view/scale, literal dimensions, source geometry and authored relationships for representative native vector PDF and raster PDF/images, CAD/DGN. Use previously sourced complete representative drawings before fetching more. Record one category-level baseline and shared root-cause list using current scorecard. Then other families in agreed ordered gate; no repeated source-only EV sequence.",
+        "current_focus": "Complete engineering-value whole-file baseline across mandatory families; EV286 RVT entire model shows classification/quantity/relationship gaps. Next A16 MPP complete native programme categories with independent oracle, then remaining A15/A13 and text/office/structured categories using existing scoped receipts where complete. B/C mandatory; no EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -92260,6 +92282,601 @@
             "same_canvas_highres_full_result_sha256": "47a46a38114a20fcbbb968adbfaa4b44209bd235c11661e4d91c0d606af8c3db",
             "tile_full_result_sha256": "93fca60a50cf9f078473af22713545c3516eb6eb842034aa91a4e395c065b77c",
             "actual_query_result_sha256": "acc98c286b286844bb163eaaeaa9a983f77112c98a1a38fd07f7b34445dfc82f"
+          }
+        },
+        "whole_bim_model_ev286": {
+          "status": "OPEN; actual whole new publisher-model source/derivative comparison, no stage closure, no product code change. Development not holdout.",
+          "source_batch": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "development",
+            "frozen_at_utc": "2026-12-24T19:02:24.677655+00:00",
+            "inputs": [
+              {
+                "file": "VillaSavoye.rvt",
+                "sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+                "bytes": 7479296,
+                "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye.rvt",
+                "publisher": "Strategie Digitali, Villa Savoye Revit 2026 author model and IFC4 export (AI-authored; genuine saved native project)",
+                "source_family": "Villa Savoye, Strategie Digitali Revit 2026",
+                "producer_version": "Autodesk Revit 26.5.0.55; author export IFC4",
+                "language": "English",
+                "complexity": "Complete architectural building with 5 storeys, walls, glazing, floors, ramps, stairs, rooms, native drawings",
+                "class_id": "A14",
+                "slot": 1,
+                "oracle_file": "VillaSavoye.rvt.oracle.json",
+                "oracle_sha256": "836129662503ddd8625072df47dd0a212497d107bff6fd5accb02c4385c45634",
+                "oracle_scope": "Every publisher IfcProduct, scalar property/quantity, literal named material, geometry and resolvable spatial/opening/path edge; unique class+numeric Tag or class+name; ambiguous identities held; compare publisher export only, not equivalence to omitted native objects nor drawing accuracy."
+              }
+            ]
+          },
+          "source_reference": {
+            "publisher": "Strategie Digitali",
+            "git_commit": "19adc62833a8a27da763004dbc3db0db5bb3c624",
+            "license": "CC BY 4.0 per publisher README; no source file shipped",
+            "rvt_git_blob": "4c9ed1eb057ae81113e797435deb6db503c21205",
+            "ifc_git_blob": "299766598d0722f7c437e665564bc2919819b87f",
+            "ifc_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye_Revit.ifc",
+            "reference_sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+            "report_sha256": "b9214b09f9ca458042bc343eb871f5ab53e265bd673c7821e56bc81cfe5574f5",
+            "readme_sha256": "92b6301dbdebb904a17f3799cb5ac40d58aab80356cbc16650043ad82886c081",
+            "header": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]','RevitIdentifiers [ContentGUID: 34179316-5153-4cb1-a206-1bef5dce02d2, VersionGUID: 9490a58a-fdaf-4c25-a3f7-8d0d6d7af24c, NumberOfSaves: 5]','CoordinateReference [CoordinateBase: Shared Coordinates]'),'2;1');\nFILE_NAME('VillaSavoye_MCP_Revit.ifc','2026-10-27T14:54:41+01:00',(''),(''),'ODA SDAI 25.12','Autodesk - Revit 26.5.0.55 (ENG) - 26.5.0.55','');\nFILE_SCHEMA(('IFC4'));\n",
+            "scope": "Actual native Revit 2026 model AI-authored; same publisher IFC4 export, author says saved model and exports from same run. Author warns of incomplete stair connection, title and design assumptions. Not assertion of engineering correctness or exhaustive native equivalence."
+          },
+          "frozen_oracle": {
+            "sha256": "836129662503ddd8625072df47dd0a212497d107bff6fd5accb02c4385c45634",
+            "complete_publisher_ifc_products": 318,
+            "complete_product_edges": 360,
+            "reference_units": {
+              "length_unit_m": 0.001,
+              "area_unit_m2": 1.0,
+              "volume_unit_m3": 1.0
+            },
+            "scope": "Every publisher IfcProduct, scalar property/quantity, literal named material, geometry and resolvable spatial/opening/path edge; unique class+numeric Tag or class+name; ambiguous identities held; compare publisher export only, not equivalence to omitted native objects nor drawing accuracy.",
+            "ambiguous_reference_products": [
+              {
+                "class": "IfcGrid",
+                "key": [
+                  "IfcGrid",
+                  "name:Default Grid"
+                ],
+                "global_id": "00e$R$m$S5q$5tacZfq0HP"
+              },
+              {
+                "class": "IfcGrid",
+                "key": [
+                  "IfcGrid",
+                  "name:Default Grid"
+                ],
+                "global_id": "05TIhh0xYZGaPh8aTsBLze"
+              },
+              {
+                "class": "IfcGrid",
+                "key": [
+                  "IfcGrid",
+                  "name:Default Grid"
+                ],
+                "global_id": "117q9rO$ZLWapsiroFwbbR"
+              },
+              {
+                "class": "IfcGrid",
+                "key": [
+                  "IfcGrid",
+                  "name:Default Grid"
+                ],
+                "global_id": "2AzlWgG6onqXgwPifYeKGt"
+              },
+              {
+                "class": "IfcGrid",
+                "key": [
+                  "IfcGrid",
+                  "name:Default Grid"
+                ],
+                "global_id": "2hWgmIwEFOBhkAU6jjwJBI"
+              },
+              {
+                "class": "IfcOpeningElement",
+                "key": [
+                  "IfcOpeningElement",
+                  "tag:315760"
+                ],
+                "global_id": "3lKKmxBgQssOVCtBa_qvG_"
+              },
+              {
+                "class": "IfcOpeningElement",
+                "key": [
+                  "IfcOpeningElement",
+                  "tag:315760"
+                ],
+                "global_id": "3xFVraoD6B3aIU3_WCpd6B"
+              }
+            ]
+          },
+          "actual_mounted_operation": {
+            "file": "VillaSavoye.rvt",
+            "extension": ".rvt",
+            "expected_sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+            "benchmark_accuracy": null,
+            "extractor": "native-rvt-review",
+            "extraction_status": "PARTIAL",
+            "raw_record_count": 526,
+            "persisted_counts": {
+              "native_reader_records": 526
+            },
+            "required_data_presence": true,
+            "observations": {
+              "nonempty_source_text_records": 0,
+              "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+              "derivative_sha256": "1c0dd512c92c62d1f7700cebe3247d6648c91e45c79f253b23b4d4b75c374172",
+              "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+            },
+            "holds": {
+              "partial": true,
+              "native_reader_pending": false,
+              "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+              "coverage_holds": [
+                "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+                "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+                "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+                "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+              ]
+            },
+            "failed_jobs": [],
+            "archive_exact": true,
+            "independent_restore_exact": true,
+            "operation": "READ_REVIEW_OR_PARTIAL",
+            "seconds": 5.16,
+            "qualification_freeze": {
+              "batch_sha256": "5c52d8204246b9b5be9c1c4203d04c52b0f9faa1713908b911592998bc58ebbd",
+              "purpose": "development",
+              "class_id": "A14",
+              "slot": 1,
+              "source_family": "Villa Savoye, Strategie Digitali Revit 2026",
+              "oracle_sha256": "836129662503ddd8625072df47dd0a212497d107bff6fd5accb02c4385c45634",
+              "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+            }
+          },
+          "reader_revision": "0.31.0",
+          "reader_native_binary_sha256": "538bd4cb21df3b13da4861943fe551fc5d9de289aa4a2061ff016818869b0731",
+          "derivative_sha256": "1c0dd512c92c62d1f7700cebe3247d6648c91e45c79f253b23b4d4b75c374172",
+          "reference_counts": {
+            "IfcGrid": 5,
+            "IfcOpeningElement": 35,
+            "IfcSite": 1,
+            "IfcBuilding": 1,
+            "IfcBuildingStorey": 5,
+            "IfcRailing": 22,
+            "IfcStairFlight": 6,
+            "IfcStair": 2,
+            "IfcSlab": 10,
+            "IfcWall": 40,
+            "IfcSpace": 17,
+            "IfcColumn": 34,
+            "IfcMember": 78,
+            "IfcCurtainWall": 6,
+            "IfcPlate": 24,
+            "IfcWindow": 9,
+            "IfcDoor": 19,
+            "IfcRampFlight": 4
+          },
+          "derivative_counts": {
+            "IfcGrid": 5,
+            "IfcOpeningElement": 30,
+            "IfcSite": 1,
+            "IfcBuilding": 1,
+            "IfcBuildingStorey": 5,
+            "IfcRailing": 22,
+            "IfcStairFlight": 6,
+            "IfcStair": 2,
+            "IfcSlab": 14,
+            "IfcWall": 40,
+            "IfcSpace": 17,
+            "IfcColumn": 34,
+            "IfcMember": 78,
+            "IfcCurtainWall": 6,
+            "IfcPlate": 24,
+            "IfcWindow": 9,
+            "IfcDoor": 19
+          },
+          "native_typed_classes": {
+            "Material": 126,
+            "Room": 17,
+            "Wall": 40,
+            "CurtainWall": 6,
+            "Door": 19,
+            "Window": 9,
+            "CurtainWallMullion": 78,
+            "CurtainWallPanel": 24,
+            "Railing": 22,
+            "StructuralColumn": 34,
+            "StructuralFoundation": 14,
+            "Stair": 2,
+            "StairsRun": 6
+          },
+          "native_saved_identity_receipt": {
+            "use": "NATIVE_SAVED_ELEMENT_REVIEW_ONLY",
+            "source_reader": "rvt-rs.saved_elements",
+            "source_byte_range_status": "NOT_EXPOSED_BY_READER",
+            "row_count": 8207,
+            "declared_id_count": 8207,
+            "declared_id_matches": 8207,
+            "saved_only_count": 0,
+            "declared_only_count": 0,
+            "unique_id_suffix_matches": 8207,
+            "physical_entity_count_verified": false,
+            "reader_warning_count": 0
+          },
+          "derivative_units": {
+            "length_unit_m": 1.0,
+            "area_unit_m2": 1.0,
+            "volume_unit_m3": 1.0
+          },
+          "complete_category_diagnostic_metrics": {
+            "IfcBuilding.identity": {
+              "expected": 1,
+              "observed": 1,
+              "correct": 0,
+              "recall_pct": 0.0,
+              "precision_pct": 0.0
+            },
+            "IfcBuildingStorey.identity": {
+              "expected": 5,
+              "observed": 5,
+              "correct": 5,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcColumn.identity": {
+              "expected": 34,
+              "observed": 34,
+              "correct": 34,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcCurtainWall.identity": {
+              "expected": 6,
+              "observed": 6,
+              "correct": 6,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcDoor.identity": {
+              "expected": 19,
+              "observed": 19,
+              "correct": 19,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcGrid.identity": {
+              "expected": 0,
+              "observed": 0,
+              "correct": 0,
+              "recall_pct": null,
+              "precision_pct": null
+            },
+            "IfcMember.identity": {
+              "expected": 78,
+              "observed": 78,
+              "correct": 78,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcOpeningElement.identity": {
+              "expected": 33,
+              "observed": 30,
+              "correct": 29,
+              "recall_pct": 87.87878787878788,
+              "precision_pct": 96.66666666666667
+            },
+            "IfcPlate.identity": {
+              "expected": 24,
+              "observed": 24,
+              "correct": 24,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcRailing.identity": {
+              "expected": 22,
+              "observed": 22,
+              "correct": 22,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcRampFlight.identity": {
+              "expected": 4,
+              "observed": 0,
+              "correct": 0,
+              "recall_pct": 0.0,
+              "precision_pct": null
+            },
+            "IfcSite.identity": {
+              "expected": 1,
+              "observed": 1,
+              "correct": 0,
+              "recall_pct": 0.0,
+              "precision_pct": 0.0
+            },
+            "IfcSlab.identity": {
+              "expected": 10,
+              "observed": 14,
+              "correct": 10,
+              "recall_pct": 100.0,
+              "precision_pct": 71.42857142857143
+            },
+            "IfcSpace.identity": {
+              "expected": 17,
+              "observed": 17,
+              "correct": 17,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcStair.identity": {
+              "expected": 2,
+              "observed": 2,
+              "correct": 2,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcStairFlight.identity": {
+              "expected": 6,
+              "observed": 6,
+              "correct": 6,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcWall.identity": {
+              "expected": 40,
+              "observed": 40,
+              "correct": 40,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "IfcWindow.identity": {
+              "expected": 9,
+              "observed": 9,
+              "correct": 9,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "native_tag_presence": {
+              "expected": 287,
+              "observed": 281,
+              "correct": 281,
+              "recall_pct": 97.90940766550523,
+              "precision_pct": 100.0
+            },
+            "attribute": {
+              "expected": 388,
+              "observed": 377,
+              "correct": 293,
+              "recall_pct": 75.51546391752578,
+              "precision_pct": 77.71883289124668
+            },
+            "derivative_material": {
+              "expected": 275,
+              "observed": 271,
+              "correct": 271,
+              "recall_pct": 98.54545454545455,
+              "precision_pct": 100.0
+            },
+            "native_material": {
+              "expected": 275,
+              "observed": 309,
+              "correct": 221,
+              "recall_pct": 80.36363636363636,
+              "precision_pct": 71.5210355987055
+            },
+            "persisted_material": {
+              "expected": 275,
+              "observed": 363,
+              "correct": 275,
+              "recall_pct": 100.0,
+              "precision_pct": 75.75757575757575
+            },
+            "geometry_extents_m": {
+              "expected": 296,
+              "observed": 287,
+              "correct": 285,
+              "recall_pct": 96.28378378378379,
+              "precision_pct": 99.30313588850174
+            },
+            "geometry_min_m": {
+              "expected": 296,
+              "observed": 287,
+              "correct": 285,
+              "recall_pct": 96.28378378378379,
+              "precision_pct": 99.30313588850174
+            },
+            "geometry_max_m": {
+              "expected": 296,
+              "observed": 287,
+              "correct": 285,
+              "recall_pct": 96.28378378378379,
+              "precision_pct": 99.30313588850174
+            },
+            "geometry_volume": {
+              "expected": 296,
+              "observed": 287,
+              "correct": 270,
+              "recall_pct": 91.21621621621621,
+              "precision_pct": 94.07665505226481
+            },
+            "property": {
+              "expected": 1250,
+              "observed": 6006,
+              "correct": 923,
+              "recall_pct": 73.84,
+              "precision_pct": 15.367965367965368
+            },
+            "IfcRelAggregates": {
+              "expected": 143,
+              "observed": 143,
+              "correct": 137,
+              "recall_pct": 95.8041958041958,
+              "precision_pct": 95.8041958041958
+            },
+            "IfcRelConnectsPathElements": {
+              "expected": 15,
+              "observed": 0,
+              "correct": 0,
+              "recall_pct": 0.0,
+              "precision_pct": null
+            },
+            "IfcRelContainedInSpatialStructure": {
+              "expected": 134,
+              "observed": 134,
+              "correct": 130,
+              "recall_pct": 97.01492537313433,
+              "precision_pct": 97.01492537313433
+            },
+            "IfcRelFillsElement": {
+              "expected": 27,
+              "observed": 28,
+              "correct": 27,
+              "recall_pct": 100.0,
+              "precision_pct": 96.42857142857143
+            },
+            "IfcRelVoidsElement": {
+              "expected": 33,
+              "observed": 30,
+              "correct": 29,
+              "recall_pct": 87.87878787878788,
+              "precision_pct": 96.66666666666667
+            }
+          },
+          "metric_scope": "Metrics for properties/material/geometry are scoped to unique reference keys, not full precision across extra source IDs; duplicate keys and unmatchable exports held. ABSENT is not correctness; publisher IFC units not automatically normalized. Native tag-presence precision is not full native precision; property raw numerical comparisons with differing project units are NOT final accuracy. Scope mismatches like site/building descriptive names are not established native identity errors.",
+          "quantity_unit_corrected_comparison": {
+            "method": "All unique product-key quantities in both exports incl unexpected extra identities; preserve ambiguous/unresolved unit holds. Compare quantity class, set and name, source SI conversion, 0.1% relative or 1e-7 absolute. Direct publisher export equivalence only, not native literal proof or approved engineering calculation. Replaces invalid raw-unit quantity score.",
+            "metrics": {
+              "AREAUNIT": {
+                "expected": 574,
+                "observed": 161,
+                "correct": 161,
+                "recall_pct": 28.048780487804876,
+                "precision_pct": 100.0
+              },
+              "VOLUMEUNIT": {
+                "expected": 312,
+                "observed": 179,
+                "correct": 179,
+                "recall_pct": 57.37179487179487,
+                "precision_pct": 100.0
+              },
+              "LENGTHUNIT": {
+                "expected": 512,
+                "observed": 347,
+                "correct": 346,
+                "recall_pct": 67.578125,
+                "precision_pct": 99.71181556195965
+              }
+            },
+            "reference_holds": [
+              [
+                "00e$R$m$S5q$5tacZfq0HP",
+                "ambiguous product key"
+              ],
+              [
+                "05TIhh0xYZGaPh8aTsBLze",
+                "ambiguous product key"
+              ],
+              [
+                "117q9rO$ZLWapsiroFwbbR",
+                "ambiguous product key"
+              ],
+              [
+                "2AzlWgG6onqXgwPifYeKGt",
+                "ambiguous product key"
+              ],
+              [
+                "2hWgmIwEFOBhkAU6jjwJBI",
+                "ambiguous product key"
+              ],
+              [
+                "3lKKmxBgQssOVCtBa_qvG_",
+                "ambiguous product key"
+              ],
+              [
+                "3xFVraoD6B3aIU3_WCpd6B",
+                "ambiguous product key"
+              ]
+            ],
+            "observed_holds": [
+              [
+                "00e$R$m$S5q$5tacZfq0HP",
+                "ambiguous product key"
+              ],
+              [
+                "05TIhh0xYZGaPh8aTsBLze",
+                "ambiguous product key"
+              ],
+              [
+                "117q9rO$ZLWapsiroFwbbR",
+                "ambiguous product key"
+              ],
+              [
+                "2AzlWgG6onqXgwPifYeKGt",
+                "ambiguous product key"
+              ],
+              [
+                "2hWgmIwEFOBhkAU6jjwJBI",
+                "ambiguous product key"
+              ]
+            ],
+            "invalid_pre_normalization_quantity_metric_not_accepted": {
+              "expected": 1398,
+              "observed": 686,
+              "correct": 0,
+              "recall_pct": 0.0,
+              "precision_pct": 0.0
+            },
+            "missing_count": 712,
+            "incorrect_count": 0,
+            "unexpected_count": 1
+          },
+          "native_export_class_discrepancy": [
+            {
+              "id": 315926,
+              "decoder_class": "StructuralFoundation",
+              "source_export_class": "IfcRampFlight",
+              "native_type": "SAV_Ramp_200",
+              "reader_source_stream": "Partitions/1",
+              "reader_source_offset": 142982
+            },
+            {
+              "id": 315941,
+              "decoder_class": "StructuralFoundation",
+              "source_export_class": "IfcRampFlight",
+              "native_type": "SAV_Ramp_200",
+              "reader_source_stream": "Partitions/1",
+              "reader_source_offset": 147121
+            },
+            {
+              "id": 316045,
+              "decoder_class": "StructuralFoundation",
+              "source_export_class": "IfcRampFlight",
+              "native_type": "SAV_Ramp_200",
+              "reader_source_stream": "Partitions/1",
+              "reader_source_offset": 163124
+            },
+            {
+              "id": 316060,
+              "decoder_class": "StructuralFoundation",
+              "source_export_class": "IfcRampFlight",
+              "native_type": "SAV_Ramp_200",
+              "reader_source_stream": "Partitions/1",
+              "reader_source_offset": 167295
+            }
+          ],
+          "engineering_result": "4 authored IFC export-as ramp flights retained in native field, scaffold mislabeled them as slabs; must reconcile explicit source vs derivative representation, never relabel geometry without verification. Native material evidence incomplete (221/275 names; possible extra names), archived geometry extents 285/296, volumes 270/296, all 15 publisher path connections absent. SI quantities 161/574 area,179/312 volume,346/512 length. Whole model still no quantity authority; no changes to native class or facts. Native source omitted properties not proved absent by publisher output. Complete actual author count checked but not interpreted as broad accuracy. Capture the shared mapping/coverage failures for prioritized correction after family baseline, do not isolate one ramp or one wall.",
+          "reproducibility": {
+            "oracle_sha256": "836129662503ddd8625072df47dd0a212497d107bff6fd5accb02c4385c45634",
+            "frozen_batch_sha256": "5c52d8204246b9b5be9c1c4203d04c52b0f9faa1713908b911592998bc58ebbd",
+            "detailed_whole_result_sha256": "c912abc3132613b7f4d51706ef3fd46bce92522810742b50906efff1c6e6f2f5",
+            "unit_corrected_result_sha256": "4488314180d5013b823ba782ff302a251889ddf859cf42e609baf16c1b1dec7e",
+            "whole_py": "\"\"\"EV286 developer whole-source publisher IFC comparison. Not native ground truth.\"\"\"\nimport json,sys,collections,hashlib,math,sqlite3\nfrom pathlib import Path\nimport ifcopenshell,ifcopenshell.geom\nfrom ifcopenshell.util.element import get_psets,get_materials\nfrom ifcopenshell.util.shape import get_volume\nfrom ifcopenshell.util.unit import calculate_unit_scale\nimport numpy as np\nfrom tools.benchmark_rvt_independent import sha,count_metric,material_names,persisted_associations\ndef key(e):\n    tag=getattr(e,'Tag',None)\n    return (e.is_a(), 'tag:'+str(tag) if tag and str(tag).isdigit() else 'name:'+str(e.Name or ''))\ndef products(m):\n    return sorted(m.by_type('IfcProduct'),key=lambda e:e.GlobalId)\ndef geometry(e,s):\n    if not getattr(e,'Representation',None):return {'hold':'no publisher representation'}\n    try:\n        sh=ifcopenshell.geom.create_shape(s,e); g=sh.geometry\n        v=np.asarray(g.verts,dtype=float).reshape(-1,3)\n        if not v.size:return {'hold':'empty geometry'}\n        return {'min_m':v.min(axis=0).tolist(),'max_m':v.max(axis=0).tolist(),'extents_m':np.ptp(v,axis=0).tolist(),'volume_m3':float(get_volume(g))}\n    except Exception as exc:return {'hold':str(exc)[:160]}\ndef model(p):\n    m=ifcopenshell.open(str(p));items=products(m);counts=collections.Counter(key(e) for e in items)\n    settings=ifcopenshell.geom.settings();settings.set(settings.USE_WORLD_COORDS,True)\n    rows={}\n    for e in items:\n        k=key(e);props={}\n        for ps,v in get_psets(e).items():\n            for prop,val in v.items():\n                if prop!='id' and isinstance(val,(str,int,float,bool)) and (not isinstance(val,float) or math.isfinite(val)):\n                    props[ps+'.'+prop]=val\n        row={'class':e.is_a(),'key':list(k),'tag':getattr(e,'Tag',None),'name':e.Name,'global_id':e.GlobalId,\n             'unique_key':counts[k]==1,'geometry':geometry(e,settings),'materials':sorted({x.Name for x in get_materials(e) if x is not None and x.Name}),\n             'properties':props,'attributes':{k:getattr(e,k) for k in ('LongName','Elevation','OverallWidth','OverallHeight','PredefinedType') if getattr(e,k,None) is not None}}\n        rows[e.GlobalId]=row\n    rel=[]\n    for c,one,many in [('IfcRelContainedInSpatialStructure','RelatingStructure','RelatedElements'),('IfcRelAggregates','RelatingObject','RelatedObjects'),('IfcRelVoidsElement','RelatingBuildingElement','RelatedOpeningElement'),('IfcRelFillsElement','RelatingOpeningElement','RelatedBuildingElement'),('IfcRelConnectsPathElements','RelatingElement','RelatedElement')]:\n        for r in m.by_type(c):\n            a=getattr(r,one); bs=getattr(r,many);bs=bs if isinstance(bs,tuple) else (bs,)\n            for b in bs:\n                if a.GlobalId in rows and b.GlobalId in rows:rel.append({'class':c,'source':a.GlobalId,'target':b.GlobalId})\n    return {'schema':m.schema,'length_unit_m':calculate_unit_scale(m,'LENGTHUNIT'),'area_unit_m2':calculate_unit_scale(m,'AREAUNIT'),'volume_unit_m3':calculate_unit_scale(m,'VOLUMEUNIT'),'rows':rows,'relationships':rel}\ndef freeze():\n    src,ref,dest=map(Path,sys.argv[2:5])\n    result={'source_sha256':sha(src),'reference_sha256':sha(ref),'reference_header':ref.read_text().split('ENDSEC;')[0],\n            'scope':'Every publisher IfcProduct, scalar property/quantity, literal named material, geometry and resolvable spatial/opening/path edge; unique class+numeric Tag or class+name; ambiguous identities held; compare publisher export only, not equivalence to omitted native objects nor drawing accuracy.',\n            'publisher_export':model(ref)}\n    dest.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\\n')\n    print('oracle',sha(dest),len(result['publisher_export']['rows']),len(result['publisher_export']['relationships']))\ndef close(a,b,tol,rel):\n    return math.isfinite(a) and math.isfinite(b) and abs(a-b)<=max(tol,rel*abs(b))\ndef score():\n    oracle,work,out=map(Path,sys.argv[2:5])\n    o=json.loads(oracle.read_text());e=o['publisher_export']; op=json.loads((work/'operation-results.json').read_text())[0]\n    assert op['expected_sha256']==o['source_sha256'] and op['archive_exact'] and op['independent_restore_exact']\n    project=next(p for p in work.glob('project_*') if not p.name.endswith('__original'))\n    db=next(project.rglob('*.sqlite3'));c=sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True)\n    assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n    info=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0]);derived=db.parent/info['derivative_archive_relpath'];assert sha(derived)==info['derivative_sha256']\n    raw=[(k,json.loads(v)) for k,v in c.execute('select record_type,raw_json from native_reader_records order by ordinal')];c.close()\n    records=[r for k,r in raw if 'id' in r and 'class_name' in r]\n    bynative={str(r['id']):r for r in records}; native_mat=material_names(records)\n    persisted=persisted_associations([r for k,r in raw if k=='rvt_derivative_material_association'])\n    got=model(derived); E=e['rows'];G=got['rows']; Euniq={tuple(r['key']):r for r in E.values() if r['unique_key']};Guniq={tuple(r['key']):r for r in G.values() if r['unique_key']}; matches=Euniq.keys()&Guniq.keys()\n    metrics={};details=[]\n    def met(k,expected,observed,correct):\n        d=metrics.setdefault(k,collections.Counter());d.update({'expected':expected,'observed':observed,'correct':correct})\n    for cls in sorted({r['class'] for r in E.values()}|{r['class'] for r in G.values()}):\n        ee={k for k in Euniq if k[0]==cls};gg={k for k in Guniq if k[0]==cls}\n        met(cls+'.identity',len(ee),len(gg),len(ee&gg))\n    for k,r in Euniq.items():\n        g=Guniq.get(k); d={'key':k,'expected':r['global_id'],'observed':g['global_id'] if g else None}\n        if str(r.get('tag')).isdigit():\n            met('native_tag_presence',1,int(str(r['tag']) in bynative),int(str(r['tag']) in bynative))\n        for name in ('properties','attributes'):\n            ex=r[name];ob=g[name] if g else {}\n            # Numeric raw values only comparable with identical published project units.\n            sameunits=all(e[z]==got[z] for z in ('length_unit_m','area_unit_m2','volume_unit_m3'))\n            def eq(a,b):\n                if type(a) is bool or type(b) is bool:return type(a)==type(b) and a==b\n                if isinstance(a,(int,float)) and isinstance(b,(int,float)):return sameunits and close(b,a,1e-7,1e-6)\n                return type(a)==type(b) and a==b\n            kinds={('quantity' if x.startswith('Qto_') else 'property') if name=='properties' else 'attribute' for x in ex.keys()|ob.keys()}\n            for kind in kinds:\n                filt=lambda x: (('quantity' if x.startswith('Qto_') else 'property') if name=='properties' else 'attribute')==kind\n                a={x for x in ex if filt(x)};b={x for x in ob if filt(x)}\n                met(kind,len(a),len(b),sum(eq(ex[x],ob[x]) for x in a&b))\n        ex=set(r['materials']);ob=set(g['materials']) if g else set()\n        for n,v in [('derivative_material',ob),('native_material',set(native_mat.get(str(r['tag']),()))),('persisted_material',set(persisted.get(str(r['tag']),())))]:\n            met(n,len(ex),len(v),len(ex&v))\n        x=r['geometry'];y=g['geometry'] if g else {'hold':'missing identity'}\n        if 'hold' not in x:\n            for f in ('extents_m','min_m','max_m'):\n                ok='hold' not in y and all(close(a,b,.005,.01 if f=='extents_m' else 0) for a,b in zip(y[f],x[f]))\n                met('geometry_'+f,1,int('hold' not in y),int(ok));d[f]=bool(ok)\n            if x['volume_m3']>1e-9:\n                valid='hold' not in y and math.isfinite(y['volume_m3']) and y['volume_m3']>1e-9\n                ok=valid and close(y['volume_m3'],x['volume_m3'],.001,.02)\n                met('geometry_volume',1,int(valid),int(ok));d['volume']=bool(ok)\n        details.append(d)\n    def edges(m,uniq):\n        return {(r['class'],tuple(m['rows'][r['source']]['key']),tuple(m['rows'][r['target']]['key'])) for r in m['relationships'] if tuple(m['rows'][r['source']]['key']) in uniq and tuple(m['rows'][r['target']]['key']) in uniq}\n    ex=edges(e,Euniq);ob=edges(got,Guniq)\n    for cls in sorted({r[0] for r in ex|ob}):\n        a={r for r in ex if r[0]==cls};b={r for r in ob if r[0]==cls};met(cls,len(a),len(b),len(a&b))\n    result={'source_sha256':o['source_sha256'],'oracle_sha256':sha(oracle),'operation':op,'derivative_sha256':sha(derived),'reader_revision':info['reader_revision'],'reference_counts':dict(collections.Counter(r['class'] for r in E.values())),'observed_counts':dict(collections.Counter(r['class'] for r in G.values())),'reference_ambiguous': [r for r in E.values() if not r['unique_key']],'observed_ambiguous':[r for r in G.values() if not r['unique_key']],'native_records':len(records),'native_classes':dict(collections.Counter(r['class_name'] for r in records)),'source_units':{k:e[k] for k in ('length_unit_m','area_unit_m2','volume_unit_m3')},'derivative_units':{k:got[k] for k in ('length_unit_m','area_unit_m2','volume_unit_m3')},'metrics':{k:{**dict(v),'recall_pct':100*v['correct']/v['expected'] if v['expected'] else None,'precision_pct':100*v['correct']/v['observed'] if v['observed'] else None} for k,v in metrics.items()},'matched_geometry_details':details,'scope':'Metrics for properties/material/geometry are scoped to unique reference keys, not full precision across extra source IDs; duplicate keys and unmatchable exports held. ABSENT is not correctness; publisher IFC units not automatically normalized.'}\n    out.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\\n');print(json.dumps({k:v for k,v in result.items() if k in ['reference_counts','observed_counts','native_classes','metrics']},indent=2))\nif __name__=='__main__':\n    {'freeze':freeze,'score':score}[sys.argv[1]]()\n",
+            "quantity_units_py": "\"\"\"Compare all scalar authored IFC quantities using the declared units and stable product mapping.\nThe source/reference bytes were already frozen before native extraction; this adapter corrects\na comparison-method defect only. Derived values are not native RVT authority.\"\"\"\nimport ifcopenshell,collections,sys,json,math,sqlite3\nfrom pathlib import Path\nfrom ifcopenshell.util.unit import calculate_unit_scale,get_prefix_multiplier\nfrom tools.benchmark_rvt_independent import sha\nfrom whole import key,products\ndef quantities(m):\n    count=collections.Counter(key(e) for e in products(m))\n    out={};hold=[]\n    for e in products(m):\n        k=key(e)\n        if count[k]!=1:\n            hold.append([e.GlobalId,'ambiguous product key']);continue\n        for r in e.IsDefinedBy:\n            if not r.is_a('IfcRelDefinesByProperties'):continue\n            q=r.RelatingPropertyDefinition\n            if not q.is_a('IfcElementQuantity'):continue\n            for v in q.Quantities:\n                name=v.is_a(); typ={'IfcQuantityLength':'LENGTHUNIT','IfcQuantityArea':'AREAUNIT','IfcQuantityVolume':'VOLUMEUNIT','IfcQuantityCount':'COUNT','IfcQuantityWeight':'MASSUNIT','IfcQuantityTime':'TIMEUNIT'}.get(name)\n                id_=(k,q.Name,v.Name,name)\n                if typ is None or id_ in out:\n                    hold.append([e.GlobalId,q.Name,v.Name,'unsupported quantity or ambiguous duplicate']);continue\n                raw=v[3]\n                if isinstance(raw,bool) or not isinstance(raw,(int,float)) or not math.isfinite(raw):\n                    hold.append([e.GlobalId,q.Name,v.Name,'nonnumeric']);continue\n                u=v.Unit\n                if typ=='COUNT':factor=1\n                elif u is None:factor=calculate_unit_scale(m,typ)\n                elif u.is_a('IfcSIUnit') and u.UnitType==typ:\n                    factor=get_prefix_multiplier(u.Prefix)**({'AREAUNIT':2,'VOLUMEUNIT':3}.get(typ,1))\n                    if typ=='MASSUNIT' and u.Name=='GRAM':factor*=0.001\n                else:\n                    hold.append([e.GlobalId,q.Name,v.Name,'explicit non-SI quantity unit not resolved']);continue\n                out[id_]={'value_si':raw*factor,'raw':raw,'factor':factor,'unit_type':typ,'global_id':e.GlobalId}\n    return out,hold\ndef main():\n    ref,work,out=map(Path,sys.argv[1:4]); oracle=json.loads((work.parent/'corpus/VillaSavoye.rvt.oracle.json').read_text());assert sha(ref)==oracle['reference_sha256']\n    p=next(p for p in work.glob('project_*') if not p.name.endswith('__original'));db=next(p.rglob('*.sqlite3'));c=sqlite3.connect(db);info=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0]);c.close();derived=db.parent/info['derivative_archive_relpath'];assert sha(derived)==info['derivative_sha256']\n    a,ah=quantities(ifcopenshell.open(str(ref)));b,bh=quantities(ifcopenshell.open(str(derived)))\n    counts=collections.defaultdict(collections.Counter);missing=[];wrong=[];extra=[]\n    for k in sorted(a.keys()|b.keys()):\n        u=a.get(k);v=b.get(k);t=(u or v)['unit_type'];co=counts[t];co['expected']+=int(u is not None);co['observed']+=int(v is not None)\n        if u is None:extra.append([k,v]);continue\n        if v is None:missing.append([k,u]);continue\n        # Same literal exported quantities, normalized; 0.1% relative or tiny numerical tolerance.\n        ok=abs(u['value_si']-v['value_si'])<=max(1e-7,abs(u['value_si'])*.001)\n        co['correct']+=int(ok)\n        if not ok:wrong.append([k,u,v])\n    r={'reference_sha256':sha(ref),'derivative_sha256':sha(derived),'method':'All unique product-key quantities in both exports incl unexpected extra identities; preserve ambiguous/unresolved unit holds. Compare quantity class, set and name, source SI conversion, 0.1% relative or 1e-7 absolute. Direct publisher export equivalence only, not native literal proof or approved engineering calculation. Replaces invalid raw-unit quantity score.',\n       'metrics':{k:{**dict(v),'recall_pct':100*v['correct']/v['expected'] if v['expected'] else None,'precision_pct':100*v['correct']/v['observed'] if v['observed'] else None} for k,v in counts.items()},'reference_holds':ah,'observed_holds':bh,'missing':missing,'wrong':wrong,'unexpected':extra}\n    out.write_text(json.dumps(r,indent=2,ensure_ascii=False)+'\\n');print(json.dumps(r['metrics'],indent=2))\nif __name__=='__main__':main()\n",
+            "whole_py_sha256": "a4753e1700e76c84c3358658ff52eed99c9f9307c291617afa003e47f890873b",
+            "quantity_units_py_sha256": "39abdd1b0d61bc9e29bace9a3f8cb947e34e8eb1aeb332702ab16bea69e9bec9",
+            "method": "Place scripts together under external scratch, use repository root in PYTHONPATH. Exact frozen source & reference plus rvt==0.31.0 Linux ABI3 with bundled Python source runner scripts/native_readers/rvt_reader.py via app-owned helper, no installer; actual tools/run_successor_operation.py; separate archived IFC and source raw review. Reproduce freeze then mount then score; quantity_units corrects raw unit comparison without using output to choose source items."
           }
         }
       }
