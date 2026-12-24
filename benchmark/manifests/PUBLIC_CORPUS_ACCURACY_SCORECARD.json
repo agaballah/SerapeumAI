@@ -1644,6 +1644,11 @@
       "checkpoint": "EV222",
       "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
       "summary": "Whole-frame source fraction component discovery: 10/10 visually checked English development observations; fresh same-document 14/16 independently frozen numerator/denominator pairs, 14/14 scoped precision, all 20 emitted fraction-part candidates visually correct (6 extra post-discovery, not recall denominator). Multi-digit denominator 3/16 missing; 7/B held. Both actual project mount/restore, zero facts. Arabic line-only pinned candidate on fresh actual Arabic scan 3/8 exact, 3/7 precision, title loses critical 30→3; not adopted. 18 tests pass. OCR still OPEN."
+    },
+    "native_vector_pdf_coordinate_challenge": {
+      "checkpoint": "EV223",
+      "receipt": "benchmark/manifests/GENERAL_PDF_VECTOR_COORDINATES_RESULT.json",
+      "summary": "MnDOT steel-p.pdf and WSDOT D-10.10-01.pdf, all three real restored pages exact source parent/local coordinate projection, independent pypdf paint-order oracle matched 58,683/58,683 paths and 368,657/368,657 path points, max 0.0000931pt; 9/9 explicit top-level clip shapes matched raw PDFium source geometry. 9 focused regressions including nested forms and existing measurement holds. No clip-visibility or semantic measurement interpretation; outlined drawing text, multiple-scale written relationships remain OPEN."
     }
   }
 }

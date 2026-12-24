@@ -1,0 +1,220 @@
+{
+  "scope": "Two distinct public engineering publishers, native vector drawing PDFs with outlined drawing labels, all three pages through actual mounted PDFium extraction and exact independent restoration. Original paint operator sequence and geometry independently decoded by pypdf using homogeneous matrix arithmetic. No clip visibility, native text, authored design units, geometric inference, whole dimension, or engineering takeoff certification. Nested transformed form proof synthetic only. Actual app source measurement service now consumes projected source geometry but preserves all existing straight/top-level/unfilled/scale/clip gates.",
+  "sources": [
+    {
+      "scope": "Exact independently restored raw PDFium paths projected to unrotated PDF default user space, original pypdf paint stream point-by-point. Source geometry only; no visible clipping or engineering measurement authority.",
+      "source_file": "steel-p.pdf",
+      "source_sha256": "631dd3949ef5bbce40d293dae00ac9f8952892e7a3e37a2cfe04e70d910aded4",
+      "operation": {
+        "file": "steel-p.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "631dd3949ef5bbce40d293dae00ac9f8952892e7a3e37a2cfe04e70d910aded4",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 35,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 35,
+          "native_reader_records": 32
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 32,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 4.03
+      },
+      "pages": [
+        {
+          "page": 1,
+          "source_frame": {
+            "box": [
+              0.0,
+              0.0,
+              792.0,
+              1224.0
+            ],
+            "rotation": 90,
+            "size": [
+              1224.0,
+              792.0
+            ]
+          },
+          "chunk_set_sha256": "3215f6bf12ea3c8d67d3f61ebcc22afb5ec8a10dd963bf0d1449345d9dad10eb",
+          "expected_paths": 3766,
+          "observed_paths": 3766,
+          "correct_paths": 3766,
+          "path_recall_pct": 100.0,
+          "path_precision_pct": 100.0,
+          "expected_points": 24714,
+          "observed_points": 24714,
+          "correct_aligned_points": 24714,
+          "max_aligned_coordinate_error_pt": 2.8853334088272387e-05,
+          "tolerance_pt": 0.001,
+          "issues": [],
+          "clip_geometry": {
+            "expected_clip_operators": 0,
+            "observed_clip_occurrences": 0,
+            "correct_aligned_clip_shapes": 0,
+            "max_aligned_coordinate_error_pt": 0.0,
+            "issues": [],
+            "visibility_not_qualified": true,
+            "missing_or_extra": 0
+          }
+        }
+      ],
+      "publisher": "Minnesota Department of Transportation",
+      "publisher_page": "https://www.dot.state.mn.us/trafficeng/lighting/details.html"
+    },
+    {
+      "scope": "Exact independently restored raw PDFium paths projected to unrotated PDF default user space, original pypdf paint stream point-by-point. Source geometry only; no visible clipping or engineering measurement authority.",
+      "source_file": "d10.10-01.pdf",
+      "source_sha256": "c81fced5e73c6b72939aea749950c24029b4e3c745c0546c7ae1ab9b6a4ab419",
+      "operation": {
+        "file": "d10.10-01.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "c81fced5e73c6b72939aea749950c24029b4e3c745c0546c7ae1ab9b6a4ab419",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 492,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 12,
+          "native_reader_records": 488
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 2,
+          "raw_vector_holds": [],
+          "native_vector_records": 488,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 36.06
+      },
+      "pages": [
+        {
+          "page": 1,
+          "source_frame": {
+            "box": [
+              0.0,
+              0.0,
+              792.0,
+              1224.0
+            ],
+            "rotation": 90,
+            "size": [
+              1224.0,
+              792.0
+            ]
+          },
+          "chunk_set_sha256": "b8f98c5924f1364845da376e8a2004c40cf5043059db190af368fde25a4b839f",
+          "expected_paths": 18739,
+          "observed_paths": 18739,
+          "correct_paths": 18739,
+          "path_recall_pct": 100.0,
+          "path_precision_pct": 100.0,
+          "expected_points": 118005,
+          "observed_points": 118005,
+          "correct_aligned_points": 118005,
+          "max_aligned_coordinate_error_pt": 8.963652210545279e-05,
+          "tolerance_pt": 0.001,
+          "issues": [],
+          "clip_geometry": {
+            "expected_clip_operators": 4,
+            "observed_clip_occurrences": 4,
+            "correct_aligned_clip_shapes": 4,
+            "max_aligned_coordinate_error_pt": 8.33303132792982e-05,
+            "issues": [],
+            "visibility_not_qualified": true,
+            "missing_or_extra": 0
+          }
+        },
+        {
+          "page": 2,
+          "source_frame": {
+            "box": [
+              0.0,
+              0.0,
+              792.0,
+              1224.0
+            ],
+            "rotation": 90,
+            "size": [
+              1224.0,
+              792.0
+            ]
+          },
+          "chunk_set_sha256": "b94545ce71900ee21e0f9baf7a1741386a7fd46e567ba0868048b48b592db599",
+          "expected_paths": 36178,
+          "observed_paths": 36178,
+          "correct_paths": 36178,
+          "path_recall_pct": 100.0,
+          "path_precision_pct": 100.0,
+          "expected_points": 225938,
+          "observed_points": 225938,
+          "correct_aligned_points": 225938,
+          "max_aligned_coordinate_error_pt": 9.306210228068975e-05,
+          "tolerance_pt": 0.001,
+          "issues": [],
+          "clip_geometry": {
+            "expected_clip_operators": 5,
+            "observed_clip_occurrences": 5,
+            "correct_aligned_clip_shapes": 5,
+            "max_aligned_coordinate_error_pt": 8.33303132792982e-05,
+            "issues": [],
+            "visibility_not_qualified": true,
+            "missing_or_extra": 0
+          }
+        }
+      ],
+      "publisher": "Washington State Department of Transportation",
+      "publisher_page": "https://wsdot.wa.gov/engineering-standards/all-manuals-and-standards/standard-plans",
+      "plan": "D-10.10-01"
+    }
+  ],
+  "totals": {
+    "expected_paint_paths": 58683,
+    "correct_paint_paths": 58683,
+    "expected_transformed_points": 368657,
+    "correct_transformed_points": 368657,
+    "expected_root_clip_shapes": 9,
+    "correct_root_clip_shapes": 9,
+    "max_aligned_error_pt": 9.306210228068975e-05,
+    "path_precision_pct": 100.0,
+    "path_recall_pct": 100.0
+  },
+  "regression_tests": 9,
+  "next": "Native written dimension/scale attribution and location-linked annotation candidates, multiple view context and explicit no-scale restrictions; outlined text remains distinct from native selectable text."
+}

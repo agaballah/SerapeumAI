@@ -9,6 +9,7 @@ import json
 
 from pypdf import PdfReader
 from src.application.services.pdfium_raw_vector_review import read_page
+from src.application.services.pdfium_path_coordinates import project_verified_page
 from src.engine.extractors.pdf_written_anchor import (
     DIMENSION, MAX_LABELS, MAX_WORDS, NTS, NO_SCALING, NO_SCALE, Hold, _box, _contains)
 from src.engine.extractors.pdf_viewport_evidence import read_viewport_declarations
@@ -51,38 +52,27 @@ def build_review_metadata(db, file_version_id, page_no):
     contents = page.get_contents()
     if contents is not None and any(op in (b"W",b"W*") for _,op in contents.operations):
         raise Hold("SOURCE_CLIPPING_REQUIRES_REVIEW")
-    paths,segments = {},{}
-    frame_record = None
-    for ch in review["chunks"]:
-        for row in ch["records"]:
-            loc=row["occurrence"];kind=row["kind"]
-            if kind=="page_frame":
-                if frame_record is not None:
-                    raise Hold("DUPLICATE_PAGE_FRAME")
-                frame_record=row
-            elif kind=="path":
-                if loc in paths:
-                    raise Hold("DUPLICATE_PATH_ID")
-                paths[loc]=row
-            elif kind=="path_segments":
-                segments.setdefault(loc,[]).extend(row["segments"])
+    projected=project_verified_page(review)
+    if projected["status"]!="PROJECTED_SOURCE_PATHS":
+        raise Hold(projected["reason"])
+    frame_record=projected["page_frame"]
     expected=(h,w) if rotation in (90,270) else (w,h)
-    if not frame_record or frame_record["rotation"]!=rotation or any(
+    if frame_record["rotation"]!=rotation or any(
             not math.isclose(a,b,abs_tol=.01) for a,b in zip(frame_record["size"],expected)
     ) or any(not math.isclose(a,b,abs_tol=.01) for a,b in zip(frame_record["box"],crop)):
         raise Hold("PAGE_FRAME_MISMATCH")
     out=[]
-    for loc,path in paths.items():
-        if "/" in loc or not path["stroke"] or path["fill_mode"]!=0 or path["clip_paths"]>0:
+    for path in projected["paths"]:
+        loc=path["source_occurrence"]
+        if "/" in loc or not path["stroke"] or path["fill_mode"]!=0 or path["exposed_clip_paths"]>0:
             continue
-        seg=segments.get(loc,[])
-        # Only single independent straight strokes; no closed loops, arcs,
-        # merged polylines, or derived geometry treated as source.
-        if (path["segment_count"]!=2 or len(seg)!=2 or [s[0] for s in seg]!=[0,1]
+        seg=path["points"]
+        # Preserve the existing measurement gates: only one unfilled,
+        # top-level straight stroke, no clip or form measurement promotion.
+        if (len(seg)!=2 or [s[0] for s in seg]!=[0,1]
                 or [s[1] for s in seg]!=[2,0] or any(s[4] for s in seg)):
             continue
-        a,b,c,d,e,f=path["matrix"]
-        points=[(a*x+c*y+e-crop[0], crop[3]-(b*x+d*y+f)) for _,_,x,y,_ in seg]
+        points=[(x-crop[0],crop[3]-y) for _,_,x,y,_ in seg]
         if not all(_contains((0,0,w,h),p) for p in points):
             continue
         if not all(math.isfinite(z) for p in points for z in p):
