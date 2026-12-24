@@ -145,6 +145,14 @@ def probe(p):
                 errors.append([*key, 'cache difference', raw, val])
         else:
             counts['value_checked'] += 1
+            # A source cell with no f element can still be the saved result
+            # of an authored array declaration. Compare the same stored value
+            # without stripping its newly retained unverified cache status.
+            if isinstance(a,dict) and a.get('status')=='CACHE_UNVERIFIED':
+                membership=a.get('array_formula_membership') or {}
+                if membership.get('status')=='ARRAY_FORMULA_FOLLOWER' and membership.get('source_formula_present') is False:
+                    a=a.get('cached_value')
+                    counts['cache_only_array_values_checked'] += 1
             if eq(raw, typ, a, epoch1904):
                 counts['value_match'] += 1
             elif isinstance(a, str) and typ == 'n' and re.fullmatch('\\d{4}-\\d\\d-\\d\\d(?:T.*)?|\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?', a):

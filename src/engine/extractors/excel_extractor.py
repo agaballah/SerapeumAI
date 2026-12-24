@@ -61,13 +61,15 @@ class ExcelExtractor(BaseExtractor):
             elif ext in (".xlsx", ".xlsm"):
                 from src.engine.extractors.document_preflight import validate_office_package
                 external=validate_office_package(source_path)
-                records, diagnostics = self._extract_xlsx(source_path, doc_id)
+                records, diagnostics, formula_holds = self._extract_xlsx(source_path, doc_id)
             else:
                 raise ValueError(f"Unsupported Excel extension: {ext}")
 
             holds=["Legacy binary workbook cache/formulas cannot be distinguished by xlrd"] if ext==".xls" else self._xlsx_coverage(source_path)
             from src.engine.extractors.document_preflight import external_content_holds
             holds.extend(external_content_holds(external))
+            if ext in (".xlsx", ".xlsm"):
+                holds.extend(formula_holds)
             update_stage("FINALIZING", f"Extracted {len(records)} row record(s)")
 
             return ExtractionResult(
@@ -156,13 +158,15 @@ class ExcelExtractor(BaseExtractor):
         }
         return [label+" not interpreted" for label,prefix in groups.items() if any(n.startswith(prefix) for n in names)]
 
-    def _extract_xlsx(self, source_path: str, doc_id: str) -> tuple[list[dict], list[str]]:
+    def _extract_xlsx(self, source_path: str, doc_id: str) -> tuple[list[dict], list[str], list[str]]:
         """Extract data from .xlsx/.xlsm using openpyxl."""
         records: List[Dict[str, Any]] = []
         diagnostics: List[str] = []
 
         import openpyxl
         from datetime import date, datetime, time
+        from src.engine.extractors.excel_array_evidence import array_evidence
+        formula_holds=[]
 
         def safe(value):
             return value.isoformat() if isinstance(value, (date, datetime, time)) else value
@@ -170,11 +174,15 @@ class ExcelExtractor(BaseExtractor):
         # evaluate or represent that cache as a verified current calculation.
         wb = openpyxl.load_workbook(source_path, read_only=True, data_only=False, keep_links=False)
         cache = None
+        archive = None
         try:
+            archive=zipfile.ZipFile(source_path)
             cache = openpyxl.load_workbook(source_path, read_only=True, data_only=True, keep_links=False)
             for sheet_name in wb.sheetnames:
                 ws=wb[sheet_name]
                 cached=cache[sheet_name]
+                memberships,holds=array_evidence(archive,getattr(ws,"_worksheet_path",None))
+                formula_holds.extend(f"{sheet_name}: {hold}" for hold in holds)
                 # Spreadsheet dimension hints may be stale or deliberately
                 # undersized; stream the actual stored rows rather than trust them.
                 ws.reset_dimensions()
@@ -186,7 +194,16 @@ class ExcelExtractor(BaseExtractor):
                     row_data={}
                     for col_idx,(cell,cached_cell) in enumerate(zip(row,cache_row),1):
                         value=cell.value
-                        if cell.data_type=="f":
+                        membership=memberships.get((row_idx,col_idx))
+                        if membership and membership["status"]=="ARRAY_FORMULA_FOLLOWER":
+                            row_data[f"col_{col_idx}"]={
+                                "formula":None,"cached_value":safe(cached_cell.value),"status":"CACHE_UNVERIFIED",
+                                "array_formula_membership":membership}
+                        elif membership and membership["status"]=="ARRAY_RELATIONSHIP_HELD" and cell.data_type!="f":
+                            row_data[f"col_{col_idx}"]={
+                                "saved_value":safe(value),"status":"ARRAY_RELATIONSHIP_HELD",
+                                "array_formula_membership":membership}
+                        elif cell.data_type=="f":
                             if isinstance(value,str):
                                 formula=value
                             elif hasattr(value,"__dict__"):
@@ -197,6 +214,14 @@ class ExcelExtractor(BaseExtractor):
                                 raise ValueError(f"Unsupported formula representation at {sheet_name}!{row_idx}:{col_idx+1}")
                             row_data[f"col_{col_idx}"]={"formula":formula,
                                 "cached_value":safe(cached_cell.value),"status":"CACHE_UNVERIFIED"}
+                            if membership:
+                                if membership["status"]=="ARRAY_RELATIONSHIP_HELD":
+                                    # Preserve genuine nonempty expressions, but never a
+                                    # synthesized bare equals placeholder.
+                                    if formula=="=":
+                                        row_data[f"col_{col_idx}"]["formula"]=None
+                                    row_data[f"col_{col_idx}"]["status"]="ARRAY_RELATIONSHIP_HELD"
+                                row_data[f"col_{col_idx}"]["array_formula_membership"]=membership
                         elif value is not None and value!="":
                             row_data[f"col_{col_idx}"]=safe(value)
                     if row_data:
@@ -205,9 +230,11 @@ class ExcelExtractor(BaseExtractor):
             diagnostics.append(f"openpyxl parsed {len(records)} row(s) from {len(wb.sheetnames)} sheet(s), including hidden sheets: "+", ".join(f"{ws.title} ({ws.sheet_state})" for ws in wb.worksheets))
         finally:
             wb.close()
+            if archive is not None:
+                archive.close()
             if cache is not None:
                 cache.close()
-        return records, diagnostics
+        return records, diagnostics, formula_holds
 
     def _safe_size(self, path: str) -> int:
         try:

@@ -1,0 +1,615 @@
+{
+  "frozen_sha256": "bf0dbcfa38deb4ae608101d548aa1f6267c19a128488b7f76e4617d9e1f23c3e",
+  "results": [
+    {
+      "source": {
+        "file": "OSE-general-beam.xlsm",
+        "source_url": "https://raw.githubusercontent.com/open-struct-engineer/Excel/9df59bb8b913ea0e430f07a82b38eaa956cc6883/01-General%20Analysis/01%20-%20General_Beam_Analysis_MR.xlsm",
+        "git_blob": "f7c482829dd2fb3aaffde4155a65556abb25b60c",
+        "sha256": "6741705e5f2c0a7837e0abbf30c3e381159b80897219b73ee4689818b3f11a11",
+        "bytes": 212961,
+        "oracle": {
+          "coordinates": {
+            "expected": 5291,
+            "sha256": "f61b91e187d4fef88bdc7a7ca8afd5670b24bf9c276fa5405e60af444c378ac9"
+          },
+          "saved_scalar_values": {
+            "expected": 2161,
+            "sha256": "9a6598de0757cdcd530aa0e18569484c6ade56c719abbcfd519fb88866491b1c"
+          },
+          "formula_cache": {
+            "expected": 3130,
+            "sha256": "4be6bf8ff98f8d91fabefb2e70eefbd1451d291c2df79bf23f7e155c13fd2851"
+          },
+          "formula_expression": {
+            "expected": 2175,
+            "sha256": "f76a6b9d295907975e0e28d60f1e16b39defc59091a4ee0e6b0bc0eede19e66e"
+          },
+          "array_source_memberships": {
+            "expected": 1769,
+            "sha256": "66151c6b03a4fca8425eb92c9552118acdc413a4be47a227d582b5c8f96f49a3"
+          }
+        },
+        "explicit_empty_followers": 955,
+        "cache_only_followers": 389
+      },
+      "operation": {
+        "file": "OSE-general-beam.xlsm",
+        "extension": ".xlsm",
+        "expected_sha256": "6741705e5f2c0a7837e0abbf30c3e381159b80897219b73ee4689818b3f11a11",
+        "benchmark_accuracy": null,
+        "extractor": "excel-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 480,
+        "persisted_counts": {
+          "doc_blocks": 480,
+          "register_rows": 480
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "sheet_count": 3,
+          "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Workbook drawings, images or charts not interpreted",
+            "Workbook charts not interpreted",
+            "Workbook macro code (not executed) not interpreted",
+            "Workbook printer settings not interpreted"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.64
+      },
+      "scores": {
+        "coordinates": {
+          "expected": 5291,
+          "observed": 5291,
+          "correct": 5291,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_saved_values": {
+          "expected": 2161,
+          "observed": 2161,
+          "correct": 2161,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_formula_caches": {
+          "expected": 3130,
+          "observed": 3130,
+          "correct": 3130,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_resolvable_formula_expressions": {
+          "expected": 2175,
+          "observed": 2175,
+          "correct": 2175,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_array_memberships": {
+          "expected": 1769,
+          "observed": 1769,
+          "correct": 1769,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "OSE-beam-moments.xlsx",
+        "source_url": "https://raw.githubusercontent.com/open-struct-engineer/Excel/9df59bb8b913ea0e430f07a82b38eaa956cc6883/01-General%20Analysis/01%20-%203%20or%202%20Span%20Beam%20Moment%20Distribution.xlsx",
+        "git_blob": "db54fb9c345f37b1f8239d2f9418f44b1bfbdf9d",
+        "sha256": "257a4d9052b8ad4da8c8c2360cc37694f8cc7ff3a1859648066f8bfdaae91258",
+        "bytes": 34446,
+        "oracle": {
+          "coordinates": {
+            "expected": 810,
+            "sha256": "c8777adb48d2f73ba9149b1dd562fd57ef039b39c2d1d70f926f6aa1d1138ef7"
+          },
+          "saved_scalar_values": {
+            "expected": 341,
+            "sha256": "2a1797212913fd65536deaf00845eca16a512e7b8d258014ad06820e5ca71597"
+          },
+          "formula_cache": {
+            "expected": 469,
+            "sha256": "08c8a5b61cdb45ea83e28fb2227e53f9e3d9f58215c7659e7fea8e53b68c0367"
+          },
+          "formula_expression": {
+            "expected": 469,
+            "sha256": "29170083314de78882698188f2e526b5deca56ddccebd5e2bb218e62e9c028d4"
+          },
+          "array_source_memberships": {
+            "expected": 6,
+            "sha256": "5b67f9d713b40f7649ab2be13961c8e2454b4927750514fe81a333c0f89f53fe"
+          }
+        },
+        "explicit_empty_followers": 0,
+        "cache_only_followers": 3
+      },
+      "operation": {
+        "file": "OSE-beam-moments.xlsx",
+        "extension": ".xlsx",
+        "expected_sha256": "257a4d9052b8ad4da8c8c2360cc37694f8cc7ff3a1859648066f8bfdaae91258",
+        "benchmark_accuracy": null,
+        "extractor": "excel-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 205,
+        "persisted_counts": {
+          "doc_blocks": 205,
+          "register_rows": 205
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "sheet_count": 4,
+          "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Workbook printer settings not interpreted"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.17
+      },
+      "scores": {
+        "coordinates": {
+          "expected": 810,
+          "observed": 810,
+          "correct": 810,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_saved_values": {
+          "expected": 341,
+          "observed": 341,
+          "correct": 341,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_formula_caches": {
+          "expected": 469,
+          "observed": 469,
+          "correct": 469,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_resolvable_formula_expressions": {
+          "expected": 469,
+          "observed": 469,
+          "correct": 469,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_array_memberships": {
+          "expected": 6,
+          "observed": 6,
+          "correct": 6,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "LBNL-heat-pump-declarations.xlsx",
+        "source_url": "https://raw.githubusercontent.com/lbl-srg/modelica-buildings/a81f60acc3fbf98909a3437970e68d2475cb419c/Buildings/Resources/Data/Fluid/HeatPumps/ModularReversible/BaseClasses/LargeScaleWaterToWaterDeclarations.xlsx",
+        "git_blob": "c609e812afbe575c6ffe4562a37b430b4830c510",
+        "sha256": "b965c369f23aeb89f247028f4dbf2219ddfe54f7cfb6efae64f083ca1bab8d1a",
+        "bytes": 43066,
+        "oracle": {
+          "coordinates": {
+            "expected": 822,
+            "sha256": "b5e654f4320a21a1ad7ece59d92f8f941075514724c67f36f83d2e3b67e08c41"
+          },
+          "saved_scalar_values": {
+            "expected": 710,
+            "sha256": "10025968c62ac12f69931aa71e5b608ddd99c2a8086652ac66c0e43dfa1f6721"
+          },
+          "formula_cache": {
+            "expected": 112,
+            "sha256": "ebdab37fe3d23dead162bcedbb7baa2a7ad7d782e1eafb7cef5c43e662b3ebe1"
+          },
+          "formula_expression": {
+            "expected": 112,
+            "sha256": "133e012d7a8c05a94f7e728dfb07d1a355b39d72cfaa3e6a836afc61ff37b3ce"
+          },
+          "array_source_memberships": {
+            "expected": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "explicit_empty_followers": 0,
+        "cache_only_followers": 0
+      },
+      "operation": {
+        "file": "LBNL-heat-pump-declarations.xlsx",
+        "extension": ".xlsx",
+        "expected_sha256": "b965c369f23aeb89f247028f4dbf2219ddfe54f7cfb6efae64f083ca1bab8d1a",
+        "benchmark_accuracy": null,
+        "extractor": "excel-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 109,
+        "persisted_counts": {
+          "doc_blocks": 109,
+          "register_rows": 109
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "sheet_count": 2,
+          "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Workbook drawings, images or charts not interpreted",
+            "Workbook charts not interpreted",
+            "Workbook printer settings not interpreted"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.16
+      },
+      "scores": {
+        "coordinates": {
+          "expected": 822,
+          "observed": 822,
+          "correct": 822,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_saved_values": {
+          "expected": 710,
+          "observed": 710,
+          "correct": 710,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_formula_caches": {
+          "expected": 112,
+          "observed": 112,
+          "correct": 112,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_resolvable_formula_expressions": {
+          "expected": 112,
+          "observed": 112,
+          "correct": 112,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_array_memberships": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "mismatch_locations": []
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "POI-MatrixFormulaEvalTestData.xlsx",
+        "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/spreadsheet/MatrixFormulaEvalTestData.xlsx",
+        "git_blob": "8145eceeb56085933b146718f0f467c8fa2d62fd",
+        "sha256": "12f1dcef889c20fe54a09857790ba9803a7b061cc9fc5b85d0038cd6c86faa79",
+        "bytes": 14875,
+        "oracle": {
+          "coordinates": {
+            "expected": 697,
+            "sha256": "bf6da4159e5845e00889c51daf4e08ae85c1e6109a6f5e667f81152a8e74b5b2"
+          },
+          "saved_scalar_values": {
+            "expected": 661,
+            "sha256": "77dd94439672dc67cde3d66fddb37240d6fb2d8fe9c5055d3e562ff4fe317cfe"
+          },
+          "formula_cache": {
+            "expected": 36,
+            "sha256": "0a39a2ecff042f3bcc9136b9d2d0d12545ec773e03fec0872c4f10fc01195271"
+          },
+          "formula_expression": {
+            "expected": 36,
+            "sha256": "1e38051aa5d7d0ea3e43e6e369056cf9ea1a987c0394d5689eedbc44b351cc35"
+          },
+          "array_source_memberships": {
+            "expected": 262,
+            "sha256": "8f567347146873d7d6cbcda33d3ebbd2acd227e8ccb51e93f21f201d5385e8a4"
+          }
+        },
+        "explicit_empty_followers": 0,
+        "cache_only_followers": 230
+      },
+      "operation": {
+        "file": "POI-MatrixFormulaEvalTestData.xlsx",
+        "extension": ".xlsx",
+        "expected_sha256": "12f1dcef889c20fe54a09857790ba9803a7b061cc9fc5b85d0038cd6c86faa79",
+        "benchmark_accuracy": null,
+        "extractor": "excel-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 94,
+        "persisted_counts": {
+          "doc_blocks": 94,
+          "register_rows": 94
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "sheet_count": 1,
+          "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Workbook printer settings not interpreted"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.17
+      },
+      "scores": {
+        "coordinates": {
+          "expected": 697,
+          "observed": 697,
+          "correct": 697,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_saved_values": {
+          "expected": 661,
+          "observed": 661,
+          "correct": 661,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_formula_caches": {
+          "expected": 36,
+          "observed": 36,
+          "correct": 36,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_resolvable_formula_expressions": {
+          "expected": 36,
+          "observed": 36,
+          "correct": 36,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_array_memberships": {
+          "expected": 262,
+          "observed": 262,
+          "correct": 262,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "POI-FormulaEvalTestData_Copy.xlsx",
+        "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/spreadsheet/FormulaEvalTestData_Copy.xlsx",
+        "git_blob": "d9dfac62b2c9c8f1426c5800189ed19e60f93edc",
+        "sha256": "01b21647d53501e8ec10f4eb522945d41ea3c8d1fdd57f8b0142ec34884c33eb",
+        "bytes": 65011,
+        "oracle": {
+          "coordinates": {
+            "expected": 4160,
+            "sha256": "3d5b7be8c87b5f7758452415f8d1aa4fcb571f181828e165a1955a676883bd7b"
+          },
+          "saved_scalar_values": {
+            "expected": 2865,
+            "sha256": "3d18b95f93698553f2cada388c45c0d305021384ce2514c94646bfe09149f456"
+          },
+          "formula_cache": {
+            "expected": 1295,
+            "sha256": "e06f5488cc72d25b93f9b03287b42c6637ef734037dedf0d2184f79b94ef1dde"
+          },
+          "formula_expression": {
+            "expected": 1295,
+            "sha256": "7941e885c81317781efa300d7c97e5984621089279677c5c3c86c3d317ef5772"
+          },
+          "array_source_memberships": {
+            "expected": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "explicit_empty_followers": 0,
+        "cache_only_followers": 0
+      },
+      "operation": {
+        "file": "POI-FormulaEvalTestData_Copy.xlsx",
+        "extension": ".xlsx",
+        "expected_sha256": "01b21647d53501e8ec10f4eb522945d41ea3c8d1fdd57f8b0142ec34884c33eb",
+        "benchmark_accuracy": null,
+        "extractor": "excel-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 821,
+        "persisted_counts": {
+          "doc_blocks": 821,
+          "register_rows": 821
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "sheet_count": 4,
+          "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Workbook drawings, images or charts not interpreted",
+            "Workbook comments not interpreted",
+            "Workbook printer settings not interpreted"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.4
+      },
+      "scores": {
+        "coordinates": {
+          "expected": 4160,
+          "observed": 4160,
+          "correct": 4160,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_saved_values": {
+          "expected": 2865,
+          "observed": 2865,
+          "correct": 2865,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_formula_caches": {
+          "expected": 1295,
+          "observed": 1295,
+          "correct": 1295,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_resolvable_formula_expressions": {
+          "expected": 1295,
+          "observed": 1295,
+          "correct": 1295,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatch_locations": []
+        },
+        "source_array_memberships": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "mismatch_locations": []
+        }
+      }
+    }
+  ],
+  "scope": "Scoped source information only, not calculated values or workbook visual/semantic accuracy.",
+  "regressions": "22 passed; 3 optional unrelated OCR tests skipped (real OCR acceptance job not enabled; English/Arabic data not staged after cloud reset).",
+  "source_classification": "Explicit empty <f> and source cache-only cells inside one authored array range are unverified results linked to the controlling cell. No copied formula, no VBA execution/recalculation. Historical EV252 scores preserved; source-saved scalar comparison now reads typed cache-only follower values without weakening literal check."
+}
