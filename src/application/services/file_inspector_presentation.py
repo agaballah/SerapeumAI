@@ -637,6 +637,20 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    if ext==".doc" and info.get("native_doc_field_status"):
+        summaries.append("Original DOC field cache: "+str(info["native_doc_field_status"])+"; saved historical display only, never the current date.")
+        if archive is not None and run.get("run_id") and info["native_doc_field_status"]=="NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY":
+            total=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_field_cache'",(vid,run["run_id"])).get("n",0)
+            counts["legacy_doc_field_cache"]=total
+            entries=_query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_field_cache' ORDER BY ordinal LIMIT 100",(vid,run["run_id"]))
+            raw.append("Original DOC field instructions and saved result, with source byte locations:")
+            for item in entries:
+                record=_safe_json(item["raw_json"]) or {}
+                if item["derivative_sha256"]!=version["sha256"] or record.get("source_sha256")!=version["sha256"]:
+                    raw.append("HOLD: field cache source identity mismatch.")
+                    continue
+                raw.extend([f"--- {item['native_or_derivative_id']} | historical cache only ---",
+                            json.dumps(record,indent=2,ensure_ascii=False),""])
     if info.get("pdf_embedded_3d_receipts"):
         for rec in info["pdf_embedded_3d_receipts"]:
             summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))

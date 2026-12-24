@@ -1,0 +1,744 @@
+{
+  "checkpoint": "EV229",
+  "status": "BOUNDED_FIELD_GAP_CLOSED_GENERAL_OPEN",
+  "scope": "Recover historical saved field results in original MS-DOC, not today or a converter refreshed date. Independent original field type, source story and character positions, instruction and cache checked, exact underlying WordDocument/selected Table stream hashes and byte spans. Preserve record as review only; native body text supplement only unique matching excluded derivative field and simple source paragraph, no duplicate, no source-date fact, no unsupported conversion equivalence claim. No new CFB dependency (existing xlrd CompDoc), no local application EXE/CI.",
+  "source_specs": [
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/0c9df81f-98d0-454e-ad84-b612cd05b1a4",
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/751b09bb-72f0-45ef-8e87-666dea68219f",
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/aa2e55a2-f4f2-4795-bab5-6d9d7a0ed249",
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/37713d3c-a0c8-40f5-821f-bc9622c7de48"
+  ],
+  "source_receipts": {
+    "engineering": {
+      "publisher": "NatLabRockies/OpenStudio exact prior public corpus original",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio/5ef5f6027c087d0237874555255f0113b015d937/developer/doc/InputOutputReference.doc",
+      "sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+      "bytes": 192512
+    },
+    "apache_poi_public_fixtures": [
+      {
+        "file": "HeaderFooterProblematic.doc",
+        "git_blob": "a4d9d303d2ae59d1b5bdd470f520956673abbd0c",
+        "source_blob_url": "https://api.github.com/repos/apache/poi/git/blobs/a4d9d303d2ae59d1b5bdd470f520956673abbd0c",
+        "source_url": "https://github.com/apache/poi/blob/trunk/test-data/document/HeaderFooterProblematic.doc",
+        "bytes": 61440,
+        "sha256": "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5"
+      },
+      {
+        "file": "HeaderFooterUnicode.doc",
+        "git_blob": "1b517f6a2e08e4584351708a950ea1234bed7b50",
+        "source_blob_url": "https://api.github.com/repos/apache/poi/git/blobs/1b517f6a2e08e4584351708a950ea1234bed7b50",
+        "source_url": "https://github.com/apache/poi/blob/trunk/test-data/document/HeaderFooterUnicode.doc",
+        "bytes": 28672,
+        "sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b"
+      },
+      {
+        "file": "header_footer_replace.doc",
+        "git_blob": "029ccb56f29eba5236d63234edeb6370a5baf9cd",
+        "source_blob_url": "https://api.github.com/repos/apache/poi/git/blobs/029ccb56f29eba5236d63234edeb6370a5baf9cd",
+        "source_url": "https://github.com/apache/poi/blob/trunk/test-data/document/header_footer_replace.doc",
+        "bytes": 28160,
+        "sha256": "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40"
+      },
+      {
+        "file": "test-fields.doc",
+        "git_blob": "2a6c51642cbf9942f39374ba0d0e61da453f99bd",
+        "source_blob_url": "https://api.github.com/repos/apache/poi/git/blobs/2a6c51642cbf9942f39374ba0d0e61da453f99bd",
+        "source_url": "https://github.com/apache/poi/blob/trunk/test-data/document/test-fields.doc",
+        "bytes": 30720,
+        "sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3"
+      }
+    ],
+    "rights": "No DOC files vendored or redistributed; fixture-specific rights preserved."
+  },
+  "independent_reference": {
+    "antiword_package": "Debian security antiword 0.37-16+deb12u1 amd64",
+    "antiword_deb_sha256": "655fe24afaad30293f6b4722196afb9a6de4d1062521eeb894035cd6f325095b",
+    "antiword_original_text_sha256": "ba303160824c6ef6fbfd13fe469e142528f8fff1a6bbbf7042680341119125a2",
+    "apache_poi_scratchpad_version": "5.5.1",
+    "apache_poi_scratchpad_jar_sha256": "24c3f407eff517432d5cfd5628b6b8a091f94c1dbb7481384599b5a0fbeedeb9",
+    "poi_oracle_sha256": "a14e5f36acb87cd798c78cb06b094f0b6323c3bce6143e654e696834cbe4ff7b",
+    "tool": "tools/PoiLegacyDocFieldOracle.java; field offsets are story-relative; use POI story range text, not firstSubrange relative-offset bug for headers. Output frozen before fresh application mount. tools/benchmark_legacy_doc_field_cache.py checks independently with olefile. Attached oracle values on source receipts."
+  },
+  "metrics": {
+    "engineering_text_expected_tokens": 3718,
+    "engineering_text_matching_tokens": 3718,
+    "engineering_text_recall_pct": 100.0,
+    "engineering_text_precision_pct": 100.0,
+    "previous_missing_tokens": 4,
+    "now_missing_tokens": 0,
+    "date_time_fields_expected": 7,
+    "date_time_fields_matching": 7,
+    "date_time_field_recall_pct": 100.0,
+    "date_time_field_precision_pct": 100.0,
+    "fresh_publisher_fields_expected": 3,
+    "fresh_publisher_fields_matching": 3,
+    "negative_documents_no_false_positive": 3,
+    "source_byte_spans_verified": 14
+  },
+  "results": [
+    {
+      "file": "InputOutputReference.doc",
+      "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+      "native_status": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+      "expected": 4,
+      "emitted": 4,
+      "correct": 4,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "unexpected": [],
+      "wrong": [],
+      "source_byte_spans_verified": 8,
+      "negative_clean": false,
+      "native_cache_text_recovered_count": 1,
+      "field_receipts": [
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "main",
+          "field_type": "DATE",
+          "field_type_code": 31,
+          "instruction": " DATE \\@ \"MMMM d, yyyy\" \\* MERGEFORMAT ",
+          "cached_display": "September 24, 2010",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 128,
+            "global_cp": 128,
+            "plcfld_table_offset": 24577,
+            "fld_bytes_hex": "131f"
+          },
+          "separator": {
+            "story_cp": 168,
+            "global_cp": 168,
+            "plcfld_table_offset": 24579,
+            "fld_bytes_hex": "94ff"
+          },
+          "end": {
+            "story_cp": 187,
+            "global_cp": 187,
+            "plcfld_table_offset": 24581,
+            "fld_bytes_hex": "9580"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 129,
+              "cp_end": 168,
+              "byte_offset": 2177,
+              "byte_count": 39,
+              "bytes_hex": "2044415445205c4020224d4d4d4d20642c207979797922205c2a204d45524745464f524d415420",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 169,
+              "cp_end": 187,
+              "byte_offset": 2217,
+              "byte_count": 18,
+              "bytes_hex": "53657074656d6265722032342c2032303130",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "simple_paragraph_without_field": "Date:  ",
+          "can_govern_date": false,
+          "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+          "table_stream": "1Table",
+          "table_sha256": "1fcd56b6ea3cb9f7059380d41c83d6cad75d29b0126743f3e60a9c6fc55a0925",
+          "word_document_sha256": "9b5287c22bbc1d31488d44bad0f8d0fc0c077b7559332cbef12d733fb01423cb",
+          "native_identity": "main:128",
+          "recovered_in_text_view": true
+        },
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "header",
+          "field_type": "DATE",
+          "field_type_code": 31,
+          "instruction": " DATE \\@ \"M/d/yy\" ",
+          "cached_display": "9/24/10",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 133,
+            "global_cp": 22834,
+            "plcfld_table_offset": 25163,
+            "fld_bytes_hex": "131f"
+          },
+          "separator": {
+            "story_cp": 152,
+            "global_cp": 22853,
+            "plcfld_table_offset": 25165,
+            "fld_bytes_hex": "54ff"
+          },
+          "end": {
+            "story_cp": 160,
+            "global_cp": 22861,
+            "plcfld_table_offset": 25167,
+            "fld_bytes_hex": "9580"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 22835,
+              "cp_end": 22853,
+              "byte_offset": 24883,
+              "byte_count": 18,
+              "bytes_hex": "2044415445205c4020224d2f642f79792220",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 22854,
+              "cp_end": 22861,
+              "byte_offset": 24902,
+              "byte_count": 7,
+              "bytes_hex": "392f32342f3130",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "simple_paragraph_without_field": null,
+          "can_govern_date": false,
+          "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+          "table_stream": "1Table",
+          "table_sha256": "1fcd56b6ea3cb9f7059380d41c83d6cad75d29b0126743f3e60a9c6fc55a0925",
+          "word_document_sha256": "9b5287c22bbc1d31488d44bad0f8d0fc0c077b7559332cbef12d733fb01423cb",
+          "native_identity": "header:133",
+          "recovered_in_text_view": false
+        },
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "header",
+          "field_type": "DATE",
+          "field_type_code": 31,
+          "instruction": " DATE \\@ \"M/d/yy\" ",
+          "cached_display": "9/24/10",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 270,
+            "global_cp": 22971,
+            "plcfld_table_offset": 25181,
+            "fld_bytes_hex": "131f"
+          },
+          "separator": {
+            "story_cp": 289,
+            "global_cp": 22990,
+            "plcfld_table_offset": 25183,
+            "fld_bytes_hex": "54ff"
+          },
+          "end": {
+            "story_cp": 297,
+            "global_cp": 22998,
+            "plcfld_table_offset": 25185,
+            "fld_bytes_hex": "9580"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 22972,
+              "cp_end": 22990,
+              "byte_offset": 25020,
+              "byte_count": 18,
+              "bytes_hex": "2044415445205c4020224d2f642f79792220",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 22991,
+              "cp_end": 22998,
+              "byte_offset": 25039,
+              "byte_count": 7,
+              "bytes_hex": "392f32342f3130",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "simple_paragraph_without_field": null,
+          "can_govern_date": false,
+          "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+          "table_stream": "1Table",
+          "table_sha256": "1fcd56b6ea3cb9f7059380d41c83d6cad75d29b0126743f3e60a9c6fc55a0925",
+          "word_document_sha256": "9b5287c22bbc1d31488d44bad0f8d0fc0c077b7559332cbef12d733fb01423cb",
+          "native_identity": "header:270",
+          "recovered_in_text_view": false
+        },
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "header",
+          "field_type": "DATE",
+          "field_type_code": 31,
+          "instruction": " DATE \\@ \"M/d/yy\" ",
+          "cached_display": "9/24/10",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 488,
+            "global_cp": 23189,
+            "plcfld_table_offset": 25205,
+            "fld_bytes_hex": "131f"
+          },
+          "separator": {
+            "story_cp": 507,
+            "global_cp": 23208,
+            "plcfld_table_offset": 25207,
+            "fld_bytes_hex": "54ff"
+          },
+          "end": {
+            "story_cp": 515,
+            "global_cp": 23216,
+            "plcfld_table_offset": 25209,
+            "fld_bytes_hex": "9580"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 23190,
+              "cp_end": 23208,
+              "byte_offset": 25238,
+              "byte_count": 18,
+              "bytes_hex": "2044415445205c4020224d2f642f79792220",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 23209,
+              "cp_end": 23216,
+              "byte_offset": 25257,
+              "byte_count": 7,
+              "bytes_hex": "392f32342f3130",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 111495
+            }
+          ],
+          "simple_paragraph_without_field": null,
+          "can_govern_date": false,
+          "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+          "table_stream": "1Table",
+          "table_sha256": "1fcd56b6ea3cb9f7059380d41c83d6cad75d29b0126743f3e60a9c6fc55a0925",
+          "word_document_sha256": "9b5287c22bbc1d31488d44bad0f8d0fc0c077b7559332cbef12d733fb01423cb",
+          "native_identity": "header:488",
+          "recovered_in_text_view": false
+        }
+      ],
+      "operation": {
+        "file": "InputOutputReference.doc",
+        "extension": ".doc",
+        "expected_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 623,
+        "persisted_counts": {
+          "pdf_pages": 619,
+          "doc_blocks": 619,
+          "native_reader_records": 4
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 619,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 2.84
+      },
+      "antiword_token_multiset": {
+        "expected": 3718,
+        "observed": 3718,
+        "matching": 3718,
+        "recall_pct": 100.0,
+        "observed_overlap_pct": 100.0
+      },
+      "converted_dynamic_fields": [
+        {
+          "field": "date",
+          "converted_display": "December 24, 2026",
+          "attributes": {
+            "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}data-style-name": "N41",
+            "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}date-value": "2026-12-24T12:22:40.189022636"
+          },
+          "status": "CONVERTED_DYNAMIC_FIELD_UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "file": "test-fields.doc",
+      "source_sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+      "native_status": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+      "expected": 3,
+      "emitted": 3,
+      "correct": 3,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "unexpected": [],
+      "wrong": [],
+      "source_byte_spans_verified": 6,
+      "negative_clean": false,
+      "native_cache_text_recovered_count": 0,
+      "field_receipts": [
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "main",
+          "field_type": "CREATEDATE",
+          "field_type_code": 21,
+          "instruction": " CREATEDATE   \\* MERGEFORMAT ",
+          "cached_display": "19/11/2010 14:49:00",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 1,
+            "global_cp": 1,
+            "plcfld_table_offset": 6457,
+            "fld_bytes_hex": "1315"
+          },
+          "separator": {
+            "story_cp": 31,
+            "global_cp": 31,
+            "plcfld_table_offset": 6459,
+            "fld_bytes_hex": "d4ff"
+          },
+          "end": {
+            "story_cp": 51,
+            "global_cp": 51,
+            "plcfld_table_offset": 6461,
+            "fld_bytes_hex": "9581"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 2,
+              "cp_end": 31,
+              "byte_offset": 2050,
+              "byte_count": 29,
+              "bytes_hex": "20435245415445444154452020205c2a204d45524745464f524d415420",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 32,
+              "cp_end": 51,
+              "byte_offset": 2080,
+              "byte_count": 19,
+              "bytes_hex": "31392f31312f323031302031343a34393a3030",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "simple_paragraph_without_field": null,
+          "can_govern_date": false,
+          "source_sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+          "table_stream": "1Table",
+          "table_sha256": "a1484af941332f5b9f2918048c9be34f418a3174bf43bf6d3f070c06e147d9c8",
+          "word_document_sha256": "7687d185dba1064faf3a1ddbc1f0efc15f01109a579fec580c2ece5d3874d7cb",
+          "native_identity": "main:1",
+          "recovered_in_text_view": false
+        },
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "comment",
+          "field_type": "DATE",
+          "field_type_code": 31,
+          "instruction": " DATE   \\* MERGEFORMAT ",
+          "cached_display": "19/11/2010",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 19,
+            "global_cp": 319,
+            "plcfld_table_offset": 6541,
+            "fld_bytes_hex": "131f"
+          },
+          "separator": {
+            "story_cp": 43,
+            "global_cp": 343,
+            "plcfld_table_offset": 6543,
+            "fld_bytes_hex": "74ff"
+          },
+          "end": {
+            "story_cp": 54,
+            "global_cp": 354,
+            "plcfld_table_offset": 6545,
+            "fld_bytes_hex": "9581"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 320,
+              "cp_end": 343,
+              "byte_offset": 2368,
+              "byte_count": 23,
+              "bytes_hex": "20444154452020205c2a204d45524745464f524d415420",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 344,
+              "cp_end": 354,
+              "byte_offset": 2392,
+              "byte_count": 10,
+              "bytes_hex": "31392f31312f32303130",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "simple_paragraph_without_field": null,
+          "can_govern_date": false,
+          "source_sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+          "table_stream": "1Table",
+          "table_sha256": "a1484af941332f5b9f2918048c9be34f418a3174bf43bf6d3f070c06e147d9c8",
+          "word_document_sha256": "7687d185dba1064faf3a1ddbc1f0efc15f01109a579fec580c2ece5d3874d7cb",
+          "native_identity": "comment:19",
+          "recovered_in_text_view": false
+        },
+        {
+          "use": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+          "story": "header_textbox",
+          "field_type": "TIME",
+          "field_type_code": 32,
+          "instruction": " TIME   \\* MERGEFORMAT ",
+          "cached_display": "3:18 PM",
+          "instruction_consistent": true,
+          "nested": false,
+          "begin": {
+            "story_cp": 30,
+            "global_cp": 504,
+            "plcfld_table_offset": 6607,
+            "fld_bytes_hex": "1320"
+          },
+          "separator": {
+            "story_cp": 54,
+            "global_cp": 528,
+            "plcfld_table_offset": 6609,
+            "fld_bytes_hex": "f4ff"
+          },
+          "end": {
+            "story_cp": 62,
+            "global_cp": 536,
+            "plcfld_table_offset": 6611,
+            "fld_bytes_hex": "9581"
+          },
+          "instruction_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 505,
+              "cp_end": 528,
+              "byte_offset": 2553,
+              "byte_count": 23,
+              "bytes_hex": "2054494d452020205c2a204d45524745464f524d415420",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "cached_spans": [
+            {
+              "stream": "WordDocument",
+              "cp_start": 529,
+              "cp_end": 536,
+              "byte_offset": 2577,
+              "byte_count": 7,
+              "bytes_hex": "333a313820504d",
+              "encoding": "fc_compressed",
+              "pcd_table_offset": 7814
+            }
+          ],
+          "simple_paragraph_without_field": "Textbox in header with field: ",
+          "can_govern_date": false,
+          "source_sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+          "table_stream": "1Table",
+          "table_sha256": "a1484af941332f5b9f2918048c9be34f418a3174bf43bf6d3f070c06e147d9c8",
+          "word_document_sha256": "7687d185dba1064faf3a1ddbc1f0efc15f01109a579fec580c2ece5d3874d7cb",
+          "native_identity": "header_textbox:30",
+          "recovered_in_text_view": false
+        }
+      ],
+      "operation": {
+        "file": "test-fields.doc",
+        "extension": ".doc",
+        "expected_sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 7,
+        "persisted_counts": {
+          "pdf_pages": 4,
+          "doc_blocks": 4,
+          "native_reader_records": 3
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 4,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.46
+      }
+    },
+    {
+      "file": "HeaderFooterProblematic.doc",
+      "source_sha256": "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
+      "native_status": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+      "expected": 0,
+      "emitted": 0,
+      "correct": 0,
+      "recall_pct": null,
+      "precision_pct": null,
+      "missing": [],
+      "unexpected": [],
+      "wrong": [],
+      "source_byte_spans_verified": 0,
+      "negative_clean": true,
+      "native_cache_text_recovered_count": 0,
+      "field_receipts": [],
+      "operation": {
+        "file": "HeaderFooterProblematic.doc",
+        "extension": ".doc",
+        "expected_sha256": "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 116,
+        "persisted_counts": {
+          "pdf_pages": 116,
+          "doc_blocks": 116
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 116,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.91
+      }
+    },
+    {
+      "file": "HeaderFooterUnicode.doc",
+      "source_sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+      "native_status": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+      "expected": 0,
+      "emitted": 0,
+      "correct": 0,
+      "recall_pct": null,
+      "precision_pct": null,
+      "missing": [],
+      "unexpected": [],
+      "wrong": [],
+      "source_byte_spans_verified": 0,
+      "negative_clean": true,
+      "native_cache_text_recovered_count": 0,
+      "field_receipts": [],
+      "operation": {
+        "file": "HeaderFooterUnicode.doc",
+        "extension": ".doc",
+        "expected_sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 11,
+        "persisted_counts": {
+          "pdf_pages": 11,
+          "doc_blocks": 11
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 11,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.79
+      }
+    },
+    {
+      "file": "header_footer_replace.doc",
+      "source_sha256": "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40",
+      "native_status": "NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY",
+      "expected": 0,
+      "emitted": 0,
+      "correct": 0,
+      "recall_pct": null,
+      "precision_pct": null,
+      "missing": [],
+      "unexpected": [],
+      "wrong": [],
+      "source_byte_spans_verified": 0,
+      "negative_clean": true,
+      "native_cache_text_recovered_count": 0,
+      "field_receipts": [],
+      "operation": {
+        "file": "header_footer_replace.doc",
+        "extension": ".doc",
+        "expected_sha256": "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.6
+      }
+    }
+  ],
+  "verification": "Five actual mounted and independently restored originals; real engineering public fixture and four other publisher fixtures, independent source spans verified, actual saved field inspector with header caches tested. Five focused tests passed; one existing optional legacy test skipped. No current date release. Bounded text/date residual closed; ordinary general DOC pictures, non-date fields, revisions, headers/layout/tables remain not fully proven. Next vector PDF independent native relationship gap."
+}

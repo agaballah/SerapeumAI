@@ -244,6 +244,9 @@ class ExtractJob(Job):
                                     result.records.append({"type":"register_row","data":{"sheet_name":sheet,"row_index":row_index,
                                         "content":{"original_cached_cells":cells,"status":"LEGACY_CONVERSION_UNVERIFIED"}},
                                         "provenance":{"source":"xlrd","sheet":sheet,"row":row_index}})
+                    if legacy_ext==".doc" and result.success:
+                        from src.engine.extractors.legacy_doc_fields import append_source_fields
+                        append_source_fields(result,archived_copy,extraction_context)
                 elif self.extractor_name=="xml" and looks_like_mspdi(archived_copy):
                     result=MSPDIExtractor().extract(archived_copy,context=extraction_context)
                 else:

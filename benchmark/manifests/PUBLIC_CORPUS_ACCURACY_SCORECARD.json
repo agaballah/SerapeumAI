@@ -224,9 +224,24 @@
       "operation_input_count": 1,
       "operation_raw_data_present": true,
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH_WITH_FIELD_HOLD",
-      "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
-      "description": "Independent Antiword text inventory 3714/3718 matching (99.89%) after contents-index recovery. Four original date tokens remain unextracted; converter-refreshed date is explicitly isolated, not evidence.",
-      "metrics": []
+      "source_receipt": "GENERAL_LEGACY_DOC_FIELD_CACHE_EV229_RESULT.json",
+      "description": "Independent original Antiword text inventory now 3718/3718 matching, 100% scoped recall/precision; four original missing date tokens recovered as historical saved field cache, refreshed date isolated. Exact source field cache 7/7 across two publishers incl header/comment/header-textbox; three negative files zero false positives. Other DOC fields/visual/layout/revisions remain unqualified.",
+      "metrics": [
+        {
+          "field": "original_text_token_multiset",
+          "expected": 3718,
+          "correct": 3718,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        {
+          "field": "native_saved_date_time_fields",
+          "expected": 7,
+          "correct": 7,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      ]
     },
     {
       "extension": ".docx",
@@ -1675,6 +1690,11 @@
       "checkpoint": "EV228",
       "receipt": "benchmark/manifests/GENERAL_MPP_NATIVE_FIXED_EV228_RESULT.json",
       "summary": "11 actual mounted/restored MPP9/12/14 cases, including independent Onplana four paired project schedules and three varying-unit cases. 379 native row records, 2,692 exact source-byte field observations independently reread. Original native actual/scheduled duration unit code matches 368/368 paired XML fields including 53 null and varying code 3–12; free slack 172/172, start/finish 140/142 each; two MPP12 variant source disagreements held. Total slack field ID absent in both captured maps on all 11, 0/368 native total evidence; writer only 102/368, no conflation or derivation. Existing cache retained, native exact read and explicit hold in Inspector. 9 passed. MPP general remains open; next Legacy Word."
+    },
+    "legacy_doc_source_date_cache": {
+      "checkpoint": "EV229",
+      "receipt": "benchmark/manifests/GENERAL_LEGACY_DOC_FIELD_CACHE_EV229_RESULT.json",
+      "summary": "Five actual native-source mounted/restored legacy DOC cases. Original engineering 3718/3718 Antiword independent token multiset (four missing tokens recovered, no extras). POI independently frozen fresh test-fields date/time cache values 3/3 incl main CreatedDate, comment Date, header-textbox Time, engineering 4/4 (main and three header cache fields), 3 negative docs no false positives, 14 exact byte spans. Saved cache distinguished from dynamic converter refresh, no current-date claims; no new dependency. 5 tests pass/1 optional skip. Bounded legacy Word date gap CLOSED; general DOC scope still OPEN. Next native vector PDF holdout."
     }
   }
 }
