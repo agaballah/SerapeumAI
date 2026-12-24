@@ -1,0 +1,211 @@
+{
+  "schema": "independent-new-structured-v1",
+  "scope": "Frozen original source inventories prior to application mount; independent text field parsers and index location checks, not semantic engineering approval. Raw byte archive separate.",
+  "oracle_script_sha256": "b16f043f4c7d80813e8f6f9ead0cf782fed7db8a5ba1144fbc6c9447b632b787",
+  "sources": [
+    {
+      "file": "CEA-CH-HEAT_PUMPS.csv",
+      "extension": ".csv",
+      "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/cea/databases/CH/COMPONENTS/CONVERSION/HEAT_PUMPS.csv",
+      "publisher": "architecture-building-systems/CityEnergyAnalyst",
+      "commit": "6fd8855c9b43fb4d030ae43abbb3886d23983233",
+      "git_blob": "597ece122749eaafa938ac9b4e4fd82985b1c962",
+      "bytes": 1739,
+      "sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+      "kind": "engineering equipment performance tables",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 11,
+          "inventory_sha256": "9f51a938cc86694086f3035b071530ea7da32ccf9535deb9b6abf755f0d8917f"
+        },
+        "literal_cells": {
+          "expected": 253,
+          "inventory_sha256": "4f4109ec3fe48e025bba2acab4bc0228c21ad352267233db869ddbbd954c79ba"
+        }
+      },
+      "expected_nonwhitespace_chars": 1662
+    },
+    {
+      "file": "CEA-DE-schedule_references.txt",
+      "extension": ".txt",
+      "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/cea/databases/DE/ARCHETYPES/USE/SCHEDULES/SCHEDULES_LIBRARY/schedule_references.txt",
+      "publisher": "architecture-building-systems/CityEnergyAnalyst",
+      "commit": "6fd8855c9b43fb4d030ae43abbb3886d23983233",
+      "git_blob": "e6ceedb7445b7c12b2d2c542bd7717de4bee0a97",
+      "bytes": 7577,
+      "sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+      "kind": "engineering schedule source notes",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 128,
+          "inventory_sha256": "4465158ca5f579765afb34916951feeed72517951880ab1b3af7edf27b8aeb5c"
+        }
+      },
+      "expected_nonwhitespace_chars": 6296
+    },
+    {
+      "file": "CEA-demand-forecasting.md",
+      "extension": ".md",
+      "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/docs/tutorials/cea4-app-training/04-demand-forecasting.md",
+      "publisher": "architecture-building-systems/CityEnergyAnalyst",
+      "commit": "6fd8855c9b43fb4d030ae43abbb3886d23983233",
+      "git_blob": "d46fa131b5adc16b9180a6ea25da7b78da998efa",
+      "bytes": 15764,
+      "sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+      "kind": "engineering energy workflow manual",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 405,
+          "inventory_sha256": "5213a173bf7b746e8fafbcdc85dc57c5e97b39e519716e9448c777ba1972a931"
+        }
+      },
+      "expected_nonwhitespace_chars": 13353
+    },
+    {
+      "file": "CEA-costs.yml",
+      "extension": ".yml",
+      "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/cea/kpi/definitions/costs.yml",
+      "publisher": "architecture-building-systems/CityEnergyAnalyst",
+      "commit": "6fd8855c9b43fb4d030ae43abbb3886d23983233",
+      "git_blob": "879cbf73c46d6f39f1eaa89fa7c53fbcfa585f4f",
+      "bytes": 4652,
+      "sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+      "kind": "engineering cost KPI definitions",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 139,
+          "inventory_sha256": "89ee7203e0ae35dad519e93c3ab4a232bcc30cfebd16343740b5a60ce8a125a2"
+        },
+        "scalar_paths_types_values": {
+          "expected": 67,
+          "inventory_sha256": "df3540af209c96f4e32eba1193bf172cb4bd1db5cb312dbe3e855c8b2fe2fda2"
+        }
+      },
+      "expected_nonwhitespace_chars": 3326
+    },
+    {
+      "file": "HB-program_type_office.json",
+      "extension": ".json",
+      "source_url": "https://raw.githubusercontent.com/ladybug-tools/honeybee-energy/91a7d5c9ea8bc22ced84664621528ef811f4211c/tests/json/program_type_office.json",
+      "publisher": "ladybug-tools/honeybee-energy",
+      "commit": "91a7d5c9ea8bc22ced84664621528ef811f4211c",
+      "git_blob": "a15ab20139ac5ea75f14a046a1ffb60bb6a3dd5b",
+      "bytes": 40726,
+      "sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+      "kind": "building energy model engineering reference test case",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 1238,
+          "inventory_sha256": "a7be88a607591f5effc54467288df5abdbc1223f14b3be8e60c2c14bca7af03f"
+        },
+        "scalar_paths_types_values": {
+          "expected": 685,
+          "inventory_sha256": "f789beb45d686de15a429d9f30bd573fa3d656d17ab21732ed2a0708e9ab9175"
+        }
+      },
+      "expected_nonwhitespace_chars": 12871
+    },
+    {
+      "file": "HB-designbuilder_gb.xml",
+      "extension": ".xml",
+      "source_url": "https://raw.githubusercontent.com/ladybug-tools/honeybee-energy/91a7d5c9ea8bc22ced84664621528ef811f4211c/tests/gbxml/designbuilder_gb.xml",
+      "publisher": "ladybug-tools/honeybee-energy",
+      "commit": "91a7d5c9ea8bc22ced84664621528ef811f4211c",
+      "git_blob": "54f5ee0b384c8c60552e2ba34daa632a5749abba",
+      "bytes": 335369,
+      "sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+      "kind": "gbXML authoring export engineering source test case",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 10526,
+          "inventory_sha256": "33ad8fc62fb90eecaefecefa9412b410665108b6a88fa7ab69956db925db40e9"
+        },
+        "xml_elements_attributes_text_tail": {
+          "expected": 24977,
+          "inventory_sha256": "d43868fea56b7db214214ee0085b49156ed1bc0cdfff938d42776869329d9583"
+        }
+      },
+      "expected_nonwhitespace_chars": 266498
+    },
+    {
+      "file": "UK-calliope-model.yaml",
+      "extension": ".yaml",
+      "source_url": "https://raw.githubusercontent.com/calliope-project/uk-calliope/28069f7bd704d1b4abf1364ea0b67a4db796a46c/model.yaml",
+      "publisher": "calliope-project/uk-calliope",
+      "commit": "28069f7bd704d1b4abf1364ea0b67a4db796a46c",
+      "git_blob": "9147be50d2757bda8f0c4a183293d588e3affe11",
+      "bytes": 3265,
+      "sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+      "kind": "power system capacity/transmission engineering input",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 147,
+          "inventory_sha256": "6a08d44e6e49906484667f8acf57f684ae1411db05beff882be8da071bf83695"
+        },
+        "scalar_paths_types_values": {
+          "expected": 80,
+          "inventory_sha256": "c9e355af800a3f42a65b6f5f73f7ecc49500dbab226f63537bc031a73694ae0a"
+        }
+      },
+      "expected_nonwhitespace_chars": 1885
+    },
+    {
+      "file": "USGS-bathybase_summary.tsv",
+      "extension": ".tsv",
+      "source_url": "https://raw.githubusercontent.com/USGS-R/necsc-lake-modeling/a81a0e7ed6ede66253f765b42568a4d39a5dccc2/data/depth_data_raw/bathybase_summary.tsv",
+      "publisher": "USGS-R/necsc-lake-modeling",
+      "commit": "a81a0e7ed6ede66253f765b42568a4d39a5dccc2",
+      "git_blob": "1dc8aab69fe977a37cbb670b83f83304a9a3d174",
+      "bytes": 77985,
+      "sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+      "kind": "published hydrology bathymetry tabular dataset",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 1323,
+          "inventory_sha256": "34d0fc60e19b08370d793f6bef618f422e11ec4b944f9f2db536b0684450de9d"
+        },
+        "literal_cells": {
+          "expected": 7938,
+          "inventory_sha256": "43c6aaad3e1001ccb3f7bfe5563f7a1f0a902daae249e93d7a7db6d12ec258e4"
+        }
+      },
+      "expected_nonwhitespace_chars": 69379
+    },
+    {
+      "file": "OpenFOAM-simpleFoam.log",
+      "extension": ".log",
+      "source_url": "https://raw.githubusercontent.com/Textydeep/BackwardFacingStep-OpenFOAM/77f6d87ec1c6af45020ce22d3daa3e7d6c16979c/log.simpleFoam",
+      "publisher": "Textydeep/BackwardFacingStep-OpenFOAM",
+      "commit": "77f6d87ec1c6af45020ce22d3daa3e7d6c16979c",
+      "git_blob": "67a99e10150d9b6dbbb04ce7d6c0921444bf74a3",
+      "bytes": 1401231,
+      "sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+      "kind": "exact original engineering CFD solver log with suffix alias only",
+      "oracle_encoding": "UTF-8",
+      "oracle_text_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+      "expected_field_inventories": {
+        "source_lines": {
+          "expected": 20413,
+          "inventory_sha256": "91f191a7e1c205b149b335fba8eb7d723df71b882ef4ec122e45de0f2ed630e1"
+        }
+      },
+      "expected_nonwhitespace_chars": 1179724
+    }
+  ]
+}

@@ -1,0 +1,1163 @@
+{
+  "checkpoint": "EV251",
+  "scope": "Fresh 9 structured routes, five different public engineering source repositories, exact original Git blob/hash and independently frozen line/field inventories before application extraction. Mounted project and independent restored records; no semantic engineering or arbitrary-format guarantee. Log content original source filename log.simpleFoam mapped exact bytes to .log for suffix routing; not fabricated data.",
+  "frozen_manifest": "NEW_CORPUS_STRUCTURED_EV251_EXPECTED.json",
+  "frozen_manifest_sha256": "1a783a833c038ca9fcaff541aa9185afd551e1beb013b7106ae8bffb297b640f",
+  "mounted_results": [
+    {
+      "file": "CEA-CH-HEAT_PUMPS.csv",
+      "extension": ".csv",
+      "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+      "operation": {
+        "file": "CEA-CH-HEAT_PUMPS.csv",
+        "extension": ".csv",
+        "expected_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+        "benchmark_accuracy": null,
+        "extractor": "csv-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 2
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 11,
+          "observed": 11,
+          "correct": 11,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "literal_cells": {
+          "expected": 253,
+          "observed": 253,
+          "correct": 253,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 1662,
+        "correct_position_covered": 959,
+        "missing": 703,
+        "recall_pct": 57.70156438026474,
+        "emitted_blocks": 2,
+        "exact_blocks": 1,
+        "block_precision_pct": 50.0,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 6-12, chars 901-1739",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "CEA-DE-schedule_references.txt",
+      "extension": ".txt",
+      "source_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+      "operation": {
+        "file": "CEA-DE-schedule_references.txt",
+        "extension": ".txt",
+        "expected_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+        "benchmark_accuracy": null,
+        "extractor": "text-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 9
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.22
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 128,
+          "observed": 128,
+          "correct": 128,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 6296,
+        "correct_position_covered": 4794,
+        "missing": 1502,
+        "recall_pct": 76.143583227446,
+        "emitted_blocks": 9,
+        "exact_blocks": 6,
+        "block_precision_pct": 66.66666666666667,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 47-64, chars 2701-3700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 68-87, chars 4501-5500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 122-129, chars 7201-7545",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "CEA-demand-forecasting.md",
+      "extension": ".md",
+      "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+      "operation": {
+        "file": "CEA-demand-forecasting.md",
+        "extension": ".md",
+        "expected_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+        "benchmark_accuracy": null,
+        "extractor": "text-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 18
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.22
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 405,
+          "observed": 405,
+          "correct": 405,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 13353,
+        "correct_position_covered": 6517,
+        "missing": 6836,
+        "recall_pct": 48.80551186999176,
+        "emitted_blocks": 18,
+        "exact_blocks": 8,
+        "block_precision_pct": 44.44444444444444,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 1-19, chars 1-1000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 59-88, chars 2701-3700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 132-166, chars 5401-6400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 164-188, chars 6301-7300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 239-269, chars 9001-10000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 283-304, chars 10801-11800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 299-320, chars 11701-12700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 341-375, chars 13501-14500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 372-399, chars 14401-15400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 394-406, chars 15301-15736",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "CEA-costs.yml",
+      "extension": ".yml",
+      "source_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+      "operation": {
+        "file": "CEA-costs.yml",
+        "extension": ".yml",
+        "expected_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+        "benchmark_accuracy": null,
+        "extractor": "yaml-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 6
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 139,
+          "observed": 139,
+          "correct": 139,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "scalar_paths_types_values": {
+          "expected": 67,
+          "observed": 67,
+          "correct": 67,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 3326,
+        "correct_position_covered": 2220,
+        "missing": 1106,
+        "recall_pct": 66.74684305472039,
+        "emitted_blocks": 6,
+        "exact_blocks": 3,
+        "block_precision_pct": 50.0,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 45-78, chars 1801-2800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 107-139, chars 3601-4600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 135-140, chars 4501-4622",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "HB-program_type_office.json",
+      "extension": ".json",
+      "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+      "operation": {
+        "file": "HB-program_type_office.json",
+        "extension": ".json",
+        "expected_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+        "benchmark_accuracy": null,
+        "extractor": "json-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 46
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 1238,
+          "observed": 1238,
+          "correct": 1238,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "scalar_paths_types_values": {
+          "expected": 685,
+          "observed": 685,
+          "correct": 685,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 12871,
+        "correct_position_covered": 2494,
+        "missing": 10377,
+        "recall_pct": 19.376893792246136,
+        "emitted_blocks": 46,
+        "exact_blocks": 6,
+        "block_precision_pct": 13.043478260869565,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 1-33, chars 1-1000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 29-62, chars 901-1900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 59-91, chars 1801-2800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 88-123, chars 2701-3700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 119-153, chars 3601-4600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 149-180, chars 4501-5500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 177-204, chars 5401-6400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 226-254, chars 7201-8200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 252-283, chars 8101-9100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 280-311, chars 9001-10000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 309-340, chars 9901-10900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 337-369, chars 10801-11800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 366-400, chars 11701-12700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 396-427, chars 12601-13600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 448-476, chars 14401-15400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 471-502, chars 15301-16300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 499-530, chars 16201-17200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 527-558, chars 17101-18100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 555-586, chars 18001-19000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 583-618, chars 18901-19900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 614-643, chars 19801-20800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 639-664, chars 20701-21700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 663-690, chars 21601-22600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 686-720, chars 22501-23500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 716-748, chars 23401-24400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 746-778, chars 24301-25300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 774-804, chars 25201-26200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 801-829, chars 26101-27100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 851-881, chars 27901-28900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 877-910, chars 28801-29800",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "HB-designbuilder_gb.xml",
+      "extension": ".xml",
+      "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+      "operation": {
+        "file": "HB-designbuilder_gb.xml",
+        "extension": ".xml",
+        "expected_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+        "benchmark_accuracy": null,
+        "extractor": "xml-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 373
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "XML raw text and source location."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.25
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 10526,
+          "observed": 10526,
+          "correct": 10526,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "xml_elements_attributes_text_tail": {
+          "expected": 24977,
+          "observed": 24977,
+          "correct": 24977,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 266498,
+        "correct_position_covered": 182414,
+        "missing": 84084,
+        "recall_pct": 68.44854370389271,
+        "emitted_blocks": 373,
+        "exact_blocks": 244,
+        "block_precision_pct": 65.41554959785523,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 85-111, chars 3601-4600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 219-249, chars 8101-9100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 245-275, chars 9001-10000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 352-382, chars 12601-13600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 406-436, chars 14401-15400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 459-488, chars 16201-17200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 566-595, chars 19801-20800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 673-703, chars 23401-24400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 699-729, chars 24301-25300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 780-808, chars 27001-28000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 860-889, chars 29701-30700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 992-1023, chars 34201-35200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1074-1104, chars 36901-37900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1128-1157, chars 38701-39700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1235-1264, chars 42301-43300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1368-1397, chars 46801-47800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1394-1425, chars 47701-48700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1422-1451, chars 48601-49600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1476-1505, chars 50401-51400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1555-1586, chars 53101-54100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1581-1612, chars 54001-55000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1609-1638, chars 54901-55900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1663-1692, chars 56701-57700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1689-1719, chars 57601-58600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1742-1773, chars 59401-60400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1797-1827, chars 61201-62200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1850-1880, chars 63001-64000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1878-1907, chars 63901-64900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1931-1960, chars 65701-66700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1957-1987, chars 66601-67600",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "UK-calliope-model.yaml",
+      "extension": ".yaml",
+      "source_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+      "operation": {
+        "file": "UK-calliope-model.yaml",
+        "extension": ".yaml",
+        "expected_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+        "benchmark_accuracy": null,
+        "extractor": "yaml-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 4
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 147,
+          "observed": 147,
+          "correct": 147,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "scalar_paths_types_values": {
+          "expected": 80,
+          "observed": 80,
+          "correct": 80,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 1885,
+        "correct_position_covered": 1263,
+        "missing": 622,
+        "recall_pct": 67.0026525198939,
+        "emitted_blocks": 4,
+        "exact_blocks": 2,
+        "block_precision_pct": 50.0,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 72-124, chars 1801-2800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 119-148, chars 2701-3265",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "USGS-bathybase_summary.tsv",
+      "extension": ".tsv",
+      "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+      "operation": {
+        "file": "USGS-bathybase_summary.tsv",
+        "extension": ".tsv",
+        "expected_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+        "benchmark_accuracy": null,
+        "extractor": "csv-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 87
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 1323,
+          "observed": 1323,
+          "correct": 1323,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "literal_cells": {
+          "expected": 7938,
+          "observed": 7938,
+          "correct": 7938,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 69379,
+        "correct_position_covered": 55262,
+        "missing": 14117,
+        "recall_pct": 79.65234436933366,
+        "emitted_blocks": 87,
+        "exact_blocks": 67,
+        "block_precision_pct": 77.01149425287356,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 30-47, chars 1801-2800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 147-162, chars 9001-10000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 161-176, chars 9901-10900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 220-238, chars 13501-14500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 358-374, chars 21601-22600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 434-451, chars 26101-27100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 480-498, chars 28801-29800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 527-543, chars 31501-32500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 620-638, chars 36901-37900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 652-669, chars 38701-39700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 682-699, chars 40501-41500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 728-745, chars 43201-44200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 758-775, chars 45001-46000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 897-914, chars 53101-54100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 913-930, chars 54001-55000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1018-1036, chars 60301-61300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1111-1128, chars 65701-66700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1205-1222, chars 71101-72100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1251-1269, chars 73801-74800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1313-1324, chars 77401-77985",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "file": "OpenFOAM-simpleFoam.log",
+      "extension": ".log",
+      "source_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+      "operation": {
+        "file": "OpenFOAM-simpleFoam.log",
+        "extension": ".log",
+        "expected_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+        "benchmark_accuracy": null,
+        "extractor": "text-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1557
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 1.23
+      },
+      "metrics": {
+        "source_lines": {
+          "expected": 20413,
+          "observed": 20413,
+          "correct": 20413,
+          "missing": 0,
+          "wrong": 0,
+          "unexpected": 0,
+          "held": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        }
+      },
+      "index_coverage": {
+        "expected_nonwhitespace_characters": 1179724,
+        "correct_position_covered": 860547,
+        "missing": 319177,
+        "recall_pct": 72.94477352329866,
+        "emitted_blocks": 1557,
+        "exact_blocks": 1100,
+        "block_precision_pct": 70.64868336544637,
+        "wrong_blocks": [
+          {
+            "heading": "Lines 54-87, chars 1801-2800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 100-115, chars 3601-4600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 114-127, chars 4501-5500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 126-143, chars 5401-6400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 234-247, chars 12601-13600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 274-287, chars 15301-16300",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 286-302, chars 16201-17200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 300-315, chars 17101-18100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 339-355, chars 19801-20800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 378-394, chars 22501-23500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 418-434, chars 25201-26200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 445-462, chars 27001-28000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 473-486, chars 28801-29800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 525-542, chars 32401-33400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 565-582, chars 35101-36100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 605-620, chars 37801-38800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 657-673, chars 41401-42400",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 697-713, chars 44101-45100",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 752-765, chars 47701-48700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 764-777, chars 48601-49600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 776-793, chars 49501-50500",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 844-857, chars 54001-55000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 856-873, chars 54901-55900",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 896-913, chars 57601-58600",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1004-1017, chars 64801-65800",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1084-1097, chars 70201-71200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1110-1125, chars 72001-73000",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1149-1164, chars 74701-75700",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1215-1232, chars 79201-80200",
+            "reason": "range, line or text mismatch"
+          },
+          {
+            "heading": "Lines 1307-1325, chars 85501-86500",
+            "reason": "range, line or text mismatch"
+          }
+        ]
+      }
+    }
+  ],
+  "index_trim_post_run_audit": [
+    {
+      "file": "CEA-CH-HEAT_PUMPS.csv",
+      "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+      "literal_blocks": 1,
+      "boundary_trim_equivalent_blocks": 1,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 1662,
+      "expected_nonwhitespace_positions": 1662,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "CEA-DE-schedule_references.txt",
+      "source_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+      "literal_blocks": 6,
+      "boundary_trim_equivalent_blocks": 3,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 6296,
+      "expected_nonwhitespace_positions": 6296,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "CEA-demand-forecasting.md",
+      "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+      "literal_blocks": 8,
+      "boundary_trim_equivalent_blocks": 10,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 13353,
+      "expected_nonwhitespace_positions": 13353,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "CEA-costs.yml",
+      "source_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+      "literal_blocks": 3,
+      "boundary_trim_equivalent_blocks": 3,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 3326,
+      "expected_nonwhitespace_positions": 3326,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "HB-program_type_office.json",
+      "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+      "literal_blocks": 6,
+      "boundary_trim_equivalent_blocks": 40,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 12871,
+      "expected_nonwhitespace_positions": 12871,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "HB-designbuilder_gb.xml",
+      "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+      "literal_blocks": 244,
+      "boundary_trim_equivalent_blocks": 129,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 266498,
+      "expected_nonwhitespace_positions": 266498,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "UK-calliope-model.yaml",
+      "source_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+      "literal_blocks": 2,
+      "boundary_trim_equivalent_blocks": 2,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 1885,
+      "expected_nonwhitespace_positions": 1885,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "USGS-bathybase_summary.tsv",
+      "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+      "literal_blocks": 67,
+      "boundary_trim_equivalent_blocks": 20,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 69379,
+      "expected_nonwhitespace_positions": 69379,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    },
+    {
+      "file": "OpenFOAM-simpleFoam.log",
+      "source_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+      "literal_blocks": 1100,
+      "boundary_trim_equivalent_blocks": 457,
+      "wrong_blocks": [],
+      "correct_nonwhitespace_positions": 1179724,
+      "expected_nonwhitespace_positions": 1179724,
+      "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+    }
+  ],
+  "strict_vs_trim_note": "Original strict index comparison results (some blocks truncated only by intended boundary whitespace) remain intact. DatabaseManager.insert_doc_blocks explicitly strips leading/trailing whitespace; separate source-position audit confirms 1437 literal +665 strip-equivalent blocks, zero wrong blocks and 1,554,994/1,554,994 exact non-whitespace source positions, original decoded page exactly equals original native source; not a reduction of accuracy threshold.",
+  "runner": "tools/benchmark_new_structured_corpus.py",
+  "trim_runner": "tools/audit_new_structured_index_trim.py",
+  "production_changed": false
+}

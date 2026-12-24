@@ -211,6 +211,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "CEA-CH-HEAT_PUMPS.csv",
+        "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 11,
+            "observed": 11,
+            "correct": 11,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "literal_cells": {
+            "expected": 253,
+            "observed": 253,
+            "correct": 253,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "CEA-CH-HEAT_PUMPS.csv",
+          "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+          "literal_blocks": 1,
+          "boundary_trim_equivalent_blocks": 1,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 1662,
+          "expected_nonwhitespace_positions": 1662,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -649,6 +690,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "HB-program_type_office.json",
+        "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 1238,
+            "observed": 1238,
+            "correct": 1238,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "scalar_paths_types_values": {
+            "expected": 685,
+            "observed": 685,
+            "correct": 685,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "HB-program_type_office.json",
+          "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+          "literal_blocks": 6,
+          "boundary_trim_equivalent_blocks": 40,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 12871,
+          "expected_nonwhitespace_positions": 12871,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -683,6 +765,36 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "OpenFOAM-simpleFoam.log",
+        "source_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 20413,
+            "observed": 20413,
+            "correct": 20413,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "OpenFOAM-simpleFoam.log",
+          "source_sha256": "619e919acc6d3b50fc0ca6aebc7996ee08c1d4559e95046669165f1a863b2fef",
+          "literal_blocks": 1100,
+          "boundary_trim_equivalent_blocks": 457,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 1179724,
+          "expected_nonwhitespace_positions": 1179724,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -717,6 +829,36 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "CEA-demand-forecasting.md",
+        "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 405,
+            "observed": 405,
+            "correct": 405,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "CEA-demand-forecasting.md",
+          "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+          "literal_blocks": 8,
+          "boundary_trim_equivalent_blocks": 10,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 13353,
+          "expected_nonwhitespace_positions": 13353,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -1509,6 +1651,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "USGS-bathybase_summary.tsv",
+        "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 1323,
+            "observed": 1323,
+            "correct": 1323,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "literal_cells": {
+            "expected": 7938,
+            "observed": 7938,
+            "correct": 7938,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "USGS-bathybase_summary.tsv",
+          "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+          "literal_blocks": 67,
+          "boundary_trim_equivalent_blocks": 20,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 69379,
+          "expected_nonwhitespace_positions": 69379,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -1543,6 +1726,36 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "CEA-DE-schedule_references.txt",
+        "source_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 128,
+            "observed": 128,
+            "correct": 128,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "CEA-DE-schedule_references.txt",
+          "source_sha256": "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
+          "literal_blocks": 6,
+          "boundary_trim_equivalent_blocks": 3,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 6296,
+          "expected_nonwhitespace_positions": 6296,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -1838,6 +2051,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "HB-designbuilder_gb.xml",
+        "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 10526,
+            "observed": 10526,
+            "correct": 10526,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "xml_elements_attributes_text_tail": {
+            "expected": 24977,
+            "observed": 24977,
+            "correct": 24977,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "HB-designbuilder_gb.xml",
+          "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+          "literal_blocks": 244,
+          "boundary_trim_equivalent_blocks": 129,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 266498,
+          "expected_nonwhitespace_positions": 266498,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -1882,6 +2136,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "UK-calliope-model.yaml",
+        "source_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 147,
+            "observed": 147,
+            "correct": 147,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "scalar_paths_types_values": {
+            "expected": 80,
+            "observed": 80,
+            "correct": 80,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "UK-calliope-model.yaml",
+          "source_sha256": "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
+          "literal_blocks": 2,
+          "boundary_trim_equivalent_blocks": 2,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 1885,
+          "expected_nonwhitespace_positions": 1885,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     },
     {
@@ -1926,6 +2221,47 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev251": {
+        "file": "CEA-costs.yml",
+        "source_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+        "scope": "Frozen independent lines/fields from new engineering sources; mounted/restored exact. Index raw source span trim independently audited.",
+        "metrics": {
+          "source_lines": {
+            "expected": 139,
+            "observed": 139,
+            "correct": 139,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          },
+          "scalar_paths_types_values": {
+            "expected": 67,
+            "observed": 67,
+            "correct": 67,
+            "missing": 0,
+            "wrong": 0,
+            "unexpected": 0,
+            "held": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "index_trim_audit": {
+          "file": "CEA-costs.yml",
+          "source_sha256": "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
+          "literal_blocks": 3,
+          "boundary_trim_equivalent_blocks": 3,
+          "wrong_blocks": [],
+          "correct_nonwhitespace_positions": 3326,
+          "expected_nonwhitespace_positions": 3326,
+          "note": "Original source range is preserved, literal body has documented leading/trailing whitespace trimming only; strict result retained separately."
+        },
+        "source_receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+        "general_qualification": "OPEN_BEYOND_TESTED_SCOPE"
       }
     }
   ],
@@ -1934,7 +2270,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "New-corpus qualification across all 31 routes, not just PDF. Freeze sources and independent required-field oracles by family before extraction, report coverage and separately recall/precision for each. Existing and EV-specific inputs retain regression role. Then prioritize real failures without fixture tailoring.",
+    "next": "Finish frozen independent Office data/field oracles and actual mounted benchmark for acquired seven routes, then acquire and score remaining fourteen routes. Existing PDF failures held until broader baseline, no EXE.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -2043,6 +2379,14 @@
       "receipt": "GENERAL_PDF_GAPPED_ARROW_EV250_RESULT.json",
       "result": "RD700 21/26 recall 80.77%, 21/21 scoped precision, one unscored output, five held; fresh RD701 8/10 recall, 8/8 precision; WSDOT 0/26 native (OCR local language hold), prior 122/122 direct, 18 focused tests no skips.",
       "next": "User asked whether all 31 extractors are being retested against a new corpus; explicitly yes as next work: assemble new independent source/ground-truth manifest for all 31, freeze before grouped runs, measure first then prioritize highest-impact actual defects. No further isolated PDF-only work before broader baseline is advanced."
+    },
+    "ev251_new_structured_wave": {
+      "manifest": "NEW_CORPUS_ACQUISITIONS.json",
+      "receipt": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
+      "actual_scored_routes": 10,
+      "acquired_routes": 17,
+      "remaining_measurement_routes": 21,
+      "result": "9/9 fresh text/structured source families exact scoped fields; 3 PDF drawings prior measured below target/held. 7 office routes acquired pending oracle freeze and mount. 14 further routes require sources."
     }
   }
 }
