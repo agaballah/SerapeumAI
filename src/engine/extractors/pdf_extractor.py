@@ -53,6 +53,55 @@ def _text_layer_evidence(text, native, method):
             "native":native_receipt,"ocr":ocr_receipt}
 
 
+def _needs_vector_text_review(path_count, outlined_review):
+    """Existing drawing signals, not native-text presence, determine review."""
+    return path_count >= 400 or bool(outlined_review and
+        outlined_review.get("status") not in (None,"NO_QUALIFIED_OUTLINED_SHAFT"))
+
+
+def _vector_text_review(page,lang,source_sha,page_no,backend):
+    """Full visible drawing page, separate from the exact native text lane."""
+    result={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
+            "baseline_unchanged":True,"passes":[]}
+    receipt=None
+    try:
+        pix=page.get_pixmap(dpi=150)
+        with Image.open(io.BytesIO(pix.tobytes("png"))) as im:rgb=im.convert("RGB")
+        if not 0<rgb.width*rgb.height<=40_000_000:
+            raise ValueError("Drawing review canvas budget exceeded")
+        digest=hashlib.sha256(rgb.tobytes()).hexdigest()
+        result.update(width=rgb.width,height=rgb.height)
+        receipt={"schema":"pdf-visual-render/v1","source_sha256":source_sha,"physical_page_no":page_no,
+                 "pdf_page_backend":backend,"render_dpi":150,"page_rect_points":list(page.rect),
+                 "page_rotation_degrees":page.rotation,"coordinate_space":"rendered_page_pixels_top_left",
+                 "width":rgb.width,"height":rgb.height,"rgb_pixel_sha256":digest,
+                 "render_device_origin_px":[int(getattr(pix,"x",0)),int(getattr(pix,"y",0))],
+                 "presentation_points_per_pixel":72/150,
+                 "mapping_limit":"Presentation pixels only; no calibrated engineering units."}
+        lane={"strategy":"PDF_VECTOR_FULL_PAGE_TESSERACT","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY",
+              "angle_degrees":0,"psm":None,"languages":lang,"words":[],
+              "width":rgb.width,"height":rgb.height,"rgb_pixel_sha256":digest}
+        try:
+            _,coverage=local_ocr.recognize_evidence(rgb,lang)
+            if coverage.get("status")!="OCR_UNVERIFIED":raise ValueError(coverage.get("reason","OCR regions unavailable"))
+            lane.update(status="UNVERIFIED" if coverage.get("words") else "NO_WORDS",words=coverage.get("words",[]))
+        except Exception as exc:lane["reason"]=str(exc)[:180]
+        result["passes"].append(lane)
+        if independent_ocr.source_candidate_enabled():
+            try:
+                candidate=independent_ocr.independent_image_candidate(rgb)
+                if candidate and candidate.get("status") in ("UNVERIFIED","NO_WORDS") and (
+                    candidate.get("rgb_pixel_sha256")!=digest or candidate.get("width")!=rgb.width or candidate.get("height")!=rgb.height):
+                    raise ValueError("Independent drawing candidate render identity mismatch")
+            except Exception as exc:
+                candidate={"strategy":"INDEPENDENT_RAPIDOCR","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY","reason":str(exc)[:180],"words":[]}
+            if candidate is not None:result["passes"].append(candidate)
+        return result,receipt
+    except Exception as exc:
+        result.update(status="OCR_REVIEW_HELD",reason=str(exc)[:180])
+        return result,receipt
+
+
 def _dominant_scan_dpi(page):
     """Only spend a second OCR pass on a genuinely high-density page scan."""
     try:
@@ -193,6 +242,8 @@ class UniversalPdfExtractor(BaseExtractor):
             annotation_holds = []
             font_mapping_holds = []
             outlined_dimension_holds = []
+            vector_text_holds = []
+            vector_text_review_pixels = 0
             outlined_review_pages = 0
             widget_total=0
             widget_captured=0
@@ -389,6 +440,20 @@ class UniversalPdfExtractor(BaseExtractor):
                             outlined_dimension_holds.append({"page":i+1,"status":outlined_review.get("status"),
                                 "reason":"Outlined dimension labels remain source review candidates; native text not complete."})
                         elif not sparse:outlined_review=None
+                    if (composition=="vector" and native and raw_vector_manifest.get("status")=="RAW_VECTOR_CAPTURED"
+                            and _needs_vector_text_review(path_count,outlined_review)):
+                        rect=p_fitz.rect
+                        pixels=math.ceil((rect[2]-rect[0])*150/72)*math.ceil((rect[3]-rect[1])*150/72)
+                        if pixels<=0 or vector_text_review_pixels+pixels>120_000_000:
+                            independent_page={"status":"OCR_REVIEW_HELD","reason":"Document drawing review render budget exceeded",
+                                              "baseline_unchanged":True,"passes":[]}
+                        else:
+                            vector_text_review_pixels+=pixels
+                            independent_page,independent_render=_vector_text_review(p_fitz,ocr_language,source_sha,i+1,self._page_backend)
+                        available=any(q.get("status")=="UNVERIFIED" and q.get("words") for q in independent_page.get("passes",[]))
+                        vector_text_holds.append({"page":i+1,"status":"OCR_REVIEW_ONLY" if available else "OCR_REVIEW_HELD",
+                            "reason":"Possible outlined drawing text; full-page OCR review is separate from native text. Coverage and readings remain unverified."
+                                     if available else "Possible outlined drawing text; full-page OCR review unavailable or bounded."})
                     records.extend(raw_records)
                     del raw_records
                     if raw_vector_manifest["status"] == "HOLD":
@@ -479,10 +544,11 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds or vector_text_holds),
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
-                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds],
+                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in vector_text_holds],
                 "pdf_outlined_dimension_holds":outlined_dimension_holds,
+                "pdf_vector_text_review_holds":vector_text_holds,
                 "pdf_native_font_mapping_holds":font_mapping_holds,
                 "pdf_annotation_holds": annotation_holds,
                 "pdf_widget_source_fields_observed":widget_total,

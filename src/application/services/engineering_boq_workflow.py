@@ -23,7 +23,7 @@ MAX_BATCH_ROWS=25
 def boq_intent(query):
     return bool(BATCH_COMMAND.fullmatch(query.strip()) or re.search(r"\b(?:compare|check|reconcile)\b.*\bboq\b|\bboq\b.*\b(?:compare|check|reconcile)\b",query,re.I))
 
-def _source(db,project_id,name,ext):
+def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False):
     rows=[dict(r) for r in db.execute("""SELECT fv.* FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
         WHERE fr.project_id=? ORDER BY fv.imported_at DESC,fv.rowid DESC""",(project_id,)).fetchall()]
     groups={}
@@ -36,7 +36,10 @@ def _source(db,project_id,name,ext):
     if str(row["file_ext"]).lower().lstrip(".")!=ext or not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(project_id,row["source_path"],row["sha256"])).fetchone():
         raise ValueError("Latest registered source is not current: "+name)
     status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(row["file_version_id"],)).fetchone()
-    if not status or status[0]!="SUCCESS":raise ValueError("Incomplete native extraction: "+name)
+    # Source inspection can address explicit PDF holds; engineering comparisons
+    # still require successful extraction by default. No other caller is loosened.
+    if not status or (status[0]!="SUCCESS" and not (allow_partial_pdf_review and ext=="pdf" and status[0]=="PARTIAL")):
+        raise ValueError("Incomplete native extraction: "+name)
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>100*1024*1024:raise ValueError("Source exceeds bounded comparison size.")
     return row,archive

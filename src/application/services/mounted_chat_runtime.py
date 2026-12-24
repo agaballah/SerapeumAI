@@ -54,9 +54,12 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.request_source_readiness import explicit_project_source_hold,selected_reference_source_paths
         scope_global=getattr(controller,"global_db",None) or getattr(getattr(controller,"orchestrator",None),"global_db",None)
         reference_sources=selected_reference_source_paths(db,scope_global,project_id)
+        from src.application.services.raster_observation_review import COMMAND as OCR_REVIEW_COMMAND
+        ocr_review=OCR_REVIEW_COMMAND.fullmatch(query) if drawing_inputs is None else None
         reason = explicit_project_source_hold(
             db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
-            reference_sources=reference_sources,resolved_reference_paths=scoped_references
+            reference_sources=reference_sources,resolved_reference_paths=scoped_references,
+            allow_partial_pdf_review=bool(ocr_review and ocr_review[2].casefold().endswith(".pdf"))
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],

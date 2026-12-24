@@ -54,7 +54,7 @@ def selected_reference_source_paths(db,global_db,project_id):
     return tuple(out)
 
 def explicit_project_source_hold(db, project_id, root, query, observed_paths=(), *, resolved_paths=None,
-                                 reference_sources=(), resolved_reference_paths=None):
+                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False):
     """Check exact current bytes in the background request thread.
 
     General references are not looked up here. The only candidates are paths
@@ -135,6 +135,10 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
     current = read_intake_readiness(db,project_id,exact,enumerated=True)
     for source in current.sources:
         if source.state in {"extracted", "review_required"}:
+            continue
+        # A current partially read PDF may be inspected for explicitly stored
+        # OCR observations, but remains blocked for engineering reliance.
+        if allow_partial_pdf_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".pdf":
             continue
         path = chosen[source.path].as_posix()
         labels = {

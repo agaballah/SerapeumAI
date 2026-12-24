@@ -9,7 +9,7 @@ from pathlib import Path
 from src.application.services.engineering_boq_workflow import _source
 from src.infra.persistence.original_archive import sha256_file
 
-COMMAND = re.compile(r'^\s*(?:review|find|show)\s+OCR(?:\s+(?:reading|readings|text))?\s+"([^"\r\n]{1,120})"\s+in\s+"([^"\r\n]+\.(?:png|jpe?g|bmp|tiff?|webp))"\s*\.?\s*$', re.I)
+COMMAND = re.compile(r'^\s*(?:review|find|show)\s+OCR(?:\s+(?:reading|readings|text))?\s+"([^"\r\n]{1,120})"\s+in\s+"([^"\r\n]+\.(?:png|jpe?g|bmp|tiff?|webp|pdf))"\s*\.?\s*$', re.I)
 
 
 def _norm(value):
@@ -66,26 +66,49 @@ def _matches(words, phrase):
 def review_raster_text(db, project_id, name, phrase):
     if db.project_id != project_id or not _norm(phrase) or len(phrase)>120:
         raise ValueError("Exact active project and search phrase required.")
-    row,archive=_source(db,project_id,name,Path(name).suffix.lower().lstrip("."))
+    row,archive=_source(db,project_id,name,Path(name).suffix.lower().lstrip("."),allow_partial_pdf_review=True)
     pages=db.execute("SELECT page_no,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no LIMIT 101",
                      (row["file_version_id"],)).fetchall()
     if len(pages)>100:raise ValueError("Select a smaller raster document for review.")
     hits=[]
     for page in pages:
         meta=json.loads(page["metadata_json"])
-        if meta.get("source_type")!="image":continue
-        width,height=meta["width"],meta["height"]
+        is_pdf=Path(name).suffix.lower()==".pdf"
         primary=meta.get("ocr_regions") or {}
         candidate=meta.get("ocr_candidates") or {}
-        passes=[("PRIMARY",_words(primary,width,height))]
+        if is_pdf:
+            frame=meta.get("pdf_independent_ocr_render")
+            if not frame:continue  # no verified presentation canvas for stored PDF review
+            width,height=frame.get("width"),frame.get("height")
+            pixel_hash=frame.get("rgb_pixel_sha256")
+            if (frame.get("source_sha256")!=row["sha256"] or frame.get("physical_page_no")!=page["page_no"]
+                or frame.get("coordinate_space")!="rendered_page_pixels_top_left"
+                or type(width)!=int or type(height)!=int or not (width>0 and height>0 and width*height<=48_000_000)
+                or type(frame.get("render_dpi"))!=int or not 1<=frame["render_dpi"]<=300
+                or not isinstance(pixel_hash,str) or not re.fullmatch(r"[0-9a-f]{64}",pixel_hash)):
+                raise ValueError("PDF review render identity mismatch.")
+            passes=[]
+            # Primary and supplemental lanes must share the recorded raster frame.
+            if primary.get("words") and primary.get("width")==width and primary.get("height")==height and primary.get("render_dpi")==frame.get("render_dpi") and primary.get("page_rotation")==frame.get("page_rotation_degrees") and primary.get("pdf_page_rect_points")==frame.get("page_rect_points"):
+                passes.append(("PRIMARY",_words(primary,width,height)))
+            coordinate="rendered_page_pixels_top_left"
+        else:
+            if meta.get("source_type")!="image":continue
+            width,height=meta["width"],meta["height"]
+            passes=[("PRIMARY",_words(primary,width,height))]
+            coordinate="original_image_pixels_top_left"
         if candidate.get("status")=="OCR_CANDIDATES_UNVERIFIED":
-            if candidate.get("coordinate_space")!="original_image_pixels_top_left" or candidate.get("width")!=width or candidate.get("height")!=height:
+            if candidate.get("coordinate_space")!=coordinate or candidate.get("width")!=width or candidate.get("height")!=height:
                 raise ValueError("OCR source coordinate identity mismatch.")
             declared=candidate.get("passes",[])
             if len(declared)>20:raise ValueError("OCR pass budget exceeded.")
             for index,p in enumerate(declared):
                 if p.get("status")=="UNVERIFIED":
-                    passes.append((f"{p.get('strategy','WHOLE_IMAGE')} pass {index+1} angle {p['angle_degrees']} PSM {p['psm']}",_words(p,width,height)))
+                    if is_pdf:
+                        if p.get("strategy") not in ("PDF_VECTOR_FULL_PAGE_TESSERACT","INDEPENDENT_RAPIDOCR"):continue
+                        if p.get("authority")!="OCR_REVIEW_ONLY" or p.get("width")!=width or p.get("height")!=height or p.get("rgb_pixel_sha256")!=pixel_hash:
+                            raise ValueError("PDF OCR pass render identity mismatch.")
+                    passes.append((f"{p.get('strategy','WHOLE_IMAGE')} pass {index+1} angle {p.get('angle_degrees')} PSM {p.get('psm')}",_words(p,width,height)))
         for label,words in passes:
             for selected in _matches(words,_norm(phrase)):
                 box=_box(selected)
@@ -102,11 +125,13 @@ def review_raster_text(db, project_id, name, phrase):
                                      "words":[{"text":w["text"],"bbox_px":w["bbox_px"]} for w in observed]})
                 hits.append({"page_no":page["page_no"],"bbox_px":box,"matched_pass":label,
                              "matched_text":" ".join(w["text"] for w in selected),"readings":readings,
-                             "status":"OCR_REVIEW_ONLY"})
+                             "status":"OCR_REVIEW_ONLY","coordinate_space":coordinate,
+                             **({"render_dpi":frame["render_dpi"],"render_rgb_sha256":pixel_hash,
+                                 "render_width":width,"render_height":height} if is_pdf else {})})
     if sha256_file(archive)!=row["sha256"]:
         raise ValueError("Archived source changed during review.")
     # Recheck exact latest source identity after reading.
-    latest,_=_source(db,project_id,name,Path(name).suffix.lower().lstrip("."))
+    latest,_=_source(db,project_id,name,Path(name).suffix.lower().lstrip("."),allow_partial_pdf_review=True)
     if latest["file_version_id"]!=row["file_version_id"]:
         raise ValueError("Current source changed during review.")
     return {"status":"OCR_REVIEW_ONLY","source_path":row["source_path"],"file_version_id":row["file_version_id"],
@@ -120,16 +145,18 @@ def answer_raster_review_command(db,project_id,query):
         report=review_raster_text(db,project_id,match[2],match[1])
     except (ValueError,OSError,KeyError,TypeError) as exc:
         return {"answer":f"OCR source review held: {exc}","mode":"refused","citations":[],"supporting_only":True}
-    lines=["Unverified OCR readings only. Inspect the original image before using any reading."]
+    lines=["Unverified OCR readings only. Inspect the original source before using any reading."]
     citations=[]
     for hit in report["hits"]:
-        location=f"Image frame {hit['page_no']} pixels {hit['bbox_px']}"
+        is_pdf=hit["coordinate_space"]=="rendered_page_pixels_top_left"
+        location=(f"PDF page {hit['page_no']} rendered pixels {hit['bbox_px']} at {hit['render_dpi']} dpi"
+                  if is_pdf else f"Image frame {hit['page_no']} pixels {hit['bbox_px']}")
         lines.append(f"{location}: {hit['matched_text']} ({hit['matched_pass']})")
         for r in hit["readings"]:
             if r["text"] or r["pass"]=="PRIMARY":
                 lines.append(f"  {r['pass']}: {r['text'] or 'No reading'}")
         citations.append({"source_path":report["source_path"],"file_version_id":report["file_version_id"],
-                          "location":location,"source_type":"image_ocr_unverified","authority":"support_only"})
+                          "location":location,"source_type":"pdf_ocr_unverified" if is_pdf else "image_ocr_unverified","authority":"support_only"})
     if not report["hits"]:lines.append("No exact matching observation in the stored passes. This does not prove the source lacks the text.")
     return {"answer":"\n".join(lines),"mode":"answered" if citations else "refused","citations":citations,
             "supporting_only":True,"compliance_status":"OCR_REVIEW_ONLY","raster_observation_review":report}

@@ -4189,7 +4189,7 @@
     },
     "qualification_matrix_v2": {
       "schema": "serapeum.qualification.matrix/v2",
-      "as_of": "2026-12-24 21:24 KSA",
+      "as_of": "2026-12-24 21:37 KSA",
       "historical_scope": 31,
       "actual_production_suffixes": 32,
       "supplementary_existing_scope": [
@@ -9623,7 +9623,7 @@
           "A14",
           "A16"
         ],
-        "action": "Correct mixed vector/outlined PDF full-page review routing and connect source-linked existing review access, based on whole-drawing EV282 root failure. Independently compare whole-file categories; primary/native remains unchanged, no promotion, no new dependencies bundled. No isolated raw field work. Then complete drawing family breadth including raster/CAD/DGN, remaining families and final frozen holdout."
+        "action": "EV283 shared routing and current partial-PDF support-only review access verified. Continue complete engineering drawing family breadth (actual native CAD/DGN and raster/scan) and prioritize common output failures in meaningful category/full-file baseline, not arbitrary low-level fields. Vector PDF full-page text and compound dimension relationships remain below target, not waived. Preserve exact native/primary text and independent reviewers. No EXE/CI."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -77067,6 +77067,2565 @@
             "existing_ocr_comparison_script_sha256": "1c25fc2beeac84d30851eb516e7d0f9a1855b19afc629ddb09d3a9a1df64dbdc",
             "comparison_result_sha256": "b5679617462edbe2a9ea9adfd94e722e1de8e8f3b22f0fd1d57eeb756c1095c2"
           }
+        },
+        "whole_drawing_review_connection_ev283": {
+          "status": "Mixed vector visual-text route and source-linked partial-PDF review access corrected in actual restored projects. Engineering accuracy OPEN; no certified dimensions or combined candidate scores.",
+          "root_causes_fixed": [
+            "Path-rich native PDF with outlined drafting text previously kept native layer but did not request full-page OCR. Existing path-count and source outlined-relationship signals now route complete visible page to bounded source-only Tesseract and optional existing V6 independent reviewer. Native page/doc blocks unchanged; independent frames and passes stay distinct. Explicit held/partial coverage, 150dpi render, per-document 120M render pixel budget, existing per-worker process bounds.",
+            "Existing OCR review access only accepted raster file extensions and SUCCESS extraction. A PDF with partial coverage had valuable source observations but could not be queried. Explicit PDF OCR review command now validates current mounted project/source bytes, archived original SHA, current version, physical page and matching source-pixel render. Only this support-only review can inspect a PARTIAL PDF; unchanged ordinary engineering comparison and ordinary chat readiness guards refuse it."
+          ],
+          "actual_restored_results": {
+            "scope": "Exact restored source full-page OCR lanes and actual mounted support-only review query result; no candidate union, 95% not established. Prior primary hashes unchanged and engineering comparison still refuses partial PDF.",
+            "results": [
+              {
+                "operation": {
+                  "file": "Edmonds_GU420.pdf",
+                  "extension": ".pdf",
+                  "expected_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                  "benchmark_accuracy": null,
+                  "extractor": "universal-pdf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 15,
+                  "persisted_counts": {
+                    "pdf_pages": 1,
+                    "doc_blocks": 19,
+                    "native_reader_records": 12
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 1,
+                    "pdf_page_backend": "pdfium",
+                    "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+                    "raw_vector_pages_captured": 1,
+                    "raw_vector_holds": [],
+                    "native_vector_records": 12,
+                    "embedded_3d_records": {},
+                    "embedded_3d_receipts": [],
+                    "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+                    ],
+                    "ocr_holds": []
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 11.96,
+                  "qualification_freeze": {
+                    "batch_sha256": "e0b335bc0d0e181985e913143b4f02cb4ebcf34e6a5024412da7efdacbdfbbe3",
+                    "purpose": "development",
+                    "class_id": "A09",
+                    "slot": 2,
+                    "source_family": "City of Edmonds manhole standard detail",
+                    "oracle_sha256": "2fce35918cf52aa22765faf8cc4b0ad9363863990e9967ec7ac0d099d383e41b",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "source_oracle_sha256": "2fce35918cf52aa22765faf8cc4b0ad9363863990e9967ec7ac0d099d383e41b",
+                "before_after_primary_sha256": "f9fd5e98130345cbf07356293198f44ade1918ea8d7d0a9c65b5b413afca1ff1",
+                "frame": {
+                  "schema": "pdf-visual-render/v1",
+                  "render_dpi": 150,
+                  "page_rect_points": [
+                    0.0,
+                    0.0,
+                    612.0,
+                    792.0
+                  ],
+                  "page_rotation_degrees": 0,
+                  "coordinate_space": "rendered_page_pixels_top_left",
+                  "width": 1275,
+                  "height": 1651,
+                  "rgb_pixel_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+                  "render_device_origin_px": [
+                    0,
+                    0
+                  ],
+                  "presentation_points_per_pixel": 0.48,
+                  "mapping_limit": "Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units.",
+                  "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                  "physical_page_no": 1,
+                  "pdf_page_backend": "pdfium"
+                },
+                "whole_review_lane_scores": {
+                  "PRIMARY": {
+                    "expected": 46,
+                    "observed": 42,
+                    "correct": 23,
+                    "missing": 8,
+                    "wrong": 15,
+                    "unexpected": 4,
+                    "held": 0,
+                    "recall_pct": 50.0,
+                    "precision_pct": 54.76190476190476,
+                    "critical_failures": [
+                      "Edmonds_GU420-13",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-19",
+                      "Edmonds_GU420-22",
+                      "Edmonds_GU420-26",
+                      "Edmonds_GU420-29",
+                      "Edmonds_GU420-30",
+                      "Edmonds_GU420-32",
+                      "Edmonds_GU420-34",
+                      "Edmonds_GU420-35",
+                      "Edmonds_GU420-36",
+                      "Edmonds_GU420-39",
+                      "Edmonds_GU420-41",
+                      "Edmonds_GU420-42",
+                      "Edmonds_GU420-43",
+                      "Edmonds_GU420-44"
+                    ],
+                    "passed": false,
+                    "negative_control": false,
+                    "unmatched_expected_ids": [
+                      "Edmonds_GU420-02",
+                      "Edmonds_GU420-09",
+                      "Edmonds_GU420-13",
+                      "Edmonds_GU420-14",
+                      "Edmonds_GU420-15",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-19",
+                      "Edmonds_GU420-22",
+                      "Edmonds_GU420-24",
+                      "Edmonds_GU420-26",
+                      "Edmonds_GU420-29",
+                      "Edmonds_GU420-30",
+                      "Edmonds_GU420-32",
+                      "Edmonds_GU420-34",
+                      "Edmonds_GU420-35",
+                      "Edmonds_GU420-36",
+                      "Edmonds_GU420-37",
+                      "Edmonds_GU420-39",
+                      "Edmonds_GU420-41",
+                      "Edmonds_GU420-42",
+                      "Edmonds_GU420-43",
+                      "Edmonds_GU420-44",
+                      "Edmonds_GU420-46"
+                    ],
+                    "unmatched_observed_ids": [
+                      "Edmonds_GU420-13",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-22",
+                      "Edmonds_GU420-24",
+                      "Edmonds_GU420-26",
+                      "Edmonds_GU420-29",
+                      "Edmonds_GU420-30",
+                      "Edmonds_GU420-32",
+                      "Edmonds_GU420-34",
+                      "Edmonds_GU420-35",
+                      "Edmonds_GU420-36",
+                      "Edmonds_GU420-39",
+                      "Edmonds_GU420-42",
+                      "Edmonds_GU420-43",
+                      "Edmonds_GU420-44",
+                      "outside:104",
+                      "outside:113",
+                      "outside:38",
+                      "outside:39"
+                    ],
+                    "scope": "COMPLETE_ORACLE_REGIONS",
+                    "outside_word_count": 4,
+                    "ambiguous_word_count": 0,
+                    "typography_quotes": true,
+                    "negative_regions": 2,
+                    "negative_false_positive_regions": 0,
+                    "negative_region_checks": [
+                      {
+                        "id": "Edmonds_GU420-47",
+                        "observed": ""
+                      },
+                      {
+                        "id": "Edmonds_GU420-48",
+                        "observed": ""
+                      }
+                    ],
+                    "qualification_eligible": true,
+                    "checks": [
+                      {
+                        "id": "Edmonds_GU420-01",
+                        "expected": "(1) 1\" PICKHOLE",
+                        "observed": "(1) 1\" PICKHOLE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-02",
+                        "expected": "MADE IN USA",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-03",
+                        "expected": "3\" SHARP FACE GOTHIC",
+                        "observed": "3\" SHARP FACE GOTHIC",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-04",
+                        "expected": "SEE NOTE 1 FOR WORDING",
+                        "observed": "SEE NOTE 1 FOR WORDING",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-05",
+                        "expected": "BOLTHOLES - 3 PLCS",
+                        "observed": "BOLTHOLES - 3 PLCS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-06",
+                        "expected": "EQUALLY SPACED 120°",
+                        "observed": "EQUALLY SPACED 120°",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-07",
+                        "expected": "APART ON 23-1/16\" DIA BC",
+                        "observed": "APART ON 23-1/16\" DIA BC",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-08",
+                        "expected": "RING AND COVER",
+                        "observed": "RING AND COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-09",
+                        "expected": "BOTTOM VIEW",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-10",
+                        "expected": "(3) BLT SOC (ALLEN HEAD)",
+                        "observed": "(3) BLT SOC (ALLEN HEAD)",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-11",
+                        "expected": "5/8\"-11 x 1.5 SS",
+                        "observed": "5/8\"-11 x 1.5 SS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-12",
+                        "expected": "25\" DIA",
+                        "observed": "25\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-13",
+                        "expected": "1\"",
+                        "observed": "3",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-14",
+                        "expected": "COVER SECTION",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-15",
+                        "expected": "EON BOLTING DETAIL",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-16",
+                        "expected": "26-1/2\" DIA",
+                        "observed": "26-1/2\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-17",
+                        "expected": "25-1/4\" DIA",
+                        "observed": "25-1/4\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-18",
+                        "expected": "1-1/16\"",
+                        "observed": "pivis",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-19",
+                        "expected": "5/8\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-20",
+                        "expected": "6\"",
+                        "observed": "6\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-21",
+                        "expected": "23-3/8\" DIA CL OPEN",
+                        "observed": "23-3/8\" DIA CL OPEN",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-22",
+                        "expected": "27-5/16\" DIA",
+                        "observed": "1 27-5/16\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-23",
+                        "expected": "34-1/8\" DIA",
+                        "observed": "34-1/8\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-24",
+                        "expected": "FRAME SECTION",
+                        "observed": "FRAM TION",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-25",
+                        "expected": "NOTES:",
+                        "observed": "NOTES:",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-26",
+                        "expected": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+                        "observed": ". COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-27",
+                        "expected": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+                        "observed": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-28",
+                        "expected": "\"DRAIN\" FOR STORM MANHOLES.",
+                        "observed": "\"DRAIN\" FOR STORM MANHOLES.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-29",
+                        "expected": "2. RING AND COVER SHALL BE RATED HS-20.",
+                        "observed": ". RING AND COVER SHALL BE RATED HS-20.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-30",
+                        "expected": "3. EAST JORDAN IRON WORKS 00371584 OR",
+                        "observed": ". EAST JORDAN IRON WORKS 00371584 OR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-31",
+                        "expected": "APPROVED EQUAL.",
+                        "observed": "APPROVED EQUAL.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-32",
+                        "expected": "4. RING AND COVER IS CAST IRON, ASTM-48",
+                        "observed": ". RING AND COVER IS CAST IRON, ASTM-48",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-33",
+                        "expected": "CLASS 35.",
+                        "observed": "CLASS 35.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-34",
+                        "expected": "CITY OF EDMONDS",
+                        "observed": "CITY_OF EDMONDS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-35",
+                        "expected": "PUBLIC WORKS",
+                        "observed": "PUBLIC WORKS UBLIC",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-36",
+                        "expected": "DEPARTMENT",
+                        "observed": "WORK",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-37",
+                        "expected": "Est. 1890",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-38",
+                        "expected": "24\" MANHOLE",
+                        "observed": "24\" MANHOLE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-39",
+                        "expected": "CATCH BASIN",
+                        "observed": "AT OLE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-40",
+                        "expected": "RING AND COVER",
+                        "observed": "RING AND COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-41",
+                        "expected": "REVISION DATE",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-42",
+                        "expected": "APRIL 2018",
+                        "observed": "APRIL 2018‏",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-43",
+                        "expected": "STANDARD",
+                        "observed": "STANDARD‏",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-44",
+                        "expected": "DETAIL",
+                        "observed": "ANDRE‏",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-45",
+                        "expected": "GU-420",
+                        "observed": "GU-420",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-46",
+                        "expected": "APPROVED BY: R. ENGLISH",
+                        "observed": null,
+                        "held": false
+                      }
+                    ],
+                    "categories": {
+                      "dimension_callout": {
+                        "expected": 7,
+                        "correct": 7
+                      },
+                      "other": {
+                        "expected": 4,
+                        "correct": 1
+                      },
+                      "reference": {
+                        "expected": 1,
+                        "correct": 1
+                      },
+                      "view": {
+                        "expected": 5,
+                        "correct": 1
+                      },
+                      "dimension": {
+                        "expected": 10,
+                        "correct": 6
+                      },
+                      "technical_note": {
+                        "expected": 8,
+                        "correct": 4
+                      },
+                      "sheet_id": {
+                        "expected": 9,
+                        "correct": 3
+                      },
+                      "revision": {
+                        "expected": 2,
+                        "correct": 0
+                      }
+                    }
+                  },
+                  "INDEPENDENT_RAPIDOCR": {
+                    "expected": 46,
+                    "observed": 43,
+                    "correct": 38,
+                    "missing": 4,
+                    "wrong": 4,
+                    "unexpected": 1,
+                    "held": 0,
+                    "recall_pct": 82.6086956521739,
+                    "precision_pct": 88.37209302325581,
+                    "critical_failures": [
+                      "Edmonds_GU420-11",
+                      "Edmonds_GU420-12",
+                      "Edmonds_GU420-13",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-19",
+                      "Edmonds_GU420-20"
+                    ],
+                    "passed": false,
+                    "negative_control": false,
+                    "unmatched_expected_ids": [
+                      "Edmonds_GU420-02",
+                      "Edmonds_GU420-11",
+                      "Edmonds_GU420-12",
+                      "Edmonds_GU420-13",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-19",
+                      "Edmonds_GU420-20",
+                      "Edmonds_GU420-37"
+                    ],
+                    "unmatched_observed_ids": [
+                      "Edmonds_GU420-11",
+                      "Edmonds_GU420-12",
+                      "Edmonds_GU420-18",
+                      "Edmonds_GU420-19",
+                      "outside:3"
+                    ],
+                    "scope": "COMPLETE_ORACLE_REGIONS",
+                    "outside_word_count": 1,
+                    "ambiguous_word_count": 0,
+                    "typography_quotes": true,
+                    "negative_regions": 2,
+                    "negative_false_positive_regions": 0,
+                    "negative_region_checks": [
+                      {
+                        "id": "Edmonds_GU420-47",
+                        "observed": ""
+                      },
+                      {
+                        "id": "Edmonds_GU420-48",
+                        "observed": ""
+                      }
+                    ],
+                    "qualification_eligible": true,
+                    "checks": [
+                      {
+                        "id": "Edmonds_GU420-01",
+                        "expected": "(1) 1\" PICKHOLE",
+                        "observed": "(1) 1\" PICKHOLE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-02",
+                        "expected": "MADE IN USA",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-03",
+                        "expected": "3\" SHARP FACE GOTHIC",
+                        "observed": "3\" SHARP FACE GOTHIC",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-04",
+                        "expected": "SEE NOTE 1 FOR WORDING",
+                        "observed": "SEE NOTE 1 FOR WORDING",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-05",
+                        "expected": "BOLTHOLES - 3 PLCS",
+                        "observed": "BOLTHOLES - 3 PLCS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-06",
+                        "expected": "EQUALLY SPACED 120°",
+                        "observed": "EQUALLY SPACED 120°",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-07",
+                        "expected": "APART ON 23-1/16\" DIA BC",
+                        "observed": "APART ON 23-1/16\" DIA BC",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-08",
+                        "expected": "RING AND COVER",
+                        "observed": "RING AND COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-09",
+                        "expected": "BOTTOM VIEW",
+                        "observed": "BOTTOM VIEW",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-10",
+                        "expected": "(3) BLT SOC (ALLEN HEAD)",
+                        "observed": "(3) BLT SOC (ALLEN HEAD)",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-11",
+                        "expected": "5/8\"-11 x 1.5 SS",
+                        "observed": "5/8″-11 × 1.5 SS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-12",
+                        "expected": "25\" DIA",
+                        "observed": "25\"DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-13",
+                        "expected": "1\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-14",
+                        "expected": "COVER SECTION",
+                        "observed": "COVER SECTION",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-15",
+                        "expected": "EON BOLTING DETAIL",
+                        "observed": "EON BOLTING DETAIL",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-16",
+                        "expected": "26-1/2\" DIA",
+                        "observed": "26-1/2\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-17",
+                        "expected": "25-1/4\" DIA",
+                        "observed": "25-1/4\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-18",
+                        "expected": "1-1/16\"",
+                        "observed": "-1-1/16″",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-19",
+                        "expected": "5/8\"",
+                        "observed": "-5/8″",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-20",
+                        "expected": "6\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-21",
+                        "expected": "23-3/8\" DIA CL OPEN",
+                        "observed": "23-3/8\" DIA CL OPEN",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-22",
+                        "expected": "27-5/16\" DIA",
+                        "observed": "27-5/16\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-23",
+                        "expected": "34-1/8\" DIA",
+                        "observed": "34-1/8\" DIA",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-24",
+                        "expected": "FRAME SECTION",
+                        "observed": "FRAME SECTION",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-25",
+                        "expected": "NOTES:",
+                        "observed": "NOTES:",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-26",
+                        "expected": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+                        "observed": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-27",
+                        "expected": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+                        "observed": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-28",
+                        "expected": "\"DRAIN\" FOR STORM MANHOLES.",
+                        "observed": "\"DRAIN\" FOR STORM MANHOLES.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-29",
+                        "expected": "2. RING AND COVER SHALL BE RATED HS-20.",
+                        "observed": "2. RING AND COVER SHALL BE RATED HS-20.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-30",
+                        "expected": "3. EAST JORDAN IRON WORKS 00371584 OR",
+                        "observed": "3. EAST JORDAN IRON WORKS 00371584 OR",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-31",
+                        "expected": "APPROVED EQUAL.",
+                        "observed": "APPROVED EQUAL.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-32",
+                        "expected": "4. RING AND COVER IS CAST IRON, ASTM-48",
+                        "observed": "4. RING AND COVER IS CAST IRON, ASTM-48",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-33",
+                        "expected": "CLASS 35.",
+                        "observed": "CLASS 35.",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-34",
+                        "expected": "CITY OF EDMONDS",
+                        "observed": "CITY OF EDMONDS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-35",
+                        "expected": "PUBLIC WORKS",
+                        "observed": "PUBLIC WORKS",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-36",
+                        "expected": "DEPARTMENT",
+                        "observed": "DEPARTMENT",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-37",
+                        "expected": "Est. 1890",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-38",
+                        "expected": "24\" MANHOLE",
+                        "observed": "24\" MANHOLE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-39",
+                        "expected": "CATCH BASIN",
+                        "observed": "CATCH BASIN",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-40",
+                        "expected": "RING AND COVER",
+                        "observed": "RING AND COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-41",
+                        "expected": "REVISION DATE",
+                        "observed": "REVISION DATE",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-42",
+                        "expected": "APRIL 2018",
+                        "observed": "APRIL 2018",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-43",
+                        "expected": "STANDARD",
+                        "observed": "STANDARD",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-44",
+                        "expected": "DETAIL",
+                        "observed": "DETAIL",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-45",
+                        "expected": "GU-420",
+                        "observed": "GU-420",
+                        "held": false
+                      },
+                      {
+                        "id": "Edmonds_GU420-46",
+                        "expected": "APPROVED BY: R. ENGLISH",
+                        "observed": "APPROVED BY: R. ENGLISH",
+                        "held": false
+                      }
+                    ],
+                    "categories": {
+                      "dimension_callout": {
+                        "expected": 7,
+                        "correct": 6
+                      },
+                      "other": {
+                        "expected": 4,
+                        "correct": 2
+                      },
+                      "reference": {
+                        "expected": 1,
+                        "correct": 1
+                      },
+                      "view": {
+                        "expected": 5,
+                        "correct": 5
+                      },
+                      "dimension": {
+                        "expected": 10,
+                        "correct": 5
+                      },
+                      "technical_note": {
+                        "expected": 8,
+                        "correct": 8
+                      },
+                      "sheet_id": {
+                        "expected": 9,
+                        "correct": 9
+                      },
+                      "revision": {
+                        "expected": 2,
+                        "correct": 2
+                      }
+                    }
+                  }
+                },
+                "actual_mounted_review_queries": [
+                  {
+                    "phrase": "COVER SECTION",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [293.0, 861.0, 466.0, 888.0] at 150 dpi: COVER SECTION (INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None)\n  PRIMARY: No reading\n  INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None: COVER SECTION",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                          "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                          "location": "PDF page 1 rendered pixels [293.0, 861.0, 466.0, 888.0] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                        "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              293.0,
+                              861.0,
+                              466.0,
+                              888.0
+                            ],
+                            "matched_pass": "INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None",
+                            "matched_text": "COVER SECTION",
+                            "readings": [
+                              {
+                                "pass": "PRIMARY",
+                                "text": "",
+                                "words": []
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None",
+                                "text": "COVER SECTION",
+                                "words": [
+                                  {
+                                    "text": "COVER",
+                                    "bbox_px": [
+                                      293.0,
+                                      861.0,
+                                      359.0,
+                                      888.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "SECTION",
+                                    "bbox_px": [
+                                      378.0,
+                                      861.0,
+                                      466.0,
+                                      888.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "0123db210ea843448ee501e87689b9d6"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": false
+                  },
+                  {
+                    "phrase": "APPROVED EQUAL.",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [753, 1231, 917, 1246] at 150 dpi: APPROVED EQUAL. (PRIMARY)\n  PRIMARY: APPROVED EQUAL.\n  INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None: APPROVED EQUAL.",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                          "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                          "location": "PDF page 1 rendered pixels [753, 1231, 917, 1246] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                        "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              753,
+                              1231,
+                              917,
+                              1246
+                            ],
+                            "matched_pass": "PRIMARY",
+                            "matched_text": "APPROVED EQUAL.",
+                            "readings": [
+                              {
+                                "pass": "PRIMARY",
+                                "text": "APPROVED EQUAL.",
+                                "words": [
+                                  {
+                                    "text": "APPROVED",
+                                    "bbox_px": [
+                                      753,
+                                      1231,
+                                      845,
+                                      1245
+                                    ]
+                                  },
+                                  {
+                                    "text": "EQUAL.",
+                                    "bbox_px": [
+                                      858,
+                                      1231,
+                                      917,
+                                      1246
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None",
+                                "text": "APPROVED EQUAL.",
+                                "words": [
+                                  {
+                                    "text": "APPROVED",
+                                    "bbox_px": [
+                                      753.0,
+                                      1226.0,
+                                      845.0,
+                                      1249.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "EQUAL.",
+                                    "bbox_px": [
+                                      860.0,
+                                      1226.0,
+                                      922.0,
+                                      1249.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "450e9847f22c4ab4b85e5b4bc7bdf669"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": true
+                  },
+                  {
+                    "phrase": "CLASS 35.",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [752, 1291, 846, 1305] at 150 dpi: CLASS 35. (PRIMARY)\n  PRIMARY: CLASS 35.\n  INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None: CLASS 35.",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                          "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                          "location": "PDF page 1 rendered pixels [752, 1291, 846, 1305] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                        "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              752,
+                              1291,
+                              846,
+                              1305
+                            ],
+                            "matched_pass": "PRIMARY",
+                            "matched_text": "CLASS 35.",
+                            "readings": [
+                              {
+                                "pass": "PRIMARY",
+                                "text": "CLASS 35.",
+                                "words": [
+                                  {
+                                    "text": "CLASS",
+                                    "bbox_px": [
+                                      752,
+                                      1291,
+                                      806,
+                                      1305
+                                    ]
+                                  },
+                                  {
+                                    "text": "35.",
+                                    "bbox_px": [
+                                      820,
+                                      1291,
+                                      846,
+                                      1305
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 1 angle 0 PSM None",
+                                "text": "CLASS 35.",
+                                "words": [
+                                  {
+                                    "text": "CLASS",
+                                    "bbox_px": [
+                                      752.0,
+                                      1286.0,
+                                      804.0,
+                                      1309.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "35.",
+                                    "bbox_px": [
+                                      821.0,
+                                      1286.0,
+                                      850.0,
+                                      1309.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "f842745f54654a419688ac6bf5a06455"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": true
+                  },
+                  {
+                    "phrase": "ZZZNOTINPROJECT",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nNo exact matching observation in the stored passes. This does not prove the source lacks the text.",
+                      "mode": "refused",
+                      "citations": [],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_2b31c1e8d5c7_pdf_Edmonds_GU420/Edmonds_GU420.pdf",
+                        "file_version_id": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                        "hits": [],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "UNRESOLVED",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "UNRESOLVED",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "3b181f63373e442cb59f29c0a3604d2f"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": false
+                  }
+                ],
+                "facts_count_unchanged_after_review": 6,
+                "ordinary_engineering_source_guard_preserved": true,
+                "offline_primary_lane_unmodified": true,
+                "view_and_dimension_semantics": "Separate existing review; not accepted as quantities or complete interpretation."
+              },
+              {
+                "operation": {
+                  "file": "Raleigh_S26.pdf",
+                  "extension": ".pdf",
+                  "expected_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                  "benchmark_accuracy": null,
+                  "extractor": "universal-pdf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 14,
+                  "persisted_counts": {
+                    "pdf_pages": 1,
+                    "doc_blocks": 1,
+                    "native_reader_records": 11
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 1,
+                    "pdf_page_backend": "pdfium",
+                    "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+                    "raw_vector_pages_captured": 1,
+                    "raw_vector_holds": [],
+                    "native_vector_records": 11,
+                    "embedded_3d_records": {},
+                    "embedded_3d_receipts": [],
+                    "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete.",
+                      "PDF page 1: Possible outlined drawing text; full-page OCR review is separate from native text. Coverage and readings remain unverified."
+                    ],
+                    "ocr_holds": []
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 9.89,
+                  "qualification_freeze": {
+                    "batch_sha256": "e0b335bc0d0e181985e913143b4f02cb4ebcf34e6a5024412da7efdacbdfbbe3",
+                    "purpose": "development",
+                    "class_id": "A09",
+                    "slot": 2,
+                    "source_family": "City of Raleigh manhole standard detail",
+                    "oracle_sha256": "e6a710239332673b4b1c974dfb8304798d9e0c51d9c4e3cbb012199ef3707e96",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "source_oracle_sha256": "e6a710239332673b4b1c974dfb8304798d9e0c51d9c4e3cbb012199ef3707e96",
+                "before_after_primary_sha256": "60f5b9d11d5d7ff52dfd5e47fc74bea6275810481142c04f090d17ac22a1a01a",
+                "frame": {
+                  "schema": "pdf-visual-render/v1",
+                  "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                  "physical_page_no": 1,
+                  "pdf_page_backend": "pdfium",
+                  "render_dpi": 150,
+                  "page_rect_points": [
+                    0.0,
+                    0.0,
+                    612.0,
+                    792.0
+                  ],
+                  "page_rotation_degrees": 0,
+                  "coordinate_space": "rendered_page_pixels_top_left",
+                  "width": 1275,
+                  "height": 1651,
+                  "rgb_pixel_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+                  "render_device_origin_px": [
+                    0,
+                    0
+                  ],
+                  "presentation_points_per_pixel": 0.48,
+                  "mapping_limit": "Presentation pixels only; no calibrated engineering units."
+                },
+                "whole_review_lane_scores": {
+                  "PDF_VECTOR_FULL_PAGE_TESSERACT": {
+                    "expected": 44,
+                    "observed": 41,
+                    "correct": 24,
+                    "missing": 13,
+                    "wrong": 7,
+                    "unexpected": 10,
+                    "held": 0,
+                    "recall_pct": 54.54545454545455,
+                    "precision_pct": 58.53658536585366,
+                    "critical_failures": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-02",
+                      "Raleigh_S26-07",
+                      "Raleigh_S26-08",
+                      "Raleigh_S26-09",
+                      "Raleigh_S26-10",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-18",
+                      "Raleigh_S26-19",
+                      "Raleigh_S26-20",
+                      "Raleigh_S26-21",
+                      "Raleigh_S26-22",
+                      "Raleigh_S26-23",
+                      "Raleigh_S26-24",
+                      "Raleigh_S26-30",
+                      "Raleigh_S26-32",
+                      "Raleigh_S26-44"
+                    ],
+                    "passed": false,
+                    "negative_control": false,
+                    "unmatched_expected_ids": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-02",
+                      "Raleigh_S26-07",
+                      "Raleigh_S26-08",
+                      "Raleigh_S26-09",
+                      "Raleigh_S26-10",
+                      "Raleigh_S26-11",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-18",
+                      "Raleigh_S26-19",
+                      "Raleigh_S26-20",
+                      "Raleigh_S26-21",
+                      "Raleigh_S26-22",
+                      "Raleigh_S26-23",
+                      "Raleigh_S26-24",
+                      "Raleigh_S26-30",
+                      "Raleigh_S26-31",
+                      "Raleigh_S26-32",
+                      "Raleigh_S26-44"
+                    ],
+                    "unmatched_observed_ids": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-02",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-30",
+                      "Raleigh_S26-32",
+                      "Raleigh_S26-44",
+                      "outside:13",
+                      "outside:15",
+                      "outside:16",
+                      "outside:17",
+                      "outside:19",
+                      "outside:22",
+                      "outside:26",
+                      "outside:30",
+                      "outside:56",
+                      "outside:72"
+                    ],
+                    "scope": "COMPLETE_ORACLE_REGIONS",
+                    "outside_word_count": 10,
+                    "ambiguous_word_count": 0,
+                    "typography_quotes": true,
+                    "negative_regions": 2,
+                    "negative_false_positive_regions": 0,
+                    "negative_region_checks": [
+                      {
+                        "id": "Raleigh_S26-45",
+                        "observed": ""
+                      },
+                      {
+                        "id": "Raleigh_S26-46",
+                        "observed": ""
+                      }
+                    ],
+                    "qualification_eligible": true,
+                    "checks": [
+                      {
+                        "id": "Raleigh_S26-01",
+                        "expected": "(4) 1\" ø HOLES @ 120°",
+                        "observed": "(4) 1\" 6 HOLES © 120°",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-02",
+                        "expected": "MINIMUM AVG. WEIGHT:",
+                        "observed": "MINIMUM_AVG. WEIGHT:",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-03",
+                        "expected": "FRAME 182 LBS",
+                        "observed": "FRAME 182 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-04",
+                        "expected": "COVER 160 LBS",
+                        "observed": "COVER 160 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-05",
+                        "expected": "TOTAL 342 LBS",
+                        "observed": "TOTAL 342 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-06",
+                        "expected": "(2) LIFTING BARS",
+                        "observed": "(2) LIFTING BARS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-07",
+                        "expected": "DO NOT ENTER CONFINED SPACE",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-08",
+                        "expected": "DANGER",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-09",
+                        "expected": "SANITARY SEWER",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-10",
+                        "expected": "PERMIT REQUIRED",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-11",
+                        "expected": "MADE IN USA",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-12",
+                        "expected": "1\" LETTERING",
+                        "observed": "1\" LETTERING",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-13",
+                        "expected": "RECESSED FLUSH",
+                        "observed": "RECESSED FLUSH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-14",
+                        "expected": "PLAN",
+                        "observed": "PLAN",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-15",
+                        "expected": "28 1/4\"",
+                        "observed": "28 \"آ\"ا‎",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-16",
+                        "expected": "26 1/4\"",
+                        "observed": "oe",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-17",
+                        "expected": "26\"",
+                        "observed": "26\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-18",
+                        "expected": "7 1/2\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-19",
+                        "expected": "1\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-20",
+                        "expected": "1\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-21",
+                        "expected": "22\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-22",
+                        "expected": "3\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-23",
+                        "expected": "28\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-24",
+                        "expected": "34\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-25",
+                        "expected": "GASKET IN VERTICAL",
+                        "observed": "GASKET IN VERTICAL",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-26",
+                        "expected": "FACE OF COVER",
+                        "observed": "FACE OF COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-27",
+                        "expected": "FRAME MUST BE",
+                        "observed": "FRAME MUST BE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-28",
+                        "expected": "ANCHORED IN",
+                        "observed": "ANCHORED IN",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-29",
+                        "expected": "ACCORDANCE WITH",
+                        "observed": "ACCORDANCE WITH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-30",
+                        "expected": "DETAIL S-25",
+                        "observed": "DETAIL 5-25",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-31",
+                        "expected": "A",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-32",
+                        "expected": "5/8\" ø STAINLESS",
+                        "observed": "56\" ® STAINLESS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-33",
+                        "expected": "STEEL ROD",
+                        "observed": "STEEL ROD",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-34",
+                        "expected": "TOP OF COVER",
+                        "observed": "TOP OF COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-35",
+                        "expected": "SECTION A",
+                        "observed": "SECTION A",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-36",
+                        "expected": "TYPICAL LIFTING DEVICE",
+                        "observed": "TYPICAL LIFTING DEVICE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-37",
+                        "expected": "CITY OF RALEIGH",
+                        "observed": "CITY OF RALEIGH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-38",
+                        "expected": "STANDARD DETAIL",
+                        "observed": "STANDARD DETAIL",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-39",
+                        "expected": "REVISIONS",
+                        "observed": "REVISIONS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-40",
+                        "expected": "DATE: 01/18/2025",
+                        "observed": "DATE: 01/18/2025",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-41",
+                        "expected": "NOT TO SCALE",
+                        "observed": "NOT TO SCALE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-42",
+                        "expected": "MANHOLE FRAME AND",
+                        "observed": "MANHOLE FRAME AND",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-43",
+                        "expected": "WATERTIGHT COVER",
+                        "observed": "WATERTIGHT COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-44",
+                        "expected": "S-26",
+                        "observed": "5-6",
+                        "held": false
+                      }
+                    ],
+                    "categories": {
+                      "dimension_callout": {
+                        "expected": 4,
+                        "correct": 2
+                      },
+                      "weight": {
+                        "expected": 4,
+                        "correct": 3
+                      },
+                      "technical_note": {
+                        "expected": 11,
+                        "correct": 7
+                      },
+                      "other": {
+                        "expected": 2,
+                        "correct": 1
+                      },
+                      "view": {
+                        "expected": 5,
+                        "correct": 4
+                      },
+                      "dimension": {
+                        "expected": 10,
+                        "correct": 1
+                      },
+                      "reference": {
+                        "expected": 1,
+                        "correct": 0
+                      },
+                      "sheet_id": {
+                        "expected": 5,
+                        "correct": 4
+                      },
+                      "revision": {
+                        "expected": 1,
+                        "correct": 1
+                      },
+                      "scale": {
+                        "expected": 1,
+                        "correct": 1
+                      }
+                    }
+                  },
+                  "INDEPENDENT_RAPIDOCR": {
+                    "expected": 44,
+                    "observed": 43,
+                    "correct": 27,
+                    "missing": 5,
+                    "wrong": 12,
+                    "unexpected": 4,
+                    "held": 0,
+                    "recall_pct": 61.36363636363637,
+                    "precision_pct": 62.7906976744186,
+                    "critical_failures": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-07",
+                      "Raleigh_S26-09",
+                      "Raleigh_S26-10",
+                      "Raleigh_S26-12",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-17",
+                      "Raleigh_S26-18",
+                      "Raleigh_S26-19",
+                      "Raleigh_S26-20",
+                      "Raleigh_S26-21",
+                      "Raleigh_S26-22",
+                      "Raleigh_S26-23",
+                      "Raleigh_S26-24",
+                      "Raleigh_S26-32"
+                    ],
+                    "passed": false,
+                    "negative_control": false,
+                    "unmatched_expected_ids": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-07",
+                      "Raleigh_S26-09",
+                      "Raleigh_S26-10",
+                      "Raleigh_S26-11",
+                      "Raleigh_S26-12",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-17",
+                      "Raleigh_S26-18",
+                      "Raleigh_S26-19",
+                      "Raleigh_S26-20",
+                      "Raleigh_S26-21",
+                      "Raleigh_S26-22",
+                      "Raleigh_S26-23",
+                      "Raleigh_S26-24",
+                      "Raleigh_S26-32"
+                    ],
+                    "unmatched_observed_ids": [
+                      "Raleigh_S26-01",
+                      "Raleigh_S26-09",
+                      "Raleigh_S26-10",
+                      "Raleigh_S26-12",
+                      "Raleigh_S26-15",
+                      "Raleigh_S26-16",
+                      "Raleigh_S26-17",
+                      "Raleigh_S26-18",
+                      "Raleigh_S26-21",
+                      "Raleigh_S26-23",
+                      "Raleigh_S26-24",
+                      "Raleigh_S26-32",
+                      "outside:21",
+                      "outside:24",
+                      "outside:25",
+                      "outside:26"
+                    ],
+                    "scope": "COMPLETE_ORACLE_REGIONS",
+                    "outside_word_count": 4,
+                    "ambiguous_word_count": 0,
+                    "typography_quotes": true,
+                    "negative_regions": 2,
+                    "negative_false_positive_regions": 0,
+                    "negative_region_checks": [
+                      {
+                        "id": "Raleigh_S26-45",
+                        "observed": ""
+                      },
+                      {
+                        "id": "Raleigh_S26-46",
+                        "observed": ""
+                      }
+                    ],
+                    "qualification_eligible": true,
+                    "checks": [
+                      {
+                        "id": "Raleigh_S26-01",
+                        "expected": "(4) 1\" ø HOLES @ 120°",
+                        "observed": "(4) 1\"ø HOLES @ 120°",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-02",
+                        "expected": "MINIMUM AVG. WEIGHT:",
+                        "observed": "MINIMUM AVG. WEIGHT:",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-03",
+                        "expected": "FRAME 182 LBS",
+                        "observed": "FRAME 182 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-04",
+                        "expected": "COVER 160 LBS",
+                        "observed": "COVER 160 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-05",
+                        "expected": "TOTAL 342 LBS",
+                        "observed": "TOTAL 342 LBS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-06",
+                        "expected": "(2) LIFTING BARS",
+                        "observed": "(2) LIFTING BARS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-07",
+                        "expected": "DO NOT ENTER CONFINED SPACE",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-08",
+                        "expected": "DANGER",
+                        "observed": "DANGER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-09",
+                        "expected": "SANITARY SEWER",
+                        "observed": "S",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-10",
+                        "expected": "PERMIT REQUIRED",
+                        "observed": "PERMIT",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-11",
+                        "expected": "MADE IN USA",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-12",
+                        "expected": "1\" LETTERING",
+                        "observed": "1\"LETTERING",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-13",
+                        "expected": "RECESSED FLUSH",
+                        "observed": "RECESSED FLUSH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-14",
+                        "expected": "PLAN",
+                        "observed": "PLAN",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-15",
+                        "expected": "28 1/4\"",
+                        "observed": "-28 14\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-16",
+                        "expected": "26 1/4\"",
+                        "observed": "-26 14",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-17",
+                        "expected": "26\"",
+                        "observed": "-26\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-18",
+                        "expected": "7 1/2\"",
+                        "observed": "7Y½\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-19",
+                        "expected": "1\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-20",
+                        "expected": "1\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-21",
+                        "expected": "22\"",
+                        "observed": "-22\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-22",
+                        "expected": "3\"",
+                        "observed": null,
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-23",
+                        "expected": "28\"",
+                        "observed": "-28\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-24",
+                        "expected": "34\"",
+                        "observed": "-34\"",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-25",
+                        "expected": "GASKET IN VERTICAL",
+                        "observed": "GASKET IN VERTICAL",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-26",
+                        "expected": "FACE OF COVER",
+                        "observed": "FACE OF COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-27",
+                        "expected": "FRAME MUST BE",
+                        "observed": "FRAME MUST BE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-28",
+                        "expected": "ANCHORED IN",
+                        "observed": "ANCHORED IN",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-29",
+                        "expected": "ACCORDANCE WITH",
+                        "observed": "ACCORDANCE WITH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-30",
+                        "expected": "DETAIL S-25",
+                        "observed": "DETAIL S-25",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-31",
+                        "expected": "A",
+                        "observed": "A",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-32",
+                        "expected": "5/8\" ø STAINLESS",
+                        "observed": "58\" STAINLESS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-33",
+                        "expected": "STEEL ROD",
+                        "observed": "STEEL ROD",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-34",
+                        "expected": "TOP OF COVER",
+                        "observed": "TOP OF COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-35",
+                        "expected": "SECTION A",
+                        "observed": "SECTION A",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-36",
+                        "expected": "TYPICAL LIFTING DEVICE",
+                        "observed": "TYPICAL LIFTING DEVICE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-37",
+                        "expected": "CITY OF RALEIGH",
+                        "observed": "CITY OF RALEIGH",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-38",
+                        "expected": "STANDARD DETAIL",
+                        "observed": "STANDARD DETAIL",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-39",
+                        "expected": "REVISIONS",
+                        "observed": "REVISIONS",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-40",
+                        "expected": "DATE: 01/18/2025",
+                        "observed": "DATE: 01/18/2025",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-41",
+                        "expected": "NOT TO SCALE",
+                        "observed": "NOT TO SCALE",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-42",
+                        "expected": "MANHOLE FRAME AND",
+                        "observed": "MANHOLE FRAME AND",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-43",
+                        "expected": "WATERTIGHT COVER",
+                        "observed": "WATERTIGHT COVER",
+                        "held": false
+                      },
+                      {
+                        "id": "Raleigh_S26-44",
+                        "expected": "S-26",
+                        "observed": "S-26",
+                        "held": false
+                      }
+                    ],
+                    "categories": {
+                      "dimension_callout": {
+                        "expected": 4,
+                        "correct": 1
+                      },
+                      "weight": {
+                        "expected": 4,
+                        "correct": 4
+                      },
+                      "technical_note": {
+                        "expected": 11,
+                        "correct": 8
+                      },
+                      "other": {
+                        "expected": 2,
+                        "correct": 1
+                      },
+                      "view": {
+                        "expected": 5,
+                        "correct": 5
+                      },
+                      "dimension": {
+                        "expected": 10,
+                        "correct": 0
+                      },
+                      "reference": {
+                        "expected": 1,
+                        "correct": 1
+                      },
+                      "sheet_id": {
+                        "expected": 5,
+                        "correct": 5
+                      },
+                      "revision": {
+                        "expected": 1,
+                        "correct": 1
+                      },
+                      "scale": {
+                        "expected": 1,
+                        "correct": 1
+                      }
+                    }
+                  }
+                },
+                "actual_mounted_review_queries": [
+                  {
+                    "phrase": "FRAME 182 LBS",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [961, 134, 1133, 149] at 150 dpi: FRAME 182 LBS (PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None)\n  PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None: FRAME 182 LBS\n  INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None: FRAME 182 LBS",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                          "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                          "location": "PDF page 1 rendered pixels [961, 134, 1133, 149] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                        "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              961,
+                              134,
+                              1133,
+                              149
+                            ],
+                            "matched_pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                            "matched_text": "FRAME 182 LBS",
+                            "readings": [
+                              {
+                                "pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                                "text": "FRAME 182 LBS",
+                                "words": [
+                                  {
+                                    "text": "FRAME",
+                                    "bbox_px": [
+                                      961,
+                                      134,
+                                      1026,
+                                      149
+                                    ]
+                                  },
+                                  {
+                                    "text": "182",
+                                    "bbox_px": [
+                                      1044,
+                                      134,
+                                      1080,
+                                      149
+                                    ]
+                                  },
+                                  {
+                                    "text": "LBS",
+                                    "bbox_px": [
+                                      1097,
+                                      134,
+                                      1133,
+                                      149
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None",
+                                "text": "FRAME 182 LBS",
+                                "words": [
+                                  {
+                                    "text": "FRAME",
+                                    "bbox_px": [
+                                      958.0,
+                                      129.0,
+                                      1026.0,
+                                      152.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "182",
+                                    "bbox_px": [
+                                      1044.0,
+                                      129.0,
+                                      1085.0,
+                                      152.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "LBS",
+                                    "bbox_px": [
+                                      1094.0,
+                                      129.0,
+                                      1135.0,
+                                      152.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "fbda52bf1a3a49a6b5a2383f7a9d3068"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": false
+                  },
+                  {
+                    "phrase": "GASKET IN VERTICAL",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [811, 862, 1028, 878] at 150 dpi: GASKET IN VERTICAL (PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None)\n  PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None: GASKET IN VERTICAL\n  INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None: GASKET IN VERTICAL",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                          "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                          "location": "PDF page 1 rendered pixels [811, 862, 1028, 878] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                        "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              811,
+                              862,
+                              1028,
+                              878
+                            ],
+                            "matched_pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                            "matched_text": "GASKET IN VERTICAL",
+                            "readings": [
+                              {
+                                "pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                                "text": "GASKET IN VERTICAL",
+                                "words": [
+                                  {
+                                    "text": "GASKET",
+                                    "bbox_px": [
+                                      811,
+                                      862,
+                                      887,
+                                      878
+                                    ]
+                                  },
+                                  {
+                                    "text": "IN",
+                                    "bbox_px": [
+                                      903,
+                                      862,
+                                      919,
+                                      877
+                                    ]
+                                  },
+                                  {
+                                    "text": "VERTICAL",
+                                    "bbox_px": [
+                                      935,
+                                      862,
+                                      1028,
+                                      878
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None",
+                                "text": "GASKET IN VERTICAL",
+                                "words": [
+                                  {
+                                    "text": "GASKET",
+                                    "bbox_px": [
+                                      812.0,
+                                      856.0,
+                                      888.0,
+                                      882.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "IN",
+                                    "bbox_px": [
+                                      899.0,
+                                      856.0,
+                                      918.0,
+                                      882.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "VERTICAL",
+                                    "bbox_px": [
+                                      938.0,
+                                      856.0,
+                                      1026.0,
+                                      882.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "ec8af43455e340cea4545b844cbbc0a1"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": false
+                  },
+                  {
+                    "phrase": "NOT TO SCALE",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nPDF page 1 rendered pixels [1116, 1425, 1193, 1435] at 150 dpi: NOT TO SCALE (PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None)\n  PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None: NOT TO SCALE\n  INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None: NOT TO SCALE",
+                      "mode": "answered",
+                      "citations": [
+                        {
+                          "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                          "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                          "location": "PDF page 1 rendered pixels [1116, 1425, 1193, 1435] at 150 dpi",
+                          "source_type": "pdf_ocr_unverified",
+                          "authority": "support_only"
+                        }
+                      ],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                        "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "hits": [
+                          {
+                            "page_no": 1,
+                            "bbox_px": [
+                              1116,
+                              1425,
+                              1193,
+                              1435
+                            ],
+                            "matched_pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                            "matched_text": "NOT TO SCALE",
+                            "readings": [
+                              {
+                                "pass": "PDF_VECTOR_FULL_PAGE_TESSERACT pass 1 angle 0 PSM None",
+                                "text": "NOT TO SCALE",
+                                "words": [
+                                  {
+                                    "text": "NOT",
+                                    "bbox_px": [
+                                      1116,
+                                      1425,
+                                      1139,
+                                      1435
+                                    ]
+                                  },
+                                  {
+                                    "text": "TO",
+                                    "bbox_px": [
+                                      1143,
+                                      1425,
+                                      1155,
+                                      1435
+                                    ]
+                                  },
+                                  {
+                                    "text": "SCALE",
+                                    "bbox_px": [
+                                      1158,
+                                      1425,
+                                      1193,
+                                      1435
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "pass": "INDEPENDENT_RAPIDOCR pass 2 angle 0 PSM None",
+                                "text": "NOT TO SCALE",
+                                "words": [
+                                  {
+                                    "text": "NOT",
+                                    "bbox_px": [
+                                      1118.0,
+                                      1420.0,
+                                      1141.0,
+                                      1440.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "TO",
+                                    "bbox_px": [
+                                      1144.0,
+                                      1420.0,
+                                      1154.0,
+                                      1440.0
+                                    ]
+                                  },
+                                  {
+                                    "text": "SCALE",
+                                    "bbox_px": [
+                                      1161.0,
+                                      1420.0,
+                                      1194.0,
+                                      1440.0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "status": "OCR_REVIEW_ONLY",
+                            "coordinate_space": "rendered_page_pixels_top_left",
+                            "render_dpi": 150,
+                            "render_rgb_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+                            "render_width": 1275,
+                            "render_height": 1651
+                          }
+                        ],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "SOURCE_EVIDENCE_REVIEW",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "SOURCE_EVIDENCE_REVIEW",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "4800b1a794384add8da45aff547ff12a"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": true
+                  },
+                  {
+                    "phrase": "ZZZNOTINPROJECT",
+                    "result": {
+                      "answer": "Unverified OCR readings only. Inspect the original source before using any reading.\nNo exact matching observation in the stored passes. This does not prove the source lacks the text.",
+                      "mode": "refused",
+                      "citations": [],
+                      "supporting_only": true,
+                      "compliance_status": "OCR_REVIEW_ONLY",
+                      "raster_observation_review": {
+                        "status": "OCR_REVIEW_ONLY",
+                        "source_path": "/tmp/ev283/mounted/project_33ef20f7f892_pdf_Raleigh_S26/Raleigh_S26.pdf",
+                        "file_version_id": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                        "hits": [],
+                        "can_govern_truth": false,
+                        "quantity_approved": false
+                      },
+                      "output_classification": {
+                        "category": "UNRESOLVED",
+                        "stage_use_category": "UNRESOLVED_STAGE",
+                        "workflow_classification": "UNRESOLVED",
+                        "source_basis": "DIRECT_REVIEW_NOT_CERTIFIED",
+                        "stage": null,
+                        "stage_use": "Project role/stage must be confirmed before engineering use.",
+                        "quantity_use_basis": null,
+                        "assumptions": [],
+                        "unresolved": [],
+                        "can_govern_truth": false,
+                        "partial_categories": [],
+                        "model_output_is_authority": false,
+                        "source_lanes": {}
+                      },
+                      "trial_request_id": "e3e098ec3b7f48909820284b2d2535be"
+                    },
+                    "exact_phrase_in_primary_doc_blocks": false
+                  }
+                ],
+                "facts_count_unchanged_after_review": 6,
+                "ordinary_engineering_source_guard_preserved": true,
+                "offline_primary_lane_unmodified": true,
+                "view_and_dimension_semantics": "Separate existing review; not accepted as quantities or complete interpretation."
+              }
+            ]
+          },
+          "test_receipts": {
+            "passed": 18,
+            "skipped": 0,
+            "tests": [
+              "test_pdf_vector_full_page_review",
+              "test_pdf_independent_visual_candidate",
+              "test_raster_observation_review",
+              "test_pdf_routing",
+              "test_pdf_vector_evidence_capture",
+              "test_qualification_matrix_contract"
+            ],
+            "assertions": "Pure native unaffected; native mixed preserved; review unavailable held; actual mounted project_root query support-only; wrong page identity and changed live bytes refused; normal quantity request on partial PDF refused; raster regression."
+          },
+          "recovered_environment": {
+            "reason": "Cloud working storage reset; cloned exact committed branch and recovered original two source files, oracle files and batch from sole scorecard. No redo of source benchmark. Exact prior native/OCR text SHA and candidate full-line accuracy match actual before/after. Tesseract 5.5.0 language data exact prior fast hashes, RapidOCR pinned 3.10.1 and ONNX runtime1.32.0. Existing optional source-only worker; no distribution approval.",
+            "assets": {
+              "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+              "ara.traineddata": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729",
+              "PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+              "PP-OCRv6_det_small.onnx": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+              "ch_ppocr_mobile_v2.0_cls_mobile.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+            },
+            "publisher_asset_urls": {
+              "eng/ara": "https://github.com/tesseract-ocr/tessdata_fast",
+              "PP-OCRv6_det_small.onnx": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
+              "PP-OCRv6_rec_small.onnx": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
+              "ch_ppocr_mobile_v2.0_cls_mobile.onnx": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx"
+            }
+          },
+          "reproducibility": {
+            "scoring_script": "\"\"\"Score complete frozen source oracle against actual independently restored app review lanes.\"\"\"\nimport pathlib,json,hashlib,sqlite3,collections\nfrom types import SimpleNamespace\nfrom tools.run_successor_operation import score_literal_regions\nfrom src.infra.persistence.database_manager import DatabaseManager\nfrom src.application.services.mounted_chat_runtime import run_mounted_chat_query\nfrom src.application.services.engineering_boq_workflow import _source\nroot=pathlib.Path('/tmp/ev283');p=root/'mounted';prior=pathlib.Path('/tmp/ev282/corpus')\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nout=[]\nfor op in json.load(open(p/'operation-results.json')):\n f=op['file'];stem=pathlib.Path(f).stem;refpath=prior/(stem+'.oracle.json');ref=json.load(open(refpath));assert op['expected_sha256']==ref['source_sha256']==sha(prior/f) and op['archive_exact'] and op['independent_restore_exact']\n project=next(q for q in p.glob('project*'+stem) if not q.name.endswith('__original'));dbpath=next(project.rglob('*.sqlite3'))\n c=sqlite3.connect(dbpath.resolve().as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n text,meta=c.execute('select text_content,metadata_json from pdf_pages').fetchone();m=json.loads(meta);frame=m['pdf_independent_ocr_render']\n exact_hash=hashlib.sha256(text.encode()).hexdigest()\n # Exact native/primary persisted text identity from pre-correction observed baseline.\n old_hash={'Raleigh_S26':'60f5b9d11d5d7ff52dfd5e47fc74bea6275810481142c04f090d17ac22a1a01a','Edmonds_GU420':'f9fd5e98130345cbf07356293198f44ade1918ea8d7d0a9c65b5b413afca1ff1'}[stem]\n assert exact_hash==old_hash,(stem,exact_hash,old_hash)\n assert frame['source_sha256']==ref['source_sha256'] and frame['physical_page_no']==1\n pos={q['id']:q for q in ref['anchors']};W,H=ref['reference_dimensions'];lanes=[]\n primary=m.get('ocr_regions') or {}\n if primary.get('words'):lanes.append({'strategy':'PRIMARY','words':primary['words'],'width':primary['width'],'height':primary['height']})\n for q in m['ocr_candidates']['passes']:\n  if q.get('status')=='UNVERIFIED' and q.get('strategy') in ('PDF_VECTOR_FULL_PAGE_TESSERACT','INDEPENDENT_RAPIDOCR'):\n   assert q['authority']=='OCR_REVIEW_ONLY' and q['rgb_pixel_sha256']==frame['rgb_pixel_sha256']\n   lanes.append(q)\n scores={}\n for q in lanes:\n  words=[{**w,'text':w['text'].translate(str.maketrans({'—':'-','–':'-','−':'-'}))} for w in q['words']]\n  r=score_literal_regions(ref['anchors'],words,(q['width']/W,q['height']/H),typography_quotes=True,complete_scope=True)\n  cats=collections.defaultdict(lambda:{'expected':0,'correct':0})\n  for x in r['checks']:\n   cat=pos[x['id']]['family'];cats[cat]['expected']+=1;cats[cat]['correct']+=int(x['expected']==x['observed'] and not x['held'])\n  scores[q['strategy']]={**r,'categories':dict(cats)}\n text_blocks='\\n'.join(x[0] for x in c.execute('select text from doc_blocks order by id'))\n n_facts=c.execute('select count(*) from facts').fetchone()[0]\n c.close()\n # Exercise the actual mounted chat service using the independently restored\n # project, not a direct OCR function or a new synthetic source.\n db=DatabaseManager(str(project/'.serapeum'),project_id=project.name)\n try:\n  ctl=SimpleNamespace(active_project_id=project.name,db=db,orchestrator=None,job_manager=None,project_root=project)\n  queries=['FRAME 182 LBS','GASKET IN VERTICAL','NOT TO SCALE','ZZZNOTINPROJECT'] if 'Raleigh' in f else ['COVER SECTION','APPROVED EQUAL.','CLASS 35.','ZZZNOTINPROJECT']\n  reports=[]\n  for phrase in queries:\n   r=run_mounted_chat_query(ctl,f'Review OCR \"{phrase}\" in \"{f}\"')\n   if phrase=='ZZZNOTINPROJECT':assert r['mode']=='refused'\n   else:\n    assert r['mode']=='answered' and r['supporting_only'] and all(q['authority']=='support_only' for q in r['citations'])\n    hit=r['raster_observation_review'];assert not hit['can_govern_truth'] and hit['source_sha256']==ref['source_sha256']\n   reports.append({'phrase':phrase,'result':r,'exact_phrase_in_primary_doc_blocks':phrase in text_blocks})\n  try:_source(db,project.name,f,'pdf');raise AssertionError(\"PARTIAL source incorrectly accepted for engineering comparison\")\n  except ValueError as e:assert 'Incomplete native extraction' in str(e)\n  c2=db.execute('select count(*) from facts').fetchone()[0];assert c2==n_facts\n  result={'operation':op,'source_oracle_sha256':sha(refpath),'before_after_primary_sha256':exact_hash,\n          'frame':frame,'whole_review_lane_scores':scores,'actual_mounted_review_queries':reports,'facts_count_unchanged_after_review':n_facts,\n          'ordinary_engineering_source_guard_preserved':True,'offline_primary_lane_unmodified':True,\n          'view_and_dimension_semantics':'Separate existing review; not accepted as quantities or complete interpretation.'}\n  out.append(result)\n  print(f,[(k,v['correct'],v['expected'],v['precision_pct']) for k,v in scores.items()],[(v['phrase'],v['result']['mode'],v['exact_phrase_in_primary_doc_blocks']) for v in reports],n_facts,flush=True)\n finally:db.close_all_connections()\n(root/'result.json').write_text(json.dumps({'scope':'Exact restored source full-page OCR lanes and actual mounted support-only review query result; no candidate union, 95% not established. Prior primary hashes unchanged and engineering comparison still refuses partial PDF.','results':out},indent=2,ensure_ascii=False)+'\\n')\n",
+            "scoring_script_sha256": "86fa83a056adecab69e043531e94e99395249bd3a91e686fe55b7c0fd9e18e75",
+            "actual_restored_result_sha256": "63216ba22437176c40b9eb55b32108e309f5738cc0b47353614ec0b0ea739e36",
+            "source_batch_sha256": "e0b335bc0d0e181985e913143b4f02cb4ebcf34e6a5024412da7efdacbdfbbe3"
+          },
+          "next": "Complete engineering-meaningful drawing baseline for native vector and scanned/raster across remaining required classes; common OCR failure cases are fraction/dimension literals, glyph grouping and note completeness, not just backend availability. Use existing source dimension review and OCR lanes independently. No candidate union. Full-sheet precision/recall below target; evaluate bounded common recognition/geometry mechanism with independent complete categories. Then RVT/RFA, MPP and other format families; final independent unseen holdout remains mandatory."
         }
       }
     }
