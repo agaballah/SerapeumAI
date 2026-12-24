@@ -1,0 +1,396 @@
+{
+  "source_url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR25/S-27.pdf",
+  "source_sha256": "96810216991b6029cf1f3b6a5ebbd6c8ef5d20c311ba84f7963723115e5632b0",
+  "publisher": "City of Raleigh S-27, 2025 Autodesk Civil 3D 2023 PDF plot driver",
+  "page": 1,
+  "rotation": 0,
+  "display_image_72dpi": [
+    612,
+    792
+  ],
+  "display_to_pdf_points": 0.396,
+  "independent_render_sha256": "fadf9b33edab9554193f30e0223871ea98290a800399634217b5787830c0e912",
+  "scope": "Fresh independent file, same publisher and plot driver, all 19 finite paired-arrow printed dimensions on sheet, visually frozen before extraction. Includes mixed fractions, bare fractions, multi-digit denominators, and oblique marks. Not a different-publisher final holdout. All dimensions source review only; page NOT TO SCALE.",
+  "anchors": [
+    {
+      "id": 1,
+      "literal": "27 1/2\"",
+      "label_region_90dpi": [
+        369,
+        106,
+        460,
+        142
+      ],
+      "endpoint_90dpi": [
+        [
+          264,
+          124
+        ],
+        [
+          563,
+          124
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "literal": "26 1/4\"",
+      "label_region_90dpi": [
+        368,
+        145,
+        459,
+        182
+      ],
+      "endpoint_90dpi": [
+        [
+          280,
+          164
+        ],
+        [
+          548,
+          164
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "literal": "24 1/16\"",
+      "label_region_90dpi": [
+        365,
+        185,
+        460,
+        222
+      ],
+      "endpoint_90dpi": [
+        [
+          301,
+          204
+        ],
+        [
+          527,
+          204
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "literal": "24 1/2\"",
+      "label_region_90dpi": [
+        371,
+        284,
+        460,
+        320
+      ],
+      "endpoint_90dpi": [
+        [
+          297,
+          303
+        ],
+        [
+          530,
+          303
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "literal": "1 3/8\"",
+      "label_region_90dpi": [
+        132,
+        227,
+        206,
+        264
+      ],
+      "endpoint_90dpi": [
+        [
+          216,
+          230
+        ],
+        [
+          216,
+          255
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "literal": "7 1/2\"",
+      "label_region_90dpi": [
+        643,
+        273,
+        714,
+        309
+      ],
+      "endpoint_90dpi": [
+        [
+          678,
+          230
+        ],
+        [
+          678,
+          350
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "literal": "5/8\"",
+      "label_region_90dpi": [
+        119,
+        365,
+        162,
+        400
+      ],
+      "endpoint_90dpi": [
+        [
+          182,
+          335
+        ],
+        [
+          182,
+          351
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "literal": "28 3/16\"",
+      "label_region_90dpi": [
+        362,
+        364,
+        465,
+        400
+      ],
+      "endpoint_90dpi": [
+        [
+          282,
+          382
+        ],
+        [
+          546,
+          382
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "literal": "34\"",
+      "label_region_90dpi": [
+        386,
+        400,
+        438,
+        432
+      ],
+      "endpoint_90dpi": [
+        [
+          201,
+          415
+        ],
+        [
+          627,
+          415
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "literal": "5/8\"",
+      "label_region_90dpi": [
+        254,
+        544,
+        299,
+        580
+      ],
+      "endpoint_90dpi": [
+        [
+          270,
+          598
+        ],
+        [
+          289,
+          594
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "literal": "3 7/8\"",
+      "label_region_90dpi": [
+        394,
+        545,
+        468,
+        582
+      ],
+      "endpoint_90dpi": [
+        [
+          377,
+          562
+        ],
+        [
+          485,
+          562
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "literal": "5/16\"",
+      "label_region_90dpi": [
+        140,
+        634,
+        194,
+        670
+      ],
+      "endpoint_90dpi": [
+        [
+          203,
+          642
+        ],
+        [
+          203,
+          662
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "literal": "3/4\"",
+      "label_region_90dpi": [
+        141,
+        714,
+        183,
+        750
+      ],
+      "endpoint_90dpi": [
+        [
+          192,
+          706
+        ],
+        [
+          202,
+          723
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "literal": "9/16\"",
+      "label_region_90dpi": [
+        423,
+        639,
+        475,
+        674
+      ],
+      "endpoint_90dpi": [
+        [
+          429,
+          642
+        ],
+        [
+          429,
+          666
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "literal": "1 5/8\"",
+      "label_region_90dpi": [
+        530,
+        659,
+        601,
+        692
+      ],
+      "endpoint_90dpi": [
+        [
+          565,
+          642
+        ],
+        [
+          565,
+          710
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "literal": "26\"",
+      "label_region_90dpi": [
+        1077,
+        622,
+        1128,
+        655
+      ],
+      "endpoint_90dpi": [
+        [
+          923,
+          639
+        ],
+        [
+          1283,
+          639
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "literal": "1 3/8\"",
+      "label_region_90dpi": [
+        815,
+        705,
+        890,
+        742
+      ],
+      "endpoint_90dpi": [
+        [
+          908,
+          665
+        ],
+        [
+          908,
+          683
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "literal": "2 7/8\"",
+      "label_region_90dpi": [
+        1337,
+        663,
+        1413,
+        699
+      ],
+      "endpoint_90dpi": [
+        [
+          1375,
+          665
+        ],
+        [
+          1375,
+          701
+        ]
+      ]
+    },
+    {
+      "id": 19,
+      "literal": "1 1/4\"",
+      "label_region_90dpi": [
+        386,
+        1114,
+        452,
+        1145
+      ],
+      "endpoint_90dpi": [
+        [
+          385,
+          1155
+        ],
+        [
+          436,
+          1155
+        ]
+      ]
+    }
+  ]
+}

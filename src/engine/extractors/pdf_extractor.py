@@ -379,17 +379,16 @@ class UniversalPdfExtractor(BaseExtractor):
                     # outlined drawing labels. Their original source paths are
                     # captured above; the review OCR never enters native text.
                     path_count=raw_vector_manifest.get("counts",{}).get("paths",0)
-                    if (raw_vector_manifest.get("status")=="RAW_VECTOR_CAPTURED" and
-                            path_count>=400 and sum(c.isalnum() for c in native)<path_count/10):
-                        if outlined_review_pages>=4:
-                            outlined_review={"status":"HOLD","reason":"DOCUMENT_OUTLINED_REVIEW_BUDGET","authority":"OCR_REVIEW_ONLY"}
-                        else:
-                            from src.engine.extractors.pdf_outlined_dimension_review import from_capture
-                            outlined_review=from_capture(p_fitz,raw_vector_manifest,raw_records,ocr_language)
-                            outlined_review_pages+=1
+                    if raw_vector_manifest.get("status")=="RAW_VECTOR_CAPTURED" and path_count:
+                        sparse=path_count>=400 and sum(c.isalnum() for c in native)<path_count/10
+                        from src.engine.extractors.pdf_outlined_dimension_review import from_capture
+                        outlined_review=from_capture(p_fitz,raw_vector_manifest,raw_records,ocr_language,
+                            allow_notched=sparse,render_allowed=outlined_review_pages<4)
                         if outlined_review and outlined_review.get("status")!="NO_QUALIFIED_OUTLINED_SHAFT":
+                            outlined_review_pages+=1
                             outlined_dimension_holds.append({"page":i+1,"status":outlined_review.get("status"),
                                 "reason":"Outlined dimension labels remain source review candidates; native text not complete."})
+                        elif not sparse:outlined_review=None
                     records.extend(raw_records)
                     del raw_records
                     if raw_vector_manifest["status"] == "HOLD":

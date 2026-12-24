@@ -54,6 +54,8 @@ def _source_mark_candidate(meta):
     """
     words=meta["words"]
     text=meta["raw_text"]
+    normalized=text.replace("”",'"').replace("“",'"')
+    if normalized!=text and _IMPERIAL.fullmatch(normalized):return {"literal":normalized,"basis":"OCR_QUOTE_TYPOGRAPHY_REVIEW","authority":"OCR_REVIEW_ONLY","original_ocr":text}
     if _IMPERIAL.fullmatch(text):return {"literal":text,"basis":"UNCHANGED_OCR_EXPLICIT_DIMENSION","authority":"OCR_REVIEW_ONLY"}
     if len(words)!=3:return None
     first,mark,last=words
@@ -103,7 +105,7 @@ def _batch(crops,lang,timeout=35):
                 out[i].append({**word,"crop_bbox_px":[x-20,y-20,X-20,Y-20]})
         return out,hashlib.sha256(tsv.encode("utf-8")).hexdigest()
 
-def review(page,projected,lang):
+def review(page,projected,lang,allow_notched=True,render_allowed=True):
     from src.application.services.pdfium_dimension_relationships import discover_dimension_relationships
     f=projected.get("page_frame") or {};b=f.get("box")
     base={"schema":"outlined-dimension-review/v1","authority":"OCR_REVIEW_ONLY","can_govern_quantity":False,
@@ -115,11 +117,18 @@ def review(page,projected,lang):
         wr={"source_sha":projected["source_sha256"],"page_no":projected["page_no"],
             "page_frame":{"page_box":[0,0,w,h],"rotation_degrees":f["rotation"]},
             "coordinate_frame":"pdf_crop_top_left_unrotated","candidates":[]}
-        g=discover_dimension_relationships(projected,wr)
-        if g.get("status")!="SOURCE_RELATIONSHIPS_CAPTURED":return {**base,"status":"HOLD","reason":g.get("reason","GEOMETRY_HELD")}
-        valid=[r for r in g["relationships"] if r.get("geometry_class")=="PAINTED_NOTCHED_ARROW_SHAFT"
-               and r.get("distinct_arrow_geometry_pairs")==1 and all(r["extension_candidates"])]
-        if not valid:return {**base,"status":"NO_QUALIFIED_OUTLINED_SHAFT"}
+        from src.engine.extractors.pdf_base_stopped_dimensions import discover
+        base_stopped=discover(projected)
+        valid=[]
+        if allow_notched:
+            g=discover_dimension_relationships(projected,wr)
+            if g.get("status")!="SOURCE_RELATIONSHIPS_CAPTURED":return {**base,"status":"HOLD","reason":g.get("reason","GEOMETRY_HELD")}
+            valid=[r for r in g["relationships"] if r.get("geometry_class")=="PAINTED_NOTCHED_ARROW_SHAFT"
+                   and r.get("distinct_arrow_geometry_pairs")==1 and all(r["extension_candidates"])]
+        if not valid and not base_stopped:return {**base,"status":"NO_QUALIFIED_OUTLINED_SHAFT"}
+        if not render_allowed:return {**base,"status":"HOLD","reason":"DOCUMENT_OUTLINED_REVIEW_BUDGET","geometry_shafts":len(valid)+len(base_stopped)}
+        notched_count=len(valid)
+        valid+=base_stopped
         # No source scale is inferred. Pixel mapping uses exact render DPI.
         dpi=min(300,int(72*math.sqrt(MAX_RENDER_PIXELS/(w*h))))
         if dpi<225:return {**base,"status":"HOLD","reason":"OUTLINED_RENDER_BUDGET"}
@@ -134,6 +143,30 @@ def review(page,projected,lang):
             if .15<=box[2]-box[0]<=12 and .15<=box[3]-box[1]<=12:paths.append((q["source_occurrence"],box,_rectangular_glyph(pts,[v[1] for v in q["points"]])))
         crops=[];metadata=[]
         for i,r in enumerate(valid):
+            if i>=notched_count:
+                shaft={k:v for k,v in r.items() if k!="glyph_paths"}
+                selected=[]
+                for g in r["glyph_paths"]:
+                    x,y,X,Y=g["bbox"]
+                    corners=[_display_point(q,f) for q in ((x,y),(X,y),(X,Y),(x,Y))]
+                    bb=[min(q[0] for q in corners),min(q[1] for q in corners),max(q[0] for q in corners),max(q[1] for q in corners)]
+                    selected.append((g["source_occurrence"],bb,False))
+                bounds=[min(x[0] for _,x,_ in selected),min(x[1] for _,x,_ in selected),max(x[2] for _,x,_ in selected),max(x[3] for _,x,_ in selected)]
+                bounds=[max(0,math.floor(bounds[0]*scale)-2),max(0,math.floor(bounds[1]*scale)-2),min(im.width,math.ceil(bounds[2]*scale)+2),min(im.height,math.ceil(bounds[3]*scale)+2)]
+                if bounds[0]>=bounds[2] or bounds[1]>=bounds[3]:continue
+                crop=Image.new("RGB",(bounds[2]-bounds[0],bounds[3]-bounds[1]),"white")
+                for _,bb,_ in selected:
+                    patch=[max(bounds[0],math.floor(bb[0]*scale)-1),max(bounds[1],math.floor(bb[1]*scale)-1),min(bounds[2],math.ceil(bb[2]*scale)+1),min(bounds[3],math.ceil(bb[3]*scale)+1)]
+                    if patch[0]<patch[2] and patch[1]<patch[3]:crop.paste(im.crop(patch),(patch[0]-bounds[0],patch[1]-bounds[1]))
+                for angle in ((0,-90) if crop.height>crop.width else (0,)):
+                    c=crop.rotate(angle,expand=True) if angle else crop
+                    c=c.resize((2*c.width,2*c.height),Image.Resampling.BICUBIC)
+                    crops.append(c);metadata.append({"shaft_index":i,"side":None,"rotation_degrees":angle,"shaft":shaft,
+                        "source_bbox_px":bounds,"source_path_occurrences":[v for v,_,_ in selected],
+                        "glyph_paths":[{"source_occurrence":v,"filled_rectangle":False,"oriented_crop_bbox_px":_glyph_box(bb,bounds,scale,angle)} for v,bb,_ in selected],
+                        "crop_rgb_sha256":hashlib.sha256(c.tobytes()).hexdigest(),"crop_size":list(c.size),"presentation_scale":scale})
+                if len(crops)>MAX_CROPS:return {**base,"status":"HOLD","reason":"OUTLINED_CROP_BUDGET"}
+                continue
             a,z=[_display_point(x,f) for x in r["shaft"]["points"]];axis=0 if abs(a[1]-z[1])<.7 else 1
             lo,hi=sorted([a[axis],z[axis]]);span=hi-lo;mid=(lo+hi)/2;perp=(a[1-axis]+z[1-axis])/2
             arrows={str(x["source_occurrence"]) for pair in r["arrow_pairs"] for x in pair}
@@ -172,6 +205,9 @@ def review(page,projected,lang):
             meta.update(raw_text=" ".join(word["text"] for word in words),words=words)
             c=_source_mark_candidate(meta)
             if c:meta["structured_review_candidate"]=c
+        if base_stopped:
+            from src.engine.extractors.pdf_stroke_fraction_review import supplement
+            supplement(metadata,projected,im,scale,_batch,review_lang)
         # One explicit, consistent candidate across independent orientation/side
         # passes, or HOLD. Never union conflicting OCR values.
         decisions=[]
@@ -186,7 +222,7 @@ def review(page,projected,lang):
                 "tsv_sha256":receipt,"observations":metadata}
     except Exception as exc:return {**base,"status":"HOLD","reason":str(exc)[:180]}
 
-def from_capture(page,manifest,records,lang):
+def from_capture(page,manifest,records,lang,allow_notched=True,render_allowed=True):
     from src.engine.extractors.pdfium_vector_evidence import digest
     from src.application.services.pdfium_path_coordinates import project_verified_page
     if manifest.get("status")!="RAW_VECTOR_CAPTURED":return None
@@ -199,6 +235,8 @@ def from_capture(page,manifest,records,lang):
             if actual!=d["derivative_sha256"]:return {"status":"HOLD","reason":"OUTLINED_RAW_CHUNK_DIGEST","authority":"OCR_REVIEW_ONLY"}
             chunks.append(raw);hashes.append(actual)
         if digest(hashes)!=manifest["chunk_set_sha256"]:return {"status":"HOLD","reason":"OUTLINED_RAW_MANIFEST_DIGEST","authority":"OCR_REVIEW_ONLY"}
-        return review(page,project_verified_page({"status":"RAW_VECTOR_CAPTURED","manifest":manifest,"chunks":chunks}),lang)
+        if not allow_notched and not any(r.get("kind")=="path" and r.get("stroke") and r.get("fill_mode") and r.get("segment_count") in (3,4) for ch in chunks for r in ch["records"]):
+            return {"status":"NO_QUALIFIED_OUTLINED_SHAFT","authority":"OCR_REVIEW_ONLY","can_govern_quantity":False}
+        return review(page,project_verified_page({"status":"RAW_VECTOR_CAPTURED","manifest":manifest,"chunks":chunks}),lang,allow_notched,render_allowed)
     except (ValueError,KeyError,TypeError,AttributeError,RuntimeError) as exc:
         return {"status":"HOLD","reason":str(exc)[:180],"authority":"OCR_REVIEW_ONLY","can_govern_quantity":False}
