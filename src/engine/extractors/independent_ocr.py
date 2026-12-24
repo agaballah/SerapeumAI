@@ -55,6 +55,7 @@ def independent_image_candidate(image):
             table_asset=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET');table_fonts=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_FONTS')
             if table_asset:command += ['--table-arabic-asset',str(Path(table_asset).resolve())]
             if table_fonts:command += ['--table-font-dir',str(Path(table_fonts).resolve())]
+            if os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS')=='1':command += ['--dimension-rows']
             subprocess.run(command, cwd=workspace, env=reader_environment(sys.executable, workspace),
                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            timeout=60, check=True, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if os.name=='nt' else 0)
@@ -77,6 +78,13 @@ def independent_image_candidate(image):
             if 'table_review' in received:
                 from src.engine.extractors.raster_table_candidates import validate_table_receipt
                 validate_table_receipt(received['table_review'],image.width,image.height)
+            if 'dimension_row_review' in received:
+                dimension_review=received['dimension_row_review']
+                if dimension_review.get('status')=='UNAVAILABLE':
+                    if dimension_review.get('schema')!='dimension-row-review/v1' or dimension_review.get('authority')!='OCR_REVIEW_ONLY' or not isinstance(dimension_review.get('reason'),str):raise ValueError('Invalid dimension row failure receipt')
+                else:
+                    from src.engine.extractors.dimension_row_candidates import validate_dimension_rows
+                    validate_dimension_rows(dimension_review,image.width,image.height)
             return received
     except (OSError,ValueError,RuntimeError,TypeError,KeyError,AttributeError,subprocess.SubprocessError) as exc:
         return {**base,'reason':f'{type(exc).__name__}: {str(exc)[:180]}'}

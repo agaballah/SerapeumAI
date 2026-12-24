@@ -78,6 +78,12 @@
       "checkpoint": "EV218",
       "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_LINEAR_CANDIDATES.json",
       "summary": "Type-1 native source geometry, scale and orthogonal-axis candidates; Std501-1 12/12 and new same-publisher Std501-2 28/28 selected printed numeric occurrence group matches, 40/40 combined; actual source mount + exact independent restoration, baseline raw data unchanged. No authored display text, per-location precision or general qualification; explicit overrides, fonts and unknown extended objects remain. 16 native tests passed."
+    },
+    "local_real_scan_dimension_rows": {
+      "checkpoint": "EV220",
+      "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+      "expected": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
+      "summary": "Real Penndot embedded rotated scan: primary 3/22 selected closed-region labels, oriented independent English 15/22 (scoped precision 15/19). Genuine rotated MOMAH embedded scan: primary 0/18, tiled/line candidates partially improve, Arabic word layout unreliable. Source-only bounded dimension-row detector with local crop recognition and deterministic deskew/tick geometry: 10/10 and 15/16 development rows with no wrong emitted numeric candidate; frozen third 8/15 (53.33% recall; 8/9=88.89% precision). All three actual JPEG projects mounted/restored, original primary text/regions exact and zero facts. 14 targeted tests pass. General OCR still below threshold; no model authority."
     }
   },
   "operational_extension_routes": 31,
@@ -479,6 +485,12 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "distinct_scanned_source_challenge": {
+        "checkpoint": "EV220",
+        "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+        "expected": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
+        "summary": "Real Penndot embedded rotated scan: primary 3/22 selected closed-region labels, oriented independent English 15/22 (scoped precision 15/19). Genuine rotated MOMAH embedded scan: primary 0/18, tiled/line candidates partially improve, Arabic word layout unreliable. Source-only bounded dimension-row detector with local crop recognition and deterministic deskew/tick geometry: 10/10 and 15/16 development rows with no wrong emitted numeric candidate; frozen third 8/15 (53.33% recall; 8/9=88.89% precision). All three actual JPEG projects mounted/restored, original primary text/regions exact and zero facts. 14 targeted tests pass. General OCR still below threshold; no model authority."
       }
     },
     {
@@ -1616,6 +1628,12 @@
       "checkpoint": "EV219",
       "receipt": "benchmark/manifests/GENERAL_DGN_WSDOT_PRINT_RESULT.json",
       "summary": "Two genuinely different WSDOT public DGN drawings mounted and independently restored (8031 and 2485 records, zero unknown native graphical records; no type-33 dimensions). J-10.10-05 page 2 eight printed written dimensions match exact native text, including approximation glyph; two registration controls and six additional source-position checks, max 2.76 px at 90dpi. Native sheet reference transforms still unqualified, no generated-native dimension or general precision claim."
+    },
+    "real_scan_ocr_challenge": {
+      "checkpoint": "EV220",
+      "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+      "expected": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
+      "summary": "Real Penndot embedded rotated scan: primary 3/22 selected closed-region labels, oriented independent English 15/22 (scoped precision 15/19). Genuine rotated MOMAH embedded scan: primary 0/18, tiled/line candidates partially improve, Arabic word layout unreliable. Source-only bounded dimension-row detector with local crop recognition and deterministic deskew/tick geometry: 10/10 and 15/16 development rows with no wrong emitted numeric candidate; frozen third 8/15 (53.33% recall; 8/9=88.89% precision). All three actual JPEG projects mounted/restored, original primary text/regions exact and zero facts. 14 targeted tests pass. General OCR still below threshold; no model authority."
     }
   }
 }

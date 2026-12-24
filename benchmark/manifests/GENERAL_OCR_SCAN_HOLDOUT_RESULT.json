@@ -1,0 +1,7081 @@
+{
+  "scope": "Genuine embedded raster JPEGs from public official engineering source PDFs; selected closed source-label regions and distinct scanned numeric row field. No total page precision, no universal accuracy, no OCR opinion as fact. Penndot distinct source family; MOMAH different actual scanned document than earlier native-rendered controls. Numeric row source-only optional candidate, training/tuning on first two of three images, third pre-frozen after final geometry method.",
+  "expected_specs": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
+  "preexecution_expected_sha256": {
+    "penndot-expected.json": "c3962b72218a1ff61a5794593406e9f233bb006398a467cdb1545bf780156408",
+    "momah-expected.json": "81f779254a50552ba141d0769072245b73bd4cbf1ec78cd6df3386cff2544c03",
+    "momah-next-expected.json": "596e9240699c1925f6b50490f6f87d6c4f56128a8ded0667c455b92da1226211",
+    "momah-third-expected.json": "fe62df933e5f8af7da8864eda1cc7279a97e38fad6746aee8e9ad177881a1f5b"
+  },
+  "primary_and_candidate_probe_results": {
+    "penndot": {
+      "primary": {
+        "expected": 22,
+        "correct": 3,
+        "observed_regions": 5,
+        "scoped_recall": 0.13636363636363635,
+        "scoped_precision": 0.6,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "SECTION A-A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 322.05,
+                "y": 804.3,
+                "text": "SECTION"
+              },
+              {
+                "x": 367.05,
+                "y": 803.4,
+                "text": "A-A"
+              }
+            ]
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 314.25,
+                "y": 817.05,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 390.0,
+                "y": 817.05,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1189.6499999999999,
+                "y": 383.84999999999997,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1221.75,
+                "y": 383.84999999999997,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "DATE: 5",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1030.2,
+                "y": 883.05,
+                "text": "DATE:"
+              },
+              {
+                "x": 1099.95,
+                "y": 881.1,
+                "text": "5"
+              }
+            ]
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "SCALE: NTS.",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1350.75,
+                "y": 882.9,
+                "text": "SCALE:"
+              },
+              {
+                "x": 1399.5,
+                "y": 881.85,
+                "text": "NTS."
+              }
+            ]
+          }
+        ],
+        "seconds": 13.86
+      },
+      "oriented-tess": {
+        "expected": 22,
+        "correct": 2,
+        "observed_regions": 4,
+        "scoped_recall": 0.09090909090909091,
+        "scoped_precision": 0.5,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "PLAN VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 654.15,
+                "y": 241.5,
+                "text": "PLAN"
+              },
+              {
+                "x": 693.75,
+                "y": 241.5,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "TION B-",
+            "matched": false,
+            "observations": [
+              {
+                "x": 752.55,
+                "y": 827.6999999999999,
+                "text": "TION"
+              },
+              {
+                "x": 785.55,
+                "y": 828.0,
+                "text": "B-"
+              }
+            ]
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1189.6499999999999,
+                "y": 383.84999999999997,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1221.75,
+                "y": 383.84999999999997,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "|DWG. #: 1218",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1342.95,
+                "y": 836.85,
+                "text": "|DWG."
+              },
+              {
+                "x": 1373.25,
+                "y": 836.1,
+                "text": "#:"
+              },
+              {
+                "x": 1403.1,
+                "y": 836.4,
+                "text": "1218"
+              }
+            ]
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          }
+        ],
+        "seconds": 4.29
+      },
+      "original-rapid": {
+        "expected": 22,
+        "correct": 11,
+        "observed_regions": 14,
+        "scoped_recall": 0.5,
+        "scoped_precision": 0.7857142857142857,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "PLAN VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 654.4499999999999,
+                "y": 241.79999999999998,
+                "text": "PLAN"
+              },
+              {
+                "x": 694.35,
+                "y": 241.79999999999998,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "2",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1175.85,
+                "y": 174.29999999999998,
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "ELEVATION VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 665.6999999999999,
+                "y": 555.75,
+                "text": "ELEVATION"
+              },
+              {
+                "x": 723.75,
+                "y": 555.75,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "20'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 678.0,
+                "y": 528.4499999999999,
+                "text": "20'"
+              }
+            ]
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 316.2,
+                "y": 816.6,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 391.05,
+                "y": 817.5,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 734.85,
+                "y": 841.65,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 811.35,
+                "y": 841.65,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "10°R",
+            "matched": false,
+            "observations": [
+              {
+                "x": 270.75,
+                "y": 682.1999999999999,
+                "text": "10°R"
+              }
+            ]
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "1-03",
+            "matched": false,
+            "observations": [
+              {
+                "x": 277.95,
+                "y": 645.6,
+                "text": "1-03"
+              }
+            ]
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 334.95,
+                "y": 774.4499999999999,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 788.55,
+                "y": 787.05,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1190.85,
+                "y": 383.7,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1221.8999999999999,
+                "y": 383.7,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "D W G . # ： 1 2 1 8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1332.0,
+                "y": 837.75,
+                "text": "D"
+              },
+              {
+                "x": 1343.55,
+                "y": 837.75,
+                "text": "W"
+              },
+              {
+                "x": 1351.2,
+                "y": 837.75,
+                "text": "G"
+              },
+              {
+                "x": 1359.0,
+                "y": 837.75,
+                "text": "."
+              },
+              {
+                "x": 1373.55,
+                "y": 837.75,
+                "text": "#"
+              },
+              {
+                "x": 1379.25,
+                "y": 837.75,
+                "text": "："
+              },
+              {
+                "x": 1392.8999999999999,
+                "y": 837.75,
+                "text": "1"
+              },
+              {
+                "x": 1398.75,
+                "y": 837.75,
+                "text": "2"
+              },
+              {
+                "x": 1405.5,
+                "y": 837.75,
+                "text": "1"
+              },
+              {
+                "x": 1413.1499999999999,
+                "y": 837.75,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "DATE: 06/29/2015",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1031.1,
+                "y": 883.05,
+                "text": "DATE:"
+              },
+              {
+                "x": 1098.75,
+                "y": 881.85,
+                "text": "06/29/2015"
+              }
+            ]
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "SCALE: N.T.S.",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1353.3,
+                "y": 883.35,
+                "text": "SCALE:"
+              },
+              {
+                "x": 1401.45,
+                "y": 883.35,
+                "text": "N.T.S."
+              }
+            ]
+          }
+        ],
+        "seconds": null
+      },
+      "oriented-rapid": {
+        "expected": 22,
+        "correct": 15,
+        "observed_regions": 19,
+        "scoped_recall": 0.6818181818181818,
+        "scoped_precision": 0.7894736842105263,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "PLAN VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 654.4499999999999,
+                "y": 240.75,
+                "text": "PLAN"
+              },
+              {
+                "x": 694.5,
+                "y": 240.75,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "2'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1177.05,
+                "y": 173.1,
+                "text": "2'"
+              }
+            ]
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "ELEVATION VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 663.6,
+                "y": 554.25,
+                "text": "ELEVATION"
+              },
+              {
+                "x": 723.0,
+                "y": 554.25,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "20'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 678.15,
+                "y": 528.6,
+                "text": "20'"
+              }
+            ]
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "SECTION A-A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 322.2,
+                "y": 803.55,
+                "text": "SECTION"
+              },
+              {
+                "x": 367.65,
+                "y": 803.55,
+                "text": "A-A"
+              }
+            ]
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 315.3,
+                "y": 816.75,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 390.45,
+                "y": 816.75,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "SECTION B-B",
+            "matched": true,
+            "observations": [
+              {
+                "x": 741.75,
+                "y": 828.3,
+                "text": "SECTION"
+              },
+              {
+                "x": 787.35,
+                "y": 828.3,
+                "text": "B-B"
+              }
+            ]
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 733.9499999999999,
+                "y": 840.75,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 809.25,
+                "y": 840.75,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "10°R",
+            "matched": false,
+            "observations": [
+              {
+                "x": 271.65,
+                "y": 681.3,
+                "text": "10°R"
+              }
+            ]
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 335.4,
+                "y": 773.6999999999999,
+                "text": "8'"
+              }
+            ]
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "12",
+            "matched": false,
+            "observations": [
+              {
+                "x": 714.15,
+                "y": 657.6,
+                "text": "12"
+              }
+            ]
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "53",
+            "matched": false,
+            "observations": [
+              {
+                "x": 679.1999999999999,
+                "y": 685.35,
+                "text": "53"
+              }
+            ]
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "7",
+            "matched": false,
+            "observations": [
+              {
+                "x": 825.75,
+                "y": 763.9499999999999,
+                "text": "7"
+              }
+            ]
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 693.3,
+                "y": 786.9,
+                "text": "8'"
+              }
+            ]
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 790.35,
+                "y": 786.6,
+                "text": "8'"
+              }
+            ]
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1190.7,
+                "y": 383.4,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1222.6499999999999,
+                "y": 383.4,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "D W G . # ： 1 2 1 8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1332.0,
+                "y": 836.25,
+                "text": "D"
+              },
+              {
+                "x": 1341.0,
+                "y": 836.25,
+                "text": "W"
+              },
+              {
+                "x": 1352.25,
+                "y": 836.25,
+                "text": "G"
+              },
+              {
+                "x": 1359.1499999999999,
+                "y": 836.25,
+                "text": "."
+              },
+              {
+                "x": 1372.95,
+                "y": 836.25,
+                "text": "#"
+              },
+              {
+                "x": 1379.85,
+                "y": 836.25,
+                "text": "："
+              },
+              {
+                "x": 1391.1,
+                "y": 836.25,
+                "text": "1"
+              },
+              {
+                "x": 1399.35,
+                "y": 836.25,
+                "text": "2"
+              },
+              {
+                "x": 1405.8,
+                "y": 836.25,
+                "text": "1"
+              },
+              {
+                "x": 1412.25,
+                "y": 836.25,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "DATE:06/29/2015",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1076.85,
+                "y": 880.9499999999999,
+                "text": "DATE:06/29/2015"
+              }
+            ]
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "SCALE: N.T.S.",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1351.5,
+                "y": 882.0,
+                "text": "SCALE:"
+              },
+              {
+                "x": 1401.75,
+                "y": 882.0,
+                "text": "N.T.S."
+              }
+            ]
+          }
+        ],
+        "seconds": null
+      },
+      "tiled-rapid": {
+        "expected": 22,
+        "correct": 13,
+        "observed_regions": 17,
+        "scoped_recall": 0.5909090909090909,
+        "scoped_precision": 0.7647058823529411,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "PLAN VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 655.05,
+                "y": 240.45,
+                "text": "PLAN"
+              },
+              {
+                "x": 693.75,
+                "y": 240.45,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "2",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1175.3999999999999,
+                "y": 173.7,
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "ELEVATION VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 664.8,
+                "y": 554.1,
+                "text": "ELEVATION"
+              },
+              {
+                "x": 723.4499999999999,
+                "y": 554.1,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "20'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 677.1,
+                "y": 528.6,
+                "text": "20'"
+              }
+            ]
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "SECTION A-A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 322.8,
+                "y": 803.4,
+                "text": "SECTION"
+              },
+              {
+                "x": 368.25,
+                "y": 803.4,
+                "text": "A-A"
+              }
+            ]
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 314.55,
+                "y": 816.15,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 391.2,
+                "y": 816.3,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "SECTION B-B",
+            "matched": true,
+            "observations": [
+              {
+                "x": 741.0,
+                "y": 827.85,
+                "text": "SECTION"
+              },
+              {
+                "x": 786.15,
+                "y": 827.85,
+                "text": "B-B"
+              }
+            ]
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 733.8,
+                "y": 840.75,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 807.9,
+                "y": 840.75,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "10'R",
+            "matched": true,
+            "observations": [
+              {
+                "x": 271.2,
+                "y": 681.4499999999999,
+                "text": "10'R"
+              }
+            ]
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "1-03",
+            "matched": false,
+            "observations": [
+              {
+                "x": 279.0,
+                "y": 645.6,
+                "text": "1-03"
+              }
+            ]
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "5#",
+            "matched": false,
+            "observations": [
+              {
+                "x": 678.6,
+                "y": 684.75,
+                "text": "5#"
+              }
+            ]
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "7",
+            "matched": false,
+            "observations": [
+              {
+                "x": 828.0,
+                "y": 763.9499999999999,
+                "text": "7"
+              }
+            ]
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 786.9,
+                "y": 787.1999999999999,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1190.3999999999999,
+                "y": 383.84999999999997,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1222.2,
+                "y": 383.7,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "D W G . # ： 1 2 1 8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1332.0,
+                "y": 835.35,
+                "text": "D"
+              },
+              {
+                "x": 1342.2,
+                "y": 835.35,
+                "text": "W"
+              },
+              {
+                "x": 1351.6499999999999,
+                "y": 835.35,
+                "text": "G"
+              },
+              {
+                "x": 1358.1,
+                "y": 835.35,
+                "text": "."
+              },
+              {
+                "x": 1372.05,
+                "y": 835.5,
+                "text": "#"
+              },
+              {
+                "x": 1378.5,
+                "y": 835.65,
+                "text": "："
+              },
+              {
+                "x": 1392.45,
+                "y": 835.65,
+                "text": "1"
+              },
+              {
+                "x": 1398.8999999999999,
+                "y": 835.65,
+                "text": "2"
+              },
+              {
+                "x": 1405.95,
+                "y": 835.65,
+                "text": "1"
+              },
+              {
+                "x": 1413.6,
+                "y": 835.65,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "DATE: 06/29/2015",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1031.55,
+                "y": 881.1,
+                "text": "DATE:"
+              },
+              {
+                "x": 1100.3999999999999,
+                "y": 880.9499999999999,
+                "text": "06/29/2015"
+              }
+            ]
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "SCALE: N.T.S.",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1351.8,
+                "y": 881.55,
+                "text": "SCALE:"
+              },
+              {
+                "x": 1400.85,
+                "y": 881.55,
+                "text": "N.T.S."
+              }
+            ]
+          }
+        ],
+        "seconds": 27.220089632000054
+      },
+      "full-rapid": {
+        "expected": 22,
+        "correct": 13,
+        "observed_regions": 20,
+        "scoped_recall": 0.5909090909090909,
+        "scoped_precision": 0.65,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-view",
+            "box": [
+              635,
+              230,
+              717,
+              253
+            ],
+            "expected": "PLAN VIEW",
+            "kind": "label",
+            "observed": "PLAN VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 654.6,
+                "y": 240.45,
+                "text": "PLAN"
+              },
+              {
+                "x": 694.05,
+                "y": 240.45,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "plan-width",
+            "box": [
+              1160,
+              160,
+              1194,
+              188
+            ],
+            "expected": "2'",
+            "kind": "dimension",
+            "observed": "2",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1175.1,
+                "y": 173.1,
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "id": "elevation-view",
+            "box": [
+              622,
+              543,
+              749,
+              568
+            ],
+            "expected": "ELEVATION VIEW",
+            "kind": "label",
+            "observed": "ELEVATION VIEW",
+            "matched": true,
+            "observations": [
+              {
+                "x": 664.05,
+                "y": 553.5,
+                "text": "ELEVATION"
+              },
+              {
+                "x": 722.4,
+                "y": 553.5,
+                "text": "VIEW"
+              }
+            ]
+          },
+          {
+            "id": "elevation-length",
+            "box": [
+              658,
+              519,
+              698,
+              542
+            ],
+            "expected": "20'",
+            "kind": "dimension",
+            "observed": "20'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 677.85,
+                "y": 528.4499999999999,
+                "text": "20'"
+              }
+            ]
+          },
+          {
+            "id": "section-a",
+            "box": [
+              290,
+              794,
+              387,
+              812
+            ],
+            "expected": "SECTION A-A",
+            "kind": "label",
+            "observed": "SECTION A-A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 322.95,
+                "y": 803.6999999999999,
+                "text": "SECTION"
+              },
+              {
+                "x": 367.05,
+                "y": 803.6999999999999,
+                "text": "A-A"
+              }
+            ]
+          },
+          {
+            "id": "section-a-steel",
+            "box": [
+              257,
+              811,
+              418,
+              835
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 314.09999999999997,
+                "y": 816.6,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 389.25,
+                "y": 816.6,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-b",
+            "box": [
+              707,
+              817,
+              806,
+              835
+            ],
+            "expected": "SECTION B-B",
+            "kind": "label",
+            "observed": "SECTION B-B",
+            "matched": true,
+            "observations": [
+              {
+                "x": 740.6999999999999,
+                "y": 828.0,
+                "text": "SECTION"
+              },
+              {
+                "x": 785.55,
+                "y": 827.55,
+                "text": "B-B"
+              }
+            ]
+          },
+          {
+            "id": "section-b-steel",
+            "box": [
+              679,
+              835,
+              836,
+              858
+            ],
+            "expected": "REINFORCEMENT STEEL",
+            "kind": "label",
+            "observed": "REINFORCEMENT STEEL",
+            "matched": true,
+            "observations": [
+              {
+                "x": 733.8,
+                "y": 841.05,
+                "text": "REINFORCEMENT"
+              },
+              {
+                "x": 807.9,
+                "y": 841.05,
+                "text": "STEEL"
+              }
+            ]
+          },
+          {
+            "id": "section-a-radius",
+            "box": [
+              250,
+              669,
+              290,
+              694
+            ],
+            "expected": "10 R",
+            "kind": "numeric_label",
+            "observed": "10'R",
+            "matched": true,
+            "observations": [
+              {
+                "x": 271.34999999999997,
+                "y": 681.4499999999999,
+                "text": "10'R"
+              }
+            ]
+          },
+          {
+            "id": "section-a-height-fraction",
+            "box": [
+              254,
+              632,
+              304,
+              664
+            ],
+            "expected": "1-0 3/4",
+            "kind": "fraction",
+            "observed": "1-03",
+            "matched": false,
+            "observations": [
+              {
+                "x": 279.0,
+                "y": 645.6,
+                "text": "1-03"
+              }
+            ]
+          },
+          {
+            "id": "section-a-width",
+            "box": [
+              321,
+              759,
+              350,
+              786
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8'",
+            "matched": true,
+            "observations": [
+              {
+                "x": 335.55,
+                "y": 774.0,
+                "text": "8'"
+              }
+            ]
+          },
+          {
+            "id": "section-a-bottom-fraction",
+            "box": [
+              387,
+              753,
+              421,
+              788
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "78",
+            "matched": false,
+            "observations": [
+              {
+                "x": 401.25,
+                "y": 771.9,
+                "text": "78"
+              }
+            ]
+          },
+          {
+            "id": "section-b-upper-fraction",
+            "box": [
+              700,
+              644,
+              729,
+              670
+            ],
+            "expected": "1 1/2",
+            "kind": "fraction",
+            "observed": "12",
+            "matched": false,
+            "observations": [
+              {
+                "x": 712.65,
+                "y": 657.9,
+                "text": "12"
+              }
+            ]
+          },
+          {
+            "id": "section-b-side-fraction",
+            "box": [
+              661,
+              669,
+              698,
+              702
+            ],
+            "expected": "5 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-left-fraction",
+            "box": [
+              653,
+              753,
+              687,
+              787
+            ],
+            "expected": "6 3/4",
+            "kind": "fraction",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-b-lower-right-fraction",
+            "box": [
+              813,
+              750,
+              843,
+              781
+            ],
+            "expected": "7 3/8",
+            "kind": "fraction",
+            "observed": "7",
+            "matched": false,
+            "observations": [
+              {
+                "x": 825.15,
+                "y": 763.8,
+                "text": "7"
+              }
+            ]
+          },
+          {
+            "id": "section-b-left-width",
+            "box": [
+              682,
+              778,
+              703,
+              801
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8°",
+            "matched": false,
+            "observations": [
+              {
+                "x": 693.6,
+                "y": 786.9,
+                "text": "8°"
+              }
+            ]
+          },
+          {
+            "id": "section-b-right-width",
+            "box": [
+              780,
+              777,
+              803,
+              800
+            ],
+            "expected": "8",
+            "kind": "numeric_label",
+            "observed": "8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 788.4,
+                "y": 786.6,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "assembly-a",
+            "box": [
+              1159,
+              372,
+              1230,
+              398
+            ],
+            "expected": "ASSEMBLY A",
+            "kind": "label",
+            "observed": "ASSEMBLY A",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1191.0,
+                "y": 383.7,
+                "text": "ASSEMBLY"
+              },
+              {
+                "x": 1222.2,
+                "y": 383.7,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "id": "drawing-number",
+            "box": [
+              1323,
+              821,
+              1432,
+              856
+            ],
+            "expected": "DWG. #: 1218",
+            "kind": "label",
+            "observed": "D W G . # ： 1 2 1 8",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1332.3,
+                "y": 835.8,
+                "text": "D"
+              },
+              {
+                "x": 1342.8,
+                "y": 835.8,
+                "text": "W"
+              },
+              {
+                "x": 1350.6,
+                "y": 835.8,
+                "text": "G"
+              },
+              {
+                "x": 1358.3999999999999,
+                "y": 835.8,
+                "text": "."
+              },
+              {
+                "x": 1371.6,
+                "y": 835.8,
+                "text": "#"
+              },
+              {
+                "x": 1379.3999999999999,
+                "y": 835.8,
+                "text": "："
+              },
+              {
+                "x": 1392.0,
+                "y": 835.8,
+                "text": "1"
+              },
+              {
+                "x": 1398.45,
+                "y": 835.8,
+                "text": "2"
+              },
+              {
+                "x": 1405.5,
+                "y": 835.8,
+                "text": "1"
+              },
+              {
+                "x": 1413.45,
+                "y": 835.8,
+                "text": "8"
+              }
+            ]
+          },
+          {
+            "id": "drawing-date",
+            "box": [
+              1007,
+              867,
+              1182,
+              902
+            ],
+            "expected": "DATE: 06/29/2015",
+            "kind": "label",
+            "observed": "015 /2 / DA4",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1132.6499999999999,
+                "y": 880.65,
+                "text": "DA4"
+              },
+              {
+                "x": 1105.5,
+                "y": 880.8,
+                "text": "/"
+              },
+              {
+                "x": 1077.0,
+                "y": 880.9499999999999,
+                "text": "/2"
+              },
+              {
+                "x": 1020.0,
+                "y": 881.4,
+                "text": "015"
+              }
+            ]
+          },
+          {
+            "id": "drawing-scale",
+            "box": [
+              1324,
+              867,
+              1447,
+              902
+            ],
+            "expected": "SCALE: N.T.S.",
+            "kind": "label",
+            "observed": "SCALE: N.T.S.",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1351.35,
+                "y": 881.85,
+                "text": "SCALE:"
+              },
+              {
+                "x": 1401.45,
+                "y": 881.55,
+                "text": "N.T.S."
+              }
+            ]
+          }
+        ],
+        "seconds": 9.58
+      }
+    },
+    "momah": {
+      "primary": {
+        "expected": 18,
+        "correct": 0,
+        "observed_regions": 0,
+        "scoped_recall": 0.0,
+        "scoped_precision": null,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 1.76
+      },
+      "oriented-tess": {
+        "expected": 18,
+        "correct": 0,
+        "observed_regions": 0,
+        "scoped_recall": 0.0,
+        "scoped_precision": null,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 1.18
+      },
+      "original-rapid": {
+        "expected": 18,
+        "correct": 1,
+        "observed_regions": 3,
+        "scoped_recall": 0.05555555555555555,
+        "scoped_precision": 0.3333333333333333,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 939.0,
+                "y": 692.0,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "Libia",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1029.5,
+                "y": 725.5,
+                "text": "Libia"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "y T",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1140.5,
+                "y": 735.5,
+                "text": "y"
+              },
+              {
+                "x": 1120.0,
+                "y": 733.5,
+                "text": "T"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": null
+      },
+      "oriented-rapid": {
+        "expected": 18,
+        "correct": 2,
+        "observed_regions": 4,
+        "scoped_recall": 0.1111111111111111,
+        "scoped_precision": 0.5,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 938.5,
+                "y": 692.0,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1026.5,
+                "y": 691.5,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "ihia",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1035.5,
+                "y": 725.0,
+                "text": "ihia"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "L",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1115.5,
+                "y": 733.5,
+                "text": "L"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": null
+      },
+      "tiled-rapid": {
+        "expected": 18,
+        "correct": 11,
+        "observed_regions": 12,
+        "scoped_recall": 0.6111111111111112,
+        "scoped_precision": 0.9166666666666666,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 330.0,
+                "y": 574.75,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 353.25,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 381.0,
+                "y": 575.5,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 404.25,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.25,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 540.5,
+                "y": 576.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 568.0,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 939.75,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1027.25,
+                "y": 691.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1126.75,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1206.75,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "Lilia",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1029.5,
+                "y": 725.0,
+                "text": "Lilia"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 20.27306733100022
+      },
+      "full-rapid": {
+        "expected": 18,
+        "correct": 10,
+        "observed_regions": 11,
+        "scoped_recall": 0.5555555555555556,
+        "scoped_precision": 0.9090909090909091,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 354.0,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 380.25,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 403.75,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.25,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 539.75,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 568.0,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 939.75,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1027.0,
+                "y": 692.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1126.75,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1205.75,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "Libia",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1029.5,
+                "y": 724.5,
+                "text": "Libia"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 10.0
+      },
+      "tiled-arabic": {
+        "expected": 18,
+        "correct": 11,
+        "observed_regions": 15,
+        "scoped_recall": 0.6111111111111112,
+        "scoped_precision": 0.7333333333333333,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 328.75,
+                "y": 574.75,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 352.25,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 380.0,
+                "y": 575.5,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 403.25,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.25,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 539.5,
+                "y": 576.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 568.0,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 938.5,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1026.25,
+                "y": 691.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1125.5,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1205.5,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "ييي و ي يوي",
+            "matched": false,
+            "observations": [
+              {
+                "x": 967.75,
+                "y": 735.5,
+                "text": "ييي"
+              },
+              {
+                "x": 941.0,
+                "y": 735.25,
+                "text": "و"
+              },
+              {
+                "x": 934.0,
+                "y": 735.0,
+                "text": "ي"
+              },
+              {
+                "x": 910.25,
+                "y": 735.0,
+                "text": "يوي"
+              }
+            ]
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "ةقطنم",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1026.0,
+                "y": 724.75,
+                "text": "ةقطنم"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "رمم ةاشم",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1117.5,
+                "y": 733.75,
+                "text": "ةاشم"
+              },
+              {
+                "x": 1143.0,
+                "y": 735.0,
+                "text": "رمم"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "ةعارز و",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1215.5,
+                "y": 725.25,
+                "text": "ةعارز"
+              },
+              {
+                "x": 1231.5,
+                "y": 745.25,
+                "text": "و"
+              }
+            ]
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 15.331307682999977
+      },
+      "tiled-arabic-lines": {
+        "expected": 18,
+        "correct": 13,
+        "observed_regions": 15,
+        "scoped_recall": 0.7222222222222222,
+        "scoped_precision": 0.8666666666666667,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 329.5,
+                "y": 575.0,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 353.0,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 380.0,
+                "y": 575.75,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 403.75,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.25,
+                "y": 575.75,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 540.0,
+                "y": 576.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 567.75,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 938.75,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1026.5,
+                "y": 691.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1125.5,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1206.0,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "يويي و ييي",
+            "matched": false,
+            "observations": [
+              {
+                "x": 938.25,
+                "y": 735.5,
+                "text": "يويي و ييي"
+              }
+            ]
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "منطقة",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1026.75,
+                "y": 725.0,
+                "text": "منطقة"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "ممر مشاة",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1128.5,
+                "y": 734.5,
+                "text": "ممر مشاة"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "زراعة و مداخل",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1213.75,
+                "y": 725.5,
+                "text": "زراعة"
+              },
+              {
+                "x": 1212.25,
+                "y": 745.25,
+                "text": "و مداخل"
+              }
+            ]
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ]
+      },
+      "full-arabic": {
+        "expected": 18,
+        "correct": 10,
+        "observed_regions": 14,
+        "scoped_recall": 0.5555555555555556,
+        "scoped_precision": 0.7142857142857143,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 352.75,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 380.25,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 403.75,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.25,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 539.75,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 568.0,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 938.5,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1025.75,
+                "y": 692.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1125.5,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1205.75,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "ييي و وOوي",
+            "matched": false,
+            "observations": [
+              {
+                "x": 968.0,
+                "y": 735.75,
+                "text": "ييي"
+              },
+              {
+                "x": 942.0,
+                "y": 735.75,
+                "text": "و"
+              },
+              {
+                "x": 918.25,
+                "y": 735.75,
+                "text": "وOوي"
+              }
+            ]
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "ةقطنم",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1026.75,
+                "y": 724.5,
+                "text": "ةقطنم"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "رمم ةاشم",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1116.75,
+                "y": 733.5,
+                "text": "ةاشم"
+              },
+              {
+                "x": 1143.25,
+                "y": 735.25,
+                "text": "رمم"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "ةعارز و لخادم",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1213.75,
+                "y": 726.0,
+                "text": "ةعارز"
+              },
+              {
+                "x": 1208.25,
+                "y": 744.0,
+                "text": "لخادم"
+              },
+              {
+                "x": 1231.5,
+                "y": 745.5,
+                "text": "و"
+              }
+            ]
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ],
+        "seconds": 9.06
+      },
+      "full-arabic-lines": {
+        "expected": 18,
+        "correct": 12,
+        "observed_regions": 14,
+        "scoped_recall": 0.6666666666666666,
+        "scoped_precision": 0.8571428571428571,
+        "blank_false_positive": 0,
+        "anchors": [
+          {
+            "id": "plan-d1",
+            "box": [
+              319,
+              569,
+              340,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d2",
+            "box": [
+              343,
+              569,
+              365,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 352.5,
+                "y": 575.75,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d3",
+            "box": [
+              370,
+              569,
+              390,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 380.25,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d4",
+            "box": [
+              394,
+              569,
+              413,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 404.0,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d5",
+            "box": [
+              431,
+              569,
+              450,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d6",
+            "box": [
+              471,
+              569,
+              490,
+              589
+            ],
+            "expected": "3",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "plan-d7",
+            "box": [
+              506,
+              569,
+              526,
+              589
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 516.5,
+                "y": 576.25,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "plan-d8",
+            "box": [
+              530,
+              569,
+              550,
+              589
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 539.75,
+                "y": 576.25,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "plan-d9",
+            "box": [
+              556,
+              569,
+              579,
+              589
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 568.0,
+                "y": 575.25,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "plan-d10",
+            "box": [
+              581,
+              569,
+              604,
+              589
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "",
+            "matched": false,
+            "observations": []
+          },
+          {
+            "id": "section-d1",
+            "box": [
+              923,
+              680,
+              957,
+              703
+            ],
+            "expected": "2.4",
+            "kind": "number",
+            "observed": "2.4",
+            "matched": true,
+            "observations": [
+              {
+                "x": 938.5,
+                "y": 691.5,
+                "text": "2.4"
+              }
+            ]
+          },
+          {
+            "id": "section-d2",
+            "box": [
+              1014,
+              680,
+              1041,
+              703
+            ],
+            "expected": "1.1",
+            "kind": "number",
+            "observed": "1.1",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1026.25,
+                "y": 692.0,
+                "text": "1.1"
+              }
+            ]
+          },
+          {
+            "id": "section-d3",
+            "box": [
+              1109,
+              680,
+              1144,
+              703
+            ],
+            "expected": "3.0",
+            "kind": "number",
+            "observed": "3.0",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1125.5,
+                "y": 691.0,
+                "text": "3.0"
+              }
+            ]
+          },
+          {
+            "id": "section-d4",
+            "box": [
+              1194,
+              680,
+              1222,
+              703
+            ],
+            "expected": "0.5",
+            "kind": "number",
+            "observed": "0.5",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1205.5,
+                "y": 691.5,
+                "text": "0.5"
+              }
+            ]
+          },
+          {
+            "id": "parking",
+            "box": [
+              890,
+              721,
+              989,
+              751
+            ],
+            "expected": "مواقف المركبات",
+            "kind": "arabic",
+            "observed": "يوOو و ييي",
+            "matched": false,
+            "observations": [
+              {
+                "x": 938.0,
+                "y": 735.75,
+                "text": "يوOو و ييي"
+              }
+            ]
+          },
+          {
+            "id": "equipment",
+            "box": [
+              994,
+              717,
+              1057,
+              751
+            ],
+            "expected": "منطقة التجهيزات",
+            "kind": "arabic",
+            "observed": "منطقة",
+            "matched": false,
+            "observations": [
+              {
+                "x": 1027.0,
+                "y": 724.75,
+                "text": "منطقة"
+              }
+            ]
+          },
+          {
+            "id": "pedestrian",
+            "box": [
+              1101,
+              721,
+              1161,
+              749
+            ],
+            "expected": "ممر مشاة",
+            "kind": "arabic",
+            "observed": "ممر مشاة",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1128.75,
+                "y": 734.5,
+                "text": "ممر مشاة"
+              }
+            ]
+          },
+          {
+            "id": "planting",
+            "box": [
+              1193,
+              717,
+              1236,
+              751
+            ],
+            "expected": "زراعة ومداخل",
+            "kind": "arabic",
+            "observed": "زراعة و مداخل",
+            "matched": true,
+            "observations": [
+              {
+                "x": 1213.75,
+                "y": 726.0,
+                "text": "زراعة"
+              },
+              {
+                "x": 1212.0,
+                "y": 744.5,
+                "text": "و مداخل"
+              }
+            ]
+          },
+          {
+            "id": "blank-one",
+            "box": [
+              710,
+              824,
+              803,
+              895
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          },
+          {
+            "id": "blank-two",
+            "box": [
+              665,
+              610,
+              734,
+              680
+            ],
+            "expected": "",
+            "kind": "blank",
+            "observed": "",
+            "matched": true,
+            "observations": []
+          }
+        ]
+      }
+    }
+  },
+  "mounted_numeric_row_result": {
+    "scope": "Exact installed-source application mount and independent restore on three real embedded-JPEG scanned roadway drawings. First two development, third frozen scan same document. Source-only opt-in, OCR_REVIEW_ONLY, no accepted engineering facts. Per-row recall/precision, not whole-page or general accuracy.",
+    "results": [
+      {
+        "file": "momah-scanned-000.jpg",
+        "scope": "One selected numeric row, not all drawing text or general OCR",
+        "expected": 10,
+        "correct": 10,
+        "numeric_candidates_emitted": 10,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "checks": [
+          {
+            "expected": "0.5",
+            "oracle_center_x": 328,
+            "observed": [
+              "0.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1346.0,
+                584.0,
+                1367.0
+              ]
+            ]
+          },
+          {
+            "expected": "3.0",
+            "oracle_center_x": 353,
+            "observed": [
+              "3.0"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1319.0,
+                584.0,
+                1348.0
+              ]
+            ]
+          },
+          {
+            "expected": "1.1",
+            "oracle_center_x": 380,
+            "observed": [
+              "1.1"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1295.0,
+                584.0,
+                1316.0
+              ]
+            ]
+          },
+          {
+            "expected": "2.4",
+            "oracle_center_x": 404,
+            "observed": [
+              "2.4"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1268.0,
+                584.0,
+                1297.0
+              ]
+            ]
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 439,
+            "observed": [
+              "3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1232.0,
+                584.0,
+                1261.0
+              ]
+            ]
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 481,
+            "observed": [
+              "3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1192.0,
+                584.0,
+                1221.0
+              ]
+            ]
+          },
+          {
+            "expected": "2.4",
+            "oracle_center_x": 517,
+            "observed": [
+              "2.4"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1156.0,
+                584.0,
+                1185.0
+              ]
+            ]
+          },
+          {
+            "expected": "1.1",
+            "oracle_center_x": 540,
+            "observed": [
+              "1.1"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1137.0,
+                584.0,
+                1158.0
+              ]
+            ]
+          },
+          {
+            "expected": "3.0",
+            "oracle_center_x": 568,
+            "observed": [
+              "3.0"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1105.0,
+                584.0,
+                1134.0
+              ]
+            ]
+          },
+          {
+            "expected": "0.5",
+            "oracle_center_x": 590,
+            "observed": [
+              "0.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                572.0,
+                1086.0,
+                584.0,
+                1107.0
+              ]
+            ]
+          }
+        ],
+        "unassigned_candidates": [],
+        "row_id": 4,
+        "row_coverage": "DETECTED",
+        "all_detected_rows": 4,
+        "review_only_other_rows": 3,
+        "potential_other_numeric_rows": 0,
+        "holds": [
+          "ANGLE_0: ROW_OR_CELL_BUDGET_REACHED"
+        ],
+        "primary_unchanged": true,
+        "facts_created": 0,
+        "operation": {
+          "file": "momah-scanned-000.jpg",
+          "extension": ".jpg",
+          "expected_sha256": "2765c0a943e44a97137a8ce799a9db230c7a39bc89c8875c06a624ad4a89d392",
+          "benchmark_accuracy": null,
+          "extractor": "image-extractor-v1",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 1,
+          "persisted_counts": {
+            "pdf_pages": 1,
+            "doc_blocks": 1
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 1,
+            "recognized_word_regions": 56,
+            "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+          },
+          "holds": {
+            "partial": false,
+            "ocr_holds": []
+          },
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REVIEW_OR_PARTIAL",
+          "seconds": 47.54
+        }
+      },
+      {
+        "file": "momah-next-000.jpg",
+        "scope": "One selected numeric row, not all drawing text or general OCR",
+        "expected": 16,
+        "correct": 15,
+        "numeric_candidates_emitted": 15,
+        "precision_pct": 100.0,
+        "recall_pct": 93.75,
+        "checks": [
+          {
+            "expected": "0.5",
+            "oracle_center_x": 266,
+            "observed": [
+              "0.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                643.7625382789151,
+                254.5021342286866,
+                656.0527565114271,
+                275.666611807918
+              ]
+            ]
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 289,
+            "observed": [
+              "3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                644.0261618031828,
+                273.5003052626954,
+                656.4273794143338,
+                302.66401275098326
+              ]
+            ]
+          },
+          {
+            "expected": "2.5",
+            "oracle_center_x": 323,
+            "observed": [
+              "2.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                644.5117840847286,
+                308.496936114817,
+                656.9130016958795,
+                337.66064360310475
+              ]
+            ]
+          },
+          {
+            "expected": "1.6",
+            "oracle_center_x": 351,
+            "observed": [
+              "1.6"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                644.9280317546248,
+                338.4940482737783,
+                657.2182499871368,
+                359.65852585300973
+              ]
+            ]
+          },
+          {
+            "expected": "1",
+            "oracle_center_x": 367,
+            "observed": [
+              ""
+            ],
+            "matched": false,
+            "source_boxes": [
+              [
+                645.1777803565626,
+                356.4923155691551,
+                657.4679985890746,
+                377.6567931483865
+              ]
+            ]
+          },
+          {
+            "expected": "5.8",
+            "oracle_center_x": 412,
+            "observed": [
+              "5.8"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                645.7466521720876,
+                397.4883688530689,
+                658.1478697832385,
+                426.6520763413567
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 472,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                646.5791475118803,
+                457.48259317099155,
+                658.9803651230312,
+                486.64630065927935
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 514,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                647.161894249735,
+                499.47855019353744,
+                659.563111860886,
+                528.6422576818252
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 558,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                647.74464098759,
+                541.4745072160833,
+                660.1458585987409,
+                570.6382147043711
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 602,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                648.3551375701045,
+                585.4702717158932,
+                660.7563551812555,
+                614.6339792041811
+              ]
+            ]
+          },
+          {
+            "expected": "5.8",
+            "oracle_center_x": 660,
+            "observed": [
+              "5.8"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                649.1876329098972,
+                645.464496033816,
+                661.5888505210481,
+                674.6282035221037
+              ]
+            ]
+          },
+          {
+            "expected": "1",
+            "oracle_center_x": 707,
+            "observed": [
+              "1"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                649.8536291817312,
+                693.459875488154,
+                662.1438474142432,
+                714.6243530673855
+              ]
+            ]
+          },
+          {
+            "expected": "1.6",
+            "oracle_center_x": 723,
+            "observed": [
+              "1.6"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                650.103377783669,
+                711.4581427835308,
+                662.3935960161809,
+                732.6226203627623
+              ]
+            ]
+          },
+          {
+            "expected": "2.5",
+            "oracle_center_x": 750,
+            "observed": [
+              "2.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                650.4225009972562,
+                734.4559287720679,
+                662.8237186084071,
+                763.6196362603557
+              ]
+            ]
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 785,
+            "observed": [
+              "3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                650.9358731234616,
+                771.4523671014535,
+                663.3370907346126,
+                800.6160745897413
+              ]
+            ]
+          },
+          {
+            "expected": "0.5",
+            "oracle_center_x": 808,
+            "observed": [
+              "0.5"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                651.3104960263684,
+                798.4497680445187,
+                663.6007142588803,
+                819.6142456237502
+              ]
+            ]
+          }
+        ],
+        "unassigned_candidates": [],
+        "row_id": 5,
+        "row_coverage": "DETECTED",
+        "all_detected_rows": 9,
+        "review_only_other_rows": 8,
+        "potential_other_numeric_rows": 0,
+        "holds": [
+          "ANGLE_0: ROW_OR_CELL_BUDGET_REACHED"
+        ],
+        "primary_unchanged": true,
+        "facts_created": 0,
+        "operation": {
+          "file": "momah-next-000.jpg",
+          "extension": ".jpg",
+          "expected_sha256": "c6a5b510e1d8c987b0afe4f11a759714d4ce564c7b282327e4f41a36fb1883fc",
+          "benchmark_accuracy": null,
+          "extractor": "image-extractor-v1",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 1,
+          "persisted_counts": {
+            "pdf_pages": 1,
+            "doc_blocks": 1
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 1,
+            "recognized_word_regions": 5,
+            "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+          },
+          "holds": {
+            "partial": false,
+            "ocr_holds": []
+          },
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REVIEW_OR_PARTIAL",
+          "seconds": 48.64
+        }
+      },
+      {
+        "file": "momah-third-000.jpg",
+        "scope": "One selected numeric row, not all drawing text or general OCR",
+        "expected": 15,
+        "correct": 8,
+        "numeric_candidates_emitted": 9,
+        "precision_pct": 88.88888888888889,
+        "recall_pct": 53.333333333333336,
+        "checks": [
+          {
+            "expected": "0.5",
+            "oracle_center_x": 265,
+            "observed": [],
+            "matched": false,
+            "source_boxes": []
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 288,
+            "observed": [],
+            "matched": false,
+            "source_boxes": []
+          },
+          {
+            "expected": "2.5",
+            "oracle_center_x": 322,
+            "observed": [
+              "25"
+            ],
+            "matched": false,
+            "source_boxes": [
+              [
+                589.2714683574734,
+                1350.1153636039103,
+                601.4584906727166,
+                1379.192251005391
+              ]
+            ]
+          },
+          {
+            "expected": "1.6",
+            "oracle_center_x": 350,
+            "observed": [
+              "1.6"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                589.1229418704454,
+                1327.1158431766785,
+                601.2583027988962,
+                1348.1928973860786
+              ]
+            ]
+          },
+          {
+            "expected": "5.8",
+            "oracle_center_x": 397,
+            "observed": [
+              "5.8"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                588.7871428562951,
+                1275.1169274281544,
+                600.9741651715383,
+                1304.1938148296351
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 456,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                588.4125978020505,
+                1217.11813678557,
+                600.5996201172937,
+                1246.1950241870509
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 498,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                588.1349178480416,
+                1174.1190333781367,
+                600.3219401632848,
+                1203.1959207796174
+              ]
+            ]
+          },
+          {
+            "expected": "2",
+            "oracle_center_x": 533,
+            "observed": [
+              "2"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                587.9282723008722,
+                1142.1197006098141,
+                600.0894639227192,
+                1167.1966714152547
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 566,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                587.6957960603066,
+                1106.1204512454515,
+                599.8828183755498,
+                1135.1973386469322
+              ]
+            ]
+          },
+          {
+            "expected": "3.3",
+            "oracle_center_x": 609,
+            "observed": [
+              "3.3"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                587.4245737796468,
+                1064.1213269870282,
+                599.61159609489,
+                1093.1982143885089
+              ]
+            ]
+          },
+          {
+            "expected": "5.8",
+            "oracle_center_x": 669,
+            "observed": [
+              "5.8"
+            ],
+            "matched": true,
+            "source_boxes": [
+              [
+                587.0435710520532,
+                1005.1225571954337,
+                599.2305933672964,
+                1034.1994445969144
+              ]
+            ]
+          },
+          {
+            "expected": "1.6",
+            "oracle_center_x": 714,
+            "observed": [
+              "d8."
+            ],
+            "matched": false,
+            "source_boxes": [
+              [
+                586.7594334246952,
+                961.1234746389904,
+                598.8947943531462,
+                982.2005288483905
+              ]
+            ]
+          },
+          {
+            "expected": "2.5",
+            "oracle_center_x": 741,
+            "observed": [],
+            "matched": false,
+            "source_boxes": []
+          },
+          {
+            "expected": "3",
+            "oracle_center_x": 777,
+            "observed": [],
+            "matched": false,
+            "source_boxes": []
+          },
+          {
+            "expected": "0.5",
+            "oracle_center_x": 799,
+            "observed": [],
+            "matched": false,
+            "source_boxes": []
+          }
+        ],
+        "unassigned_candidates": [],
+        "row_id": 5,
+        "row_coverage": "PARTIAL",
+        "all_detected_rows": 8,
+        "review_only_other_rows": 7,
+        "potential_other_numeric_rows": 0,
+        "holds": [],
+        "primary_unchanged": true,
+        "facts_created": 0,
+        "operation": {
+          "file": "momah-third-000.jpg",
+          "extension": ".jpg",
+          "expected_sha256": "356fac62bf79f9527316d1c948d535e7a0d338d0cf22b678cd73e6e94c4060f5",
+          "benchmark_accuracy": null,
+          "extractor": "image-extractor-v1",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 1,
+          "persisted_counts": {
+            "pdf_pages": 1,
+            "doc_blocks": 1
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 1,
+            "recognized_word_regions": 71,
+            "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+          },
+          "holds": {
+            "partial": false,
+            "ocr_holds": []
+          },
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REVIEW_OR_PARTIAL",
+          "seconds": 40.15
+        }
+      }
+    ]
+  },
+  "regression": "14 focused source tests passed (no skips); original configured-language OCR text and word regions unchanged for all three independently restored actual images, no facts.",
+  "remaining": [
+    "OCR stacked fraction syntax/imperial unit marks on Penndot real scan remain below 95%; high-res alternatives did not consistently improve.",
+    "Arabic whole-label order and layout remain unqualified; line text can preserve RTL where individual word results are reversed. No Arabic word reconstruction or source truth promotion.",
+    "Same-document third scan captures incomplete row endpoints and one wrong numeric candidate; recall 8/15 (53.3%), scoped precision 8/9 (88.9%). Second 15/16 (93.75%) below gate; first 10/10 is tuned development result only.",
+    "Wrong-orientation and spurious rows preserved as content holds; no other row marked supported in these three actual scans. No installed Windows OCR qualification or global precision."
+  ]
+}

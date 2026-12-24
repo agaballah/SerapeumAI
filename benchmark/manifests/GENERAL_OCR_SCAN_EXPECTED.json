@@ -1,0 +1,565 @@
+{
+  "penndot-expected.json": {
+    "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/BOCM/BOCM_MTD_LAB/Publications/PUB_35/Temporary_Barrier/Interstate_Safety_Services/1218_NJ-SHAPE_TUBE%20AND%20KEY_32%20TEMP_2015-06-29_Apprd_Signed.pdf",
+    "pdf_sha256": "cd8b4403adac95240f9854d7c7c716f76327c41a36c05c2a64ad2dc4a608199f",
+    "page": 2,
+    "embedded_image_object": 3,
+    "image_sha256": "57ce6dd54fd8b58ce0399ca671383172ab8d9f932592ff727b985f94279c5412",
+    "image_size": [
+      3300,
+      5100
+    ],
+    "oracle_view": "90 degrees counterclockwise; 1530x990; region boxes defined on visually inspected landscape view before OCR. All source calculations use original pixel envelope.",
+    "scope": "Selected whole visible labels, critical numeric stacked fractions and dimensions. These are non-overlapping closed labeled regions, no whole-page precision claim. Fraction glyph regions score numerals and fraction order, units not scored where stroke is ambiguous.",
+    "anchors": [
+      {
+        "id": "plan-view",
+        "box": [
+          635,
+          230,
+          717,
+          253
+        ],
+        "expected": "PLAN VIEW",
+        "kind": "label"
+      },
+      {
+        "id": "plan-width",
+        "box": [
+          1160,
+          160,
+          1194,
+          188
+        ],
+        "expected": "2'",
+        "kind": "dimension"
+      },
+      {
+        "id": "elevation-view",
+        "box": [
+          622,
+          543,
+          749,
+          568
+        ],
+        "expected": "ELEVATION VIEW",
+        "kind": "label"
+      },
+      {
+        "id": "elevation-length",
+        "box": [
+          658,
+          519,
+          698,
+          542
+        ],
+        "expected": "20'",
+        "kind": "dimension"
+      },
+      {
+        "id": "section-a",
+        "box": [
+          290,
+          794,
+          387,
+          812
+        ],
+        "expected": "SECTION A-A",
+        "kind": "label"
+      },
+      {
+        "id": "section-a-steel",
+        "box": [
+          257,
+          811,
+          418,
+          835
+        ],
+        "expected": "REINFORCEMENT STEEL",
+        "kind": "label"
+      },
+      {
+        "id": "section-b",
+        "box": [
+          707,
+          817,
+          806,
+          835
+        ],
+        "expected": "SECTION B-B",
+        "kind": "label"
+      },
+      {
+        "id": "section-b-steel",
+        "box": [
+          679,
+          835,
+          836,
+          858
+        ],
+        "expected": "REINFORCEMENT STEEL",
+        "kind": "label"
+      },
+      {
+        "id": "section-a-radius",
+        "box": [
+          250,
+          669,
+          290,
+          694
+        ],
+        "expected": "10 R",
+        "kind": "numeric_label"
+      },
+      {
+        "id": "section-a-height-fraction",
+        "box": [
+          254,
+          632,
+          304,
+          664
+        ],
+        "expected": "1-0 3/4",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-a-width",
+        "box": [
+          321,
+          759,
+          350,
+          786
+        ],
+        "expected": "8",
+        "kind": "numeric_label"
+      },
+      {
+        "id": "section-a-bottom-fraction",
+        "box": [
+          387,
+          753,
+          421,
+          788
+        ],
+        "expected": "7 3/8",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-b-upper-fraction",
+        "box": [
+          700,
+          644,
+          729,
+          670
+        ],
+        "expected": "1 1/2",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-b-side-fraction",
+        "box": [
+          661,
+          669,
+          698,
+          702
+        ],
+        "expected": "5 3/4",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-b-lower-left-fraction",
+        "box": [
+          653,
+          753,
+          687,
+          787
+        ],
+        "expected": "6 3/4",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-b-lower-right-fraction",
+        "box": [
+          813,
+          750,
+          843,
+          781
+        ],
+        "expected": "7 3/8",
+        "kind": "fraction"
+      },
+      {
+        "id": "section-b-left-width",
+        "box": [
+          682,
+          778,
+          703,
+          801
+        ],
+        "expected": "8",
+        "kind": "numeric_label"
+      },
+      {
+        "id": "section-b-right-width",
+        "box": [
+          780,
+          777,
+          803,
+          800
+        ],
+        "expected": "8",
+        "kind": "numeric_label"
+      },
+      {
+        "id": "assembly-a",
+        "box": [
+          1159,
+          372,
+          1230,
+          398
+        ],
+        "expected": "ASSEMBLY A",
+        "kind": "label"
+      },
+      {
+        "id": "drawing-number",
+        "box": [
+          1323,
+          821,
+          1432,
+          856
+        ],
+        "expected": "DWG. #: 1218",
+        "kind": "label"
+      },
+      {
+        "id": "drawing-date",
+        "box": [
+          1007,
+          867,
+          1182,
+          902
+        ],
+        "expected": "DATE: 06/29/2015",
+        "kind": "label"
+      },
+      {
+        "id": "drawing-scale",
+        "box": [
+          1324,
+          867,
+          1447,
+          902
+        ],
+        "expected": "SCALE: N.T.S.",
+        "kind": "label"
+      }
+    ]
+  },
+  "momah-expected.json": {
+    "source_url": "https://i.momah.gov.sa/sites/default/files/2025-07/%D8%AA%D9%82%D8%B3%D9%8A%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A7%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9%20%D9%84%D9%83%D8%A7%D9%81%D8%A9%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%85%D8%A7%D9%84%D8%A7%D8%AA%20%D9%88%D8%B6%D9%88%D8%A7%D8%A8%D8%B7%20%D8%A7%D8%B9%D8%AA%D9%85%D8%A7%D8%AF%20%D9%85%D8%AE%D8%B7%D8%B7%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B2%D8%A6%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D9%81%D8%B1%D8%B2%20%D9%84%D9%84%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D9%8A%D8%A9.pdf",
+    "pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 11,
+    "embedded_image_object": 60,
+    "image_sha256": "2765c0a943e44a97137a8ce799a9db230c7a39bc89c8875c06a624ad4a89d392",
+    "image_size": [
+      1237,
+      1686
+    ],
+    "oracle_view": "90 degrees clockwise; 1686x1237; original scan mixed rotated drawing and upright letterhead; visually predeclared boxes",
+    "scope": "Different genuine official raster document, not rendered native PDF. Selected numeric and Arabic labels on rotated landscape drawing; precision within closed predeclared ROIs only, plus blank controls.",
+    "anchors": [
+      {
+        "id": "plan-d1",
+        "box": [
+          319,
+          569,
+          340,
+          589
+        ],
+        "expected": "0.5",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d2",
+        "box": [
+          343,
+          569,
+          365,
+          589
+        ],
+        "expected": "3.0",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d3",
+        "box": [
+          370,
+          569,
+          390,
+          589
+        ],
+        "expected": "1.1",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d4",
+        "box": [
+          394,
+          569,
+          413,
+          589
+        ],
+        "expected": "2.4",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d5",
+        "box": [
+          431,
+          569,
+          450,
+          589
+        ],
+        "expected": "3",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d6",
+        "box": [
+          471,
+          569,
+          490,
+          589
+        ],
+        "expected": "3",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d7",
+        "box": [
+          506,
+          569,
+          526,
+          589
+        ],
+        "expected": "2.4",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d8",
+        "box": [
+          530,
+          569,
+          550,
+          589
+        ],
+        "expected": "1.1",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d9",
+        "box": [
+          556,
+          569,
+          579,
+          589
+        ],
+        "expected": "3.0",
+        "kind": "number"
+      },
+      {
+        "id": "plan-d10",
+        "box": [
+          581,
+          569,
+          604,
+          589
+        ],
+        "expected": "0.5",
+        "kind": "number"
+      },
+      {
+        "id": "section-d1",
+        "box": [
+          923,
+          680,
+          957,
+          703
+        ],
+        "expected": "2.4",
+        "kind": "number"
+      },
+      {
+        "id": "section-d2",
+        "box": [
+          1014,
+          680,
+          1041,
+          703
+        ],
+        "expected": "1.1",
+        "kind": "number"
+      },
+      {
+        "id": "section-d3",
+        "box": [
+          1109,
+          680,
+          1144,
+          703
+        ],
+        "expected": "3.0",
+        "kind": "number"
+      },
+      {
+        "id": "section-d4",
+        "box": [
+          1194,
+          680,
+          1222,
+          703
+        ],
+        "expected": "0.5",
+        "kind": "number"
+      },
+      {
+        "id": "parking",
+        "box": [
+          890,
+          721,
+          989,
+          751
+        ],
+        "expected": "مواقف المركبات",
+        "kind": "arabic"
+      },
+      {
+        "id": "equipment",
+        "box": [
+          994,
+          717,
+          1057,
+          751
+        ],
+        "expected": "منطقة التجهيزات",
+        "kind": "arabic"
+      },
+      {
+        "id": "pedestrian",
+        "box": [
+          1101,
+          721,
+          1161,
+          749
+        ],
+        "expected": "ممر مشاة",
+        "kind": "arabic"
+      },
+      {
+        "id": "planting",
+        "box": [
+          1193,
+          717,
+          1236,
+          751
+        ],
+        "expected": "زراعة ومداخل",
+        "kind": "arabic"
+      },
+      {
+        "id": "blank-one",
+        "box": [
+          710,
+          824,
+          803,
+          895
+        ],
+        "expected": "",
+        "kind": "blank"
+      },
+      {
+        "id": "blank-two",
+        "box": [
+          665,
+          610,
+          734,
+          680
+        ],
+        "expected": "",
+        "kind": "blank"
+      }
+    ]
+  },
+  "momah-next-expected.json": {
+    "pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 12,
+    "embedded_image_object": 64,
+    "image_sha256": "c6a5b510e1d8c987b0afe4f11a759714d4ce564c7b282327e4f41a36fb1883fc",
+    "image_size": [
+      1248,
+      1697
+    ],
+    "orientation_for_oracle": "90 degrees counterclockwise",
+    "expected_row_region": [
+      250,
+      568,
+      820,
+      607
+    ],
+    "expected_ordered_values": [
+      "0.5",
+      "3",
+      "2.5",
+      "1.6",
+      "1",
+      "5.8",
+      "3.3",
+      "3.3",
+      "3.3",
+      "3.3",
+      "5.8",
+      "1",
+      "1.6",
+      "2.5",
+      "3",
+      "0.5"
+    ],
+    "scope": "Second distinct actual scan from same publisher document; opposite page orientation, numeric row visually transcribed before running new detector. No whole-page or distinct publisher precision claim."
+  },
+  "momah-third-expected.json": {
+    "pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 13,
+    "embedded_image_object": 68,
+    "image_sha256": "356fac62bf79f9527316d1c948d535e7a0d338d0cf22b678cd73e6e94c4060f5",
+    "image_size": [
+      1235,
+      1687
+    ],
+    "orientation_for_oracle": "90 degrees clockwise",
+    "expected_row_region": [
+      251,
+      568,
+      809,
+      604
+    ],
+    "expected_ordered_values": [
+      "0.5",
+      "3",
+      "2.5",
+      "1.6",
+      "5.8",
+      "3.3",
+      "3.3",
+      "2",
+      "3.3",
+      "3.3",
+      "5.8",
+      "1.6",
+      "2.5",
+      "3",
+      "0.5"
+    ],
+    "scope": "Third actual image in same official scan document; held out from geometric detector tuning; numeric row visually transcribed before execution. No cross-publisher general acceptance."
+  }
+}
