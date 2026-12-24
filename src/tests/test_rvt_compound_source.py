@@ -65,3 +65,56 @@ def test_category_discovery_and_copy_conflict_no_guess():
     assert x["categories"][0]["status"]=="UNRESOLVED"
     assert x["links"][0]["category_material"] is None
     assert len(x["categories"][0]["source_copies"])==2
+
+
+def test_zero_width_native_rows_retained_only_for_exact_host_provenance():
+    class Reader:
+        version=2024
+        def read_stream(self,stream):return gzip.compress(fixture())
+    def wall(id_):
+        return {"id":id_,"class_name":"Wall","fields":[{"name":"m_type_id","id":42},{"name":"m_wall_layers","len":1},{"name":"m_wall_type_confirmed","value":True}]}
+    elements=[{"id":7,"class_name":"Material","typed":{"name":"Glass"}},wall(1),wall(2)]
+    pr={"1":{"value_sources":[{"reader":"wall_type_layers","rule":"agreeing","parts":[{"element_id":42,"stream":"Partitions/1","offset":0}]}]}}
+    x=capture_compound_layers(Reader(),elements,pr,[1,2,7,42])
+    link,=x["links"]
+    assert link["element_id"]==1 and link["layer_count"]==2
+    assert link["reader_geometry_layer_count"]==1 and link["zero_width_source_rows"]==1
+    assert link["count_bridge"]=="READER_GEOMETRY_EXCLUDES_ZERO_WIDTH"
+    assert x["types"][0]["rows"][1]["width_feet"]==0
+
+
+@pytest.mark.parametrize("version",[2022,2024,2025,2026,2027])
+def test_exact_release_tag_and_stride(version):
+    from scripts.native_readers.rvt_compound_source import layout_for
+    h,tag,stride,wide=layout_for(version)
+    ident=struct.pack("<Q",42) if wide else struct.pack("<II",42,99)
+    def row(width,material,fn):
+        a=bytearray(stride)
+        if wide:
+            struct.pack_into("<dQQI",a,0,width,material,U64_MAX,fn)
+            if stride==41:struct.pack_into("<I",a,28,fn)
+        else:
+            struct.pack_into("<dI",a,0,width,fn)
+            struct.pack_into("<II",a,16,material,2**32-1)
+        return bytes(a)
+    b=h+ident+b"\x11"*30+tag+struct.pack("<I",2)+row(.5,7,1)+row(0,7,100)
+    v=parse_type(b,42,0,{7:"Glass"},{42,7},version)
+    assert v["record_stride_bytes"]==stride
+    assert v["revit_year"]==version and v["element_id_width_bytes"]==(8 if wide else 4)
+    assert [x["width_feet"] for x in v["rows"]]==[.5,0]
+    if version!=2024:
+        with pytest.raises(ValueError):parse_type(b,42,0,{7:"Glass"},{42,7},2024)
+    if stride==41:
+        broken=bytearray(b);struct.pack_into("<I",broken,len(b)-2*stride+28,3)
+        with pytest.raises(ValueError):parse_type(broken,42,0,{7:"Glass"},{42,7},version)
+
+
+def test_2026_and_2027_zero_width_secondary_field_999_retained():
+    from scripts.native_readers.rvt_compound_source import layout_for
+    for version in (2026,2027):
+        h,tag,stride,wide=layout_for(version)
+        a=bytearray(stride)
+        struct.pack_into("<dQQII",a,0,0.,7,U64_MAX,100,999)
+        b=h+struct.pack("<Q",42)+b"\x11"*30+tag+struct.pack("<I",1)+a
+        v=parse_type(b,42,0,{7:"Membrane"},{42,7},version)
+        assert v["rows"][0]["function_code"]==100 and v["rows"][0]["secondary_function_raw"]==999

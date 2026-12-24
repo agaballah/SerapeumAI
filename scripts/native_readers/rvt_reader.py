@@ -20,7 +20,7 @@ def main():
     with warnings.catch_warnings(record=True) as observed:
         warnings.simplefilter("always")
         derivative=f.write_ifc(mode="scaffold",allow_partial=False)
-        compound_supported=rvt.__version__=="0.31.0" and f.version==2024
+        compound_supported=rvt.__version__=="0.31.0" and f.version in (2022,2024,2025,2026,2027)
         diagnostics=json.loads(f.export_diagnostics_json(element_provenance=True) if compound_supported else f.export_diagnostics_json())
         provenance=diagnostics.get("decoded",{}).pop("element_provenance",{}) if compound_supported else {}
         elements=f.decoded_elements()
@@ -66,7 +66,7 @@ def main():
                     source_metadata["compound_layer_hold"]="Some native compound wall types/links remain unqualified"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
             source_metadata["compound_layer_hold"]=str(exc)[:200]
-    if compound_supported and saved and source.suffix.lower()==".rvt":
+    if compound_supported and f.version==2024 and saved and source.suffix.lower()==".rvt":
         try:
             site=capture_site_source(f,saved)
             if site is not None:

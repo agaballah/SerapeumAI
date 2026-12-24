@@ -12,7 +12,7 @@ import struct
 from pathlib import Path
 
 import olefile
-from scripts.native_readers.rvt_compound_source import capture_windows
+from scripts.native_readers.rvt_compound_source import capture_windows,layout_for
 from tools.benchmark_rvt_independent import material_names,material_metric,sha
 
 
@@ -59,16 +59,26 @@ def audit(work,oracle_path):
                 checked_categories+=1
             for t in rows:
                 offset=t["source_type_header_offset"];w=windows[offset]
-                assert struct.unpack_from("<Q",w,10)[0]==t["type_id"]
+                version=t.get("revit_year",2024)
+                header,tag,stride,wide=layout_for(version)
+                assert w[:10]==header and struct.unpack_from("<Q" if wide else "<I",w,10)[0]==t["type_id"]
                 assert receipt["stored_stream_sha256"]==t["stored_stream_sha256"]
                 start=t["source_count_offset"]-offset
                 span=w[start:start+t["source_span_bytes"]]
                 assert hashlib.sha256(span).hexdigest()==t["source_span_sha256"]
                 assert struct.unpack_from("<I",span)[0]==len(t["rows"])
                 for j,row in enumerate(t["rows"]):
-                    b=span[4+37*j:4+37*(j+1)]
+                    b=span[4+stride*j:4+stride*(j+1)]
                     assert b.hex()==row["bytes_hex"]
-                    width,mat,deck,fn=struct.unpack_from("<dQQI",b)
+                    if wide:
+                        width,mat,deck,fn=struct.unpack_from("<dQQI",b)
+                        if stride==41:assert struct.unpack_from("<I",b,28)[0]==row["secondary_function_raw"]
+                    else:
+                        width=struct.unpack_from("<d",b)[0]
+                        fn=struct.unpack_from("<I",b,8)[0]
+                        mat,deck=struct.unpack_from("<II",b,16)
+                        mat=2**64-1 if mat==2**32-1 else mat
+                        deck=2**64-1 if deck==2**32-1 else deck
                     assert width==row["width_feet"] and fn==row["function_code"]
                     assert (None if mat==2**64-1 else mat)==row["material_element_id"]
                     assert (None if deck==2**64-1 else deck)==row["deck_profile_element_id"]

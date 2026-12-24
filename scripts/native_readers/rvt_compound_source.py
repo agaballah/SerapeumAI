@@ -1,4 +1,4 @@
-"""Review-only native Revit 2024 wall compound types, not derivative quantities.
+"""Review-only version-framed native Revit compound types, not derivative quantities.
 
 The measured 2024 format and offsets follow the Apache-2.0 rvt-rs source
 (partition_compound_structure.rs, partition_names.rs, stream_layout.rs).
@@ -14,6 +14,18 @@ import zlib
 
 HEADER=bytes.fromhex("ffffffffd30201000000")
 TAG=bytes.fromhex("ffffffffa610")
+# Exact release-specific CellList / VerticalRegionsStructure tags and layer
+# layouts from Apache-2.0 rvt-rs 0.31.0; do not infer an unknown release.
+LAYOUTS={
+    2022:(0x028d,0x1003,29,False),
+    2024:(0x02d3,0x10a6,37,True),
+    2025:(0x02ef,0x110e,37,True),
+    2026:(0x02fd,0x1165,41,True),
+    2027:(0x0310,0x11ab,41,True),
+}
+def layout_for(version):
+    cell,tag,stride,wide=LAYOUTS[version]
+    return b"\xff"*4+struct.pack("<H",cell)+b"\x01\0\0\0", b"\xff"*4+struct.pack("<H",tag),stride,wide
 WINDOW=8192
 MAX_PARTITION_STORED=128*1024*1024
 MAX_PARTITION_INFLATED=512*1024*1024
@@ -81,13 +93,14 @@ def capture_windows(raw,offsets):
 CATEGORY_FRAME=b"\xff"*8+b"\x01\x00\x00\x00"+b"\xff"*8
 MAX_DISCOVERY_COPIES=4096
 
-def discover_type_and_category_frames(raw,wanted_types,categories):
+def discover_type_and_category_frames(raw,wanted_types,categories,version=2024):
     """Discover exact type and object-style frames in CRC-verified members.
 
     Preserve every candidate copy, including unset category values. Match
     across member boundaries; retain only small windows and the category spans.
     """
     if len(wanted_types)>MAX_TYPES or len(categories)>16:raise ValueError("Native discovery budget")
+    header,_,_,wide=layout_for(version)
     patterns={struct.pack("<q",cat)+CATEGORY_FRAME:cat for cat in categories}
     windows={};category_hits={};active=[];tail=b"";total=members=0
     for base,member in _verified_members(raw):
@@ -97,10 +110,10 @@ def discover_type_and_category_frames(raw,wanted_types,categories):
         active=[off for off in active if len(windows[off][1])<WINDOW]
         chunk=tail+member;base0=base-len(tail)
         pos=0
-        while wanted_types and (hit:=chunk.find(HEADER,pos))>=0:
-            pos=hit+len(HEADER)
+        while wanted_types and (hit:=chunk.find(header,pos))>=0:
+            pos=hit+len(header)
             if hit+18>len(chunk):continue
-            t=struct.unpack_from("<Q",chunk,hit+10)[0];off=base0+hit
+            t=struct.unpack_from("<Q" if wide else "<I",chunk,hit+10)[0];off=base0+hit
             if t not in wanted_types or off in windows:continue
             if len(windows)>=MAX_DISCOVERY_COPIES:raise ValueError("Native type copy budget exceeded")
             windows[off]=(t,bytearray(chunk[hit:hit+WINDOW]))
@@ -122,8 +135,8 @@ def discover_type_and_category_frames(raw,wanted_types,categories):
                                                 "inflated_bytes":total,"crc_verified_members":members}
 
 
-def _framing(data,at):
-    if data[at-6:at]==TAG:return "TYPE_TAG_2024"
+def _framing(data,at,tag=TAG,version=2024):
+    if data[at-6:at]==tag:return "TYPE_TAG_"+str(version)
     if data[at-4:at]!=b"\x00"*4:return None
     # Exact counted UTF-16 type-name frame, not arbitrary numeric scanning.
     for k in range(1,min(256,(at-8)//2)+1):
@@ -133,41 +146,56 @@ def _framing(data,at):
     return None
 
 
-def parse_type(window,type_id,offset,materials,declared):
-    if window[:10]!=HEADER or struct.unpack_from("<Q",window,10)[0]!=type_id:
+def parse_type(window,type_id,offset,materials,declared,version=2024):
+    header,tag,stride,wide=layout_for(version)
+    if window[:10]!=header or struct.unpack_from("<Q" if wide else "<I",window,10)[0]!=type_id:
         raise ValueError("Compound native type identity mismatch")
     data=window[18:]
-    nxt=data.find(HEADER)
+    nxt=data.find(header)
     if nxt>=0:data=data[:nxt]
     candidates=[]
     for at in range(6,len(data)-4):
         # Check the count first to avoid expensive name search on arbitrary bytes.
         n=struct.unpack_from("<I",data,at)[0]
-        if not 1<=n<=32 or at+4+n*37>len(data):continue
-        framing=_framing(data,at)
+        if not 1<=n<=32 or at+4+n*stride>len(data):continue
+        framing=_framing(data,at,tag,version)
         if not framing:continue
         rows=[]
         for j in range(n):
-            pos=at+4+j*37
-            width,mat,deck,fn=struct.unpack_from("<dQQI",data,pos)
+            pos=at+4+j*stride
+            if wide:
+                width,mat,deck,fn=struct.unpack_from("<dQQI",data,pos)
+                if stride==41:
+                    repeated_fn=struct.unpack_from("<I",data,pos+28)[0]
+                    # Fresh 2026/27 saved membrane rows use literal 999 in
+                    # this secondary field, unlike positive geometry rows.
+                    if repeated_fn!=fn and not (fn==100 and width==0 and repeated_fn==999):break
+            else:
+                width=struct.unpack_from("<d",data,pos)[0]
+                fn=struct.unpack_from("<I",data,pos+8)[0]
+                mat,deck=struct.unpack_from("<II",data,pos+16)
+                mat=U64_MAX if mat==2**32-1 else mat
+                deck=U64_MAX if deck==2**32-1 else deck
             if not (math.isfinite(width) and width<10 and (width>=.001 or (fn in (100,200) and width==0)) and
                     (mat in materials or mat==U64_MAX) and (deck in declared or deck==U64_MAX) and fn in (0,1,2,3,4,5,100,200)):break
             rows.append({"ordinal":j,"width_feet":width,"material_element_id":None if mat==U64_MAX else mat,
                          "material_name_reader_observation":materials.get(mat),
                          "material_resolution":"BY_CATEGORY_UNRESOLVED" if mat==U64_MAX else "NATIVE_MATERIAL_ID",
                          "deck_profile_element_id":None if deck==U64_MAX else deck,"function_code":fn,
-                         "inflated_offset":offset+18+pos,"bytes_hex":data[pos:pos+37].hex()})
+                         **({"secondary_function_raw":repeated_fn} if stride==41 else {}),
+                         "inflated_offset":offset+18+pos,"bytes_hex":data[pos:pos+stride].hex()})
         else:
-            span=data[at:at+4+n*37]
+            span=data[at:at+4+n*stride]
             candidates.append({"type_id":type_id,"source_type_header_offset":offset,"source_count_offset":offset+18+at,
-                               "source_span_sha256":_digest(span),"source_span_bytes":len(span),"framing":framing,"rows":rows})
+                               "source_span_sha256":_digest(span),"source_span_bytes":len(span),"framing":framing,"revit_year":version,"record_stride_bytes":stride,"element_id_width_bytes":8 if wide else 4,"rows":rows})
     # Distinct valid framed possibilities are ambiguous, even if the first matches.
     if len(candidates)!=1:raise ValueError("Compound layer frame absent or ambiguous")
     return candidates[0]
 
 
 def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=None):
-    if reader.version!=2024:return None
+    version=reader.version
+    if version not in LAYOUTS:return None
     declared=set(declared_ids)
     mats={e["id"]:e["typed"].get("name") for e in elements if e.get("class_name")=="Material" and isinstance(e.get("typed"),dict)}
     saved_class={row["id"]:row["class_name"] for row in (saved_rows or [])}
@@ -202,6 +230,7 @@ def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=N
     # or a category assignment; never infer from IFC or an unset category value.
     wanted={v[0] for v in elig.values()}
     category_ids={v[3] for v in elig.values() if v[3] in (-2000011,-2000032)}
+    category_scan_ids=category_ids if version==2024 else set()
     copies=collections.defaultdict(list);unread_copies=collections.defaultdict(int)
     category_copies=collections.defaultdict(list);receipts={};stream_holds={}
     streams=sorted(x for x in reader.stream_names() if x.startswith("Partitions/") and x[11:].isdigit()) if hasattr(reader,"stream_names") else sorted({s for v in type_sources.values() for s,_ in v})
@@ -210,12 +239,12 @@ def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=N
         try:
             raw=reader.read_stream(stream);total_stored+=len(raw)
             if total_stored>256*1024*1024:raise ValueError("Aggregate partition source budget exceeded")
-            windows,categories,receipt=discover_type_and_category_frames(raw,wanted,category_ids)
+            windows,categories,receipt=discover_type_and_category_frames(raw,wanted,category_scan_ids,version)
             receipts[stream]=receipt;total_inflated+=receipt["inflated_bytes"]
             if total_inflated>1024*1024*1024:raise ValueError("Aggregate partition inflated budget exceeded")
             for off,(t,window) in windows.items():
                 try:
-                    obj=parse_type(window,t,off,mats,declared)
+                    obj=parse_type(window,t,off,mats,declared,version)
                     copies[t].append({"use":REVIEW,"stream":stream,**obj,**receipt})
                 except (ValueError,struct.error):
                     unread_copies[t]+=1
@@ -246,7 +275,7 @@ def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=N
     for cat in category_ids:
         rows=category_copies[cat]
         values={x["material_id_raw"] for x in rows}
-        status="UNRESOLVED"
+        status="UNRESOLVED" if version==2024 else "SOURCE_CATEGORY_LAYOUT_UNQUALIFIED"
         if not stream_holds and rows and len(values)==1:
             val=next(iter(values))
             if val in mats and mats[val]:
@@ -261,13 +290,29 @@ def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=N
     links=[]
     for id_,(t,n,cls,category,thickness) in elig.items():
         obj=types.get(t)
-        if obj is None or len(obj["rows"])!=n:continue
+        if obj is None:continue
+        native_count=len(obj["rows"])
+        # rvt-rs 0.31 layer_bands_field filters width_feet > 0.0. The
+        # original type table may additionally contain explicit zero-width
+        # membrane/non-geometric rows. Preserve them, but only bridge this
+        # count discrepancy when the exact reader-selected native source is
+        # attributable to this host, or all discovered native copies agree
+        # and the host has a confirmed saved BasicWallType ID.
+        positive_count=sum(r["width_feet"]>0 for r in obj["rows"])
+        zero_width_bridge=(cls=="Wall" and native_count>n and positive_count==n
+                           and ((direct.get(id_)==(obj["stream"],obj["source_type_header_offset"])
+                                 and obj["selection"]=="READER_SELECTED_SOURCE")
+                                or (obj["selection"]=="ALL_DISCOVERED_TYPE_COPIES_AGREE"
+                                    and saved_class.get(t)=="BasicWallType")))
+        if native_count!=n and not zero_width_bridge:continue
         if cls=="Floor" and (not isinstance(thickness,(float,int)) or not math.isfinite(thickness) or abs(sum(r["width_feet"] for r in obj["rows"])-thickness)>1e-5):continue
         if obj["selection"]!="READER_SELECTED_SOURCE":
             expected_class="BasicWallType" if cls=="Wall" else "FloorAttributes"
             if saved_class.get(t)!=expected_class:continue
         cat=category_matches.get(category) if any(r["material_element_id"] is None for r in obj["rows"]) else None
-        links.append({"use":REVIEW,"element_id":id_,"type_id":t,"layer_count":n,"host_class":cls,"category_id":category,
+        links.append({"use":REVIEW,"element_id":id_,"type_id":t,"layer_count":native_count,"reader_geometry_layer_count":n,"positive_width_layer_count":positive_count,
+                      "zero_width_source_rows":native_count-positive_count,"count_bridge": "READER_GEOMETRY_EXCLUDES_ZERO_WIDTH" if zero_width_bridge else "EXACT_NATIVE_ROW_COUNT",
+                      "host_class":cls,"category_id":category,
                       "category_material":cat,
                       "link_evidence":"READER_VALUE_SOURCE" if direct.get(id_)==(obj["stream"],obj["source_type_header_offset"]) else "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT",
                       "stream":obj["stream"],"source_span_sha256":obj["source_span_sha256"]})
