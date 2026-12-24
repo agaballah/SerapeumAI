@@ -1,0 +1,1236 @@
+{
+  "checkpoint": "EV247",
+  "status": "OPEN",
+  "scope": "Native axis and prologue bbox/reference-list byte evidence, independent Revit IFC body and axis review, explicit roof parent-child decomposition identity. No joined geometry reconstruction, authority, or general RVT 95%.",
+  "publisher_url": "https://github.com/hemanth1986/rvt-holdout-models",
+  "publisher_commit": "b9499a43a9b7d20bdad6111babedc4affe47b095",
+  "reader": "rvt 0.31.0 source-only",
+  "source_layout": "https://github.com/DrunkOnJava/rvt-rs",
+  "source_distribution_sha256": "e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+  "results": [
+    {
+      "folder": "2022",
+      "source_sha256": "59216547964bf69855fb14260cd52fa41c2d0e2ffba63c96ec4ca33d2307788f",
+      "reference_sha256": "7d0a01d7258256977aa95726a07b48c971ff4d0fc01d2049e6e9129e5ba33be5",
+      "operation": {
+        "file": "rvt-holdout-2022.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "59216547964bf69855fb14260cd52fa41c2d0e2ffba63c96ec4ca33d2307788f",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 239,
+        "persisted_counts": {
+          "native_reader_records": 239
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "0b53170e3d2b35234013f5b2965e4c661a83f9decdfdb9245daf83c068ce7e44",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 2.95
+      },
+      "wall_count": 10,
+      "source_frames_verified": 10,
+      "source_bbox_reader_difference_count": 8,
+      "publisher_axis_available": 10,
+      "raw_axis_exact_untrimmed": 4,
+      "reader_box_axis_exact": 10,
+      "wall_body_extent_matches": 2,
+      "wall_body_volume_matches": 6,
+      "checks": [
+        {
+          "element_id": "587213",
+          "source_line_length_m": 11.999999999999998,
+          "source_bbox_run_m": 12.282575,
+          "reader_bbox_run_m": 12.282575,
+          "publisher_axis_length_m": 12.282575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              12.282575000000001,
+              0.28257499999999997,
+              3.000000000000002
+            ],
+            "volume_m3": 8.841972774362997,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              12.282575000000001,
+              0.282575,
+              3.0
+            ],
+            "volume_m3": 8.994633759363003,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587214",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 8.141287499999999,
+          "reader_bbox_run_m": 7.999999999999998,
+          "publisher_axis_length_m": 7.999999999999998,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.2825749999999996,
+              8.269874999999999,
+              2.9999999999999996
+            ],
+            "volume_m3": 6.151750163327954,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.28257500000000135,
+              8.0,
+              3.0
+            ],
+            "volume_m3": 6.151750163327938,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587215",
+          "source_line_length_m": 11.999999999999998,
+          "source_bbox_run_m": 12.141287499999999,
+          "reader_bbox_run_m": 11.999999999999998,
+          "publisher_axis_length_m": 11.999999999999998,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              12.269874999999997,
+              0.28257500000000313,
+              3.0
+            ],
+            "volume_m3": 9.542650163327997,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              12.0,
+              0.28257500000000046,
+              3.0
+            ],
+            "volume_m3": 9.54265016332802,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587216",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 7.999999999999999,
+          "reader_bbox_run_m": 7.717424999999999,
+          "publisher_axis_length_m": 7.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.28257499999999997,
+              8.257175,
+              3.0
+            ],
+            "volume_m3": 6.379890174788999,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.282575,
+              7.717425,
+              3.0
+            ],
+            "volume_m3": 6.227229189789001,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587217",
+          "source_line_length_m": 11.999999999999998,
+          "source_bbox_run_m": 12.282575,
+          "reader_bbox_run_m": 12.282575,
+          "publisher_axis_length_m": 12.282575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              12.282575000000001,
+              0.28257499999999997,
+              3.0000000000000027
+            ],
+            "volume_m3": 9.944559988538998,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              12.282575000000001,
+              0.282575,
+              3.0
+            ],
+            "volume_m3": 10.097220973539,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587218",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 8.141287499999999,
+          "reader_bbox_run_m": 7.999999999999998,
+          "publisher_axis_length_m": 7.999999999999998,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.282574999999996,
+              8.269874999999999,
+              3.0
+            ],
+            "volume_m3": 6.151750163327968,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.28257500000000135,
+              8.0,
+              3.0
+            ],
+            "volume_m3": 6.151750163327982,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587219",
+          "source_line_length_m": 11.999999999999998,
+          "source_bbox_run_m": 12.141287499999999,
+          "reader_bbox_run_m": 11.999999999999998,
+          "publisher_axis_length_m": 11.999999999999998,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              12.269874999999997,
+              0.28257500000000135,
+              3.0
+            ],
+            "volume_m3": 9.542650163327902,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              12.0,
+              0.28257500000000046,
+              3.0
+            ],
+            "volume_m3": 9.542650163327949,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587220",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 7.999999999999999,
+          "reader_bbox_run_m": 7.717424999999999,
+          "publisher_axis_length_m": 7.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.28257499999999997,
+              8.257175,
+              3.0
+            ],
+            "volume_m3": 6.379890174788998,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.282575,
+              7.717425,
+              3.0
+            ],
+            "volume_m3": 6.227229189789002,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587221",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 7.999999999999999,
+          "reader_bbox_run_m": 7.717424999999999,
+          "publisher_axis_length_m": 7.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.12064999999999948,
+              7.9777749999999985,
+              3.0
+            ],
+            "volume_m3": 2.3919897491579447,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.12064999999999948,
+              7.717425,
+              3.0
+            ],
+            "volume_m3": 2.3225544041579758,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587222",
+          "source_line_length_m": 5.999999999999999,
+          "source_bbox_run_m": 5.999999999999999,
+          "reader_bbox_run_m": 5.7983875,
+          "publisher_axis_length_m": 5.7983875000000005,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              5.944437500000001,
+              0.12064999999999948,
+              3.0000000000000004
+            ],
+            "volume_m3": 1.6669103160329795,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              5.798386999999999,
+              0.12064999999999992,
+              3.0
+            ],
+            "volume_m3": 1.6279586000579729,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        }
+      ]
+    },
+    {
+      "folder": "2022-office",
+      "source_sha256": "1b421b8b717a030acb5eef600191b62d1bcbc9eae2f095c4193e2ba78f2c639e",
+      "reference_sha256": "3a2057868fbdc10463ce4661ed78ce03b925e6b80cc614538feba48c89f9bb64",
+      "operation": {
+        "file": "rvt-holdout-office-2022.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "1b421b8b717a030acb5eef600191b62d1bcbc9eae2f095c4193e2ba78f2c639e",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 230,
+        "persisted_counts": {
+          "native_reader_records": 230
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "70c73dd01262ad33b8cc202e5cddf09eee857eafd079406d271960adb27e4e43",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 2.63
+      },
+      "wall_count": 9,
+      "source_frames_verified": 9,
+      "source_bbox_reader_difference_count": 5,
+      "publisher_axis_available": 9,
+      "raw_axis_exact_untrimmed": 4,
+      "reader_box_axis_exact": 6,
+      "wall_body_extent_matches": 1,
+      "wall_body_volume_matches": 7,
+      "checks": [
+        {
+          "element_id": "587212",
+          "source_line_length_m": 15.999999999999998,
+          "source_bbox_run_m": 16.282575,
+          "reader_bbox_run_m": 16.282575,
+          "publisher_axis_length_m": 16.282575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              16.282575,
+              0.282575,
+              3.5000000000000018
+            ],
+            "volume_m3": 14.192928673839498,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              16.282575,
+              0.282575,
+              3.5
+            ],
+            "volume_m3": 14.371033156339502,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587213",
+          "source_line_length_m": 5.999999999999999,
+          "source_bbox_run_m": 6.141287499999999,
+          "reader_bbox_run_m": 5.999999999999998,
+          "publisher_axis_length_m": 5.999999999999998,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.28257500000000135,
+              6.269874999999999,
+              3.5
+            ],
+            "volume_m3": 5.619050081664006,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.28257500000000135,
+              6.0,
+              3.5
+            ],
+            "volume_m3": 5.619050081664022,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587214",
+          "source_line_length_m": 9.0,
+          "source_bbox_run_m": 9.1412875,
+          "reader_bbox_run_m": 9.0,
+          "publisher_axis_length_m": 9.0,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              9.269874999999999,
+              0.2825749999999996,
+              3.5
+            ],
+            "volume_m3": 8.586087581663815,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              9.0,
+              0.2825749999999996,
+              3.5
+            ],
+            "volume_m3": 8.586087581663955,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587215",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 8.1412875,
+          "reader_bbox_run_m": 8.1412875,
+          "publisher_axis_length_m": 8.000000000000002,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.28257500000000224,
+              8.190500000000002,
+              3.4999999999999996
+            ],
+            "volume_m3": 7.282050163327851,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.28257533333333384,
+              8.0,
+              3.5
+            ],
+            "volume_m3": 7.282050163328011,
+            "representations": [
+              "Tessellation"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "587216",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 7.1412875,
+          "reader_bbox_run_m": 6.999999999999999,
+          "publisher_axis_length_m": 6.999999999999999,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              7.269875000000001,
+              0.28257500000000313,
+              3.5
+            ],
+            "volume_m3": 6.608062581664046,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              7.0,
+              0.28257500000000135,
+              3.5
+            ],
+            "volume_m3": 6.608062581664046,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587217",
+          "source_line_length_m": 13.999999999999998,
+          "source_bbox_run_m": 13.999999999999998,
+          "reader_bbox_run_m": 13.717425,
+          "publisher_axis_length_m": 13.717425,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.282575,
+              14.257174999999998,
+              3.5
+            ],
+            "volume_m3": 12.799734520304503,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.282575,
+              13.717424999999999,
+              3.5
+            ],
+            "volume_m3": 12.621630037804502,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "587218",
+          "source_line_length_m": 5.999999999999999,
+          "source_bbox_run_m": 5.999999999999999,
+          "reader_bbox_run_m": 5.999999999999999,
+          "publisher_axis_length_m": 5.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.12064999999999948,
+              5.847599999999999,
+              3.5
+            ],
+            "volume_m3": 1.9840620185329585,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.12064999999999948,
+              5.717424000000001,
+              3.5
+            ],
+            "volume_m3": 1.9435576450079945,
+            "representations": [
+              "Tessellation"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "587219",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 6.999999999999999,
+          "reader_bbox_run_m": 6.999999999999999,
+          "publisher_axis_length_m": 6.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              6.8476,
+              0.12064999999999948,
+              3.500000000000001
+            ],
+            "volume_m3": 2.406337018532999,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              6.717424000000001,
+              0.12064999999999948,
+              3.5
+            ],
+            "volume_m3": 2.3658326450079654,
+            "representations": [
+              "Tessellation"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "587220",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 6.999999999999999,
+          "reader_bbox_run_m": 6.717424999999999,
+          "publisher_axis_length_m": 6.717424999999999,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              6.9777749999999985,
+              0.12064999999999948,
+              3.500000000000001
+            ],
+            "volume_m3": 2.446840969783041,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              6.717425,
+              0.12065000000000126,
+              3.5
+            ],
+            "volume_m3": 2.3658330672830243,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": false,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        }
+      ]
+    },
+    {
+      "folder": "2024-office",
+      "source_sha256": "6f44f60f3997396f2058571fbabda766c8d71c7603c41710ad91f221a9280c7f",
+      "reference_sha256": "c022547c8803835c84dd1a033251771b2ddf09332b8ac9d8d598173ea13fe692",
+      "operation": {
+        "file": "rvt-holdout-office-2024.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "6f44f60f3997396f2058571fbabda766c8d71c7603c41710ad91f221a9280c7f",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 353,
+        "persisted_counts": {
+          "native_reader_records": 353
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "9aed7f81abca523d94a91a0d04b3647da0b619839bc1f23adc16803a7bcaec3d",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 10.17
+      },
+      "wall_count": 9,
+      "source_frames_verified": 9,
+      "source_bbox_reader_difference_count": 5,
+      "publisher_axis_available": 9,
+      "raw_axis_exact_untrimmed": 4,
+      "reader_box_axis_exact": 6,
+      "wall_body_extent_matches": 8,
+      "wall_body_volume_matches": 9,
+      "checks": [
+        {
+          "element_id": "1200193",
+          "source_line_length_m": 15.999999999999998,
+          "source_bbox_run_m": 16.352425,
+          "reader_bbox_run_m": 16.352425,
+          "publisher_axis_length_m": 16.352425,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              16.352425,
+              0.35242500000000004,
+              3.5000000000000036
+            ],
+            "volume_m3": 18.761170554101504,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              16.352426,
+              0.3524255,
+              3.5
+            ],
+            "volume_m3": 18.761170394799393,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "1200194",
+          "source_line_length_m": 5.999999999999999,
+          "source_bbox_run_m": 6.176212499999999,
+          "reader_bbox_run_m": 5.999999999999999,
+          "publisher_axis_length_m": 5.999999999999999,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.35242499999999666,
+              6.3397250000000005,
+              3.5
+            ],
+            "volume_m3": 7.171735522896117,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.35242600000000124,
+              6.339725,
+              3.5
+            ],
+            "volume_m3": 7.171746919138751,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "1200195",
+          "source_line_length_m": 9.0,
+          "source_bbox_run_m": 9.1762125,
+          "reader_bbox_run_m": 9.0,
+          "publisher_axis_length_m": 9.0,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              9.339725,
+              0.3524250000000011,
+              3.5
+            ],
+            "volume_m3": 10.872198022896027,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              9.339724999999998,
+              0.35242599999999946,
+              3.5
+            ],
+            "volume_m3": 10.87221685032217,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "1200196",
+          "source_line_length_m": 7.999999999999999,
+          "source_bbox_run_m": 8.1762125,
+          "reader_bbox_run_m": 8.1762125,
+          "publisher_axis_length_m": 7.999999999999999,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.35242499999999666,
+              8.260349999999999,
+              3.5
+            ],
+            "volume_m3": 9.40952104579197,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.35242599999999946,
+              8.260349999999999,
+              3.5
+            ],
+            "volume_m3": 9.40953396195158,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "1200197",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 7.176212499999999,
+          "reader_bbox_run_m": 6.999999999999999,
+          "publisher_axis_length_m": 6.999999999999999,
+          "source_line_axis_equal": true,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              7.339724999999999,
+              0.35242499999999666,
+              3.5
+            ],
+            "volume_m3": 8.405223022895907,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              7.339725,
+              0.35242600000000124,
+              3.5
+            ],
+            "volume_m3": 8.405236574672104,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "1200198",
+          "source_line_length_m": 13.999999999999998,
+          "source_bbox_run_m": 13.999999999999998,
+          "reader_bbox_run_m": 13.647575,
+          "publisher_axis_length_m": 13.647575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.352425,
+              14.327025,
+              3.5
+            ],
+            "volume_m3": 16.448136875250498,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.3524255,
+              14.327026,
+              3.5
+            ],
+            "volume_m3": 16.448137920963283,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        },
+        {
+          "element_id": "1200199",
+          "source_line_length_m": 5.999999999999999,
+          "source_bbox_run_m": 5.999999999999999,
+          "reader_bbox_run_m": 5.999999999999999,
+          "publisher_axis_length_m": 5.647575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              0.12700000000000156,
+              5.834900000000001,
+              3.5
+            ],
+            "volume_m3": 2.3179727948300375,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              0.12700000000000067,
+              5.8349,
+              3.5
+            ],
+            "volume_m3": 2.317972794830013,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "1200200",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 6.999999999999999,
+          "reader_bbox_run_m": 6.999999999999999,
+          "publisher_axis_length_m": 6.647575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": false,
+          "source_bbox_matches_reader": true,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              6.8349,
+              0.12699999999999978,
+              3.5
+            ],
+            "volume_m3": 2.762472794830006,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              6.947612,
+              0.12700000000000067,
+              3.5
+            ],
+            "volume_m3": 2.800048046705006,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": false,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": null
+        },
+        {
+          "element_id": "1200201",
+          "source_line_length_m": 6.999999999999999,
+          "source_bbox_run_m": 6.999999999999999,
+          "reader_bbox_run_m": 6.647575,
+          "publisher_axis_length_m": 6.647575,
+          "source_line_axis_equal": false,
+          "reader_bbox_axis_equal": true,
+          "source_bbox_matches_reader": false,
+          "expected_body": {
+            "bbox_axis_extents_m": [
+              7.022225,
+              0.12700000000000067,
+              3.5
+            ],
+            "volume_m3": 2.804105776080031,
+            "representations": [
+              "Curve3D",
+              "SweptSolid"
+            ]
+          },
+          "observed_body": {
+            "bbox_axis_extents_m": [
+              7.022224,
+              0.12700000000000067,
+              3.5
+            ],
+            "volume_m3": 2.804105331580012,
+            "representations": [
+              "SweptSolid"
+            ]
+          },
+          "bbox_match": true,
+          "volume_match": true,
+          "byte_spans_verified": 3,
+          "upstream_body_source": "partition_element_record_join_trimmed"
+        }
+      ],
+      "roof_decomposition_review": {
+        "tag": "1200226",
+        "publisher_parent": "IfcRoof, no representation",
+        "publisher_child": "IfcSlab ROOF, explicit IfcRelAggregates with same Tag",
+        "publisher_parent_globalid": "1c96trIuHAGwvKpB2bRk_r",
+        "publisher_child_globalid": "1c96trIuHAGwvKpBAbRk_r",
+        "derivative": "IfcRoof tessellation direct body",
+        "expected": {
+          "bbox_axis_extents_m": [
+            15.999999999999998,
+            13.999999999999998,
+            0.22860000000000014
+          ],
+          "volume_m3": 34.74719999999999,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            16.0,
+            14.0,
+            0.22860000000000014
+          ],
+          "volume_m3": 34.74720000000002,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "geometry_match": true,
+        "class_difference_retained": true
+      }
+    }
+  ],
+  "remaining": "Narrow 2015\u20132023 axis-aligned wall body uses reader fallback joined-box trimming; layered joined geometry not reconstructed. 2024 office roof body is not absent: same Tag and parent-child relationship, shape exact, IFC class difference retained. Actual body and materials general acceptance remains open.",
+  "tests": {
+    "passed": 3,
+    "skipped": 0
+  },
+  "root_cause": "Pinned upstream partition_schema_mvp/walls.rs explicitly refuses centred body path for narrow 2015\u20132023 axis-aligned walls (narrow && along_a_model_axis), retaining record-box join trimming. Actual 2022 8/10 source box extents differ from substituted reader box. Native bounded straight line and prologue box/list distinct; published IFC Axis frequently trimmed and source line not equivalent. Actual 2024 office roof parent/child geometry exact, not a missing body, preserve class distinction."
+}

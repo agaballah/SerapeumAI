@@ -179,7 +179,7 @@ def stage(destination,source_bundle,receipt,cache):
                 if z.getinfo(n).file_size>32*1024*1024:raise ValueError("MPXJ source member too large")
                 out.writestr("mpp/upstream/"+n,z.read(n))
         out.write(cache/m["jdk_source"]["filename"],"java/"+m["jdk_source"]["filename"])
-        for name in ("scripts/stage_rvt_mpp_trial_readers.py","scripts/native_readers/rvt_reader.py","scripts/native_readers/rvt_source_metadata.py","scripts/native_readers/rvt_compound_source.py","scripts/native_readers/rvt_site_source.py","scripts/native_readers/mpp/MppReader.java","scripts/native_readers/mpp/pom.xml"):
+        for name in ("scripts/stage_rvt_mpp_trial_readers.py","scripts/native_readers/rvt_reader.py","scripts/native_readers/rvt_source_metadata.py","scripts/native_readers/rvt_compound_source.py","scripts/native_readers/rvt_site_source.py","scripts/native_readers/rvt_wall_frame_source.py","scripts/native_readers/mpp/MppReader.java","scripts/native_readers/mpp/pom.xml"):
             out.write(ROOT/name,"serapeum/"+name)
     result={"scope":"Verified build inputs and staged candidate inventory; no independent legal clearance or installed product result",
             "rvt_version":r["version"],"mpp_version":m["mpxj_version"],"jdk_release":(mpp_dest/"runtime/release").read_text(),

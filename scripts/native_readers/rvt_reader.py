@@ -8,6 +8,7 @@ from pathlib import Path
 import rvt
 from rvt_compound_source import capture_compound_layers
 from rvt_site_source import capture_site_source
+from rvt_wall_frame_source import capture_wall_frames
 from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory
 
 def main():
@@ -21,7 +22,7 @@ def main():
         warnings.simplefilter("always")
         derivative=f.write_ifc(mode="scaffold",allow_partial=False)
         compound_supported=rvt.__version__=="0.31.0" and f.version in (2022,2024,2025,2026,2027)
-        diagnostics=json.loads(f.export_diagnostics_json(element_provenance=True) if compound_supported else f.export_diagnostics_json())
+        diagnostics=json.loads(f.export_diagnostics_json(element_provenance=True,export_decisions=True) if compound_supported else f.export_diagnostics_json())
         provenance=diagnostics.get("decoded",{}).pop("element_provenance",{}) if compound_supported else {}
         elements=f.decoded_elements()
     if len(derivative.encode("utf-8"))>256*1024*1024:
@@ -66,6 +67,14 @@ def main():
                     source_metadata["compound_layer_hold"]="Some native compound wall types/links remain unqualified"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
             source_metadata["compound_layer_hold"]=str(exc)[:200]
+    if compound_supported and f.version in (2022,2024) and source.suffix.lower()==".rvt":
+        try:
+            geometry=capture_wall_frames(f,elements[:50000],provenance.get("elements",{}),f.declared_element_ids())
+            if geometry is not None:
+                source_metadata["wall_frame_inventory"]=geometry
+                if geometry["holds"]:source_metadata["wall_frame_hold"]="Some source wall axis/box records remain unqualified"
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError,struct.error,zlib.error) as exc:
+            source_metadata["wall_frame_hold"]=str(exc)[:200]
     if compound_supported and f.version==2024 and saved and source.suffix.lower()==".rvt":
         try:
             site=capture_site_source(f,saved)
