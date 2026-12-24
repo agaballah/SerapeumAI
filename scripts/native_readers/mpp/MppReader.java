@@ -303,14 +303,14 @@ public class MppReader {
         Map.entry("start",new int[]{20,4,19}),Map.entry("finish",new int[]{21,4,19}),
         Map.entry("cost",new int[]{26,8,101}),Map.entry("actual_cost",new int[]{28,8,101}),
         Map.entry("remaining_cost",new int[]{29,8,101}));
-    static Map<Integer,Map<String,Object>> assignmentMap(byte[] m) {
-        if(m.length%28!=0)throw new IllegalArgumentException("Malformed assignment field map");
+    static Map<Integer,Map<String,Object>> sourceFixedMap(byte[] m,int fieldBase,Map<String,int[]> specifications) {
+        if(m.length%28!=0)throw new IllegalArgumentException("Malformed source fixed field map");
         Map<Integer,Map<String,Object>> result=new HashMap<>();int prior=0,block=0;
-        Set<Integer> ids=new HashSet<>();for(int[] v:ASSIGNMENT_FIELDS.values())ids.add(v[0]);
+        Set<Integer> ids=new HashSet<>();for(int[] v:specifications.values())ids.add(v[0]);
         for(int i=0;i<m.length;i+=28) {
-            int off=u16(m,i+4),cat=u16(m,i+20),id=i32(m,i+12)-255852544;
+            int off=u16(m,i+4),cat=u16(m,i+20),id=i32(m,i+12)-fieldBase;
             if(cat!=11 && cat!=100 && off!=65535) {if(off<prior)block++;prior=off;}
-            if(ids.contains(id)&&result.put(id,declared(m,i,block))!=null)throw new IllegalArgumentException("Duplicate assignment map field");
+            if(ids.contains(id)&&result.put(id,declared(m,i,block))!=null)throw new IllegalArgumentException("Duplicate source fixed map field");
         }
         return result;
     }
@@ -332,7 +332,7 @@ public class MppReader {
                 at+=size+(size&1);
             }
             if(maps.size()!=2)throw new IllegalArgumentException("Both explicit assignment maps required");
-            var map=assignmentMap(maps.get(131095));var secondary=assignmentMap(maps.get(50331671));
+            var map=sourceFixedMap(maps.get(131095),255852544,ASSIGNMENT_FIELDS);var secondary=sourceFixedMap(maps.get(50331671),255852544,ASSIGNMENT_FIELDS);
             for(int[] v:ASSIGNMENT_FIELDS.values()) {
                 var a=map.get(v[0]);var b=secondary.get(v[0]);
                 if(!fixed(a,v[1],v[2])||!fixed(b,v[1],v[2])||!a.get("data_offset").equals(b.get("data_offset")))
@@ -376,6 +376,111 @@ public class MppReader {
         }
     }
 
+    // The source resource-to-calendar link is a real MPP calendar record, even
+    // when Microsoft Project omits the unnamed resource calendar in MSPDI.
+    static final Map<String,int[]> RESOURCE_FIELDS=Map.ofEntries(
+        Map.entry("id",new int[]{0,4,3}),Map.entry("uid",new int[]{27,4,3}),
+        Map.entry("max_units",new int[]{4,8,102}),Map.entry("standard_rate_raw",new int[]{6,8,5}),
+        Map.entry("overtime_rate_raw",new int[]{7,8,5}),Map.entry("cost_per_use_raw",new int[]{18,8,101}),
+        Map.entry("actual_cost_raw",new int[]{11,8,101}),Map.entry("cost_raw",new int[]{12,8,101}),
+        Map.entry("remaining_cost_raw",new int[]{21,8,101}),Map.entry("work",new int[]{13,8,101}),
+        Map.entry("actual_work",new int[]{14,8,101}),Map.entry("remaining_work",new int[]{22,8,101}),
+        Map.entry("regular_work",new int[]{38,8,101}),Map.entry("accrue_code",new int[]{19,2,2}),
+        Map.entry("standard_rate_format_code",new int[]{70,2,2}),Map.entry("overtime_rate_format_code",new int[]{71,2,2}));
+    static Map<String,Object> nativeResourceCalendar(Path src) throws Exception {
+        try(POIFSFileSystem fs=new POIFSFileSystem(src.toFile(),true)) {
+            DirectoryEntry root=fs.getRoot();
+            if(!root.hasEntry("   114"))throw new IllegalArgumentException("MPP14 resource/calendar layout required");
+            byte[] comp=stream(root,"\u0001CompObj");
+            if(comp.length<33)throw new IllegalArgumentException("CompObj header");
+            int len=i32(comp,28);
+            if(len<2||len>128||32+len>comp.length||comp[32+len-1]!=0)throw new IllegalArgumentException("CompObj bounds");
+            String app=new String(comp,32,len-1,java.nio.charset.StandardCharsets.US_ASCII);
+            if(!app.matches("Microsoft[. ]Project[. ](14|15|16)\\.0"))throw new IllegalArgumentException("Resource calendar source version unqualified");
+            DirectoryEntry pd=(DirectoryEntry)root.getEntry("   114");
+            byte[] props=stream(pd,"Props");if(props.length<16)throw new IllegalArgumentException("Props header");
+            Map<Integer,byte[]> maps=new HashMap<>();Map<Integer,Integer> offsets=new HashMap<>();
+            int at=16;
+            for(int i=0;i<u16(props,12);i++) {
+                if(at+12>props.length)throw new IllegalArgumentException("Props bounds");
+                int size=i32(props,at),key=i32(props,at+4);at+=12;
+                if(size<=0||size>props.length-at)throw new IllegalArgumentException("Props size");
+                if(key==131093||key==50331669) {
+                    if(maps.put(key,Arrays.copyOfRange(props,at,at+size))!=null)throw new IllegalArgumentException("Duplicate resource map");
+                    offsets.put(key,at);
+                }
+                at+=size+(size&1);
+            }
+            if(maps.size()!=2)throw new IllegalArgumentException("Both resource maps required");
+            var map=sourceFixedMap(maps.get(131093),205520896,RESOURCE_FIELDS);
+            var secondary=sourceFixedMap(maps.get(50331669),205520896,RESOURCE_FIELDS);
+            for(int[] v:RESOURCE_FIELDS.values()) {
+                var a=map.get(v[0]);var b=secondary.get(v[0]);
+                if(!fixed(a,v[1],v[2])||!fixed(b,v[1],v[2])||!a.get("data_offset").equals(b.get("data_offset")))
+                    throw new IllegalArgumentException("Resource field map unresolved: "+v[0]);
+            }
+            DirectoryEntry rd=(DirectoryEntry)pd.getEntry("TBkndRsc");
+            byte[] meta=stream(rd,"FixedMeta"),data=stream(rd,"FixedData"),vm=stream(rd,"VarMeta");
+            if(meta.length<16||i32(meta,0)!=0xFADFADBA||(meta.length-16)%37!=0||i32(meta,8)!=(meta.length-16)/37||
+                vm.length<24||i32(vm,0)!=0xFADFADBA||(vm.length-24)%12!=0||i32(vm,8)!=(vm.length-24)/12)
+                throw new IllegalArgumentException("Resource stream layout unresolved");
+            int n=(meta.length-16)/37;if(n>100003)throw new IllegalArgumentException("Resource row budget");
+            Map<Integer,Integer> var=new HashMap<>();for(int i=24;i<vm.length;i+=12)var.putIfAbsent(i32(vm,i),i);
+            List<Map<String,Object>> rows=new ArrayList<>();Set<Integer> seen=new HashSet<>();
+            int inactive=0,held=0;
+            for(int i=0;i<n;i++) {
+                int mp=16+i*37,st=i32(meta,mp+4),en=i+1<n?i32(meta,mp+41):data.length;
+                if(st<0||(i==0&&st!=0)||en<=st||en>data.length)throw new IllegalArgumentException("Resource row bounds");
+                if(meta[mp]!=0){inactive++;continue;}
+                int up=st+(int)map.get(27).get("data_offset");
+                if(up<st||up+4>en){held++;continue;}
+                int uid=i32(data,up);
+                if(!var.containsKey(uid)){held++;continue;}
+                if(!seen.add(uid))throw new IllegalArgumentException("Duplicate active resource identity");
+                Map<String,Object> fields=new LinkedHashMap<>();
+                for(var entry:RESOURCE_FIELDS.entrySet()) {
+                    int[] v=entry.getValue();var f=map.get(v[0]);int pos=st+(int)f.get("data_offset");
+                    if(pos<st||pos+v[1]>en)throw new IllegalArgumentException("Resource field outside record");
+                    fields.put(entry.getKey(),Map.of("offset",pos,"bytes_hex",HexFormat.of().formatHex(data,pos,pos+v[1]),
+                        "field_map",f,"secondary_field_map",secondary.get(v[0])));
+                }
+                int vp=var.get(uid);
+                rows.add(Map.of("uid",String.valueOf(uid),"fixed_meta_offset",mp,"fixed_meta_hex",HexFormat.of().formatHex(meta,mp,mp+37),
+                    "fixed_data_start",st,"fixed_data_end",en,"var_meta_offset",vp,"var_meta_hex",HexFormat.of().formatHex(vm,vp,vp+12),"fields",fields));
+            }
+            DirectoryEntry cd=(DirectoryEntry)pd.getEntry("TBkndCal");
+            byte[] cm=stream(cd,"FixedMeta"),cv=stream(cd,"FixedData");
+            if(cm.length<16||i32(cm,0)!=0xFADFADBA||(cm.length-16)%10!=0||i32(cm,8)!=(cm.length-16)/10)
+                throw new IllegalArgumentException("Calendar stream layout unresolved");
+            int cn=(cm.length-16)/10;if(cn>100004)throw new IllegalArgumentException("Calendar row budget");
+            List<Map<String,Object>> calendars=new ArrayList<>();Set<Integer> cids=new HashSet<>();
+            int inactiveCal=0;
+            for(int i=0;i<cn;i++) {
+                int mp=16+i*10,st=i32(cm,mp+4),en=i+1<cn?i32(cm,mp+14):cv.length;
+                if(st<0||(i==0&&st!=0)||en<=st||en>cv.length)throw new IllegalArgumentException("Calendar row bounds");
+                if(cm[mp]!=0){inactiveCal++;continue;}
+                if((en-st)%12!=0)throw new IllegalArgumentException("Calendar record width");
+                for(int j=st;j<en;j+=12) {
+                    boolean older=app.endsWith("14.0");
+                    int uid=i32(cv,j+(older?0:8));if(uid<=0||!cids.add(uid))throw new IllegalArgumentException("Calendar identity");
+                    calendars.add(Map.of("uid",String.valueOf(uid),"base_uid",i32(cv,j+(older?4:0)),"resource_uid",i32(cv,j+(older?8:4)),
+                        "fixed_meta_offset",mp,"fixed_meta_hex",HexFormat.of().formatHex(cm,mp,mp+10),"fixed_data_start",st,"fixed_data_end",en,
+                        "offset",j,"bytes_hex",HexFormat.of().formatHex(cv,j,j+12)));
+                }
+            }
+            Map<String,Object> out=new LinkedHashMap<>();
+            out.put("status","MPP14_NATIVE_RESOURCE_CALENDAR_REVIEW_ONLY");out.put("application_source",app);out.put("project_storage","   114");
+            out.put("compobj_sha256",sha(comp));out.put("compobj_version_record_hex",HexFormat.of().formatHex(comp,28,32+len));
+            out.put("props_sha256",sha(props));out.put("fixed_meta_sha256",sha(meta));out.put("fixed_data_sha256",sha(data));out.put("var_meta_sha256",sha(vm));
+            out.put("map_sha256",sha(maps.get(131093)));out.put("secondary_map_sha256",sha(maps.get(50331669)));
+            out.put("map_props_offset",offsets.get(131093));out.put("secondary_map_props_offset",offsets.get(50331669));
+            out.put("row_count",n);out.put("inactive_count",inactive);out.put("held_count",held);out.put("resources",rows);
+            out.put("calendar_meta_sha256",sha(cm));out.put("calendar_data_sha256",sha(cv));out.put("calendar_meta_rows",cn);
+            out.put("calendar_inactive_rows",inactiveCal);out.put("calendars",calendars);
+            return out;
+        }
+    }
+
     static void cacheObservations(ProjectFile project, Path src, Path output) throws Exception {
         List<Map<String,Object>> rows=new ArrayList<>();
         Map<String,TaskField> fields=new LinkedHashMap<>();
@@ -412,6 +517,8 @@ public class MppReader {
         catch(Exception ex) { receipt.put("native_fixed_hold",ex.getClass().getSimpleName()+": "+ex.getMessage()); }
         try {receipt.put("native_assignments",nativeAssignments(src));}
         catch(Exception ex) {receipt.put("native_assignments_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
+        try {receipt.put("native_resource_calendar",nativeResourceCalendar(src));}
+        catch(Exception ex) {receipt.put("native_resource_calendar_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
         byte[] encoded=new ObjectMapper().writeValueAsBytes(receipt);
         if(encoded.length>64L*1024*1024)throw new IllegalArgumentException("Cached-field byte budget exceeded");
         Files.write(output,encoded,StandardOpenOption.CREATE_NEW);

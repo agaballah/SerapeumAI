@@ -158,7 +158,7 @@ def _result(path,context,source_kind,meta):
           "schedule_format":"MSPDI" if source_kind=="MSPDI_SOURCE" else "MPP","source_kind":source_kind,
           "schedule_diagnostics":diagnostics,"critical_path_status":"NOT_COMPUTED",
           "coverage_holds":["Recorded schedule values only; no independently computed critical path.",
-            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML." if source_kind=="MPP_DERIVATIVE" else "Absent fields are unknown; raw calendar exceptions retained."]})
+            "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity." if source_kind=="MPP_DERIVATIVE" else "Absent fields are unknown; raw calendar exceptions retained."]})
 
 class MSPDIExtractor(BaseExtractor):
     maturity="REVIEW_ONLY"
@@ -364,6 +364,27 @@ class MPXJWrapper(BaseExtractor):
                             result.metadata["coverage_holds"].append("Some active native assignment rows lack validated variable identity.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
                         result.metadata["coverage_holds"].append("Native assignment fields unavailable: "+str(exc)[:200])
+                result.metadata["mpp_native_resource_calendar_status"]="UNAVAILABLE"
+                if result.metadata["mpp_cached_observations_status"]=="REVIEW_ONLY":
+                    try:
+                        from src.engine.extractors.mpp_native_resource_calendar import validate_resource_calendar
+                        resource_calendar=receipt.get("native_resource_calendar")
+                        if resource_calendar is None:
+                            raise ValueError(receipt.get("native_resource_calendar_hold","Installed helper did not capture native resources/calendars"))
+                        resources,calendars=validate_resource_calendar(resource_calendar)
+                        if len(result.records)+len(resources)+len(calendars)>MAX_RECORDS:raise ValueError("Resource/calendar record budget")
+                        for kind,lane,items in (("mpp_native_resource_field","MPP_NATIVE_RESOURCE",resources),("mpp_native_calendar_link","MPP_NATIVE_CALENDAR",calendars)):
+                            offset=len(result.records)
+                            for i,row in enumerate(items):
+                                result.records.append({"type":"mspdi_record","data":{
+                                    "ordinal":offset+i,"run_id":context["run_id"],"record_kind":kind,"source_uid":row["uid"],"source_kind":lane,
+                                    "raw":{"status":resource_calendar["status"],"cache_sha256":cached_sha,**row}}})
+                        result.metadata.update({"mpp_native_resource_calendar_status":"REVIEW_ONLY","mpp_native_resource_count":len(resources),
+                            "mpp_native_calendar_count":len(calendars),"mpp_native_resource_calendar_summary":{k:v for k,v in resource_calendar.items() if k not in ("resources","calendars")}})
+                        if resource_calendar["held_count"]:
+                            result.metadata["coverage_holds"].append("Some active native resource identities are unresolved.")
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError,UnicodeError) as exc:
+                        result.metadata["coverage_holds"].append("Native resource/calendar fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result
