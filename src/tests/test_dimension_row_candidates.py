@@ -28,3 +28,20 @@ def test_blank_image_does_not_generate_labels():
     out=extract_dimension_rows(Image.new("RGB",(400,150),"white"),lambda im:pytest.fail("Blank source has no dimension crops"))
     assert out["status"]=="NO_DIMENSION_ROWS" and out["cells"]==[]
     validate_dimension_rows(out,400,150)
+
+def test_faint_line_short_gaps_are_detection_only_and_source_support_required():
+    im=Image.new("RGB",(400,150),"white");d=ImageDraw.Draw(im)
+    for x in range(30,331,45):
+        d.line((x,64,x,76),fill="black",width=1)
+    for x in range(30,331,15):
+        d.line((x,70,min(330,x+10),70),fill="black",width=1)
+    out=extract_dimension_rows(im,lambda crop:("2.5",0.99))
+    validate_dimension_rows(out,*im.size)
+    assert out["schema"]=="dimension-row-review/v2"
+    assert any(r["detected_line"][2]-r["detected_line"][0]>250 for r in out["rows"])
+    bad=deepcopy(out);bad["rows"][0]["original_line_column_support"]=0.5
+    with pytest.raises(ValueError,match="source support"):validate_dimension_rows(bad,*im.size)
+    old=deepcopy(out);old["schema"]="dimension-row-review/v1"
+    for row in old["rows"]:
+        row.pop("original_line_column_support");row.pop("max_gap_bridge_detection_pixels")
+    validate_dimension_rows(old,*im.size)

@@ -5,7 +5,8 @@
     "penndot-expected.json": "c3962b72218a1ff61a5794593406e9f233bb006398a467cdb1545bf780156408",
     "momah-expected.json": "81f779254a50552ba141d0769072245b73bd4cbf1ec78cd6df3386cff2544c03",
     "momah-next-expected.json": "596e9240699c1925f6b50490f6f87d6c4f56128a8ded0667c455b92da1226211",
-    "momah-third-expected.json": "fe62df933e5f8af7da8864eda1cc7279a97e38fad6746aee8e9ad177881a1f5b"
+    "momah-third-expected.json": "fe62df933e5f8af7da8864eda1cc7279a97e38fad6746aee8e9ad177881a1f5b",
+    "momah-fourth-expected.json": "0014f126a5f9d791aa246d88d8adc68059610992bb4b5360cc20c2d55039b379"
   },
   "primary_and_candidate_probe_results": {
     "penndot": {
@@ -7077,5 +7078,680 @@
     "Arabic whole-label order and layout remain unqualified; line text can preserve RTL where individual word results are reversed. No Arabic word reconstruction or source truth promotion.",
     "Same-document third scan captures incomplete row endpoints and one wrong numeric candidate; recall 8/15 (53.3%), scoped precision 8/9 (88.9%). Second 15/16 (93.75%) below gate; first 10/10 is tuned development result only.",
     "Wrong-orientation and spurious rows preserved as content holds; no other row marked supported in these three actual scans. No installed Windows OCR qualification or global precision."
-  ]
+  ],
+  "ev221_row_fragmentation_followup": {
+    "strategy": "Bounded morphological bridge of <=6 detection pixels with >=70% original ink support; raw source crop unchanged, v2 receipt, old review validator retained. No combined candidate results.",
+    "actual_mounted_results": {
+      "scope": "Exact installed-source application mount and independent restore on actual embedded-JPEG scanned roadway drawings; selected results per actual mounted sample. First two development, subsequent frozen scans same document. Source-only opt-in, OCR_REVIEW_ONLY, no accepted engineering facts. Per-row recall/precision, not whole-page or general accuracy.",
+      "results": [
+        {
+          "file": "momah-third-000.jpg",
+          "scope": "One selected numeric row, not all drawing text or general OCR",
+          "expected": 15,
+          "correct": 12,
+          "numeric_candidates_emitted": 13,
+          "precision_pct": 92.3076923076923,
+          "recall_pct": 80.0,
+          "checks": [
+            {
+              "expected": "0.5",
+              "oracle_center_x": 265,
+              "observed": [
+                "0.5"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  590.6653655807752,
+                  1411.1076340201757,
+                  602.800726509226,
+                  1432.1846882295758
+                ]
+              ]
+            },
+            {
+              "expected": "3",
+              "oracle_center_x": 288,
+              "observed": [
+                "3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  590.4974660737,
+                  1385.1081761459138,
+                  602.6844883889432,
+                  1414.1850635473945
+                ]
+              ]
+            },
+            {
+              "expected": "2.5",
+              "oracle_center_x": 322,
+              "observed": [
+                "25"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  590.2714475064835,
+                  1350.1089059305611,
+                  602.4584698217267,
+                  1379.1857933320418
+                ]
+              ]
+            },
+            {
+              "expected": "1.6",
+              "oracle_center_x": 350,
+              "observed": [
+                "18."
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  590.1229210194555,
+                  1327.1093855033293,
+                  602.2582819479063,
+                  1348.1864397127297
+                ]
+              ]
+            },
+            {
+              "expected": "5.8",
+              "oracle_center_x": 397,
+              "observed": [
+                "5.8"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  589.7871220053052,
+                  1275.1104697548053,
+                  601.9741443205484,
+                  1304.1873571562862
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 456,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  589.4125769510606,
+                  1217.1116791122208,
+                  601.5995992663038,
+                  1246.1885665137017
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 498,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  589.1348969970517,
+                  1174.1125757047876,
+                  601.3219193122949,
+                  1203.1894631062685
+                ]
+              ]
+            },
+            {
+              "expected": "2",
+              "oracle_center_x": 533,
+              "observed": [
+                "2"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  588.9282514498823,
+                  1142.1132429364652,
+                  601.0894430717293,
+                  1167.1902137419056
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 566,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  588.6957752093167,
+                  1106.1139935721023,
+                  600.8827975245599,
+                  1135.1908809735833
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 609,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  588.4245529286569,
+                  1064.1148693136793,
+                  600.6115752439001,
+                  1093.19175671516
+                ]
+              ]
+            },
+            {
+              "expected": "5.8",
+              "oracle_center_x": 669,
+              "observed": [
+                "5.8"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  588.0435502010632,
+                  1005.1160995220847,
+                  600.2305725163064,
+                  1034.1929869235655
+                ]
+              ]
+            },
+            {
+              "expected": "1.6",
+              "oracle_center_x": 714,
+              "observed": [
+                "d8"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  587.7594125737053,
+                  961.1170169656414,
+                  599.8947735021562,
+                  982.1940711750415
+                ]
+              ]
+            },
+            {
+              "expected": "2.5",
+              "oracle_center_x": 741,
+              "observed": [
+                "2.5"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  587.565682373234,
+                  931.117642495339,
+                  599.7527046884773,
+                  960.1945298968197
+                ]
+              ]
+            },
+            {
+              "expected": "3",
+              "oracle_center_x": 777,
+              "observed": [
+                "3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  587.3332061326685,
+                  895.1183931309763,
+                  599.5202284479117,
+                  924.195280532457
+                ]
+              ]
+            },
+            {
+              "expected": "0.5",
+              "oracle_center_x": 799,
+              "observed": [
+                "0.5"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  587.2169680123857,
+                  877.1187684487949,
+                  599.3523289408365,
+                  898.1958226581951
+                ]
+              ]
+            }
+          ],
+          "unassigned_candidates": [],
+          "row_id": 5,
+          "row_coverage": "DETECTED",
+          "all_detected_rows": 7,
+          "review_only_other_rows": 6,
+          "potential_other_numeric_rows": 0,
+          "holds": [
+            "ANGLE_90: ROW_OR_CELL_BUDGET_REACHED",
+            "ANGLE_-90: ROW_OR_CELL_BUDGET_REACHED"
+          ],
+          "primary_unchanged": true,
+          "facts_created": 0,
+          "operation": {
+            "file": "momah-third-000.jpg",
+            "extension": ".jpg",
+            "expected_sha256": "356fac62bf79f9527316d1c948d535e7a0d338d0cf22b678cd73e6e94c4060f5",
+            "benchmark_accuracy": null,
+            "extractor": "image-extractor-v1",
+            "extraction_status": "SUCCESS",
+            "raw_record_count": 1,
+            "persisted_counts": {
+              "pdf_pages": 1,
+              "doc_blocks": 1
+            },
+            "required_data_presence": true,
+            "observations": {
+              "nonempty_source_text_records": 1,
+              "recognized_word_regions": 71,
+              "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+            },
+            "holds": {
+              "partial": false,
+              "ocr_holds": []
+            },
+            "failed_jobs": [],
+            "archive_exact": true,
+            "independent_restore_exact": true,
+            "operation": "READ_REVIEW_OR_PARTIAL",
+            "seconds": 41.96
+          }
+        },
+        {
+          "file": "momah-fourth-000.jpg",
+          "scope": "One selected numeric row, not all drawing text or general OCR",
+          "expected": 15,
+          "correct": 10,
+          "numeric_candidates_emitted": 14,
+          "precision_pct": 71.42857142857143,
+          "recall_pct": 66.66666666666667,
+          "checks": [
+            {
+              "expected": "0.5",
+              "oracle_center_x": 240,
+              "observed": [
+                "0.5"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1444.0,
+                  588.0,
+                  1465.0
+                ]
+              ]
+            },
+            {
+              "expected": "3",
+              "oracle_center_x": 263,
+              "observed": [
+                "3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1418.0,
+                  588.0,
+                  1447.0
+                ]
+              ]
+            },
+            {
+              "expected": "2.5",
+              "oracle_center_x": 300,
+              "observed": [
+                "2.5"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1381.0,
+                  588.0,
+                  1410.0
+                ]
+              ]
+            },
+            {
+              "expected": "1.6",
+              "oracle_center_x": 326,
+              "observed": [
+                "1.6"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1358.0,
+                  588.0,
+                  1379.0
+                ]
+              ]
+            },
+            {
+              "expected": "5.8",
+              "oracle_center_x": 375,
+              "observed": [
+                "8"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  576.0,
+                  1291.0,
+                  588.0,
+                  1320.0
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 435,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1247.0,
+                  588.0,
+                  1276.0
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 479,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1202.0,
+                  588.0,
+                  1231.0
+                ]
+              ]
+            },
+            {
+              "expected": "2",
+              "oracle_center_x": 513,
+              "observed": [
+                "2"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1170.0,
+                  588.0,
+                  1195.0
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 548,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1133.0,
+                  588.0,
+                  1162.0
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 591,
+              "observed": [
+                "3.3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  1089.0,
+                  588.0,
+                  1118.0
+                ]
+              ]
+            },
+            {
+              "expected": "3.3",
+              "oracle_center_x": 636,
+              "observed": [
+                "33"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  576.0,
+                  1045.0,
+                  588.0,
+                  1074.0
+                ]
+              ]
+            },
+            {
+              "expected": "1.6",
+              "oracle_center_x": 701,
+              "observed": [
+                "1.5"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  576.0,
+                  984.0,
+                  588.0,
+                  1005.0
+                ]
+              ]
+            },
+            {
+              "expected": "2.5",
+              "oracle_center_x": 728,
+              "observed": [
+                "Z.5"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  576.0,
+                  953.0,
+                  588.0,
+                  982.0
+                ]
+              ]
+            },
+            {
+              "expected": "3",
+              "oracle_center_x": 764,
+              "observed": [
+                "3"
+              ],
+              "matched": true,
+              "source_boxes": [
+                [
+                  576.0,
+                  916.0,
+                  588.0,
+                  945.0
+                ]
+              ]
+            },
+            {
+              "expected": "0.5",
+              "oracle_center_x": 787,
+              "observed": [
+                "9.5"
+              ],
+              "matched": false,
+              "source_boxes": [
+                [
+                  576.0,
+                  897.0,
+                  588.0,
+                  918.0
+                ]
+              ]
+            }
+          ],
+          "unassigned_candidates": [
+            {
+              "row_id": 7,
+              "cell_index": 5,
+              "angle_degrees": -90,
+              "text": "",
+              "confidence_raw": 0.0,
+              "bbox_px": [
+                576.0,
+                1328.0,
+                588.0,
+                1357.0
+              ],
+              "source_polygon_px": [
+                [
+                  576.0,
+                  1357.0
+                ],
+                [
+                  576.0,
+                  1328.0
+                ],
+                [
+                  588.0,
+                  1328.0
+                ],
+                [
+                  588.0,
+                  1357.0
+                ]
+              ],
+              "oriented_crop_box_px": [
+                338,
+                576,
+                367,
+                588
+              ],
+              "crop_rgb_sha256": "29bb1c654fdd5bd7b7178634f9781cc5e5df7bc53729f0b56ab3d007ac22e89f",
+              "status": "NONNUMERIC_OR_MISSING_REVIEW_ONLY",
+              "can_govern_truth": false
+            },
+            {
+              "row_id": 7,
+              "cell_index": 13,
+              "angle_degrees": -90,
+              "text": "",
+              "confidence_raw": 0.0,
+              "bbox_px": [
+                576.0,
+                1007.0,
+                588.0,
+                1036.0
+              ],
+              "source_polygon_px": [
+                [
+                  576.0,
+                  1036.0
+                ],
+                [
+                  576.0,
+                  1007.0
+                ],
+                [
+                  588.0,
+                  1007.0
+                ],
+                [
+                  588.0,
+                  1036.0
+                ]
+              ],
+              "oriented_crop_box_px": [
+                659,
+                576,
+                688,
+                588
+              ],
+              "crop_rgb_sha256": "23b0912cca59e845759cdf8c0e3cfcb945a73adc5fd492b7bb9f91b5aaebe33e",
+              "status": "NONNUMERIC_OR_MISSING_REVIEW_ONLY",
+              "can_govern_truth": false
+            }
+          ],
+          "row_id": 7,
+          "row_coverage": "DETECTED",
+          "all_detected_rows": 8,
+          "review_only_other_rows": 7,
+          "potential_other_numeric_rows": 0,
+          "holds": [
+            "ANGLE_0: ROW_OR_CELL_BUDGET_REACHED",
+            "ANGLE_90: ROW_OR_CELL_BUDGET_REACHED",
+            "ANGLE_-90: ROW_OR_CELL_BUDGET_REACHED"
+          ],
+          "primary_unchanged": null,
+          "facts_created": 0,
+          "operation": {
+            "file": "momah-fourth-000.jpg",
+            "extension": ".jpg",
+            "expected_sha256": "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
+            "benchmark_accuracy": null,
+            "extractor": "image-extractor-v1",
+            "extraction_status": "SUCCESS",
+            "raw_record_count": 1,
+            "persisted_counts": {
+              "pdf_pages": 1,
+              "doc_blocks": 1
+            },
+            "required_data_presence": true,
+            "observations": {
+              "nonempty_source_text_records": 1,
+              "recognized_word_regions": 81,
+              "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+            },
+            "holds": {
+              "partial": false,
+              "ocr_holds": []
+            },
+            "failed_jobs": [],
+            "archive_exact": true,
+            "independent_restore_exact": true,
+            "operation": "READ_REVIEW_OR_PARTIAL",
+            "seconds": 50.28
+          }
+        }
+      ]
+    },
+    "development_direct_recheck": "Both first and second original source rows recover same detected tick count and identical row literal candidate sequence as EV220. Direct module recheck, not repeated mount.",
+    "regression_tests": 15,
+    "remaining": "Third row no longer misses endpoints; 3/15 incorrect or held. Fresh fourth row 10/15, 4 incorrect numeric candidates and one missing/held or nonnumeric expected cell; review only. Other rows not oracle-qualified. Need independent general OCR approach and distinct publisher; no precision/recall gate pass."
+  }
 }

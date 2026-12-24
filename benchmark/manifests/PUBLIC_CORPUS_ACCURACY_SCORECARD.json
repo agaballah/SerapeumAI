@@ -1634,6 +1634,11 @@
       "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
       "expected": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
       "summary": "Real Penndot embedded rotated scan: primary 3/22 selected closed-region labels, oriented independent English 15/22 (scoped precision 15/19). Genuine rotated MOMAH embedded scan: primary 0/18, tiled/line candidates partially improve, Arabic word layout unreliable. Source-only bounded dimension-row detector with local crop recognition and deterministic deskew/tick geometry: 10/10 and 15/16 development rows with no wrong emitted numeric candidate; frozen third 8/15 (53.33% recall; 8/9=88.89% precision). All three actual JPEG projects mounted/restored, original primary text/regions exact and zero facts. 14 targeted tests pass. General OCR still below threshold; no model authority."
+    },
+    "real_scan_endpoint_followup": {
+      "checkpoint": "EV221",
+      "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+      "summary": "Bounded <=6 pixel source-ink supported gap detection improved third real rotated scanned drawing selected row from 8/15 to 12/15 (80% recall, 12/13=92.31% precision). Fourth frozen same-document row 10/15 (66.67% recall, 10/14=71.43% precision). Both actually mounted/restored exactly, zero facts; third primary data unchanged. First two direct source checks retain previous row readings. 15 regressions passed. OCR remains OPEN; numeric reading faults, Arabic text orientation and English stacked fractions remain, no global acceptance."
     }
   }
 }

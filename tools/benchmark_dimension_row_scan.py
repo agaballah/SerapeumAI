@@ -7,7 +7,8 @@ from src.engine.extractors.dimension_row_candidates import validate_dimension_ro
 SPECS=[
     ("momah-scanned-000.jpg",-90,"momah-expected.json",[328,353,380,404,439,481,517,540,568,590],[310,569,608,589]),
     ("momah-next-000.jpg",90,"momah-next-expected.json",[266,289,323,351,367,412,472,514,558,602,660,707,723,750,785,808],[250,568,820,607]),
-    ("momah-third-000.jpg",-90,"momah-third-expected.json",[265,288,322,350,397,456,498,533,566,609,669,714,741,777,799],[251,568,809,604])
+    ("momah-third-000.jpg",-90,"momah-third-expected.json",[265,288,322,350,397,456,498,533,566,609,669,714,741,777,799],[251,568,809,604]),
+    ("momah-fourth-000.jpg",-90,"momah-fourth-expected.json",[240,263,300,326,375,435,479,513,548,591,636,701,728,764,787],[230,572,801,596])
 ]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def center(c,w,h,angle):
@@ -17,6 +18,7 @@ def score(root,work):
     ops=json.loads((work/"operation-results.json").read_text())
     results=[]
     for name,angle,specname,centers,region in SPECS:
+        if not any(o["file"]==name for o in ops):continue
         spec_path=root/specname
         spec=json.loads(spec_path.read_text()) if spec_path.exists() else json.loads((Path(__file__).resolve().parents[1]/"benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json").read_text())[specname]
         assert sha(root/name)==spec["image_sha256"]
@@ -72,7 +74,7 @@ def score(root,work):
                         "all_detected_rows":len(dim["rows"]),"review_only_other_rows":sum(r["row_id"]!=row["row_id"] and r["status"]=="ROW_CONTENT_UNQUALIFIED" for r in dim["rows"]),
                         "potential_other_numeric_rows":sum(r["row_id"]!=row["row_id"] and r["status"]=="NUMERIC_ROW_CANDIDATES_REVIEW_ONLY" for r in dim["rows"]),
                         "holds":dim["holds"],"primary_unchanged":primary_unchanged,"facts_created":facts,"operation":op})
-    return {"scope":"Exact installed-source application mount and independent restore on three real embedded-JPEG scanned roadway drawings. First two development, third frozen scan same document. Source-only opt-in, OCR_REVIEW_ONLY, no accepted engineering facts. Per-row recall/precision, not whole-page or general accuracy.",
+    return {"scope":"Exact installed-source application mount and independent restore on actual embedded-JPEG scanned roadway drawings; selected results per actual mounted sample. First two development, subsequent frozen scans same document. Source-only opt-in, OCR_REVIEW_ONLY, no accepted engineering facts. Per-row recall/precision, not whole-page or general accuracy.",
             "results":results}
 if __name__=="__main__":
     a=argparse.ArgumentParser()

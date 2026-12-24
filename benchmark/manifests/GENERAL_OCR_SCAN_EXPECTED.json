@@ -561,5 +561,57 @@
       "0.5"
     ],
     "scope": "Third actual image in same official scan document; held out from geometric detector tuning; numeric row visually transcribed before execution. No cross-publisher general acceptance."
+  },
+  "momah-fourth-expected.json": {
+    "pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 14,
+    "embedded_image_object": 72,
+    "image_sha256": "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
+    "image_size": [
+      1233,
+      1695
+    ],
+    "orientation_for_oracle": "90 degrees clockwise",
+    "expected_row_region": [
+      230,
+      572,
+      801,
+      596
+    ],
+    "expected_ordered_values": [
+      "0.5",
+      "3",
+      "2.5",
+      "1.6",
+      "5.8",
+      "3.3",
+      "3.3",
+      "2",
+      "3.3",
+      "3.3",
+      "3.3",
+      "1.6",
+      "2.5",
+      "3",
+      "0.5"
+    ],
+    "expected_centers": [
+      240,
+      263,
+      300,
+      326,
+      375,
+      435,
+      479,
+      513,
+      548,
+      591,
+      636,
+      701,
+      728,
+      764,
+      787
+    ],
+    "scope": "Fourth actual same-document embedded raster, independently transcribed before extraction. Selected row only."
   }
 }

@@ -107,7 +107,7 @@ def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dim
                     dimension_review=module.extract_dimension_rows(image,recognize_crop)
                 module.validate_dimension_rows(dimension_review,width,height)
             except Exception as exc:
-                dimension_review={"schema":"dimension-row-review/v1","authority":"OCR_REVIEW_ONLY","status":"UNAVAILABLE","reason":f"{type(exc).__name__}: {str(exc)[:160]}"}
+                dimension_review={"schema":"dimension-row-review/v2","authority":"OCR_REVIEW_ONLY","status":"UNAVAILABLE","reason":f"{type(exc).__name__}: {str(exc)[:160]}"}
         table_review=None
         if table_arabic_asset or table_font_dir:
             try:

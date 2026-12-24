@@ -81,7 +81,7 @@ def independent_image_candidate(image):
             if 'dimension_row_review' in received:
                 dimension_review=received['dimension_row_review']
                 if dimension_review.get('status')=='UNAVAILABLE':
-                    if dimension_review.get('schema')!='dimension-row-review/v1' or dimension_review.get('authority')!='OCR_REVIEW_ONLY' or not isinstance(dimension_review.get('reason'),str):raise ValueError('Invalid dimension row failure receipt')
+                    if dimension_review.get('schema') not in ('dimension-row-review/v1','dimension-row-review/v2') or dimension_review.get('authority')!='OCR_REVIEW_ONLY' or not isinstance(dimension_review.get('reason'),str):raise ValueError('Invalid dimension row failure receipt')
                 else:
                     from src.engine.extractors.dimension_row_candidates import validate_dimension_rows
                     validate_dimension_rows(dimension_review,image.width,image.height)

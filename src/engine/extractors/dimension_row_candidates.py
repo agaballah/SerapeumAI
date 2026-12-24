@@ -71,12 +71,18 @@ def _detect_rows(image):
     import numpy as np
     a=np.asarray(image.convert("L"))
     mask=(a<180).astype("uint8")*255
-    h=cv2.morphologyEx(mask,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_RECT,(35,1)))
+    # Bridge only short gaps in a faint scan line. The recognized crop
+    # still comes from original (or explicitly deskewed) pixels; the closed
+    # mask is a detector, never a substitute for the source.
+    closed=cv2.morphologyEx(mask,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_RECT,(7,1)))
+    h=cv2.morphologyEx(closed,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_RECT,(35,1)))
     _,_,stats,_=cv2.connectedComponentsWithStats(h)
     rows=[]
     for x,y,w,hh,area in stats[1:]:
         if w<80 or hh>5 or y<10 or y+24>=image.height:continue
         y=int(y+hh//2);x=int(x);X=x+int(w)
+        source_support=float(np.any(mask[max(0,y-2):y+3,x:X]>0,axis=0).mean())
+        if source_support<0.70:continue
         lo=max(0,x-4);hi=min(image.width,X+4)
         ink=(a[y-5:y+6,lo:hi]<175).sum(0);ids=np.flatnonzero(ink>=5);groups=[]
         for i in ids:
@@ -93,7 +99,7 @@ def _detect_rows(image):
         if not 5<=len(ticks)<=40:continue
         gaps=np.diff(ticks)
         if min(gaps)<4 or max(gaps)>100:continue
-        rows.append((x,y,X,ticks))
+        rows.append((x,y,X,ticks,source_support))
     return sorted(rows,key=lambda r:(-len(r[3]),r[1],r[0]))
 
 
@@ -104,7 +110,7 @@ def extract_dimension_rows(image,recognize_crop):
     and confidence. The caller owns local isolated recognizer invocation.
     """
     from PIL import Image,ImageOps
-    result={"schema":"dimension-row-review/v1","authority":"OCR_REVIEW_ONLY",
+    result={"schema":"dimension-row-review/v2","authority":"OCR_REVIEW_ONLY",
             "status":"UNVERIFIED_DIMENSION_ROWS","width":image.width,"height":image.height,
             "coordinate_space":"original_image_pixels_top_left","rows":[],"cells":[],"holds":[]}
     for angle,transpose in ((0,None),(90,Image.Transpose.ROTATE_90),(-90,Image.Transpose.ROTATE_270)):
@@ -118,13 +124,13 @@ def extract_dimension_rows(image,recognize_crop):
         dw,dh=max(1,round(oriented.width*ratio)),max(1,round(oriented.height*ratio))
         det=oriented.resize((dw,dh),Image.Resampling.LANCZOS) if (dw,dh)!=oriented.size else oriented
         angle_rows=angle_cells=0
-        for x,y,X,ticks in _detect_rows(det):
+        for x,y,X,ticks,source_support in _detect_rows(det):
             if angle_rows>=MAX_ROWS//3 or angle_cells+len(ticks)-1>MAX_CELLS//3:
                 result["holds"].append(f"ANGLE_{angle}: ROW_OR_CELL_BUDGET_REACHED");break
             angle_rows+=1;angle_cells+=len(ticks)-1
             rid=len(result["rows"])+1
             result["rows"].append({"row_id":rid,"angle_degrees":angle,"detection_size":[dw,dh],
-                                   "detected_line":[x,y,X,y],"detected_tick_x":ticks,"deskew_degrees":skew,"deskewed_size":list(oriented.size),"quarter_rotated_size":list(rot.size)})
+                                   "detected_line":[x,y,X,y],"detected_tick_x":ticks,"deskew_degrees":skew,"deskewed_size":list(oriented.size),"quarter_rotated_size":list(rot.size),"original_line_column_support":source_support,"max_gap_bridge_detection_pixels":6})
             for index,(l,r) in enumerate(zip(ticks,ticks[1:])):
                 cx=(l+r)/2;half=min(14,max(10,(r-l)/2-1))
                 box=[max(0,int(cx-half)),y+9,min(dw,int(cx+half+1)),min(dh,y+21)]
@@ -158,7 +164,7 @@ def extract_dimension_rows(image,recognize_crop):
 
 
 def validate_dimension_rows(result,width,height):
-    if (result.get("schema")!="dimension-row-review/v1" or result.get("authority")!="OCR_REVIEW_ONLY"
+    if (result.get("schema") not in ("dimension-row-review/v1","dimension-row-review/v2") or result.get("authority")!="OCR_REVIEW_ONLY"
             or result.get("coordinate_space")!="original_image_pixels_top_left" or result.get("width")!=width
             or result.get("height")!=height or result.get("status") not in ("UNVERIFIED_DIMENSION_ROWS","NO_DIMENSION_ROWS")):
         raise ValueError("Dimension row provenance invalid")
@@ -170,6 +176,8 @@ def validate_dimension_rows(result,width,height):
     for row in rows:
         if row["angle_degrees"] not in (0,90,-90) or not -3<=row["deskew_degrees"]<=3 or not 5<=len(row["detected_tick_x"])<=40:
             raise ValueError("Dimension row geometry invalid")
+        if result["schema"]=="dimension-row-review/v2" and (not 0.70<=row["original_line_column_support"]<=1.0 or row["max_gap_bridge_detection_pixels"]!=6):
+            raise ValueError("Dimension row original source support invalid")
         if row["quarter_rotated_size"]!=([width,height] if row["angle_degrees"]==0 else [height,width]):
             raise ValueError("Dimension row orientation invalid")
         if (any(type(v) not in (int,float) or not math.isfinite(v) for v in row["detected_tick_x"]) or
