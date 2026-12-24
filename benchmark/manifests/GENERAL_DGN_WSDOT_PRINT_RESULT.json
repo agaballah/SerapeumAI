@@ -1,0 +1,349 @@
+{
+  "scope": "Eight exact written dimension labels; six spatial checks independent of two calibration anchors. Source-local registration only; native sheet reference transforms remain unqualified.",
+  "source_spec": {
+    "publisher": "Washington State Department of Transportation",
+    "source": "https://wsdot.wa.gov/engineering-standards/all-manuals-and-standards/standard-plans",
+    "plan": "J-10.10-05",
+    "pdf_sha256": "c5241fc38edea39ec9dc392a1ac1bcaa6ce98fd17b2728698374ab560f465253",
+    "dgn_sha256": "b300c5328d8a0842d38c98364e41fd9b793366c04351c64ea526659abd13ab4e",
+    "expected_page": 2,
+    "region": "upper-left plan view",
+    "numeric_inch_anchors": [
+      84,
+      24,
+      36,
+      12,
+      15,
+      18,
+      2,
+      12
+    ],
+    "scope": "Eight predeclared visible printed dimensions in upper-left plan view; match exact source positions, not just same numerical values anywhere in file."
+  },
+  "source_spec_sha256": "e2495ca85b445c5db5f9ab68cf45365fa20c237c1bfa4fd4fea90780a476eba1",
+  "eight_written_labels": [
+    {
+      "native_id": "/Dgn-Md/#000000:624",
+      "label": "7' - 0\"",
+      "native_range_center_master": [
+        100440.35125,
+        105002.47105000001,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        292.0,
+        65.4
+      ],
+      "predicted_print_center_pixel": [
+        292.0,
+        65.4
+      ],
+      "error_px": 0.0,
+      "calibration_anchor": true
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:622",
+      "label": "2' - 0\"",
+      "native_range_center_master": [
+        100209.50125,
+        104922.01865000001,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        188.4,
+        101.4
+      ],
+      "predicted_print_center_pixel": [
+        188.4,
+        101.4
+      ],
+      "error_px": 0.0,
+      "calibration_anchor": true
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:623",
+      "label": "3' - 0\"",
+      "native_range_center_master": [
+        100440.35125,
+        104922.01865000001,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        292.4,
+        101.4
+      ],
+      "predicted_print_center_pixel": [
+        292.0,
+        101.4
+      ],
+      "error_px": 0.39999999999997726,
+      "calibration_anchor": false
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:620",
+      "label": "12\"",
+      "native_range_center_master": [
+        100163.33125,
+        104859.59435,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        168.1,
+        129.9
+      ],
+      "predicted_print_center_pixel": [
+        167.68000000000131,
+        129.3329740318577
+      ],
+      "error_px": 0.7056333669453335,
+      "calibration_anchor": false
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:682",
+      "label": "\u22481' - 3\"",
+      "native_range_center_master": [
+        100382.63875000001,
+        104864.30945,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        266.1,
+        126.9
+      ],
+      "predicted_print_center_pixel": [
+        266.10000000000326,
+        127.22311031119733
+      ],
+      "error_px": 0.3231103111973255,
+      "calibration_anchor": false
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:673",
+      "label": "1' - 6\"",
+      "native_range_center_master": [
+        100509.60625000001,
+        104864.30945,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        323.9,
+        127.4
+      ],
+      "predicted_print_center_pixel": [
+        323.0800000000013,
+        127.22311031119733
+      ],
+      "error_px": 0.8388623021703572,
+      "calibration_anchor": false
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:539",
+      "label": "2\" CLR.",
+      "native_range_center_master": [
+        100817.2951,
+        104501.37265,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        462.4,
+        291.3
+      ],
+      "predicted_print_center_pixel": [
+        461.1634518518458,
+        289.6262803844421
+      ],
+      "error_px": 2.0809585950246,
+      "calibration_anchor": false
+    },
+    {
+      "native_id": "/Dgn-Md/#000000:621",
+      "label": "12\"",
+      "native_range_center_master": [
+        100717.37125,
+        104214.14865,
+        0.0
+      ],
+      "printed_center_pixel_90dpi": [
+        417.6,
+        420.6
+      ],
+      "predicted_print_center_pixel": [
+        416.31999999999215,
+        418.15027718255817
+      ],
+      "error_px": 2.763972120394018,
+      "calibration_anchor": false
+    }
+  ],
+  "six_independent_position_checks_matched": 6,
+  "transform_scale_px_per_native_master": [
+    0.4487762616417474,
+    -0.44746955964026414
+  ],
+  "application_operations": [
+    {
+      "file": "j10.10-05-zip_j10.10-05_e.dgn",
+      "extension": ".dgn",
+      "expected_sha256": "b300c5328d8a0842d38c98364e41fd9b793366c04351c64ea526659abd13ab4e",
+      "benchmark_accuracy": null,
+      "extractor": "dgn-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 8031,
+      "persisted_counts": {
+        "native_reader_records": 8031
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "native_entity_count": 4130,
+        "units": [
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          },
+          {
+            "master": "'",
+            "sub": "\""
+          }
+        ],
+        "text_count": 1013,
+        "coordinate_entity_count": 3376,
+        "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+        "persisted_native_entity_records": 7124,
+        "all_decoded_entity_count": 7124,
+        "unknown_native_object_count": 0,
+        "persisted_native_unknown_records": 0,
+        "persisted_native_model_records": 7,
+        "native_v8_raw_inventory_expected": {
+          "dgn_native_entity": 7124,
+          "dgn_native_unknown": 0,
+          "dgn_native_structure": 236,
+          "dgn_raw_control": 114,
+          "dgn_raw_named": 399,
+          "dgn_raw_auxiliary": 150,
+          "dgn_native_model": 7,
+          "dgn_native_container": 1
+        },
+        "native_v8_raw_inventory_observed": {
+          "dgn_native_entity": 7124,
+          "dgn_native_unknown": 0,
+          "dgn_native_structure": 236,
+          "dgn_raw_control": 114,
+          "dgn_raw_named": 399,
+          "dgn_raw_auxiliary": 150,
+          "dgn_native_model": 7,
+          "dgn_native_container": 1
+        },
+        "all_native_text_observation_count": 1023,
+        "dimension_source_count": 0,
+        "dimension_marker_observation_count": 0,
+        "raw_reference_attachment_record_count": 6,
+        "complete_raw_record_counts_match": true
+      },
+      "holds": {
+        "dgn_status": "read_only",
+        "partial": true,
+        "native_reader_status": "NATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Decoded native geometry and properties are review-only; no certified takeoff.",
+          "Native attachment/override records retained; external reference paths and transforms not qualified."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 4.98
+    },
+    {
+      "file": "d10.10-01-d10.10-01_e.dgn",
+      "extension": ".dgn",
+      "expected_sha256": "c073fe33434e26552a03eba5446f9fdfc1b26f572126aaec985126ca62dd08db",
+      "benchmark_accuracy": null,
+      "extractor": "dgn-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 2485,
+      "persisted_counts": {
+        "native_reader_records": 2485
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "native_entity_count": 2126,
+        "units": [
+          {
+            "master": "FT",
+            "sub": "th"
+          }
+        ],
+        "text_count": 1323,
+        "coordinate_entity_count": 1936,
+        "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+        "persisted_native_entity_records": 2295,
+        "all_decoded_entity_count": 2295,
+        "unknown_native_object_count": 0,
+        "persisted_native_unknown_records": 0,
+        "persisted_native_model_records": 1,
+        "native_v8_raw_inventory_expected": {
+          "dgn_native_entity": 2295,
+          "dgn_native_unknown": 0,
+          "dgn_native_structure": 73,
+          "dgn_raw_control": 3,
+          "dgn_raw_named": 112,
+          "dgn_raw_auxiliary": 0,
+          "dgn_native_model": 1,
+          "dgn_native_container": 1
+        },
+        "native_v8_raw_inventory_observed": {
+          "dgn_native_entity": 2295,
+          "dgn_native_unknown": 0,
+          "dgn_native_structure": 73,
+          "dgn_raw_control": 3,
+          "dgn_raw_named": 112,
+          "dgn_raw_auxiliary": 0,
+          "dgn_native_model": 1,
+          "dgn_native_container": 1
+        },
+        "all_native_text_observation_count": 1331,
+        "dimension_source_count": 0,
+        "dimension_marker_observation_count": 0,
+        "raw_reference_attachment_record_count": 0,
+        "complete_raw_record_counts_match": true
+      },
+      "holds": {
+        "dgn_status": "read_only",
+        "partial": true,
+        "native_reader_status": "NATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Decoded native geometry and properties are review-only; no certified takeoff."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 1.44
+    }
+  ],
+  "other_dgn": "WSDOT D-10.10-01 exact original/restore; no type33 in either WSDOT source, no native generated-dimension qualification."
+}
