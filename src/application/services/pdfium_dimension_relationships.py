@@ -103,6 +103,24 @@ def _circular_endpoint(path,point):
 
 
 
+def _two_triangle_tick(path,point):
+    """Two explicitly closed triangles sharing an edge form a narrow oblique tick."""
+    seq=path["points"]
+    if not path.get("fill_mode") or len(seq)!=8 or [q[1] for q in seq]!=[2,0,0,0,2,0,0,0] or not seq[3][4] or not seq[7][4]:return None
+    pts=[point(q) for q in seq]
+    if math.dist(pts[0],pts[3])>.01 or math.dist(pts[4],pts[7])>.01:return None
+    a,b=set(map(tuple,pts[:3])),set(map(tuple,pts[4:7]))
+    if len(a)!=3 or len(b)!=3 or len(a&b)!=2:return None
+    shared=list(a&b);outer=[next(iter(a-b)),next(iter(b-a))]
+    center=[sum(p[k] for p in a|b)/4 for k in (0,1)]
+    if any(abs((pair[0][k]+pair[1][k])/2-center[k])>.12 for pair in (shared,outer) for k in (0,1)):return None
+    lengths=sorted(math.dist(q,r) for q in a|b for r in a|b if q<r)
+    if not (.08<=lengths[0]<=.9 and abs(lengths[0]-lengths[1])<=.12 and 2<=lengths[-1]<=10 and lengths[2]>=4*lengths[0]):return None
+    u=_unit(_sub(shared[1],shared[0]))
+    if not all(.4<=abs(v)<=.92 for v in u):return None
+    return {"crossing":center,"marker_type":"OBSERVED_TWO_TRIANGLE_TICK","source_occurrence":path["source_occurrence"],"source_vertices":pts}
+
+
 def discover_dimension_relationships(projected,written):
     base={"schema":"pdfium-dimension-relationship/v1","use":"SOURCE_REVIEW_ONLY","can_govern_quantity":False,"calibration":"UNVERIFIED","visibility":"NOT_CERTIFIED","relationships":[]}
     if projected.get("status")!="PROJECTED_SOURCE_PATHS":return {**base,"status":"HOLD","reason":projected.get("reason","SOURCE_GEOMETRY_UNAVAILABLE")}
@@ -117,12 +135,15 @@ def discover_dimension_relationships(projected,written):
         if len(paths)>MAX_PATHS:return {**base,"status":"HOLD","reason":"PATH_BUDGET"}
         def point(q):return [q[2]-box[0],box[3]-q[3]]
         def grid(v):return math.floor(v/TOL)
-        arrows=defaultdict(list);diagonal_arrows=defaultdict(list);strokes=[];diagonal_strokes=[];by_axis=defaultdict(list);bars=[];bar_axes=defaultdict(list);circle_ends=[]
+        arrows=defaultdict(list);diagonal_arrows=defaultdict(list);strokes=[];diagonal_strokes=[];by_axis=defaultdict(list);bars=[];bar_axes=defaultdict(list);circle_ends=[];triangle_ticks=defaultdict(list)
         for p in paths:
             # Existing source scope only. An exposed clip is held, not a
             # declaration of visible ink. Form geometry remains review-only.
             if p.get("visibility")=="EXPLICIT_CLIP_REVIEW_REQUIRED":continue
             loc=p["source_occurrence"];seq=p["points"]
+            tick=_two_triangle_tick(p,point)
+            if tick:
+                t=tick["crossing"];triangle_ticks[(grid(t[0]),grid(t[1]))].append(tick)
             circle=_circular_endpoint(p,point)
             if circle:circle_ends.append(circle)
             bar=_thin_axis_bar(p,point)
@@ -384,6 +405,63 @@ def discover_dimension_relationships(projected,written):
                 "arrow_tip_interval":[l,r],"interval_is_painted_shaft":False,"source_painted_bar":bar,
                 "tick_crossings":[left,right],"endpoint_marker_types":[left[0]["marker_type"],right[0]["marker_type"]],"arrow_pairs":[],"other_opposed_pairs":[],"extension_candidates":ends,
                 "label_candidates":labels,"adjacent_painted_label_candidates":adjacent,"status":status,"can_govern_quantity":False})
+        # Some native exporters intentionally interrupt the painted shaft
+        # at the written value, and paint each tick as two closed triangles.
+        # The gap is explicitly NOT painted geometry. Both actual strokes,
+        # exact filled source primitives and crossed extension evidence survive.
+        def triangle_tick_hits(pt):
+            return [t for i in range(grid(pt[0])-1,grid(pt[0])+2) for j in range(grid(pt[1])-1,grid(pt[1])+2)
+                    for t in triangle_ticks.get((i,j),[]) if math.dist(t["crossing"],pt)<=.25]
+        solid_occurrences={p["source_occurrence"] for p in paths if not p.get("local_dash")}
+        gapped_pair_checks=0
+        for label in candidates:
+            if label.get("kind")!="PRINTED_DIMENSION":continue
+            bbox=label["bbox"];cx=(bbox[0]+bbox[2])/2;cy=(bbox[1]+bbox[3])/2
+            for axis in (0,1):
+                along=(cx,cy)[axis];perp=(cx,cy)[1-axis]
+                left=[];right=[]
+                for i in range(grid(bbox[1-axis])-1,grid(bbox[3-axis])+2):
+                    for row in by_axis.get((axis,i),[]):
+                        if row["source_occurrence"] not in solid_occurrences:continue
+                        a,b=row["points"];cross=(a[1-axis]+b[1-axis])/2
+                        if not bbox[1-axis]-.12<=cross<=bbox[3-axis]+.12:continue
+                        if bbox[axis]-4<=b[axis]<=bbox[axis]+.25 and triangle_tick_hits(a):
+                            left.append((row,triangle_tick_hits(a)))
+                        if bbox[axis+2]-.25<=a[axis]<=bbox[axis+2]+4 and triangle_tick_hits(b):
+                            right.append((row,triangle_tick_hits(b)))
+                paired={}
+                for l,lt in left:
+                    a,b=l["points"]
+                    for r,rt in right:
+                        gapped_pair_checks+=1
+                        if gapped_pair_checks>100000:return {**base,"status":"HOLD","reason":"GAPPED_PAIR_BUDGET"}
+                        c,d=r["points"]
+                        if l==r or not b[axis]<c[axis] or abs((a[1-axis]+b[1-axis]-c[1-axis]-d[1-axis])/2)>.12:continue
+                        if abs((b[axis]+c[axis])/2-along)>1.8:continue
+                        if not (a[axis]<along<d[axis]):continue
+                        ends=[extensions(axis,a),extensions(axis,d)]
+                        if not all(ends):continue
+                        key=tuple(tuple(p) for p in (a,b,c,d))
+                        paired.setdefault(key,[]).append((l,r,lt,rt,ends))
+                if not paired:continue
+                for coords,variants in paired.items():
+                    l,r,lt,rt,ends=variants[0];a,b,c,d=coords
+                    status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(paired)==1 else "CONTEXT_HELD"
+                    if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+                    relationships.append({"geometry_class":"GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","shaft":None,
+                        "arrow_tip_interval":[list(a),list(d)],"interval_is_painted_shaft":False,"source_painted_shaft_parts":[l,r],
+                        "unpainted_gap":[list(b),list(c)],"tick_crossings":[lt,rt],"extension_candidates":ends,
+                        "source_variants":[{"parts":[x,y],"ticks":[u,v],"extension_candidates":e} for x,y,u,v,e in variants],
+                        "arrow_pairs":[],"other_opposed_pairs":[],"label_candidates":[label],"status":status,"can_govern_quantity":False})
+        gap_labels=defaultdict(set)
+        for r in relationships:
+            if r.get("geometry_class")=="GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS":
+                key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
+                gap_labels[key].add(tuple(r["label_candidates"][0]["source_char_range"]))
+        for r in relationships:
+            if r.get("geometry_class")=="GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS":
+                key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
+                if len(gap_labels[key])>1:r["status"]="CONTEXT_HELD_AMBIGUOUS_LABEL"
         counts=defaultdict(int)
         for r in relationships:
             if r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY":

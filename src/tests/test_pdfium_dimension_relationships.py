@@ -109,3 +109,31 @@ def test_positioned_newline_digits_are_spatially_bounded():
     assert list(positioned_newline_digit_groups(text,boxes.__getitem__))==[[0,3,6,9]]
     boxes[6]=[50,50,54,54];boxes[9]=[50,55,54,59]
     assert list(positioned_newline_digit_groups(text,boxes.__getitem__))==[[0,3],[6,9]]
+
+
+def test_two_triangle_gapped_shaft_requires_exact_source_primitives():
+    g,w=input_pair()
+    def tick(loc,x,y):
+        v=[(x+1.68,y-1.32),(x+1.32,y-1.68),(x-1.32,y+1.68),
+           (x+1.68,y-1.32),(x+1.32,y-1.68),(x-1.32,y+1.68),
+           (x-1.68,y+1.32),(x+1.32,y-1.68)]
+        p=path(loc,v,2);p["stroke"]=True
+        for i in (0,4):p["points"][i][1]=2
+        for i in (3,7):p["points"][i][4]=True
+        return p
+    g["paths"]=[path("0",[(20,40),(44,40)]),path("1",[(56,40),(80,40)]),
+                tick("2",20,40),tick("3",80,40),path("4",[(20,37),(20,60)]),path("5",[(80,37),(80,60)])]
+    w["candidates"][0]["bbox"]=[45,38,55,42]
+    r,=discover_dimension_relationships(g,w)["relationships"]
+    assert r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert r["arrow_tip_interval"]==[[20,40],[80,40]]
+    assert r["unpainted_gap"]==[[44,40],[56,40]]
+    assert [s["source_occurrence"] for s in r["source_painted_shaft_parts"]]==["0","1"]
+    assert not r["interval_is_painted_shaft"] and not r["can_govern_quantity"]
+    for i in (1,2,4):
+        broken=deepcopy(g);del broken["paths"][i]
+        assert not discover_dimension_relationships(broken,w)["relationships"]
+    dashed=deepcopy(g);dashed["paths"][0]["local_dash"]=[2,2]
+    assert not discover_dimension_relationships(dashed,w)["relationships"]
+    duplicate=deepcopy(w);duplicate["candidates"].append({**w["candidates"][0],"source_char_range":[10,13]})
+    assert all(r["status"]!="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(g,duplicate)["relationships"])
