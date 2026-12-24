@@ -1,0 +1,249 @@
+{
+  "oracle_sha256": "884fb397f711c7a3ceeb85e270bc340961afd2ce8bf8bb717154853d767e6138",
+  "results": [
+    {
+      "file": "ac1032.dwg",
+      "operation": {
+        "file": "ac1032.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 216,
+        "persisted_counts": {
+          "native_reader_records": 216
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "2cfdd0ef085b51f0f8dc2db7ab4f37eda12436d0b5a1529c05a1b65d9338c05e",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.83
+      },
+      "native_helper_sha256": "62b22405a4976d201e93a4515ad0401d736fe32e8a3bad9c3b93fdec56888ea1",
+      "derivative_sha256": "2cfdd0ef085b51f0f8dc2db7ab4f37eda12436d0b5a1529c05a1b65d9338c05e",
+      "identity_type_layer_multiset": {
+        "expected": 169,
+        "observed": 169,
+        "matching": 169,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "selected_companion_field_multiset": {
+        "expected": 479,
+        "observed": 479,
+        "matching": 479,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "native_gdal_line_subset": null,
+      "missing_identity_counts": [],
+      "extra_identity_counts": [],
+      "missing_field_groups": {},
+      "raw_review_records": 216
+    },
+    {
+      "file": "studio-plan.dwg",
+      "operation": {
+        "file": "studio-plan.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 133,
+        "persisted_counts": {
+          "native_reader_records": 133
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "a8eff07efac11c2948230f1dba9dad534719365c5c6ea781e0d74b736ba107ea",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.15
+      },
+      "native_helper_sha256": "62b22405a4976d201e93a4515ad0401d736fe32e8a3bad9c3b93fdec56888ea1",
+      "derivative_sha256": "a8eff07efac11c2948230f1dba9dad534719365c5c6ea781e0d74b736ba107ea",
+      "identity_type_layer_multiset": {
+        "expected": 96,
+        "observed": 96,
+        "matching": 96,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "selected_companion_field_multiset": {
+        "expected": 327,
+        "observed": 327,
+        "matching": 327,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "native_gdal_line_subset": null,
+      "missing_identity_counts": [],
+      "extra_identity_counts": [],
+      "missing_field_groups": {},
+      "raw_review_records": 133
+    },
+    {
+      "file": "ac1027.dwg",
+      "operation": {
+        "file": "ac1027.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "4c63508dd794d5cdfb56c60aded47928999b02619ea8c2ef435a4b74e60d24d6",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 216,
+        "persisted_counts": {
+          "native_reader_records": 216
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "931d09a52a73aee8d1acad10a248c2e0726e777bd8ab0c869a77cd1ad7851e05",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.76
+      },
+      "native_helper_sha256": "62b22405a4976d201e93a4515ad0401d736fe32e8a3bad9c3b93fdec56888ea1",
+      "derivative_sha256": "931d09a52a73aee8d1acad10a248c2e0726e777bd8ab0c869a77cd1ad7851e05",
+      "identity_type_layer_multiset": {
+        "expected": 169,
+        "observed": 169,
+        "matching": 169,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "selected_companion_field_multiset": {
+        "expected": 479,
+        "observed": 479,
+        "matching": 479,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "native_gdal_line_subset": null,
+      "missing_identity_counts": [],
+      "extra_identity_counts": [],
+      "missing_field_groups": {},
+      "raw_review_records": 216
+    },
+    {
+      "file": "ac1015.dwg",
+      "operation": {
+        "file": "ac1015.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "8ffbdc713f5838cbbb1596a8422e2b607e5c9e79921e852cbb5abee4af76ea4e",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 218,
+        "persisted_counts": {
+          "native_reader_records": 218
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "7d4c41e11f80989b0f3dd3c97923073251bcbc2099ffb18514c97e7bab9c324a",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.72
+      },
+      "native_helper_sha256": "62b22405a4976d201e93a4515ad0401d736fe32e8a3bad9c3b93fdec56888ea1",
+      "derivative_sha256": "7d4c41e11f80989b0f3dd3c97923073251bcbc2099ffb18514c97e7bab9c324a",
+      "identity_type_layer_multiset": {
+        "expected": 169,
+        "observed": 169,
+        "matching": 169,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "selected_companion_field_multiset": {
+        "expected": 479,
+        "observed": 479,
+        "matching": 479,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0
+      },
+      "native_gdal_line_subset": {
+        "expected_native_lines": 2,
+        "native_lines_exact": 2,
+        "scope": "Independent GDAL R2000 CADLine subset only; other derived lines not scored by GDAL"
+      },
+      "missing_identity_counts": [],
+      "extra_identity_counts": [],
+      "missing_field_groups": {},
+      "raw_review_records": 218
+    }
+  ],
+  "local_test_helper": {
+    "source": "scripts/reader_qualification/dwg_probe",
+    "pinned_acadrust_revision": "efa49d8054bc5de81ad7d025b8f2bba7351def23",
+    "rustc": "1.91.1 (ed61e7d7e 2025-11-07)",
+    "cargo": "1.91.1 (ea2d97820 2025-10-10)",
+    "platform": "x86_64-unknown-linux-gnu",
+    "helper_sha256": "62b22405a4976d201e93a4515ad0401d736fe32e8a3bad9c3b93fdec56888ea1",
+    "generated_test_lock_sha256": "daa79906baca88049e9d8ae35616b830ba8f799a48df8f3c5584944d8e63741d",
+    "build_seconds": 148,
+    "scope": "Development Linux helper only, not Windows production artifact or distribution build; no executable checked in."
+  },
+  "native_independent_oracle": {
+    "gdal_version": "3.10.3 CAD driver (libopencad 0.3.4 R2000 support only)",
+    "ogrinfo_source_report_sha256": "93c632e6c142d76194db4633546f4be363a625a2991e26eb72a5a1afc9804316",
+    "scope": "Two CADLine native records in AC1015 source. Unsupported native types and other versions unscored by this independent decoder."
+  }
+}
