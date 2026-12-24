@@ -35,17 +35,28 @@
     ".yml"
   ],
   "acquired_routes": [
+    ".bmp",
     ".csv",
+    ".dgn",
     ".doc",
     ".docx",
+    ".dwg",
+    ".dxf",
+    ".jpeg",
+    ".jpg",
     ".json",
     ".log",
     ".md",
     ".pdf",
+    ".png",
     ".ppt",
     ".pptx",
+    ".tif",
+    ".tiff",
     ".tsv",
     ".txt",
+    ".webp",
+    ".xer",
     ".xls",
     ".xlsm",
     ".xlsx",
@@ -54,15 +65,22 @@
     ".yml"
   ],
   "actual_scored_routes": [
+    ".bmp",
     ".csv",
     ".docx",
+    ".jpeg",
+    ".jpg",
     ".json",
     ".log",
     ".md",
     ".pdf",
+    ".png",
     ".pptx",
+    ".tif",
+    ".tiff",
     ".tsv",
     ".txt",
+    ".webp",
     ".xls",
     ".xlsm",
     ".xlsx",
@@ -71,37 +89,19 @@
     ".yml"
   ],
   "pending_acquisition_routes": [
-    ".bmp",
-    ".dgn",
-    ".dwg",
-    ".dxf",
     ".ifc",
-    ".jpeg",
-    ".jpg",
     ".mpp",
-    ".png",
-    ".rvt",
-    ".tif",
-    ".tiff",
-    ".webp",
-    ".xer"
+    ".rvt"
   ],
   "pending_measurement_routes": [
-    ".bmp",
     ".dgn",
     ".doc",
     ".dwg",
     ".dxf",
     ".ifc",
-    ".jpeg",
-    ".jpg",
     ".mpp",
-    ".png",
     ".ppt",
     ".rvt",
-    ".tif",
-    ".tiff",
-    ".webp",
     ".xer"
   ],
   "structured_frozen_manifest": "NEW_CORPUS_STRUCTURED_EV251_EXPECTED.json",
@@ -331,7 +331,8 @@
     "9 structured route observations exact independently scored raw fields and source position coverage; not proof for every file encoding or generalized factual extraction",
     "Office sources include 4 genuine engineering workbooks/doc plus actual NCDOL construction presentation, and controlled vendor fixture alternatives for legacy DOC/XLS/PPT (not AECO). No claim these answer genuine domain holdouts. No macros executed. Next freeze independent Office field oracle before mount.",
     "Other 14 historical routes still require distinct sources, field oracles and actual benchmark. 21 routes remain unmeasured.",
-    "EV252 9 Office originals/controlled fixtures all mounted/independently restored; 5 routes scoped measured, 2 legacy operation only; new XLSM array follower gap 955/955. Current 17/31 exercised, 15/31 scored, 14 routes sourcing, 16 unmeasured incl legacy DOC/PPT."
+    "EV252 9 Office originals/controlled fixtures all mounted/independently restored; 5 routes scoped measured, 2 legacy operation only; new XLSM array follower gap 955/955. Current 17/31 exercised, 15/31 scored, 14 routes sourcing, 16 unmeasured incl legacy DOC/PPT.",
+    "EV253 24/31 routes exercised,22 scored,28 sourced including staged new CAD/DGN/XER sources, 3 pending acquisition IFC,RVT,MPP. All 7 raster routes below threshold. Four exact-pixel derivative aliases are codec checks only; oversized TIFF explicit fail, exact archive/restore. No changed engine/language data."
   ],
   "office_frozen_manifest": "NEW_CORPUS_OFFICE_EV252_EXPECTED.json",
   "office_result": "NEW_CORPUS_OFFICE_EV252_RESULT.json",
@@ -439,22 +440,1200 @@
     ".ppt"
   ],
   "actual_exercised_routes": [
+    ".bmp",
     ".csv",
     ".doc",
     ".docx",
+    ".jpeg",
+    ".jpg",
     ".json",
     ".log",
     ".md",
     ".pdf",
+    ".png",
     ".ppt",
     ".pptx",
+    ".tif",
+    ".tiff",
     ".tsv",
     ".txt",
+    ".webp",
     ".xls",
     ".xlsm",
     ".xlsx",
     ".xml",
     ".yaml",
     ".yml"
+  ],
+  "raster_frozen_manifest": "NEW_CORPUS_RASTER_EV253_EXPECTED.json",
+  "raster_result": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+  "raster_sources": [
+    {
+      "file": "iron-ar.png",
+      "extension": ".png",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Pure_iron_phase_diagram_%28ar%29.png",
+      "publisher": "Wikimedia Commons, Sami Lab, Arabic phase diagram; source page File:Pure iron phase diagram (ar).png",
+      "bytes": 41852,
+      "sha256": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141",
+      "source_dimensions": [
+        810,
+        714
+      ],
+      "reference_dimensions": [
+        810,
+        714
+      ],
+      "pixel_sha256": "c1cacf61a60365666b9be82f23432fcec80c964deecb4f8fb5584c547d897b60",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "3000",
+          "bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "2500",
+          "bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "2000",
+          "bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "1500",
+          "bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "1000",
+          "bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "1538",
+          "bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "1394",
+          "bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "910",
+          "bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "بخار",
+          "bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "سائل",
+          "bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "حديد",
+          "bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "حديد",
+          "bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ]
+        },
+        {
+          "id": 13,
+          "literal": "حديد",
+          "bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ]
+        }
+      ],
+      "kind": "original source image; not a model generated fixture"
+    },
+    {
+      "file": "mosque-ar.png",
+      "extension": ".png",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Floor_plan_of_Awlad_al-Imam_Mosque_%28ar%29.png",
+      "publisher": "Riad S. Bereksi, CC BY 4.0, architectural floor plan",
+      "bytes": 533302,
+      "sha256": "38537d769603a6213098841b8c2a759c12bda6b331bc88b010080f21db47504e",
+      "source_dimensions": [
+        2912,
+        1679
+      ],
+      "reference_dimensions": [
+        1800,
+        1038
+      ],
+      "pixel_sha256": "6c417daba7f2dd066f789364b63bca114d3467ebc5925b024a44a7dd59f2073a",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "المراحيض",
+          "bbox_px": [
+            745,
+            199,
+            851,
+            232
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "المحراب",
+          "bbox_px": [
+            198,
+            516,
+            286,
+            549
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "بيت الصلاة",
+          "bbox_px": [
+            406,
+            519,
+            525,
+            555
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "مكان الوضوء",
+          "bbox_px": [
+            865,
+            462,
+            995,
+            516
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "البئر",
+          "bbox_px": [
+            1181,
+            550,
+            1232,
+            583
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "فناء",
+          "bbox_px": [
+            925,
+            677,
+            970,
+            703
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "المدرسة القرآنية",
+          "bbox_px": [
+            1350,
+            691,
+            1504,
+            732
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "المئذنة",
+          "bbox_px": [
+            600,
+            893,
+            668,
+            928
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "المدخل",
+          "bbox_px": [
+            945,
+            962,
+            1023,
+            997
+          ]
+        }
+      ],
+      "kind": "original source image; not a model generated fixture"
+    },
+    {
+      "file": "smithsonian.jpg",
+      "extension": ".jpg",
+      "source_url": "https://cdn.loc.gov/service/pnp/habshaer/dc/dc0200/dc0231/sheet/00001v.jpg",
+      "publisher": "LOC HABS DC-141 Smithsonian Institution elevation, different original from prior Illinois corpus",
+      "bytes": 123076,
+      "sha256": "5536e21e8f98688bf8861485723f94d0c286cb3542d3f1a66f2f32a13a19ffd4",
+      "source_dimensions": [
+        1024,
+        805
+      ],
+      "reference_dimensions": [
+        1024,
+        805
+      ],
+      "pixel_sha256": "ff93b2b180ef55370a93395070085121230904c12d757c579f7d8b9bd52b203f",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "THE NORTH (ENTRANCE) ELEVATION",
+          "bbox_px": [
+            358,
+            484,
+            645,
+            505
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "PARTIAL ROOF PLAN",
+          "bbox_px": [
+            151,
+            640,
+            284,
+            660
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "SCALE IN FEET",
+          "bbox_px": [
+            728,
+            477,
+            788,
+            493
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "SCALE IN METERS",
+          "bbox_px": [
+            726,
+            492,
+            790,
+            507
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "THE OLD SMITHSONIAN INSTITUTION",
+          "bbox_px": [
+            333,
+            725,
+            738,
+            742
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "HISTORIC AMERICAN BUILDINGS SURVEY",
+          "bbox_px": [
+            814,
+            719,
+            908,
+            739
+          ]
+        }
+      ],
+      "kind": "original source image; not a model generated fixture"
+    },
+    {
+      "file": "sudan-plan.jpeg",
+      "extension": ".jpeg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Saving_Bank_Headquarters_Wad_Madani_Sudan_1978_Designed_by_Abdel-Moneim_Mustafa_and_Yahya_Moh_Salih_-_Ground_Floor_Plan.jpg",
+      "publisher": "Wikimedia Sudanese architect archive, Savings Bank Headquarters Wad Madani, source JPG exact bytes routed JPEG",
+      "bytes": 4321509,
+      "sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+      "source_dimensions": [
+        4963,
+        3512
+      ],
+      "reference_dimensions": [
+        1800,
+        1274
+      ],
+      "pixel_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "GROUND FLOOR",
+          "bbox_px": [
+            351,
+            945,
+            500,
+            973
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "SECRETARY",
+          "bbox_px": [
+            1102,
+            241,
+            1189,
+            266
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "GEN. MANAGER",
+          "bbox_px": [
+            994,
+            310,
+            1093,
+            341
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "BUFFET",
+          "bbox_px": [
+            711,
+            324,
+            776,
+            347
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "DEPARTMENTAL STORE",
+          "bbox_px": [
+            548,
+            704,
+            746,
+            727
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "SERVICE COUNTER",
+          "bbox_px": [
+            568,
+            659,
+            676,
+            679
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "SERVICE COUNTER",
+          "bbox_px": [
+            566,
+            745,
+            679,
+            770
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "NORTH.",
+          "bbox_px": [
+            1547,
+            518,
+            1608,
+            544
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "PROPOSED SAVINGS BANK HEAD OFFICE",
+          "bbox_px": [
+            1278,
+            990,
+            1647,
+            1020
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "SAVINGS BANK",
+          "bbox_px": [
+            1335,
+            1053,
+            1487,
+            1079
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "1:100",
+          "bbox_px": [
+            1537,
+            1044,
+            1578,
+            1059
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "2",
+          "bbox_px": [
+            1602,
+            1059,
+            1629,
+            1086
+          ]
+        }
+      ],
+      "kind": "original source image; not a model generated fixture"
+    },
+    {
+      "file": "iron-ar.bmp",
+      "extension": ".bmp",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Pure_iron_phase_diagram_%28ar%29.png",
+      "publisher": "Wikimedia Commons, Sami Lab, Arabic phase diagram; source page File:Pure iron phase diagram (ar).png",
+      "bytes": 1736502,
+      "sha256": "2929c108eac54e01ca574d85f721b5ea89524bf3c675755362906bc4c858dc26",
+      "source_dimensions": [
+        810,
+        714
+      ],
+      "reference_dimensions": [
+        810,
+        714
+      ],
+      "pixel_sha256": "c1cacf61a60365666b9be82f23432fcec80c964deecb4f8fb5584c547d897b60",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "3000",
+          "bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "2500",
+          "bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "2000",
+          "bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "1500",
+          "bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "1000",
+          "bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "1538",
+          "bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "1394",
+          "bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "910",
+          "bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "بخار",
+          "bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "سائل",
+          "bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "حديد",
+          "bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "حديد",
+          "bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ]
+        },
+        {
+          "id": 13,
+          "literal": "حديد",
+          "bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ]
+        }
+      ],
+      "kind": "lossless codec route equivalent; not independent content",
+      "derived_from": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141"
+    },
+    {
+      "file": "iron-ar.webp",
+      "extension": ".webp",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Pure_iron_phase_diagram_%28ar%29.png",
+      "publisher": "Wikimedia Commons, Sami Lab, Arabic phase diagram; source page File:Pure iron phase diagram (ar).png",
+      "bytes": 16706,
+      "sha256": "62905a96363ca827555740dfd9f192320bbc8e980a966a8c5cafba3ea6b06545",
+      "source_dimensions": [
+        810,
+        714
+      ],
+      "reference_dimensions": [
+        810,
+        714
+      ],
+      "pixel_sha256": "c1cacf61a60365666b9be82f23432fcec80c964deecb4f8fb5584c547d897b60",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "3000",
+          "bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "2500",
+          "bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "2000",
+          "bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "1500",
+          "bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "1000",
+          "bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "1538",
+          "bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "1394",
+          "bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "910",
+          "bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "بخار",
+          "bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "سائل",
+          "bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "حديد",
+          "bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "حديد",
+          "bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ]
+        },
+        {
+          "id": 13,
+          "literal": "حديد",
+          "bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ]
+        }
+      ],
+      "kind": "lossless codec route equivalent; not independent content",
+      "derived_from": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141"
+    },
+    {
+      "file": "iron-ar.tif",
+      "extension": ".tif",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Pure_iron_phase_diagram_%28ar%29.png",
+      "publisher": "Wikimedia Commons, Sami Lab, Arabic phase diagram; source page File:Pure iron phase diagram (ar).png",
+      "bytes": 34844,
+      "sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+      "source_dimensions": [
+        810,
+        714
+      ],
+      "reference_dimensions": [
+        810,
+        714
+      ],
+      "pixel_sha256": "c1cacf61a60365666b9be82f23432fcec80c964deecb4f8fb5584c547d897b60",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "3000",
+          "bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "2500",
+          "bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "2000",
+          "bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "1500",
+          "bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "1000",
+          "bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "1538",
+          "bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "1394",
+          "bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "910",
+          "bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "بخار",
+          "bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "سائل",
+          "bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "حديد",
+          "bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "حديد",
+          "bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ]
+        },
+        {
+          "id": 13,
+          "literal": "حديد",
+          "bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ]
+        }
+      ],
+      "kind": "lossless codec route equivalent; not independent content",
+      "derived_from": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141"
+    },
+    {
+      "file": "iron-ar.tiff",
+      "extension": ".tiff",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Pure_iron_phase_diagram_%28ar%29.png",
+      "publisher": "Wikimedia Commons, Sami Lab, Arabic phase diagram; source page File:Pure iron phase diagram (ar).png",
+      "bytes": 34844,
+      "sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+      "source_dimensions": [
+        810,
+        714
+      ],
+      "reference_dimensions": [
+        810,
+        714
+      ],
+      "pixel_sha256": "c1cacf61a60365666b9be82f23432fcec80c964deecb4f8fb5584c547d897b60",
+      "anchors": [
+        {
+          "id": 1,
+          "literal": "3000",
+          "bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ]
+        },
+        {
+          "id": 2,
+          "literal": "2500",
+          "bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ]
+        },
+        {
+          "id": 3,
+          "literal": "2000",
+          "bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ]
+        },
+        {
+          "id": 4,
+          "literal": "1500",
+          "bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ]
+        },
+        {
+          "id": 5,
+          "literal": "1000",
+          "bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ]
+        },
+        {
+          "id": 6,
+          "literal": "1538",
+          "bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ]
+        },
+        {
+          "id": 7,
+          "literal": "1394",
+          "bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ]
+        },
+        {
+          "id": 8,
+          "literal": "910",
+          "bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ]
+        },
+        {
+          "id": 9,
+          "literal": "بخار",
+          "bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ]
+        },
+        {
+          "id": 10,
+          "literal": "سائل",
+          "bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ]
+        },
+        {
+          "id": 11,
+          "literal": "حديد",
+          "bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ]
+        },
+        {
+          "id": 12,
+          "literal": "حديد",
+          "bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ]
+        },
+        {
+          "id": 13,
+          "literal": "حديد",
+          "bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ]
+        }
+      ],
+      "kind": "lossless codec route equivalent; not independent content",
+      "derived_from": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141"
+    },
+    {
+      "file": "ellis-window.tif",
+      "extension": ".tif",
+      "source_url": "https://cdn.loc.gov/master/pnp/habshaer/ny/ny2000/ny2082/sheet/00005a.tif",
+      "publisher": "LOC Ellis Island New Immigration Building archival master",
+      "bytes": 29920222,
+      "sha256": "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
+      "kind": "oversize original safety/operation case; source header 239360000 px exceeds PIL default safety limit; no visual label oracle, no accuracy score",
+      "anchors": []
+    }
+  ],
+  "native_acquired_not_measured": [
+    {
+      "file": "ac1032.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032.dwg",
+      "source_sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "bytes": 1081979,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "4cfa790d6719acf3aad9818bacbd693ac3ab71b8",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "ac1032.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032_ascii.dxf",
+      "source_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "bytes": 2566547,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "e4401ec6d62d940c11c9346a39a84887344797c9",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "studio-plan.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dwg",
+      "source_sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "bytes": 23918,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "d0cb29d017b91d334554d4a44212059efc189b7a",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "studio-plan.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dxf",
+      "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "bytes": 72539,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "1bff6656b27a6e79159457bf8a3f8b33652c2a14",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "health-demo.xer",
+      "extension": ".xer",
+      "source_url": "https://raw.githubusercontent.com/akhilkarthik/P6-Schedule-AI-Automation/19583c2f5a99e46e11f17116d613c877fc58a761/sample_schedule.xer",
+      "source_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "bytes": 10012,
+      "publisher": "akhilkarthik/P6-Schedule-AI-Automation",
+      "commit": "19583c2f5a99e46e11f17116d613c877fc58a761",
+      "git_blob": "aebaa2a5b24e53ed381d26d1a871b33663100bb6",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "RD701.dgn",
+      "extension": ".dgn",
+      "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.dgn",
+      "sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+      "bytes": 122880,
+      "publisher": "Oregon DOT",
+      "reference": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.pdf",
+      "reference_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+      "kind": "original native published engineering drawing with PDF counterpart"
+    }
   ]
 }

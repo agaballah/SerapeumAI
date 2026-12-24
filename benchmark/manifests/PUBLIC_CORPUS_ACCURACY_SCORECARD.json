@@ -167,6 +167,27 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "iron-ar.bmp",
+            "score": {
+              "expected_regions": 13,
+              "observed_nonempty_regions": 5,
+              "correct_normalized_exact": 5,
+              "correct_literal_exact": 5,
+              "wrong_regions": 0,
+              "missing_regions": 8,
+              "recall_pct": 38.46153846153846,
+              "precision_pct": 100.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -609,6 +630,27 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "sudan-plan.jpeg",
+            "score": {
+              "expected_regions": 12,
+              "observed_nonempty_regions": 4,
+              "correct_normalized_exact": 3,
+              "correct_literal_exact": 3,
+              "wrong_regions": 1,
+              "missing_regions": 8,
+              "recall_pct": 25.0,
+              "precision_pct": 75.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -695,6 +737,27 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "smithsonian.jpg",
+            "score": {
+              "expected_regions": 6,
+              "observed_nonempty_regions": 0,
+              "correct_normalized_exact": 0,
+              "correct_literal_exact": 0,
+              "wrong_regions": 0,
+              "missing_regions": 6,
+              "recall_pct": 0.0,
+              "precision_pct": null,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "HOLD_NO_REQUIRED_DATA"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -1377,6 +1440,42 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "iron-ar.png",
+            "score": {
+              "expected_regions": 13,
+              "observed_nonempty_regions": 5,
+              "correct_normalized_exact": 5,
+              "correct_literal_exact": 5,
+              "wrong_regions": 0,
+              "missing_regions": 8,
+              "recall_pct": 38.46153846153846,
+              "precision_pct": 100.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          },
+          {
+            "file": "mosque-ar.png",
+            "score": {
+              "expected_regions": 9,
+              "observed_nonempty_regions": 1,
+              "correct_normalized_exact": 0,
+              "correct_literal_exact": 0,
+              "wrong_regions": 1,
+              "missing_regions": 8,
+              "recall_pct": 0.0,
+              "precision_pct": 0.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -1665,6 +1764,32 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "iron-ar.tif",
+            "score": {
+              "expected_regions": 13,
+              "observed_nonempty_regions": 5,
+              "correct_normalized_exact": 5,
+              "correct_literal_exact": 5,
+              "wrong_regions": 0,
+              "missing_regions": 8,
+              "recall_pct": 38.46153846153846,
+              "precision_pct": 100.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          },
+          {
+            "file": "ellis-window.tif",
+            "score": null,
+            "status": "FAIL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -1743,6 +1868,27 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "iron-ar.tiff",
+            "score": {
+              "expected_regions": 13,
+              "observed_nonempty_regions": 5,
+              "correct_normalized_exact": 5,
+              "correct_literal_exact": 5,
+              "wrong_regions": 0,
+              "missing_regions": 8,
+              "recall_pct": 38.46153846153846,
+              "precision_pct": 100.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -1970,6 +2116,27 @@
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev253": {
+        "source_receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+        "cases": [
+          {
+            "file": "iron-ar.webp",
+            "score": {
+              "expected_regions": 13,
+              "observed_nonempty_regions": 5,
+              "correct_normalized_exact": 5,
+              "correct_literal_exact": 5,
+              "wrong_regions": 0,
+              "missing_regions": 8,
+              "recall_pct": 38.46153846153846,
+              "precision_pct": 100.0,
+              "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+            },
+            "status": "READ_REVIEW_OR_PARTIAL"
+          }
+        ],
+        "general_qualification": "OPEN_BELOW_TARGET"
       }
     },
     {
@@ -3568,7 +3735,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "Acquire remaining 14 drawing/BIM/schedule/raster routes in grouped new corpus, freeze independent oracles and actual mounted/restored scores; then address failures including XLSM array follower relationship and legacy original-text comparison.",
+    "next": "Freeze and benchmark acquired DGN, DWG, DXF and XER source cases, acquire IFC/RVT/MPP, complete independent legacy DOC/PPT oracle; then prioritize real failures not fixture tweaks.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -3692,6 +3859,13 @@
       "routes_independently_scored": 15,
       "routes_sourced": 17,
       "result": "XLSX 1632/1632 cell coordinates,1051/1051 values,581/581 formulas and caches; DOCX333/333, PPTX186/186 text regions and1/1 note; XLS controlled10/10 saved values; XLSM 5291 coordinates,2161 scalar values,3130 caches exact and2175/2175 explicit resolvable formulas; 955 authored array follower associations absent (blank \"=\"). DOC/PPT independent native oracle unavailable, operation only. Native opening or scoped pass not universal."
+    },
+    "ev253_new_raster_wave": {
+      "receipt": "NEW_CORPUS_RASTER_EV253_RESULT.json",
+      "routes_exercised": 24,
+      "routes_independently_scored": 22,
+      "routes_sourced": 28,
+      "result": "Original Arabic iron5/13 normalized exact, mosque0/9, Smithsonian JPG0/6, Sudan JPEG3/12. BMP/WebP/TIF/TIFF exact-pixel alias5/13 identical. Oversized genuine native TIFF safety FAIL 239360000 px but archive/restore exact. All seven OCR routes below threshold."
     }
   }
 }
