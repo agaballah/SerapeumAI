@@ -1097,13 +1097,14 @@
       },
       "acceptance_ev248": {
         "required_information": "Native text with glyph position, page/view/scale labels, vector path/coordinates, visible dimension labels and geometric links, annotations/forms; scanned OCR and embedded 3D separate",
-        "qualified_scope": "67,901/67,901 original vector occurrences on 16 sheets; 54/54 widgets; 122/122 selected written dimension/geometry links across eight pages (scoped recall/precision, not all emitted candidate precision). EV245 19 actual ToUnicode numerical glyph conflicts held; raw native text preserved, not facts. Scanned PDF primary 0/13 true numeric fields; source-only candidate 12/13, separate genuine low-resolution scan primary 0/14 and candidate 5/14. No measurement authority.",
-        "remaining": "OPEN: whole-page dimension precision and non-axis annotations, mixed/native glyph conflicts and source-scale/view calibration; raster OCR separate. PRC source evidence bounded; distribution separately held.",
+        "qualified_scope": "67,901/67,901 original vector occurrences on 16 sheets; 54/54 widgets; 122/122 selected written dimension/geometry links across eight pages (scoped recall/precision, not all emitted candidate precision). EV245 19 actual ToUnicode numerical glyph conflicts held; raw native text preserved, not facts. Scanned PDF primary 0/13 true numeric fields; source-only candidate 12/13, separate genuine low-resolution scan primary 0/14 and candidate 5/14. No measurement authority. EV249 untouched ODOT MicroStation curb sheet: 4/26 finite numeric shaft relationships (15.38% recall, 4/4 in declared regions precision; two other outputs conditional, three held; no whole-page precision). Actual source mount, exact archive and independent restore. Generalization fails despite prior 122/122 scoped.",
+        "remaining": "Native gapped arrowhead shafts (not oblique tick marks), conditional variable alternatives and gap-aware labels are demonstrated defects; OPEN: whole-page dimension precision and non-axis annotations, mixed/native glyph conflicts and source-scale/view calibration; raster OCR separate. PRC source evidence bounded; distribution separately held.",
         "existing_evidence": [
           "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
           "GENERAL_PDF_DIMENSION_RELATIONSHIPS_EV241_RESULT.json",
           "GENERAL_PDF_FONT_MAPPING_OCR_EV245_RESULT.json",
-          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json",
+          "GENERAL_PDF_ODOT_RD700_EV249_RESULT.json"
         ],
         "general_pass": false
       }
@@ -2029,6 +2030,13 @@
         "Run grouped fresh unseen final acceptance for all 31 historical routes and B07 RFA source family, after oracle freeze, with one consolidated report and source tests, no EXE/CI. Then close extraction only if threshold holds, proceed to facts/tools.",
         "No new model dependency, routine EXE or paid build; distribution and calculation gates separate."
       ]
+    },
+    "ev249_distinct_publisher_diagnostic": {
+      "source": "ODOT RD700, exact PDF sha256 bde5960c928352c8b5b51c85901529ebb8736eedcf31a370a0aed920ccb33a2b",
+      "oracle": "GENERAL_PDF_ODOT_RD700_EXPECTED.json",
+      "receipt": "GENERAL_PDF_ODOT_RD700_EV249_RESULT.json",
+      "result": "4/26 (15.38%) recall, 4/4 precision within frozen label regions, two out-of-scope conditional scalar candidates, three held. 22 missing in frozen scope. No general acceptance.",
+      "next": "Correct actual general interrupted-shaft convention and variable/alternative labels; development on ODOT frozen baseline, then fresh unseen source tests, preserve prior regression."
     }
   }
 }

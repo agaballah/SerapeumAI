@@ -1,0 +1,559 @@
+{
+  "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD700.pdf",
+  "source_sha256": "bde5960c928352c8b5b51c85901529ebb8736eedcf31a370a0aed920ccb33a2b",
+  "publisher": "Oregon Department of Transportation; MicroStation 24.0.2.62",
+  "page": 1,
+  "rotation": 0,
+  "display_to_pdf_points": 0.68,
+  "independent_render_sha256": "585333da2df9a8fcd2b9e1cbd01b82d562b65b2c15a879f2a0706a81b75ecf93",
+  "independent_poppler_bbox_sha256": "60894a9eaaee9de59f3b173ad7e1d8d0ec63fedce5fe33ee759e72cdff4ef57d",
+  "scope": "Independent visually enumerated 26 unambiguous finite numeric shaft label locations across all nine curb details (no numeric shaft in weep hole except stacked fraction, excluded from this lane). Selected finite scalar and min/norm/typ numeric component only, no actual measurement; stacked fraction, variable/slope/conditional/diameter/radius/leader labels and unlabeled shaft are separately unscored. No engineering quantity or whole-page precision claim. Frozen before app extraction.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "standard curb width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        234,
+        76,
+        260,
+        93
+      ],
+      "endpoint_90dpi": [
+        [
+          220,
+          84
+        ],
+        [
+          273,
+          84
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "standard curb minimum height",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        178,
+        157,
+        195,
+        228
+      ],
+      "endpoint_90dpi": [
+        [
+          178,
+          115
+        ],
+        [
+          178,
+          257
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "mountable curb width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        622,
+        76,
+        645,
+        94
+      ],
+      "endpoint_90dpi": [
+        [
+          607,
+          84
+        ],
+        [
+          659,
+          84
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "mountable curb height",
+      "literal": "16\"",
+      "label_region_90dpi": [
+        552,
+        173,
+        575,
+        197
+      ],
+      "endpoint_90dpi": [
+        [
+          564,
+          115
+        ],
+        [
+          564,
+          257
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "curb ending top width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1465,
+        62,
+        1489,
+        77
+      ],
+      "endpoint_90dpi": [
+        [
+          1450,
+          78
+        ],
+        [
+          1503,
+          78
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "curb ending first segment",
+      "literal": "1.5'",
+      "label_region_90dpi": [
+        933,
+        264,
+        963,
+        283
+      ],
+      "endpoint_90dpi": [
+        [
+          868,
+          274
+        ],
+        [
+          1027,
+          274
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "curb ending second segment",
+      "literal": "4.5'",
+      "label_region_90dpi": [
+        1248,
+        264,
+        1283,
+        283
+      ],
+      "endpoint_90dpi": [
+        [
+          1027,
+          274
+        ],
+        [
+          1503,
+          274
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "curb ending overall length",
+      "literal": "6'",
+      "label_region_90dpi": [
+        1175,
+        280,
+        1201,
+        299
+      ],
+      "endpoint_90dpi": [
+        [
+          868,
+          289
+        ],
+        [
+          1503,
+          289
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "curb ending local depth",
+      "literal": "4\"",
+      "label_region_90dpi": [
+        1051,
+        223,
+        1069,
+        247
+      ],
+      "endpoint_90dpi": [
+        [
+          1071,
+          217
+        ],
+        [
+          1071,
+          252
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "curb and gutter curb width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        173,
+        372,
+        194,
+        387
+      ],
+      "endpoint_90dpi": [
+        [
+          156,
+          380
+        ],
+        [
+          209,
+          380
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "curb and gutter min depth",
+      "literal": "7\"",
+      "label_region_90dpi": [
+        497,
+        480,
+        518,
+        511
+      ],
+      "endpoint_90dpi": [
+        [
+          508,
+          463
+        ],
+        [
+          508,
+          526
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "mountable curb and gutter width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        641,
+        378,
+        663,
+        396
+      ],
+      "endpoint_90dpi": [
+        [
+          623,
+          389
+        ],
+        [
+          676,
+          389
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "detail": "mountable curb and gutter min depth",
+      "literal": "7\"",
+      "label_region_90dpi": [
+        973,
+        477,
+        994,
+        521
+      ],
+      "endpoint_90dpi": [
+        [
+          978,
+          469
+        ],
+        [
+          978,
+          533
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "detail": "low profile mountable curb and gutter first portion",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        1371,
+        504,
+        1398,
+        525
+      ],
+      "endpoint_90dpi": [
+        [
+          1332,
+          517
+        ],
+        [
+          1438,
+          517
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "detail": "low profile mountable curb and gutter second portion",
+      "literal": "18\"",
+      "label_region_90dpi": [
+        1480,
+        504,
+        1538,
+        525
+      ],
+      "endpoint_90dpi": [
+        [
+          1438,
+          517
+        ],
+        [
+          1596,
+          517
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "detail": "low profile mountable curb and gutter depth",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        1654,
+        422,
+        1677,
+        468
+      ],
+      "endpoint_90dpi": [
+        [
+          1674,
+          405
+        ],
+        [
+          1674,
+          475
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "detail": "low profile mountable curb depth",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        288,
+        719,
+        310,
+        739
+      ],
+      "endpoint_90dpi": [
+        [
+          258,
+          695
+        ],
+        [
+          258,
+          765
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "detail": "low profile mountable curb width",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        171,
+        776,
+        199,
+        795
+      ],
+      "endpoint_90dpi": [
+        [
+          131,
+          787
+        ],
+        [
+          236,
+          787
+        ]
+      ]
+    },
+    {
+      "id": 19,
+      "detail": "keyway left width",
+      "literal": "2\"",
+      "label_region_90dpi": [
+        590,
+        802,
+        615,
+        824
+      ],
+      "endpoint_90dpi": [
+        [
+          630,
+          812
+        ],
+        [
+          648,
+          812
+        ]
+      ]
+    },
+    {
+      "id": 20,
+      "detail": "valley gutter depth",
+      "literal": "7\"",
+      "label_region_90dpi": [
+        1291,
+        703,
+        1314,
+        728
+      ],
+      "endpoint_90dpi": [
+        [
+          1305,
+          687
+        ],
+        [
+          1305,
+          747
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "detail": "valley gutter center depression",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1522,
+        664,
+        1545,
+        683
+      ],
+      "endpoint_90dpi": [
+        [
+          1513,
+          673
+        ],
+        [
+          1513,
+          695
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "detail": "valley gutter cover horizontal",
+      "literal": "2\"",
+      "label_region_90dpi": [
+        1374,
+        760,
+        1399,
+        782
+      ],
+      "endpoint_90dpi": [
+        [
+          1337,
+          769
+        ],
+        [
+          1355,
+          769
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "detail": "valley gutter left span",
+      "literal": "20\"",
+      "label_region_90dpi": [
+        1413,
+        786,
+        1443,
+        806
+      ],
+      "endpoint_90dpi": [
+        [
+          1337,
+          796
+        ],
+        [
+          1513,
+          796
+        ]
+      ]
+    },
+    {
+      "id": 24,
+      "detail": "valley gutter right span",
+      "literal": "20\"",
+      "label_region_90dpi": [
+        1590,
+        785,
+        1620,
+        805
+      ],
+      "endpoint_90dpi": [
+        [
+          1513,
+          796
+        ],
+        [
+          1690,
+          796
+        ]
+      ]
+    },
+    {
+      "id": 25,
+      "detail": "valley gutter total span",
+      "literal": "40\"",
+      "label_region_90dpi": [
+        1499,
+        807,
+        1531,
+        827
+      ],
+      "endpoint_90dpi": [
+        [
+          1337,
+          817
+        ],
+        [
+          1690,
+          817
+        ]
+      ]
+    },
+    {
+      "id": 26,
+      "detail": "valley gutter cover vertical",
+      "literal": "2\"",
+      "label_region_90dpi": [
+        1701,
+        795,
+        1723,
+        823
+      ],
+      "endpoint_90dpi": [
+        [
+          1711,
+          730
+        ],
+        [
+          1711,
+          747
+        ]
+      ]
+    }
+  ]
+}
