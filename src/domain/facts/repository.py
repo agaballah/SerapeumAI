@@ -357,7 +357,7 @@ class FactRepository:
             except (ValueError, TypeError):
                 raw = {}
             item.update({k: raw.get(k) for k in ("measurement_status", "source_recorded_measurement",
-                "geometry_derived_measurement", "measurement_unit")})
+                "geometry_derived_measurement", "measurement_unit","source_display_status","source_display_observations")})
             if item["measurement_status"] not in ("SOURCE_AND_GEOMETRY_AGREE", "SOURCE_RECORDED_ONLY",
                     "GEOMETRY_DERIVED_ONLY", "SOURCE_GEOMETRY_CONFLICT_HOLD", "SCALAR_UNAVAILABLE"):
                 item["measurement_status"] = "LEGACY_DIMENSION_REEXTRACTION_REQUIRED"

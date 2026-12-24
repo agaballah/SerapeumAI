@@ -107,7 +107,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         relevant=answer_project_assertions(db,project_id,query)
         if relevant is not None:
             return relevant
-        result = answer_cad_question(db, project_id, query)
+        result = answer_cad_question(db, project_id, query,source_paths=scoped_paths)
         if isinstance(result, dict) and result.get("answer"):
             return result
 

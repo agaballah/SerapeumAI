@@ -73,3 +73,54 @@ def test_scaled_insert_attributes_and_legacy_polyline_raw_fields(tmp_path):
         p=json.loads(db.execute("SELECT raw_json FROM cad_entities WHERE entity_type='POLYLINE'").fetchone()[0])
         assert p["vertex_count"]==3 and p["vertices"][1]["bulge"]==0.5 and p["closed"]
     finally:db.close_all_connections()
+
+def test_optional_mtext_width_preserves_authored_dimension_display(tmp_path):
+    from src.engine.extractors.dxf_extractor import DXFExtractor
+    path=tmp_path/"display.dxf"
+    doc=ezdxf.new();doc.header["$INSUNITS"]=4
+    dim=doc.modelspace().add_linear_dim(base=(5,2),p1=(0,0),p2=(10,0))
+    dim.render()
+    d=dim.dimension
+    label=next(iter(doc.blocks.get(d.dxf.geometry).query("MTEXT")))
+    label.dxf.discard("width")
+    doc.saveas(path)
+    result=DXFExtractor().extract(str(path))
+    assert result.success
+    row=next(r["data"] for r in result.records if r["data"].get("handle")==d.dxf.handle)
+    assert row["source_display_status"]=="SINGLE_SOURCE_BLOCK_TEXT_REVIEW_ONLY"
+    obs=row["source_display_observations"][0]
+    assert obs["literal"]==label.text and obs["text_handle"]==label.dxf.handle and obs["dimension_handle"]==d.dxf.handle
+    assert obs["engineering_authority"]=="REVIEW_ONLY" and obs["coordinate_frame"]=="DXF_BLOCK_LOCAL"
+    block=next(r["data"] for r in result.records if r["data"].get("block_name")==d.dxf.geometry and r["type"]=="dxf_block")
+    text=next(e for e in block["definition_entities"] if e.get("handle")==label.dxf.handle)
+    assert text["width"] is None and text["width_status"]=="NOT_SPECIFIED" and not text.get("error")
+
+
+def test_named_cad_dimension_review_not_latest_drawing(tmp_path):
+    paths=[]
+    for name,amount in (("first.dxf",125),("second.dxf",250)):
+        p=tmp_path/name;doc=ezdxf.new();doc.header["$INSUNITS"]=4
+        dim=doc.modelspace().add_linear_dim(base=(5,2),p1=(0,0),p2=(amount,0))
+        dim.render();doc.saveas(p);paths.append(p)
+    db=run_ingest(tmp_path,paths)
+    try:
+        ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=None,job_manager=None,project_root=tmp_path)
+        response=run_mounted_chat_query(ctl,'What dimensions are shown in "first.dxf"?')
+        assert response["mode"]=="answered" and response["supporting_only"],response
+        assert "Dimensions in first.dxf" in response["answer"]
+        rows=response["answer_presentation"]["sections"][0]["rows"]
+        assert len(rows)==1 and rows[0]["geometry_derived_measurement"]==125
+        assert len(rows[0]["source_display_observations"])==1
+        assert rows[0]["source_display_observations"][0]["engineering_authority"]=="REVIEW_ONLY"
+        assert "second.dxf" not in response["answer"]
+    finally:db.close_all_connections()
+
+
+def test_ambiguous_anonymous_block_is_not_a_single_display_value():
+    from src.engine.extractors.dxf_extractor import DXFExtractor
+    a={"handle":"1","entity_type":"DIMENSION","geometry_block":"*D1","dimension_flags":{"anonymous_geometry_block":True}}
+    b={**a,"handle":"2"}
+    block={"block_name":"*D1","block_handle":"B","flags":1,"entity_count":1,"definition_entities":[{"handle":"T","entity_type":"TEXT","text":"125"}]}
+    DXFExtractor._link_dimension_display_text([{"type":"dxf_entity","data":a},{"type":"dxf_entity","data":b},{"type":"dxf_block","data":block}])
+    assert a["source_display_status"]==b["source_display_status"]=="SOURCE_DISPLAY_UNQUALIFIED"
+    assert not a["source_display_observations"] and not b["source_display_observations"]

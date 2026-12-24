@@ -386,6 +386,7 @@ def _answer_annotations(
                     "source_label": "cad_text_annotations",
                     "rows": [
                         {
+                            "handle":r.get("handle"),
                             "entity_type": r.get("entity_type", ""),
                             "layer": r.get("layer", ""),
                             "text": r.get("plain_text") or r.get("text_content", ""),
@@ -531,10 +532,12 @@ def _answer_dimensions(
         meas = r.get("measurement")
         override = r.get("text_override")
         status=r.get("measurement_status") or "UNQUALIFIED"
-        body_lines.append(f"  - {r.get('dimension_type','?')} ({r.get('layer','')}) — "
+        display=r.get("source_display_observations") or []
+        source_text="; ".join(f"{q['literal']!r} ({q['block_name']} text {q['text_handle']})" for q in display) or "not qualified"
+        body_lines.append(f"  - {r.get('handle','?')} {r.get('dimension_type','?')} ({r.get('layer','')}) — "
                           f"measurement {meas if meas is not None else 'HOLD'} ({r.get('measurement_unit') or 'unit unknown'}; {status}); "
                           f"source recorded {r.get('source_recorded_measurement')}; geometry {r.get('geometry_derived_measurement')}; "
-                          f"written override {override!r}. Review only.")
+                          f"written override {override!r}; stored display text {source_text}. Review only.")
     body = "\n".join(body_lines)
     return {
         "answer": body,
@@ -550,6 +553,9 @@ def _answer_dimensions(
                     "source_label": "cad_dimensions",
                     "rows": [
                         {
+                            "handle": r.get("handle"),
+                            "source_display_status":r.get("source_display_status"),
+                            "source_display_observations":r.get("source_display_observations") or [],
                             "dimension_type": r.get("dimension_type", ""),
                             "measurement": r.get("measurement"),
                             "measurement_status": r.get("measurement_status"),
@@ -603,6 +609,7 @@ def answer_cad_question(
     db: Any,
     project_id: str,
     query: str,
+    *, source_paths=None,
 ) -> Dict[str, Any]:
     """
     Return a deterministic CAD answer (or refusal) for the given query,
@@ -612,12 +619,20 @@ def answer_cad_question(
     if db is None or not project_id:
         return _refusal_no_dxf(query)
 
-    active = _resolve_active_dxf_version(db, project_id)
+    if source_paths:
+        # The mounted request readiness guard has verified the named live file.
+        # Do not substitute the last imported DXF for the named source.
+        if len(source_paths)!=1 or not str(source_paths[0]).casefold().endswith(".dxf"):
+            return _refusal_out_of_scope(query,"one exact DXF drawing")
+        from src.application.services.engineering_boq_workflow import _source
+        try:active,_=_source(db,project_id,str(source_paths[0]),"dxf")
+        except (ValueError,OSError):return _refusal_out_of_scope(query,"the current named DXF drawing")
+    else:active = _resolve_active_dxf_version(db, project_id)
     if not active:
         return _refusal_no_dxf(query)
 
     file_version_id = active["file_version_id"]
-    source_filename = (active.get("source_path") or "").split("\\")[-1] or "drawing.dxf"
+    source_filename = (active.get("source_path") or "").replace("\\","/").rsplit("/",1)[-1] or "drawing.dxf"
     fact_repo = FactRepository(db)
 
     q = (query or "").strip()

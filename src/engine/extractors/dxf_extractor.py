@@ -160,6 +160,7 @@ class DXFExtractor(BaseExtractor):
         # ── Block definitions ────────────────────────────────────────────
         for blk_rec in self._extract_blocks(doc, abs_path):
             result.records.append(blk_rec)
+        self._link_dimension_display_text(result.records)
 
         # ── Orphan entities from direct ENTITIES section parsing ──────────
         # Collect handles of already-extracted entities for deduplication
@@ -467,15 +468,19 @@ class DXFExtractor(BaseExtractor):
                 base["data"]["error"] = f"geometry_read_error: {exc}"
 
         elif etype == "MTEXT":
+            # Literal text is independent of optional layout attributes.
+            # DXF group 41 (reference rectangle width) can legally be absent.
             try:
-                p = ent.dxf
                 raw_text = str(ent.text or "")
+                base["data"].update({"text":raw_text,"raw_text":raw_text,"text_length":len(raw_text)})
+                p = ent.dxf
                 base["data"].update({
-                    "text": raw_text, "raw_text":raw_text, "plain_text":ent.plain_text(),
+                    "plain_text":ent.plain_text(),
                     "x": float(p.insert.x), "y": float(p.insert.y), "z": float(p.insert.z),
                     "rotation_deg": float(ent.get_rotation()), "rotation_source": "TEXT_DIRECTION" if p.hasattr("text_direction") else "ROTATION",
                     "text_direction":list(map(float,p.text_direction)) if p.hasattr("text_direction") else None,
-                    "extrusion":list(map(float,p.extrusion)), "width":float(p.width),
+                    "extrusion":list(map(float,p.extrusion)), "width":float(p.width) if p.width is not None else None,
+                    "width_status":"SOURCE_SPECIFIED" if p.hasattr("width") and p.width is not None else "NOT_SPECIFIED",
                     "height":float(p.char_height), "style":str(p.style),
                     "attachment_point":int(p.attachment_point), "flow_direction":int(p.flow_direction),
                     "line_spacing_style":int(p.line_spacing_style), "line_spacing_factor":float(p.line_spacing_factor),
@@ -800,6 +805,48 @@ class DXFExtractor(BaseExtractor):
             data["decoded_tag_basis"]="EZDXF_EXPORT_NOT_ORIGINAL_BYTES"
         except Exception as exc:
             data["raw_tag_hold"]="Decoded tags unavailable; consult archived original: "+str(exc)
+
+    @staticmethod
+    def _link_dimension_display_text(records):
+        """Connect native referenced dimension graphics, never invent a value."""
+        from collections import Counter
+        blocks={}
+        for r in records:
+            if r.get("type")=="dxf_block":
+                b=r["data"]
+                blocks.setdefault(b.get("block_name"),[]).append(b)
+        dims=[r["data"] for r in records if r.get("data",{}).get("entity_type")=="DIMENSION"]
+        refs=Counter(d.get("geometry_block") for d in dims)
+        for d in dims:
+            name=d.get("geometry_block")
+            d["source_display_observations"]=[]
+            d["source_display_status"]="SOURCE_DISPLAY_UNQUALIFIED"
+            linked=blocks.get(name,[])
+            if (not name or len(linked)!=1 or refs[name]!=1
+                    or not (d.get("dimension_flags") or {}).get("anonymous_geometry_block")):
+                continue
+            block=linked[0]
+            if block.get("is_xref") or not (int(block.get("flags",0))&1):
+                continue
+            entries=block.get("definition_entities",[])
+            complete=not block.get("error") and len(entries)==block.get("entity_count")
+            labels=[]
+            for ent in entries:
+                if ent.get("entity_type") not in ("TEXT","MTEXT"):continue
+                literal=ent.get("raw_text",ent.get("text"))
+                if not isinstance(literal,str) or not literal.strip() or not ent.get("handle"):
+                    complete=False;continue
+                labels.append({"dimension_handle":d["handle"],"block_name":name,"block_handle":block.get("block_handle"),
+                               "text_handle":ent["handle"],"literal":literal,
+                               "text_type":ent["entity_type"],"layer":ent.get("layer"),
+                               "block_local_insertion":[ent.get("x"),ent.get("y"),ent.get("z")],
+                               "coordinate_frame":"DXF_BLOCK_LOCAL",
+                               "engineering_authority":"REVIEW_ONLY"})
+            d["source_display_observations"]=labels
+            if complete and len(labels)==1:
+                d["source_display_status"]="SINGLE_SOURCE_BLOCK_TEXT_REVIEW_ONLY"
+            elif labels:
+                d["source_display_status"]="MULTIPLE_OR_PARTIAL_BLOCK_TEXT_REVIEW_ONLY"
 
     def _extract_blocks(self, doc, abs_path: str) -> List[Dict[str, Any]]:
         records = []
