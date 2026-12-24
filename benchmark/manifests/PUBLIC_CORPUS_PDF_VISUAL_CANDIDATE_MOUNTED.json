@@ -1,0 +1,2080 @@
+{
+  "scope": "Source-only PDFium visual candidate path, exact rendered pixel/channel identity independently re-rendered from restored archived PDF, no source fact authority. MOMAH is a derived raster-only PDF made from actual published pages at original page size (180 DPI source render, 150 DPI normal app OCR); LOC is an exact one-page slice of genuine public scanned report with native hidden OCR, original page 7 pixel/text parity. Selected anchor recall only.",
+  "pdfium_package_version": "5.13.0",
+  "original_momah_sha256": "bf131e8b2f11330c2eccf7fa4cd9f984ed37b89d8cee92c78460b950b37be080",
+  "original_momah_url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+  "original_loc_sha256": "775c1fc053f14c66cd7bfcc8ca50704ae3afc05db053df8f2e3c48d950042af7",
+  "original_loc_url": "https://cdn.loc.gov/master/pnp/habshaer/il/il0300/il0323/data/il0323data.pdf",
+  "results": [
+    {
+      "source": "LOC_HABS_PAGE7_SLICE.pdf",
+      "source_sha256": "495e22df03df11182b2ebb7ccc27747cfcc609258957e01644ccc1f433998263",
+      "operation": {
+        "file": "LOC_HABS_PAGE7_SLICE.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "495e22df03df11182b2ebb7ccc27747cfcc609258957e01644ccc1f433998263",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 6,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 18,
+          "native_reader_records": 3
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 3,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 10.94
+      },
+      "pages": [
+        {
+          "page_no": 1,
+          "composition": "combined",
+          "primary_evidence_quality": "OCR_UNVERIFIED",
+          "native_span_sha256": "e2bd7e1b859701ab09aeef9b0d2ebf0feb18e213d777a10ea211c472a1ec5f10",
+          "render": {
+            "schema": "pdf-visual-render/v1",
+            "render_dpi": 150,
+            "page_rect_points": [
+              0.0,
+              0.0,
+              611.280029296875,
+              786.9600219726562
+            ],
+            "page_rotation_degrees": 0,
+            "coordinate_space": "rendered_page_pixels_top_left",
+            "width": 1274,
+            "height": 1640,
+            "rgb_pixel_sha256": "1b33fd0a4963940626bcd93e965d7400e56ed1df87bddff38b55a6783ac02354",
+            "render_device_origin_px": [
+              0,
+              0
+            ],
+            "presentation_points_per_pixel": 0.48,
+            "mapping_limit": "Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units.",
+            "source_sha256": "495e22df03df11182b2ebb7ccc27747cfcc609258957e01644ccc1f433998263",
+            "physical_page_no": 1,
+            "pdf_page_backend": "pdfium"
+          },
+          "table_geometry": {
+            "table_status": "NO_COMPLETE_GRID",
+            "grid_cell_counts": [],
+            "geometry_holds": []
+          },
+          "anchors": [
+            {
+              "expected": "28'8\"",
+              "bbox_presentation_points": [
+                475,
+                600,
+                517,
+                617
+              ],
+              "primary_observed": "28' 8\"",
+              "independent_observed": "28' 8\"",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "77'3\"",
+              "bbox_presentation_points": [
+                146,
+                614,
+                195,
+                629
+              ],
+              "primary_observed": "77' 3\".",
+              "independent_observed": "77' 3\".",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "55'3\"",
+              "bbox_presentation_points": [
+                488,
+                614,
+                530,
+                629
+              ],
+              "primary_observed": "55' 3\"",
+              "independent_observed": "55' 3\"",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "22'8\"",
+              "bbox_presentation_points": [
+                158,
+                624,
+                200,
+                641
+              ],
+              "primary_observed": "22' 8\".",
+              "independent_observed": "22' 8\".",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "16'1\"",
+              "bbox_presentation_points": [
+                146,
+                637,
+                190,
+                653
+              ],
+              "primary_observed": "16' 1\"",
+              "independent_observed": "16' 1\"",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "10'9\"",
+              "bbox_presentation_points": [
+                446,
+                636,
+                488,
+                653
+              ],
+              "primary_observed": "10' 9\"",
+              "independent_observed": "10' 9\"",
+              "primary_match": true,
+              "match": true
+            },
+            {
+              "expected": "9'6\"",
+              "bbox_presentation_points": [
+                482,
+                649,
+                525,
+                665
+              ],
+              "primary_observed": "9' 6\".",
+              "independent_observed": "9' 6\".",
+              "primary_match": true,
+              "match": true
+            }
+          ],
+          "correct": 7,
+          "expected": 7,
+          "candidate_word_count": 345,
+          "candidate_geometry_holds_count": 0,
+          "metadata_sha256": "69b99186730db0e6aaf22b825919d9beda92b1bd71bd11f1dd50c82529dceabc",
+          "upstream_physical_page_no": 7
+        }
+      ],
+      "candidate_induced_facts": 0,
+      "existing_document_facts": [
+        {
+          "fact_type": "document.abstract",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.block_count",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.has_text",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.headings",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.page_count",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.profile",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        }
+      ],
+      "baseline_primary_and_fact_values_exact": true,
+      "baseline_fact_values_sha256": "5e99cbcf93e243567a5406b404d5b72104a01705be68dec5c67471f1c5e3f68a"
+    },
+    {
+      "source": "MOMAH_RASTER_DERIVED.pdf",
+      "source_sha256": "391f832edb0bc6f85e18de7e955ce1cc20d408c45ada32687a60fe4ebccb154e",
+      "operation": {
+        "file": "MOMAH_RASTER_DERIVED.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "391f832edb0bc6f85e18de7e955ce1cc20d408c45ada32687a60fe4ebccb154e",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 6,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 30,
+          "native_reader_records": 2
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 2,
+          "raw_vector_holds": [],
+          "native_vector_records": 2,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 37.89
+      },
+      "pages": [
+        {
+          "page_no": 1,
+          "composition": "scanned",
+          "primary_evidence_quality": "OCR_UNVERIFIED",
+          "native_span_sha256": null,
+          "render": {
+            "schema": "pdf-visual-render/v1",
+            "render_dpi": 150,
+            "page_rect_points": [
+              0.0,
+              0.0,
+              595.3200073242188,
+              841.9199829101562
+            ],
+            "page_rotation_degrees": 0,
+            "coordinate_space": "rendered_page_pixels_top_left",
+            "width": 1241,
+            "height": 1754,
+            "rgb_pixel_sha256": "8f3c0d4a2f185c1dae8b706c3bd92aaf6b2fe2fecf9471afb9968e3e56e5b8ab",
+            "render_device_origin_px": [
+              0,
+              0
+            ],
+            "presentation_points_per_pixel": 0.48,
+            "mapping_limit": "Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units.",
+            "source_sha256": "391f832edb0bc6f85e18de7e955ce1cc20d408c45ada32687a60fe4ebccb154e",
+            "physical_page_no": 1,
+            "pdf_page_backend": "pdfium"
+          },
+          "table_geometry": {
+            "grid_cell_counts": [
+              24
+            ],
+            "geometry_holds": []
+          },
+          "anchors": [
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "11.2",
+              "bbox_pts": [
+                294.53,
+                335.15864,
+                315.18284,
+                352.04876
+              ],
+              "observed_ocr": [
+                "١١،٢"
+              ],
+              "observed_glyph": [
+                "11.2"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "11.2",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "11.2",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.006337542086839676,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.8",
+              "bbox_pts": [
+                137.06,
+                335.15864,
+                151.83008,
+                352.04876
+              ],
+              "observed_ocr": [
+                "٢،٨"
+              ],
+              "observed_glyph": [
+                "9.8"
+              ],
+              "cell": [
+                2,
+                1
+              ],
+              "match": false,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "9.8",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.0006886720657348633,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "6.5",
+              "bbox_pts": [
+                297.41,
+                362.51864,
+                312.18008,
+                379.40876
+              ],
+              "observed_ocr": [
+                "٧،٠"
+              ],
+              "observed_glyph": [
+                "6.5"
+              ],
+              "cell": [
+                3,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "7.0",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "6.5",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.016475394368171692,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.1",
+              "bbox_pts": [
+                137.06,
+                362.51864,
+                151.83008,
+                379.40876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "2.1"
+              ],
+              "cell": [
+                3,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.00043771229684352875,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "5",
+              "bbox_pts": [
+                301.85,
+                389.27864,
+                307.77488,
+                406.16876
+              ],
+              "observed_ocr": [
+                ""
+              ],
+              "observed_glyph": [
+                "5"
+              ],
+              "cell": [
+                4,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "SINGLE_OR_UNPARSED_READING_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": null,
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "5",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.05214400216937065,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                137.06,
+                389.27864,
+                151.83008,
+                406.16876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "1.8"
+              ],
+              "cell": [
+                4,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.03387440647929907,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.8",
+              "bbox_pts": [
+                297.41,
+                415.93864,
+                312.18008,
+                432.82876
+              ],
+              "observed_ocr": [
+                "٢،٨"
+              ],
+              "observed_glyph": [
+                "9.8"
+              ],
+              "cell": [
+                5,
+                2
+              ],
+              "match": false,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "9.8",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.0069483015686273575,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.4",
+              "bbox_pts": [
+                137.06,
+                415.93864,
+                151.83008,
+                432.82876
+              ],
+              "observed_ocr": [
+                "١،٤"
+              ],
+              "observed_glyph": [
+                "1.4"
+              ],
+              "cell": [
+                5,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "1.4",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.4",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.044694896787405014,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.5",
+              "bbox_pts": [
+                297.41,
+                442.69864,
+                312.18008,
+                459.58876
+              ],
+              "observed_ocr": [
+                "١،٠"
+              ],
+              "observed_glyph": [
+                "1.5"
+              ],
+              "cell": [
+                6,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.0",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.5",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.03217565827071667,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1",
+              "bbox_pts": [
+                141.5,
+                442.69864,
+                147.42488,
+                459.58876
+              ],
+              "observed_ocr": [
+                ""
+              ],
+              "observed_glyph": [
+                "1"
+              ],
+              "cell": [
+                6,
+                1
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "SINGLE_OR_UNPARSED_READING_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": null,
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.08344272896647453,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "6.5",
+              "bbox_pts": [
+                297.41,
+                481.81864,
+                312.18008,
+                498.70876
+              ],
+              "observed_ocr": [
+                "٧،٠"
+              ],
+              "observed_glyph": [
+                "6.5"
+              ],
+              "cell": [
+                7,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "7.0",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "6.5",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.018704749643802643,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.1",
+              "bbox_pts": [
+                137.06,
+                481.81864,
+                151.83008,
+                498.70876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "2.1"
+              ],
+              "cell": [
+                7,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": null,
+                  "minimum_template_distance_margin": 0.0006582774221897125,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "visual_arabic_label_oracle",
+              "expected": "غرف النوم",
+              "bbox_pts": [
+                480,
+                359,
+                540,
+                377
+              ],
+              "observed_ocr": [
+                "غرف النوم"
+              ],
+              "observed_glyph": [],
+              "cell": [
+                3,
+                3
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": []
+            },
+            {
+              "kind": "visual_arabic_label_oracle",
+              "expected": "المطبخ",
+              "bbox_pts": [
+                500,
+                386,
+                540,
+                404
+              ],
+              "observed_ocr": [
+                "المطبخ"
+              ],
+              "observed_glyph": [],
+              "cell": [
+                4,
+                3
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": []
+            },
+            {
+              "kind": "visual_arabic_label_oracle",
+              "expected": "الحمام",
+              "bbox_pts": [
+                500,
+                413,
+                540,
+                431
+              ],
+              "observed_ocr": [
+                "الحمام"
+              ],
+              "observed_glyph": [],
+              "cell": [
+                5,
+                3
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": []
+            }
+          ],
+          "correct": 13,
+          "expected": 15,
+          "candidate_word_count": 20,
+          "candidate_geometry_holds_count": 0,
+          "metadata_sha256": "b9dac7be1a3147169a1276cc012a62b048c6a768715c931ba354999e99fa006d",
+          "upstream_physical_page_no": 26
+        },
+        {
+          "page_no": 2,
+          "composition": "scanned",
+          "primary_evidence_quality": "OCR_UNVERIFIED",
+          "native_span_sha256": null,
+          "render": {
+            "schema": "pdf-visual-render/v1",
+            "render_dpi": 150,
+            "page_rect_points": [
+              0.0,
+              0.0,
+              595.3200073242188,
+              841.9199829101562
+            ],
+            "page_rotation_degrees": 0,
+            "coordinate_space": "rendered_page_pixels_top_left",
+            "width": 1241,
+            "height": 1754,
+            "rgb_pixel_sha256": "50d7d1eae6b6a6f22892397f8ec840b138d2670fd5743795ffcc9f62eea11c9e",
+            "render_device_origin_px": [
+              0,
+              0
+            ],
+            "presentation_points_per_pixel": 0.48,
+            "mapping_limit": "Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units.",
+            "source_sha256": "391f832edb0bc6f85e18de7e955ce1cc20d408c45ada32687a60fe4ebccb154e",
+            "physical_page_no": 2,
+            "pdf_page_backend": "pdfium"
+          },
+          "table_geometry": {
+            "grid_cell_counts": [
+              27
+            ],
+            "geometry_holds": [
+              {
+                "reason": "INCOMPLETE_OR_MERGED_GRID_GEOMETRY",
+                "unresolved_horizontal_bands": [
+                  [
+                    1220,
+                    1223,
+                    121,
+                    1125
+                  ],
+                  [
+                    1309,
+                    1311,
+                    121,
+                    1125
+                  ]
+                ],
+                "observed_vertical_bands": [
+                  [
+                    120,
+                    123,
+                    369,
+                    1312
+                  ],
+                  [
+                    281,
+                    283,
+                    369,
+                    1135
+                  ],
+                  [
+                    456,
+                    458,
+                    369,
+                    1135
+                  ],
+                  [
+                    1122,
+                    1124,
+                    369,
+                    1312
+                  ]
+                ]
+              }
+            ]
+          },
+          "anchors": [
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                164.42,
+                228.95864,
+                170.09216,
+                245.84876
+              ],
+              "observed_ocr": [
+                "٠،٩٠"
+              ],
+              "observed_glyph": [
+                "م0.90"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "0.90",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "0.90",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.015525208786129951,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "0.90",
+              "bbox_pts": [
+                170.06,
+                228.95864,
+                190.75496,
+                245.84876
+              ],
+              "observed_ocr": [
+                "٠،٩٠"
+              ],
+              "observed_glyph": [
+                "م0.90"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "0.90",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "0.90",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.015525208786129951,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                228.95864,
+                91.49616,
+                245.84876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                2,
+                1
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.03687140066176653,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                93.624,
+                228.95864,
+                108.39408,
+                245.84876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                2,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.03687140066176653,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                167.42,
+                269.75864,
+                173.09216,
+                286.64876
+              ],
+              "observed_ocr": [
+                "١،٥"
+              ],
+              "observed_glyph": [
+                "م1.5"
+              ],
+              "cell": [
+                3,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.5",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.5",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.031026480719447136,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.5",
+              "bbox_pts": [
+                173.06,
+                269.75864,
+                187.83008,
+                286.64876
+              ],
+              "observed_ocr": [
+                "١،٥"
+              ],
+              "observed_glyph": [
+                "م1.5"
+              ],
+              "cell": [
+                3,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.5",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.5",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.031026480719447136,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                269.75864,
+                91.49616,
+                286.64876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                3,
+                1
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.03687140066176653,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                93.624,
+                269.75864,
+                108.39408,
+                286.64876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                3,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.03687140066176653,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                167.42,
+                310.55864,
+                173.09216,
+                327.44876
+              ],
+              "observed_ocr": [
+                "١،٥"
+              ],
+              "observed_glyph": [
+                "م1.5"
+              ],
+              "cell": [
+                4,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.5",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.5",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.031026480719447136,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.5",
+              "bbox_pts": [
+                173.06,
+                310.55864,
+                187.83008,
+                327.44876
+              ],
+              "observed_ocr": [
+                "١،٥"
+              ],
+              "observed_glyph": [
+                "م1.5"
+              ],
+              "cell": [
+                4,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.5",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.5",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.031026480719447136,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                310.55864,
+                91.49616,
+                327.44876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                4,
+                1
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.036117564886808395,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                93.624,
+                310.55864,
+                108.39408,
+                327.44876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                4,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.036117564886808395,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                166.34,
+                351.47864,
+                172.01216,
+                368.36876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                5,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.014682628214359283,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                174.14,
+                351.47864,
+                188.91008,
+                368.36876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                5,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.014682628214359283,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                351.47864,
+                91.49616,
+                368.36876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                5,
+                1
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.036117564886808395,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                93.624,
+                351.47864,
+                108.39408,
+                368.36876
+              ],
+              "observed_ocr": [
+                "١،٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                5,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "1.8",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.036117564886808395,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                166.34,
+                392.29864,
+                172.01216,
+                409.18876
+              ],
+              "observed_ocr": [
+                "١٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                6,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "18",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.015426849946379662,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "1.8",
+              "bbox_pts": [
+                171.98,
+                392.29864,
+                186.75008,
+                409.18876
+              ],
+              "observed_ocr": [
+                "١٨"
+              ],
+              "observed_glyph": [
+                "م1.8"
+              ],
+              "cell": [
+                6,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "CONFLICT_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "18",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "1.8",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.015426849946379662,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                392.29864,
+                91.49616,
+                409.18876
+              ],
+              "observed_ocr": [
+                "٢،٤ م"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                6,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.020397739484906197,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.4",
+              "bbox_pts": [
+                93.624,
+                392.29864,
+                108.39408,
+                409.18876
+              ],
+              "observed_ocr": [
+                "٢،٤ م"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                6,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.020397739484906197,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                166.34,
+                433.21864,
+                172.01216,
+                450.10876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "م2.1"
+              ],
+              "cell": [
+                7,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.008575502783060074,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.1",
+              "bbox_pts": [
+                174.14,
+                433.21864,
+                188.91008,
+                450.10876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "م2.1"
+              ],
+              "cell": [
+                7,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.008575502783060074,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                85.824,
+                433.21864,
+                91.49616,
+                450.10876
+              ],
+              "observed_ocr": [
+                "٢،٤ م"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                7,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.020397739484906197,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.4",
+              "bbox_pts": [
+                93.624,
+                433.21864,
+                108.39408,
+                450.10876
+              ],
+              "observed_ocr": [
+                "٢،٤ م"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                7,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.020397739484906197,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                166.34,
+                474.01864,
+                172.01216,
+                490.90876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "م2.1"
+              ],
+              "cell": [
+                8,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.010017147287726402,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.1",
+              "bbox_pts": [
+                171.98,
+                474.01864,
+                186.75008,
+                490.90876
+              ],
+              "observed_ocr": [
+                "٢،١"
+              ],
+              "observed_glyph": [
+                "م2.1"
+              ],
+              "cell": [
+                8,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.1",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.1",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.010017147287726402,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                82.944,
+                474.01864,
+                88.61616,
+                490.90876
+              ],
+              "observed_ocr": [
+                "٣،٠٠م"
+              ],
+              "observed_glyph": [
+                "م3.00"
+              ],
+              "cell": [
+                8,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "3.00",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "3.00",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.012522026896476746,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "3.00",
+              "bbox_pts": [
+                90.744,
+                474.01864,
+                111.43896,
+                490.90876
+              ],
+              "observed_ocr": [
+                "٣،٠٠م"
+              ],
+              "observed_glyph": [
+                "م3.00"
+              ],
+              "cell": [
+                8,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "3.00",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "3.00",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.012522026896476746,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                166.34,
+                514.93864,
+                172.01216,
+                531.82876
+              ],
+              "observed_ocr": [
+                " ٢،٤"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                9,
+                2
+              ],
+              "match": true,
+              "alternate_match": false,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.011950060725212097,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "2.4",
+              "bbox_pts": [
+                174.14,
+                514.93864,
+                188.91008,
+                531.82876
+              ],
+              "observed_ocr": [
+                " ٢،٤"
+              ],
+              "observed_glyph": [
+                "م2.4"
+              ],
+              "cell": [
+                9,
+                2
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED",
+                  "ocr_normalized_number_candidate": "2.4",
+                  "ocr_unit_symbol_candidate": null,
+                  "glyph_normalized_number_candidate": "2.4",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.011950060725212097,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "unit_native_pdf_oracle",
+              "expected": "م",
+              "bbox_pts": [
+                82.944,
+                514.93864,
+                88.61616,
+                531.82876
+              ],
+              "observed_ocr": [
+                "٣،٠٠م"
+              ],
+              "observed_glyph": [
+                "م3.00"
+              ],
+              "cell": [
+                9,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "3.00",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "3.00",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.012522026896476746,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            },
+            {
+              "kind": "numeric_native_pdf_oracle",
+              "expected": "3.00",
+              "bbox_pts": [
+                90.744,
+                514.93864,
+                111.43896,
+                531.82876
+              ],
+              "observed_ocr": [
+                "٣،٠٠م"
+              ],
+              "observed_glyph": [
+                "م3.00"
+              ],
+              "cell": [
+                9,
+                1
+              ],
+              "match": true,
+              "alternate_match": true,
+              "candidate_union_match_not_certified": true,
+              "comparisons": [
+                {
+                  "schema": "numeric-candidate-comparison/v1",
+                  "status": "AGREE_UNVERIFIED",
+                  "ocr_normalized_number_candidate": "3.00",
+                  "ocr_unit_symbol_candidate": "م",
+                  "glyph_normalized_number_candidate": "3.00",
+                  "glyph_unit_symbol_candidate": "م",
+                  "minimum_template_distance_margin": 0.012522026896476746,
+                  "authority": "OCR_REVIEW_ONLY",
+                  "can_govern_truth": false
+                }
+              ]
+            }
+          ],
+          "correct": 32,
+          "expected": 32,
+          "candidate_word_count": 25,
+          "candidate_geometry_holds_count": 0,
+          "metadata_sha256": "b5184e14a8111406323dbdc8b93edaa1e2caa087a20326e999feb27de34f3004",
+          "upstream_physical_page_no": 27
+        }
+      ],
+      "candidate_induced_facts": 0,
+      "existing_document_facts": [
+        {
+          "fact_type": "document.abstract",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.block_count",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.has_text",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.headings",
+          "status": "CANDIDATE",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.page_count",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        },
+        {
+          "fact_type": "document.profile",
+          "status": "VALIDATED",
+          "method": "document_builder_v2"
+        }
+      ],
+      "baseline_primary_and_fact_values_exact": true,
+      "baseline_fact_values_sha256": "f0c2eb5f82fb4dff5abe8ec1236ffe2e7c806880474ffa7b740630a2400e92c1"
+    }
+  ]
+}

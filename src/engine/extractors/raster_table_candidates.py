@@ -186,6 +186,30 @@ def _glyph_hypotheses(items,reference,templates):
             'distance_is_not_certified_confidence':True,'authority':'OCR_REVIEW_ONLY'}
 
 
+def compare_numeric_readings(raw_values,glyph):
+    """Expose agreement and disagreement of candidates, without choosing truth."""
+    raw=''.join(raw_values).strip();unit=None
+    if raw.startswith('م'):unit='م';raw=raw[1:]
+    elif raw.endswith('م'):unit='م';raw=raw[:-1]
+    value=''
+    for ch in raw:
+        if ch.isdecimal():value+=str(unicodedata.decimal(ch))
+        elif ch in '.,،٫':value+='.'
+        elif ch=='-':value+='-'
+        elif ch.isspace() or unicodedata.category(ch)=='Cf':continue
+        else:value=None;break
+    if value is None or not re.fullmatch(r'-?\d+(?:\.\d+)?',value):value=None
+    normalized=glyph.get('normalized_number_candidate');glyph_unit=glyph.get('unit_symbol_candidate')
+    if value is None or normalized is None:status='SINGLE_OR_UNPARSED_READING_REVIEW_REQUIRED'
+    elif value!=normalized:status='CONFLICT_REVIEW_REQUIRED'
+    elif unit!=glyph_unit:status='UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED'
+    else:status='AGREE_UNVERIFIED'
+    margins=[g['distance_margin'] for g in glyph.get('glyphs',[]) if type(g.get('distance_margin')) in (int,float) and math.isfinite(g['distance_margin'])]
+    return {'schema':'numeric-candidate-comparison/v1','status':status,'ocr_normalized_number_candidate':value,'ocr_unit_symbol_candidate':unit,
+            'glyph_normalized_number_candidate':normalized,'glyph_unit_symbol_candidate':glyph_unit,
+            'minimum_template_distance_margin':min(margins) if margins else None,'authority':'OCR_REVIEW_ONLY','can_govern_truth':False}
+
+
 def extract_table_candidates(bgr,arabic_model,font_dir,recognizer_factory):
     """Raw cell line candidates and independent numeral-shape alternatives; no facts."""
     import cv2,numpy as np
@@ -221,10 +245,13 @@ def extract_table_candidates(bgr,arabic_model,font_dir,recognizer_factory):
                 groups.append((line,items));heights.extend(v[3] for v in items if v[3]>v[2]*.8 and v[3]>=5)
         if heights:
             reference=float(np.median(heights))
-            for line,items in groups:line['numeric_glyph_candidate']=_glyph_hypotheses(items,reference,templates)
+            for line,items in groups:
+                glyph=_glyph_hypotheses(items,reference,templates)
+                line['numeric_glyph_candidate']=glyph
+                if glyph is not None:line['numeric_candidate_comparison']=compare_numeric_readings(line['raw_text_candidates'],glyph)
     verified_assets(arabic_model,font_dir)
     return {**geometry,'status':'UNVERIFIED_TABLE_CANDIDATES','arabic_recognition_model_sha256':ARABIC_MODEL_SHA,
-            'font_sha256':FONT_PINS,'authority':'OCR_REVIEW_ONLY','combination_rule':'KEEP_INDEPENDENT_READINGS_NO_TRUTH_PROMOTION'}
+            'font_sha256':FONT_PINS,'authority':'OCR_REVIEW_ONLY','comparison_schema':'numeric-candidate-comparison/v1','combination_rule':'KEEP_INDEPENDENT_READINGS_NO_TRUTH_PROMOTION'}
 
 
 def validate_table_receipt(received,width,height):
@@ -272,4 +299,5 @@ def validate_table_receipt(received,width,height):
                     elif numeric.endswith('م'):unit='م';numeric=numeric[:-1]
                     normalized=numeric if re.fullmatch(r'-?\d+(?:\.\d+)?',numeric) else None
                     if glyph.get('visual_order_candidate')!=visual or glyph.get('normalized_number_candidate')!=normalized or glyph.get('unit_symbol_candidate')!=unit:raise ValueError('Glyph candidate normalization mismatch')
+                    if received.get('comparison_schema')=='numeric-candidate-comparison/v1' and line.get('numeric_candidate_comparison')!=compare_numeric_readings(texts,glyph):raise ValueError('Numeric candidate comparison mismatch')
     if count>MAX_CELLS or lines>MAX_LINES:raise ValueError('Table receipt budget exceeded')

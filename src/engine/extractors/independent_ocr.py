@@ -28,14 +28,17 @@ def _validate_observation(row,width,height,held):
         raise ValueError('Independent OCR observation sequence invalid')
 
 
+def source_candidate_enabled():
+    """Explicit developer-source opt-in; never activates a frozen application."""
+    return not getattr(sys,'frozen',False) and bool(os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ASSETS'))
+
+
 def independent_image_candidate(image):
     # Never use source overrides or launch unrestricted code in frozen builds.
     # The final app-owned Windows isolated runtime has not yet been qualified.
-    if getattr(sys, 'frozen', False):
+    if not source_candidate_enabled():
         return None
     assets = os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ASSETS')
-    if not assets:
-        return None
     base = {'strategy': 'INDEPENDENT_RAPIDOCR', 'status': 'UNAVAILABLE', 'angle_degrees': 0,
             'psm': None, 'languages': 'eng_candidate_only', 'words': [], 'lines': [], 'authority': 'OCR_REVIEW_ONLY'}
     try:

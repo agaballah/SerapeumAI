@@ -63,6 +63,11 @@
       "checkpoint": "EV214",
       "receipt": "benchmark/manifests/PUBLIC_CORPUS_ARABIC_RULED_TABLE_MOUNTED.json",
       "scope": "Two rendered pages of one genuine official Arabic engineering PDF. Source-pixel grid (8x3 cells on each), partial/merged geometry held; 28/28 normalized numeric candidates and 16/16 explicit unit-symbol candidates plus 3/3 Arabic labels, 47/47 selected anchors. Whole/cell Arabic OCR remains incomplete; independent readings and disagreements retained. Exact restoration, zero facts. Not literal glyph or full-table accuracy, real scan, distinct-font or installed Windows qualification."
+    },
+    "local_pdf_visual_candidate_mounted": {
+      "checkpoint": "EV215",
+      "receipt": "benchmark/manifests/PUBLIC_CORPUS_PDF_VISUAL_CANDIDATE_MOUNTED.json",
+      "scope": "Three candidate-mode source PDF pages/2 documents, exact primary text and 6 pre-existing document facts per file unchanged against candidate-disabled mounted and restored baseline. Genuine LOC scanned-report page7 slice 7/7 selected visible dimension anchors (primary also 7/7); two derived MOMAH raster pages at normal 150 DPI 45/47 numeral/unit/label candidates, alternatives union 47/47 never truth; 2 explicit numeric conflicts; exact original/slice and restored pixel/source identity. Source-only PDFium 5.13.0, no installed Windows/source precision acceptance."
     }
   },
   "operational_extension_routes": 31,
@@ -879,6 +884,23 @@
         "selected_independent_anchors": 2,
         "ocr_held_mixed_pages": 3,
         "scope": "Independent selected pypdf anchors and exact PDFium native-source storage/restore; no full semantic or OCR acceptance."
+      },
+      "local_visual_candidate_mounted": {
+        "checkpoint": "EV215",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_PDF_VISUAL_CANDIDATE_MOUNTED.json",
+        "genuine_scan_selected_dimensions": {
+          "matching": 7,
+          "expected": 7
+        },
+        "derived_arabic_table_selected_anchors": {
+          "glyph_and_label_candidate_matching": 45,
+          "expected": 47,
+          "alternative_union_matching": 47,
+          "explicit_numeric_conflicts": 2
+        },
+        "primary_text_and_document_facts_unchanged": true,
+        "exact_page_render_and_restore": true,
+        "scope": "Existing mixed/native/primary OCR layers preserved, candidates only. Native/unverified source distinctions remain; no unrestricted or installed reader qualification."
       }
     },
     {

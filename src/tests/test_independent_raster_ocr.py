@@ -75,3 +75,15 @@ def test_table_candidate_geometry_and_non_authority():
     with pytest.raises(ValueError,match='source box'):validate_table_receipt(bad,101,101)
     bad=deepcopy(row);bad['authority']='CERTIFIED_FACT'
     with pytest.raises(ValueError,match='authority'):validate_table_receipt(bad,101,101)
+
+
+def test_numeric_comparison_flags_conflict_without_selecting_truth():
+    from src.engine.extractors.raster_table_candidates import compare_numeric_readings
+    glyph={'normalized_number_candidate':'9.8','unit_symbol_candidate':None,'glyphs':[{'distance_margin':.001}]}
+    c=compare_numeric_readings(['٢،٨'],glyph)
+    assert c['status']=='CONFLICT_REVIEW_REQUIRED' and c['ocr_normalized_number_candidate']=='2.8' and c['glyph_normalized_number_candidate']=='9.8'
+    assert c['minimum_template_distance_margin']==.001 and not c['can_govern_truth']
+    glyph['normalized_number_candidate']='2.8';glyph['unit_symbol_candidate']='م'
+    assert compare_numeric_readings(['٢،٨'],glyph)['status']=='UNIT_EVIDENCE_DIFFERS_REVIEW_REQUIRED'
+    assert compare_numeric_readings(['٢،٨ م'],glyph)['status']=='AGREE_UNVERIFIED'
+    assert compare_numeric_readings(['unclear'],glyph)['status']=='SINGLE_OR_UNPARSED_READING_REVIEW_REQUIRED'

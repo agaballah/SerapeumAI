@@ -11,7 +11,7 @@ try:
     import fitz  # Default backend, until the alternative is qualified.
 except ImportError:
     fitz = None
-from src.engine.extractors import local_ocr
+from src.engine.extractors import local_ocr, independent_ocr
 from PIL import Image
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -120,12 +120,13 @@ class UniversalPdfExtractor(BaseExtractor):
             raw_vector_ordinal = 0
             raw_vector_budget = 0
             source_sha = None
-            if self._page_backend == "pdfium":
+            if self._page_backend == "pdfium" or independent_ocr.source_candidate_enabled():
                 from src.infra.persistence.original_archive import sha256_file
-                from src.engine.extractors.pdfium_vector_evidence import MAX_DOCUMENT_BYTES, capture_page
                 source_sha = sha256_file(file_path)
                 if (context or {}).get("source_sha256", source_sha) != source_sha:
                     raise RuntimeError("PDF source does not match registered version")
+            if self._page_backend == "pdfium":
+                from src.engine.extractors.pdfium_vector_evidence import MAX_DOCUMENT_BYTES, capture_page
                 # Direct library callers retain the old capped in-memory path.
                 # Mounted jobs write ordered records to bounded temporary disk
                 # staging and persist with the same existing transaction.
@@ -207,6 +208,8 @@ class UniversalPdfExtractor(BaseExtractor):
                 # 2. Route to appropriate handler
                 text = ""
                 ocr_regions = None
+                independent_page = None
+                independent_render = None
                 method = "native"
                 
                 if composition == "empty":
@@ -223,6 +226,16 @@ class UniversalPdfExtractor(BaseExtractor):
                     # Preserve any native layer even when local OCR is absent.
                     try:
                         recognized, ocr_regions = self._extract_ocr(p_fitz, ocr_language, with_regions=True)
+                        # Move independent evidence off the primary OCR layer. The
+                        # page still uses only configured primary/native text.
+                        candidate = ocr_regions.pop("_independent_candidate", None)
+                        render = ocr_regions.pop("_independent_render", None)
+                        if candidate is not None and render is not None:
+                            independent_render = {**render,"source_sha256":source_sha,"physical_page_no":i+1,"pdf_page_backend":self._page_backend}
+                            independent_page = {"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
+                                                "width":render["width"],"height":render["height"],"baseline_unchanged":True,"passes":[candidate]}
+                        if ocr_regions.get("primary_ocr_failed"):
+                            raise RuntimeError(ocr_regions.get("reason","Configured primary OCR unavailable"))
                         if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
                             ocr_holds.append({"page":i+1,"reason":ocr_regions["reason"]})
                         if not recognized.strip():
@@ -275,6 +288,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
+                            **({"ocr_candidates":independent_page,"pdf_independent_ocr_render":independent_render} if independent_page is not None else {}),
                             "text_layer_evidence":_text_layer_evidence(text,native,method),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
@@ -345,9 +359,9 @@ class UniversalPdfExtractor(BaseExtractor):
                 "ocr_languages": ocr_language,
                 "ocr_unverified_pages": [i + 1 for i,q in page_quality.items() if q == "OCR_UNVERIFIED"],
             }
+            if source_sha is not None and sha256_file(file_path) != source_sha:
+                raise RuntimeError("PDF source changed during extraction")
             if self._page_backend == "pdfium":
-                if sha256_file(file_path) != source_sha:
-                    raise RuntimeError("PDF source changed during vector capture")
                 metadata.update({"pdfium_raw_vector_chunks": raw_vector_ordinal,
                                  "pdfium_raw_vector_holds": vector_holds,
                                  "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY",
@@ -464,8 +478,33 @@ class UniversalPdfExtractor(BaseExtractor):
         img = Image.open(io.BytesIO(pix.tobytes("png")))
         lang=lang or local_ocr.requested_languages()
         if with_regions:
-            text,coverage=local_ocr.recognize_evidence(img,lang)
+            enabled=independent_ocr.source_candidate_enabled()
+            try:
+                text,coverage=local_ocr.recognize_evidence(img,lang)
+                coverage=dict(coverage)
+            except Exception as exc:
+                if not enabled:raise
+                # A primary OCR failure does not erase an already-rendered
+                # source review candidate. It still leaves primary text held.
+                text="";coverage={"status":"REGIONS_UNAVAILABLE","reason":str(exc),"words":[],"primary_ocr_failed":True}
             coverage.update({"render_dpi":150,"pdf_page_rect_points":list(fitz_page.rect),"page_rotation":fitz_page.rotation})
+            if enabled:
+                rgb=img.convert("RGB")
+                pixel_hash=hashlib.sha256(rgb.tobytes()).hexdigest()
+                try:
+                    candidate=independent_ocr.independent_image_candidate(rgb)
+                    if candidate is not None and candidate.get("status") in ("UNVERIFIED","NO_WORDS"):
+                        if candidate.get("rgb_pixel_sha256")!=pixel_hash or candidate.get("width")!=rgb.width or candidate.get("height")!=rgb.height:
+                            raise ValueError("Independent candidate render identity mismatch")
+                except Exception as exc:
+                    candidate={"strategy":"INDEPENDENT_RAPIDOCR","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY","reason":str(exc)[:180],"words":[],"lines":[]}
+                if candidate is not None:
+                    coverage["_independent_candidate"]=candidate
+                    coverage["_independent_render"]={"schema":"pdf-visual-render/v1","render_dpi":150,
+                        "page_rect_points":list(fitz_page.rect),"page_rotation_degrees":fitz_page.rotation,
+                        "coordinate_space":"rendered_page_pixels_top_left","width":rgb.width,"height":rgb.height,
+                        "rgb_pixel_sha256":pixel_hash,"render_device_origin_px":[int(getattr(pix,"x",0)),int(getattr(pix,"y",0))],
+                        "presentation_points_per_pixel":72/150,"mapping_limit":"Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units."}
             return text,coverage
         return local_ocr.recognize(img,lang)
 
@@ -560,3 +599,4 @@ class UniversalPdfExtractor(BaseExtractor):
             if search_snippet in page_text:
                 return page_idx
         return 0  # Default to first page if not found
+
