@@ -39,6 +39,12 @@
       "run_id": 51374607079,
       "conclusion": "success",
       "note": "synthetic mounted multi-sheet and form source tests; actual 16-page and 54-widget public oracles local"
+    },
+    "windows_ocr_latest": {
+      "run_id": 51411685470,
+      "artifact_id": 17695148215,
+      "conclusion": "success",
+      "note": "EV177, seven real public raster inputs; originals and restoration verified, candidate union only, not precision."
     }
   },
   "operational_extension_routes": 31,
@@ -58,7 +64,7 @@
           "file": "annual_end_use_comparison.bmp",
           "correct": 14,
           "expected": 28,
-          "recall_pct": 50.0,
+          "recall_pct": 50,
           "candidate_recovered": 11,
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
@@ -72,6 +78,18 @@
         "candidate_recovered": 7,
         "candidate_union_recall_pct": 82.14,
         "nonmatching_alternatives": 81
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "annual_end_use_comparison.bmp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 12,
+        "candidate_union_recall_pct": 100,
+        "nonmatching_alternatives": 123,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -89,8 +107,8 @@
               "expected": 114,
               "observed": 114,
               "correct": 114,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -99,8 +117,8 @@
               "expected": 639,
               "observed": 639,
               "correct": 639,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -274,6 +292,18 @@
         "candidate_recovered": 2,
         "candidate_union_recall_pct": 62.5,
         "nonmatching_alternatives": 28
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "Comparison_of_Simlated_and_Measured.jpeg",
+        "correct": 3,
+        "expected": 8,
+        "recall_pct": 37.5,
+        "candidate_recovered": 3,
+        "candidate_union_recall_pct": 75,
+        "nonmatching_alternatives": 42,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -288,9 +318,9 @@
           "file": "00007v.jpg",
           "correct": 7,
           "expected": 10,
-          "recall_pct": 70.0,
+          "recall_pct": 70,
           "candidate_recovered": 2,
-          "candidate_union_recall_pct": 90.0,
+          "candidate_union_recall_pct": 90,
           "nonmatching_alternatives": 22
         }
       ],
@@ -298,10 +328,22 @@
         "file": "00007v.jpg",
         "correct": 5,
         "expected": 10,
-        "recall_pct": 50.0,
+        "recall_pct": 50,
         "candidate_recovered": 4,
-        "candidate_union_recall_pct": 90.0,
+        "candidate_union_recall_pct": 90,
         "nonmatching_alternatives": 25
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "00007v.jpg",
+        "correct": 5,
+        "expected": 10,
+        "recall_pct": 50,
+        "candidate_recovered": 4,
+        "candidate_union_recall_pct": 90,
+        "nonmatching_alternatives": 37,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -319,8 +361,8 @@
               "expected": 14,
               "observed": 14,
               "correct": 14,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -329,8 +371,8 @@
               "expected": 9,
               "observed": 9,
               "correct": 9,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -354,8 +396,8 @@
               "expected": 2,
               "observed": 2,
               "correct": 2,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -379,8 +421,8 @@
               "expected": 3,
               "observed": 3,
               "correct": 3,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -726,7 +768,15 @@
       "metrics": [],
       "additional_receipt": "PUBLIC_CORPUS_PDF_DISK_VECTOR_RETEST.json",
       "widget_receipt": "PUBLIC_CORPUS_PDF_WIDGET_RETEST.json",
-      "written_dimensions_receipt": "PUBLIC_CORPUS_PDF_WRITTEN_DIMENSIONS_RETEST.json"
+      "written_dimensions_receipt": "PUBLIC_CORPUS_PDF_WRITTEN_DIMENSIONS_RETEST.json",
+      "native_layer_receipt": {
+        "checkpoint": "EV211",
+        "native_pages": 68,
+        "restored_exact_native_spans": 68,
+        "selected_independent_anchors": 2,
+        "ocr_held_mixed_pages": 3,
+        "scope": "Independent selected pypdf anchors and exact PDFium native-source storage/restore; no full semantic or OCR acceptance."
+      }
     },
     {
       "extension": ".png",
@@ -740,7 +790,7 @@
           "file": "annual_end_use_comparison.png",
           "correct": 14,
           "expected": 28,
-          "recall_pct": 50.0,
+          "recall_pct": 50,
           "candidate_recovered": 11,
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
@@ -754,6 +804,18 @@
         "candidate_recovered": 7,
         "candidate_union_recall_pct": 82.14,
         "nonmatching_alternatives": 81
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "annual_end_use_comparison.png",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 12,
+        "candidate_union_recall_pct": 100,
+        "nonmatching_alternatives": 123,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -862,9 +924,9 @@
           "file": "00007a.tif",
           "correct": 9,
           "expected": 10,
-          "recall_pct": 90.0,
+          "recall_pct": 90,
           "candidate_recovered": 1,
-          "candidate_union_recall_pct": 100.0,
+          "candidate_union_recall_pct": 100,
           "nonmatching_alternatives": 16
         }
       ],
@@ -872,10 +934,22 @@
         "file": "00007a.tif",
         "correct": 9,
         "expected": 10,
-        "recall_pct": 90.0,
+        "recall_pct": 90,
         "candidate_recovered": 1,
-        "candidate_union_recall_pct": 100.0,
+        "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 19
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "00007a.tif",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100,
+        "nonmatching_alternatives": 22,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -890,9 +964,9 @@
           "file": "00007a.tiff",
           "correct": 9,
           "expected": 10,
-          "recall_pct": 90.0,
+          "recall_pct": 90,
           "candidate_recovered": 1,
-          "candidate_union_recall_pct": 100.0,
+          "candidate_union_recall_pct": 100,
           "nonmatching_alternatives": 16
         }
       ],
@@ -900,10 +974,22 @@
         "file": "00007a.tiff",
         "correct": 9,
         "expected": 10,
-        "recall_pct": 90.0,
+        "recall_pct": 90,
         "candidate_recovered": 1,
-        "candidate_union_recall_pct": 100.0,
+        "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 19
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "00007a.tiff",
+        "correct": 9,
+        "expected": 10,
+        "recall_pct": 90,
+        "candidate_recovered": 1,
+        "candidate_union_recall_pct": 100,
+        "nonmatching_alternatives": 22,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -921,8 +1007,8 @@
               "expected": 5,
               "observed": 5,
               "correct": 5,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -931,8 +1017,8 @@
               "expected": 7,
               "observed": 7,
               "correct": 7,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -956,8 +1042,8 @@
               "expected": 215,
               "observed": 215,
               "correct": 215,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -978,7 +1064,7 @@
           "file": "annual_end_use_comparison.webp",
           "correct": 14,
           "expected": 28,
-          "recall_pct": 50.0,
+          "recall_pct": 50,
           "candidate_recovered": 11,
           "candidate_union_recall_pct": 89.29,
           "nonmatching_alternatives": 75
@@ -992,6 +1078,18 @@
         "candidate_recovered": 7,
         "candidate_union_recall_pct": 82.14,
         "nonmatching_alternatives": 81
+      },
+      "windows_latest_candidate_scope": {
+        "run_id": 51411685470,
+        "artifact_id": 17695148215,
+        "file": "annual_end_use_comparison.webp",
+        "correct": 16,
+        "expected": 28,
+        "recall_pct": 57.14,
+        "candidate_recovered": 12,
+        "candidate_union_recall_pct": 100,
+        "nonmatching_alternatives": 123,
+        "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
       }
     },
     {
@@ -1009,8 +1107,8 @@
               "expected": 24,
               "observed": 24,
               "correct": 24,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1019,8 +1117,8 @@
               "expected": 384,
               "observed": 384,
               "correct": 384,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1034,8 +1132,8 @@
               "expected": 24,
               "observed": 24,
               "correct": 24,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1044,8 +1142,8 @@
               "expected": 384,
               "observed": 384,
               "correct": 384,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1096,8 +1194,8 @@
               "expected": 1040,
               "observed": 1040,
               "correct": 1040,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1106,8 +1204,8 @@
               "expected": 74,
               "observed": 74,
               "correct": 74,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1121,8 +1219,8 @@
               "expected": 32368,
               "observed": 32368,
               "correct": 32368,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1131,8 +1229,8 @@
               "expected": 74,
               "observed": 74,
               "correct": 74,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1146,8 +1244,8 @@
               "expected": 5048,
               "observed": 5048,
               "correct": 5048,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1156,8 +1254,8 @@
               "expected": 74,
               "observed": 74,
               "correct": 74,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1181,8 +1279,8 @@
               "expected": 334,
               "observed": 334,
               "correct": 334,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1191,8 +1289,8 @@
               "expected": 58,
               "observed": 58,
               "correct": 58,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1216,8 +1314,8 @@
               "expected": 104,
               "observed": 104,
               "correct": 104,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
@@ -1226,8 +1324,8 @@
               "expected": 41,
               "observed": 41,
               "correct": 41,
-              "recall_pct": 100.0,
-              "precision_pct": 100.0,
+              "recall_pct": 100,
+              "precision_pct": 100,
               "missing": 0,
               "unexpected": 0,
               "wrong": 0
