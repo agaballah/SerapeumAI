@@ -114,6 +114,52 @@ def _linear_dimension_source_observation(entity, metadata):
             "warning":"Empirical type-1 geometry/scale candidate; text override, working units, style and printed rounding may differ. Never treat as authored dimension."}
 
 
+def _angular_dimension_source_observation(entity, metadata):
+    """Native type-5 2D angular geometry; empirical, not displayed text.
+
+    Safe Software's published MicroStation example includes the reflex 270
+    degree dimension. Ordered rays preserve the reflex sweep, unlike acos.
+    Only the proven right-handed orthonormal layout is admitted.
+    """
+    raw=entity.raw
+    b=raw.primary_bytes
+    hold={"status":"ANGULAR_LAYOUT_UNQUALIFIED_REVIEW_ONLY","can_govern_measurement":False}
+    if raw.element_type!=33 or metadata.dimension!=2 or len(b)<0x1a8 or b[0x85]!=5 or b[0x87]!=3:return hold
+    attr=struct.unpack_from("<I",raw.raw_bytes,8)[0]*2
+    if attr!=len(b) or attr>len(raw.raw_bytes):return hold
+    factor=struct.unpack_from("<d",b,0x78)[0]
+    axes=struct.unpack_from("<4d",b,0x110)
+    a,c,d,e=axes
+    if not (factor==1.0 and all(math.isfinite(v) for v in axes) and math.isclose(a*a+c*c,1,abs_tol=1e-8)
+            and math.isclose(d*d+e*e,1,abs_tol=1e-8) and math.isclose(a*d+c*e,0,abs_tol=1e-8)
+            and math.isclose(a*e-c*d,1,abs_tol=1e-8)):return hold
+    offsets=[0x130,0x160,0x190]
+    points=[struct.unpack_from("<3d",b,i) for i in offsets]
+    lo,hi=entity.common.range_uor
+    origin=metadata.global_origin_uor
+    scale=metadata.scale
+    if not (math.isfinite(scale) and scale>0 and all(math.isfinite(v) for v in origin)
+            and all(math.isfinite(v) and lo[j]-2<=v<=hi[j]+2 for p in points for j,v in enumerate(p))
+            and max(p[2] for p in points)-min(p[2] for p in points)<=2):return hold
+    center,start,end=points
+    u=(start[0]-center[0],start[1]-center[1])
+    v=(end[0]-center[0],end[1]-center[1])
+    if math.hypot(*u)<=2 or math.hypot(*v)<=2:return hold
+    # Normalize before the determinant so exceptionally large coordinates do not overflow.
+    u=tuple(q/math.hypot(*u) for q in u);v=tuple(q/math.hypot(*v) for q in v)
+    sweep=math.degrees(math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))%360
+    if not math.isfinite(sweep) or min(sweep,360-sweep)<1e-8:return hold
+    return {"status":"ANGULAR_GEOMETRY_CANDIDATE_REVIEW_ONLY","can_govern_measurement":False,
+            "display_value_status":"NOT_DECODED_REVIEW_ONLY","candidate_sweep_degrees":sweep,
+            "point_byte_offsets":offsets,"points_uor":points,"point_roles_candidate":["vertex","start_ray","end_ray"],
+            "points_master":[tuple((v-origin[j])*scale for j,v in enumerate(p)) for p in points],
+            "candidate_axes":axes,"candidate_axes_offset_bytes":0x110,
+            "candidate_factor":factor,"candidate_factor_offset_bytes":0x78,
+            "model_master_unit":metadata.master_unit,"model_scale":scale,"model_origin_uor":origin,
+            "potential_text_override_observations":_dimension_marker_observations(raw),
+            "warning":"Empirical type-5 ordered rays; display style/text override remains unqualified. Never treat as authored dimension."}
+
+
 def _dimension_source_observation(entity, metadata):
     """Source note-leader points only; never a generated dimension value.
 
@@ -129,6 +175,9 @@ def _dimension_source_observation(entity, metadata):
     out["dimension_subtype_byte"]=b[0x85]
     if b[0x85]==1:
         out["linear_geometry_observation"]=_linear_dimension_source_observation(entity,metadata)
+        return out
+    if b[0x85]==5:
+        out["angular_geometry_observation"]=_angular_dimension_source_observation(entity,metadata)
         return out
     if b[0x85]!=53:return out
     count=b[0x87]
@@ -338,7 +387,20 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         fmt = asdict(fmt_obj) if fmt_obj is not None and is_dataclass(fmt_obj) else str(fmt_obj) if fmt_obj else None
         settings = getattr(drawing, "design_settings", None)
         units = getattr(settings, "master_unit_label", b"").decode("ascii", "replace") if settings else None
-        geometry = [{"kind": type(entity).__name__} for entity in entities]
+        # V7 decoder exposes native coordinates, but the previous summary
+        # discarded those fields before reporting extraction coverage.
+        known_ids={e.record.index:str(getattr(e,"index",i)) for i,e in enumerate(getattr(drawing,"all_entities",entities))}
+        for entity in entities:
+            points=list(getattr(entity,"vertices_master",()) or ())
+            if not points and hasattr(entity,"start_master") and hasattr(entity,"end_master"):
+                points=[entity.start_master,entity.end_master]
+            origin=getattr(entity,"origin_master",None)
+            origin=origin if origin is not None else getattr(entity,"center_master",None)
+            geometry.append({"kind":type(entity).__name__,"index":entity.record.index,
+                             "native_record_id":known_ids[entity.record.index],"deleted":entity.record.deleted,
+                             "complex_component":entity.record.complex_component,"can_govern_measurement":False,
+                             "vertices_master":points,"origin_master":origin,
+                             "text":entity.decode_text("utf-8","replace") if hasattr(entity,"decode_text") else None})
     # V8 document.entities is a filtered projection, not every decoded
     # child or every unrecognized graphical object. Count each independently.
     all_known=sum((list(m.all_entities) for m in drawing.models),[]) if is_v8 else list(getattr(drawing,"all_entities",entities))
@@ -356,7 +418,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         "global_origin_master": None,
         "all_decoded_entity_count":len(all_known),
         "unsupported_count":len(all_unknown),
-        "unknown_type_counts":dict(sorted(Counter(str(getattr(getattr(e,"raw",None),"element_type",getattr(e,"element_type",type(e).__name__))) for e in all_unknown).items())),
+        "unknown_type_counts":dict(sorted(Counter(str(getattr(getattr(e,"raw",None),"element_type",getattr(getattr(e,"record",None),"element_type",getattr(e,"element_type",type(e).__name__)))) for e in all_unknown).items())),
         "native_inventory_version":3 if is_v8 else 2,
 
     }
@@ -372,7 +434,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                            "structural_type_counts":dict(Counter(q.data.kind for _,_,q in inventory["structural"])),
                            "documented_unknown_families":{str(k):v for k,v in _DOCUMENTED_V8_FAMILY.items() if str(k) in result["unknown_type_counts"]},
                            "dimension_source_count":len(dims),"dimension_marker_observation_count":sum(len(x["escaped_marker_observations"]) for x in dims),
-                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"dimension_linear_candidate_count":sum(d.get("linear_geometry_observation",{}).get("status")=="LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
+                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"dimension_linear_candidate_count":sum(d.get("linear_geometry_observation",{}).get("status")=="LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"dimension_angular_candidate_count":sum(d.get("angular_geometry_observation",{}).get("status")=="ANGULAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
                            "raw_reference_attachment_record_count":sum(q.element_type==100 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_reference_override_record_count":sum(q.element_type==108 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_inventory_scope":"PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY"})

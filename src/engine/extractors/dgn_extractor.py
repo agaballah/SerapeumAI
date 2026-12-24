@@ -135,6 +135,7 @@ class DGNExtractor(BaseExtractor):
                        (["Native attachment/override records retained; external reference paths and transforms not qualified."]
                         if native_meta.get("raw_reference_attachment_record_count") else [])+
                        ([f"{native_meta['dimension_linear_candidate_count']} linear source geometry candidates retained; scaling/axis observed, displayed text and overrides remain unqualified."] if native_meta.get("dimension_linear_candidate_count") else [])+
+                       ([f"{native_meta['dimension_angular_candidate_count']} ordered-ray angular candidates retained; displayed text and overrides remain unqualified."] if native_meta.get("dimension_angular_candidate_count") else [])+
                        ([f"{native_meta['legacy_glyph_mapping_hold_count']} legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."] if native_meta.get("legacy_glyph_mapping_hold_count") else [])+
                        ([native_meta["decoded_record_hold"]] if native_meta.get("decoded_record_hold") else []),
                     "review_only": True,
