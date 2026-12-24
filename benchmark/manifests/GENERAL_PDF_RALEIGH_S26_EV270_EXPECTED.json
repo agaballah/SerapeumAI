@@ -1,0 +1,227 @@
+{
+  "source_url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR25/S-26.pdf",
+  "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+  "publisher": "City of Raleigh S-26, 2025 Autodesk Civil 3D 2023 PDF plot driver",
+  "page": 1,
+  "rotation": 0,
+  "display_image_72dpi": [
+    612,
+    792
+  ],
+  "display_to_pdf_points": 0.396,
+  "independent_render_sha256": "a33c8c1ea1f49873eac78d619fd4c93b8de4fd12f6dd505b18c4ae78075d5c21",
+  "independent_poppler_bbox_sha256": "2678ca7326a4396f66691669c4ba6f50bae1b1e3870c0a8e7460b7186607f62e",
+  "scope": "Fresh independent publisher and non-curb engineering plan/section: all ten visually distinct finite dimension shafts in central manhole cross-section, including stacked fractions, frozen from 2000px independent Poppler render before app extraction. Source Poppler contains mixed selectable/outlined text but central dimensions absent as selectable literals; visual labels scored separately, no quantities/scaling (sheet explicitly NOT TO SCALE).",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "overall cap diameter",
+      "literal": "28 1/4\"",
+      "label_region_90dpi": [
+        637,
+        829,
+        724,
+        869
+      ],
+      "endpoint_90dpi": [
+        [
+          429,
+          851
+        ],
+        [
+          941,
+          851
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "inner cap diameter",
+      "literal": "26 1/4\"",
+      "label_region_90dpi": [
+        616,
+        863,
+        705,
+        905
+      ],
+      "endpoint_90dpi": [
+        [
+          457,
+          885
+        ],
+        [
+          914,
+          885
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "cover seating diameter",
+      "literal": "26\"",
+      "label_region_90dpi": [
+        654,
+        901,
+        708,
+        937
+      ],
+      "endpoint_90dpi": [
+        [
+          462,
+          919
+        ],
+        [
+          908,
+          919
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "upper cover depth",
+      "literal": "1\"",
+      "label_region_90dpi": [
+        381,
+        977,
+        412,
+        1010
+      ],
+      "endpoint_90dpi": [
+        [
+          375,
+          947
+        ],
+        [
+          375,
+          974
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "overall frame height",
+      "literal": "7 1/2\"",
+      "label_region_90dpi": [
+        220,
+        1021,
+        291,
+        1062
+      ],
+      "endpoint_90dpi": [
+        [
+          256,
+          947
+        ],
+        [
+          256,
+          1138
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "lower flange thickness",
+      "literal": "1\"",
+      "label_region_90dpi": [
+        295,
+        1078,
+        326,
+        1110
+      ],
+      "endpoint_90dpi": [
+        [
+          289,
+          1114
+        ],
+        [
+          289,
+          1138
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "clear opening",
+      "literal": "22\"",
+      "label_region_90dpi": [
+        626,
+        1038,
+        678,
+        1075
+      ],
+      "endpoint_90dpi": [
+        [
+          481,
+          1056
+        ],
+        [
+          887,
+          1056
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "flange width",
+      "literal": "3\"",
+      "label_region_90dpi": [
+        353,
+        1155,
+        391,
+        1191
+      ],
+      "endpoint_90dpi": [
+        [
+          321,
+          1173
+        ],
+        [
+          439,
+          1173
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "frame body width",
+      "literal": "28\"",
+      "label_region_90dpi": [
+        668,
+        1155,
+        719,
+        1191
+      ],
+      "endpoint_90dpi": [
+        [
+          439,
+          1173
+        ],
+        [
+          929,
+          1173
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "overall frame width",
+      "literal": "34\"",
+      "label_region_90dpi": [
+        672,
+        1204,
+        722,
+        1242
+      ],
+      "endpoint_90dpi": [
+        [
+          321,
+          1222
+        ],
+        [
+          1049,
+          1222
+        ]
+      ]
+    }
+  ]
+}

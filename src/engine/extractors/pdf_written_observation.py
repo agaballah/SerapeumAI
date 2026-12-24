@@ -375,6 +375,38 @@ def read_pdfium_written_page(archive, digest, page_no):
                         if record:
                             candidates.append(record)
                             occupied.append(match.span())
+                # Some CAD text streams concatenate a dimension's
+                # closing inch mark with an adjacent authored word. A
+                # spatially verified glyph gap, not mere text proximity,
+                # can recover the explicit number while retaining raw text.
+                adjacent_pattern=re.compile(IMPERIAL_DIMENSION.pattern.replace(
+                    r"(?![\w/'′’‘\"″“”]",r"(?![\d/'′’‘\"″“”]")+r"(?=[A-Za-z])",re.I)
+                for match in adjacent_pattern.finditer(chars):
+                    if not match[0].endswith(('"','″','“','”',"''")) or any(a<match.end() and b>match.start() for a,b in occupied):continue
+                    parsed=_imperial_value(match)
+                    if parsed is None:continue
+                    try:
+                        record=row(match,parsed[0],"in","PRINTED_DIMENSION")
+                        if not record or len(record["source_glyph_boxes"])<2:continue
+                        glyphs=record["source_glyph_boxes"];next_box=list(glyph_box(match.end()))
+                        a,b=record["bbox"],next_box
+                        def centre(g):return [(g[0]+g[2])/2,(g[1]+g[3])/2]
+                        first,last=centre(glyphs[0]["bbox"]),centre(glyphs[-1]["bbox"])
+                        axis=0 if abs(last[0]-first[0])>=abs(last[1]-first[1]) else 1;other=1-axis
+                        direction=1 if last[axis]>first[axis] else -1
+                        cross=a[other+2]-a[other]
+                        if abs(last[axis]-first[axis])<1 or abs(last[other]-first[other])>max(2.,cross):continue
+                        gap=b[axis]-a[axis+2] if direction==1 else a[axis]-b[axis+2]
+                        if not max(.35,.20*cross)<=gap<=max(6.,2*cross):continue
+                        if not min(a[other+2],b[other+2])-max(a[other],b[other])>=.15*min(cross,b[other+2]-b[other]):continue
+                        record["exact_inches_fraction"]=parsed[1]
+                        if "''" in match[0]:record["inch_mark_source_spelling"]="PAIRED_ASCII_APOSTROPHES"
+                        record["source_adjacent_word_boundary"]={"status":"VERIFIED_POSITIONED_GLYPH_GAP_REVIEW_ONLY",
+                            "next_char_index":match.end(),"next_literal":chars[match.end()],"next_bbox":next_box,
+                            "gap_pt":gap,"axis":axis,"can_govern_quantity":False}
+                        candidates.append(record);occupied.append(match.span())
+                    except Hold:
+                        continue
                 # A printed dimension may be followed on the same native
                 # baseline by a qualifier (e.g. normal, typical, min/max).
                 # Preserve numeric bbox and literal separately from the

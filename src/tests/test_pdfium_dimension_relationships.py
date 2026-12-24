@@ -340,3 +340,20 @@ def test_actual_curved_markers_link_transverse_label_only_with_extension_evidenc
     assert len(a["arrow_pairs"][0][0]["source_cubic_paths"])==4 and not a["can_govern_quantity"]
     bad=deepcopy(g);bad["paths"].pop(2)
     assert not any(q["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for q in discover_dimension_relationships(bad,w)["relationships"])
+
+def test_transverse_caption_in_conventional_arrow_gap_requires_both_extensions():
+    g,w=input_pair()
+    g["paths"][0]=path("0",[(20,40),(45,40)])
+    g["paths"].append(path("8",[(55,40),(80,40)]))
+    label=w["candidates"][0]
+    label.update(literal='6"',value="6",unit="in",bbox=[48,34,52,46],
+                 source_glyph_boxes=[{"literal":"6","source_char_index":1,"bbox":[48,34,52,37]},
+                    {"literal":'"',"source_char_index":2,"bbox":[48,41,49,46]}])
+    r,=[q for q in discover_dimension_relationships(g,w)["relationships"] if q.get("geometry_class")=="GAPPED_NATIVE_SHAFT_FILLED_ARROWS"]
+    assert r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert not r["interval_is_painted_shaft"] and not r["can_govern_quantity"]
+    # Actual oblique extension ending at the arrow tip remains evidence.
+    g["paths"][4]=path("4",[(80,40),(85,60)])
+    assert any(q["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for q in discover_dimension_relationships(g,w)["relationships"])
+    g["paths"].pop(4)
+    assert not any(q["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for q in discover_dimension_relationships(g,w)["relationships"])

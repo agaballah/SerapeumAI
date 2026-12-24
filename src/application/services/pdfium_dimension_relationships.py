@@ -397,7 +397,7 @@ def discover_dimension_relationships(projected,written):
             for label in candidates:
                 bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                 along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
-                transverse=curved and _transverse_dimension_label(label,axis)
+                transverse=bool(pairs) and len(geometry_groups)==1 and _transverse_dimension_label(label,axis)
                 if along<.8*cross and not transverse:continue
                 if not a[axis]-2<=c[axis]<=b[axis]+2 or abs(c[axis]-mid)>max(3.,min(12.,span*.2)):continue
                 distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
@@ -608,8 +608,7 @@ def discover_dimension_relationships(projected,written):
                         for label in candidates:
                             bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                             along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
-                            transverse=(l.get("marker_type")==r.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW"
-                                        and _transverse_dimension_label(label,axis))
+                            transverse=_transverse_dimension_label(label,axis)
                             if along<.8*cross and not transverse:continue
                             perp=(a[1-axis]+b[1-axis])/2
                             distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
@@ -642,7 +641,9 @@ def discover_dimension_relationships(projected,written):
                                     and min(q["points"][1][axis],b[axis])-max(q["points"][0][axis],a[axis])>.25
                                     for i in range(grid(perp)-1,grid(perp)+2) for q in by_axis.get((axis,i),[]))
                             if transverse:
-                                if a[axis]<=c[axis]<=b[axis] or not above_tail:continue
+                                if a[axis]<=c[axis]<=b[axis]:
+                                    if not center_label:continue
+                                elif not above_tail:continue
                             elif a[axis]<=c[axis]<=b[axis]:
                                 if not center_label:continue
                             elif not (above_tail or end_label):continue
@@ -928,10 +929,9 @@ def discover_dimension_relationships(projected,written):
                         # Never infer a gap across actually observed ink or
                         # another dimension junction inside the label interval.
                         if any(abs(q["points"][0][v]-a[v])<=.12 and min(q["points"][1][axis],c[axis])-max(q["points"][0][axis],b[axis])>.25 for q in local):continue
-                        ends=[extensions(axis,a),extensions(axis,d)]
+                        ends=[extensions(axis,a,allow_oblique=transverse),extensions(axis,d,allow_oblique=transverse)]
                         if not all(ends):continue
-                        combos=[(x,y) for x in lh for y in rh if x["source_occurrence"]!=y["source_occurrence"] and
-                                (not transverse or x.get("marker_type")==y.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW")]
+                        combos=[(x,y) for x in lh for y in rh if x["source_occurrence"]!=y["source_occurrence"]]
                         if not combos:continue
                         key=tuple(tuple(p) for p in (a,b,c,d))
                         paired[key].append((l,r,combos,ends))
