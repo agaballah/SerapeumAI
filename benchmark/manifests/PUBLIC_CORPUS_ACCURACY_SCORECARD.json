@@ -4189,7 +4189,7 @@
     },
     "qualification_matrix_v2": {
       "schema": "serapeum.qualification.matrix/v2",
-      "as_of": "2026-12-24 21:13 KSA",
+      "as_of": "2026-12-24 21:15 KSA",
       "historical_scope": 31,
       "actual_production_suffixes": 32,
       "supplementary_existing_scope": [
@@ -9623,7 +9623,7 @@
           "A14",
           "A16"
         ],
-        "action": "Continue A14 RVT/RFA with genuinely different publisher/version originals, independently established geometry/source expected values, targeted shared root defects only. A12 DGN retained explicit incomplete author dimension/glyph/unsupported/attachment/V7 holds (EV279 level identity and EV280 exact raw 3D frame observations only). A09/A10 OCR retained holds; A16 MPP and remaining planned source suites and B/C still mandatory. No final holdout tuning."
+        "action": "Apply engineering_value_execution: stop isolated source byte patches and establish full engineering-category baseline first on the drawing suite using existing complete source evidence; then other families. Choose ranked shared root fixes only after this baseline, freeze independent holdout later. All existing A/B/C and eight product gates preserved."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -71352,6 +71352,79 @@
           "scoring_script": "import json,pathlib,sqlite3,hashlib\nroot=pathlib.Path('/tmp/ev280');work=root/'mounted';source=json.load(open(root/'dimension-expected.json'))[0]\nop=json.load(open(work/'operation-results.json'))[0]\nassert op['expected_sha256']==source['sha256'] and op['archive_exact'] and op['independent_restore_exact']\nproject=next(p for p in work.glob('project_'+source['sha256'][:12]+'_*') if not p.name.endswith('__original'))\nc=sqlite3.connect(next(project.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True)\nassert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\nassert c.execute('select count(*) from facts').fetchone()[0]==0\nexpected=source['source_dimension_records'];seen={};count=0\nfor key,kind,value,digest in c.execute('select native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records'):\n count+=1\n assert digest==source['sha256']\n r=json.loads(value);q=r.get('dimension_source_observation')\n if not q:continue\n e=expected[key];a=q['linear_3d_source_observation'];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n assert a['status']=='LINEAR_3D_RAW_FRAME_REVIEW_ONLY' and not a['can_govern_measurement']\n assert a['display_value_status']=='NOT_DECODED_REVIEW_ONLY' and a['frame_interpretation_status']=='UNQUALIFIED'\n assert a['raw_factor']==e['factor_at_0x78'] and a['raw_frame_values']==e['four_values_at_0x110'] and a['raw_point_triples']==e['triples_at_0x130_0x160']\n assert [x['hex'] for x in a['source_byte_spans']]==e['span_hex']\n assert all(b[x['start']:x['end_exclusive']].hex()==x['hex'] for x in a['source_byte_spans'])\n assert [{k:v for k,v in m.items() if k!='status'} for m in q['escaped_marker_observations']]==e['marker_observations']\n assert 'scaled_projected_master_candidate' not in a and 'points_master' not in a\n seen[key]=True\nassert set(seen)==set(expected)\nmeta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])['native_ezdgn']\nassert meta['dimension_source_count']==len(expected) and meta['dimension_linear_3d_raw_frame_count']==len(expected)\nres={'source':source['file'],'operation':op,'raw_records':count,'raw_frames_expected':len(expected),'raw_frames_exact':len(seen),'exact_point_triples':2*len(seen),'exact_markers':sum(len(e['marker_observations']) for e in expected.values()),'facts_created':0,'display_dimension_values_qualified':0,'scope':source['scope'],'source_oracle_sha256':hashlib.sha256((root/'dimension-expected.json').read_bytes()).hexdigest()}\n(root/'result.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint({k:v for k,v in res.items() if k!='operation'})\n",
           "scoring_script_sha256": "8d39056d3de91fe3970211f8ac1c87cc45956338ce386316015d65dce78404e8"
         }
+      },
+      "engineering_value_execution": {
+        "decision": "Correct the execution approach after owner challenged method, target and approach on 2026-12-24. 95% remains unchanged. Stop isolated binary-field patching: raw integrity is a prerequisite, not the engineering-accuracy denominator. Prior evidence/fixes and all routes retained; no waiver or silent removal of mandatory engineering content.",
+        "baseline_as_of_ev280": {
+          "original_route_scope_counts": {
+            "BELOW_TARGET_UNVERIFIED": 7,
+            "BOUNDED_SCOPE_MATCH": 19,
+            "PARTIAL_BELOW_OR_UNMEASURED": 4,
+            "BOUNDED_SCOPE_MATCH_WITH_FIELD_HOLD": 1
+          },
+          "historical_routes": 31,
+          "supplementary_rfa_route": true,
+          "distinct_mounted_restored_receipts": 191,
+          "general_acceptance": "OPEN; existing receipts cover scopes but no independently complete whole-file holdout scores. No formal MVP increment."
+        },
+        "engineering_outcomes_by_family": [
+          {
+            "family": "Written documents",
+            "suites": [
+              "A01",
+              "A05",
+              "A07",
+              "A08"
+            ],
+            "success": "Engineer can retrieve complete authored wording, notes, clauses, tables, headers and revisions, saved values and exact source positions; visual/graphic content explicitly identified and scored where applicable."
+          },
+          {
+            "family": "Structured data and workbooks",
+            "suites": [
+              "A02",
+              "A03",
+              "A04",
+              "A06"
+            ],
+            "success": "All populated source rows/cells/keys, values/types, formulas versus saved results, tables and source identities, units where stated; preserve structure and missing values."
+          },
+          {
+            "family": "Engineering drawings",
+            "suites": [
+              "A09",
+              "A10",
+              "A11",
+              "A12"
+            ],
+            "success": "All visible notes, drawing titles/identifiers/revisions, view labels, scale/units and authored dimension literals with positions; source geometry, symbols/blocks, relationships and layers where available. B01 measures spatial relationships, classification and usable measurement; no unsupported quantities promoted."
+          },
+          {
+            "family": "Model data",
+            "suites": [
+              "A13",
+              "A14"
+            ],
+            "success": "All required native modeled elements, attributes, parameters, materials, native relationships and source positions/geometry/units; compare joined bodies and authoritative authored values distinctly from derivative geometry. B02 measures interpretation."
+          },
+          {
+            "family": "Programmes",
+            "suites": [
+              "A15",
+              "A16"
+            ],
+            "success": "All tasks and project/hierarchy IDs, dates, durations, calendars, resources, assignments, dependencies and stored values with units. Compute absent float only in C02."
+          }
+        ],
+        "sequence": [
+          "First establish complete engineering information output contract per existing suite and map prior evidence to each required category. Use the existing 16-suite requirements, 31 routes plus supplementary RFA, scorecard, actual intake runner and existing adapters; do not make a parallel benchmark or rework accepted proof.",
+          "Score complete independently enumerated representative whole-file categories (not selected convenient token/ID/byte anchors) on development baseline, covering all five families. Reuse actual receipts if they meet the category complete-scope requirement; otherwise enumerate the missing whole-file categories on a bounded representative input set. Cross-sample failure report by required category with missing/wrong/false/held/critical and denominator. Do not stop the batch for repair of one sample.",
+          "Rank shared mechanisms by engineer impact, failing categories and breadth. Fix or compare credible existing local/open-source tool candidates only when a demonstrated required output is deficient. A native raw retention patch is admissible only if it demonstrably improves a required engineer-facing output or protects correctness of it; otherwise leave exact preserved bytes with explicit engineering hold. No additional standalone corpus acquisitions merely to find obscure byte patterns.",
+          "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
+          "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
+        ],
+        "current_focus": "Engineering drawings first: evaluate complete whole-sheet notes, title/revision, view/scale, literal dimensions, source geometry and authored relationships for representative native vector PDF and raster PDF/images, CAD/DGN. Use previously sourced complete representative drawings before fetching more. Record one category-level baseline and shared root-cause list using current scorecard. Then other families in agreed ordered gate; no repeated source-only EV sequence.",
+        "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
+        "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts."
       }
     }
   }
