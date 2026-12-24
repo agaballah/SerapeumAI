@@ -229,6 +229,8 @@ class FileDetailPanel(ctk.CTkToplevel):
                 from src.engine.extractors.pdf_written_observation import read_pdfium_written_page
                 from src.application.services.pdfium_measurement_evidence import render_review_image
                 written=read_pdfium_written_page(archive,version["sha256"],self._preview_page)
+                from src.application.services.pdfium_dimension_relationships import attach_dimension_relationships
+                written=attach_dimension_relationships(self.db,self.file_version_id,self._preview_page,written)
                 image=render_review_image(archive,self._preview_page)
                 PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written)
                 return

@@ -99,3 +99,16 @@ def test_scale_operands_never_returned_as_written_dimensions(tmp_path):
     assert [x["literal"] for x in data["candidates"]]==["2.8'","350 mm"]
     assert data["candidates"][0]["exact_inches_fraction"]==[168,5]
     assert all(x["can_govern_scale"] is False for x in data["scale_observations"])
+
+def test_printed_chain_preserves_operands_and_conditional_not_scalar(tmp_path):
+    p=tmp_path/"chain.pdf";c=canvas.Canvas(str(p),pagesize=(400,300))
+    c.drawString(30,255,"6 @ 110 = 660");c.drawString(30,225,"7 @ 65 = 456")
+    c.drawString(30,195,"D + 225 min.");c.drawString(30,165,"Dimensions without units are millimeters.")
+    c.save()
+    data=read_pdfium_written_page(p,sha256_file(p),1)
+    assert [r["literal"] for r in data["candidates"]]==["6 @ 110 = 660","7 @ 65 = 456"]
+    assert [r["printed_arithmetic_consistent"] for r in data["candidates"]]==[True,False]
+    a,=data["conditional_dimension_observations"]
+    assert a["literal"]=="D + 225 min." and not a["can_govern_quantity"]
+    with pytest.raises(Hold,match="inconsistent"):
+        select_written_text(data,center(data["candidates"][1]))

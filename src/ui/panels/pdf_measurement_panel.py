@@ -309,7 +309,12 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self._rectangle(result["unit_note"]["bbox"],"#498326")
         self.written_result=result
         self.done=True
-        self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.")
+        context=result.get("source_dimension_context",{})
+        count=sum(r.get("status")=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in context.get("relationships",[]))
+        suffix="\nSource arrow/extension context found; not a measured quantity." if count==1 else ""
+        if context.get("status")=="SOURCE_CANDIDATE_FOUND" and count!=1:
+            suffix="\nSource dimension relationship needs review."
+        self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.{suffix}")
 
     def _pick(self,event):
         if self.done or self.region_job:

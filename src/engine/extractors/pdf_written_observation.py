@@ -12,6 +12,8 @@ from src.engine.extractors.pdf_written_anchor import (
     DIMENSION, MAX_WORDS, FRAMES, Hold, _box, _contains, capture_written_anchors,
 )
 
+VARIABLE_DIMENSION = re.compile(r"(?<![\w.])(?P<variable>[A-Z][A-Z0-9]{0,5})[ \t]+(?P<operator>[+−-])[ \t]+(?P<offset>[0-9]{1,9}(?:\.[0-9]{1,4})?)(?:[ \t]+(?:min|max)\.?)?(?![\w.])",re.I)
+DIMENSION_CHAIN = re.compile(r"(?<![\w.])(?P<count>[1-9][0-9]{0,5})[ \t]*@[ \t]*(?P<spacing>[0-9]{1,9}(?:\.[0-9]{1,4})?)[ \t]*=[ \t]*(?P<total>[0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.])")
 BARE = re.compile(r"[0-9]{1,9}(?:\.[0-9]{1,4})?\Z")
 UNIT_NOTE = re.compile(
     r"\b(?:all\s+|figured\s+|written\s+)?dimensions\s+"
@@ -150,8 +152,18 @@ def _one_hit(rows, point, message):
 
 def select_written_text(evidence, numeric_point, unit_note_point=None):
     number=_one_hit(evidence["candidates"],numeric_point,"Click one native number, not a tag.")
+    if number.get("kind")=="PRINTED_DIMENSION_CHAIN" and not number.get("printed_arithmetic_consistent"):
+        raise Hold("Printed dimension chain is arithmetically inconsistent; review the source, not a derived value.")
     base={key:evidence[key] for key in ("source_sha","page_no","coordinate_frame")}
     base["number"]=number
+    context=evidence.get("source_dimension_relationships")
+    if isinstance(context,dict):
+        if context.get("status")=="SOURCE_RELATIONSHIPS_CAPTURED":
+            span=number.get("source_char_range")
+            links=[r for r in context["relationships"] if any(x.get("source_char_range")==span for x in r["label_candidates"])]
+            base["source_dimension_context"]={"status":"SOURCE_CANDIDATE_FOUND" if links else "NO_EXACT_SOURCE_RELATIONSHIP",
+                "relationships":links,"source_manifest_sha256":context["source_manifest_sha256"],"can_govern_quantity":False}
+        else:base["source_dimension_context"]={"status":"HOLD","reason":context.get("reason","SOURCE_GEOMETRY_UNAVAILABLE"),"can_govern_quantity":False}
     unit_note=None
     if number["unit"] is None:
         notes=evidence["unit_notes"]
@@ -168,6 +180,27 @@ def select_written_text(evidence, numeric_point, unit_note_point=None):
     return {**base,"status":"WRITTEN_TEXT_REVIEW_ONLY","value":number["value"],
             "unit":number["unit"] or unit_note["unit"],"unit_note":unit_note,
             "basis":"USER_SELECTED_NATIVE_PDF_TEXT","engineering_dimension_verified":False}
+
+
+def split_bare_native_token(start,end,boxes):
+    """Split only an unmistakable spatial discontinuity between source glyphs.
+
+    The raw native character stream is preserved separately. No digit is
+    generated or reordered, and contiguous digits remain one observation.
+    """
+    import math
+    groups=[];begin=start;last=None
+    for i in range(start,end):
+        box=boxes(i)
+        c=((box[0]+box[2])/2,(box[1]+box[3])/2)
+        size=math.hypot(box[2]-box[0],box[3]-box[1])
+        if last is not None:
+            old,old_size=last
+            if math.dist(old,c)>max(2.,1.8*max(old_size,size)):
+                groups.append((begin,i));begin=i
+        last=(c,size)
+    if begin<end:groups.append((begin,end))
+    return groups
 
 
 def read_pdfium_written_page(archive, digest, page_no):
@@ -203,7 +236,7 @@ def read_pdfium_written_page(archive, digest, page_no):
     imperial_pair=re.compile(r'(?<![\w.])([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”][ \t]*[x×][ \t]*([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”](?!\w)',re.I)
     bare_token=re.compile(r"(?<![\w.\-/'\u2032’‘])([0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.\-/'\u2032’‘\"\u2033“”])")
     from src.engine.extractors.pdf_drawing_markers import SCALE_RATIO,SCALE_EXPRESSION,scale_text_context,source_text_origin
-    candidates,notes,occupied,scale_observations=[],[],[],[]
+    candidates,notes,occupied,scale_observations,conditional_observations=[],[],[],[],[]
     with pypdfium2.PdfDocument(data) as doc:
         if len(doc)!=len(reader.pages):
             raise Hold("The native page coordinate frame is incomplete.")
@@ -221,18 +254,21 @@ def read_pdfium_written_page(archive, digest, page_no):
                 # Native PDFium character indices are stable within this reader
                 # and exact source; generated CR/LF are retained, not guessed.
                 chars="".join(chr(raw.FPDFText_GetUnicode(text.raw,i)) for i in range(count))
-                def bounds(match):
+                def glyph_box(i):
+                    l,b,r,t=text.get_charbox(i)
+                    if not all(math.isfinite(z) for z in (l,b,r,t)) or l==r or b==t:
+                        raise Hold("Native written token has incomplete positioning.")
+                    return _box((l-crop[0],crop[3]-t,r-crop[0],crop[3]-b))
+                def bounds_span(start,end):
                     boxes=[]
-                    for i in range(match.start(),match.end()):
+                    for i in range(start,end):
                         if chars[i].isspace():continue
-                        l,b,r,t=text.get_charbox(i)
-                        if not all(math.isfinite(z) for z in (l,b,r,t)) or l==r or b==t:
-                            raise Hold("Native written token has incomplete positioning.")
-                        boxes.append(_box((l-crop[0],crop[3]-t,r-crop[0],crop[3]-b)))
+                        boxes.append(glyph_box(i))
                     if not boxes:return None
                     box=(min(x[0] for x in boxes),min(x[1] for x in boxes),
                          max(x[2] for x in boxes),max(x[3] for x in boxes))
                     return list(box) if all(_contains((0,0,w,h),p) for p in (box[:2],box[2:])) else None
+                def bounds(match):return bounds_span(match.start(),match.end())
                 def row(match,value,unit,kind):
                     box=bounds(match)
                     return {"literal":match[0],"bbox":box,"value":value,"unit":unit,
@@ -253,6 +289,25 @@ def read_pdfium_written_page(archive, digest, page_no):
                         notes.append({"literal":match[0],"bbox":box,"unit":UNIT_WORDS.get(unit,unit),
                                       "source_char_range":[match.start(),match.end()]})
                         occupied.append(match.span())
+                for match in VARIABLE_DIMENSION.finditer(chars):
+                    if any(a<match.end() and b>match.start() for a,b in occupied):continue
+                    occupied.append(match.span())
+                    box=bounds(match)
+                    if box:
+                        conditional_observations.append({"literal":match[0],"bbox":box,"source_char_range":[match.start(),match.end()],
+                           "kind":"PRINTED_VARIABLE_DIMENSION_EXPRESSION","variable":match["variable"],"operator":match["operator"],
+                           "printed_offset":match["offset"],"can_govern_quantity":False})
+                for match in DIMENSION_CHAIN.finditer(chars):
+                    if any(a<match.end() and b>match.start() for a,b in occupied):continue
+                    # Retain count, spacing and total as actually written;
+                    # a computed check is not a new dimension or correction.
+                    occupied.append(match.span())
+                    record=row(match,match["total"],None,"PRINTED_DIMENSION_CHAIN")
+                    if record:
+                        record["printed_count"]=match["count"];record["printed_spacing"]=match["spacing"]
+                        record["printed_total"]=match["total"]
+                        record["printed_arithmetic_consistent"]=(Fraction(match["count"])*Fraction(match["spacing"])==Fraction(match["total"]))
+                        candidates.append(record)
                 for pattern in (imperial_pair,IMPERIAL_DIMENSION,dimension):
                     for match in pattern.finditer(chars):
                         if any(a<match.end() and b>match.start() for a,b in occupied):
@@ -276,8 +331,18 @@ def read_pdfium_written_page(archive, digest, page_no):
                 for match in bare_token.finditer(chars):
                     if float(match[1])<=0 or any(a<match.end() and b>match.start() for a,b in occupied):
                         continue
-                    record=row(match,match[1],None,"BARE_NATIVE_NUMBER")
-                    if record:candidates.append(record)
+                    groups=split_bare_native_token(match.start(),match.end(),glyph_box)
+                    for start,end in groups:
+                        literal=chars[start:end]
+                        if not BARE.fullmatch(literal) or float(literal)<=0:continue
+                        box=bounds_span(start,end)
+                        if not box:continue
+                        record={"literal":literal,"bbox":box,"value":literal,"unit":None,
+                                "source_char_range":[start,end],"kind":"BARE_NATIVE_NUMBER"}
+                        if len(groups)>1:
+                            record.update(source_unsplit_literal=match[0],source_unsplit_char_range=list(match.span()),
+                                          split_reason="DISCONTIGUOUS_NATIVE_GLYPH_POSITIONS")
+                        candidates.append(record)
             finally:text.close()
         finally:page.close()
     if sha256_file(archive)!=digest:
@@ -287,4 +352,4 @@ def read_pdfium_written_page(archive, digest, page_no):
     if len(candidates)+len(notes)>MAX_WORDS:
         raise Hold("The native page exceeds the text review limit.")
     return {"source_sha":digest,"page_no":page_no,"coordinate_frame":FRAMES[2],
-            "page_frame":frame,"candidates":candidates,"unit_notes":notes,"scale_observations":scale_observations,"source_text_origin":source_text_origin(source)}
+            "page_frame":frame,"candidates":candidates,"unit_notes":notes,"scale_observations":scale_observations,"source_text_origin":source_text_origin(source),"conditional_dimension_observations":conditional_observations}

@@ -1654,6 +1654,11 @@
       "checkpoint": "EV224",
       "receipt": "benchmark/manifests/GENERAL_PDF_SCALE_ANNOTATIONS_RESULT.json",
       "summary": "Caltrans generic source marker baseline 1/7 due native curly U+2019 feet marks; 7/7 after typography fix and exact position/context. Fresh Caltrans DP-2 2/2 explicit horizontal/vertical scale labels. Both exact mounted/restored; 9/9 precision and recall scoped, max center error 0.613 pt vs independent Poppler. No scale operands as written dimensions; three decimal feet notes exact rational. Separate actual OCR-producer profile shows 0 matching native scale markers despite visually printed unequal scales, explicit origin flag and measurement hold. 7 regressions pass, 2 existing external fixture conditions skipped. No view or scale applicability inference."
+    },
+    "native_vector_pdf_dimension_relationships": {
+      "checkpoint": "EV225",
+      "receipt": "benchmark/manifests/GENERAL_PDF_DIMENSION_RELATIONSHIPS_RESULT.json",
+      "summary": "Three actual source-equivalent FHWA Std604 pages mounted/restored; source line/filled triangular arrows/perpendicular extension marks + located native label, no measurement. Development p12 13/13, p14 initial fresh 12/17 then 17/17 after strict identical-geometry arrow grouping, spatial split of native merged tokens 2264/3232, conditional expression hold. Fresh p16 11/12 axis-aligned (91.67% recall, 100% emitted precision), 0/3 diagonal scope, 11/15 overall predeclared. All 64 emitted local relationship parts visually correct including 23 extra post-discovery not recall denominator; qualifier applicability unqualified. Three real selected written values returned with mm source note; measurement prohibited NO SCALE. 9 targeted tests pass/1 existing external fixture skipped. General vector accuracy OPEN."
     }
   }
 }
