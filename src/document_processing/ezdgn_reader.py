@@ -349,11 +349,67 @@ def _v8_spline_source_observations(model):
     return {k:v for k,v in out.items() if k not in ambiguous}
 
 
+def _v8_font_entry(raw):
+    """Type-95 global font table entry, following cadkit 0.5.8 source
+    table_entry(TABLE_FONTS), no inference of font family metrics or glyphs.
+    """
+    b=raw.primary_bytes
+    if raw.element_type!=95 or len(b)<16 or struct.unpack_from("<I",b,12)[0]!=2:
+        return None
+    out={"status":"SOURCE_FONT_ENTRY_HELD","can_govern_glyph_mapping":False}
+    try:
+        if len(b)<46:raise ValueError("FONT_ENTRY_HEADER_TRUNCATED")
+        number,length=struct.unpack_from("<IH",b,40)
+        if not 0<length<=512 or length%2 or 46+length>len(b):
+            raise ValueError("FONT_NAME_LENGTH_INVALID")
+        literal=b[46:46+length];name=literal.decode("utf-16le","strict").rstrip("\0")
+        if not name or any(ord(c)<32 for c in name):raise ValueError("FONT_NAME_CONTROL_OR_EMPTY")
+        return {**out,"status":"SOURCE_FONT_ENTRY_REVIEW_ONLY","font_number":number,"font_name":name,
+                "font_name_bytes_hex":literal.hex(),"number_span":[40,44],"length_span":[44,46],
+                "name_span":[46,46+length],"table_number_span":[12,16]}
+    except (ValueError,UnicodeError,struct.error) as exc:return {**out,"reason":str(exc)}
+
+
+def _v8_text_font_binding(entity,fonts):
+    b=entity.raw.primary_bytes
+    out={"status":"SOURCE_FONT_BINDING_HELD","can_govern_glyph_mapping":False}
+    if entity.raw.element_type!=17 or len(b)<108:return {**out,"reason":"FONT_SOURCE_LAYOUT_UNQUALIFIED"}
+    fid=struct.unpack_from("<I",b,104)[0]
+    out.update(font_number=fid,font_number_span=[104,108])
+    if fid!=getattr(entity.data,"font_id",None):return {**out,"reason":"FONT_NUMBER_READER_SOURCE_MISMATCH"}
+    choices=fonts.get(fid,[])
+    if len(choices)!=1:return {**out,"reason":"FONT_ENTRY_UNRESOLVED_OR_AMBIGUOUS"}
+    row=choices[0]
+    return {**out,"status":"SOURCE_FONT_BINDING_REVIEW_ONLY","font_name":row["font_name"],
+            "font_record_id":row["record_id"]}
+
+
+def _glyph_mapping_status(text,encoding):
+    # ezdgn 0.3.2 uses v8-escaped-windows-1252 for the actual public drawings.
+    # Do not treat the escaped legacy-byte case as a verified Unicode font map.
+    if any(ord(c)>127 or (ord(c)<32 and c not in "\t\r\n") for c in text):
+        codec=(encoding or "").casefold()
+        if "utf-16" not in codec and "utf16" not in codec:
+            return "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+    return "DECODED_SOURCE_TEXT_REVIEW_ONLY"
+
+
 def _v8_native_inventory(drawing):
     """Partition exactly all parsed graphical/control/named and auxiliary records."""
     raw_models={m.storage_path:m for m in drawing.raw.models}
     if drawing.raw.skipped_models or len(raw_models)!=len(drawing.models):raise ValueError("DGN source model coverage incomplete")
     structural=[];controls=[];named=[];aux=[];graph_count=0;dimensions=[];text_observations=[];pairs=[]
+    font_entries={};font_numbers={}
+    for page in drawing.raw.named_pages:
+        named.extend((None,None,q) for q in page.objects)
+    for _,_,q in named:
+        entry=_v8_font_entry(q)
+        if entry is not None:
+            key="dgn_raw_named:"+_raw_id(q)
+            entry["record_id"]=key
+            font_entries[key]=entry
+            if entry["status"]=="SOURCE_FONT_ENTRY_REVIEW_ONLY":
+                font_numbers.setdefault(entry["font_number"],[]).append(entry)
     for i,model in enumerate(drawing.models):
         ref=model.metadata.storage_path;rm=raw_models.get(ref)
         if rm is None:raise ValueError("DGN semantic and raw model identity mismatch")
@@ -372,7 +428,8 @@ def _v8_native_inventory(drawing):
                     "element_index":e.index,"element_id":e.common.element_id,"source_text":e.data.text,"native_record_id":f"{ref}:{e.raw.index}",
                     "font_id":getattr(e.data,"font_id",None),"text_encoding":getattr(e.data,"encoding",None),
                     "source_text_bytes":_json_native(getattr(e.data,"text_bytes",None)),
-                    "glyph_mapping_status":"LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" if getattr(e.data,"encoding",None) in ("windows-1252","latin-1") and any(ord(c)>127 or ord(c)<32 for c in e.data.text) else "DECODED_SOURCE_TEXT_REVIEW_ONLY"})
+                                        "glyph_mapping_status":_glyph_mapping_status(e.data.text,getattr(e.data,"encoding",None)),
+                    "source_font_binding":_v8_text_font_binding(e,font_numbers)})
             if e.raw.element_type==33:
                 dimensions.append({"model_storage_path":ref,"model_index":i,"raw_index":e.raw.index,"element_id":e.common.element_id,
                     "raw_type":33,"documented_type_family":"DIMENSION","decoded_kind":e.data.kind,
@@ -381,13 +438,12 @@ def _v8_native_inventory(drawing):
         for page in rm.graphical_auxiliary_pages+rm.control_auxiliary_pages:
             aux.extend((i,ref,q) for q in page.records)
         pairs.append((i,model,rm,st))
-    for page in drawing.raw.named_pages:named.extend((None,None,q) for q in page.objects)
     for page in drawing.raw.named_auxiliary_pages:aux.extend((None,None,q) for q in page.records)
     if graph_count!=drawing.raw.graphical_object_count or graph_count+len(controls)+len(named)!=drawing.raw.total_object_count:
         raise ValueError("DGN raw graphical/control/named inventory count mismatch")
     if len({_raw_locator(q) for _,_,q in controls+named})!=len(controls)+len(named) or len({_raw_locator(q) for _,_,q in aux})!=len(aux):
         raise ValueError("DGN raw record locators not unique")
-    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count}
+    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries}
 
 
 def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False, record_sink=None) -> dict[str, Any]:
@@ -471,6 +527,9 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         try:
             inventory=_v8_native_inventory(drawing)
             dims=inventory["dimensions"]
+            result.update({"source_font_entry_count":len(inventory["font_entries"]),
+                           "source_font_entry_status_counts":dict(Counter(x["status"] for x in inventory["font_entries"].values())),
+                           "source_text_font_binding_status_counts":dict(Counter(x["source_font_binding"]["status"] for x in inventory["text_observations"]))})
             result.update({"complete_graphical_inventory_count":inventory["graph_count"],"structural_graphical_count":len(inventory["structural"]),
                            "raw_control_object_count":len(inventory["controls"]),"raw_named_object_count":len(inventory["named"]),
                            "raw_auxiliary_record_count":len(inventory["auxiliary"]),"raw_object_count":drawing.raw.total_object_count,
@@ -501,6 +560,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
             if is_v8:
                 if inventory is None:raise ValueError(result.get("decoded_record_hold","Complete raw inventory unavailable"))
                 sets={};source_sets={}
+                text_font_observations={x["native_record_id"]:x for x in inventory["text_observations"]}
                 for _,_,raw in inventory["named"]:
                     tag_set=_v8_tag_set(raw)
                     if tag_set is not None:
@@ -514,6 +574,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                     for kind,objects in (("dgn_native_entity",model.all_entities),("dgn_native_unknown",model.unknown_elements),("dgn_native_structure",structural)):
                         for entity in objects:
                             data=_json_native(entity)
+                            text_observation=text_font_observations.get(f"{modelref}:{entity.raw.index}")
+                            if text_observation:
+                                data["source_font_binding"]=text_observation["source_font_binding"]
+                                data["glyph_mapping_status"]=text_observation["glyph_mapping_status"]
                             if entity.raw.element_type in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[entity.raw.element_type]
                             if _raw_locator(entity.raw) in spline_observations:
                                 data["spline_source_observation"]=spline_observations[_raw_locator(entity.raw)]
@@ -533,6 +597,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                         code=getattr(obj,"element_type",None)
                         if code in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[code]
                         key=kind+":"+_raw_id(obj)
+                        if key in inventory["font_entries"]:
+                            data["font_entry_source_observation"]=inventory["font_entries"][key]
+                            if data["font_entry_source_observation"]["status"]=="SOURCE_FONT_ENTRY_REVIEW_ONLY":
+                                data["interpretation_status"]="SOURCE_FONT_ENTRY_REVIEW_ONLY"
                         if key in source_sets:
                             data["tag_set_source_observation"]=source_sets[key]
                             if source_sets[key]["status"]=="SOURCE_TAG_SET_REVIEW_ONLY":data["interpretation_status"]="SOURCE_TAG_SET_REVIEW_ONLY"

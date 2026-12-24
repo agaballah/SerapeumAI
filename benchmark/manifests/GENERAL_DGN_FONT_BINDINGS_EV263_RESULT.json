@@ -1,0 +1,351 @@
+{
+  "oracle_sha256": "65ddca43da62e22a62c541a932a82bddee70bf8a33e333a71df8c594d9f38074",
+  "results": [
+    {
+      "file": "RD701.dgn",
+      "operation": {
+        "file": "RD701.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 1286,
+        "persisted_counts": {
+          "native_reader_records": 1286
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 473,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            }
+          ],
+          "text_count": 87,
+          "coordinate_entity_count": 467,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 514,
+          "all_decoded_entity_count": 514,
+          "unknown_native_object_count": 0,
+          "persisted_native_unknown_records": 0,
+          "persisted_native_model_records": 3,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 514,
+            "dgn_native_unknown": 0,
+            "dgn_native_structure": 70,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 629,
+            "dgn_raw_auxiliary": 40,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 514,
+            "dgn_native_unknown": 0,
+            "dgn_native_structure": 70,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 629,
+            "dgn_raw_auxiliary": 40,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 87,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified.",
+            "87 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.47
+      },
+      "font_entries_exact": 14,
+      "font_bindings_exact": 87,
+      "escaped_non_ascii_holds": 0,
+      "all_raw_records": 1286,
+      "engineering_display_accuracy": null
+    },
+    {
+      "file": "RD702.dgn",
+      "operation": {
+        "file": "RD702.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "c895cb4f2d819db246be653e78b953611bc2e99a2a32393a124897d5cab73bc7",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 2696,
+        "persisted_counts": {
+          "native_reader_records": 2696
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 1662,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            }
+          ],
+          "text_count": 135,
+          "coordinate_entity_count": 1246,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 1809,
+          "all_decoded_entity_count": 1809,
+          "unknown_native_object_count": 38,
+          "persisted_native_unknown_records": 38,
+          "persisted_native_model_records": 3,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 1809,
+            "dgn_native_unknown": 38,
+            "dgn_native_structure": 85,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 678,
+            "dgn_raw_auxiliary": 53,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 1809,
+            "dgn_native_unknown": 38,
+            "dgn_native_structure": 85,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 678,
+            "dgn_raw_auxiliary": 53,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 139,
+          "dimension_source_count": 38,
+          "dimension_marker_observation_count": 1,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "38 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "38 type-33 dimension records retained; displayed dimension values not decoded.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified.",
+            "1 linear source geometry candidates retained; scaling/axis observed, displayed text and overrides remain unqualified.",
+            "139 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.06
+      },
+      "font_entries_exact": 14,
+      "font_bindings_exact": 139,
+      "escaped_non_ascii_holds": 0,
+      "all_raw_records": 2696,
+      "engineering_display_accuracy": null
+    },
+    {
+      "file": "txdot-bb-afl-24.dgn",
+      "operation": {
+        "file": "txdot-bb-afl-24.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "8c25816f5c665ea0428747ed4f059e78837d54ecc86f21ce3cb09f99b4ed7dc0",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 3069,
+        "persisted_counts": {
+          "native_reader_records": 3069
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 1060,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            }
+          ],
+          "text_count": 631,
+          "coordinate_entity_count": 1041,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 1376,
+          "all_decoded_entity_count": 1376,
+          "unknown_native_object_count": 65,
+          "persisted_native_unknown_records": 65,
+          "persisted_native_model_records": 2,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 1376,
+            "dgn_native_unknown": 65,
+            "dgn_native_structure": 81,
+            "dgn_raw_control": 653,
+            "dgn_raw_named": 229,
+            "dgn_raw_auxiliary": 662,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 1376,
+            "dgn_native_unknown": 65,
+            "dgn_native_structure": 81,
+            "dgn_raw_control": 653,
+            "dgn_raw_named": 229,
+            "dgn_raw_auxiliary": 662,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 631,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "65 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "62 native B-spline knot/weight arrays retained with exact parent links; no reconstructed curve or quantity authority.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified.",
+            "631 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions.",
+            "3 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.88
+      },
+      "font_entries_exact": 5,
+      "font_bindings_exact": 631,
+      "escaped_non_ascii_holds": 3,
+      "all_raw_records": 3069,
+      "engineering_display_accuracy": null
+    },
+    {
+      "file": "safe-dimension.dgn",
+      "operation": {
+        "file": "safe-dimension.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "c5b3eea567bc0f2b17d03f4c4275304f4779c7ba2d36a57e0b549c602cbe630a",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 515,
+        "persisted_counts": {
+          "native_reader_records": 515
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 114,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            }
+          ],
+          "text_count": 0,
+          "coordinate_entity_count": 104,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 368,
+          "all_decoded_entity_count": 368,
+          "unknown_native_object_count": 6,
+          "persisted_native_unknown_records": 6,
+          "persisted_native_model_records": 1,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 368,
+            "dgn_native_unknown": 6,
+            "dgn_native_structure": 0,
+            "dgn_raw_control": 3,
+            "dgn_raw_named": 131,
+            "dgn_raw_auxiliary": 5,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 368,
+            "dgn_native_unknown": 6,
+            "dgn_native_structure": 0,
+            "dgn_raw_control": 3,
+            "dgn_raw_named": 131,
+            "dgn_raw_auxiliary": 5,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 0,
+          "dimension_source_count": 6,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 0,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "6 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "6 type-33 dimension records retained; displayed dimension values not decoded.",
+            "5 linear source geometry candidates retained; scaling/axis observed, displayed text and overrides remain unqualified.",
+            "1 ordered-ray angular candidates retained; displayed text and overrides remain unqualified."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.27
+      },
+      "font_entries_exact": 0,
+      "font_bindings_exact": 0,
+      "escaped_non_ascii_holds": 0,
+      "all_raw_records": 515,
+      "engineering_display_accuracy": null
+    }
+  ],
+  "layout_reference": "https://github.com/TNYCL/cadkit/blob/v0.5.8/crates/cadkit-dgn/src/native/decode_v8.rs",
+  "regressions": "12 passed, 7 subtests passed, 3 optional old exact fixtures absent; fresh actual project mounts/restore verified separately."
+}
