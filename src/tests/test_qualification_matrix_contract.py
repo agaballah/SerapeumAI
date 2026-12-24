@@ -75,3 +75,14 @@ def test_literal_region_metric_distinguishes_unscored_words_and_geometry():
     assert r["correct"]==2 and r["unexpected"]==1 and not r["passed"]
     r=score_literal_regions(anchors,words,(1,1),typography_quotes=False)
     assert r["critical_failures"]==["1"]
+
+
+def test_no_text_region_false_positive_is_not_positive_recall():
+    from tools.run_successor_operation import score_literal_regions
+    oracle=[{"id":1,"literal":"7","bbox_px":[0,0,10,10]},{"id":2,"literal":"","bbox_px":[20,0,30,10]}]
+    words=[{"text":"7","bbox_px":[1,1,5,5]},{"text":"false","bbox_px":[21,1,25,5]}]
+    r=score_literal_regions(oracle,words,(1,1))
+    assert r["expected"]==1 and r["correct"]==1 and r["unexpected"]==1 and r["negative_false_positive_regions"]==1
+    assert not r["passed"]
+    r=score_literal_regions([oracle[1]],[],(1,1),complete_scope=True,negative_control=True)
+    assert r["negative_regions"]==1 and r["expected"]==0 and r["passed"]

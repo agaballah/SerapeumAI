@@ -78,12 +78,13 @@ def score_literal_regions(anchors, words, scale_xy, *, typography_quotes=False, 
         text=" ".join(text.split())
         return text.replace("”",'"').replace("“",'"') if typography_quotes else text
     boxes={}
-    expected=[]
+    expected=[];negative_ids=set()
     for a in anchors:
         i=str(a["id"]);l,t,r,b=a["bbox_px"]
         if i in boxes or l>=r or t>=b:raise ValueError("Duplicate or invalid oracle region")
         boxes[i]=[l*sx,t*sy,r*sx,b*sy]
-        expected.append({"id":i,"value":normalize(a["literal"]),"critical":a.get("critical",False)})
+        if a["literal"]=="":negative_ids.add(i)
+        else:expected.append({"id":i,"value":normalize(a["literal"]),"critical":a.get("critical",False)})
     owned=collections.defaultdict(list);outside=[];ambiguous=[]
     for j,w in enumerate(words):
         l,t,r,b=w["bbox_px"];x,y=(l+r)/2,(t+b)/2
@@ -92,15 +93,19 @@ def score_literal_regions(anchors, words, scale_xy, *, typography_quotes=False, 
         elif matches:ambiguous.append({"word_index":j,"regions":matches,"word":w["text"]})
         else:outside.append({"id":"outside:"+str(j),"value":normalize(w["text"])})
     # Overlaps are ambiguous source alignment, not two independent hits.
-    held={i for row in ambiguous for i in row["regions"]}
+    held={i for row in ambiguous for i in row["regions"] if i not in negative_ids}
     observed=[{"id":i,"value":normalize(" ".join(text))} for i,text in owned.items() if i not in held and text]
     if complete_scope:observed.extend(outside)
+    if negative_control and expected:raise ValueError("Negative oracle contains positive regions")
     score=score_required_items(expected,observed,held_ids=held,negative_control=negative_control)
     if negative_control and not complete_scope:raise ValueError("Negative region oracle requires complete scope")
     score.update({"scope":"COMPLETE_ORACLE_REGIONS" if complete_scope else "SELECTED_REGIONS_ONLY",
         "outside_word_count":len(outside),"ambiguous_word_count":len(ambiguous),"typography_quotes":typography_quotes,
+        "negative_regions":len(negative_ids),"negative_false_positive_regions":sum(i in owned for i in negative_ids),
+        "negative_region_checks":[{"id":i,"observed":normalize(" ".join(owned.get(i,[])))} for i in sorted(negative_ids)],
         "qualification_eligible":bool(complete_scope and not ambiguous),"checks":[{"id":q["id"],"expected":q["value"],
             "observed":normalize(" ".join(owned[q["id"]])) if q["id"] in owned else None,"held":q["id"] in held} for q in expected]})
+    if ambiguous or score["negative_false_positive_regions"]:score["passed"]=False
     return score
 
 

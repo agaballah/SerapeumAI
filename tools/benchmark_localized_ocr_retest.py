@@ -116,4 +116,83 @@ def main(root,out,old_corpus):
     out.write_text(json.dumps({"scope":"Closed-region scoring on exact restored source. Primary text unchanged; one deterministic selected word lane separate from raw alternatives. Final selector replay does not rerun OCR; fresh sources actual final source path. Mixed orientations held. Negative controls are not a full false-positive inventory.","results":data},indent=2,ensure_ascii=False)+"\n")
     for r in data:
         print(r["operation"]["file"],{k:(v["correct"],v["expected"],v["observed"],v["false_positive_negative_regions"]) for k,v in r.get("scores",{}).items() if "correct" in v},flush=True)
-if __name__=="__main__":main(*map(Path,sys.argv[1:]))
+def unified_mounted_batch(root,work,batch_path,out):
+    """Use the same restored project receipts, without mounting again."""
+    from tools.run_successor_operation import qualification_batch_inputs
+    m=json.loads(Path("benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+    batch=json.loads(batch_path.read_bytes());inputs=qualification_batch_inputs(batch,root,m)
+    receipts={r["file"]:r for r in json.loads((work/"operation-results.json").read_text())}
+    data=[]
+    for entry in inputs:
+        op=receipts.get(entry["file"])
+        if not op:continue
+        assert op["expected_sha256"]==entry["sha256"] and op["qualification_freeze"]["batch_sha256"]==sha(batch_path)
+        spec=json.loads((root/entry["oracle_file"]).read_bytes())
+        # A09 outlined geometry-linked review belongs to B01, not generic
+        # localized OCR; plain native or outlined OCR literal scoring only.
+        data.append(each(work,op,spec,root/entry["file"]))
+    out.write_text(json.dumps({"scope":"Exact restored sources; literal primary/localized candidate region diagnostic, no candidate union. Selected regions not final qualification.","batch_sha256":sha(batch_path),"results":data},indent=2,ensure_ascii=False)+"\n")
+
+
+def _canvas_study(args):
+    """Independent complete-canvas OCR diagnostic, never oracle crops."""
+    import os,time,io
+    from PIL import Image
+    from src.engine.extractors import local_ocr
+    from src.engine.extractors.image_extractor import _ocr_canvas
+    from src.infra.adapters.pdfium_page_reader import PdfiumDocument
+    from tools.run_successor_operation import score_literal_regions
+    root,row,mode,data_dir,data_hashes,psm=args
+    os.environ["TESSDATA_PREFIX"]=str(data_dir)
+    p=root/row["file"];a=json.loads((root/row["oracle_file"]).read_bytes())
+    start=time.monotonic()
+    base={"file":p.name,"mode":mode,"psm":psm,"source_sha256":row["sha256"],"oracle_sha256":row["oracle_sha256"],"language_data_sha256":data_hashes,"language":"eng+ara"}
+    try:
+        if p.suffix.lower()==".pdf":
+            doc=PdfiumDocument(p);page=doc[a.get("page",1)-1]
+            try:rgb=Image.open(io.BytesIO(page.get_pixmap(dpi=150).tobytes("png"))).convert("RGB")
+            finally:page.close();doc.close()
+        else:
+            with Image.open(p) as im:rgb,_=_ocr_canvas(im)
+        _,tsv=local_ocr._recognize_text_and_regions(rgb,"eng+ara",timeout=40,psm=psm)
+        try:w=local_ocr._parse_regions(tsv,rgb.width,rgb.height)
+        except ValueError as exc:
+            if str(exc)!="No OCR word regions":raise
+            w=[]
+        dims=a["reference_dimensions"];sc=(rgb.width/dims[0],rgb.height/dims[1])
+        score_=score_literal_regions(a["anchors"],w,sc,typography_quotes=True,complete_scope=a.get("complete_literal_region_scope",False))
+        return {**base,"pixel_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),"canvas":list(rgb.size),"tsv_sha256":hashlib.sha256(tsv.encode()).hexdigest(),"score":score_,"seconds":round(time.monotonic()-start,2)}
+    except Exception as e:return {**base,"hold":str(e)[:200]}
+
+
+def compare_language_data(root,batch_path,fast,best,out):
+    """Predeclared 2x2 diagnostic: actual source canvas, fast/best x PSM3/11.
+
+    Results remain separate lanes. No favorable candidate union, automatic
+    model adoption, or final holdout tuning is permitted.
+    """
+    from concurrent.futures import ProcessPoolExecutor,as_completed
+    from tools.run_successor_operation import qualification_batch_inputs
+    matrix=json.loads(Path("benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+    manifest=json.loads(batch_path.read_bytes())
+    if manifest["purpose"]=="holdout":raise ValueError("Language-data comparison on a sealed holdout forbidden")
+    rows=qualification_batch_inputs(manifest,root,matrix)
+    configs={"fast":fast,"best":best};hashes={n:{l:sha(p/(l+".traineddata")) for l in ("eng","ara")} for n,p in configs.items()}
+    args=[(root,r,n,configs[n],hashes[n],psm) for n in configs for psm in (3,11) for r in rows]
+    results=[]
+    if out.exists():
+        prior=json.loads(out.read_bytes());assert prior["batch_sha256"]==sha(batch_path) and prior["language_data_sha256"]==hashes
+        results=list(prior["results"])
+    done={(r["file"],r["mode"],r["psm"]) for r in results}
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        jobs=[pool.submit(_canvas_study,a) for a in args if (a[1]["file"],a[2],a[5]) not in done]
+        for f in as_completed(jobs):
+            r=f.result();results.append(r)
+            out.write_text(json.dumps({"batch_sha256":sha(batch_path),"language_data_sha256":hashes,"scope":"Development full source canvas diagnostics only; independent lanes, no union/adoption; complete and selected region scopes distinguished.","results":results},indent=2,ensure_ascii=False)+"\n")
+            score_=r.get("score",{});print(r["mode"],r["psm"],r["file"],score_.get("correct"),score_.get("expected"),score_.get("precision_pct"),r.get("hold"),flush=True)
+
+
+if __name__=="__main__":
+    if sys.argv[1]=="--unified-batch":unified_mounted_batch(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=="--compare-language-data":compare_language_data(*map(Path,sys.argv[2:]))
+    else:main(*map(Path,sys.argv[1:]))
