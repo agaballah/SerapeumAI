@@ -68,6 +68,11 @@
       "checkpoint": "EV215",
       "receipt": "benchmark/manifests/PUBLIC_CORPUS_PDF_VISUAL_CANDIDATE_MOUNTED.json",
       "scope": "Three candidate-mode source PDF pages/2 documents, exact primary text and 6 pre-existing document facts per file unchanged against candidate-disabled mounted and restored baseline. Genuine LOC scanned-report page7 slice 7/7 selected visible dimension anchors (primary also 7/7); two derived MOMAH raster pages at normal 150 DPI 45/47 numeral/unit/label candidates, alternatives union 47/47 never truth; 2 explicit numeric conflicts; exact original/slice and restored pixel/source identity. Source-only PDFium 5.13.0, no installed Windows/source precision acceptance."
+    },
+    "local_dgn_raw_inventory": {
+      "checkpoint": "EV216",
+      "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json",
+      "scope": "3462/3462 raw records restored, 3467 persisted, 29/29 secondary-reader note leaders (shared source layout; not independent semantic oracle), 17/23 published PDF labels, 13 passing native tests; not general qualification."
     }
   },
   "operational_extension_routes": 31,
@@ -183,8 +188,9 @@
       "operation_raw_data_present": true,
       "benchmark_scope_status": "PARTIAL_BELOW_OR_UNMEASURED",
       "source_receipt": "PUBLIC_CORPUS_DGN_FIRST_CHECKS.json",
-      "description": "All 414 decoded native entity records (345 formerly selected plus 69 children), 956 unknown native object records raw-only and 4 model records preserved. Independent PDF labels 17/23; six printed dimensions absent from DGN text. No semantic interpretation of unknown records or geometry accuracy claim.",
-      "metrics": []
+      "description": "Exact same public FHWA DGN: all 3,462 parsed raw graphical/control/named/auxiliary objects matched and restored; 3,467 persisted incl. model/container metadata (previous 1,374). 414 decoded drawable entities, 956 unknown objects raw, 60 structural, 287 control, 565 named, 1,180 auxiliary. 139 native text observations, 20 escaped literal markers. 29 note-leader point sequences match secondary cadkit reader after model units normalization, source observation only. 12 linear subtype-1 displayed values and 914 extended objects remain uninterpreted; 8 reference attachment and 16 override raw records unresolved. Independent printed labels 17/23; no full engineering acceptance.",
+      "metrics": [],
+      "additional_receipt": "PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json"
     },
     {
       "extension": ".doc",
@@ -1567,5 +1573,12 @@
         }
       ]
     }
-  ]
+  ],
+  "general_qualification": {
+    "status": "OPEN",
+    "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
+    "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
+    "status_of_existing_evidence": "31/31 operational; 19 bounded scope matches, one bounded with field hold, 11 below-target/partial/unmeasured. Not 20 general passes.",
+    "next": "Drawing-first: native DGN distinct source challenge, PDF vector/scanned drawing/OCR, RVT material/geometry, MPP schedule fields, remaining legacy office fields, then independent holdout coverage for all 31 extensions."
+  }
 }

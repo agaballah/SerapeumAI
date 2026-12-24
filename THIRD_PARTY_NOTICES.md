@@ -141,10 +141,30 @@ gate remains, independent Decimal geometry checks and pre-approval
 recomputation required. Future consolidated distribution audit must
 confirm actual installed notice and dependency/source scope; no new EXE.
 
-## Native RVT/RFA and MPP delivery companions (source-qualified; final installed acceptance pending)
 
-The previous private trial omitted these independently qualified readers. The next authorized owner-only candidate must include their exact app-owned binaries, notices and corresponding-source companion; the selected reader stage passed seven isolated source and restore cases on [Windows 51456034945](https://github.com/agaballah/SerapeumAI/actions/runs/51456034945). No Autodesk, Microsoft Project or separate engineer Java installation is required for these staged readers. Derived model/material/quantity and schedule evidence remains review-only.
+### Cadkit 0.5.8 (adapted source layout only; MIT)
 
-- [rvt 0.29.0](https://pypi.org/project/rvt/0.29.0/) (Apache-2.0, independent clean-room reader) official Windows ABI3 wheel and source sdist are pinned. The wheel's CycloneDX SBOM and exact source Cargo.lock match 66 registry dependency archives; 136 exact notice files have been staged. License, NOTICE, SBOM, Cargo receipts and builder notices reside under `_internal/native_readers/serapeum-rvt-reader/notices` in an installed candidate. Do not bundle Autodesk sample files.
-- [MPXJ 16.11.0](https://github.com/joniles/mpxj/releases/tag/v16.11.0) (LGPL-2.1-or-later) is an unmodified isolated Java library with the exact 25 Maven jar/POM/source-jar set and publisher release notices/source/build files. Keep the jars separately replaceable; do not imply that derived outputs are certified source values. [Eclipse Temurin 17.0.21.1+2](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2) is the pinned open-source JDK build input (GPL-2.0 with Classpath Exception); the generated app-local jlink runtime includes its legal directory and the corresponding exact source archive is carried separately. Retain the `_internal/native_readers/mpp/notices` and `runtime/legal` directories.
-- [Exact native input lock](packaging/native-reader-distribution-inputs.json), [RVT crate receipt](packaging/rvt-crate-source-receipt.json), and source-only stage `scripts/stage_rvt_mpp_trial_readers.py` identify the reproducible inputs. The accepted source stage emitted a 166,848,219-byte corresponding-source candidate (SHA256 2230d566ebac9c3af2933d68903d64eca1055f3894cbe9393fa8a1aec73559f1). Final build must generate and preserve its own exact source-bundle hash and runtime inventory, with companion source ZIP and notices alongside the authorized installer. Public test engineering files are not redistributed. The separately pinned selected 9B model is supplied as an exact offline companion beside setup because it exceeds NSIS's 2 GB executable limit; retain both its license and quantizer attribution. These source and notice receipts are not independent legal clearance or approval to publicly distribute.
+Source: [pycadkit 0.5.8](https://pypi.org/project/pycadkit/0.5.8/), `crates/cadkit-dgn/src/native/decode_v8.rs`, note_dimension. A bounded type-33 note point observation is adapted in the native DGN reader. No cadkit binary/library dependency is distributed.
+
+MIT License
+
+Copyright (c) 2026 TNYCL (https://tnycl.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+

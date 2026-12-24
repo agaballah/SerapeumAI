@@ -105,7 +105,19 @@ def fields(db,ext,vid,meta,counts,source):
         out["unknown_native_object_count"]=n.get("unsupported_count",0)
         out["persisted_native_unknown_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_unknown'",(vid,)).fetchone()[0]
         out["persisted_native_model_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_model'",(vid,)).fetchone()[0]
-        return out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"],out
+        required=out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"]
+        if n.get("native_inventory_version")==3:
+            expected={"dgn_native_entity":n.get("all_decoded_entity_count"),"dgn_native_unknown":n.get("unsupported_count"),
+                      "dgn_native_structure":n.get("structural_graphical_count"),"dgn_raw_control":n.get("raw_control_object_count"),
+                      "dgn_raw_named":n.get("raw_named_object_count"),"dgn_raw_auxiliary":n.get("raw_auxiliary_record_count"),
+                      "dgn_native_model":len(n.get("models",[])),"dgn_native_container":1}
+            observed={kind:db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type=?",(vid,kind)).fetchone()[0] for kind in expected}
+            out.update({"native_v8_raw_inventory_expected":expected,"native_v8_raw_inventory_observed":observed,
+                        "all_native_text_observation_count":len(n.get("all_native_text_observations",[])),"dimension_source_count":n.get("dimension_source_count"),
+                        "dimension_marker_observation_count":n.get("dimension_marker_observation_count"),"raw_reference_attachment_record_count":n.get("raw_reference_attachment_record_count"),
+                        "complete_raw_record_counts_match":observed==expected})
+            required=required and out["complete_raw_record_counts_match"] and n.get("raw_inventory_scope")=="PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY" and not n.get("decoded_record_hold")
+        return required,out
     return False,out
 def one(x,corpus,work,pdf_backend=None):
     # Direct callers may provide relative CLI paths. The mounted DB and

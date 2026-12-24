@@ -1,0 +1,1152 @@
+{
+  "scope": "Exact raw decoded framing of parsed native DGN graphical/control/named/auxiliary objects, compared against mounted and independently restored records. No payload semantics for unknown extended objects or generated dimensions, no quantity authority.",
+  "source_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+  "operation": {
+    "file": "Std501-1.dgn",
+    "extension": ".dgn",
+    "expected_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+    "benchmark_accuracy": null,
+    "extractor": "dgn-extractor-v1",
+    "extraction_status": "PARTIAL",
+    "raw_record_count": 3467,
+    "persisted_counts": {
+      "native_reader_records": 3467
+    },
+    "required_data_presence": true,
+    "observations": {
+      "nonempty_source_text_records": 0,
+      "native_entity_count": 345,
+      "units": [
+        {
+          "master": "'",
+          "sub": "\""
+        },
+        {
+          "master": "'",
+          "sub": "\""
+        },
+        {
+          "master": "'",
+          "sub": "\""
+        },
+        {
+          "master": " m",
+          "sub": " mm"
+        }
+      ],
+      "text_count": 128,
+      "coordinate_entity_count": 301,
+      "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+      "persisted_native_entity_records": 414,
+      "all_decoded_entity_count": 414,
+      "unknown_native_object_count": 956,
+      "persisted_native_unknown_records": 956,
+      "persisted_native_model_records": 4,
+      "native_v8_raw_inventory_expected": {
+        "dgn_native_entity": 414,
+        "dgn_native_unknown": 956,
+        "dgn_native_structure": 60,
+        "dgn_raw_control": 287,
+        "dgn_raw_named": 565,
+        "dgn_raw_auxiliary": 1180,
+        "dgn_native_model": 4,
+        "dgn_native_container": 1
+      },
+      "native_v8_raw_inventory_observed": {
+        "dgn_native_entity": 414,
+        "dgn_native_unknown": 956,
+        "dgn_native_structure": 60,
+        "dgn_raw_control": 287,
+        "dgn_raw_named": 565,
+        "dgn_raw_auxiliary": 1180,
+        "dgn_native_model": 4,
+        "dgn_native_container": 1
+      },
+      "all_native_text_observation_count": 139,
+      "dimension_source_count": 41,
+      "dimension_marker_observation_count": 20,
+      "raw_reference_attachment_record_count": 8,
+      "complete_raw_record_counts_match": true
+    },
+    "holds": {
+      "dgn_status": "read_only",
+      "partial": true,
+      "native_reader_status": "NATIVE_REVIEW_ONLY",
+      "coverage_holds": [
+        "Decoded native geometry and properties are review-only; no certified takeoff.",
+        "956 native object records remain uninterpreted; raw bytes only.",
+        "41 type-33 dimension records retained; displayed dimension values not decoded.",
+        "Native attachment/override records retained; external reference paths and transforms not qualified."
+      ]
+    },
+    "failed_jobs": [],
+    "archive_exact": true,
+    "independent_restore_exact": true,
+    "operation": "READ_REVIEW_OR_PARTIAL",
+    "seconds": 1.59
+  },
+  "expected_raw_count": 3462,
+  "restored_exact_raw_count": 3462,
+  "records_by_type": {
+    "dgn_native_entity": 414,
+    "dgn_native_unknown": 956,
+    "dgn_native_model": 4,
+    "dgn_native_structure": 60,
+    "dgn_raw_control": 287,
+    "dgn_raw_named": 565,
+    "dgn_raw_auxiliary": 1180,
+    "dgn_native_container": 1
+  },
+  "total_persisted_records": 3467,
+  "all_native_text_observations": 139,
+  "projected_text_summary_count": 128,
+  "dimension_source_count": 41,
+  "dimension_marker_observations": [
+    {
+      "native_record_id": "/Dgn-Md/#000003:2023",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 508,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2024",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 508,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2025",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2025",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2026",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2026",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2027",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2027",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2028",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2028",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2441",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 508,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2442",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 508,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2443",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2443",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2444",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2444",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2445",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2445",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2446",
+      "marker_offset_bytes": 498,
+      "literal_offset_bytes": 502,
+      "literal_end_exclusive_bytes": 509,
+      "literal_ascii": "* clear",
+      "literal_hex": "2a20636c656172",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2446",
+      "marker_offset_bytes": 510,
+      "literal_offset_bytes": 514,
+      "literal_end_exclusive_bytes": 520,
+      "literal_ascii": "(typ.)",
+      "literal_hex": "287479702e29",
+      "status": "RAW_ESCAPED_TEXT_OBSERVATION_ONLY"
+    }
+  ],
+  "raw_reference_attachment_records": 8,
+  "raw_reference_override_records": 16,
+  "note_leader_observations": [
+    {
+      "native_record_id": "/Dgn-Md/#000001:233",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3777,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8125,
+          0.17916666666667472,
+          0
+        ],
+        [
+          0.7780795918367347,
+          0.2133333333333414,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:234",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3778,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.6602858224675454,
+          0.5479166666666748,
+          0
+        ],
+        [
+          0.57497,
+          0.514619387755103,
+          0
+        ],
+        [
+          0.56447,
+          0.514619387755103,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352,
+        400
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:235",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3779,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.26875000000000004,
+          0.1791666666666748,
+          0
+        ],
+        [
+          0.2970259603571889,
+          0.21393913270367546,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:240",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3784,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.26875000000000004,
+          0.1791666666666748,
+          0
+        ],
+        [
+          0.2970259603571889,
+          0.21393913270367546,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:245",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3789,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.26875,
+          0.3159718994843544,
+          0
+        ],
+        [
+          0.23423606961008384,
+          0.2703839390511997,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:250",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3794,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.3508394780011692,
+          0.5479166666666748,
+          0
+        ],
+        [
+          0.4618614285714293,
+          0.514619387755103,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:251",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3795,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.39375,
+          0.5854166666666748,
+          0
+        ],
+        [
+          0.48748999999999937,
+          0.615537077715312,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:256",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3800,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.39375,
+          0.5854166666666748,
+          0
+        ],
+        [
+          0.48748999999999937,
+          0.615537077715312,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:257",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3801,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.63125,
+          0.5703410243527995,
+          0
+        ],
+        [
+          0.5498385714285714,
+          0.6155370777153131,
+          0
+        ],
+        [
+          0.5393385714285714,
+          0.6155370777153131,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352,
+        400
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:258",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3802,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8500000000000001,
+          0.17916666666667472,
+          0
+        ],
+        [
+          0.8956155498434697,
+          0.21341224489796728,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:259",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3803,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.23125,
+          0.17916666666667475,
+          0
+        ],
+        [
+          0.20700958141836368,
+          0.21401804426830132,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:264",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3808,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.23125,
+          0.17916666666667475,
+          0
+        ],
+        [
+          0.20700958141836368,
+          0.21401804426830132,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:269",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3813,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8500000000000001,
+          0.17916666666667472,
+          0
+        ],
+        [
+          0.8956155498434697,
+          0.21341224489796728,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:276",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3822,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.26875,
+          0.3159718994843544,
+          0
+        ],
+        [
+          0.23423606961008384,
+          0.2703839390511997,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:279",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3825,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.3508394780011692,
+          0.5479166666666748,
+          0
+        ],
+        [
+          0.4618614285714293,
+          0.514619387755103,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:280",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3826,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8125,
+          0.32100207466139075,
+          0
+        ],
+        [
+          0.838464108537509,
+          0.27144037164216755,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:285",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3831,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8125,
+          0.32100207466139075,
+          0
+        ],
+        [
+          0.838464108537509,
+          0.27144037164216755,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000001:286",
+      "model_storage_path": "/Dgn-Md/#000001",
+      "element_id": 3832,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.8125,
+          0.17916666666667472,
+          0
+        ],
+        [
+          0.7780795918367347,
+          0.2133333333333414,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2012",
+      "model_storage_path": "/Dgn-Md/#000003",
+      "element_id": 4307,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.7666666666661839,
+          0.610416666666069,
+          0
+        ],
+        [
+          0.6547251700680271,
+          0.47510068027210883,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2013",
+      "model_storage_path": "/Dgn-Md/#000003",
+      "element_id": 4308,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.7416666666663331,
+          0.5070785714284756,
+          0
+        ],
+        [
+          0.6547251700680271,
+          0.47510068027210883,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2016",
+      "model_storage_path": "/Dgn-Md/#000003",
+      "element_id": 4313,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.7687500000001758,
+          0.21249999999978836,
+          0
+        ],
+        [
+          0.7840033238381418,
+          0.18010068027211276,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2034",
+      "model_storage_path": "/Dgn-Md/#000003",
+      "element_id": 4332,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.7687500000001758,
+          0.21249999999978836,
+          0
+        ],
+        [
+          0.7840033238381418,
+          0.18010068027211276,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000003:2041",
+      "model_storage_path": "/Dgn-Md/#000003",
+      "element_id": 4339,
+      "master_unit": "'",
+      "master_points": [
+        [
+          0.7666666666661839,
+          0.610416666666069,
+          0
+        ],
+        [
+          0.6547251700680271,
+          0.47510068027210883,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2452",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 4838,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.2343370099521971,
+          0.06477000000000117,
+          0
+        ],
+        [
+          0.2389824596364778,
+          0.05489468734693992,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2457",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 4843,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.23367999999995445,
+          0.18605499999994068,
+          0
+        ],
+        [
+          0.19736401306122453,
+          0.14481068734693878,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2461",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 4847,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.23367999999995445,
+          0.18605499999994068,
+          0
+        ],
+        [
+          0.19736401306122453,
+          0.14481068734693878,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2462",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 4848,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.22605999999999982,
+          0.1545575485714103,
+          0
+        ],
+        [
+          0.19736401306122453,
+          0.14481068734693878,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2463",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 4850,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.2343370099521971,
+          0.06477000000000117,
+          0
+        ],
+        [
+          0.2389824596364778,
+          0.05489468734693992,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    },
+    {
+      "native_record_id": "/Dgn-Md/#000004:2569",
+      "model_storage_path": "/Dgn-Md/#000004",
+      "element_id": 8512,
+      "master_unit": " m",
+      "master_points": [
+        [
+          0.31628197144740233,
+          0.052218028416865445,
+          0
+        ],
+        [
+          0.3244592049275784,
+          0.039757810287576884,
+          0
+        ]
+      ],
+      "point_byte_offsets": [
+        304,
+        352
+      ]
+    }
+  ],
+  "facts_created": 0,
+  "secondary_reader_comparison": {
+    "reader": "pycadkit 0.5.8",
+    "scope": "29 leader geometries, exact source ID and storage model; normalize documented model-to-document unit factor; shared byte-layout method, not an independent semantic oracle",
+    "matched": 29,
+    "expected": 29,
+    "max_abs_error_in_document_units": 2.220446049250313e-16,
+    "linear_dimensions_not_decoded": 12,
+    "wheel_sha256": "f0bbcd6693591fa52a2ce0907dc6490600b7e11e924a265cc1303c4329c36470",
+    "source_sdist_sha256": "004edea0ef9b222857fc4489229a888071e77401fddb1e6a856cd5737157ae0f",
+    "license": "MIT chosen for adapted layout; no runtime package adoption"
+  },
+  "regression": {
+    "native_dgn": "13 passed, no skips",
+    "historical_flattened_contract": "4 same pre-existing failures in base and patched; 2 passed; no skips or deleted tests"
+  },
+  "printed_comparison": {
+    "scope": "Independent publisher PDF exact selected printed labels; DGN native reader raw entity preservation distinct from engineering accuracy. Missing printed dimension labels explicitly held.",
+    "dgn_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+    "pdf_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+    "native_entity_records": 414,
+    "native_model_records": 4,
+    "unknown_raw_object_records": 956,
+    "unknown_type_counts": {
+      "33": 41,
+      "39": 1,
+      "106": 914
+    },
+    "printed_labels_expected": 23,
+    "exact_source_text_matches": 17,
+    "recall_pct": 73.91,
+    "anchors": [
+      {
+        "id": "joint_transverse",
+        "expected_printed_label": "Transverse contraction joint",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:243",
+          "/Dgn-Md/#000001:283"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "joint_longitudinal",
+        "expected_printed_label": "Longitudinal joint",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:248"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "tie_bar",
+        "expected_printed_label": "Tie bar",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:254"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "dowel_bar",
+        "expected_printed_label": "Dowel bar",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:262",
+          "/Dgn-Md/#000001:267"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "plan",
+        "expected_printed_label": "PLAN",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:270",
+          "/Dgn-Md/#000001:271"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "profile",
+        "expected_printed_label": "PROFILE",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:272",
+          "/Dgn-Md/#000001:273"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "reinforced",
+        "expected_printed_label": "REINFORCED MINOR CONCRETE PAVEMENT",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:274"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "plain",
+        "expected_printed_label": "PLAIN MINOR CONCRETE PAVEMENT",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:275"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "see_note",
+        "expected_printed_label": "See Note 2",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:231",
+          "/Dgn-Md/#000001:238"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "scale",
+        "expected_printed_label": "NO SCALE",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:228"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "joint_spacing",
+        "expected_printed_label": "JOINT SPACING",
+        "native_entity_ids": [
+          "/Dgn-Md/#000001:300"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "note_imperial",
+        "expected_printed_label": "See Standard 501-2 for joint and joint sealing details.",
+        "native_entity_ids": [
+          "/Dgn-Md/#000003:2124"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "note_metric",
+        "expected_printed_label": "See Standard M501-2 for joint and joint sealing details.",
+        "native_entity_ids": [
+          "/Dgn-Md/#000004:2508"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "lap_imperial",
+        "expected_printed_label": "less than 15 inches.",
+        "native_entity_ids": [
+          "/Dgn-Md/#000003:2125"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "lap_metric",
+        "expected_printed_label": "less than 380 mm.",
+        "native_entity_ids": [
+          "/Dgn-Md/#000004:2509"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "imperial_thickness",
+        "expected_printed_label": "6 ≤ T <12",
+        "native_entity_ids": [
+          "/Dgn-Md/#000003:2019"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "metric_thickness",
+        "expected_printed_label": "150 ≤ T < 300",
+        "native_entity_ids": [
+          "/Dgn-Md/#000004:2468"
+        ],
+        "exact_native_text_match": true
+      },
+      {
+        "id": "clear_imperial",
+        "expected_printed_label": "2\" clear",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      },
+      {
+        "id": "nominal_12_inches",
+        "expected_printed_label": "12\"",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      },
+      {
+        "id": "nominal_2_feet",
+        "expected_printed_label": "2'-0\"",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      },
+      {
+        "id": "metric_clear",
+        "expected_printed_label": "51 clear",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      },
+      {
+        "id": "nominal_305_mm",
+        "expected_printed_label": "305",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      },
+      {
+        "id": "nominal_610_mm",
+        "expected_printed_label": "610",
+        "native_entity_ids": [],
+        "exact_native_text_match": false
+      }
+    ],
+    "geometry_accuracy": null
+  }
+}

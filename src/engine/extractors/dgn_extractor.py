@@ -30,7 +30,7 @@ class DGNExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.2.0"
+        return "1.3.0"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -55,6 +55,8 @@ class DGNExtractor(BaseExtractor):
 
             from src.document_processing.ezdgn_reader import read_dgn
             native_meta = read_dgn(source_path, include_records=True)
+            if context.get("source_sha256") and native_meta.get("source_sha256") != context["source_sha256"]:
+                raise ValueError("Native DGN source does not match registered original")
             result = {"status": native_meta.get("status", "hold"), "meta": native_meta}
 
             status = result.get("status", "unknown")
@@ -70,8 +72,10 @@ class DGNExtractor(BaseExtractor):
                 parts.append(f"XREF links ({len(xrefs)}):")
                 for xref in xrefs[:50]:
                     parts.append(f"  - {xref}")
+            elif native_meta.get("raw_reference_attachment_record_count"):
+                parts.append("Native reference attachment records exist; external paths are not decoded.")
             else:
-                parts.append("No XREF links detected.")
+                parts.append("No decoded XREF paths; reference coverage is review-only.")
 
             summary_text = "\n".join(parts)
 
@@ -101,6 +105,9 @@ class DGNExtractor(BaseExtractor):
                     "char_count": len(summary_text),
                     "dgn_status": status,
                     "xref_count": len(xrefs),
+                    "raw_reference_attachment_record_count":native_meta.get("raw_reference_attachment_record_count"),
+                    "raw_reference_override_record_count":native_meta.get("raw_reference_override_record_count"),
+                    "xref_decode_status":"RAW_ATTACHMENTS_PRESENT_UNRESOLVED" if native_meta.get("raw_reference_attachment_record_count") else "REFERENCE_PATHS_NOT_QUALIFIED",
                     "doc_id": doc_id,
                     "source_path": source_path,
                     "file_name": file_name,
@@ -114,6 +121,10 @@ class DGNExtractor(BaseExtractor):
                     "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
                        ([f"{native_meta['unsupported_count']} native object records remain uninterpreted; raw bytes only."]
                         if native_meta.get("unsupported_count") else [])+
+                       ([f"{native_meta['dimension_source_count']} type-33 dimension records retained; displayed dimension values not decoded."]
+                        if native_meta.get("dimension_source_count") else [])+
+                       (["Native attachment/override records retained; external reference paths and transforms not qualified."]
+                        if native_meta.get("raw_reference_attachment_record_count") else [])+
                        ([native_meta["decoded_record_hold"]] if native_meta.get("decoded_record_hold") else []),
                     "review_only": True,
                 },
