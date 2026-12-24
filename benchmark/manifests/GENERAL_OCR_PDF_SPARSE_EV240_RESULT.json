@@ -1,0 +1,3584 @@
+{
+  "checkpoint": "EV240",
+  "status": "OPEN",
+  "scope": "Separate source review candidate; 150 DPI configured OCR and native text retained untouched. Full source page rendered equivalently in one-page qualification derivative; distinct publisher hard negative LOC. No global accuracy or model authority.",
+  "root_cause": "Scanned/combined PDF primary permanently rasterizes at 150 DPI; source 300 DPI printed drawing loses small marks and mixed-script OCR mistakes symbols. Standalone sparse review not connected to PDF. Additional bounded density-based pass uses source density only for >=225 DPI dominant image covering >=70% page, max 300 DPI/12M pixels and 25 seconds. PSM11 English alternative only when configured. Exact source SHA, page, native high-res pixel hash, source separate boxes and primary canvas projection kept in existing inspector candidate lane.",
+  "results": [
+    {
+      "operation": {
+        "file": "b299-page11.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "4ffa81934967c67094563ab181a0e27f0f0a9e63b35f40a57e5c3c851775a6f0",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 4,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 15,
+          "native_reader_records": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 1,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 4.88
+      },
+      "original_sha256": "6abfb3dbb1d264a87aa7ec2e12638b3f4644ddf5816d111cbf24763451099fdd",
+      "original_page": 11,
+      "render_parity": {
+        "150": [
+          [
+            1275,
+            1651
+          ],
+          "7b558bfa7b9050018e0801336b4e5002402d2f83e2a57206618f385793c25619"
+        ],
+        "300": [
+          [
+            2550,
+            3301
+          ],
+          "ff306f570674c63dca1f4a28370300e3d81a90cb8d5548c1c6380b6b273e1795"
+        ]
+      },
+      "source_url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/2022-08/b299.pdf",
+      "oracle": {
+        "scope": "Predeclared all printed red dimension labels (nine metric/nine imperial) on actual publisher scanned page; source JPEG, not model rendered. Exact text after whitespace, Unicode prime quote only. None are vertically stacked. No quantity inference.",
+        "source_url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/2022-08/b299.pdf",
+        "pdf_sha256": "6abfb3dbb1d264a87aa7ec2e12638b3f4644ddf5816d111cbf24763451099fdd",
+        "source_file": "fhwa-b299-p11-000.jpg",
+        "source_sha256": "dbd442592f004c5c0640df9f46868427b286d4bf3befeb90110c2644066eb644",
+        "embedded_image_object": 71,
+        "page": 11,
+        "image_size": [
+          2550,
+          3300
+        ],
+        "anchors": [
+          {
+            "id": "upper-height-metric",
+            "box": [
+              858,
+              625,
+              1010,
+              684
+            ],
+            "expected": "[0.3m]",
+            "kind": "metric"
+          },
+          {
+            "id": "upper-height-imperial",
+            "box": [
+              829,
+              684,
+              1038,
+              733
+            ],
+            "expected": "10 3/16\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "upper-width-metric",
+            "box": [
+              728,
+              785,
+              887,
+              847
+            ],
+            "expected": "[0.3m]",
+            "kind": "metric"
+          },
+          {
+            "id": "upper-width-imperial",
+            "box": [
+              711,
+              845,
+              895,
+              891
+            ],
+            "expected": "11 3/8\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "upper-overall-metric",
+            "box": [
+              583,
+              983,
+              737,
+              1045
+            ],
+            "expected": "[1.1m]",
+            "kind": "metric"
+          },
+          {
+            "id": "upper-overall-imperial",
+            "box": [
+              552,
+              1043,
+              770,
+              1089
+            ],
+            "expected": "42 9/16\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "upper-length-metric",
+            "box": [
+              1696,
+              733,
+              1846,
+              788
+            ],
+            "expected": "[0.9m]",
+            "kind": "metric"
+          },
+          {
+            "id": "upper-length-imperial",
+            "box": [
+              1674,
+              788,
+              1870,
+              838
+            ],
+            "expected": "35 1/2\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-height-metric",
+            "box": [
+              660,
+              1850,
+              770,
+              1910
+            ],
+            "expected": "[0.3]",
+            "kind": "metric"
+          },
+          {
+            "id": "lower-height-imperial",
+            "box": [
+              609,
+              1910,
+              823,
+              1967
+            ],
+            "expected": "10 3/16\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-width-metric",
+            "box": [
+              794,
+              2072,
+              950,
+              2127
+            ],
+            "expected": "[0.3m]",
+            "kind": "metric"
+          },
+          {
+            "id": "lower-width-imperial",
+            "box": [
+              772,
+              2127,
+              966,
+              2182
+            ],
+            "expected": "11 3/8\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-overall-metric",
+            "box": [
+              530,
+              2174,
+              684,
+              2231
+            ],
+            "expected": "[1.1m]",
+            "kind": "metric"
+          },
+          {
+            "id": "lower-overall-imperial",
+            "box": [
+              517,
+              2231,
+              697,
+              2284
+            ],
+            "expected": "42 1/4\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-retracted-metric",
+            "box": [
+              1628,
+              1971,
+              1784,
+              2024
+            ],
+            "expected": "[0.9m]",
+            "kind": "metric"
+          },
+          {
+            "id": "lower-retracted-imperial",
+            "box": [
+              1626,
+              2026,
+              2042,
+              2075
+            ],
+            "expected": "34 1/8\" RETRACTED",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-expanded-metric",
+            "box": [
+              1632,
+              2081,
+              1782,
+              2130
+            ],
+            "expected": "[1.2m]",
+            "kind": "metric"
+          },
+          {
+            "id": "lower-expanded-imperial",
+            "box": [
+              1628,
+              2132,
+              2002,
+              2182
+            ],
+            "expected": "48\" EXPANDED",
+            "kind": "imperial"
+          }
+        ]
+      },
+      "metrics": {
+        "primary": {
+          "expected": 18,
+          "correct": 4,
+          "emitted": 9,
+          "checks": [
+            {
+              "anchor": {
+                "id": "upper-height-metric",
+                "box": [
+                  858,
+                  625,
+                  1010,
+                  684
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "0.3m",
+              "exact": false,
+              "source_boxes": [
+                [
+                  442,
+                  326,
+                  491,
+                  339
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-height-imperial",
+                "box": [
+                  829,
+                  684,
+                  1038,
+                  733
+                ],
+                "expected": "10 3/16\"",
+                "kind": "imperial"
+              },
+              "observed": "10 3/16”",
+              "exact": true,
+              "source_boxes": [
+                [
+                  420,
+                  347,
+                  439,
+                  360
+                ],
+                [
+                  456,
+                  345,
+                  516,
+                  365
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-width-metric",
+                "box": [
+                  728,
+                  785,
+                  887,
+                  847
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "upper-width-imperial",
+                "box": [
+                  711,
+                  845,
+                  895,
+                  891
+                ],
+                "expected": "11 3/8\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "upper-overall-metric",
+                "box": [
+                  583,
+                  983,
+                  737,
+                  1045
+                ],
+                "expected": "[1.1m]",
+                "kind": "metric"
+              },
+              "observed": "بسانم",
+              "exact": false,
+              "source_boxes": [
+                [
+                  295,
+                  494,
+                  303,
+                  538
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-overall-imperial",
+                "box": [
+                  552,
+                  1043,
+                  770,
+                  1089
+                ],
+                "expected": "42 9/16\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "upper-length-metric",
+                "box": [
+                  1696,
+                  733,
+                  1846,
+                  788
+                ],
+                "expected": "[0.9m]",
+                "kind": "metric"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "upper-length-imperial",
+                "box": [
+                  1674,
+                  788,
+                  1870,
+                  838
+                ],
+                "expected": "35 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-height-metric",
+                "box": [
+                  660,
+                  1850,
+                  770,
+                  1910
+                ],
+                "expected": "[0.3]",
+                "kind": "metric"
+              },
+              "observed": "tile",
+              "exact": false,
+              "source_boxes": [
+                [
+                  312,
+                  929,
+                  408,
+                  976
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-height-imperial",
+                "box": [
+                  609,
+                  1910,
+                  823,
+                  1967
+                ],
+                "expected": "10 3/16\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-width-metric",
+                "box": [
+                  794,
+                  2072,
+                  950,
+                  2127
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-width-imperial",
+                "box": [
+                  772,
+                  2127,
+                  966,
+                  2182
+                ],
+                "expected": "11 3/8\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-overall-metric",
+                "box": [
+                  530,
+                  2174,
+                  684,
+                  2231
+                ],
+                "expected": "[1.1m]",
+                "kind": "metric"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-overall-imperial",
+                "box": [
+                  517,
+                  2231,
+                  697,
+                  2284
+                ],
+                "expected": "42 1/4\"",
+                "kind": "imperial"
+              },
+              "observed": "42",
+              "exact": false,
+              "source_boxes": [
+                [
+                  260,
+                  1119,
+                  282,
+                  1133
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-retracted-metric",
+                "box": [
+                  1628,
+                  1971,
+                  1784,
+                  2024
+                ],
+                "expected": "[0.9m]",
+                "kind": "metric"
+              },
+              "observed": "[0.9m",
+              "exact": false,
+              "source_boxes": [
+                [
+                  819,
+                  987,
+                  877,
+                  1015
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-retracted-imperial",
+                "box": [
+                  1626,
+                  2026,
+                  2042,
+                  2075
+                ],
+                "expected": "34 1/8\" RETRACTED",
+                "kind": "imperial"
+              },
+              "observed": "34 1/8” RETRACTED",
+              "exact": true,
+              "source_boxes": [
+                [
+                  821,
+                  1017,
+                  842,
+                  1031
+                ],
+                [
+                  861,
+                  1017,
+                  864,
+                  1030
+                ],
+                [
+                  885,
+                  1015,
+                  1017,
+                  1031
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-expanded-metric",
+                "box": [
+                  1632,
+                  2081,
+                  1782,
+                  2130
+                ],
+                "expected": "[1.2m]",
+                "kind": "metric"
+              },
+              "observed": "[1.2m]",
+              "exact": true,
+              "source_boxes": [
+                [
+                  820,
+                  1040,
+                  885,
+                  1061
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-expanded-imperial",
+                "box": [
+                  1628,
+                  2132,
+                  2002,
+                  2182
+                ],
+                "expected": "48\" EXPANDED",
+                "kind": "imperial"
+              },
+              "observed": "48” EXPANDED",
+              "exact": true,
+              "source_boxes": [
+                [
+                  820,
+                  1066,
+                  853,
+                  1082
+                ],
+                [
+                  897,
+                  1069,
+                  996,
+                  1083
+                ]
+              ]
+            }
+          ]
+        },
+        "sparse": {
+          "expected": 18,
+          "correct": 13,
+          "emitted": 18,
+          "checks": [
+            {
+              "anchor": {
+                "id": "upper-height-metric",
+                "box": [
+                  858,
+                  625,
+                  1010,
+                  684
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "0.3m",
+              "exact": false,
+              "source_boxes": [
+                [
+                  885,
+                  651,
+                  981,
+                  679
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-height-imperial",
+                "box": [
+                  829,
+                  684,
+                  1038,
+                  733
+                ],
+                "expected": "10 3/16\"",
+                "kind": "imperial"
+              },
+              "observed": "10 3/16”",
+              "exact": true,
+              "source_boxes": [
+                [
+                  840,
+                  694,
+                  878,
+                  721
+                ],
+                [
+                  912,
+                  689,
+                  1031,
+                  730
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-width-metric",
+                "box": [
+                  728,
+                  785,
+                  887,
+                  847
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "[0.3m]",
+              "exact": true,
+              "source_boxes": [
+                [
+                  738,
+                  791,
+                  874,
+                  847
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-width-imperial",
+                "box": [
+                  711,
+                  845,
+                  895,
+                  891
+                ],
+                "expected": "11 3/8\"",
+                "kind": "imperial"
+              },
+              "observed": "11 3/8”",
+              "exact": true,
+              "source_boxes": [
+                [
+                  725,
+                  851,
+                  756,
+                  878
+                ],
+                [
+                  798,
+                  846,
+                  892,
+                  887
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-overall-metric",
+                "box": [
+                  583,
+                  983,
+                  737,
+                  1045
+                ],
+                "expected": "[1.1m]",
+                "kind": "metric"
+              },
+              "observed": "Im",
+              "exact": false,
+              "source_boxes": [
+                [
+                  658,
+                  1007,
+                  709,
+                  1032
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-overall-imperial",
+                "box": [
+                  552,
+                  1043,
+                  770,
+                  1089
+                ],
+                "expected": "42 9/16\"",
+                "kind": "imperial"
+              },
+              "observed": "42 9/16\"",
+              "exact": true,
+              "source_boxes": [
+                [
+                  564,
+                  1048,
+                  606,
+                  1075
+                ],
+                [
+                  640,
+                  1028,
+                  760,
+                  1084
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-length-metric",
+                "box": [
+                  1696,
+                  733,
+                  1846,
+                  788
+                ],
+                "expected": "[0.9m]",
+                "kind": "metric"
+              },
+              "observed": "[0.9m]",
+              "exact": true,
+              "source_boxes": [
+                [
+                  1706,
+                  735,
+                  1842,
+                  791
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "upper-length-imperial",
+                "box": [
+                  1674,
+                  788,
+                  1870,
+                  838
+                ],
+                "expected": "35 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "35 1/2”",
+              "exact": true,
+              "source_boxes": [
+                [
+                  1689,
+                  795,
+                  1731,
+                  822
+                ],
+                [
+                  1769,
+                  790,
+                  1859,
+                  830
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-height-metric",
+                "box": [
+                  660,
+                  1850,
+                  770,
+                  1910
+                ],
+                "expected": "[0.3]",
+                "kind": "metric"
+              },
+              "observed": "0:3",
+              "exact": false,
+              "source_boxes": [
+                [
+                  688,
+                  1874,
+                  746,
+                  1901
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-height-imperial",
+                "box": [
+                  609,
+                  1910,
+                  823,
+                  1967
+                ],
+                "expected": "10 3/16\"",
+                "kind": "imperial"
+              },
+              "observed": "10 3/16\"",
+              "exact": true,
+              "source_boxes": [
+                [
+                  623,
+                  1916,
+                  662,
+                  1943
+                ],
+                [
+                  696,
+                  1897,
+                  816,
+                  1952
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-width-metric",
+                "box": [
+                  794,
+                  2072,
+                  950,
+                  2127
+                ],
+                "expected": "[0.3m]",
+                "kind": "metric"
+              },
+              "observed": "[0.3m]",
+              "exact": true,
+              "source_boxes": [
+                [
+                  804,
+                  2076,
+                  941,
+                  2131
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-width-imperial",
+                "box": [
+                  772,
+                  2127,
+                  966,
+                  2182
+                ],
+                "expected": "11 3/8\"",
+                "kind": "imperial"
+              },
+              "observed": "11 3/8\"",
+              "exact": true,
+              "source_boxes": [
+                [
+                  791,
+                  2136,
+                  822,
+                  2162
+                ],
+                [
+                  864,
+                  2130,
+                  958,
+                  2171
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-overall-metric",
+                "box": [
+                  530,
+                  2174,
+                  684,
+                  2231
+                ],
+                "expected": "[1.1m]",
+                "kind": "metric"
+              },
+              "observed": "1m",
+              "exact": false,
+              "source_boxes": [
+                [
+                  603,
+                  2197,
+                  654,
+                  2223
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-overall-imperial",
+                "box": [
+                  517,
+                  2231,
+                  697,
+                  2284
+                ],
+                "expected": "42 1/4\"",
+                "kind": "imperial"
+              },
+              "observed": "42 1/4”",
+              "exact": true,
+              "source_boxes": [
+                [
+                  521,
+                  2238,
+                  564,
+                  2266
+                ],
+                [
+                  585,
+                  2219,
+                  692,
+                  2274
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-retracted-metric",
+                "box": [
+                  1628,
+                  1971,
+                  1784,
+                  2024
+                ],
+                "expected": "[0.9m]",
+                "kind": "metric"
+              },
+              "observed": "09 m /",
+              "exact": false,
+              "source_boxes": [
+                [
+                  1658,
+                  1992,
+                  1715,
+                  2019
+                ],
+                [
+                  1725,
+                  2000,
+                  1755,
+                  2018
+                ],
+                [
+                  1742,
+                  1974,
+                  1775,
+                  2069
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-retracted-imperial",
+                "box": [
+                  1626,
+                  2026,
+                  2042,
+                  2075
+                ],
+                "expected": "34 1/8\" RETRACTED",
+                "kind": "imperial"
+              },
+              "observed": "34 1/8” RETRACTED",
+              "exact": true,
+              "source_boxes": [
+                [
+                  1641,
+                  2033,
+                  1684,
+                  2061
+                ],
+                [
+                  1721,
+                  2034,
+                  1728,
+                  2060
+                ],
+                [
+                  1771,
+                  2029,
+                  2033,
+                  2061
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-expanded-metric",
+                "box": [
+                  1632,
+                  2081,
+                  1782,
+                  2130
+                ],
+                "expected": "[1.2m]",
+                "kind": "metric"
+              },
+              "observed": "[1.2m]",
+              "exact": true,
+              "source_boxes": [
+                [
+                  1641,
+                  2076,
+                  1771,
+                  2127
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-expanded-imperial",
+                "box": [
+                  1628,
+                  2132,
+                  2002,
+                  2182
+                ],
+                "expected": "48\" EXPANDED",
+                "kind": "imperial"
+              },
+              "observed": "48” EXPANDED",
+              "exact": true,
+              "source_boxes": [
+                [
+                  1640,
+                  2132,
+                  1705,
+                  2164
+                ],
+                [
+                  1794,
+                  2137,
+                  1991,
+                  2165
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "candidate_words": 102
+    },
+    {
+      "operation": {
+        "file": "loc-page8.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "af591df2284880753d492e8d1d2a384c05c2e5fe2fe9db6014cadbf14446f45b",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 4,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 9,
+          "native_reader_records": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 1,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 4.58
+      },
+      "original_sha256": "a6f9e04951deffd0e60af1fe5abd8548e7bbf7b520b41a5c6380116bb09134fb",
+      "original_page": 8,
+      "render_parity": {
+        "150": [
+          [
+            1297,
+            1657
+          ],
+          "58acb1f715bce34e41322f3f2d9040c09df2975c8dd1130eab1bf37d611ff83a"
+        ],
+        "300": [
+          [
+            2593,
+            3313
+          ],
+          "1feae77050e1ea964e7609bf01e9ffd4f1c87994479d42561c3b4fb8dd7365fe"
+        ]
+      },
+      "source_url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/oh/oh1800/oh1847/data/oh1847data.pdf",
+      "oracle": {
+        "source_url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/oh/oh1800/oh1847/data/oh1847data.pdf",
+        "pdf_sha256": "a6f9e04951deffd0e60af1fe5abd8548e7bbf7b520b41a5c6380116bb09134fb",
+        "source_file": "loc-oh1847-p8-000.png",
+        "source_sha256": "6900e39381803d340431a9cb32b256cab54707a9d6f2adb8c367473a46491765",
+        "embedded_image_object": 32,
+        "page": 8,
+        "image_size": [
+          2592,
+          3313
+        ],
+        "scope": "Frozen selected legible dimensions and fractional glyphs in the public LOC 1-bit scan of an original architectural floor plan. Exact written digits and unit marks only; slash fractions, no stacked-bar authority. Source PNG is decoded exact JBIG2 pixels; no OCR pre-selection.",
+        "anchors": [
+          {
+            "id": "room-left",
+            "box": [
+              641,
+              1872,
+              704,
+              1898
+            ],
+            "expected": "9'-11\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "room-left-central",
+            "box": [
+              993,
+              1869,
+              1078,
+              1897
+            ],
+            "expected": "11'-0 1/2\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "room-right-central",
+            "box": [
+              1511,
+              1869,
+              1585,
+              1898
+            ],
+            "expected": "11'-0 1/2\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "room-right",
+            "box": [
+              1868,
+              1871,
+              1938,
+              1900
+            ],
+            "expected": "9'-11\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-left-5",
+            "box": [
+              517,
+              2078,
+              579,
+              2100
+            ],
+            "expected": "5'-0\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-left-3",
+            "box": [
+              645,
+              2077,
+              702,
+              2101
+            ],
+            "expected": "3'-6\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-left-4",
+            "box": [
+              774,
+              2077,
+              836,
+              2101
+            ],
+            "expected": "4'-11\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-left-6",
+            "box": [
+              960,
+              2077,
+              1022,
+              2101
+            ],
+            "expected": "6'-6\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-right-6",
+            "box": [
+              1519,
+              2077,
+              1582,
+              2101
+            ],
+            "expected": "6'-6\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-right-4",
+            "box": [
+              1712,
+              2077,
+              1773,
+              2101
+            ],
+            "expected": "4'-11\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-right-3",
+            "box": [
+              1837,
+              2077,
+              1900,
+              2101
+            ],
+            "expected": "3'-6\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "lower-right-5",
+            "box": [
+              1968,
+              2077,
+              2033,
+              2101
+            ],
+            "expected": "5'-0\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "main-left",
+            "box": [
+              864,
+              2170,
+              936,
+              2194
+            ],
+            "expected": "25'-10\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "main-right",
+            "box": [
+              1635,
+              2170,
+              1712,
+              2195
+            ],
+            "expected": "25'-10\"",
+            "kind": "imperial"
+          },
+          {
+            "id": "overall",
+            "box": [
+              1242,
+              2216,
+              1314,
+              2243
+            ],
+            "expected": "51'-8\"",
+            "kind": "imperial"
+          }
+        ]
+      },
+      "metrics": {
+        "primary": {
+          "expected": 15,
+          "correct": 0,
+          "emitted": 11,
+          "checks": [
+            {
+              "anchor": {
+                "id": "room-left",
+                "box": [
+                  641,
+                  1872,
+                  704,
+                  1898
+                ],
+                "expected": "9'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "oa",
+              "exact": false,
+              "source_boxes": [
+                [
+                  323,
+                  938,
+                  342,
+                  948
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "room-left-central",
+                "box": [
+                  993,
+                  1869,
+                  1078,
+                  1897
+                ],
+                "expected": "11'-0 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "wer",
+              "exact": false,
+              "source_boxes": [
+                [
+                  501,
+                  936,
+                  536,
+                  948
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "room-right-central",
+                "box": [
+                  1511,
+                  1869,
+                  1585,
+                  1898
+                ],
+                "expected": "11'-0 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "wy",
+              "exact": false,
+              "source_boxes": [
+                [
+                  759,
+                  937,
+                  793,
+                  955
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "room-right",
+                "box": [
+                  1868,
+                  1871,
+                  1938,
+                  1900
+                ],
+                "expected": "9'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "ata",
+              "exact": false,
+              "source_boxes": [
+                [
+                  938,
+                  939,
+                  957,
+                  948
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-5",
+                "box": [
+                  517,
+                  2078,
+                  579,
+                  2100
+                ],
+                "expected": "5'-0\"",
+                "kind": "imperial"
+              },
+              "observed": "0\"",
+              "exact": false,
+              "source_boxes": [
+                [
+                  270,
+                  1040,
+                  287,
+                  1048
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-3",
+                "box": [
+                  645,
+                  2077,
+                  702,
+                  2101
+                ],
+                "expected": "3'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "ao",
+              "exact": false,
+              "source_boxes": [
+                [
+                  335,
+                  1039,
+                  351,
+                  1048
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-4",
+                "box": [
+                  774,
+                  2077,
+                  836,
+                  2101
+                ],
+                "expected": "4'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "cul",
+              "exact": false,
+              "source_boxes": [
+                [
+                  388,
+                  1034,
+                  415,
+                  1055
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-6",
+                "box": [
+                  960,
+                  2077,
+                  1022,
+                  2101
+                ],
+                "expected": "6'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "Ca\"",
+              "exact": false,
+              "source_boxes": [
+                [
+                  483,
+                  1039,
+                  508,
+                  1048
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-right-6",
+                "box": [
+                  1519,
+                  2077,
+                  1582,
+                  2101
+                ],
+                "expected": "6'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-right-4",
+                "box": [
+                  1712,
+                  2077,
+                  1773,
+                  2101
+                ],
+                "expected": "4'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "AWW",
+              "exact": false,
+              "source_boxes": [
+                [
+                  860,
+                  1039,
+                  878,
+                  1048
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-right-3",
+                "box": [
+                  1837,
+                  2077,
+                  1900,
+                  2101
+                ],
+                "expected": "3'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-right-5",
+                "box": [
+                  1968,
+                  2077,
+                  2033,
+                  2101
+                ],
+                "expected": "5'-0\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "main-left",
+                "box": [
+                  864,
+                  2170,
+                  936,
+                  2194
+                ],
+                "expected": "25'-10\"",
+                "kind": "imperial"
+              },
+              "observed": "Biot",
+              "exact": false,
+              "source_boxes": [
+                [
+                  430,
+                  1070,
+                  465,
+                  1107
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "main-right",
+                "box": [
+                  1635,
+                  2170,
+                  1712,
+                  2195
+                ],
+                "expected": "25'-10\"",
+                "kind": "imperial"
+              },
+              "observed": "Be",
+              "exact": false,
+              "source_boxes": [
+                [
+                  823,
+                  1087,
+                  848,
+                  1095
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "overall",
+                "box": [
+                  1242,
+                  2216,
+                  1314,
+                  2243
+                ],
+                "expected": "51'-8\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            }
+          ]
+        },
+        "sparse": {
+          "expected": 15,
+          "correct": 0,
+          "emitted": 7,
+          "checks": [
+            {
+              "anchor": {
+                "id": "room-left",
+                "box": [
+                  641,
+                  1872,
+                  704,
+                  1898
+                ],
+                "expected": "9'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "room-left-central",
+                "box": [
+                  993,
+                  1869,
+                  1078,
+                  1897
+                ],
+                "expected": "11'-0 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "room-right-central",
+                "box": [
+                  1511,
+                  1869,
+                  1585,
+                  1898
+                ],
+                "expected": "11'-0 1/2\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "room-right",
+                "box": [
+                  1868,
+                  1871,
+                  1938,
+                  1900
+                ],
+                "expected": "9'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-left-5",
+                "box": [
+                  517,
+                  2078,
+                  579,
+                  2100
+                ],
+                "expected": "5'-0\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-left-3",
+                "box": [
+                  645,
+                  2077,
+                  702,
+                  2101
+                ],
+                "expected": "3'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "toe",
+              "exact": false,
+              "source_boxes": [
+                [
+                  614,
+                  2005,
+                  724,
+                  2151
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-4",
+                "box": [
+                  774,
+                  2077,
+                  836,
+                  2101
+                ],
+                "expected": "4'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "oe",
+              "exact": false,
+              "source_boxes": [
+                [
+                  784,
+                  2005,
+                  846,
+                  2151
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-left-6",
+                "box": [
+                  960,
+                  2077,
+                  1022,
+                  2101
+                ],
+                "expected": "6'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "PS",
+              "exact": false,
+              "source_boxes": [
+                [
+                  881,
+                  2009,
+                  1087,
+                  2147
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-right-6",
+                "box": [
+                  1519,
+                  2077,
+                  1582,
+                  2101
+                ],
+                "expected": "6'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "lower-right-4",
+                "box": [
+                  1712,
+                  2077,
+                  1773,
+                  2101
+                ],
+                "expected": "4'-11\"",
+                "kind": "imperial"
+              },
+              "observed": "4a",
+              "exact": false,
+              "source_boxes": [
+                [
+                  1720,
+                  2080,
+                  1755,
+                  2096
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-right-3",
+                "box": [
+                  1837,
+                  2077,
+                  1900,
+                  2101
+                ],
+                "expected": "3'-6\"",
+                "kind": "imperial"
+              },
+              "observed": "ve",
+              "exact": false,
+              "source_boxes": [
+                [
+                  1848,
+                  2081,
+                  1887,
+                  2097
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "lower-right-5",
+                "box": [
+                  1968,
+                  2077,
+                  2033,
+                  2101
+                ],
+                "expected": "5'-0\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            },
+            {
+              "anchor": {
+                "id": "main-left",
+                "box": [
+                  864,
+                  2170,
+                  936,
+                  2194
+                ],
+                "expected": "25'-10\"",
+                "kind": "imperial"
+              },
+              "observed": "10",
+              "exact": false,
+              "source_boxes": [
+                [
+                  900,
+                  2177,
+                  919,
+                  2189
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "main-right",
+                "box": [
+                  1635,
+                  2170,
+                  1712,
+                  2195
+                ],
+                "expected": "25'-10\"",
+                "kind": "imperial"
+              },
+              "observed": "25°40",
+              "exact": false,
+              "source_boxes": [
+                [
+                  1645,
+                  2175,
+                  1696,
+                  2190
+                ]
+              ]
+            },
+            {
+              "anchor": {
+                "id": "overall",
+                "box": [
+                  1242,
+                  2216,
+                  1314,
+                  2243
+                ],
+                "expected": "51'-8\"",
+                "kind": "imperial"
+              },
+              "observed": "",
+              "exact": false,
+              "source_boxes": []
+            }
+          ]
+        }
+      },
+      "candidate_words": 329
+    }
+  ],
+  "rejected_closed_region_probes": {
+    "probe-result.json": {
+      "loc-000.png|7|4|eng|gray": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "",
+            false
+          ],
+          [
+            "room-left-central",
+            "ih 0/2\"",
+            false
+          ],
+          [
+            "room-right-central",
+            "Woh",
+            false
+          ],
+          [
+            "room-right",
+            "",
+            false
+          ],
+          [
+            "lower-left-5",
+            "5'-o”",
+            false
+          ],
+          [
+            "lower-left-3",
+            "2 Go",
+            false
+          ],
+          [
+            "lower-left-4",
+            "pit\"",
+            false
+          ],
+          [
+            "lower-left-6",
+            "G-C~",
+            false
+          ],
+          [
+            "lower-right-6",
+            "oto\"",
+            false
+          ],
+          [
+            "lower-right-4",
+            "AW",
+            false
+          ],
+          [
+            "lower-right-3",
+            "3-G\"",
+            false
+          ],
+          [
+            "lower-right-5",
+            "5-0\"",
+            false
+          ],
+          [
+            "main-left",
+            "2-10\"",
+            false
+          ],
+          [
+            "main-right",
+            "2540\"",
+            false
+          ],
+          [
+            "overall",
+            "51-8\"",
+            false
+          ]
+        ]
+      },
+      "loc-000.png|7|3|eng|binary": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "",
+            false
+          ],
+          [
+            "room-left-central",
+            "ih o'/2°",
+            false
+          ],
+          [
+            "room-right-central",
+            "Woh\"",
+            false
+          ],
+          [
+            "room-right",
+            "",
+            false
+          ],
+          [
+            "lower-left-5",
+            "5-0”",
+            false
+          ],
+          [
+            "lower-left-3",
+            "2 Gp",
+            false
+          ],
+          [
+            "lower-left-4",
+            "acu",
+            false
+          ],
+          [
+            "lower-left-6",
+            "G-G~",
+            false
+          ],
+          [
+            "lower-right-6",
+            "GG\"",
+            false
+          ],
+          [
+            "lower-right-4",
+            "AW",
+            false
+          ],
+          [
+            "lower-right-3",
+            "3-6\"",
+            false
+          ],
+          [
+            "lower-right-5",
+            "5-0\"",
+            false
+          ],
+          [
+            "main-left",
+            "2-10\"",
+            false
+          ],
+          [
+            "main-right",
+            "2540\"",
+            false
+          ],
+          [
+            "overall",
+            "51. 8”",
+            false
+          ]
+        ]
+      },
+      "loc-000.png|13|4|eng|gray": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "one",
+            false
+          ],
+          [
+            "room-left-central",
+            "ole",
+            false
+          ],
+          [
+            "room-right-central",
+            "woh\",",
+            false
+          ],
+          [
+            "room-right",
+            "oe",
+            false
+          ],
+          [
+            "lower-left-5",
+            "S-0\".",
+            false
+          ],
+          [
+            "lower-left-3",
+            "se",
+            false
+          ],
+          [
+            "lower-left-4",
+            "4",
+            false
+          ],
+          [
+            "lower-left-6",
+            "ea",
+            false
+          ],
+          [
+            "lower-right-6",
+            "oo",
+            false
+          ],
+          [
+            "lower-right-4",
+            "AW",
+            false
+          ],
+          [
+            "lower-right-3",
+            "3G\"",
+            false
+          ],
+          [
+            "lower-right-5",
+            "So\"",
+            false
+          ],
+          [
+            "main-left",
+            "Zhe\"",
+            false
+          ],
+          [
+            "main-right",
+            "25107",
+            false
+          ],
+          [
+            "overall",
+            "58\"",
+            false
+          ]
+        ]
+      },
+      "b299-000.jpg|7|2|eng|blue": {
+        "matched": 13,
+        "expected": 18,
+        "observations": [
+          [
+            "upper-height-metric",
+            "[o.3m|",
+            false
+          ],
+          [
+            "upper-height-imperial",
+            "10 3/16”",
+            true
+          ],
+          [
+            "upper-width-metric",
+            "[0.3m]",
+            true
+          ],
+          [
+            "upper-width-imperial",
+            "11 3/8\"",
+            true
+          ],
+          [
+            "upper-overall-metric",
+            "[1.1m]",
+            true
+          ],
+          [
+            "upper-overall-imperial",
+            "42 9/16\"",
+            true
+          ],
+          [
+            "upper-length-metric",
+            "[0.9m]",
+            true
+          ],
+          [
+            "upper-length-imperial",
+            "a5 1/2\"",
+            false
+          ],
+          [
+            "lower-height-metric",
+            "[0.3]",
+            true
+          ],
+          [
+            "lower-height-imperial",
+            "10 3/16”",
+            true
+          ],
+          [
+            "lower-width-metric",
+            "[0.3m]",
+            true
+          ],
+          [
+            "lower-width-imperial",
+            "1 3/8”",
+            false
+          ],
+          [
+            "lower-overall-metric",
+            "",
+            false
+          ],
+          [
+            "lower-overall-imperial",
+            "42 1/4”",
+            true
+          ],
+          [
+            "lower-retracted-metric",
+            "[0.9m]",
+            true
+          ],
+          [
+            "lower-retracted-imperial",
+            "34 1/8” RETRACTED",
+            true
+          ],
+          [
+            "lower-expanded-metric",
+            "[1.2m]",
+            true
+          ],
+          [
+            "lower-expanded-imperial",
+            "48° EXPANDED",
+            false
+          ]
+        ]
+      },
+      "momah-000.jpg|7|3|ara|gray": {
+        "matched": 5,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم ‎:)١(‏ شارع عرض -“ام وأكثر موضحا ممر المشاة + ممر الدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري",
+            true
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية).",
+            true
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية",
+            true
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية",
+            true
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن",
+            true
+          ],
+          [
+            "parking",
+            "",
+            false
+          ],
+          [
+            "pedestrian",
+            "| معر مشاة",
+            false
+          ]
+        ]
+      },
+      "momah-000.jpg|7|3|ara+eng|gray": {
+        "matched": 5,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم ‎:)١(‏ شارع عرض ‎ar‏ وأكثر موضحا ‎yao‏ المشاة + ‎joo‏ الدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري",
+            true
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية).",
+            true
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية",
+            true
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية",
+            true
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن",
+            true
+          ],
+          [
+            "parking",
+            "",
+            false
+          ],
+          [
+            "pedestrian",
+            "| معر —",
+            false
+          ]
+        ]
+      },
+      "momah-000.jpg|13|3|ara|gray": {
+        "matched": 0,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم (): شارع عرض -\"ام وأكثر موضحا مر المشاة + ممر إلدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري .",
+            false
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية). .",
+            false
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية ‏ -",
+            false
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية ..",
+            false
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن ‏ .",
+            false
+          ],
+          [
+            "parking",
+            "مد فرمة]",
+            false
+          ],
+          [
+            "pedestrian",
+            "لسرم |",
+            false
+          ]
+        ]
+      }
+    },
+    "best-probe-result.json": {
+      "loc-000.png|7|4|eng|gray": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "",
+            false
+          ],
+          [
+            "room-left-central",
+            "(i: o'l2”",
+            false
+          ],
+          [
+            "room-right-central",
+            "woh”",
+            false
+          ],
+          [
+            "room-right",
+            "",
+            false
+          ],
+          [
+            "lower-left-5",
+            "5.0\"",
+            false
+          ],
+          [
+            "lower-left-3",
+            "2G",
+            false
+          ],
+          [
+            "lower-left-4",
+            "he",
+            false
+          ],
+          [
+            "lower-left-6",
+            "G-G\"",
+            false
+          ],
+          [
+            "lower-right-6",
+            "AR",
+            false
+          ],
+          [
+            "lower-right-4",
+            "ANT",
+            false
+          ],
+          [
+            "lower-right-3",
+            "ALG\"",
+            false
+          ],
+          [
+            "lower-right-5",
+            "5-0\"",
+            false
+          ],
+          [
+            "main-left",
+            "29410\"",
+            false
+          ],
+          [
+            "main-right",
+            "2%40\"",
+            false
+          ],
+          [
+            "overall",
+            "5:1. 8°",
+            false
+          ]
+        ]
+      },
+      "loc-000.png|7|3|eng|binary": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "",
+            false
+          ],
+          [
+            "room-left-central",
+            "i: o'l2”",
+            false
+          ],
+          [
+            "room-right-central",
+            "wok”",
+            false
+          ],
+          [
+            "room-right",
+            "",
+            false
+          ],
+          [
+            "lower-left-5",
+            "5.0\"",
+            false
+          ],
+          [
+            "lower-left-3",
+            "26”",
+            false
+          ],
+          [
+            "lower-left-4",
+            "piu",
+            false
+          ],
+          [
+            "lower-left-6",
+            "G-G\"",
+            false
+          ],
+          [
+            "lower-right-6",
+            "cto",
+            false
+          ],
+          [
+            "lower-right-4",
+            "AN",
+            false
+          ],
+          [
+            "lower-right-3",
+            "3-6\"",
+            false
+          ],
+          [
+            "lower-right-5",
+            "5-0\"",
+            false
+          ],
+          [
+            "main-left",
+            "25-10\"",
+            false
+          ],
+          [
+            "main-right",
+            "2%40°",
+            false
+          ],
+          [
+            "overall",
+            "5:1. 8°",
+            false
+          ]
+        ]
+      },
+      "loc-000.png|13|4|eng|gray": {
+        "matched": 0,
+        "expected": 15,
+        "observations": [
+          [
+            "room-left",
+            "2h",
+            false
+          ],
+          [
+            "room-left-central",
+            "toh",
+            false
+          ],
+          [
+            "room-right-central",
+            "woh",
+            false
+          ],
+          [
+            "room-right",
+            "att",
+            false
+          ],
+          [
+            "lower-left-5",
+            "5-0\"",
+            false
+          ],
+          [
+            "lower-left-3",
+            "36",
+            false
+          ],
+          [
+            "lower-left-4",
+            "4",
+            false
+          ],
+          [
+            "lower-left-6",
+            "Ga”",
+            false
+          ],
+          [
+            "lower-right-6",
+            "Rate",
+            false
+          ],
+          [
+            "lower-right-4",
+            "AW",
+            false
+          ],
+          [
+            "lower-right-3",
+            "J",
+            false
+          ],
+          [
+            "lower-right-5",
+            "_S5'0\"",
+            false
+          ],
+          [
+            "main-left",
+            "Feat",
+            false
+          ],
+          [
+            "main-right",
+            "2510\"",
+            false
+          ],
+          [
+            "overall",
+            "51.8\"",
+            false
+          ]
+        ]
+      },
+      "b299-000.jpg|7|2|eng|blue": {
+        "matched": 14,
+        "expected": 18,
+        "observations": [
+          [
+            "upper-height-metric",
+            "[0.3m]",
+            true
+          ],
+          [
+            "upper-height-imperial",
+            "10 3/16\"",
+            true
+          ],
+          [
+            "upper-width-metric",
+            "[0.3m]",
+            true
+          ],
+          [
+            "upper-width-imperial",
+            "11 3/8\"",
+            true
+          ],
+          [
+            "upper-overall-metric",
+            "[1.1m]",
+            true
+          ],
+          [
+            "upper-overall-imperial",
+            "42 9/16\"",
+            true
+          ],
+          [
+            "upper-length-metric",
+            "[0.9m]",
+            true
+          ],
+          [
+            "upper-length-imperial",
+            "i",
+            false
+          ],
+          [
+            "lower-height-metric",
+            "[0.3]",
+            true
+          ],
+          [
+            "lower-height-imperial",
+            "10 3/16”",
+            true
+          ],
+          [
+            "lower-width-metric",
+            "[0.3m]",
+            true
+          ],
+          [
+            "lower-width-imperial",
+            "nm 3/8\"",
+            false
+          ],
+          [
+            "lower-overall-metric",
+            "",
+            false
+          ],
+          [
+            "lower-overall-imperial",
+            "42 1/4\"",
+            true
+          ],
+          [
+            "lower-retracted-metric",
+            "[0.9m]",
+            true
+          ],
+          [
+            "lower-retracted-imperial",
+            "34 1/8\"RETRACTED",
+            false
+          ],
+          [
+            "lower-expanded-metric",
+            "[1.2m]",
+            true
+          ],
+          [
+            "lower-expanded-imperial",
+            "48\" EXPANDED",
+            true
+          ]
+        ]
+      },
+      "momah-000.jpg|7|3|ara|gray": {
+        "matched": 5,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم (1): شارع عرض ١م‏ وأكثر موضحا ممر المشاة + ممر الدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري",
+            true
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية).",
+            true
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية",
+            true
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية",
+            true
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن",
+            true
+          ],
+          [
+            "parking",
+            "",
+            false
+          ],
+          [
+            "pedestrian",
+            "ا إ ممر مشا",
+            false
+          ]
+        ]
+      },
+      "momah-000.jpg|7|3|ara+eng|gray": {
+        "matched": 4,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم )1( شارع عرض ١م‏ وأكثر موضحا ‎jaa‏ المشاة + ‎jaa‏ الدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية ‎na)‏ حال كون الشارع شرياني رئيسي أو محوري",
+            false
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية).",
+            true
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية",
+            true
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية",
+            true
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن",
+            true
+          ],
+          [
+            "parking",
+            "",
+            false
+          ],
+          [
+            "pedestrian",
+            "| إ ممر مشا",
+            false
+          ]
+        ]
+      },
+      "momah-000.jpg|13|3|ara|gray": {
+        "matched": 0,
+        "expected": 8,
+        "observations": [
+          [
+            "title-1",
+            "نموذج رقم (0): شارع عرض ١م‏ وأكثر موضحا جمر المشاة + ممر إلدراجات +",
+            false
+          ],
+          [
+            "title-2",
+            "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري.",
+            false
+          ],
+          [
+            "title-3",
+            "ذو كثافة مرورية). .",
+            false
+          ],
+          [
+            "agency-1",
+            "المملكة العربية السعودية .",
+            false
+          ],
+          [
+            "agency-2",
+            "وزارة الشؤون البلدية والقروية .",
+            false
+          ],
+          [
+            "agency-3",
+            "وكالة الوزارة لتخطيط المدن ...",
+            false
+          ],
+          [
+            "parking",
+            "لمتدصمد|",
+            false
+          ],
+          [
+            "pedestrian",
+            "| شرشة ا",
+            false
+          ]
+        ]
+      }
+    }
+  },
+  "rejected_primary_300dpi": [
+    [
+      [
+        "b299",
+        11,
+        150,
+        "eng+ara"
+      ],
+      [
+        1275,
+        1651
+      ],
+      [
+        [
+          "upper-height-metric",
+          "0.3m",
+          false
+        ],
+        [
+          "upper-height-imperial",
+          "10 3/16”",
+          true
+        ],
+        [
+          "upper-width-metric",
+          "",
+          false
+        ],
+        [
+          "upper-width-imperial",
+          "",
+          false
+        ],
+        [
+          "upper-overall-metric",
+          "بسانم",
+          false
+        ],
+        [
+          "upper-overall-imperial",
+          "",
+          false
+        ],
+        [
+          "upper-length-metric",
+          "",
+          false
+        ],
+        [
+          "upper-length-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-height-metric",
+          "tile",
+          false
+        ],
+        [
+          "lower-height-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-width-metric",
+          "",
+          false
+        ],
+        [
+          "lower-width-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-overall-metric",
+          "",
+          false
+        ],
+        [
+          "lower-overall-imperial",
+          "42",
+          false
+        ],
+        [
+          "lower-retracted-metric",
+          "[0.9m",
+          false
+        ],
+        [
+          "lower-retracted-imperial",
+          "34 1/8” RETRACTED",
+          true
+        ],
+        [
+          "lower-expanded-metric",
+          "[1.2m]",
+          true
+        ],
+        [
+          "lower-expanded-imperial",
+          "48” EXPANDED",
+          true
+        ]
+      ]
+    ],
+    [
+      [
+        "b299",
+        11,
+        300,
+        "eng+ara"
+      ],
+      [
+        2550,
+        3301
+      ],
+      [
+        [
+          "upper-height-metric",
+          "Parte 0.3",
+          false
+        ],
+        [
+          "upper-height-imperial",
+          "",
+          false
+        ],
+        [
+          "upper-width-metric",
+          "",
+          false
+        ],
+        [
+          "upper-width-imperial",
+          "",
+          false
+        ],
+        [
+          "upper-overall-metric",
+          "",
+          false
+        ],
+        [
+          "upper-overall-imperial",
+          "",
+          false
+        ],
+        [
+          "upper-length-metric",
+          "[0.9m]",
+          true
+        ],
+        [
+          "upper-length-imperial",
+          "33 كرا‎",
+          false
+        ],
+        [
+          "lower-height-metric",
+          "",
+          false
+        ],
+        [
+          "lower-height-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-width-metric",
+          "",
+          false
+        ],
+        [
+          "lower-width-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-overall-metric",
+          "",
+          false
+        ],
+        [
+          "lower-overall-imperial",
+          "",
+          false
+        ],
+        [
+          "lower-retracted-metric",
+          "095",
+          false
+        ],
+        [
+          "lower-retracted-imperial",
+          "34 1/8” RETRACTED",
+          true
+        ],
+        [
+          "lower-expanded-metric",
+          "",
+          false
+        ],
+        [
+          "lower-expanded-imperial",
+          "48” EXPANDED",
+          true
+        ]
+      ]
+    ],
+    [
+      [
+        "loc",
+        8,
+        150,
+        "eng+ara"
+      ],
+      [
+        1297,
+        1657
+      ],
+      [
+        [
+          "room-left",
+          "oa",
+          false
+        ],
+        [
+          "room-left-central",
+          "wer",
+          false
+        ],
+        [
+          "room-right-central",
+          "wy",
+          false
+        ],
+        [
+          "room-right",
+          "ata",
+          false
+        ],
+        [
+          "lower-left-5",
+          "0\"",
+          false
+        ],
+        [
+          "lower-left-3",
+          "ao",
+          false
+        ],
+        [
+          "lower-left-4",
+          "cul",
+          false
+        ],
+        [
+          "lower-left-6",
+          "Ca\"",
+          false
+        ],
+        [
+          "lower-right-6",
+          "",
+          false
+        ],
+        [
+          "lower-right-4",
+          "AWW",
+          false
+        ],
+        [
+          "lower-right-3",
+          "",
+          false
+        ],
+        [
+          "lower-right-5",
+          "",
+          false
+        ],
+        [
+          "main-left",
+          "Biot",
+          false
+        ],
+        [
+          "main-right",
+          "Be",
+          false
+        ],
+        [
+          "overall",
+          "",
+          false
+        ]
+      ]
+    ],
+    [
+      [
+        "loc",
+        8,
+        300,
+        "eng+ara"
+      ],
+      [
+        2593,
+        3313
+      ],
+      [
+        [
+          "room-left",
+          "",
+          false
+        ],
+        [
+          "room-left-central",
+          "",
+          false
+        ],
+        [
+          "room-right-central",
+          "",
+          false
+        ],
+        [
+          "room-right",
+          "",
+          false
+        ],
+        [
+          "lower-left-5",
+          "",
+          false
+        ],
+        [
+          "lower-left-3",
+          "",
+          false
+        ],
+        [
+          "lower-left-4",
+          "",
+          false
+        ],
+        [
+          "lower-left-6",
+          "",
+          false
+        ],
+        [
+          "lower-right-6",
+          "",
+          false
+        ],
+        [
+          "lower-right-4",
+          "",
+          false
+        ],
+        [
+          "lower-right-3",
+          "",
+          false
+        ],
+        [
+          "lower-right-5",
+          "",
+          false
+        ],
+        [
+          "main-left",
+          "",
+          false
+        ],
+        [
+          "main-right",
+          "",
+          false
+        ],
+        [
+          "overall",
+          "",
+          false
+        ]
+      ]
+    ]
+  ],
+  "direct_sparse_comparison": [
+    [
+      [
+        "b299",
+        11,
+        150,
+        "eng"
+      ],
+      [
+        1275,
+        1651
+      ],
+      [
+        [
+          "upper-height-metric",
+          "0.3m",
+          false
+        ],
+        [
+          "upper-height-imperial",
+          "10 3/16",
+          false
+        ],
+        [
+          "upper-width-metric",
+          "[0.3m],",
+          false
+        ],
+        [
+          "upper-width-imperial",
+          "11 3/8”",
+          true
+        ],
+        [
+          "upper-overall-metric",
+          "[1.1m]",
+          true
+        ],
+        [
+          "upper-overall-imperial",
+          "42 9 16”",
+          false
+        ],
+        [
+          "upper-length-metric",
+          "[0.9m]",
+          true
+        ],
+        [
+          "upper-length-imperial",
+          "LZ",
+          false
+        ],
+        [
+          "lower-height-metric",
+          "0.3",
+          false
+        ],
+        [
+          "lower-height-imperial",
+          "103/16",
+          false
+        ],
+        [
+          "lower-width-metric",
+          "[0.3m],",
+          false
+        ],
+        [
+          "lower-width-imperial",
+          "11 3/8”",
+          true
+        ],
+        [
+          "lower-overall-metric",
+          "tim],",
+          false
+        ],
+        [
+          "lower-overall-imperial",
+          "42 1/4”",
+          true
+        ],
+        [
+          "lower-retracted-metric",
+          "05: m dl",
+          false
+        ],
+        [
+          "lower-retracted-imperial",
+          "34 1 RETRACTED",
+          false
+        ],
+        [
+          "lower-expanded-metric",
+          "[1.2m]",
+          true
+        ],
+        [
+          "lower-expanded-imperial",
+          "48 EXPANDED",
+          false
+        ]
+      ]
+    ],
+    [
+      [
+        "b299",
+        11,
+        300,
+        "eng"
+      ],
+      [
+        2550,
+        3301
+      ],
+      [
+        [
+          "upper-height-metric",
+          "0.3m",
+          false
+        ],
+        [
+          "upper-height-imperial",
+          "10 3/16”",
+          true
+        ],
+        [
+          "upper-width-metric",
+          "[0.3m]",
+          true
+        ],
+        [
+          "upper-width-imperial",
+          "11 3/8”",
+          true
+        ],
+        [
+          "upper-overall-metric",
+          "Im",
+          false
+        ],
+        [
+          "upper-overall-imperial",
+          "42 9/16\"",
+          true
+        ],
+        [
+          "upper-length-metric",
+          "[0.9m]",
+          true
+        ],
+        [
+          "upper-length-imperial",
+          "35 1/2”",
+          true
+        ],
+        [
+          "lower-height-metric",
+          "0:3",
+          false
+        ],
+        [
+          "lower-height-imperial",
+          "10 3/16\"",
+          true
+        ],
+        [
+          "lower-width-metric",
+          "[0.3m]",
+          true
+        ],
+        [
+          "lower-width-imperial",
+          "11 3/8\"",
+          true
+        ],
+        [
+          "lower-overall-metric",
+          "1m",
+          false
+        ],
+        [
+          "lower-overall-imperial",
+          "42 1/4”",
+          true
+        ],
+        [
+          "lower-retracted-metric",
+          "09 m /",
+          false
+        ],
+        [
+          "lower-retracted-imperial",
+          "34 1/8” RETRACTED",
+          true
+        ],
+        [
+          "lower-expanded-metric",
+          "[1.2m]",
+          true
+        ],
+        [
+          "lower-expanded-imperial",
+          "48” EXPANDED",
+          true
+        ]
+      ]
+    ]
+  ],
+  "pins": {
+    "tesseract": "5.5.0",
+    "fast_data_commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "best_data_commit": "e2aad9b983032bb1beff9133104a67cdbb87ca4d"
+  },
+  "tests": {
+    "passed": 10,
+    "skipped": 0
+  },
+  "remaining": "B299 13/18 not 95%; LOC handwriting 0/15 even closed crop fast and best; Arabic 5/8 including critical numeric error with best data. Do not adopt best data or merge alternatives. No EXE, model, package changes."
+}

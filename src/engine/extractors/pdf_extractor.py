@@ -4,6 +4,7 @@ import hashlib
 import re
 import os
 import io
+import math
 import tempfile
 from typing import List, Dict, Any, Optional
 from pypdf import PdfReader
@@ -50,6 +51,55 @@ def _text_layer_evidence(text, native, method):
         ocr_receipt["status"]="OCR_REQUIRED_HELD"
     return {"schema":"pdf-text-layers/v1","offset_basis":"PERSISTED_TEXT_UNICODE_0_BASED_END_EXCLUSIVE",
             "native":native_receipt,"ocr":ocr_receipt}
+
+
+def _dominant_scan_dpi(page):
+    """Only spend a second OCR pass on a genuinely high-density page scan."""
+    try:
+        rect=list(page.rect);w=rect[2]-rect[0];h=rect[3]-rect[1]
+        if not all(math.isfinite(v) and v>0 for v in (w,h)):return None
+        candidates=[]
+        for info in page.get_image_info():
+            if isinstance(info,dict):
+                x,y,X,Y=info["bbox"];iw,ih=info["width"],info["height"]
+                if X<=x or Y<=y:continue
+                density=min(iw*72/(X-x),ih*72/(Y-y))
+            else:
+                x,y,X,Y=info.get_bounds();metadata=info.get_metadata()
+                density=min(metadata.horizontal_dpi,metadata.vertical_dpi)
+            if (X-x)*(Y-y)<.7*w*h or not math.isfinite(density):continue
+            candidates.append(density)
+        if not candidates:return None
+        dpi=min(300,int(max(candidates)+.01),int(72*math.sqrt(12_000_000/(w*h))))
+        return dpi if dpi>=225 else None
+    except (AttributeError,KeyError,ValueError,TypeError,RuntimeError,OverflowError):
+        return None
+
+
+def _sparse_pdf_review(page,lang,base_size):
+    dpi=_dominant_scan_dpi(page)
+    if dpi is None:return None
+    review_lang="eng" if "eng" in lang.split("+") else lang
+    result={"strategy":"PDF_NATIVE_DENSITY_SPARSE","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY",
+            "angle_degrees":0,"psm":11,"languages":review_lang,"words":[]}
+    try:
+        pix=page.get_pixmap(dpi=dpi)
+        with Image.open(io.BytesIO(pix.tobytes("png"))) as image:
+            rgb=image.convert("RGB")
+        if rgb.width*rgb.height>12_100_000:raise ValueError("Sparse scan render budget exceeded")
+        _,tsv=local_ocr._recognize_text_and_regions(rgb,review_lang,timeout=25,psm=11)
+        words=local_ocr._parse_regions(tsv,*rgb.size)
+        # Keep exact supplementary coordinates as well as the primary canvas projection.
+        for word in words:
+            box=word["bbox_px"]
+            word["source_render_bbox_px"]=box
+            word["bbox_px"]=[round(v*base_size[i%2]/rgb.size[i%2],3) for i,v in enumerate(box)]
+        result.update(status="UNVERIFIED",words=words,source_render={"render_dpi":dpi,"width":rgb.width,"height":rgb.height,
+                      "rgb_pixel_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),
+                      "coordinate_space":"supplementary_rendered_page_pixels_top_left",
+                      "primary_canvas_mapping":"Presentation only; proportional raster coordinates, not drawing units."})
+    except Exception as exc:result["reason"]=str(exc)[:180]
+    return result
 
 
 class UniversalPdfExtractor(BaseExtractor):
@@ -229,11 +279,19 @@ class UniversalPdfExtractor(BaseExtractor):
                         # Move independent evidence off the primary OCR layer. The
                         # page still uses only configured primary/native text.
                         candidate = ocr_regions.pop("_independent_candidate", None)
+                        sparse = ocr_regions.pop("_sparse_candidate", None)
                         render = ocr_regions.pop("_independent_render", None)
                         if candidate is not None and render is not None:
                             independent_render = {**render,"source_sha256":source_sha,"physical_page_no":i+1,"pdf_page_backend":self._page_backend}
                             independent_page = {"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
                                                 "width":render["width"],"height":render["height"],"baseline_unchanged":True,"passes":[candidate]}
+                        if sparse is not None:
+                            if independent_page is None:
+                                independent_page={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
+                                    "width":ocr_regions["width"],"height":ocr_regions["height"],"baseline_unchanged":True,"passes":[]}
+                            sparse["source_sha256"]=source_sha
+                            sparse["physical_page_no"]=i+1
+                            independent_page["passes"].append(sparse)
                         if ocr_regions.get("primary_ocr_failed"):
                             raise RuntimeError(ocr_regions.get("reason","Configured primary OCR unavailable"))
                         if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
@@ -288,7 +346,8 @@ class UniversalPdfExtractor(BaseExtractor):
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
-                            **({"ocr_candidates":independent_page,"pdf_independent_ocr_render":independent_render} if independent_page is not None else {}),
+                            **({"ocr_candidates":independent_page} if independent_page is not None else {}),
+                            **({"pdf_independent_ocr_render":independent_render} if independent_render is not None else {}),
                             "text_layer_evidence":_text_layer_evidence(text,native,method),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
@@ -488,6 +547,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 # source review candidate. It still leaves primary text held.
                 text="";coverage={"status":"REGIONS_UNAVAILABLE","reason":str(exc),"words":[],"primary_ocr_failed":True}
             coverage.update({"render_dpi":150,"pdf_page_rect_points":list(fitz_page.rect),"page_rotation":fitz_page.rotation})
+            sparse=_sparse_pdf_review(fitz_page,lang,img.size)
+            if sparse is not None:
+                coverage["_sparse_candidate"]=sparse
+                coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
             if enabled:
                 rgb=img.convert("RGB")
                 pixel_hash=hashlib.sha256(rgb.tobytes()).hexdigest()
