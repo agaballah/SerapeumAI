@@ -144,7 +144,7 @@ confirm actual installed notice and dependency/source scope; no new EXE.
 
 ### Cadkit 0.5.8 (adapted source layout only; MIT)
 
-Source: [pycadkit 0.5.8](https://pypi.org/project/pycadkit/0.5.8/), `crates/cadkit-dgn/src/native/decode_v8.rs`, note_dimension. Bounded type-33 note points and type-37/type-39 tag values/definitions and dependency-linkage layouts are adapted from the same pinned source (decode_v8.rs and linkage.rs). No cadkit binary/library dependency is distributed.
+Source: [pycadkit 0.5.8](https://pypi.org/project/pycadkit/0.5.8/), `crates/cadkit-dgn/src/native/decode_v8.rs`, note_dimension. Bounded type-33 note points and type-26/type-28 B-spline scalar arrays, type-37/type-39 tag values/definitions and dependency-linkage layouts are adapted from the same pinned source (decode_v8.rs and linkage.rs). No cadkit binary/library dependency is distributed.
 
 MIT License
 

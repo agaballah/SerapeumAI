@@ -130,6 +130,8 @@ class DGNExtractor(BaseExtractor):
                     "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
                        ([f"{native_meta['unsupported_count']} native objects remain unsupported by the base reader; raw payloads and qualified source observations retained."]
                         if native_meta.get("unsupported_count") else [])+
+                       ([f"{sum(native_meta['source_spline_scalar_record_counts'].values())} native B-spline knot/weight arrays retained with exact parent links; no reconstructed curve or quantity authority."]
+                        if native_meta.get("source_spline_scalar_record_counts") else [])+
                        ([f"{native_meta['dimension_source_count']} type-33 dimension records retained; displayed dimension values not decoded."]
                         if native_meta.get("dimension_source_count") else [])+
                        (["Native attachment/override records retained; external reference paths and transforms not qualified."]

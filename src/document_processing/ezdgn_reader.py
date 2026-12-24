@@ -306,6 +306,49 @@ def _v8_tag_value(entity, sets, target_ids):
     except (ValueError,struct.error) as exc:return {**out,"reason":str(exc)}
 
 
+def _v8_spline_source_observations(model):
+    """Native type-26/28 scalar arrays, linked to a qualified type-27 header.
+
+    Layout: cadkit 0.5.8 decode_v8.rs scalars/bspline_header (MIT).
+    These component records have a 32-byte prefix, not a graphical display
+    header; apparent range/style fields from the generic decoder are invalid.
+    Retain actual doubles, not an interpolated curve or invented end knots.
+    """
+    out={}; ambiguous=set(); elements=model.elements
+    for i,parent in enumerate(elements):
+        raw=parent.raw; b=raw.primary_bytes
+        if raw.element_type!=27 or raw.role not in ("header","header_component") or len(b)<120:continue
+        count=struct.unpack_from("<I",b,0x68)[0]
+        poles,knots=struct.unpack_from("<II",b,0x70)
+        if count!=2 or not 0<poles<=100000 or knots>100000:continue
+        children=elements[i+1:i+1+count]
+        types=tuple(q.raw.element_type for q in children)
+        if types not in ((26,21),(21,28)) or any(q.raw.role!="component" for q in children):continue
+        if tuple(q.raw.index for q in children)!=(raw.index+1,raw.index+2):continue
+        pole=children[types.index(21)]
+        if len(pole.data.vertices)!=poles:continue
+        child=children[0 if types[0]==26 else 1]; cr=child.raw; cb=cr.primary_bytes
+        expected=knots if cr.element_type==26 else poles
+        if not 0<expected<=100000 or len(cb)!=32+8*expected or cb!=cr.raw_bytes:continue
+        if struct.unpack_from("<I",cb,8)[0]*2!=len(cb):continue
+        values=list(struct.unpack_from("<"+"d"*expected,cb,32))
+        if not all(math.isfinite(v) for v in values):continue
+        if cr.element_type==26 and any(a>b for a,b in zip(values,values[1:])):continue
+        if cr.element_type==28 and any(v<=0 for v in values):continue
+        key=_raw_locator(cr)
+        if key in out:ambiguous.add(key);continue
+        out[key]={"status":"SOURCE_BSPLINE_SCALARS_REVIEW_ONLY","can_govern_measurement":False,
+                  "scalar_kind":"KNOTS" if cr.element_type==26 else "WEIGHTS",
+                  "values":values,"scalar_count":expected,"value_source_span":[32,len(cb)],
+                  "parent_native_record_id":f"{model.metadata.storage_path}:{raw.index}",
+                  "parent_element_id":parent.common.element_id,"parent_count_source_span":[0x68,0x6c],
+                  "parent_poles_knots_source_span":[0x70,0x78],"parent_declared_poles":poles,
+                  "parent_declared_knots":knots,"pole_native_record_id":f"{model.metadata.storage_path}:{pole.raw.index}",
+                  "generic_component_display_header_status":"NOT_APPLICABLE_SCALAR_PAYLOAD",
+                  "warning":"Source scalar array only; no completed knot vector, curve reconstruction or takeoff authority."}
+    return {k:v for k,v in out.items() if k not in ambiguous}
+
+
 def _v8_native_inventory(drawing):
     """Partition exactly all parsed graphical/control/named and auxiliary records."""
     raw_models={m.storage_path:m for m in drawing.raw.models}
@@ -442,7 +485,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
     if include_records:
         decoded=[]
         byte_budget=256*1024*1024 if record_sink is not None else 64*1024*1024
-        used=0;count=0;tag_counts=Counter()
+        used=0;count=0;tag_counts=Counter();spline_counts=Counter()
         def add(kind,identifier,value):
             nonlocal used,count
             raw=_json_native(value)
@@ -467,16 +510,20 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                 for i,model,raw_model,structural in inventory["pairs"]:
                     target_ids=Counter(e.common.element_id for e in model.elements if e.raw.element_type!=37)
                     modelref=model.metadata.storage_path
+                    spline_observations=_v8_spline_source_observations(model)
                     for kind,objects in (("dgn_native_entity",model.all_entities),("dgn_native_unknown",model.unknown_elements),("dgn_native_structure",structural)):
                         for entity in objects:
                             data=_json_native(entity)
                             if entity.raw.element_type in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[entity.raw.element_type]
+                            if _raw_locator(entity.raw) in spline_observations:
+                                data["spline_source_observation"]=spline_observations[_raw_locator(entity.raw)]
+                                spline_counts[data["spline_source_observation"]["scalar_kind"]]+=1
                             if entity.raw.element_type==33:data["dimension_source_observation"]=_dimension_source_observation(entity,model.metadata)
                             if entity.raw.element_type==37:
                                 tag=_v8_tag_value(entity,sets,target_ids);data["tag_source_observation"]=tag
                                 tag_counts[tag["status"]]+=1
                             add(kind,f"{modelref}:{entity.raw.index}",{"model_storage_path":modelref,"model_index":i,
-                                "interpretation_status":"SOURCE_TAG_VALUE_REVIEW_ONLY" if data.get("tag_source_observation",{}).get("status") in ("SOURCE_TAG_VALUE_REVIEW_ONLY","SOURCE_TAG_VALUE_TARGET_SENTINEL_REVIEW_ONLY") else "UNKNOWN_RAW_ONLY" if kind=="dgn_native_unknown" else "DECODED_STRUCTURE_REVIEW_ONLY" if kind=="dgn_native_structure" else "DECODED_REVIEW_ONLY",**data})
+                                "interpretation_status":"SOURCE_BSPLINE_SCALARS_REVIEW_ONLY" if "spline_source_observation" in data else "SOURCE_TAG_VALUE_REVIEW_ONLY" if data.get("tag_source_observation",{}).get("status") in ("SOURCE_TAG_VALUE_REVIEW_ONLY","SOURCE_TAG_VALUE_TARGET_SENTINEL_REVIEW_ONLY") else "UNKNOWN_RAW_ONLY" if kind=="dgn_native_unknown" else "DECODED_STRUCTURE_REVIEW_ONLY" if kind=="dgn_native_structure" else "DECODED_REVIEW_ONLY",**data})
                     add("dgn_native_model",modelref,{**_json_native(model.metadata),"raw_model_index":_json_native(raw_model.index),
                         "model_header_stream_path":raw_model.model_header_stream_path,"model_header_stream_bytes":raw_model.model_header_stream_bytes,
                         "model_header_bytes":raw_model.model_header_bytes})
@@ -503,6 +550,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
             result["decoded_records"]=decoded
             result["decoded_record_count"]=count
             result["source_tag_value_status_counts"]=dict(tag_counts)
+            result["source_spline_scalar_record_counts"]=dict(spline_counts)
             result["source_tag_set_count"]=len(source_sets) if is_v8 else 0
             result["source_tag_set_status_counts"]=dict(Counter(x["status"] for x in source_sets.values())) if is_v8 else {}
             result["decoded_record_bytes"]=used
