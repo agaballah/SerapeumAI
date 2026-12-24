@@ -269,8 +269,30 @@ class ExtractJob(Job):
                     # corrected lag/identity must not leave stale duplicates.
                     for table in ("p6_relations","p6_activities","p6_wbs","p6_projects"):
                         db.execute(f"DELETE FROM {table} WHERE file_version_id=?",(self.file_version_id,))
+                graph_meta=result.metadata.get("ifc_authored_source_graph",{})
+                graph_chunks=graph_entities=graph_references=graph_bytes=0
                 for rec in result.records:
-                    self._insert_record(db, rec, doc_id)
+                    if rec["type"]=="ifc_source_graph_chunk":
+                        from src.engine.extractors.ifc_extractor import _ifc_graph_canonical, _IFC_GRAPH_SCHEMA, _IFC_GRAPH_CHUNK_BYTES
+                        data=rec["data"];raw=data["raw"]
+                        encoded=_ifc_graph_canonical(raw).encode("utf-8")
+                        digest=hashlib.sha256(encoded).hexdigest()
+                        if (self.extractor_name!="ifc" or graph_meta.get("status")!="LITERAL_SOURCE_GRAPH_RETAINED"
+                                or raw.get("schema")!=_IFC_GRAPH_SCHEMA or raw.get("source_sha256")!=row["sha256"]
+                                or raw.get("chunk")!=graph_chunks or digest!=data.get("chunk_sha256")
+                                or len(encoded)>_IFC_GRAPH_CHUNK_BYTES or not isinstance(raw.get("records"),list)):
+                            raise ValueError("IFC source graph chunk identity or envelope mismatch")
+                        self._insert_record(db,{"type":"native_reader_record","data":{
+                            "run_id":run_id,"ordinal":graph_chunks,"native_or_derivative_id":f"ifc-source:{graph_chunks}",
+                            "record_type":"ifc_source_graph_chunk","raw":raw,"derivative_sha256":digest}},doc_id)
+                        graph_chunks+=1;graph_entities+=len(raw["records"]);graph_bytes+=len(encoded)
+                        graph_references+=sum(len(item["references"]) for item in raw["records"])
+                    else:
+                        self._insert_record(db, rec, doc_id)
+                if graph_meta.get("status")=="LITERAL_SOURCE_GRAPH_RETAINED" and (
+                    graph_meta.get("source_sha256")!=row["sha256"] or
+                    (graph_chunks,graph_entities,graph_references,graph_bytes)!=tuple(graph_meta.get(k) for k in ("chunks","entities","references","encoded_bytes"))):
+                    raise ValueError("IFC source graph manifest completeness mismatch")
             
             # Index native Office, plain text, and image records using their
             # true logical locations; do not call a model or invent pagination.

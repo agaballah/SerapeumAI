@@ -255,6 +255,141 @@ def _bind_exact_step_evidence(file_path, records):
         obj[field] = authored[step]
 
 
+_GRAPH_TOKEN = re.compile(rb"''|'|\"|/\*|\*/|;|#([0-9]+)([ \t\r\n\f]*=)?")
+_GRAPH_CLASS = re.compile(rb"#[0-9]+\s*=\s*(IFC[A-Z0-9_]+)\s*\(", re.I)
+_IFC_GRAPH_SCHEMA = "ifc-authored-step-graph/v1"
+_IFC_GRAPH_BYTES = 48 * 1024 * 1024
+_IFC_GRAPH_CHUNK_BYTES = 1024 * 1024
+_IFC_GRAPH_MAX_ENTITIES = 250_000
+
+
+def _ifc_graph_canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",",":"), allow_nan=False)
+
+
+def _authored_step_graph(file_path, model):
+    """Retain explicit source statements plus typed forward attributes.
+
+    No inverse or synthetic edges, bounding boxes, or quantities are computed.
+    STEP IDs resolve only within the exact original SHA-256. All original
+    literal spelling, byte locations, and repeated reference occurrences remain.
+    Fail closed on malformed/unsupported/budget-exceeded source graph; existing
+    bounded engineering projections remain distinct from this evidence.
+    """
+    import hashlib
+    import mmap
+    import math
+    import ifcopenshell
+
+    def encode(v,depth=0):
+        if depth>32:
+            raise ValueError("IFC attribute nesting exceeds limit")
+        if v is None or type(v) in (bool,int,str):
+            return v
+        if type(v) is float:
+            if not math.isfinite(v):raise ValueError("Nonfinite source IFC attribute")
+            return v
+        if isinstance(v,(tuple,list)):
+            if len(v)>100_000:raise ValueError("IFC aggregate exceeds limit")
+            return [encode(x,depth+1) for x in v]
+        if isinstance(v,ifcopenshell.entity_instance):
+            if v.id()>0:return {"step_ref":v.id()}
+            return {"ifc_value_type":v.is_a(),"value":encode(v.wrappedValue,depth+1)}
+        raise ValueError("Unsupported source IFC attribute type")
+
+    entities={}
+    for x in model:
+        if len(entities)>=_IFC_GRAPH_MAX_ENTITIES or x.id()<=0 or x.id() in entities:
+            raise ValueError("IFC entity budget or duplicate identity")
+        entities[x.id()]=x
+    found=set()
+    records=[];packet=[];packet_size=0;total=0;refs_count=0
+    with open(file_path,"rb") as stream:
+        source_sha=hashlib.file_digest(stream,"sha256").hexdigest()
+        with mmap.mmap(stream.fileno(),0,access=mmap.ACCESS_READ) as source:
+            if len(source)>256*1024*1024:raise ValueError("IFC source size exceeds limit")
+            def flush():
+                nonlocal packet,packet_size,total
+                if not packet:return
+                raw={"schema":_IFC_GRAPH_SCHEMA,"source_sha256":source_sha,
+                     "chunk":len(records),"use":"LITERAL_SOURCE_REVIEW_ONLY","records":packet}
+                encoded=_ifc_graph_canonical(raw).encode("utf-8")
+                if len(encoded)>_IFC_GRAPH_CHUNK_BYTES or total+len(encoded)>_IFC_GRAPH_BYTES:
+                    raise ValueError("IFC source graph storage budget exceeded")
+                total+=len(encoded)
+                records.append({"type":"ifc_source_graph_chunk","data":{"raw":raw,"chunk_sha256":hashlib.sha256(encoded).hexdigest()},
+                                "provenance":{"entity":"IFC_STEP_SOURCE_GRAPH"}})
+                packet=[];packet_size=0
+            quoted=binary=comment=False
+            active=None;start=None;refs=[];header_end=None
+            for token in _GRAPH_TOKEN.finditer(source):
+                spelling=token.group(0)
+                if comment:
+                    if spelling==b"*/":comment=False
+                    continue
+                if quoted:
+                    if spelling==b"'":quoted=False
+                    continue
+                if binary:
+                    if spelling==b'"':binary=False
+                    continue
+                if spelling==b"/*":comment=True
+                elif spelling==b"'":quoted=True
+                elif spelling==b'"':binary=True
+                elif token.group(1) is not None:
+                    n=int(token.group(1))
+                    if token.group(2):
+                        if active is not None or n in found or n not in entities:
+                            raise ValueError("STEP source/reader entity identity differs")
+                        active=n;start=token.start();refs=[]
+                        if header_end is None:header_end=start
+                    elif active is not None:
+                        refs.append(n)
+                elif spelling==b";" and active is not None:
+                    end=token.end()
+                    if end-start>_IFC_GRAPH_CHUNK_BYTES:raise ValueError("STEP source statement exceeds graph limit")
+                    native=source[start:end]
+                    match=_GRAPH_CLASS.match(native)
+                    entity=entities[active]
+                    if not match or match.group(1).decode("ascii").upper()!=entity.is_a().upper():
+                        raise ValueError("STEP source/reader entity class differs")
+                    if any(n not in entities for n in refs):
+                        raise ValueError("Unresolved authored STEP reference")
+                    encoding="utf-8"
+                    try:text=native.decode(encoding)
+                    except UnicodeDecodeError:encoding="latin-1";text=native.decode(encoding)
+                    attributes=[{"name":entity.attribute_name(i),"value":encode(v)} for i,v in enumerate(entity)]
+                    def typed_refs(v):
+                        if isinstance(v,list):
+                            for item in v:yield from typed_refs(item)
+                        elif isinstance(v,dict):
+                            if "step_ref" in v:yield v["step_ref"]
+                            else:
+                                for item in v.values():yield from typed_refs(item)
+                    if list(typed_refs(attributes))!=refs:
+                        raise ValueError("Typed forward reference sequence differs from authored source")
+                    row={"step_id":active,"entity_type":entity.is_a(),"byte_start":start,"byte_end":end,
+                         "statement":text,"encoding":encoding,"references":refs,"attributes":attributes}
+                    size=len(_ifc_graph_canonical(row).encode("utf-8"))+1
+                    if len(packet)>=256 or packet_size+size>_IFC_GRAPH_CHUNK_BYTES-1024:flush()
+                    if size>_IFC_GRAPH_CHUNK_BYTES-1024:raise ValueError("IFC source entry exceeds chunk limit")
+                    packet.append(row);packet_size+=size;refs_count+=len(refs);found.add(active);active=None
+            if active is not None or quoted or binary or comment or found!=entities.keys():
+                raise ValueError("Incomplete IFC source graph; reader/source identities differ")
+            flush()
+            if header_end is None or header_end>64*1024:raise ValueError("IFC header extent unavailable or exceeds limit")
+            header_bytes=source[:header_end]
+            header_encoding="utf-8"
+            try:header_text=header_bytes.decode(header_encoding)
+            except UnicodeDecodeError:header_encoding="latin-1";header_text=header_bytes.decode(header_encoding)
+            header={"byte_start":0,"byte_end":header_end,"encoding":header_encoding,"raw_prefix":header_text,
+                    "sha256":hashlib.sha256(header_bytes).hexdigest(),
+                    "authored_fields":{kind:getattr(model.header,kind).get_info() for kind in ("file_description","file_name","file_schema")}}
+    return records,{"schema":_IFC_GRAPH_SCHEMA,"status":"LITERAL_SOURCE_GRAPH_RETAINED",
+                    "source_sha256":source_sha,"entities":len(found),"references":refs_count,
+                    "chunks":len(records),"encoded_bytes":total,"use":"SOURCE_REVIEW_ONLY","header":header}
+
+
 def _ifc_os_isolation_required():
     return os.name=="nt"
 
@@ -523,8 +658,17 @@ class IFCExtractor(BaseExtractor):
                 })
 
             _bind_exact_step_evidence(file_path, records)
+            metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED"}
+            try:
+                graph,manifest=_authored_step_graph(file_path,f)
+                if len(records)+len(graph)>100_000:raise ValueError("IFC total record budget")
+                records.extend(graph)
+                metadata["ifc_authored_source_graph"]=manifest
+            except (ValueError,TypeError,AttributeError,RuntimeError,OSError,OverflowError) as exc:
+                reason="IFC authored source graph held: "+str(exc)[:220]
+                metadata.update(partial=True,ifc_authored_source_graph={"status":"HOLD","reason":reason},coverage_holds=[reason])
             diagnostics.append(f"Successfully parsed {len(records)} Engineering-Scale IFC entities.")
-            return ExtractionResult(records=records, diagnostics=diagnostics, metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED"},success=True)
+            return ExtractionResult(records=records, diagnostics=diagnostics, metadata=metadata,success=True)
             
         except ImportError as e:
             diagnostic = (

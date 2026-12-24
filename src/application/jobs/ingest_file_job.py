@@ -185,7 +185,14 @@ class IngestFileJob(Job):
                 json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
                 json.loads(prior[1] or "{}").get("native_inventory_version",0)<2 and
                 find_spec("ezdgn") is not None)
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not needs_reindex:
+            # Offer a one-time source-only backfill for earlier IFC intake
+            # whose authored graph was never attempted. A recorded graph HOLD
+            # is not retried automatically, and accepted graph is untouched.
+            retry_ifc_graph=bool(prior and prior[0] in ("SUCCESS","PARTIAL")
+                and os.path.splitext(filename)[1].lower()==".ifc"
+                and "ifc_authored_source_graph" not in json.loads(prior[1] or "{}")
+                and not db.execute("SELECT 1 FROM native_reader_records WHERE file_version_id=? AND record_type='ifc_source_graph_chunk' LIMIT 1",(version_id,)).fetchone())
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

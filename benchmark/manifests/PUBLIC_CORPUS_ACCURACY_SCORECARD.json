@@ -4206,8 +4206,8 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 194,
-        "distinct_bytes": 192,
+        "distinct_restored_suffix_sha_receipts": 195,
+        "distinct_bytes": 193,
         "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
@@ -4606,7 +4606,8 @@
             "sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
             "file": "cert-hvac-ifc4x3.ifc",
             "receipts": [
-              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+              "authored_ifc_graph_ev288"
             ]
           },
           {
@@ -4638,7 +4639,8 @@
             "sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
             "file": "cert-struct-ifc4.ifc",
             "receipts": [
-              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+              "authored_ifc_graph_ev288"
             ]
           },
           {
@@ -4646,7 +4648,8 @@
             "sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
             "file": "cert-hvac-ifc2x3.ifc",
             "receipts": [
-              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+              "authored_ifc_graph_ev288"
             ]
           },
           {
@@ -5912,6 +5915,14 @@
             "file": "plant-shutdown.xml",
             "receipts": [
               "whole_programme_ev287"
+            ]
+          },
+          {
+            "extension": ".ifc",
+            "sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+            "file": "VillaSavoye_Revit.ifc",
+            "receipts": [
+              "authored_ifc_graph_ev288"
             ]
           }
         ],
@@ -71462,7 +71473,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "Stage 1 corrected literal-data acceptance target owner confirmed at 22:32 KSA. Whole MPP and direct MSPDI baseline EV287; use existing evidence on A15 XER, A13 IFC and structured/office sources; complete unresolved required engineering literal categories without treating derived values as source-completeness failures. Shared drawing OCR/vector gaps remain priority. Then project facts/interpretation and deterministic methodology as separate stages, original eight pre-build gate unchanged.",
+        "current_focus": "Stage 1 literal engineering-source coverage A13 IFC whole-source graph corrected across three schema families; A15 XER full literal proof reused. Next consolidated written/structured/Office families: assess existing complete benchmark receipts against exact authored content, fix common parsing omissions (e.g. XLSM array-formula dependency if still open), do not rerun accepted literal categories. Drawing OCR/native PDF/DGN/DWG/RVT remains priority shared engineering gaps. Separate interpretation/project facts and calculation downstream, eight pre-build gates unchanged.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -102085,6 +102096,981 @@
             "helper_source_sha256": "04413b99041de113ea9a797a0ab11f73a3e97a7363ff5a5a5492f760a3080696",
             "helper_class_sha256": "d49142f1dfd7409e02e3a90d5a19946a0c599627c12d876636509f7da3a38b6f",
             "runtime": "Local JDK21 compiler module source/target17, 25 exact pinned Maven jar matches packaging/native-reader-distribution-inputs.json, app-owned local MPXJ16.11.0, no installer. Existing native source adapter checks, direct oracle prior to actual intake, independently restored project records."
+          }
+        },
+        "authored_ifc_graph_ev288": {
+          "status": "OPEN_FINAL_HOLDOUT; genuine shared source data retention gap corrected. Actual four known-development IFC2X3/4/4X3 sources checked end-to-end and independently restored. No formal qualification of interpretation/calculated quantity/Windows packaged version or unseen holdout.",
+          "source_batch": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "development",
+            "frozen_at_utc": "2026-12-24T19:43:35.085623+00:00",
+            "inputs": [
+              {
+                "file": "VillaSavoye_Revit.ifc",
+                "sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+                "bytes": 1796858,
+                "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye_Revit.ifc",
+                "publisher": "Strategie Digitali author IFC4 Revit2026 export",
+                "source_family": "Villa Savoye Revit author model, known development source",
+                "producer_version": "Autodesk Revit 26.5 IFC4",
+                "language": "English",
+                "complexity": "Full building, curves, openings, materials, properties and authored quantities",
+                "class_id": "A13",
+                "slot": 1,
+                "oracle_file": "VillaSavoye_Revit.ifc.oracle.json",
+                "oracle_sha256": "efb6e61e2a8de7ca0ecf460ebed15ee2a25be39361d6123b86d4b034f5c73d2b",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen."
+              }
+            ]
+          },
+          "cross_schema_batch": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "development",
+            "frozen_at_utc": "2026-12-24T19:47:47.780414+00:00",
+            "inputs": [
+              {
+                "file": "cert-hvac-ifc2x3.ifc",
+                "sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+                "bytes": 69893,
+                "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%202.3.0.1%20%28IFC%202x3%20TC1%29/Simple-Scene/Building-Hvac.ifc",
+                "publisher": "buildingSMART Certification datasets",
+                "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                "producer_version": "IFC2X3/4/4X3 certification source",
+                "language": "English",
+                "complexity": "MEP or structural model, author source, native literal graph",
+                "class_id": "A13",
+                "slot": 1,
+                "oracle_file": "cert-hvac-ifc2x3.ifc.oracle.json",
+                "oracle_sha256": "90304c0bcaf9759b6d07a7ffab615fe34d142674d92dbd10c811d1c7fec7815b",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen."
+              },
+              {
+                "file": "cert-struct-ifc4.ifc",
+                "sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+                "bytes": 185185,
+                "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.0.2.1%20%28IFC%204%20ADD2%20TC1%29/Simple-Scene/Building-Structural.ifc",
+                "publisher": "buildingSMART Certification datasets",
+                "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                "producer_version": "IFC2X3/4/4X3 certification source",
+                "language": "English",
+                "complexity": "MEP or structural model, author source, native literal graph",
+                "class_id": "A13",
+                "slot": 1,
+                "oracle_file": "cert-struct-ifc4.ifc.oracle.json",
+                "oracle_sha256": "8c5da5e4c5511a93b061bea8598667f2c3793ee97518932e1f57010d9a8bd1b8",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen."
+              },
+              {
+                "file": "cert-hvac-ifc4x3.ifc",
+                "sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+                "bytes": 111304,
+                "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.3.2.0%20%28IFC%204.3%20ADD2%29/Simple-Scene/Building-Hvac.ifc",
+                "publisher": "buildingSMART Certification datasets",
+                "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                "producer_version": "IFC2X3/4/4X3 certification source",
+                "language": "English",
+                "complexity": "MEP or structural model, author source, native literal graph",
+                "class_id": "A13",
+                "slot": 1,
+                "oracle_file": "cert-hvac-ifc4x3.ifc.oracle.json",
+                "oracle_sha256": "842fccf88ba6d2ea694238ca9b896fb13858d8751b040327369ce973705d019b",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen."
+              }
+            ]
+          },
+          "whole_building_result": {
+            "source_sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+            "oracle_sha256": "efb6e61e2a8de7ca0ecf460ebed15ee2a25be39361d6123b86d4b034f5c73d2b",
+            "after_operation": {
+              "file": "VillaSavoye_Revit.ifc",
+              "extension": ".ifc",
+              "expected_sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+              "benchmark_accuracy": null,
+              "extractor": "ifc-extractor-v1",
+              "extraction_status": "SUCCESS",
+              "raw_record_count": 1192,
+              "persisted_counts": {
+                "native_reader_records": 137,
+                "ifc_elements": 318,
+                "ifc_spatial_structure": 7,
+                "ifc_projects": 1
+              },
+              "required_data_presence": true,
+              "observations": {
+                "nonempty_source_text_records": 0,
+                "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+              },
+              "holds": {},
+              "failed_jobs": [],
+              "archive_exact": true,
+              "independent_restore_exact": true,
+              "operation": "READ_REQUIRED_DATA_PRESENT",
+              "seconds": 3.47,
+              "qualification_freeze": {
+                "batch_sha256": "f2925630c706609f750a6b2e616be0c093537ddcb8befe8695adcb70d4d93245",
+                "purpose": "development",
+                "class_id": "A13",
+                "slot": 1,
+                "source_family": "Villa Savoye Revit author model, known development source",
+                "oracle_sha256": "efb6e61e2a8de7ca0ecf460ebed15ee2a25be39361d6123b86d4b034f5c73d2b",
+                "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+              }
+            },
+            "before_operation": {
+              "file": "VillaSavoye_Revit.ifc",
+              "extension": ".ifc",
+              "expected_sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+              "benchmark_accuracy": null,
+              "extractor": "ifc-extractor-v1",
+              "extraction_status": "SUCCESS",
+              "raw_record_count": 1055,
+              "persisted_counts": {
+                "ifc_elements": 318,
+                "ifc_spatial_structure": 7,
+                "ifc_projects": 1
+              },
+              "required_data_presence": true,
+              "observations": {
+                "nonempty_source_text_records": 0,
+                "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+              },
+              "holds": {},
+              "failed_jobs": [],
+              "archive_exact": true,
+              "independent_restore_exact": true,
+              "operation": "READ_REQUIRED_DATA_PRESENT",
+              "seconds": 0.81,
+              "qualification_freeze": {
+                "batch_sha256": "f2925630c706609f750a6b2e616be0c093537ddcb8befe8695adcb70d4d93245",
+                "purpose": "development",
+                "class_id": "A13",
+                "slot": 1,
+                "source_family": "Villa Savoye Revit author model, known development source",
+                "oracle_sha256": "efb6e61e2a8de7ca0ecf460ebed15ee2a25be39361d6123b86d4b034f5c73d2b",
+                "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+              }
+            },
+            "source_graph": {
+              "schema": "ifc-authored-step-graph/v1",
+              "status": "LITERAL_SOURCE_GRAPH_RETAINED",
+              "source_sha256": "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+              "entities": 34871,
+              "references": 56557,
+              "chunks": 137,
+              "encoded_bytes": 11921389,
+              "use": "SOURCE_REVIEW_ONLY",
+              "header": {
+                "byte_start": 0,
+                "byte_end": 482,
+                "encoding": "utf-8",
+                "raw_prefix": "ISO-10303-21;\r\nHEADER;\r\nFILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]','RevitIdentifiers [ContentGUID: 34179316-5153-4cb1-a206-1bef5dce02d2, VersionGUID: 9490a58a-fdaf-4c25-a3f7-8d0d6d7af24c, NumberOfSaves: 5]','CoordinateReference [CoordinateBase: Shared Coordinates]'),'2;1');\r\nFILE_NAME('VillaSavoye_MCP_Revit.ifc','2026-10-27T14:54:41+01:00',(''),(''),'ODA SDAI 25.12','Autodesk - Revit 26.5.0.55 (ENG) - 26.5.0.55','');\r\nFILE_SCHEMA(('IFC4'));\r\nENDSEC;\r\n\r\nDATA;\r\n",
+                "sha256": "9d5d7267f406c004c770b8145f72572f15fd3eae1d0a819bc96c95642dab4061",
+                "authored_fields": {
+                  "file_description": {
+                    "id": 0,
+                    "type": "file_description",
+                    "description": [
+                      "ViewDefinition [DesignTransferView_V1.0]",
+                      "RevitIdentifiers [ContentGUID: 34179316-5153-4cb1-a206-1bef5dce02d2, VersionGUID: 9490a58a-fdaf-4c25-a3f7-8d0d6d7af24c, NumberOfSaves: 5]",
+                      "CoordinateReference [CoordinateBase: Shared Coordinates]"
+                    ],
+                    "implementation_level": "2;1"
+                  },
+                  "file_name": {
+                    "id": 0,
+                    "type": "file_name",
+                    "name": "VillaSavoye_MCP_Revit.ifc",
+                    "time_stamp": "2026-10-27T14:54:41+01:00",
+                    "author": [
+                      ""
+                    ],
+                    "organization": [
+                      ""
+                    ],
+                    "preprocessor_version": "ODA SDAI 25.12",
+                    "originating_system": "Autodesk - Revit 26.5.0.55 (ENG) - 26.5.0.55",
+                    "authorization": ""
+                  },
+                  "file_schema": {
+                    "id": 0,
+                    "type": "file_schema",
+                    "schema_identifiers": [
+                      "IFC4"
+                    ]
+                  }
+                },
+                "raw_prefix_sha256": "9d5d7267f406c004c770b8145f72572f15fd3eae1d0a819bc96c95642dab4061"
+              }
+            },
+            "complete_exact_source_categories": {
+              "authored_geometry_placement": {
+                "expected": 26753,
+                "observed": 26753,
+                "correct": 26753,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 42954,
+                "retained_reference_occurrences": 42954
+              },
+              "authored_quantities": {
+                "expected": 1708,
+                "observed": 1708,
+                "correct": 1708,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 1708,
+                "retained_reference_occurrences": 1708
+              },
+              "authored_relationships": {
+                "expected": 1241,
+                "observed": 1241,
+                "correct": 1241,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 4313,
+                "retained_reference_occurrences": 4313
+              },
+              "materials": {
+                "expected": 245,
+                "observed": 245,
+                "correct": 245,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 326,
+                "retained_reference_occurrences": 326
+              },
+              "model_identities": {
+                "expected": 319,
+                "observed": 319,
+                "correct": 319,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 993,
+                "retained_reference_occurrences": 993
+              },
+              "other_source_records": {
+                "expected": 3705,
+                "observed": 3705,
+                "correct": 3705,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 4422,
+                "retained_reference_occurrences": 4422
+              },
+              "properties": {
+                "expected": 889,
+                "observed": 889,
+                "correct": 889,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 1830,
+                "retained_reference_occurrences": 1830
+              },
+              "units": {
+                "expected": 11,
+                "observed": 11,
+                "correct": 11,
+                "recall_pct": 100.0,
+                "precision_pct": 100.0,
+                "source_reference_occurrences": 11,
+                "retained_reference_occurrences": 11
+              }
+            },
+            "typed_forward_attribute_diagnostics": {
+              "other_source_records": {
+                "expected": 8022,
+                "correct": 8022
+              },
+              "units": {
+                "expected": 38,
+                "correct": 38
+              },
+              "authored_geometry_placement": {
+                "expected": 66017,
+                "correct": 66017
+              },
+              "model_identities": {
+                "expected": 3064,
+                "correct": 3064
+              },
+              "properties": {
+                "expected": 4207,
+                "correct": 4207
+              },
+              "authored_relationships": {
+                "expected": 7521,
+                "correct": 7521
+              },
+              "authored_quantities": {
+                "expected": 8844,
+                "correct": 8844
+              },
+              "materials": {
+                "expected": 1118,
+                "correct": 1118
+              }
+            },
+            "typed_differences_examples": [],
+            "typed_holds_examples": [],
+            "typed_differences_count": 0,
+            "typed_holds_count": 0,
+            "typed_prior_projection_parity": {
+              "ifc_elements": {
+                "count": 318,
+                "equal": true
+              },
+              "ifc_projects": {
+                "count": 1,
+                "equal": true
+              },
+              "ifc_spatial_structure": {
+                "count": 7,
+                "equal": true
+              }
+            },
+            "restored_exact_graph": true,
+            "header_exact": true,
+            "relationship_class_counts": {
+              "IFCRELDEFINESBYPROPERTIES": 934,
+              "IFCRELVOIDSELEMENT": 35,
+              "IFCRELAGGREGATES": 14,
+              "IFCRELCONTAINEDINSPATIALSTRUCTURE": 5,
+              "IFCRELASSOCIATESMATERIAL": 101,
+              "IFCRELDEFINESBYTYPE": 109,
+              "IFCRELCONNECTSPATHELEMENTS": 15,
+              "IFCRELFILLSELEMENT": 28
+            },
+            "typed_forward_attribute_comparison_scope": "Independent positional literal parsing: decoded references, strings, flags, typed values, nested aggregates; numeric comparison by exact integer or source decimal converted to parser IEEE binary64. Full decimal lexemes retained independently; typed null marker may collapse $ and *, raw distinguishes. Complete source graph is native extraction only, not semantic engineering interpretation or calculated geometry."
+          },
+          "cross_schema_results": [
+            {
+              "source_sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+              "oracle_sha256": "90304c0bcaf9759b6d07a7ffab615fe34d142674d92dbd10c811d1c7fec7815b",
+              "after_operation": {
+                "file": "cert-hvac-ifc2x3.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 41,
+                "persisted_counts": {
+                  "native_reader_records": 7,
+                  "ifc_elements": 9,
+                  "ifc_spatial_structure": 3,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 0.4,
+                "qualification_freeze": {
+                  "batch_sha256": "5aae6ac2d4c72543d764ff69b6e50a3c3f0de8208f650f4b88233ac77d58829e",
+                  "purpose": "development",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                  "oracle_sha256": "90304c0bcaf9759b6d07a7ffab615fe34d142674d92dbd10c811d1c7fec7815b",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "source_graph": {
+                "schema": "ifc-authored-step-graph/v1",
+                "status": "LITERAL_SOURCE_GRAPH_RETAINED",
+                "source_sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+                "entities": 1625,
+                "references": 2787,
+                "chunks": 7,
+                "encoded_bytes": 457672,
+                "use": "SOURCE_REVIEW_ONLY",
+                "header": {
+                  "byte_start": 0,
+                  "byte_end": 299,
+                  "encoding": "utf-8",
+                  "raw_prefix": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');\nFILE_NAME('Building-Hvac.ifc','2026-06-23T11:53:12',(''),(''),'Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)','BIM_Tools - Sketchup_IFC_manager - 5.6.0','None');\nFILE_SCHEMA(('IFC2X3'));\nENDSEC;\nDATA;\n",
+                  "sha256": "d0d809313cc99941776df9ed98dd51358e49eca423cb395b39384c0dbb382191",
+                  "authored_fields": {
+                    "file_description": {
+                      "id": 0,
+                      "type": "file_description",
+                      "description": [
+                        "ViewDefinition [CoordinationView_V2.0]"
+                      ],
+                      "implementation_level": "2;1"
+                    },
+                    "file_name": {
+                      "id": 0,
+                      "type": "file_name",
+                      "name": "Building-Hvac.ifc",
+                      "time_stamp": "2026-06-23T11:53:12",
+                      "author": [
+                        ""
+                      ],
+                      "organization": [
+                        ""
+                      ],
+                      "preprocessor_version": "Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)",
+                      "originating_system": "BIM_Tools - Sketchup_IFC_manager - 5.6.0",
+                      "authorization": "None"
+                    },
+                    "file_schema": {
+                      "id": 0,
+                      "type": "file_schema",
+                      "schema_identifiers": [
+                        "IFC2X3"
+                      ]
+                    }
+                  },
+                  "raw_prefix_sha256": "d0d809313cc99941776df9ed98dd51358e49eca423cb395b39384c0dbb382191"
+                }
+              },
+              "complete_exact_source_categories": {
+                "authored_geometry_placement": {
+                  "expected": 1547,
+                  "observed": 1547,
+                  "correct": 1547,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 2650,
+                  "retained_reference_occurrences": 2650
+                },
+                "authored_relationships": {
+                  "expected": 19,
+                  "observed": 19,
+                  "correct": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 63,
+                  "retained_reference_occurrences": 63
+                },
+                "materials": {
+                  "expected": 6,
+                  "observed": 6,
+                  "correct": 6,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 0,
+                  "retained_reference_occurrences": 0
+                },
+                "model_identities": {
+                  "expected": 4,
+                  "observed": 4,
+                  "correct": 4,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 9,
+                  "retained_reference_occurrences": 9
+                },
+                "other_source_records": {
+                  "expected": 45,
+                  "observed": 45,
+                  "correct": 45,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 62,
+                  "retained_reference_occurrences": 62
+                },
+                "units": {
+                  "expected": 4,
+                  "observed": 4,
+                  "correct": 4,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 3,
+                  "retained_reference_occurrences": 3
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 234,
+                  "correct": 234
+                },
+                "authored_geometry_placement": {
+                  "expected": 1955,
+                  "correct": 1955
+                },
+                "model_identities": {
+                  "expected": 45,
+                  "correct": 45
+                },
+                "units": {
+                  "expected": 13,
+                  "correct": 13
+                },
+                "authored_relationships": {
+                  "expected": 115,
+                  "correct": 115
+                },
+                "materials": {
+                  "expected": 6,
+                  "correct": 6
+                }
+              },
+              "typed_differences_examples": [],
+              "typed_holds_examples": [],
+              "typed_differences_count": 0,
+              "typed_holds_count": 0,
+              "typed_prior_projection_parity": {},
+              "restored_exact_graph": true,
+              "header_exact": true,
+              "relationship_class_counts": {
+                "IFCRELAGGREGATES": 3,
+                "IFCRELASSOCIATESCLASSIFICATION": 1,
+                "IFCRELDEFINESBYTYPE": 6,
+                "IFCRELASSOCIATESMATERIAL": 6,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 2,
+                "IFCRELASSIGNSTOGROUP": 1
+              },
+              "typed_forward_attribute_comparison_scope": "Independent positional literal parsing: decoded references, strings, flags, typed values, nested aggregates; numeric comparison by exact integer or source decimal converted to parser IEEE binary64. Full decimal lexemes retained independently; typed null marker may collapse $ and *, raw distinguishes. Complete source graph is native extraction only, not semantic engineering interpretation or calculated geometry."
+            },
+            {
+              "source_sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+              "oracle_sha256": "842fccf88ba6d2ea694238ca9b896fb13858d8751b040327369ce973705d019b",
+              "after_operation": {
+                "file": "cert-hvac-ifc4x3.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 37,
+                "persisted_counts": {
+                  "native_reader_records": 1,
+                  "ifc_elements": 10,
+                  "ifc_spatial_structure": 4,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 0.19,
+                "qualification_freeze": {
+                  "batch_sha256": "5aae6ac2d4c72543d764ff69b6e50a3c3f0de8208f650f4b88233ac77d58829e",
+                  "purpose": "development",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                  "oracle_sha256": "842fccf88ba6d2ea694238ca9b896fb13858d8751b040327369ce973705d019b",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "source_graph": {
+                "schema": "ifc-authored-step-graph/v1",
+                "status": "LITERAL_SOURCE_GRAPH_RETAINED",
+                "source_sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+                "entities": 152,
+                "references": 208,
+                "chunks": 1,
+                "encoded_bytes": 270294,
+                "use": "SOURCE_REVIEW_ONLY",
+                "header": {
+                  "byte_start": 0,
+                  "byte_end": 296,
+                  "encoding": "utf-8",
+                  "raw_prefix": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');\nFILE_NAME('Building-Hvac.ifc','2026-06-23T11:54:07',(''),(''),'Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)','BIM_Tools - Sketchup_IFC_manager - 5.6.0','None');\nFILE_SCHEMA(('IFC4X3_ADD2'));\nENDSEC;\nDATA;\n",
+                  "sha256": "419d6f5d30c6ef175d84967aac6059a4b7c4dd8e7215d0f1fe90d78d835d78a3",
+                  "authored_fields": {
+                    "file_description": {
+                      "id": 0,
+                      "type": "file_description",
+                      "description": [
+                        "ViewDefinition [ReferenceView]"
+                      ],
+                      "implementation_level": "2;1"
+                    },
+                    "file_name": {
+                      "id": 0,
+                      "type": "file_name",
+                      "name": "Building-Hvac.ifc",
+                      "time_stamp": "2026-06-23T11:54:07",
+                      "author": [
+                        ""
+                      ],
+                      "organization": [
+                        ""
+                      ],
+                      "preprocessor_version": "Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)",
+                      "originating_system": "BIM_Tools - Sketchup_IFC_manager - 5.6.0",
+                      "authorization": "None"
+                    },
+                    "file_schema": {
+                      "id": 0,
+                      "type": "file_schema",
+                      "schema_identifiers": [
+                        "IFC4X3_ADD2"
+                      ]
+                    }
+                  },
+                  "raw_prefix_sha256": "419d6f5d30c6ef175d84967aac6059a4b7c4dd8e7215d0f1fe90d78d835d78a3"
+                }
+              },
+              "complete_exact_source_categories": {
+                "authored_geometry_placement": {
+                  "expected": 80,
+                  "observed": 80,
+                  "correct": 80,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 79,
+                  "retained_reference_occurrences": 79
+                },
+                "authored_relationships": {
+                  "expected": 21,
+                  "observed": 21,
+                  "correct": 21,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 68,
+                  "retained_reference_occurrences": 68
+                },
+                "materials": {
+                  "expected": 6,
+                  "observed": 6,
+                  "correct": 6,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 0,
+                  "retained_reference_occurrences": 0
+                },
+                "model_identities": {
+                  "expected": 5,
+                  "observed": 5,
+                  "correct": 5,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 11,
+                  "retained_reference_occurrences": 11
+                },
+                "other_source_records": {
+                  "expected": 35,
+                  "observed": 35,
+                  "correct": 35,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 47,
+                  "retained_reference_occurrences": 47
+                },
+                "units": {
+                  "expected": 5,
+                  "observed": 5,
+                  "correct": 5,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 3,
+                  "retained_reference_occurrences": 3
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 233,
+                  "correct": 233
+                },
+                "authored_geometry_placement": {
+                  "expected": 210,
+                  "correct": 210
+                },
+                "model_identities": {
+                  "expected": 59,
+                  "correct": 59
+                },
+                "units": {
+                  "expected": 17,
+                  "correct": 17
+                },
+                "authored_relationships": {
+                  "expected": 127,
+                  "correct": 127
+                },
+                "materials": {
+                  "expected": 18,
+                  "correct": 18
+                }
+              },
+              "typed_differences_examples": [],
+              "typed_holds_examples": [],
+              "typed_differences_count": 0,
+              "typed_holds_count": 0,
+              "typed_prior_projection_parity": {},
+              "restored_exact_graph": true,
+              "header_exact": true,
+              "relationship_class_counts": {
+                "IFCRELAGGREGATES": 4,
+                "IFCRELASSOCIATESCLASSIFICATION": 1,
+                "IFCRELDEFINESBYTYPE": 6,
+                "IFCRELASSOCIATESMATERIAL": 6,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 3,
+                "IFCRELASSIGNSTOGROUP": 1
+              },
+              "typed_forward_attribute_comparison_scope": "Independent positional literal parsing: decoded references, strings, flags, typed values, nested aggregates; numeric comparison by exact integer or source decimal converted to parser IEEE binary64. Full decimal lexemes retained independently; typed null marker may collapse $ and *, raw distinguishes. Complete source graph is native extraction only, not semantic engineering interpretation or calculated geometry."
+            },
+            {
+              "source_sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+              "oracle_sha256": "8c5da5e4c5511a93b061bea8598667f2c3793ee97518932e1f57010d9a8bd1b8",
+              "after_operation": {
+                "file": "cert-struct-ifc4.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 49,
+                "persisted_counts": {
+                  "native_reader_records": 2,
+                  "ifc_elements": 21,
+                  "ifc_spatial_structure": 4,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 0.29,
+                "qualification_freeze": {
+                  "batch_sha256": "5aae6ac2d4c72543d764ff69b6e50a3c3f0de8208f650f4b88233ac77d58829e",
+                  "purpose": "development",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "buildingSMART certification simple-scene, schema variants, known development",
+                  "oracle_sha256": "8c5da5e4c5511a93b061bea8598667f2c3793ee97518932e1f57010d9a8bd1b8",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "source_graph": {
+                "schema": "ifc-authored-step-graph/v1",
+                "status": "LITERAL_SOURCE_GRAPH_RETAINED",
+                "source_sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+                "entities": 339,
+                "references": 482,
+                "chunks": 2,
+                "encoded_bytes": 470475,
+                "use": "SOURCE_REVIEW_ONLY",
+                "header": {
+                  "byte_start": 0,
+                  "byte_end": 300,
+                  "encoding": "utf-8",
+                  "raw_prefix": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');\nFILE_NAME('Building-Structural.ifc','2026-06-23T11:53:44',(''),(''),'Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)','BIM_Tools - Sketchup_IFC_manager - 5.6.0','None');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n",
+                  "sha256": "d7a107bdb7962e66b19f275a94d55b606e9af5be828c6e965497ac97d570674a",
+                  "authored_fields": {
+                    "file_description": {
+                      "id": 0,
+                      "type": "file_description",
+                      "description": [
+                        "ViewDefinition [ReferenceView_V1.2]"
+                      ],
+                      "implementation_level": "2;1"
+                    },
+                    "file_name": {
+                      "id": 0,
+                      "type": "file_name",
+                      "name": "Building-Structural.ifc",
+                      "time_stamp": "2026-06-23T11:53:44",
+                      "author": [
+                        ""
+                      ],
+                      "organization": [
+                        ""
+                      ],
+                      "preprocessor_version": "Sketchup-IFC-manager 5.6.0 / SketchUp 2026 (26.2.242)",
+                      "originating_system": "BIM_Tools - Sketchup_IFC_manager - 5.6.0",
+                      "authorization": "None"
+                    },
+                    "file_schema": {
+                      "id": 0,
+                      "type": "file_schema",
+                      "schema_identifiers": [
+                        "IFC4"
+                      ]
+                    }
+                  },
+                  "raw_prefix_sha256": "d7a107bdb7962e66b19f275a94d55b606e9af5be828c6e965497ac97d570674a"
+                }
+              },
+              "complete_exact_source_categories": {
+                "authored_geometry_placement": {
+                  "expected": 181,
+                  "observed": 181,
+                  "correct": 181,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 181,
+                  "retained_reference_occurrences": 181
+                },
+                "authored_quantities": {
+                  "expected": 44,
+                  "observed": 44,
+                  "correct": 44,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 44,
+                  "retained_reference_occurrences": 44
+                },
+                "authored_relationships": {
+                  "expected": 36,
+                  "observed": 36,
+                  "correct": 36,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 137,
+                  "retained_reference_occurrences": 137
+                },
+                "materials": {
+                  "expected": 6,
+                  "observed": 6,
+                  "correct": 6,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 0,
+                  "retained_reference_occurrences": 0
+                },
+                "model_identities": {
+                  "expected": 9,
+                  "observed": 9,
+                  "correct": 9,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 23,
+                  "retained_reference_occurrences": 23
+                },
+                "other_source_records": {
+                  "expected": 58,
+                  "observed": 58,
+                  "correct": 58,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 94,
+                  "retained_reference_occurrences": 94
+                },
+                "units": {
+                  "expected": 5,
+                  "observed": 5,
+                  "correct": 5,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 3,
+                  "retained_reference_occurrences": 3
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 376,
+                  "correct": 376
+                },
+                "authored_geometry_placement": {
+                  "expected": 448,
+                  "correct": 448
+                },
+                "model_identities": {
+                  "expected": 95,
+                  "correct": 95
+                },
+                "units": {
+                  "expected": 17,
+                  "correct": 17
+                },
+                "authored_relationships": {
+                  "expected": 216,
+                  "correct": 216
+                },
+                "materials": {
+                  "expected": 18,
+                  "correct": 18
+                },
+                "authored_quantities": {
+                  "expected": 230,
+                  "correct": 230
+                }
+              },
+              "typed_differences_examples": [],
+              "typed_holds_examples": [],
+              "typed_differences_count": 0,
+              "typed_holds_count": 0,
+              "typed_prior_projection_parity": {},
+              "restored_exact_graph": true,
+              "header_exact": true,
+              "relationship_class_counts": {
+                "IFCRELAGGREGATES": 5,
+                "IFCRELASSOCIATESCLASSIFICATION": 1,
+                "IFCRELDEFINESBYTYPE": 11,
+                "IFCRELASSOCIATESMATERIAL": 6,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 3,
+                "IFCRELDEFINESBYPROPERTIES": 10
+              },
+              "typed_forward_attribute_comparison_scope": "Independent positional literal parsing: decoded references, strings, flags, typed values, nested aggregates; numeric comparison by exact integer or source decimal converted to parser IEEE binary64. Full decimal lexemes retained independently; typed null marker may collapse $ and *, raw distinguishes. Complete source graph is native extraction only, not semantic engineering interpretation or calculated geometry."
+            }
+          ],
+          "exact_decimal_vs_typed_binary64_diagnostic": {
+            "exact_decimal_forward_attribute_differences": 5992,
+            "example": [
+              "50",
+              "Coordinates",
+              "(-870.64477431041996,-2577.716274838157)",
+              [
+                -870.64477431042,
+                -2577.716274838157
+              ]
+            ],
+            "explanation": "Source exact decimal lexeme retained, parser binary64 numeric view correctly matches source converted to double. Never use typed projection as exact decimal authority. Independent raw statement/offset/hash/refs all exact."
+          },
+          "prior_XER_EV256_reuse": {
+            "receipt": "XER_PROJECTION_EV256_RESULT.json",
+            "whole_sources": 6,
+            "raw_rows": [
+              579,
+              579
+            ],
+            "literal_fields": [
+              11134,
+              11134
+            ],
+            "relations": [
+              123,
+              123
+            ],
+            "status": "Existing literal scoped proof reused without new execution. Final independent holdout pending."
+          },
+          "actual_targeted_change": {
+            "paths": [
+              "src/engine/extractors/ifc_extractor.py",
+              "src/application/jobs/extract_job.py",
+              "src/application/jobs/ingest_file_job.py",
+              "src/tests/test_ifc_authored_source_graph.py"
+            ],
+            "before": "Existing typed product/pset/selected quantities and connectivity projection, original archive; no source graph and native authored material/relationship/geometry references not fully captured with positions. Whole Villa Savoye had 318 projected products, 15 path candidates but remaining native source relations not persisted as exact raw graph.",
+            "after": "All source-local STEP IDs/types, exact statement bytes, positions, authored references and typed forward values, header prefix and fields separately persisted in bounded source review graph chunks. Exact source SHA, chunk receipt digest, count/size validation, foreign key/project/version lineage and independent restore. No inferred geometry/quantities/facts, existing typed product/project/spatial projection byte-equivalent SQL rows. Typed numeric binary64 is convenience projection; literal statement is authority. Graph malformed/unsupported/oversize explicit PARTIAL hold, old IFC version one-time backfill only if graph never attempted, recorded holds and accepted graph not repeated. 19 focused tests passed zero skips, synthetic three schema cases plus actual four prior pub development sources; no EXE/CI."
+          },
+          "reproducibility": {
+            "independent_villa_oracle_script": "import hashlib,re,json,collections,pathlib,datetime\np=pathlib.Path('/tmp/ev288/corpus/VillaSavoye_Revit.ifc');b=p.read_bytes();sha=lambda q:hashlib.sha256(q).hexdigest()\nrows={};offset=0\ndef ref_list(raw):\n    # independent byte-wise quote/comment state, not application token scan\n    refs=[];i=0;quote=None\n    while i<len(raw):\n        a=raw[i:i+1]\n        if quote:\n            if a==quote:\n                if quote==b\"'\" and raw[i:i+2]==b\"''\":i+=2;continue\n                quote=None\n            i+=1;continue\n        if a in (b\"'\",b'\"'):quote=a;i+=1;continue\n        if raw[i:i+2]==b'/*':\n            end=raw.find(b'*/',i+2);assert end>=0;i=end+2;continue\n        if a==b'#':\n            j=i+1\n            while j<len(raw) and 48<=raw[j]<=57:j+=1\n            assert j>i+1;refs.append(int(raw[i+1:j]));i=j;continue\n        i+=1\n    assert quote is None\n    return refs\nfor line in b.splitlines(keepends=True):\n    raw=line.rstrip(b'\\r\\n')\n    m=re.fullmatch(rb'(#(\\d+)\\s*=\\s*(IFC[A-Z0-9_]+)\\s*\\(.*\\);)',raw,re.I)\n    if raw.startswith(b'#'):\n        assert m,raw[:80]\n        step=int(m[2]);assert step not in rows\n        refs=ref_list(raw);assert refs[0]==step\n        rows[step]={'type':m[3].decode().upper(),'start':offset,'end':offset+len(raw),'statement_sha256':sha(raw),'refs':refs[1:]}\n    offset+=len(line)\nassert all(n in rows for r in rows.values() for n in r['refs']);assert len(rows)==len(re.findall(rb'(?m)^#\\d+\\s*=',b))\ndef domain(c):\n    if c.startswith('IFCREL'):return 'authored_relationships'\n    if c.startswith('IFCMATERIAL'):return 'materials'\n    if c.startswith('IFCPROPERTY'):return 'properties'\n    if c.startswith('IFCQUANTITY') or c=='IFCELEMENTQUANTITY':return 'authored_quantities'\n    if c.endswith('UNIT') or c=='IFCUNITASSIGNMENT' or c=='IFCMEASUREWITHUNIT':return 'units'\n    if any(x in c for x in ('PLACEMENT','PROFILEDEF','CARTESIANPOINT','DIRECTION','EXTRUDED','BREP','FACE','POLYLOOP','EDGE','VERTEX','BOOLEAN','SHAPEREPRESENTATION','PRODUCTDEFINITIONSHAPE','CURVE','POLYLINE','AXIS','MAPPEDITEM','REPRESENTATIONMAP','SHELL','CIRCLE','LINE','SOLID','TRANSFORMATION','SURFACE','TRIANGULATED')):return 'authored_geometry_placement'\n    if c in ('IFCTASK','IFCTASKTIME','IFCPROJECT','IFCBUILDING','IFCSITE','IFCBUILDINGSTOREY','IFCSPACE','IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCCOLUMN','IFCMEMBER','IFCOPENINGELEMENT','IFCRAMPFLIGHT','IFCCURTAINWALL','IFCPLATE','IFCRAILING','IFCSTAIRFLIGHT','IFCSTAIR','IFCGRID'):return 'model_identities'\n    return 'other_source_records'\nfor row in rows.values():row['category']=domain(row['type'])\no={'source_sha256':sha(b),'scope':'Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.','rows':rows}\nof=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(o,indent=2)+'\\n')\nbatch={'schema':'serapeum.qualification.batch/v1','purpose':'development','frozen_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inputs':[{'file':p.name,'sha256':sha(b),'bytes':len(b),'source_url':'https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye_Revit.ifc','publisher':'Strategie Digitali author IFC4 Revit2026 export','source_family':'Villa Savoye Revit author model, known development source','producer_version':'Autodesk Revit 26.5 IFC4','language':'English','complexity':'Full building, curves, openings, materials, properties and authored quantities','class_id':'A13','slot':1,'oracle_file':of.name,'oracle_sha256':sha(of.read_bytes()),'oracle_scope':o['scope']}]}\n(p.parent.parent/'batch.json').write_text(json.dumps(batch,indent=2)+'\\n')\nprint('source',len(rows),collections.Counter(r['category'] for r in rows.values()),'refs',sum(len(r['refs']) for r in rows.values()),'oracle',sha(of.read_bytes()))\n",
+            "independent_villa_score_script_binary64": "import pathlib,hashlib,json,sqlite3,collections,re\nfrom decimal import Decimal,InvalidOperation\nfrom tools.benchmark_new_bim_schedule_corpus import tokenize\nb=pathlib.Path('/tmp/ev288')\nsrc=b/'corpus/VillaSavoye_Revit.ifc';oracle=json.loads(src.with_name(src.name+'.oracle.json').read_text()); original=src.read_bytes()\nsha=lambda d:hashlib.sha256(d).hexdigest()\ndef metric(e,o,c):return {'expected':e,'observed':o,'correct':c,'recall_pct':100*c/e if e else None,'precision_pct':100*c/o if o else None}\ndef decode(v):\n    v=v.strip()\n    if v in ('*','$'):return ('null',None)\n    if re.fullmatch(r'#[0-9]+',v):return ('exact',{'step_ref':int(v[1:])})\n    if v.startswith(\"'\") and v.endswith(\"'\"):\n        val=v[1:-1].replace(\"''\",\"'\")\n        if '\\\\' in val:return ('held_string_encoding',None)\n        return ('exact',val)\n    if v.startswith('.') and v.endswith('.'):\n        q=v[1:-1]\n        return ('exact',True if q=='T' else False if q=='F' else q)\n    if v.startswith('(') and v.endswith(')'):\n        vals=tokenize(v[1:-1]) if v[1:-1].strip() else []\n        return ('list',[decode(x) for x in vals])\n    m=re.fullmatch(r'(IFC\\w+)\\((.*)\\)',v,re.I|re.S)\n    if m:return ('typed',(m[1].upper(),decode(m[2])))\n    try:return ('numeric',Decimal(v))\n    except InvalidOperation:return ('held_unsupported',None)\ndef compare(e,o):\n    k,v=e\n    if k.startswith('held'):return None\n    if k=='null':return o is None\n    if k=='exact':return type(o)==type(v) and o==v or (v=='U' and o=='UNKNOWN')\n    if k=='numeric':return (type(o) is int and Decimal(o)==v) or (type(o) is float and float(v)==o)\n    if k=='list':\n        if not isinstance(o,list) or len(o)!=len(v):return False\n        a=[compare(x,y) for x,y in zip(v,o)];return False if False in a else None if None in a else True\n    if k=='typed':\n        if not isinstance(o,dict) or o.get('ifc_value_type','').upper()!=v[0]:return False\n        return compare(v[1],o.get('value'))\ndef project(work):\n    p=next((b/work).glob('project_*_ifc_*'));db=next(p.rglob('*.sqlite3'));return db,p\ndef read(db):\n    c=sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True);assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall();return c\ndb,p=project('after');c=read(db);m=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0]);manifest=m['ifc_authored_source_graph'];rows=c.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert len(rows)==manifest['chunks']\nold=b/'after'/(p.name+'__original')/db.relative_to(p);cc=read(old);assert rows==cc.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert c.execute('select diagnostics_json from extraction_runs').fetchone()==cc.execute('select diagnostics_json from extraction_runs').fetchone()\nobserved={};typed=collections.defaultdict(collections.Counter);wrong=[];holds=[]\nfor idx,raw,digest in rows:\n    data=json.loads(raw);assert sha(json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode())==digest and data['source_sha256']==sha(original) and data['chunk']==idx\n    for r in data['records']:\n        id=str(r['step_id']);assert id not in observed\n        statement=r['statement'].encode(r['encoding']);assert original[r['byte_start']:r['byte_end']]==statement\n        observed[id]={'type':r['entity_type'].upper(),'start':r['byte_start'],'end':r['byte_end'],'statement_sha256':sha(statement),'refs':r['references']}\n        cat=oracle['rows'].get(id,{}).get('category','unexpected');m1=re.fullmatch(r'#\\d+\\s*=\\s*IFC\\w+\\s*\\((.*)\\);',r['statement'],re.S|re.I);assert m1\n        fields=tokenize(m1[1]) if m1[1].strip() else []\n        assert len(fields)==len(r['attributes']), (id,len(fields),len(r['attributes']))\n        for j,(field,attr) in enumerate(zip(fields,r['attributes'])):\n            res=compare(decode(field),attr['value']);counter=typed[cat];counter['expected']+=1\n            if res is True:counter['correct']+=1\n            elif res is None:counter['held']+=1;holds.append([id,attr['name'],field])\n            else:counter['wrong']+=1;wrong.append([id,attr['name'],field,attr['value']])\ne=oracle['rows'];metrics={}\nfor cat in sorted({v['category'] for v in e.values()}):\n    a={k:{x:y for x,y in v.items() if x!='category'} for k,v in e.items() if v['category']==cat};o={k:v for k,v in observed.items() if k in a}\n    z=sum(a[k]==o[k] for k in o);metrics[cat]={**metric(len(a),len(o),z),'source_reference_occurrences':sum(len(v['refs']) for v in a.values()),'retained_reference_occurrences':sum(len(v['refs']) for v in o.values())}\nassert set(e)==set(observed) and all(v['correct']==v['expected'] for v in metrics.values())\nassert manifest['header']['raw_prefix'].encode(manifest['header']['encoding'])==original[:manifest['header']['byte_end']]\nbefore,p0=project('before');c0=read(before)\ntyped_survived={}\nfor table in ['ifc_elements','ifc_projects','ifc_spatial_structure','ifc_entity_counts']:\n if c0.execute('select 1 from sqlite_master where name=?',(table,)).fetchone():\n    oldr=c0.execute('select * from '+table+' order by 1,2').fetchall();newr=c.execute('select * from '+table+' order by 1,2').fetchall()\n    typed_survived[table]={'count':len(oldr),'equal':oldr==newr}\nr={'source_sha256':sha(original),'oracle_sha256':sha(src.with_name(src.name+'.oracle.json').read_bytes()),'after_operation':json.loads((b/'after/operation-results.json').read_text())[0],'before_operation':json.loads((b/'before/operation-results.json').read_text())[0],\n   'source_graph':manifest,'complete_exact_source_categories':metrics,'typed_forward_attribute_diagnostics':{k:dict(v) for k,v in typed.items()},'typed_differences_examples':wrong[:20],'typed_holds_examples':holds[:20],'typed_differences_count':len(wrong),'typed_holds_count':len(holds),'typed_prior_projection_parity':typed_survived,'restored_exact_graph':True,'header_exact':True,\n   'relationship_class_counts':dict(collections.Counter(v['type'] for v in e.values() if v['category']=='authored_relationships'))}\n(b/'result.json').write_text(json.dumps(r,indent=2,ensure_ascii=False)+'\\n')\nprint(json.dumps({'metrics':metrics,'typed':r['typed_forward_attribute_diagnostics'],'wrong_examples':wrong[:5],'holds_examples':holds[:3],'prior':typed_survived,'relations':r['relationship_class_counts']},indent=2))\n",
+            "cross_source_oracle_script": "import hashlib,re,json,collections,pathlib,datetime\nimport sys\np=pathlib.Path(sys.argv[1]);b=p.read_bytes();sha=lambda q:hashlib.sha256(q).hexdigest()\nrows={};offset=0\ndef ref_list(raw):\n    # independent byte-wise quote/comment state, not application token scan\n    refs=[];i=0;quote=None\n    while i<len(raw):\n        a=raw[i:i+1]\n        if quote:\n            if a==quote:\n                if quote==b\"'\" and raw[i:i+2]==b\"''\":i+=2;continue\n                quote=None\n            i+=1;continue\n        if a in (b\"'\",b'\"'):quote=a;i+=1;continue\n        if raw[i:i+2]==b'/*':\n            end=raw.find(b'*/',i+2);assert end>=0;i=end+2;continue\n        if a==b'#':\n            j=i+1\n            while j<len(raw) and 48<=raw[j]<=57:j+=1\n            assert j>i+1;refs.append(int(raw[i+1:j]));i=j;continue\n        i+=1\n    assert quote is None\n    return refs\nfor line in b.splitlines(keepends=True):\n    raw=line.rstrip(b'\\r\\n')\n    m=re.fullmatch(rb'(#(\\d+)\\s*=\\s*(IFC[A-Z0-9_]+)\\s*\\(.*\\);)',raw,re.I)\n    if raw.startswith(b'#'):\n        assert m,raw[:80]\n        step=int(m[2]);assert step not in rows\n        refs=ref_list(raw);assert refs[0]==step\n        rows[step]={'type':m[3].decode().upper(),'start':offset,'end':offset+len(raw),'statement_sha256':sha(raw),'refs':refs[1:]}\n    offset+=len(line)\nassert all(n in rows for r in rows.values() for n in r['refs']);assert len(rows)==len(re.findall(rb'(?m)^#\\d+\\s*=',b))\ndef domain(c):\n    if c.startswith('IFCREL'):return 'authored_relationships'\n    if c.startswith('IFCMATERIAL'):return 'materials'\n    if c.startswith('IFCPROPERTY'):return 'properties'\n    if c.startswith('IFCQUANTITY') or c=='IFCELEMENTQUANTITY':return 'authored_quantities'\n    if c.endswith('UNIT') or c=='IFCUNITASSIGNMENT' or c=='IFCMEASUREWITHUNIT':return 'units'\n    if any(x in c for x in ('PLACEMENT','PROFILEDEF','CARTESIANPOINT','DIRECTION','EXTRUDED','BREP','FACE','POLYLOOP','EDGE','VERTEX','BOOLEAN','SHAPEREPRESENTATION','PRODUCTDEFINITIONSHAPE','CURVE','POLYLINE','AXIS','MAPPEDITEM','REPRESENTATIONMAP','SHELL','CIRCLE','LINE','SOLID','TRANSFORMATION','SURFACE','TRIANGULATED')):return 'authored_geometry_placement'\n    if c in ('IFCTASK','IFCTASKTIME','IFCPROJECT','IFCBUILDING','IFCSITE','IFCBUILDINGSTOREY','IFCSPACE','IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCCOLUMN','IFCMEMBER','IFCOPENINGELEMENT','IFCRAMPFLIGHT','IFCCURTAINWALL','IFCPLATE','IFCRAILING','IFCSTAIRFLIGHT','IFCSTAIR','IFCGRID'):return 'model_identities'\n    return 'other_source_records'\nfor row in rows.values():row['category']=domain(row['type'])\no={'source_sha256':sha(b),'scope':'Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.','rows':rows}\nof=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(o,indent=2)+'\\n')\nprint('source',len(rows),collections.Counter(r['category'] for r in rows.values()),'refs',sum(len(r['refs']) for r in rows.values()),'oracle',sha(of.read_bytes()))\n",
+            "cross_score_script_binary64": "import pathlib,hashlib,json,sqlite3,collections,re\nfrom decimal import Decimal,InvalidOperation\nfrom tools.benchmark_new_bim_schedule_corpus import tokenize\nimport sys\nsrc=pathlib.Path(sys.argv[1]);b=src.parent.parent;oracle=json.loads(src.with_name(src.name+'.oracle.json').read_text()); original=src.read_bytes()\nsha=lambda d:hashlib.sha256(d).hexdigest()\ndef metric(e,o,c):return {'expected':e,'observed':o,'correct':c,'recall_pct':100*c/e if e else None,'precision_pct':100*c/o if o else None}\ndef decode(v):\n    v=v.strip()\n    if v in ('*','$'):return ('null',None)\n    if re.fullmatch(r'#[0-9]+',v):return ('exact',{'step_ref':int(v[1:])})\n    if v.startswith(\"'\") and v.endswith(\"'\"):\n        val=v[1:-1].replace(\"''\",\"'\")\n        if '\\\\' in val:return ('held_string_encoding',None)\n        return ('exact',val)\n    if v.startswith('.') and v.endswith('.'):\n        q=v[1:-1]\n        return ('exact',True if q=='T' else False if q=='F' else q)\n    if v.startswith('(') and v.endswith(')'):\n        vals=tokenize(v[1:-1]) if v[1:-1].strip() else []\n        return ('list',[decode(x) for x in vals])\n    m=re.fullmatch(r'(IFC\\w+)\\((.*)\\)',v,re.I|re.S)\n    if m:return ('typed',(m[1].upper(),decode(m[2])))\n    try:return ('numeric',Decimal(v))\n    except InvalidOperation:return ('held_unsupported',None)\ndef compare(e,o):\n    k,v=e\n    if k.startswith('held'):return None\n    if k=='null':return o is None\n    if k=='exact':return type(o)==type(v) and o==v or (v=='U' and o=='UNKNOWN')\n    if k=='numeric':return (type(o) is int and Decimal(o)==v) or (type(o) is float and float(v)==o)\n    if k=='list':\n        if not isinstance(o,list) or len(o)!=len(v):return False\n        a=[compare(x,y) for x,y in zip(v,o)];return False if False in a else None if None in a else True\n    if k=='typed':\n        if not isinstance(o,dict) or o.get('ifc_value_type','').upper()!=v[0]:return False\n        return compare(v[1],o.get('value'))\ndef project(work):\n    p=next(x for x in (b/work).glob('project_'+oracle['source_sha256'][:12]+'_ifc_*') if not x.name.endswith('__original'));db=next(p.rglob('*.sqlite3'));return db,p\ndef read(db):\n    c=sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True);assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall();return c\ndb,p=project('after');c=read(db);m=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0]);manifest=m['ifc_authored_source_graph'];rows=c.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert len(rows)==manifest['chunks']\nold=b/'after'/(p.name+'__original')/db.relative_to(p);cc=read(old);assert rows==cc.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert c.execute('select diagnostics_json from extraction_runs').fetchone()==cc.execute('select diagnostics_json from extraction_runs').fetchone()\nobserved={};typed=collections.defaultdict(collections.Counter);wrong=[];holds=[]\nfor idx,raw,digest in rows:\n    data=json.loads(raw);assert sha(json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode())==digest and data['source_sha256']==sha(original) and data['chunk']==idx\n    for r in data['records']:\n        id=str(r['step_id']);assert id not in observed\n        statement=r['statement'].encode(r['encoding']);assert original[r['byte_start']:r['byte_end']]==statement\n        observed[id]={'type':r['entity_type'].upper(),'start':r['byte_start'],'end':r['byte_end'],'statement_sha256':sha(statement),'refs':r['references']}\n        cat=oracle['rows'].get(id,{}).get('category','unexpected');m1=re.fullmatch(r'#\\d+\\s*=\\s*IFC\\w+\\s*\\((.*)\\);',r['statement'],re.S|re.I);assert m1\n        fields=tokenize(m1[1]) if m1[1].strip() else []\n        assert len(fields)==len(r['attributes']), (id,len(fields),len(r['attributes']))\n        for j,(field,attr) in enumerate(zip(fields,r['attributes'])):\n            res=compare(decode(field),attr['value']);counter=typed[cat];counter['expected']+=1\n            if res is True:counter['correct']+=1\n            elif res is None:counter['held']+=1;holds.append([id,attr['name'],field])\n            else:counter['wrong']+=1;wrong.append([id,attr['name'],field,attr['value']])\ne=oracle['rows'];metrics={}\nfor cat in sorted({v['category'] for v in e.values()}):\n    a={k:{x:y for x,y in v.items() if x!='category'} for k,v in e.items() if v['category']==cat};o={k:v for k,v in observed.items() if k in a}\n    z=sum(a[k]==o[k] for k in o);metrics[cat]={**metric(len(a),len(o),z),'source_reference_occurrences':sum(len(v['refs']) for v in a.values()),'retained_reference_occurrences':sum(len(v['refs']) for v in o.values())}\nassert set(e)==set(observed) and all(v['correct']==v['expected'] for v in metrics.values())\nassert manifest['header']['raw_prefix'].encode(manifest['header']['encoding'])==original[:manifest['header']['byte_end']]\nbefore,p0=(None,None);c0=None\ntyped_survived={}\nfor table in ['ifc_elements','ifc_projects','ifc_spatial_structure','ifc_entity_counts']:\n if c0 and c0.execute('select 1 from sqlite_master where name=?',(table,)).fetchone():\n    oldr=c0.execute('select * from '+table+' order by 1,2').fetchall();newr=c.execute('select * from '+table+' order by 1,2').fetchall()\n    typed_survived[table]={'count':len(oldr),'equal':oldr==newr}\nr={'source_sha256':sha(original),'oracle_sha256':sha(src.with_name(src.name+'.oracle.json').read_bytes()),'after_operation':next(x for x in json.loads((b/'after/operation-results.json').read_text()) if x['file']==src.name),\n   'source_graph':manifest,'complete_exact_source_categories':metrics,'typed_forward_attribute_diagnostics':{k:dict(v) for k,v in typed.items()},'typed_differences_examples':wrong[:20],'typed_holds_examples':holds[:20],'typed_differences_count':len(wrong),'typed_holds_count':len(holds),'typed_prior_projection_parity':typed_survived,'restored_exact_graph':True,'header_exact':True,\n   'relationship_class_counts':dict(collections.Counter(v['type'] for v in e.values() if v['category']=='authored_relationships'))}\n(b/(src.stem+'-result.json')).write_text(json.dumps(r,indent=2,ensure_ascii=False)+'\\n')\nprint(json.dumps({'metrics':metrics,'typed':r['typed_forward_attribute_diagnostics'],'wrong_examples':wrong[:5],'holds_examples':holds[:3],'prior':typed_survived,'relations':r['relationship_class_counts']},indent=2))\n",
+            "literal_decimal_diagnostic_script_sha256": "20d99c79f30f21dfac9a14ae3612234982a9b1d538e6652cb27b13df4ba22dcd",
+            "whole_result_sha256": "4273ca190a6b7a66a5003d08ef1c58bd73283d18276b95ca46ac7d2decc6a8b4",
+            "cross_result_sha256": {
+              "cert-struct-ifc4-result.json": "c0da9abf5c4f6fcff07c3277496f4843ee2232c9f6d4949649724976bc181eee",
+              "cert-hvac-ifc4x3-result.json": "022a0a017e29e9352a808d020ab1c4655bdd88b1000a3fb17f79d76e3dcd699e",
+              "cert-hvac-ifc2x3-result.json": "03a24935668e987607bd898e564464ac014093e508592c13f04801942a72263c"
+            },
+            "runtime": "Source ifcopenshell 0.9.0.post1 and exact existing local intake runner. Frozen source oracle before first intake. No packaged version or Windows AppContainer rerun. Actual four original archived/restored source graphs."
           }
         }
       }
