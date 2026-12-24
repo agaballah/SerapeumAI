@@ -405,6 +405,66 @@ def discover_dimension_relationships(projected,written):
                 "arrow_tip_interval":[l,r],"interval_is_painted_shaft":False,"source_painted_bar":bar,
                 "tick_crossings":[left,right],"endpoint_marker_types":[left[0]["marker_type"],right[0]["marker_type"]],"arrow_pairs":[],"other_opposed_pairs":[],"extension_candidates":ends,
                 "label_candidates":labels,"adjacent_painted_label_candidates":adjacent,"status":status,"can_govern_quantity":False})
+        # Native architectural CAD can paint a solid thin shaft that extends
+        # beyond its split, thick oblique ticks. The measured interval is the
+        # two observed crossings, not the full painted line.
+        style={}
+        for p in paths:
+            m=p.get("object_matrix_in_pdf_space",[])
+            width=p.get("local_stroke_width")
+            if len(m)!=6 or type(width) not in (float,int) or width<=0 or p.get("local_dash"):continue
+            u=math.hypot(m[0],m[1]);v=math.hypot(m[2],m[3])
+            if u<=0 or not math.isclose(u,v,rel_tol=1e-5) or abs(m[0]*m[2]+m[1]*m[3])>1e-5*u*v:continue
+            style[p["source_occurrence"]]=width*u
+        def width_of(row):return style.get(row["source_occurrence"])
+        def equal_width(row,width):
+            value=width_of(row)
+            return value is not None and math.isclose(value,width,rel_tol=.05,abs_tol=.002)
+        def thick_tick(t,width):
+            if t.get("marker_type")!="OBSERVED_OBLIQUE_TICK":return False
+            s,q=t["source_tick_strokes"]
+            a,b=width_of(s),width_of(q)
+            return (a is not None and b is not None and math.isclose(a,b,rel_tol=.05)
+                    and 2.5*width<=a<=10*width)
+        def thin_extensions(axis,pt,width):
+            return [r for r in extensions(axis,pt) if equal_width(r,width) and
+                    abs((r["points"][0][axis]+r["points"][1][axis])/2-pt[axis])<=.25]
+        split_groups=defaultdict(list)
+        for shaft in strokes:
+            axis=shaft["axis"];a,b=shaft["points"];cross=(a[1-axis]+b[1-axis])/2;width=width_of(shaft)
+            if width is None or not .04<=width<=.8:continue
+            marks=defaultdict(list)
+            for i in range(grid(cross)-1,grid(cross)+2):
+                for t in ticks.get((axis,i),[]):
+                    pt=t["crossing"]
+                    if (abs(pt[1-axis]-cross)<=.25 and a[axis]-.25<=pt[axis]<=b[axis]+.25
+                            and thick_tick(t,width)):
+                        marks[tuple(pt)].append(t)
+            ordered=sorted(marks,key=lambda v:v[axis])
+            if len(ordered)<2:continue
+            for l,r in zip(ordered,ordered[1:]):
+                span=r[axis]-l[axis]
+                if span<3 or (len(ordered)==2 and (l[axis]-a[axis]>10 or b[axis]-r[axis]>10)):continue
+                ends=[thin_extensions(axis,l,width),thin_extensions(axis,r,width)]
+                if not all(ends):continue
+                labels=[]
+                for label in candidates:
+                    if label.get("kind")!="PRINTED_DIMENSION":continue
+                    bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                    along=bbox[axis+2]-bbox[axis];across=bbox[3-axis]-bbox[1-axis]
+                    if along<.8*across or not l[axis]<=c[axis]<=r[axis] or abs(c[axis]-(l[axis]+r[axis])/2)>max(3.,min(12.,span*.2)):continue
+                    if not .15<=max(bbox[1-axis]-cross,cross-bbox[3-axis],0.)<=min(12.,max(4.,1.5*across)):continue
+                    labels.append(label)
+                if not labels:continue
+                split_groups[(l,r)].append({"shaft":shaft,"tick_crossings":[marks[l],marks[r]],"extension_candidates":ends,"label_candidates":labels,"effective_shaft_width":width})
+        for (l,r),variants in split_groups.items():
+            first=variants[0];labels={tuple(q["source_char_range"]):q for v in variants for q in v["label_candidates"]}
+            status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(labels)==1 else "CONTEXT_HELD"
+            if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+            relationships.append({"geometry_class":"STROKED_SHAFT_SPLIT_THICK_TICKS","shaft":None,"arrow_tip_interval":[list(l),list(r)],
+                "interval_is_painted_shaft":False,"source_painted_shaft":first["shaft"],"source_variants":variants,
+                "tick_crossings":first["tick_crossings"],"extension_candidates":first["extension_candidates"],
+                "arrow_pairs":[],"other_opposed_pairs":[],"label_candidates":list(labels.values()),"status":status,"can_govern_quantity":False})
         # Some native exporters intentionally interrupt the painted shaft
         # at the written value, and paint each tick as two closed triangles.
         # The gap is explicitly NOT painted geometry. Both actual strokes,

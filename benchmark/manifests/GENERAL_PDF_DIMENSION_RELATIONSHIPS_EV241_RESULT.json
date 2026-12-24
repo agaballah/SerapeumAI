@@ -1,0 +1,1788 @@
+{
+  "checkpoint": "EV241",
+  "status": "OPEN",
+  "scope": "Native source dimension relationship candidates, no calibrated measurement or engineering quantity authority. Cambridge A101 11/11 development; A100 previously unseen whole five-label same-document holdout 5/5. Regression selected 106/106 across FHWA/Cook/Farmhouse. Scoped precision only.",
+  "root_cause": "Architectural CAD painted thin solid shaft with short overshoot and two separately stroked thick oblique halves at each crossing, not filled arrow or bar. Existing oblique tick detection was used only for filled-bar geometry. Link consecutive actual observed crossings on same thin stroke and require same-width perpendicular source extensions plus a unique nearby native label, correct for overshoot. Exact effective width computed only for uniform orthogonal object transform; no color or literal inference. Preserve all source path occurrences, not a reconstructed design entity.",
+  "operation": {
+    "file": "cambridge-p10-11.pdf",
+    "extension": ".pdf",
+    "expected_sha256": "7f6bced83d34830c364d1fd49346c0c7cfd58ba5300a8cee112bd20a6386a8bd",
+    "benchmark_accuracy": null,
+    "extractor": "universal-pdf-extractor-v1",
+    "extraction_status": "SUCCESS",
+    "raw_record_count": 121,
+    "persisted_counts": {
+      "pdf_pages": 2,
+      "doc_blocks": 37,
+      "native_reader_records": 117
+    },
+    "required_data_presence": true,
+    "observations": {
+      "nonempty_source_text_records": 2,
+      "pdf_page_backend": "pdfium",
+      "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_vector_pages_captured": 2,
+      "raw_vector_holds": [],
+      "native_vector_records": 117,
+      "embedded_3d_records": {},
+      "embedded_3d_receipts": [],
+      "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+    },
+    "holds": {
+      "partial": false,
+      "coverage_holds": [],
+      "ocr_holds": []
+    },
+    "failed_jobs": [],
+    "archive_exact": true,
+    "independent_restore_exact": true,
+    "operation": "READ_REQUIRED_DATA_PRESENT",
+    "seconds": 9.28
+  },
+  "original_sha256": "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
+  "derivative_sha256": "7f6bced83d34830c364d1fd49346c0c7cfd58ba5300a8cee112bd20a6386a8bd",
+  "pages": [
+    {
+      "original_page": 10,
+      "derivative_page": 1,
+      "pixel_sha": "6f636facfc4da4dcef45bca2426328156361b6fed979fa1f20bba870cbe121d7",
+      "size": [
+        3240,
+        2160
+      ],
+      "content_sha": "aa8e734d3688574a8cbc41a7bd80799b6ab721cc2995e52032d40825d2d95f91",
+      "oracle": {
+        "source_url": "https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/2nicholsplacebza255232documents.pdf",
+        "source_sha256": "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
+        "page": 10,
+        "display_image_90dpi": [
+          3240,
+          2160
+        ],
+        "display_to_pdf_points": 0.8,
+        "oracle_scope": "Same-document previously unseen A100 existing plans; five visibly blue dimension labels, including mixed fraction, selected from Poppler bbox and independent 90 DPI visual rendering before PDFium source relationship extraction. All five visible dimension labels included; nearby descriptive notes not dimensions.",
+        "reference_render_sha256": "c3de7fa0de53085bf5158aec6ac544d441b83231407c368d2d6226cfde91a420",
+        "anchors": [
+          {
+            "id": "first-length",
+            "literal": "369\"",
+            "label_region_90dpi": [
+              925.2009099999999,
+              949.0713712500001,
+              936.30885875,
+              972.1504749999999
+            ],
+            "endpoint_90dpi": [
+              [
+                937,
+                615
+              ],
+              [
+                937,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "stair-width",
+            "literal": "38 1/2\"",
+            "label_region_90dpi": [
+              1044.4495825,
+              683.55187,
+              1082.5286975,
+              694.65981875
+            ],
+            "endpoint_90dpi": [
+              [
+                1028,
+                695
+              ],
+              [
+                1100,
+                695
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "first-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              1269.7494924999999,
+              1337.40160875,
+              1292.82859625,
+              1348.5095575
+            ],
+            "endpoint_90dpi": [
+              [
+                1099,
+                1349
+              ],
+              [
+                1463,
+                1349
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "second-length",
+            "literal": "297\"",
+            "label_region_90dpi": [
+              1730.7005875,
+              1016.42134375,
+              1741.80853625,
+              1039.50044875
+            ],
+            "endpoint_90dpi": [
+              [
+                1742,
+                749
+              ],
+              [
+                1742,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "second-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              2014.3491937499998,
+              1373.7015937499998,
+              2037.42829875,
+              1384.8095425
+            ],
+            "endpoint_90dpi": [
+              [
+                1843,
+                1385
+              ],
+              [
+                2208,
+                1385
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          }
+        ]
+      },
+      "oracle_sha256": "5ffd581438d0da3b9f2ad66761e5bbab2b94539a1d4c42a55669b6356e23e35f",
+      "source_manifest_sha256": "2bb791d37250fb4c8b38969b0f8c43a31f640b9564577d59a9b8a66ae66f4c2f",
+      "original_direct_relationship_parity": true,
+      "expected": 5,
+      "correct": 5,
+      "recall_pct": 100.0,
+      "axis_expected": 5,
+      "axis_correct": 5,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 5,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 5,
+      "unscored_emitted": [],
+      "held_all": [],
+      "checks": [
+        {
+          "expected": {
+            "id": "first-length",
+            "literal": "369\"",
+            "label_region_90dpi": [
+              925.2009099999999,
+              949.0713712500001,
+              936.30885875,
+              972.1504749999999
+            ],
+            "endpoint_90dpi": [
+              [
+                937,
+                615
+              ],
+              [
+                937,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 1,
+              "literal": "369\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.25296129767281395,
+              "source_char_range": [
+                120,
+                124
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "stair-width",
+            "literal": "38 1/2\"",
+            "label_region_90dpi": [
+              1044.4495825,
+              683.55187,
+              1082.5286975,
+              694.65981875
+            ],
+            "endpoint_90dpi": [
+              [
+                1028,
+                695
+              ],
+              [
+                1100,
+                695
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 2,
+              "literal": "38 1/2\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.5122806462728808,
+              "source_char_range": [
+                126,
+                133
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "first-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              1269.7494924999999,
+              1337.40160875,
+              1292.82859625,
+              1348.5095575
+            ],
+            "endpoint_90dpi": [
+              [
+                1099,
+                1349
+              ],
+              [
+                1463,
+                1349
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 0,
+              "literal": "194\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.557122383078783,
+              "source_char_range": [
+                75,
+                79
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "second-length",
+            "literal": "297\"",
+            "label_region_90dpi": [
+              1730.7005875,
+              1016.42134375,
+              1741.80853625,
+              1039.50044875
+            ],
+            "endpoint_90dpi": [
+              [
+                1742,
+                749
+              ],
+              [
+                1742,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 3,
+              "literal": "297\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.48333190912402774,
+              "source_char_range": [
+                177,
+                181
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "second-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              2014.3491937499998,
+              1373.7015937499998,
+              2037.42829875,
+              1384.8095425
+            ],
+            "endpoint_90dpi": [
+              [
+                1843,
+                1385
+              ],
+              [
+                2208,
+                1385
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 4,
+              "literal": "194\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 1.0924954151918327,
+              "source_char_range": [
+                199,
+                203
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        }
+      ],
+      "can_govern_quantity": false
+    },
+    {
+      "original_page": 11,
+      "derivative_page": 2,
+      "pixel_sha": "312c2794fa7c37d885ab6edf1e52f7f29e720d440b5849da4de0e757e6a7b226",
+      "size": [
+        3240,
+        2160
+      ],
+      "content_sha": "7039209bf0d21edeb2e887a335b8becb59ed87d84f5054db69b9e689a048e9a7",
+      "oracle": {
+        "source_url": "https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/2nicholsplacebza255232documents.pdf",
+        "source_sha256": "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
+        "page": 11,
+        "display_image_90dpi": [
+          3240,
+          2160
+        ],
+        "display_to_pdf_points": 0.8,
+        "oracle_scope": "Distinct publisher/cad family Cambridge municipal planning permission, sheet A101. Eleven selected visibly blue integer-inch dimensions; regions from independent Poppler, endpoints from independent 90dpi render. Fractional ambiguous label excluded explicitly. Frozen before PDFium probe.",
+        "anchors": [
+          {
+            "id": "basement-laundry",
+            "literal": "55\"",
+            "label_region_90dpi": [
+              645.70102,
+              809.3714125,
+              660.8089687500001,
+              829.8505162499999
+            ],
+            "endpoint_90dpi": [
+              [
+                659,
+                768
+              ],
+              [
+                659,
+                871
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "basement-stair",
+            "literal": "64\"",
+            "label_region_90dpi": [
+              645.70102,
+              929.2213825000001,
+              660.8089687500001,
+              949.7004850000001
+            ],
+            "endpoint_90dpi": [
+              [
+                659,
+                879
+              ],
+              [
+                659,
+                999
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-width",
+            "literal": "60\"",
+            "label_region_90dpi": [
+              677.49972875,
+              1041.10172625,
+              697.97883125,
+              1056.209675
+            ],
+            "endpoint_90dpi": [
+              [
+                632,
+                1055
+              ],
+              [
+                745,
+                1055
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-24",
+            "literal": "24\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1082.3713212500002,
+              793.25891625,
+              1102.8504237500001
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1070
+              ],
+              [
+                792,
+                1115
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-first16",
+            "literal": "16\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1119.8713062499999,
+              793.25891625,
+              1140.35040875
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1115
+              ],
+              [
+                792,
+                1145
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-second16",
+            "literal": "16\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1149.87129375,
+              793.25891625,
+              1170.35039625
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1145
+              ],
+              [
+                792,
+                1176
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-34",
+            "literal": "34\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1196.671275,
+              793.25891625,
+              1217.1503775
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1176
+              ],
+              [
+                792,
+                1239
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-30",
+            "literal": "30\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1256.67125125,
+              793.25891625,
+              1277.15035375
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1239
+              ],
+              [
+                792,
+                1295
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "bath-overall",
+            "literal": "120\"",
+            "label_region_90dpi": [
+              805.0009562500001,
+              1169.0712825,
+              820.108905,
+              1196.1503862499999
+            ],
+            "endpoint_90dpi": [
+              [
+                818,
+                1070
+              ],
+              [
+                818,
+                1295
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "firstfloor-length",
+            "literal": "369\"",
+            "label_region_90dpi": [
+              1073.0508499999999,
+              947.0713712500001,
+              1088.15879875,
+              974.1504749999999
+            ],
+            "endpoint_90dpi": [
+              [
+                1087,
+                615
+              ],
+              [
+                1087,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          {
+            "id": "firstfloor-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              1361.7994549999999,
+              1339.0016074999999,
+              1388.87855875,
+              1354.10955625
+            ],
+            "endpoint_90dpi": [
+              [
+                1194,
+                1354
+              ],
+              [
+                1557,
+                1354
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          }
+        ]
+      },
+      "oracle_sha256": "4dc4c726c5c273f29ae27d2a54e3e202cb47ca546f7d56d2e7a59a3fd6b949c5",
+      "source_manifest_sha256": "f8dd67fac21efd7f706f68ece555e96793a5864034a4caa91e2fd72f48b7ca5d",
+      "original_direct_relationship_parity": true,
+      "expected": 11,
+      "correct": 11,
+      "recall_pct": 100.0,
+      "axis_expected": 11,
+      "axis_correct": 11,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 11,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 12,
+      "unscored_emitted": [
+        {
+          "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS",
+          "shaft": null,
+          "arrow_tip_interval": [
+            [
+              527.5199882090092,
+              696.7200230509043
+            ],
+            [
+              527.5199882090092,
+              703.4400229007006
+            ]
+          ],
+          "interval_is_painted_shaft": false,
+          "source_painted_shaft": {
+            "source_occurrence": "7456",
+            "source_segment": [
+              0,
+              1
+            ],
+            "points": [
+              [
+                527.5199882090092,
+                696.7200230509043
+              ],
+              [
+                527.5199882090092,
+                703.4400229007006
+              ]
+            ],
+            "axis": 1
+          },
+          "source_variants": [
+            {
+              "shaft": {
+                "source_occurrence": "7456",
+                "source_segment": [
+                  0,
+                  1
+                ],
+                "points": [
+                  [
+                    527.5199882090092,
+                    696.7200230509043
+                  ],
+                  [
+                    527.5199882090092,
+                    703.4400229007006
+                  ]
+                ],
+                "axis": 1
+              },
+              "tick_crossings": [
+                [
+                  {
+                    "crossing": [
+                      527.5199882090092,
+                      696.7200230509043
+                    ],
+                    "marker_type": "OBSERVED_OBLIQUE_TICK",
+                    "source_tick_strokes": [
+                      {
+                        "source_occurrence": "7457",
+                        "source_segment": [
+                          0,
+                          1
+                        ],
+                        "points": [
+                          [
+                            527.5199882090092,
+                            696.7200230509043
+                          ],
+                          [
+                            531.9599881097674,
+                            701.2800229489803
+                          ]
+                        ],
+                        "axis": null,
+                        "direction_vector": [
+                          0.6976166831546625,
+                          0.7164711881047885
+                        ]
+                      },
+                      {
+                        "source_occurrence": "7458",
+                        "source_segment": [
+                          0,
+                          1
+                        ],
+                        "points": [
+                          [
+                            522.9599883109331,
+                            692.280023150146
+                          ],
+                          [
+                            527.5199882090092,
+                            696.7200230509043
+                          ]
+                        ],
+                        "axis": null,
+                        "direction_vector": [
+                          0.7164711881047885,
+                          0.6976166831546625
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "crossing": [
+                      527.5199882090092,
+                      703.4400229007006
+                    ],
+                    "marker_type": "OBSERVED_OBLIQUE_TICK",
+                    "source_tick_strokes": [
+                      {
+                        "source_occurrence": "7462",
+                        "source_segment": [
+                          0,
+                          1
+                        ],
+                        "points": [
+                          [
+                            527.5199882090092,
+                            703.4400229007006
+                          ],
+                          [
+                            531.9599881097674,
+                            708.0000227987766
+                          ]
+                        ],
+                        "axis": null,
+                        "direction_vector": [
+                          0.6976166831546625,
+                          0.7164711881047885
+                        ]
+                      },
+                      {
+                        "source_occurrence": "7463",
+                        "source_segment": [
+                          0,
+                          1
+                        ],
+                        "points": [
+                          [
+                            522.9599883109331,
+                            699.0000229999423
+                          ],
+                          [
+                            527.5199882090092,
+                            703.4400229007006
+                          ]
+                        ],
+                        "axis": null,
+                        "direction_vector": [
+                          0.7164711881047885,
+                          0.6976166831546625
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              ],
+              "extension_candidates": [
+                [
+                  {
+                    "source_occurrence": "7459",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        520.6799883618951,
+                        696.7200230509043
+                      ],
+                      [
+                        527.5199882090092,
+                        696.7200230509043
+                      ]
+                    ],
+                    "axis": 0
+                  },
+                  {
+                    "source_occurrence": "7460",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        527.5199882090092,
+                        696.7200230509043
+                      ],
+                      [
+                        539.0399879515171,
+                        696.7200230509043
+                      ]
+                    ],
+                    "axis": 0
+                  }
+                ],
+                [
+                  {
+                    "source_occurrence": "7464",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        520.6799883618951,
+                        703.4400229007006
+                      ],
+                      [
+                        527.5199882090092,
+                        703.4400229007006
+                      ]
+                    ],
+                    "axis": 0
+                  },
+                  {
+                    "source_occurrence": "7465",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        527.5199882090092,
+                        703.4400229007006
+                      ],
+                      [
+                        539.0399879515171,
+                        703.4400229007006
+                      ]
+                    ],
+                    "axis": 0
+                  }
+                ]
+              ],
+              "label_candidates": [
+                {
+                  "literal": "4 1/2\"",
+                  "bbox": [
+                    518.1978149414062,
+                    687.830322265625,
+                    526.0185546875,
+                    712.5687866210938
+                  ],
+                  "value": "4.5",
+                  "unit": "in",
+                  "source_char_range": [
+                    86,
+                    92
+                  ],
+                  "kind": "PRINTED_DIMENSION",
+                  "source_glyph_boxes": [
+                    {
+                      "source_char_index": 86,
+                      "literal": "4",
+                      "bbox": [
+                        518.1978149414062,
+                        707.9171142578125,
+                        525.1197509765625,
+                        712.5687866210938
+                      ]
+                    },
+                    {
+                      "source_char_index": 88,
+                      "literal": "1",
+                      "bbox": [
+                        518.3646240234375,
+                        702.099609375,
+                        525.1197509765625,
+                        703.8045654296875
+                      ]
+                    },
+                    {
+                      "source_char_index": 89,
+                      "literal": "/",
+                      "bbox": [
+                        518.1978149414062,
+                        696.059814453125,
+                        526.0185546875,
+                        699.51611328125
+                      ]
+                    },
+                    {
+                      "source_char_index": 90,
+                      "literal": "2",
+                      "bbox": [
+                        518.1978149414062,
+                        690.9605712890625,
+                        525.1197509765625,
+                        695.4825439453125
+                      ]
+                    },
+                    {
+                      "source_char_index": 91,
+                      "literal": "\"",
+                      "bbox": [
+                        518.1978149414062,
+                        687.830322265625,
+                        520.3939208984375,
+                        690.267333984375
+                      ]
+                    }
+                  ],
+                  "exact_inches_fraction": [
+                    9,
+                    2
+                  ]
+                }
+              ],
+              "effective_shaft_width": 0.23999999463558197
+            }
+          ],
+          "tick_crossings": [
+            [
+              {
+                "crossing": [
+                  527.5199882090092,
+                  696.7200230509043
+                ],
+                "marker_type": "OBSERVED_OBLIQUE_TICK",
+                "source_tick_strokes": [
+                  {
+                    "source_occurrence": "7457",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        527.5199882090092,
+                        696.7200230509043
+                      ],
+                      [
+                        531.9599881097674,
+                        701.2800229489803
+                      ]
+                    ],
+                    "axis": null,
+                    "direction_vector": [
+                      0.6976166831546625,
+                      0.7164711881047885
+                    ]
+                  },
+                  {
+                    "source_occurrence": "7458",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        522.9599883109331,
+                        692.280023150146
+                      ],
+                      [
+                        527.5199882090092,
+                        696.7200230509043
+                      ]
+                    ],
+                    "axis": null,
+                    "direction_vector": [
+                      0.7164711881047885,
+                      0.6976166831546625
+                    ]
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "crossing": [
+                  527.5199882090092,
+                  703.4400229007006
+                ],
+                "marker_type": "OBSERVED_OBLIQUE_TICK",
+                "source_tick_strokes": [
+                  {
+                    "source_occurrence": "7462",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        527.5199882090092,
+                        703.4400229007006
+                      ],
+                      [
+                        531.9599881097674,
+                        708.0000227987766
+                      ]
+                    ],
+                    "axis": null,
+                    "direction_vector": [
+                      0.6976166831546625,
+                      0.7164711881047885
+                    ]
+                  },
+                  {
+                    "source_occurrence": "7463",
+                    "source_segment": [
+                      0,
+                      1
+                    ],
+                    "points": [
+                      [
+                        522.9599883109331,
+                        699.0000229999423
+                      ],
+                      [
+                        527.5199882090092,
+                        703.4400229007006
+                      ]
+                    ],
+                    "axis": null,
+                    "direction_vector": [
+                      0.7164711881047885,
+                      0.6976166831546625
+                    ]
+                  }
+                ]
+              }
+            ]
+          ],
+          "extension_candidates": [
+            [
+              {
+                "source_occurrence": "7459",
+                "source_segment": [
+                  0,
+                  1
+                ],
+                "points": [
+                  [
+                    520.6799883618951,
+                    696.7200230509043
+                  ],
+                  [
+                    527.5199882090092,
+                    696.7200230509043
+                  ]
+                ],
+                "axis": 0
+              },
+              {
+                "source_occurrence": "7460",
+                "source_segment": [
+                  0,
+                  1
+                ],
+                "points": [
+                  [
+                    527.5199882090092,
+                    696.7200230509043
+                  ],
+                  [
+                    539.0399879515171,
+                    696.7200230509043
+                  ]
+                ],
+                "axis": 0
+              }
+            ],
+            [
+              {
+                "source_occurrence": "7464",
+                "source_segment": [
+                  0,
+                  1
+                ],
+                "points": [
+                  [
+                    520.6799883618951,
+                    703.4400229007006
+                  ],
+                  [
+                    527.5199882090092,
+                    703.4400229007006
+                  ]
+                ],
+                "axis": 0
+              },
+              {
+                "source_occurrence": "7465",
+                "source_segment": [
+                  0,
+                  1
+                ],
+                "points": [
+                  [
+                    527.5199882090092,
+                    703.4400229007006
+                  ],
+                  [
+                    539.0399879515171,
+                    703.4400229007006
+                  ]
+                ],
+                "axis": 0
+              }
+            ]
+          ],
+          "arrow_pairs": [],
+          "other_opposed_pairs": [],
+          "label_candidates": [
+            {
+              "literal": "4 1/2\"",
+              "bbox": [
+                518.1978149414062,
+                687.830322265625,
+                526.0185546875,
+                712.5687866210938
+              ],
+              "value": "4.5",
+              "unit": "in",
+              "source_char_range": [
+                86,
+                92
+              ],
+              "kind": "PRINTED_DIMENSION",
+              "source_glyph_boxes": [
+                {
+                  "source_char_index": 86,
+                  "literal": "4",
+                  "bbox": [
+                    518.1978149414062,
+                    707.9171142578125,
+                    525.1197509765625,
+                    712.5687866210938
+                  ]
+                },
+                {
+                  "source_char_index": 88,
+                  "literal": "1",
+                  "bbox": [
+                    518.3646240234375,
+                    702.099609375,
+                    525.1197509765625,
+                    703.8045654296875
+                  ]
+                },
+                {
+                  "source_char_index": 89,
+                  "literal": "/",
+                  "bbox": [
+                    518.1978149414062,
+                    696.059814453125,
+                    526.0185546875,
+                    699.51611328125
+                  ]
+                },
+                {
+                  "source_char_index": 90,
+                  "literal": "2",
+                  "bbox": [
+                    518.1978149414062,
+                    690.9605712890625,
+                    525.1197509765625,
+                    695.4825439453125
+                  ]
+                },
+                {
+                  "source_char_index": 91,
+                  "literal": "\"",
+                  "bbox": [
+                    518.1978149414062,
+                    687.830322265625,
+                    520.3939208984375,
+                    690.267333984375
+                  ]
+                }
+              ],
+              "exact_inches_fraction": [
+                9,
+                2
+              ]
+            }
+          ],
+          "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+          "can_govern_quantity": false
+        }
+      ],
+      "held_all": [],
+      "checks": [
+        {
+          "expected": {
+            "id": "basement-laundry",
+            "literal": "55\"",
+            "label_region_90dpi": [
+              645.70102,
+              809.3714125,
+              660.8089687500001,
+              829.8505162499999
+            ],
+            "endpoint_90dpi": [
+              [
+                659,
+                768
+              ],
+              [
+                659,
+                871
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 0,
+              "literal": "55\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.341740369381394,
+              "source_char_range": [
+                93,
+                96
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "basement-stair",
+            "literal": "64\"",
+            "label_region_90dpi": [
+              645.70102,
+              929.2213825000001,
+              660.8089687500001,
+              949.7004850000001
+            ],
+            "endpoint_90dpi": [
+              [
+                659,
+                879
+              ],
+              [
+                659,
+                999
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 2,
+              "literal": "64\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.40000430843374796,
+              "source_char_range": [
+                82,
+                85
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-width",
+            "literal": "60\"",
+            "label_region_90dpi": [
+              677.49972875,
+              1041.10172625,
+              697.97883125,
+              1056.209675
+            ],
+            "endpoint_90dpi": [
+              [
+                632,
+                1055
+              ],
+              [
+                745,
+                1055
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 3,
+              "literal": "60\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.8010116764389131,
+              "source_char_range": [
+                133,
+                136
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-24",
+            "literal": "24\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1082.3713212500002,
+              793.25891625,
+              1102.8504237500001
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1070
+              ],
+              [
+                792,
+                1115
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 9,
+              "literal": "24\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.12649863179186016,
+              "source_char_range": [
+                144,
+                147
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-first16",
+            "literal": "16\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1119.8713062499999,
+              793.25891625,
+              1140.35040875
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1115
+              ],
+              [
+                792,
+                1145
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 8,
+              "literal": "16\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.1264988013413396,
+              "source_char_range": [
+                148,
+                151
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-second16",
+            "literal": "16\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1149.87129375,
+              793.25891625,
+              1170.35039625
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1145
+              ],
+              [
+                792,
+                1176
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 7,
+              "literal": "16\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.8485127029871194,
+              "source_char_range": [
+                152,
+                155
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-34",
+            "literal": "34\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1196.671275,
+              793.25891625,
+              1217.1503775
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1176
+              ],
+              [
+                792,
+                1239
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 6,
+              "literal": "34\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.8485127029871194,
+              "source_char_range": [
+                156,
+                159
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-30",
+            "literal": "30\"",
+            "label_region_90dpi": [
+              778.1509675,
+              1256.67125125,
+              793.25891625,
+              1277.15035375
+            ],
+            "endpoint_90dpi": [
+              [
+                792,
+                1239
+              ],
+              [
+                792,
+                1295
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 5,
+              "literal": "30\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.2683197554078276,
+              "source_char_range": [
+                160,
+                163
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "bath-overall",
+            "literal": "120\"",
+            "label_region_90dpi": [
+              805.0009562500001,
+              1169.0712825,
+              820.108905,
+              1196.1503862499999
+            ],
+            "endpoint_90dpi": [
+              [
+                818,
+                1070
+              ],
+              [
+                818,
+                1295
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 4,
+              "literal": "120\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.44179846377350673,
+              "source_char_range": [
+                138,
+                142
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "firstfloor-length",
+            "literal": "369\"",
+            "label_region_90dpi": [
+              1073.0508499999999,
+              947.0713712500001,
+              1088.15879875,
+              974.1504749999999
+            ],
+            "endpoint_90dpi": [
+              [
+                1087,
+                615
+              ],
+              [
+                1087,
+                1306
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 11,
+              "literal": "369\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.312401201608771,
+              "source_char_range": [
+                383,
+                387
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        },
+        {
+          "expected": {
+            "id": "firstfloor-width",
+            "literal": "194\"",
+            "label_region_90dpi": [
+              1361.7994549999999,
+              1339.0016074999999,
+              1388.87855875,
+              1354.10955625
+            ],
+            "endpoint_90dpi": [
+              [
+                1194,
+                1354
+              ],
+              [
+                1557,
+                1354
+              ]
+            ],
+            "geometry_class": "AXIS_ALIGNED"
+          },
+          "matched": true,
+          "candidates": [
+            {
+              "row_index": 10,
+              "literal": "194\"",
+              "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+              "shaft_error_pt": 0.950780568593282,
+              "source_char_range": [
+                248,
+                252
+              ],
+              "source_occurrence": null,
+              "geometry_class": "STROKED_SHAFT_SPLIT_THICK_TICKS"
+            }
+          ]
+        }
+      ],
+      "can_govern_quantity": false
+    }
+  ],
+  "prior_regression": [
+    {
+      "file": "fhwa.pdf",
+      "page": 12,
+      "source_sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "score": {
+        "expected": 13,
+        "correct": 13,
+        "recall_pct": 100.0,
+        "axis_expected": 13,
+        "axis_correct": 13,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 13,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 26,
+        "can_govern_quantity": false
+      },
+      "held_count": 0,
+      "unscored_count": 13
+    },
+    {
+      "file": "fhwa.pdf",
+      "page": 14,
+      "source_sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "score": {
+        "expected": 17,
+        "correct": 17,
+        "recall_pct": 100.0,
+        "axis_expected": 17,
+        "axis_correct": 17,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 17,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 46,
+        "can_govern_quantity": false
+      },
+      "held_count": 8,
+      "unscored_count": 29
+    },
+    {
+      "file": "fhwa.pdf",
+      "page": 16,
+      "source_sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "score": {
+        "expected": 15,
+        "correct": 15,
+        "recall_pct": 100.0,
+        "axis_expected": 12,
+        "axis_correct": 12,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 15,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 28,
+        "can_govern_quantity": false
+      },
+      "held_count": 6,
+      "unscored_count": 13
+    },
+    {
+      "file": "cook.pdf",
+      "page": 27,
+      "source_sha256": "46ce0ce1f431c33ae2f795fdebdce6c906a9317b59dc41f446452fb2cf69e5b9",
+      "score": {
+        "expected": 12,
+        "correct": 12,
+        "recall_pct": 100.0,
+        "axis_expected": 12,
+        "axis_correct": 12,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 12,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 30,
+        "can_govern_quantity": false
+      },
+      "held_count": 0,
+      "unscored_count": 18
+    },
+    {
+      "file": "farmhouse.pdf",
+      "page": 6,
+      "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+      "score": {
+        "expected": 18,
+        "correct": 18,
+        "recall_pct": 100.0,
+        "axis_expected": 18,
+        "axis_correct": 18,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 18,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 53,
+        "can_govern_quantity": false
+      },
+      "held_count": 0,
+      "unscored_count": 35
+    },
+    {
+      "file": "farmhouse.pdf",
+      "page": 7,
+      "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+      "score": {
+        "expected": 31,
+        "correct": 31,
+        "recall_pct": 100.0,
+        "axis_expected": 31,
+        "axis_correct": 31,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 31,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 49,
+        "can_govern_quantity": false
+      },
+      "held_count": 0,
+      "unscored_count": 18
+    }
+  ],
+  "remaining": "No general vector PDF certification or quantities; A101 one unscored extra, broader holdouts and non-axis/annotation variants remain open.",
+  "focused_tests": {
+    "passed": 9,
+    "skipped": 0,
+    "command": "python -m pytest -q src/tests/test_pdfium_dimension_relationships.py"
+  },
+  "reproducibility": {
+    "cambridge_original_url": "https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/2nicholsplacebza255232documents.pdf",
+    "fresh_predeclared_oracle_sha256": "5ffd581438d0da3b9f2ad66761e5bbab2b94539a1d4c42a55669b6356e23e35f",
+    "predecessor_manifest": "benchmark/manifests/GENERAL_PDF_DIMENSION_RELATIONSHIPS_EV230_RESULT.json",
+    "source_direct_comparison": "Exact original PDFium captured native paths and written labels; run discover_dimension_relationships on both pages, then mount and score using tools/benchmark_pdf_split_tick_relationships.py. Predeclared oracles embedded in pages."
+  }
+}

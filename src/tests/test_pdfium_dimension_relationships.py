@@ -137,3 +137,30 @@ def test_two_triangle_gapped_shaft_requires_exact_source_primitives():
     assert not discover_dimension_relationships(dashed,w)["relationships"]
     duplicate=deepcopy(w);duplicate["candidates"].append({**w["candidates"][0],"source_char_range":[10,13]})
     assert all(r["status"]!="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(g,duplicate)["relationships"])
+
+
+def test_thin_stroked_shaft_and_thick_split_ticks_are_source_supported():
+    g,w=input_pair()
+    def styled(loc,pts,width):
+        return {**path(loc,pts),"local_stroke_width":width,"local_dash":[],
+                "object_matrix_in_pdf_space":[1.,0.,0.,1.,0.,0.]}
+    g["paths"]=[styled("shaft",[(14,40),(86,40)],.24),
+        styled("l1",[(16,44),(20,40)],1.2),styled("l2",[(20,40),(24,36)],1.2),
+        styled("r1",[(76,44),(80,40)],1.2),styled("r2",[(80,40),(84,36)],1.2),
+        styled("e1",[(20,37),(20,60)],.24),styled("e2",[(80,37),(80,60)],.24)]
+    result=discover_dimension_relationships(g,w)
+    row,=result["relationships"]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert row["geometry_class"]=="STROKED_SHAFT_SPLIT_THICK_TICKS"
+    assert row["arrow_tip_interval"]==[[20,40],[80,40]]
+    assert row["source_painted_shaft"]["points"]==[[14,40],[86,40]]
+    assert not row["interval_is_painted_shaft"] and not row["can_govern_quantity"]
+    for i in (1,4,5):
+        missing=deepcopy(g);del missing["paths"][i]
+        assert not discover_dimension_relationships(missing,w)["relationships"]
+    for field,value in (("local_dash",[1,1]),("local_stroke_width",1.2),("object_matrix_in_pdf_space",[2,0,0,1,0,0])):
+        wrong=deepcopy(g);wrong["paths"][0][field]=value
+        assert not discover_dimension_relationships(wrong,w)["relationships"]
+    double=deepcopy(w);double["candidates"].append({**w["candidates"][0],"source_char_range":[8,11]})
+    row,=discover_dimension_relationships(g,double)["relationships"]
+    assert row["status"]=="CONTEXT_HELD"
