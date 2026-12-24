@@ -764,6 +764,12 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     total=sum(len(p.get("words",[])) for p in passes)
                     raw.append(f"Supplemental OCR: {total} unverified word observations across {len(passes)} passes. "
                                "May disagree with the primary OCR; not facts or measured dimensions.")
+                    for candidate in passes:
+                        numeric=candidate if candidate.get("strategy")=="SOURCE_NUMERIC_GLYPH_TABLE" else candidate.get("numeric_glyph_table_review")
+                        if isinstance(numeric,dict):
+                            rows=numeric.get("rows",[])
+                            raw.append(f"Numeric glyph review: {len(rows)} source regions with separate script hypotheses; no truth selected.")
+                            numeric.update(rows=rows[:12],stored_region_count=len(rows),inspector_preview_only=len(rows)>12)
                     meta={**meta,"ocr_candidates":{**ocr_candidates,
                           "passes":[{**p,"word_count":len(p.get("words",[])),
                                      "words":p.get("words",[])[:12]} for p in passes],

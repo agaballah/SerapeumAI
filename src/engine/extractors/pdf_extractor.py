@@ -98,6 +98,9 @@ def _sparse_pdf_review(page,lang,base_size):
                       "rgb_pixel_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),
                       "coordinate_space":"supplementary_rendered_page_pixels_top_left",
                       "primary_canvas_mapping":"Presentation only; proportional raster coordinates, not drawing units."})
+        from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
+        numeric=source_numeric_glyph_candidate(rgb)
+        if numeric is not None:result["numeric_glyph_table_review"]=numeric
     except Exception as exc:result["reason"]=str(exc)[:180]
     return result
 
@@ -171,7 +174,8 @@ class UniversalPdfExtractor(BaseExtractor):
             raw_vector_ordinal = 0
             raw_vector_budget = 0
             source_sha = None
-            if self._page_backend == "pdfium" or independent_ocr.source_candidate_enabled():
+            from src.engine.extractors.numeric_glyph_table_review import numeric_source_enabled
+            if self._page_backend == "pdfium" or independent_ocr.source_candidate_enabled() or numeric_source_enabled():
                 from src.infra.persistence.original_archive import sha256_file
                 source_sha = sha256_file(file_path)
                 if (context or {}).get("source_sha256", source_sha) != source_sha:
@@ -281,6 +285,7 @@ class UniversalPdfExtractor(BaseExtractor):
                         # page still uses only configured primary/native text.
                         candidate = ocr_regions.pop("_independent_candidate", None)
                         sparse = ocr_regions.pop("_sparse_candidate", None)
+                        numeric = ocr_regions.pop("_numeric_glyph_candidate", None)
                         render = ocr_regions.pop("_independent_render", None)
                         if candidate is not None and render is not None:
                             independent_render = {**render,"source_sha256":source_sha,"physical_page_no":i+1,"pdf_page_backend":self._page_backend}
@@ -293,6 +298,12 @@ class UniversalPdfExtractor(BaseExtractor):
                             sparse["source_sha256"]=source_sha
                             sparse["physical_page_no"]=i+1
                             independent_page["passes"].append(sparse)
+                        if numeric is not None:
+                            if independent_page is None:
+                                independent_page={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left","width":ocr_regions["width"],"height":ocr_regions["height"],"baseline_unchanged":True,"passes":[]}
+                            numeric["source_sha256"]=source_sha
+                            numeric["physical_page_no"]=i+1
+                            independent_page["passes"].append(numeric)
                         if ocr_regions.get("primary_ocr_failed"):
                             raise RuntimeError(ocr_regions.get("reason","Configured primary OCR unavailable"))
                         if ocr_regions["status"]=="REGIONS_UNAVAILABLE":
@@ -548,11 +559,12 @@ class UniversalPdfExtractor(BaseExtractor):
         lang=lang or local_ocr.requested_languages()
         if with_regions:
             enabled=independent_ocr.source_candidate_enabled()
+            from src.engine.extractors.numeric_glyph_table_review import numeric_source_enabled
             try:
                 text,coverage=local_ocr.recognize_evidence(img,lang)
                 coverage=dict(coverage)
             except Exception as exc:
-                if not enabled:raise
+                if not enabled and not numeric_source_enabled():raise
                 # A primary OCR failure does not erase an already-rendered
                 # source review candidate. It still leaves primary text held.
                 text="";coverage={"status":"REGIONS_UNAVAILABLE","reason":str(exc),"words":[],"primary_ocr_failed":True}
@@ -561,6 +573,12 @@ class UniversalPdfExtractor(BaseExtractor):
             if sparse is not None:
                 coverage["_sparse_candidate"]=sparse
                 coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
+            if sparse is None:
+                from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
+                numeric=source_numeric_glyph_candidate(img.convert("RGB"))
+                if numeric is not None:
+                    coverage["_numeric_glyph_candidate"]=numeric
+                    coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
             if enabled:
                 rgb=img.convert("RGB")
                 pixel_hash=hashlib.sha256(rgb.tobytes()).hexdigest()

@@ -58,6 +58,12 @@ class ImageExtractor(BaseExtractor):
                                         "baseline_unchanged":True,"width":frame.width,"height":frame.height,"passes":[],
                                         "incumbent_candidate_disposition":incumbent}
                         candidates["passes"].append(independent)
+                    from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
+                    numeric=source_numeric_glyph_candidate(rgb) if rgb is not None else None
+                    if numeric is not None:
+                        if not isinstance(candidates,dict) or candidates.get("status")!="OCR_CANDIDATES_UNVERIFIED":
+                            candidates={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"original_image_pixels_top_left","baseline_unchanged":True,"width":frame.width,"height":frame.height,"passes":[]}
+                        candidates["passes"].append(numeric)
                     records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,

@@ -1,0 +1,4215 @@
+{
+  "checkpoint": "EV246",
+  "status": "OPEN",
+  "scope": "Source-only deterministic separate script hypotheses; original raw OCR unchanged and no engineering truth. Distinct low-resolution publisher scan is a frozen holdout on unseen source page.",
+  "holdout_oracle": {
+    "source_file": "holdout-000.jpg",
+    "source_sha256": "69cbe9cbe1939f325b2b0898bca48c1ceb38239b45c501d7ffb5a71c0fd7ab8a",
+    "source_pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 3,
+    "object": 28,
+    "scope": "All 14 visible numeric values in seven-row two-column green engineering table, independent manual visual reading frozen before new grid/glyph probe. Unit text not numerical oracle. Left area and right street-rate visible in original JPEG.",
+    "anchors": [
+      {
+        "id": "area-1",
+        "expected": "300",
+        "box": [
+          735,
+          1158,
+          820,
+          1191
+        ]
+      },
+      {
+        "id": "street-1",
+        "expected": "130",
+        "box": [
+          1034,
+          1154,
+          1080,
+          1189
+        ]
+      },
+      {
+        "id": "area-2",
+        "expected": "400",
+        "box": [
+          735,
+          1200,
+          820,
+          1233
+        ]
+      },
+      {
+        "id": "street-2",
+        "expected": "120",
+        "box": [
+          1034,
+          1196,
+          1080,
+          1231
+        ]
+      },
+      {
+        "id": "area-3",
+        "expected": "600",
+        "box": [
+          735,
+          1243,
+          820,
+          1276
+        ]
+      },
+      {
+        "id": "street-3",
+        "expected": "110",
+        "box": [
+          1034,
+          1239,
+          1080,
+          1274
+        ]
+      },
+      {
+        "id": "area-4",
+        "expected": "800",
+        "box": [
+          735,
+          1285,
+          820,
+          1318
+        ]
+      },
+      {
+        "id": "street-4",
+        "expected": "100",
+        "box": [
+          1034,
+          1281,
+          1080,
+          1316
+        ]
+      },
+      {
+        "id": "area-5",
+        "expected": "1000",
+        "box": [
+          735,
+          1327,
+          820,
+          1360
+        ]
+      },
+      {
+        "id": "street-5",
+        "expected": "95",
+        "box": [
+          1034,
+          1323,
+          1080,
+          1358
+        ]
+      },
+      {
+        "id": "area-6",
+        "expected": "2000",
+        "box": [
+          735,
+          1370,
+          820,
+          1403
+        ]
+      },
+      {
+        "id": "street-6",
+        "expected": "80",
+        "box": [
+          1034,
+          1366,
+          1080,
+          1401
+        ]
+      },
+      {
+        "id": "area-7",
+        "expected": "2500",
+        "box": [
+          735,
+          1412,
+          820,
+          1445
+        ]
+      },
+      {
+        "id": "street-7",
+        "expected": "75",
+        "box": [
+          1034,
+          1408,
+          1080,
+          1443
+        ]
+      }
+    ]
+  },
+  "holdout_oracle_sha256": "9fc6620e297942fb9ffa530226396eb53c5a1787a95b47907d89805a13546b1e",
+  "results": [
+    {
+      "operation": {
+        "file": "parking-page10-raster.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "1c47f63f42205f5d1c8f78b632a993ab81058fdffb13a43d1ac8b4e8412331ee",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 4,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 6,
+          "native_reader_records": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 1,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 4.14
+      },
+      "source_rgb_sha256": "1a74fb7d6f1070448e85890415471811c5fe4a842f5554be8444856433e9aa23",
+      "scope": "Arabic-Indic hypothesis only; no script selection or truth promotion",
+      "expected": 13,
+      "arabic_candidate_exact": 12,
+      "primary_exact": 0,
+      "regions": 13,
+      "cell_count": 19,
+      "checks": [
+        {
+          "id": "parallel-2way",
+          "box": [
+            360,
+            2305,
+            790,
+            2462
+          ],
+          "expected": "7",
+          "arabic_hypotheses": [
+            "7"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "ا",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                565,
+                2373,
+                586,
+                2398
+              ],
+              "cell_box_px": [
+                359,
+                2302,
+                790,
+                2466
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "513ec4586b667811991c0b361b5d8ed238c3c61f46b07ae666bd70c5e652b7f7",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "7",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        565,
+                        2373,
+                        586,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.010174672119319439
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04378938674926758
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05174773186445236
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.010174672119319439,
+                  "min_within_script_margin": 0.03361471462994814,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2398.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "9",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        565,
+                        2373,
+                        586,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05835946649312973
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.0599479153752327
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06437979638576508
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.05835946649312973,
+                  "min_within_script_margin": 0.0015884488821029663,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2398.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "parallel-1way",
+          "box": [
+            798,
+            2305,
+            1228,
+            2462
+          ],
+          "expected": "4",
+          "arabic_hypotheses": [
+            "4"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "3",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1007,
+                2371,
+                1022,
+                2398
+              ],
+              "cell_box_px": [
+                797,
+                2302,
+                1230,
+                2466
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "dfaebe8d90a55036eea1708dd9f8c8405376f35d8e626f0bececdc9afe1d7458",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "4",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1007,
+                        2371,
+                        1022,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "4",
+                          "template": "٤",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.020170163363218307
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04775846004486084
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06117155775427818
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.020170163363218307,
+                  "min_within_script_margin": 0.027588296681642532,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 27.0,
+                  "baseline_px": 2398.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "8",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1007,
+                        2371,
+                        1022,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04086291044950485
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04327172040939331
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "5",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.047311440110206604
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.04086291044950485,
+                  "min_within_script_margin": 0.0024088099598884583,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 27.0,
+                  "baseline_px": 2398.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "parallel-size",
+          "box": [
+            1235,
+            2305,
+            1668,
+            2462
+          ],
+          "expected": "2.5x6.5",
+          "arabic_hypotheses": [
+            "2.5x6.5"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "P.0x 1,0",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1388,
+                2372,
+                1520,
+                2404
+              ],
+              "cell_box_px": [
+                1237,
+                2302,
+                1670,
+                2466
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "589114ce6943fa766ffa9ad851000636a304c024ef5180ae809ae9544d284029",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "2.5x6.5",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1388,
+                        2373,
+                        1404,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.034486137330532074
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.037103794515132904
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06581515818834305
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1408,
+                        2393,
+                        1413,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022025514394044876
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.21455305814743042
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2660919427871704
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1417,
+                        2372,
+                        1436,
+                        2399
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.028619062155485153
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07451768219470978
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07451768219470978
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1440,
+                        2377,
+                        1459,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.013430200517177582
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05858864635229111
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06363863497972488
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1472,
+                        2373,
+                        1485,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "6",
+                          "template": "٦",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.027095027267932892
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04305695369839668
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.08649715781211853
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1491,
+                        2393,
+                        1497,
+                        2404
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": "٫",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.024477116763591766
+                        },
+                        {
+                          "symbol": ")",
+                          "template": ")",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.21571089327335358
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.23084421455860138
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1501,
+                        2372,
+                        1520,
+                        2399
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.028619062155485153
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07451768219470978
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07451768219470978
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.034486137330532074,
+                  "min_within_script_margin": 0.00261765718460083,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2398.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "8.0x3.0",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1388,
+                        2373,
+                        1404,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.053886521607637405
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06606103479862213
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06636292487382889
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1408,
+                        2393,
+                        1413,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.014846935868263245
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.30627042055130005
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.30671870708465576
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1417,
+                        2372,
+                        1436,
+                        2399
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.04267992079257965
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05483827367424965
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05553148686885834
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1440,
+                        2377,
+                        1459,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.036785054951906204
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06507182121276855
+                        },
+                        {
+                          "symbol": "4",
+                          "template": "4",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06838268786668777
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1472,
+                        2373,
+                        1485,
+                        2398
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "3",
+                          "template": "3",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05754376947879791
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "5",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.07081593573093414
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.07107014954090118
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1491,
+                        2393,
+                        1497,
+                        2404
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": "٫",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.05913873016834259
+                        },
+                        {
+                          "symbol": ")",
+                          "template": ")",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.21375828981399536
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.22889159619808197
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1501,
+                        2372,
+                        1520,
+                        2399
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.04267992079257965
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05483827367424965
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05553148686885834
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.05913873016834259,
+                  "min_within_script_margin": 0.012158352881669998,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2398.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angled-2way",
+          "box": [
+            360,
+            2475,
+            790,
+            2698
+          ],
+          "expected": "7.2",
+          "arabic_hypotheses": [
+            "7.2"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "VP",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                549,
+                2576,
+                600,
+                2601
+              ],
+              "cell_box_px": [
+                359,
+                2473,
+                790,
+                2700
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "820616f99160ec750fd593b1cf5f1f5156e9cd1ce5de7187bfa061fe1412f0e2",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "7.2",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        549,
+                        2576,
+                        570,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.010255038738250732
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.043953537940979004
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05198052152991295
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        572,
+                        2596,
+                        577,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022025514394044876
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.21455305814743042
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2660919427871704
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        584,
+                        2576,
+                        600,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.034486137330532074
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.037103794515132904
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06581515818834305
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.034486137330532074,
+                  "min_within_script_margin": 0.00261765718460083,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2601.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "9.8",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        549,
+                        2576,
+                        570,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.058362510055303574
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06029225140810013
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06412926316261292
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        572,
+                        2596,
+                        577,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.014846935868263245
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.30627042055130005
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.30671870708465576
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        584,
+                        2576,
+                        600,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.053886521607637405
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06606103479862213
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06636292487382889
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.058362510055303574,
+                  "min_within_script_margin": 0.0019297413527965546,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2601.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angled-1way",
+          "box": [
+            798,
+            2475,
+            1228,
+            2698
+          ],
+          "expected": "5",
+          "arabic_hypotheses": [
+            "5"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "0",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1004,
+                2575,
+                1023,
+                2602
+              ],
+              "cell_box_px": [
+                797,
+                2473,
+                1230,
+                2700
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "7c10770be5dcb049977eddf3c5f7c27efa9e19e1d47699bdaaa4b78d819e6ac7",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "5",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1004,
+                        2575,
+                        1023,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.021741749718785286
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04427972435951233
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04427972435951233
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.021741749718785286,
+                  "min_within_script_margin": 0.022537974640727043,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 27.0,
+                  "baseline_px": 2602.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "0",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1004,
+                        2575,
+                        1023,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.007477559149265289
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.019557107239961624
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.020386213436722755
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.007477559149265289,
+                  "min_within_script_margin": 0.012079548090696335,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 27.0,
+                  "baseline_px": 2602.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angled-size",
+          "box": [
+            1235,
+            2475,
+            1668,
+            2698
+          ],
+          "expected": "5.5x2.8",
+          "arabic_hypotheses": [
+            "5.5x2.8"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "0.0x P.A",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1380,
+                2575,
+                1528,
+                2602
+              ],
+              "cell_box_px": [
+                1237,
+                2473,
+                1670,
+                2700
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "6d55281728748944449ca67be093631416914742021f7616e690693e2474632c",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "5.5x2.8",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1380,
+                        2575,
+                        1399,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.028629079461097717
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07478158175945282
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07478158175945282
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1403,
+                        2596,
+                        1408,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022025514394044876
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.21455305814743042
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2660919427871704
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1413,
+                        2575,
+                        1432,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.028629079461097717
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07478158175945282
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07478158175945282
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1444,
+                        2580,
+                        1463,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.01341685838997364
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05866639316082001
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06285520642995834
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1479,
+                        2576,
+                        1495,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.034486137330532074
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.037103794515132904
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06581515818834305
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1499,
+                        2596,
+                        1504,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022025514394044876
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.21455305814743042
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2660919427871704
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1507,
+                        2576,
+                        1528,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.016917604953050613
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.056200772523880005
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.07087869942188263
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.034486137330532074,
+                  "min_within_script_margin": 0.00261765718460083,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2601.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "0.0x8.4",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1380,
+                        2575,
+                        1399,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.042745910584926605
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05482545867562294
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05565456673502922
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1403,
+                        2596,
+                        1408,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.014846935868263245
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.30627042055130005
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.30671870708465576
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1413,
+                        2575,
+                        1432,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.042745910584926605
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05482545867562294
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05565456673502922
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1444,
+                        2580,
+                        1463,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.036771710962057114
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06499382108449936
+                        },
+                        {
+                          "symbol": "4",
+                          "template": "4",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06854461878538132
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1479,
+                        2576,
+                        1495,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.053886521607637405
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06606103479862213
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06636292487382889
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1499,
+                        2596,
+                        1504,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.014846935868263245
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.30627042055130005
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.30671870708465576
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1507,
+                        2576,
+                        1528,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "4",
+                          "template": "4",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04177473857998848
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05424986779689789
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05451299250125885
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.053886521607637405,
+                  "min_within_script_margin": 0.012079548090696335,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2601.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angle-30",
+          "box": [
+            1680,
+            2475,
+            1850,
+            2544
+          ],
+          "expected": "30",
+          "arabic_hypotheses": [
+            "30"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "59",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1746,
+                2498,
+                1780,
+                2523
+              ],
+              "cell_box_px": [
+                1677,
+                2473,
+                1852,
+                2545
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "3d274f8816c880262b64fe6e2c205c8965c37132ef22106f70c6e38123bbe805",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "30",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1746,
+                        2498,
+                        1768,
+                        2523
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.06416216492652893
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.09719331562519073
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.1035994440317154
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1774,
+                        2508,
+                        1780,
+                        2514
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.05087556689977646
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.17672249674797058
+                        },
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2663005292415619
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.06416216492652893,
+                  "min_within_script_margin": 0.033031150698661804,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2523.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angle-45",
+          "box": [
+            1680,
+            2550,
+            1850,
+            2620
+          ],
+          "expected": "45",
+          "arabic_hypotheses": [
+            "45"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "£0",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1745,
+                2575,
+                1782,
+                2602
+              ],
+              "cell_box_px": [
+                1677,
+                2551,
+                1852,
+                2623
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "6185ce1c235f8a6926fbb1f234e32d60c0c9e3ada063473d290e239a1fb50a26",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "45",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1745,
+                        2575,
+                        1760,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "4",
+                          "template": "٤",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.031093023717403412
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05904814600944519
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.07778286188840866
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1763,
+                        2575,
+                        1782,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.010420995764434338
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.05560047924518585
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.05560047924518585
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.031093023717403412,
+                  "min_within_script_margin": 0.02795512229204178,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 26.5,
+                  "baseline_px": 2601.5
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "10",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1745,
+                        2575,
+                        1760,
+                        2601
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.039718180894851685
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "2",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.04728098213672638
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.050592854619026184
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1763,
+                        2575,
+                        1782,
+                        2602
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.018798314034938812
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.030877862125635147
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.03170696645975113
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.039718180894851685,
+                  "min_within_script_margin": 0.007562801241874695,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 26.5,
+                  "baseline_px": 2601.5
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angle-60",
+          "box": [
+            1680,
+            2630,
+            1850,
+            2698
+          ],
+          "expected": "60",
+          "arabic_hypotheses": [
+            "60"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "1",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1748,
+                2655,
+                1777,
+                2680
+              ],
+              "cell_box_px": [
+                1677,
+                2629,
+                1852,
+                2700
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "af2a7ade31aef966f604278fb8f5367a20384f4ffa0c26a98317868f5e35d021",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "60",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1748,
+                        2655,
+                        1761,
+                        2680
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "6",
+                          "template": "٦",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.027095027267932892
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04305695369839668
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.08649715781211853
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1771,
+                        2665,
+                        1777,
+                        2671
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.05087556689977646
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.17672249674797058
+                        },
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2663005292415619
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.05087556689977646,
+                  "min_within_script_margin": 0.01596192643046379,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2680.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "perpendicular-2way",
+          "box": [
+            360,
+            2710,
+            790,
+            2890
+          ],
+          "expected": "7.50",
+          "arabic_hypotheses": [
+            "7.50"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "V.0-",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                540,
+                2789,
+                606,
+                2816
+              ],
+              "cell_box_px": [
+                359,
+                2708,
+                790,
+                2891
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "898fbd67f90339c3e88f7759bf9b20909c10ba37fa531e7d0b6f9ad56742d98c",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "7.50",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        540,
+                        2790,
+                        561,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.02179349958896637
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05549199879169464
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06351898610591888
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        564,
+                        2810,
+                        569,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.029369551688432693
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.2101992517709732
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.283450722694397
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        573,
+                        2789,
+                        592,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.013045183382928371
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.056057799607515335
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.056057799607515335
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        600,
+                        2800,
+                        606,
+                        2806
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04592821002006531
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.17625543475151062
+                        },
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2607569396495819
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.04592821002006531,
+                  "min_within_script_margin": 0.03369849920272827,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 26.0,
+                  "baseline_px": 2815.5
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "perpendicular-1way",
+          "box": [
+            798,
+            2710,
+            1228,
+            2890
+          ],
+          "expected": "7.50",
+          "arabic_hypotheses": [
+            "7.50"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "V,0-",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                980,
+                2789,
+                1045,
+                2821
+              ],
+              "cell_box_px": [
+                797,
+                2708,
+                1230,
+                2891
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "3cfa2f61861a131c83a78824fe323ef13d77a4e48b2100730501819616ee97fa",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "7.50",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        980,
+                        2790,
+                        1001,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.02179349958896637
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05549199879169464
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06351898610591888
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1002,
+                        2810,
+                        1008,
+                        2821
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": "٫",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.01798228546977043
+                        },
+                        {
+                          "symbol": ")",
+                          "template": ")",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.20736297965049744
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.22330045700073242
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1013,
+                        2789,
+                        1032,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.013045183382928371
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.056057799607515335
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.056057799607515335
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1039,
+                        2800,
+                        1045,
+                        2806
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.04592821002006531
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.17625543475151062
+                        },
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2607569396495819
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.04592821002006531,
+                  "min_within_script_margin": 0.03369849920272827,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 26.0,
+                  "baseline_px": 2815.5
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "perpendicular-size",
+          "box": [
+            1235,
+            2710,
+            1668,
+            2890
+          ],
+          "expected": "5.5x2.8",
+          "arabic_hypotheses": [
+            "5.5x2.8"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "0.0 x P.A‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1380,
+                2789,
+                1528,
+                2816
+              ],
+              "cell_box_px": [
+                1237,
+                2708,
+                1670,
+                2891
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "5626e8169fdb51c37ac620db6a990acb2c27a1c4a78a20772a5529c65d53acdc",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "5.5x2.8",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1380,
+                        2789,
+                        1399,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.02852081134915352
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07502119243144989
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07502119243144989
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1403,
+                        2810,
+                        1408,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022769611328840256
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.2138935625553131
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2640680968761444
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1413,
+                        2789,
+                        1432,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.02852081134915352
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07502119243144989
+                        },
+                        {
+                          "symbol": "(",
+                          "template": "(",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.07502119243144989
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1444,
+                        2794,
+                        1463,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.013571582734584808
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.058549851179122925
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06224088370800018
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1479,
+                        2790,
+                        1495,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.03497103229165077
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.03756536543369293
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.06546977162361145
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1499,
+                        2810,
+                        1504,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.022769611328840256
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.2138935625553131
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2640680968761444
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1507,
+                        2790,
+                        1528,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.0169631689786911
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05644312500953674
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.07104644179344177
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.03497103229165077,
+                  "min_within_script_margin": 0.00259433314204216,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2815.0
+                },
+                {
+                  "script": "LATIN",
+                  "visual_order_candidate": "0.0x8.4",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1380,
+                        2789,
+                        1399,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.04276224225759506
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.054723769426345825
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.055777546018362045
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1403,
+                        2810,
+                        1408,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.013597486540675163
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.3044343590736389
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.3083038330078125
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1413,
+                        2789,
+                        1432,
+                        2816
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.04276224225759506
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.054723769426345825
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.055777546018362045
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1444,
+                        2794,
+                        1463,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.03692643344402313
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.06501592695713043
+                        },
+                        {
+                          "symbol": "4",
+                          "template": "4",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06904217600822449
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1479,
+                        2790,
+                        1495,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05366092920303345
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "9",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06554033607244492
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "0",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06582079827785492
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1499,
+                        2810,
+                        1504,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.013597486540675163
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "1",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.3044343590736389
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.3083038330078125
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1507,
+                        2790,
+                        1528,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "4",
+                          "template": "4",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.041697170585393906
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "6",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.054396018385887146
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "8",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.05464277043938637
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.05366092920303345,
+                  "min_within_script_margin": 0.011879406869411469,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 25.0,
+                  "baseline_px": 2815.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "angle-90",
+          "box": [
+            1710,
+            2740,
+            1790,
+            2840
+          ],
+          "expected": "(90)",
+          "arabic_hypotheses": [
+            "1501"
+          ],
+          "arabic_candidate_exact": false,
+          "primary": ")-9(",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                1725,
+                2782,
+                1784,
+                2824
+              ],
+              "cell_box_px": [
+                1677,
+                2708,
+                2124,
+                2891
+              ],
+              "geometry": "RULED_GRID",
+              "geometry_deskew_degrees": 0.0,
+              "source_crop_rgb_sha256": "bc80caf40e645ee14951191f16af784123490bff669149d88f83a067a4b0dde8",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "1501",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        1725,
+                        2782,
+                        1734,
+                        2824
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "1",
+                          "template": "١",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.035772453993558884
+                        },
+                        {
+                          "symbol": "4",
+                          "template": "٤",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.13069678843021393
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.13475608825683594
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1737,
+                        2789,
+                        1755,
+                        2815
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.15550097823143005
+                        },
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.16294626891613007
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.22576946020126343
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1763,
+                        2800,
+                        1769,
+                        2806
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.10546205192804337
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.21360467374324799
+                        },
+                        {
+                          "symbol": ".",
+                          "template": ".",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.31034010648727417
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        1775,
+                        2782,
+                        1784,
+                        2824
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "1",
+                          "template": "١",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.0322253443300724
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.14060476422309875
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.15592379868030548
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.15550097823143005,
+                  "min_within_script_margin": 0.007445290684700012,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 42.0,
+                  "baseline_px": 2824.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "operation": {
+        "file": "holdout-000.jpg",
+        "extension": ".jpg",
+        "expected_sha256": "69cbe9cbe1939f325b2b0898bca48c1ceb38239b45c501d7ffb5a71c0fd7ab8a",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 262,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 21.42
+      },
+      "source_rgb_sha256": "5d7d3962892ac3fdd1c9c75870463903c90d29b7895c31383291fbb4c508b34f",
+      "scope": "Arabic-Indic hypothesis only; no script selection or truth promotion",
+      "expected": 14,
+      "arabic_candidate_exact": 5,
+      "primary_exact": 0,
+      "regions": 7,
+      "cell_count": 16,
+      "checks": [
+        {
+          "id": "area-1",
+          "expected": "300",
+          "box": [
+            735,
+            1158,
+            820,
+            1191
+          ],
+          "arabic_hypotheses": [
+            "300"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "Ye‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                759,
+                1171,
+                785,
+                1183
+              ],
+              "cell_box_px": [
+                666,
+                1158,
+                880,
+                1192
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "d1865eb7f19cb49d6d0aa625b34fb5bf85a12aeba3831cf539e11706931caa5c",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "300",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        759,
+                        1171,
+                        768,
+                        1183
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.008577823638916016
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.01866912469267845
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.03559166193008423
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        771,
+                        1174,
+                        775,
+                        1180
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.08481992036104202
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.20997244119644165
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.24530203640460968
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        780,
+                        1174,
+                        785,
+                        1180
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.10639842599630356
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.183893620967865
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.2649190425872803
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.10639842599630356,
+                  "min_within_script_margin": 0.010091301053762436,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 12.0,
+                  "baseline_px": 1183.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-1",
+          "expected": "130",
+          "box": [
+            1034,
+            1154,
+            1080,
+            1189
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "٠‏",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-2",
+          "expected": "400",
+          "box": [
+            735,
+            1200,
+            820,
+            1233
+          ],
+          "arabic_hypotheses": [
+            "400"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "fee‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                761,
+                1213,
+                785,
+                1225
+              ],
+              "cell_box_px": [
+                666,
+                1202,
+                881,
+                1233
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "5fdf4b13af0761e38ff9dd5d93a300867bbef65d3cc57c88bc73e1cf4f86c7e0",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "400",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        761,
+                        1213,
+                        767,
+                        1225
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "4",
+                          "template": "٤",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.028352059423923492
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.043546516448259354
+                        },
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.05062833055853844
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        772,
+                        1217,
+                        776,
+                        1222
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06724824011325836
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.2154122143983841
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.22981959581375122
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        781,
+                        1217,
+                        785,
+                        1222
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.06828419119119644
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.22697313129901886
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.233795166015625
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.06828419119119644,
+                  "min_within_script_margin": 0.015194457024335861,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 12.0,
+                  "baseline_px": 1225.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-2",
+          "expected": "120",
+          "box": [
+            1034,
+            1196,
+            1080,
+            1231
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "مط",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-3",
+          "expected": "600",
+          "box": [
+            735,
+            1243,
+            820,
+            1276
+          ],
+          "arabic_hypotheses": [
+            "900"
+          ],
+          "arabic_candidate_exact": false,
+          "primary": "Ve‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                761,
+                1256,
+                786,
+                1267
+              ],
+              "cell_box_px": [
+                667,
+                1243,
+                881,
+                1277
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "7d82c6aedb38790e26871ebfa380f0092eda33e089d0f27e3223df89812cd811",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "900",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        761,
+                        1256,
+                        769,
+                        1267
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.021315718069672585
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "٦",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.023657791316509247
+                        },
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.04988740757107735
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        772,
+                        1259,
+                        777,
+                        1264
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.11957763135433197
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.19256192445755005
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.2525503933429718
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        782,
+                        1259,
+                        786,
+                        1264
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.09700237214565277
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.20992642641067505
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.23797675967216492
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.11957763135433197,
+                  "min_within_script_margin": 0.0023420732468366623,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 11.0,
+                  "baseline_px": 1267.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-3",
+          "expected": "110",
+          "box": [
+            1034,
+            1239,
+            1080,
+            1274
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "١٠٠1م‏",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-4",
+          "expected": "800",
+          "box": [
+            735,
+            1285,
+            820,
+            1318
+          ],
+          "arabic_hypotheses": [
+            "800"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "Ae‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                761,
+                1298,
+                787,
+                1310
+              ],
+              "cell_box_px": [
+                667,
+                1288,
+                882,
+                1316
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "6bde74f001fbdba977e8c882af8910334840915d5df518ec2ba3dc15e5c16518",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "800",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        761,
+                        1298,
+                        771,
+                        1310
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.02253822609782219
+                        },
+                        {
+                          "symbol": "x",
+                          "template": "x",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.05648217722773552
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.07252557575702667
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        773,
+                        1301,
+                        777,
+                        1306
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.11596374213695526
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.20161311328411102
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.26369231939315796
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        783,
+                        1301,
+                        787,
+                        1306
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.12158514559268951
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.1987047642469406
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.2763528823852539
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.12158514559268951,
+                  "min_within_script_margin": 0.03394395112991333,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 12.0,
+                  "baseline_px": 1310.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-4",
+          "expected": "100",
+          "box": [
+            1034,
+            1281,
+            1080,
+            1316
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "١٠م‏",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-5",
+          "expected": "1000",
+          "box": [
+            735,
+            1327,
+            820,
+            1360
+          ],
+          "arabic_hypotheses": [
+            "1000"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "Neve‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                759,
+                1339,
+                792,
+                1352
+              ],
+              "cell_box_px": [
+                668,
+                1327,
+                882,
+                1361
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "d3bba97d7faba994994050eca2154e2c48c95559d733037d0b6df89a8a677bfe",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "1000",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        759,
+                        1339,
+                        764,
+                        1352
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "1",
+                          "template": "١",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.029508739709854126
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.05444697290658951
+                        },
+                        {
+                          "symbol": "6",
+                          "template": "٦",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.07769148796796799
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        769,
+                        1344,
+                        773,
+                        1349
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.054670050740242004
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.20424044132232666
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.2198822945356369
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        778,
+                        1344,
+                        783,
+                        1349
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.07782506942749023
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.20213583111763
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.22442203760147095
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        788,
+                        1344,
+                        792,
+                        1349
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.053582996129989624
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.21172621846199036
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.22672328352928162
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.07782506942749023,
+                  "min_within_script_margin": 0.024938233196735382,
+                  "status": "UNVERIFIED_SHAPE_REVIEW",
+                  "reference_height_px": 13.0,
+                  "baseline_px": 1352.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-5",
+          "expected": "95",
+          "box": [
+            1034,
+            1323,
+            1080,
+            1358
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "م 5",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-6",
+          "expected": "2000",
+          "box": [
+            735,
+            1370,
+            820,
+            1403
+          ],
+          "arabic_hypotheses": [
+            "2000"
+          ],
+          "arabic_candidate_exact": true,
+          "primary": "vee‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                759,
+                1383,
+                792,
+                1395
+              ],
+              "cell_box_px": [
+                669,
+                1373,
+                883,
+                1402
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "4cc8e979daf92183207a3182af65fdec24c7d0abbb07c1432c1de7c2c1268790",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "2000",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        759,
+                        1383,
+                        766,
+                        1395
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "2",
+                          "template": "٢",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.02274365909397602
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.034882623702287674
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.03593990206718445
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        769,
+                        1386,
+                        774,
+                        1391
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.14046038687229156
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.19710545241832733
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.24964208900928497
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        779,
+                        1386,
+                        783,
+                        1391
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.11596374213695526
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.20161311328411102
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.26369231939315796
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        789,
+                        1386,
+                        792,
+                        1391
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.09560581296682358
+                        },
+                        {
+                          "symbol": ".",
+                          "template": "،",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.2393999993801117
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.2503608763217926
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.14046038687229156,
+                  "min_within_script_margin": 0.012138964608311653,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 12.0,
+                  "baseline_px": 1395.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-6",
+          "expected": "80",
+          "box": [
+            1034,
+            1366,
+            1080,
+            1401
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "0م",
+          "primary_exact": false,
+          "review_regions": []
+        },
+        {
+          "id": "area-7",
+          "expected": "2500",
+          "box": [
+            735,
+            1412,
+            820,
+            1445
+          ],
+          "arabic_hypotheses": [
+            "7500"
+          ],
+          "arabic_candidate_exact": false,
+          "primary": "Yous‏",
+          "primary_exact": false,
+          "review_regions": [
+            {
+              "source_box_px": [
+                759,
+                1425,
+                793,
+                1437
+              ],
+              "cell_box_px": [
+                669,
+                1412,
+                884,
+                1445
+              ],
+              "geometry": "COLOR_WHITE_SEPARATOR",
+              "geometry_deskew_degrees": -0.75187,
+              "source_crop_rgb_sha256": "441e95c7660d53f9078be8929172e04749524f9708518c820e16f19bb26fa4a1",
+              "hypotheses": [
+                {
+                  "script": "ARABIC_INDIC",
+                  "visual_order_candidate": "7500",
+                  "glyphs": [
+                    {
+                      "box_px": [
+                        759,
+                        1425,
+                        767,
+                        1437
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "7",
+                          "template": "٧",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.08158565312623978
+                        },
+                        {
+                          "symbol": "3",
+                          "template": "٣",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.09634599089622498
+                        },
+                        {
+                          "symbol": "9",
+                          "template": "٩",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.09749956429004669
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        769,
+                        1425,
+                        776,
+                        1435
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.058922961354255676
+                        },
+                        {
+                          "symbol": "8",
+                          "template": "٨",
+                          "font": "NotoKufiArabic-Regular.ttf",
+                          "distance": 0.10391007363796234
+                        },
+                        {
+                          "symbol": "4",
+                          "template": "٤",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.10687773674726486
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        780,
+                        1428,
+                        784,
+                        1434
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.13760142028331757
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.1557113081216812
+                        },
+                        {
+                          "symbol": "1",
+                          "template": "١",
+                          "font": "DejaVuSans.ttf",
+                          "distance": 0.22355526685714722
+                        }
+                      ]
+                    },
+                    {
+                      "box_px": [
+                        789,
+                        1428,
+                        793,
+                        1433
+                      ],
+                      "candidates": [
+                        {
+                          "symbol": "0",
+                          "template": "٠",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.09700237214565277
+                        },
+                        {
+                          "symbol": "5",
+                          "template": "٥",
+                          "font": "NotoNaskhArabic-Regular.ttf",
+                          "distance": 0.20992642641067505
+                        },
+                        {
+                          "symbol": "-",
+                          "template": "-",
+                          "font": "NotoSansArabic-Regular.ttf",
+                          "distance": 0.23797675967216492
+                        }
+                      ]
+                    }
+                  ],
+                  "worst_template_distance": 0.13760142028331757,
+                  "min_within_script_margin": 0.014760337769985199,
+                  "status": "AMBIGUOUS_SHAPE_REVIEW",
+                  "reference_height_px": 11.0,
+                  "baseline_px": 1436.0
+                }
+              ],
+              "authority": "OCR_REVIEW_ONLY",
+              "script_resolution": "NOT_RESOLVED",
+              "can_govern_truth": false
+            }
+          ]
+        },
+        {
+          "id": "street-7",
+          "expected": "75",
+          "box": [
+            1034,
+            1408,
+            1080,
+            1443
+          ],
+          "arabic_hypotheses": [],
+          "arabic_candidate_exact": false,
+          "primary": "هام",
+          "primary_exact": false,
+          "review_regions": []
+        }
+      ]
+    }
+  ],
+  "remaining": "Fails 95% on rendered control and genuine low-resolution scan, retains wrong candidate and missing mixed-unit fields explicitly; do not adopt as authoritative OCR, not installed. Other DGN/RVT/vector gaps remain.",
+  "tests": {
+    "passed": 11,
+    "skipped": 0
+  },
+  "engine": "OpenCV 4.12.0.88 source-only geometry and existing pinned fonts; no model or new installed dependency",
+  "font_sha256": {
+    "DejaVuSans.ttf": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+    "NotoKufiArabic-Regular.ttf": "befb9d07506942ba2a7e0e85c65a24a76792c937d812bc80f1095d0f660cf330",
+    "NotoNaskhArabic-Regular.ttf": "8c67eaa2f0086872628fc3f7f760386f83c8be5c5e9a1ba3a38891237b2ac7cb",
+    "NotoSansArabic-Regular.ttf": "504d7407d86875acf7d04dfaa0fd7524d0b8797723bc4aa18022f29db25b0b6e"
+  },
+  "holdout_source_url": "https://i.momah.gov.sa/sites/default/files/2025-07/%D8%AA%D9%82%D8%B3%D9%8A%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A7%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9%20%D9%84%D9%83%D8%A7%D9%81%D8%A9%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%85%D8%A7%D9%84%D8%A7%D8%AA%20%D9%88%D8%B6%D9%88%D8%A7%D8%A8%D8%B7%20%D8%A7%D8%B9%D8%AA%D9%85%D8%A7%D8%AF%20%D9%85%D8%AE%D8%B7%D8%B7%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AA%D8%AC%D8%B2%D8%A6%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D9%81%D8%B1%D8%B2%20%D9%84%D9%84%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D9%8A%D8%A9.pdf",
+  "correction": "Existing pinned digit glyph templates split script-specific shape matching and baseline-relative dot position; observed full-cell dark dividers and white separators in deskewed filled-color grids locate source cells without hardcoded ROIs. Only original pixels are read, script ambiguity and near misses retained; no synthetic value or choice."
+}
