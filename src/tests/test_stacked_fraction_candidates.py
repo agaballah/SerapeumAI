@@ -33,3 +33,32 @@ def test_stacked_geometry_retains_components_and_mark(monkeypatch):
     with pytest.raises(ValueError,match="authority"):validate_stacked_fractions(bad,*im.size)
     bad=deepcopy(out);bad["rows"][0]["parts"]["top"]["literal"]="7"
     with pytest.raises(ValueError,match="status"):validate_stacked_fractions(bad,*im.size)
+
+
+def test_broad_stack_requires_source_separator_and_retains_it():
+    from src.engine.extractors.stacked_fraction_candidates import discover
+    from PIL import Image,ImageDraw
+    im=Image.new("RGB",(180,120),"white");d=ImageDraw.Draw(im)
+    # One connected broad source stack; distinct short central bar.
+    d.rectangle((80,15,92,43),fill="black")
+    d.rectangle((70,44,103,47),fill="black")
+    d.rectangle((72,48,81,75),fill="black")
+    d.rectangle((90,48,101,75),fill="black")
+    d.rectangle((44,32,62,60),fill="black")
+    d.rectangle((110,32,119,43),fill="black")
+    rows,_=discover(im)
+    row,=[r for r in rows if r["geometry"]=="CONNECTED_STACK_EXPLICIT_BAR"]
+    assert row["separator"]==[70,44,104,48]
+    assert row["top"][3]==44 and row["bottom"][1]==48
+    from unittest.mock import patch
+    with patch("src.engine.extractors.stacked_fraction_candidates.discover",return_value=([row],None)):
+        # For the rotated 120x180 frame the same region is still in bounds.
+        vals=iter([("3",.99),("16",.99),("6",.99)]*3)
+        out=extract_stacked_fractions(im,lambda crop:next(vals))
+    validate_stacked_fractions(out,*im.size)
+    assert out["rows"][0]["source_separator"]["oriented_box_px"]==row["separator"]
+    bad=deepcopy(out);bad["rows"][0]["source_separator"]["oriented_box_px"][1]+=1
+    with pytest.raises(ValueError):validate_stacked_fractions(bad,*im.size)
+    # Narrow stem, not a broad horizontal separator, must not open the wide-stack lane.
+    d.rectangle((70,44,103,47),fill="white");d.rectangle((84,44,88,47),fill="black")
+    assert not any(r["geometry"]=="CONNECTED_STACK_EXPLICIT_BAR" for r in discover(im)[0])

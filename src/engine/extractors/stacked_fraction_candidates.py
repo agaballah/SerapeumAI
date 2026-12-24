@@ -41,19 +41,38 @@ def discover(image):
                 right.append((abs(X-x-w)+abs(Y+H/2-mid),i))
         return sorted(left),sorted(right)
     rows=[]
-    def add(x,y,w,h,kind,top,bottom):
+    def add(x,y,w,h,kind,top,bottom,separator=None):
         ls,rs=context(x,y,w,h)
         if not ls or not rs:return
         def bounds(i):
             X,Y,W,H,_=comps[i];return [X,Y,X+W,Y+H]
         rows.append({"stack_box":[x,y,x+w,y+h],"geometry":kind,"top":top,"bottom":bottom,
-                     "adjacent_left":bounds(ls[0][1]),"adjacent_right_mark":bounds(rs[0][1])})
+                     "adjacent_left":bounds(ls[0][1]),"adjacent_right_mark":bounds(rs[0][1]),**({"separator":separator} if separator is not None else {})})
     for x,y,w,h,area in comps:
         if 14<=h<=180 and 1.85<=h/w<=4.2 and .20<=area/(h*w)<=.85:
             profile=(ink[y:y+h,x:x+w]>0).sum(1)
             mids=range(max(1,round(h*.42)),min(h-1,round(h*.58)+1))
             split=min(mids,key=lambda k:(profile[k-1]+profile[k]+profile[k+1],abs(h/2-k)))
             add(x,y,w,h,"CONNECTED_STACK",[x,y,x+w,y+split],[x,y+split,x+w,y+h])
+        # A broad stacked fraction may have a multi-digit denominator.
+        # Only a directly observed full-width central stroke admits this
+        # wider aspect range; no guessed separator or denominator character.
+        if 20<=h<=180 and 1.15<=h/w<1.85 and .20<=area/(h*w)<=.85:
+            crop=ink[y:y+h,x:x+w]>0
+            # Require a unique contiguous band of near-continuous ink across
+            # at least 85% of width, not a row-density maximum alone.
+            eligible=[]
+            for k in range(round(h*.35),round(h*.65)+1):
+                xs=np.flatnonzero(crop[k])
+                if len(xs)>=.85*w and (xs[-1]-xs[0]+1)>=.9*w:eligible.append(k)
+            bands=[]
+            for k in eligible:
+                if not bands or k!=bands[-1][-1]+1:bands.append([k])
+                else:bands[-1].append(k)
+            if len(bands)==1:
+                lo,hi=bands[0][0],bands[0][-1]+1
+                if 1<=hi-lo<=max(2,.12*h) and lo>=.3*h and h-hi>=.3*h and crop[:lo].any() and crop[hi:].any():
+                    add(x,y,w,h,"CONNECTED_STACK_EXPLICIT_BAR",[x,y,x+w,y+lo],[x,y+hi,x+w,y+h],[x,y+lo,x+w,y+hi])
         if h>=8 and .25<=w/h<=1.3:
             for j in nearby(x,y,round(h*3)):
                 X,Y,W,H,_=comps[j]
@@ -105,8 +124,12 @@ def extract_stacked_fractions(image,recognize_crop):
                     if not math.isfinite(score) or not 0<=score<=1:score=0.
                 parts[key]={"literal":text,"confidence_raw":score,"bbox_px":b,"source_polygon_px":poly,"oriented_box_px":box,"source_rgb_sha256":raw_hash}
             b,poly=_map(c["stack_box"],image.width,image.height,angle)
+            separator={}
+            if "separator" in c:
+                q=c["separator"];box,polygon=_map(q,image.width,image.height,angle)
+                separator={"source_separator":{"bbox_px":box,"source_polygon_px":polygon,"oriented_box_px":q,"source_rgb_sha256":hashlib.sha256(oriented.crop(q).convert("RGB").tobytes()).hexdigest()}}
             result["rows"].append({"angle_degrees":angle,"geometry":c["geometry"],"stack_box_px":b,"stack_polygon_px":poly,"oriented_stack_box_px":c["stack_box"],
-                                   "parts":parts,"status":_status(parts),"can_govern_truth":False,"units":"UNINTERPRETED_SOURCE_MARK"})
+                                   "parts":parts,**separator,"status":_status(parts),"can_govern_truth":False,"units":"UNINTERPRETED_SOURCE_MARK"})
     if not result["rows"]:result["status"]="NO_CANDIDATES"
     return result
 
@@ -121,7 +144,7 @@ def validate_stacked_fractions(r,width,height):
     seen=set();angle_count=defaultdict(int)
     for row in rows:
         a=row["angle_degrees"]
-        if a not in (0,90,-90) or row["geometry"] not in ("CONNECTED_STACK","SEPARATE_STACK") or row["can_govern_truth"] is not False or row["units"]!="UNINTERPRETED_SOURCE_MARK":
+        if a not in (0,90,-90) or row["geometry"] not in ("CONNECTED_STACK","CONNECTED_STACK_EXPLICIT_BAR","SEPARATE_STACK") or row["can_govern_truth"] is not False or row["units"]!="UNINTERPRETED_SOURCE_MARK":
             raise ValueError("Stacked fraction authority invalid")
         angle_count[a]+=1
         if angle_count[a]>MAX_PER_ANGLE:raise ValueError("Stacked fraction angle budget invalid")
@@ -137,6 +160,13 @@ def validate_stacked_fractions(r,width,height):
         top,bottom,left,right=(parts[k]["oriented_box_px"] for k in ("top","bottom","adjacent_left","adjacent_right_mark"))
         combined=[min(top[0],bottom[0]),min(top[1],bottom[1]),max(top[2],bottom[2]),max(top[3],bottom[3])]
         if combined!=row["oriented_stack_box_px"] or top[3]>bottom[1] or left[2]>combined[0] or right[0]<combined[2]:raise ValueError("Stacked fraction contextual geometry invalid")
+        if row["geometry"]=="CONNECTED_STACK_EXPLICIT_BAR":
+            sep=row.get("source_separator") or {};box=sep.get("oriented_box_px",[])
+            verify(box,sep.get("bbox_px"),sep.get("source_polygon_px"))
+            if box!=[combined[0],top[3],combined[2],bottom[1]] or not re.fullmatch("[0-9a-f]{64}",sep.get("source_rgb_sha256","")):
+                raise ValueError("Stacked fraction separator evidence invalid")
+        elif "source_separator" in row:
+            raise ValueError("Unexpected stacked fraction separator")
         for k,p in parts.items():
             verify(p["oriented_box_px"],p["bbox_px"],p["source_polygon_px"])
             if (not isinstance(p["literal"],str) or len(p["literal"])>128 or not 0<=p["confidence_raw"]<=1 or not re.fullmatch("[0-9a-f]{64}",p["source_rgb_sha256"]) or (k=="adjacent_right_mark" and (p["literal"] or p["confidence_raw"]!=0))):
