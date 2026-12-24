@@ -156,6 +156,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 16/28; separate source-mode consultant literal labels 27/28, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -191,7 +202,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact rows, cells, delimiters/quoting, encoding and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Large, quoted/multiline, non-UTF-8 and mixed-locale AECO CSV.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".dgn",
@@ -217,6 +237,18 @@
         "checkpoint": "EV219",
         "receipt": "benchmark/manifests/GENERAL_DGN_WSDOT_PRINT_RESULT.json",
         "summary": "Two genuinely different WSDOT public DGN drawings mounted and independently restored (8031 and 2485 records, zero unknown native graphical records; no type-33 dimensions). J-10.10-05 page 2 eight printed written dimensions match exact native text, including approximation glyph; two registration controls and six additional source-position checks, max 2.76 px at 90dpi. Native sheet reference transforms still unqualified, no generated-native dimension or general precision claim."
+      },
+      "acceptance_ev248": {
+        "required_information": "Native V7/V8 identities, units, text, tags, lines/curves, dimensions display and source refs, models/transforms, unknowns held",
+        "qualified_scope": "EV231 exact 13,900/13,900 typed tags across five drawings; EV239 V7 204/204 active line coordinates, 72 deleted retained separately, V8 3/3 independently visible display anchors (incl 270 degree reflex). EV244 1,894/1,894 native knot/weight arrays, 12,403 exact scalar observations; not full curve. Prior print anchors 17/23 remain historical comparator; no blanket display pass.",
+        "remaining": "DISPLAY: V7 type33 raw; V8 displayed rounding/style/override/font/attachment; extended type106/association semantics and complete spline topology remain OPEN.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_DGN_FIRST_CHECKS.json",
+          "GENERAL_DGN_NATIVE_TAG_SOURCE_EV231_RESULT.json",
+          "GENERAL_DGN_ANGULAR_V7_EV239_RESULT.json",
+          "GENERAL_DGN_SPLINE_SOURCE_EV244_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -241,7 +273,16 @@
           "recall_pct": 100.0,
           "precision_pct": 100.0
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Text, paragraph/table/header/footer and saved field values; source identity, cache vs refreshed",
+        "qualified_scope": "Independent original Antiword text inventory now 3718/3718 matching, 100% scoped recall/precision; four original missing date tokens recovered as historical saved field cache, refreshed date isolated. Exact source field cache 7/7 across two publishers incl header/comment/header-textbox; three negative files zero false positives. Other DOC fields/visual/layout/revisions remain unqualified.",
+        "remaining": "Original known date defect closed; independent visual/layout, tracking/notes, mixed language and legacy variants remain unscored.",
+        "existing_evidence": [
+          "GENERAL_LEGACY_DOC_FIELD_CACHE_EV229_RESULT.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".docx",
@@ -250,7 +291,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
       "description": "16323/16324 exact logical locations; chart textbox and visual content held.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Paragraphs, tables, headers/footer, saved fields, revisions/notes; exact logical source positions",
+        "qualified_scope": "16323/16324 exact logical locations; chart textbox and visual content held.",
+        "remaining": "Chart textbox known hold; native visual regions, tracked revisions and complex sheets from distinct publisher.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".dwg",
@@ -344,7 +394,16 @@
           "scope": "paired DXF geometry, derivative and independently restored raw fields; raw INSERT only insertion/rotation, MTEXT only text/position; not all original DWG fields",
           "extension": ".dwg"
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Native entity identity/type, vertices/curves, blocks and attributes, text, layers, dimensions, layouts/units; original + distinct derivative",
+        "qualified_scope": "62/62 paired modelspace identities, 51/51 measured geometry records persisted and restored, 11/11 independent AutoCAD checks. Units match both pairs. Other geometry/attributes and certified quantities remain unqualified.",
+        "remaining": "Broader blocks/attributes, dimension semantics, layouts/xrefs/complex curves and release coverage; no certified QTO.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".dxf",
@@ -353,7 +412,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_DXF_FIRST_CHECKS.json",
       "description": "Entity identities 62/62; vertices 44/44; nonzero curvature 6/6; no total quantity certification.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Entity handles/types, vertices/bulges/hatch, blocks/attributes, text, dimensions, units/layouts",
+        "qualified_scope": "Entity identities 62/62; vertices 44/44; nonzero curvature 6/6; no total quantity certification.",
+        "remaining": "Distinct architectural/MEP layouts, nested blocks/xrefs, dimension styles and complex entities; measured geometry is not engineering classification.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_DXF_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".ifc",
@@ -362,7 +430,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_IFC_NATIVE_RETEST.json",
       "description": "Independent publisher instance identities 2388/2388; direct dimensions 152/152; no general quantity certification.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "GUIDs, entity type, authored properties, spatial relationships, geometry, unit and quantity source distinction",
+        "qualified_scope": "Independent publisher instance identities 2388/2388; direct dimensions 152/152; no general quantity certification.",
+        "remaining": "Independent geometry, material/property and relationship inventory across releases and disciplines; source quantities vs calculated quantities separate.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_IFC_NATIVE_RETEST.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".jpeg",
@@ -431,6 +508,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 3/8; separate source-mode consultant literal labels 6/8, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -506,6 +594,17 @@
         "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
         "expected": "benchmark/manifests/GENERAL_OCR_SCAN_EXPECTED.json",
         "summary": "Real Penndot embedded rotated scan: primary 3/22 selected closed-region labels, oriented independent English 15/22 (scoped precision 15/19). Genuine rotated MOMAH embedded scan: primary 0/18, tiled/line candidates partially improve, Arabic word layout unreliable. Source-only bounded dimension-row detector with local crop recognition and deterministic deskew/tick geometry: 10/10 and 15/16 development rows with no wrong emitted numeric candidate; frozen third 8/15 (53.33% recall; 8/9=88.89% precision). All three actual JPEG projects mounted/restored, original primary text/regions exact and zero facts. 14 targeted tests pass. General OCR still below threshold; no model authority."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 5/10; separate source-mode consultant literal labels 9/10, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -541,7 +640,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact original text, nested key/index/type/value and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Nested arrays, repeated keys, large and mixed Unicode source; do not invent values.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".log",
@@ -566,7 +674,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact timestamp/message/line sequence and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Real multi-line operational/engineering log and encoding; timestamp parsing not invented.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".md",
@@ -591,7 +708,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact text, heading/table/list/link syntax and source line",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Multilingual real project manual with tables and code blocks; markup interpretation separate.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".mpp",
@@ -918,7 +1044,20 @@
           "extension": ".mpp"
         }
       ],
-      "additional_receipt": "PUBLIC_CORPUS_MPP_CACHED_SOURCE_RETEST.json"
+      "additional_receipt": "PUBLIC_CORPUS_MPP_CACHED_SOURCE_RETEST.json",
+      "acceptance_ev248": {
+        "required_information": "Native task IDs/WBS, dates/durations/format, mode/constraints, calendars/links/resources and stored slack (if declared) with source unit and field provenance",
+        "qualified_scope": "EV228 368/368 native duration-unit codes, 172/172 free slack; start/finish slack 140/142 each. EV237 constraint codes 352/368, late starts 170/172 and late finishes 164/172 against different-version XML reference; preserve raw values, no unsupported correction. EV238 129/129 each manual displayed start/finish/duration, 113/113 each source text and 325/325 each manual/active. EV243 26/26 explicit maps contain no literal total slack field; no extraction miss. Separate calculated comparator 494/498, only 38/42 nonzero; not adopted.",
+        "remaining": "OPEN: same-version independent constraint/late dates comparator, manual duration unit and resource/assignment/calendar/link completeness. Total slack absent in 26 source maps: N/A literal; calculation remains separate.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
+          "GENERAL_MPP_NATIVE_FIXED_EV228_RESULT.json",
+          "GENERAL_MPP_NATIVE_SCHEDULE_EV237_RESULT.json",
+          "GENERAL_MPP_NATIVE_MANUAL_EV238_RESULT.json",
+          "GENERAL_MPP_TOTAL_SLACK_DISPOSITION_EV243_RESULT.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".pdf",
@@ -955,6 +1094,18 @@
         "primary_text_and_document_facts_unchanged": true,
         "exact_page_render_and_restore": true,
         "scope": "Existing mixed/native/primary OCR layers preserved, candidates only. Native/unverified source distinctions remain; no unrestricted or installed reader qualification."
+      },
+      "acceptance_ev248": {
+        "required_information": "Native text with glyph position, page/view/scale labels, vector path/coordinates, visible dimension labels and geometric links, annotations/forms; scanned OCR and embedded 3D separate",
+        "qualified_scope": "67,901/67,901 original vector occurrences on 16 sheets; 54/54 widgets; 122/122 selected written dimension/geometry links across eight pages (scoped recall/precision, not all emitted candidate precision). EV245 19 actual ToUnicode numerical glyph conflicts held; raw native text preserved, not facts. Scanned PDF primary 0/13 true numeric fields; source-only candidate 12/13, separate genuine low-resolution scan primary 0/14 and candidate 5/14. No measurement authority.",
+        "remaining": "OPEN: whole-page dimension precision and non-axis annotations, mixed/native glyph conflicts and source-scale/view calibration; raster OCR separate. PRC source evidence bounded; distribution separately held.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
+          "GENERAL_PDF_DIMENSION_RELATIONSHIPS_EV241_RESULT.json",
+          "GENERAL_PDF_FONT_MAPPING_OCR_EV245_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -1022,6 +1173,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 16/28; separate source-mode consultant literal labels 27/28, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -1031,7 +1193,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json",
       "description": "121/121 live slides, 998/998 non-placeholder native text regions. 121 slide-number meta-character placeholders changed in conversion; retained as unverified placeholder distinction. Visuals and notes not qualified.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Original slide/text/table/shape identity, speaker notes, saved display text",
+        "qualified_scope": "121/121 live slides, 998/998 non-placeholder native text regions. 121 slide-number meta-character placeholders changed in conversion; retained as unverified placeholder distinction. Visuals and notes not qualified.",
+        "remaining": "Native notes/visual geometry and placeholder semantics unscored; independent original PPT.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_LEGACY_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".pptx",
@@ -1040,7 +1211,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
       "description": "590/590 logical regions and 69/69 notes; visual chart/geometry content held.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Slide/text/table/shape/note and visual object locations, exact authored text",
+        "qualified_scope": "590/590 logical regions and 69/69 notes; visual chart/geometry content held.",
+        "remaining": "Charts/embedded visuals and geometry unscored; distinct design-source decks.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".rvt",
@@ -1116,7 +1296,18 @@
           "extension": ".rvt"
         }
       ],
-      "additional_receipt": "PUBLIC_CORPUS_RVT_MATERIAL_RETEST.json"
+      "additional_receipt": "PUBLIC_CORPUS_RVT_MATERIAL_RETEST.json",
+      "acceptance_ev248": {
+        "required_information": "Native ElementId/types/relationships, properties/materials, source geometry, site/units and explicit derivative distinctions",
+        "qualified_scope": "EV242 six source/export cases 170/170 selected identities, 291/291 published positive-width layers, 160/170 body extent and 165/170 volume matches; EV247 28/28 raw source wall axes/boxes/references, three cases extents 2/10, 1/9, 8/9 and volumes 6/10,7/9,9/9. Previous missing roof diagnosis corrected: explicitly aggregated exact roof body, not missing. Native raw axis differs from joined/trimmed derivative: no invented join.",
+        "remaining": "OPEN: 2022 joined wall extents/volumes, across-release property/material geometry, native coordinate and family cases; no reconstructing unknowns into truth.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json",
+          "GENERAL_RVT_CROSS_RELEASE_EV242_RESULT.json",
+          "GENERAL_RVT_WALL_FRAME_EV247_RESULT.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".tif",
@@ -1183,6 +1374,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 9/10; separate source-mode consultant literal labels 10/10, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -1250,6 +1452,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 9/10; separate source-mode consultant literal labels 10/10, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -1285,7 +1498,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact tab-separated rows/cells, encoding and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Quoted/multiline and mixed-encoding field cases.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".txt",
@@ -1310,7 +1532,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact original lines, text encoding, line identity and location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Arabic/English, UTF-16 or legacy encodings and long/mixed line endings.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".webp",
@@ -1377,6 +1608,17 @@
         "source_archive_and_restore_exact": true,
         "can_govern_truth": false,
         "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
+      },
+      "acceptance_ev248": {
+        "required_information": "Source pixels/metadata, exact text and all required numbers, location/orientation and confidence, drawings/notes/dimensions and table cells; OCR-only review is distinct from correctness.",
+        "qualified_scope": "Image codec/restore accepted. Existing Windows primary selected labels 16/28; separate source-mode consultant literal labels 27/28, not selected truth.",
+        "remaining": "OPEN: independent frozen real raster English and Arabic numeric/table/low-resolution and scan dimension fields. Alternate codec of same pixels proves routing, not independent generalization; false positives must be counted.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+          "GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+          "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json"
+        ],
+        "general_pass": false
       }
     },
     {
@@ -1437,7 +1679,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "All source table rows and fields incl. calendar, activity/relationship/resource/float, raw types/units/source lines",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Distinct complete project with resources, nontrivial calendars and large tables. CPM recalculation is later; literal XER fields must still survive.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".xls",
@@ -1446,7 +1697,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
       "description": "Legacy 499/499 coordinates; typed/scalar equality 497/499, two raw date serials equivalent; formula/cache distinction and graphics not qualified.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Sheet and cell coordinates, value/type, original date serial, formula/cache separately",
+        "qualified_scope": "Legacy 499/499 coordinates; typed/scalar equality 497/499, two raw date serials equivalent; formula/cache distinction and graphics not qualified.",
+        "remaining": "Formula/cache and charts unqualified; raw serials are not incorrectly missing dates; distinct original BIFF cases.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".xlsm",
@@ -1455,7 +1715,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
       "description": "OOXML source-cell identities 7677/7677 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Same XLSX saved data; record macro presence without executing; provenance",
+        "qualified_scope": "OOXML source-cell identities 7677/7677 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+        "remaining": "Independent workbook with macros, charts and hidden/formula/cache variations; no macro execution.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".xlsx",
@@ -1464,7 +1733,16 @@
       "benchmark_scope_status": "BOUNDED_SCOPE_MATCH",
       "source_receipt": "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
       "description": "OOXML source-cell identities 131714/131714 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
-      "metrics": []
+      "metrics": [],
+      "acceptance_ev248": {
+        "required_information": "Sheet/cell coordinates and types, formula expressions/shared/array and cached values, hidden ranges and authored visual objects",
+        "qualified_scope": "OOXML source-cell identities 131714/131714 including publisher reference outputs; formulas/caches compared, never recalculated; visual content unmeasured.",
+        "remaining": "Independent workbook with charts, images, comments and irregular formula/cache, not another export of the same sheet.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".xml",
@@ -1549,7 +1827,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact elements, attributes, namespaces, values, ordering and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Distinct non-scheduling schema and mixed content; source-only, no entity expansion.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".yaml",
@@ -1584,7 +1871,16 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Exact text, scalar type/value, sequence/map and source location",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Aliases, multi-document YAML, embedded multiline values and safe malformed input.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     },
     {
       "extension": ".yml",
@@ -1619,15 +1915,24 @@
             }
           }
         }
-      ]
+      ],
+      "acceptance_ev248": {
+        "required_information": "Same YAML semantics as .yaml; native suffix routed separately",
+        "qualified_scope": "All independently compared scoped source fields matched after exact recovery. This is scoped raw fidelity, not full engineering facts or interpretation.",
+        "remaining": "Distinct publisher/source family; same-content aliases count as routing only.",
+        "existing_evidence": [
+          "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
+        ],
+        "general_pass": false
+      }
     }
   ],
   "general_qualification": {
     "status": "OPEN",
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
-    "status_of_existing_evidence": "31/31 operational; 19 bounded scope matches, one bounded with field hold, 11 below-target/partial/unmeasured. Not 20 general passes.",
-    "next": "Drawing-first: native DGN distinct source challenge, PDF vector/scanned drawing/OCR, RVT material/geometry, MPP schedule fields, remaining legacy office fields, then independent holdout coverage for all 31 extensions.",
+    "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
+    "next": "Work against the remaining entries in acceptance_ev248; freeze independent final acceptance corpus before running, not after seeing outputs. Prioritize genuine required-field failures over repeatedly proving source retention.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -1695,6 +2000,35 @@
       "checkpoint": "EV229",
       "receipt": "benchmark/manifests/GENERAL_LEGACY_DOC_FIELD_CACHE_EV229_RESULT.json",
       "summary": "Five actual native-source mounted/restored legacy DOC cases. Original engineering 3718/3718 Antiword independent token multiset (four missing tokens recovered, no extras). POI independently frozen fresh test-fields date/time cache values 3/3 incl main CreatedDate, comment Date, header-textbox Time, engineering 4/4 (main and three header cache fields), 3 negative docs no false positives, 14 exact byte spans. Saved cache distinguished from dynamic converter refresh, no current-date claims; no new dependency. 5 tests pass/1 optional skip. Bounded legacy Word date gap CLOSED; general DOC scope still OPEN. Next native vector PDF holdout."
+    },
+    "latest_reconciliation": {
+      "checkpoint": "EV248",
+      "source_commit": "8f1404c31debedf44eb14e0658415bc1dea2aa84",
+      "status": "OPEN",
+      "coverage": {
+        "routes": 31,
+        "operation_inputs": 50,
+        "archive_recovered": 50,
+        "accepted_codec_aliases": [
+          ".bmp",
+          ".webp",
+          ".tiff"
+        ],
+        "independent_acceptance_passes": 0,
+        "note": "Zero rows certified as generally accepted does not mean zero good extractors: 20 bounded scoped matches incl known Word date gap closed; 11 routes in five open problem groups (seven image suffixes, DGN, PDF, RVT, MPP). Existing accepted proof retained. RFA supported in B07 but outside historical 31; two actual RFA metadata cases exist, family geometry/parameters qualification not marked complete."
+      },
+      "generalization_test": {
+        "owner_question": "Will a completely different corpus achieve the same scores? Not proven; independent holdouts exposed new failures.",
+        "separation": "Existing 31-format corpus plus all EV-specific acquisition/holdouts now used for development/regression. Final acceptance uses a new frozen genuine AECO corpus held out by source family/publisher/authoring version/language/content class. No re-encoded alias or same exported model counts as independent content. Freeze field definitions and independent source/visual/native companion oracle before running actual mounted and independently restored path; one time final acceptance per frozen set; a failing set becomes regression after fix, obtain fresh untouched final set. Avoid using general benchmarks to repeatedly tune a single sample.",
+        "metrics": "Per required field/family independently count expected, emitted, matching, missing, wrong, unexpected, held; recall=correct/expected, precision=correct/emitted. Both >=95%; no averaging across unlike fields or format families; empty/absent/not applicable is not a pass or miss, unscored required present information remains open. Critical wrong dimensions/units/numbers must remain held and not promoted. Raw preservation, provenance and candidate unions do not count as accuracy.",
+        "regression": "Retain original Gold nine-condition admission gate (WP06A), including record types, identity, provenance and performance. 95% noted there in ID-stability warning is not extraction accuracy; owner's separate >=95% independently scored field gate governs. Existing development scores cannot promise new-corpus performance."
+      },
+      "sequence": [
+        "Resolve consequential drawing gaps using independent source/layout evidence: DGN displayed dimensions/attachment, raster OCR, vector whole-page relationships, RVT legacy joined bodies. Avoid indefinite fixture tuning; explicit isolated review controls remain.",
+        "Resolve MPP independent same-release field comparison; no repeated absent total slack extraction tests.",
+        "Run grouped fresh unseen final acceptance for all 31 historical routes and B07 RFA source family, after oracle freeze, with one consolidated report and source tests, no EXE/CI. Then close extraction only if threshold holds, proceed to facts/tools.",
+        "No new model dependency, routine EXE or paid build; distribution and calculation gates separate."
+      ]
     }
   }
 }
