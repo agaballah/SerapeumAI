@@ -9,6 +9,10 @@ import zipfile
 import urllib.request
 import tempfile
 import shutil
+import time
+import sys
+import http.client
+import urllib.error
 from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 
@@ -22,8 +26,8 @@ def checked_relative(name):
         raise ValueError(f"Unsafe path {name!r}")
     return Path(*p.parts)
 
-def restore_input(row,cache):
-    """Reconstruct a disposable build cache from the exact public source manifest."""
+def _restore_input_once(row,cache):
+    """Restore one immutable source, cleaning partial data on every failure."""
     p=cache/checked_relative(row["path"])
     if p.exists():
         return
@@ -49,6 +53,26 @@ def restore_input(row,cache):
         temp.replace(p)
     finally:
         if temp is not None and temp.exists():temp.unlink()
+
+
+def restore_input(row,cache):
+    """Retry only transient transport failures, never integrity or origin failures."""
+    for attempt in range(1,4):
+        try:
+            return _restore_input_once(row,cache)
+        except (TimeoutError, ConnectionError, http.client.IncompleteRead, urllib.error.URLError) as error:
+            if isinstance(error,urllib.error.HTTPError):
+                transient=error.code in (408,502,503,504)
+            elif isinstance(error,urllib.error.URLError):
+                transient=isinstance(error.reason,(TimeoutError,ConnectionError))
+            else:
+                transient=True
+            if not transient:
+                raise RuntimeError(f"Source transport rejected: {row['path']}") from error
+            if attempt==3:
+                raise RuntimeError(f"Source transport failed after 3 attempts: {row['path']}") from error
+            print(f"Transient source transport failure ({attempt}/3): {row['path']}; retrying exact input",file=sys.stderr)
+            time.sleep(attempt*2)
 
 
 def build(manifest,cache,output,*,download_missing=False):

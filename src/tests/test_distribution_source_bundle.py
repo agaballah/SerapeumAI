@@ -78,3 +78,39 @@ def test_source_bundle_is_byte_deterministic_after_cache_rebuild(tmp_path):
     f.unlink();f.write_bytes(b"source")
     y=build(manifest,root,tmp_path/"two.zip")
     assert x["bundle_sha256"]==y["bundle_sha256"]
+
+def test_source_download_retry_only_transient_and_preserves_exact_bytes(tmp_path,monkeypatch):
+    from scripts import build_distribution_source_bundle as b
+    body=b"authored source"
+    row={"path":"exact/source.tar.gz","url":"https://example.invalid/source.tar.gz","sha256":sha(body),"bytes":len(body)}
+    class Response(io.BytesIO):
+        def geturl(self):return "https://example.invalid/source.tar.gz"
+    class Partial(Response):
+        def read(self,n=-1):
+            if self.tell():raise TimeoutError("read timed out")
+            return super().read(3)
+    calls=[]
+    def url(*args,**kwargs):
+        calls.append(1)
+        return Partial(body) if len(calls)==1 else Response(body)
+    monkeypatch.setattr(b.urllib.request,"urlopen",url)
+    monkeypatch.setattr(b.time,"sleep",lambda _:None)
+    b.restore_input(row,tmp_path)
+    target=tmp_path/row["path"]
+    assert target.read_bytes()==body and len(calls)==2
+    assert not list(target.parent.glob(".source-*"))
+    target.unlink()
+    calls.clear()
+    def wrong(*args,**kwargs):
+        calls.append(1);return Response(b"x"*len(body))
+    monkeypatch.setattr(b.urllib.request,"urlopen",wrong)
+    with pytest.raises(ValueError,match="Restored source mismatch"):
+        b.restore_input(row,tmp_path)
+    assert len(calls)==1 and not target.exists() and not list(target.parent.glob(".source-*"))
+    calls.clear()
+    def down(*args,**kwargs):
+        calls.append(1);raise TimeoutError("outage")
+    monkeypatch.setattr(b.urllib.request,"urlopen",down)
+    with pytest.raises(RuntimeError,match="3 attempts: exact/source.tar.gz"):
+        b.restore_input(row,tmp_path)
+    assert len(calls)==3 and not target.exists()
