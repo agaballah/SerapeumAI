@@ -1,0 +1,641 @@
+{
+  "source": "ellis-window.tif",
+  "sha256": "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
+  "dimensions": [
+    17600,
+    13600
+  ],
+  "decoder": "GDAL GTiff -> ENVI Byte palette indices, 0 black 1 white",
+  "expected_tiles": [
+    {
+      "tile_id": 1,
+      "bbox_px": [
+        0,
+        0,
+        2048,
+        2048
+      ],
+      "source_l8_sha256": "b686f77b1febc89d48daa0551d4a6ec55b57caef372c83e16007251b82e31aa9"
+    },
+    {
+      "tile_id": 2,
+      "bbox_px": [
+        2048,
+        0,
+        4096,
+        2048
+      ],
+      "source_l8_sha256": "9d994c81b7ecaad3fd446000ef74a019ce4a316b11017bb7bcc165c00a5ede30"
+    },
+    {
+      "tile_id": 3,
+      "bbox_px": [
+        4096,
+        0,
+        6144,
+        2048
+      ],
+      "source_l8_sha256": "69e62fefa11998bd16422968359579a7fd57d5ad80aa760a7733b332b0710cea"
+    },
+    {
+      "tile_id": 4,
+      "bbox_px": [
+        6144,
+        0,
+        8192,
+        2048
+      ],
+      "source_l8_sha256": "426654fa82affe3feda4126ec09b9426574798bdbf327c80bf1c80a53b171832"
+    },
+    {
+      "tile_id": 5,
+      "bbox_px": [
+        8192,
+        0,
+        10240,
+        2048
+      ],
+      "source_l8_sha256": "f7958e2e30ac4110bab74ad5eb827803c39a47e4fe176d37ce751aa0804c5b1d"
+    },
+    {
+      "tile_id": 6,
+      "bbox_px": [
+        10240,
+        0,
+        12288,
+        2048
+      ],
+      "source_l8_sha256": "8fbfa4d8af7052495f049dadab26ae97bb13131bb7d96eb18726fe64e69c049b"
+    },
+    {
+      "tile_id": 7,
+      "bbox_px": [
+        12288,
+        0,
+        14336,
+        2048
+      ],
+      "source_l8_sha256": "94c333029ee79250eeb3c5cbba2f51fc0a37201d720bc1ca032e08fbb36f948d"
+    },
+    {
+      "tile_id": 8,
+      "bbox_px": [
+        14336,
+        0,
+        16384,
+        2048
+      ],
+      "source_l8_sha256": "321338cad11c0666eff86717b8cb64dc305b2afb9485587b9985c0c70b8d0fcc"
+    },
+    {
+      "tile_id": 9,
+      "bbox_px": [
+        16384,
+        0,
+        17600,
+        2048
+      ],
+      "source_l8_sha256": "484d33ac0d4a3c8973bdf9655d07e85e4600651b1f39f49a5136a71711e81570"
+    },
+    {
+      "tile_id": 10,
+      "bbox_px": [
+        0,
+        2048,
+        2048,
+        4096
+      ],
+      "source_l8_sha256": "9fc6cf684244e4d382367387253c2e5562d2c63f0eef71f277f8678d7e54f9ff"
+    },
+    {
+      "tile_id": 11,
+      "bbox_px": [
+        2048,
+        2048,
+        4096,
+        4096
+      ],
+      "source_l8_sha256": "3e7e0f55fa4cc542fb891c2ec0cfb656987214e7fda7b0f32f59424d393aabf7"
+    },
+    {
+      "tile_id": 12,
+      "bbox_px": [
+        4096,
+        2048,
+        6144,
+        4096
+      ],
+      "source_l8_sha256": "86bc2456796bc2990e80b8944630daa9d5784a5c2bae0eae8aa4ad178e4b9d11"
+    },
+    {
+      "tile_id": 13,
+      "bbox_px": [
+        6144,
+        2048,
+        8192,
+        4096
+      ],
+      "source_l8_sha256": "0e98e016673b62d557dccb9ca6784cc4f47976a5a2c3fa01151cb98a2b6f2798"
+    },
+    {
+      "tile_id": 14,
+      "bbox_px": [
+        8192,
+        2048,
+        10240,
+        4096
+      ],
+      "source_l8_sha256": "320817dd7003e08857fde22dd350ba475525a98048a06a21a2eecf9b22433390"
+    },
+    {
+      "tile_id": 15,
+      "bbox_px": [
+        10240,
+        2048,
+        12288,
+        4096
+      ],
+      "source_l8_sha256": "ea284f3d75a24055abb35942ffef1fdbf61d029f7b24a5b78411be697e6f6793"
+    },
+    {
+      "tile_id": 16,
+      "bbox_px": [
+        12288,
+        2048,
+        14336,
+        4096
+      ],
+      "source_l8_sha256": "2a1525ead2bf6121301ce953708c084d596562078afa988ccecd8224a6b27457"
+    },
+    {
+      "tile_id": 17,
+      "bbox_px": [
+        14336,
+        2048,
+        16384,
+        4096
+      ],
+      "source_l8_sha256": "4c99bab1531696d7039da4bfc078c2c09b9285c9e05c955752670a29fb1831f9"
+    },
+    {
+      "tile_id": 18,
+      "bbox_px": [
+        16384,
+        2048,
+        17600,
+        4096
+      ],
+      "source_l8_sha256": "bc61199e8029a59dfe31299b306a5b2bb643d61c18e2037d98d29d6a7da5923d"
+    },
+    {
+      "tile_id": 19,
+      "bbox_px": [
+        0,
+        4096,
+        2048,
+        6144
+      ],
+      "source_l8_sha256": "cd9b9f0d7e8cf597affb3c64f6be589a4903dd846368876874a84a71ed66ff89"
+    },
+    {
+      "tile_id": 20,
+      "bbox_px": [
+        2048,
+        4096,
+        4096,
+        6144
+      ],
+      "source_l8_sha256": "02ddd32bf464824cb9e50974742deab13260cfd58405bbe2490e4dfa6c2f5b32"
+    },
+    {
+      "tile_id": 21,
+      "bbox_px": [
+        4096,
+        4096,
+        6144,
+        6144
+      ],
+      "source_l8_sha256": "b0b06624656a981ac6eb2882fdc055b101145e310726211ed45e79a5a3549825"
+    },
+    {
+      "tile_id": 22,
+      "bbox_px": [
+        6144,
+        4096,
+        8192,
+        6144
+      ],
+      "source_l8_sha256": "2c772d9e2d32ad5258df637488e40d53ecf6d6531012d497a4a7bb1efaf6800e"
+    },
+    {
+      "tile_id": 23,
+      "bbox_px": [
+        8192,
+        4096,
+        10240,
+        6144
+      ],
+      "source_l8_sha256": "2ba503cf04619e1da1981da002ec32848b3829ef77fb415c927b12b5633ad075"
+    },
+    {
+      "tile_id": 24,
+      "bbox_px": [
+        10240,
+        4096,
+        12288,
+        6144
+      ],
+      "source_l8_sha256": "140c78e295d0d8a8d17310c9ab6602db58b5a894d9d1ad9af24822f794c46d14"
+    },
+    {
+      "tile_id": 25,
+      "bbox_px": [
+        12288,
+        4096,
+        14336,
+        6144
+      ],
+      "source_l8_sha256": "cd6cb5a5dde1fa1b5b462356c25a045933d06e856fd88e3bb1f7f00a433c92b5"
+    },
+    {
+      "tile_id": 26,
+      "bbox_px": [
+        14336,
+        4096,
+        16384,
+        6144
+      ],
+      "source_l8_sha256": "918f2f0610f303bd56803917ce0fbe6b006530e604cea43048dd6b5770e9a927"
+    },
+    {
+      "tile_id": 27,
+      "bbox_px": [
+        16384,
+        4096,
+        17600,
+        6144
+      ],
+      "source_l8_sha256": "89f7af6687e53fd01c8f6dcfa487345353e833540ac4ff4ad2a0e0cf7f5579c5"
+    },
+    {
+      "tile_id": 28,
+      "bbox_px": [
+        0,
+        6144,
+        2048,
+        8192
+      ],
+      "source_l8_sha256": "bc6ed7df029faa153c93578795158170f87521b84fd062493bbb7902c43bfe57"
+    },
+    {
+      "tile_id": 29,
+      "bbox_px": [
+        2048,
+        6144,
+        4096,
+        8192
+      ],
+      "source_l8_sha256": "057b531568256a7f95be97e23c54a8975bc29257d630543c13f5166e994a5fd6"
+    },
+    {
+      "tile_id": 30,
+      "bbox_px": [
+        4096,
+        6144,
+        6144,
+        8192
+      ],
+      "source_l8_sha256": "d5c9b46f72c4a9e85f39c4da9f1ce9054c5523f3c8f6ecf746b381c3e53086b3"
+    },
+    {
+      "tile_id": 31,
+      "bbox_px": [
+        6144,
+        6144,
+        8192,
+        8192
+      ],
+      "source_l8_sha256": "3aaf78b9a4aad8c31c9e61d9848f4fa54431df7ecfd839824b1c476b72b77c39"
+    },
+    {
+      "tile_id": 32,
+      "bbox_px": [
+        8192,
+        6144,
+        10240,
+        8192
+      ],
+      "source_l8_sha256": "b429a18344092c2af5e01b4fe678a6f7f1eee39207b0be27baa26cfb1e99c141"
+    },
+    {
+      "tile_id": 33,
+      "bbox_px": [
+        10240,
+        6144,
+        12288,
+        8192
+      ],
+      "source_l8_sha256": "c18055a352abf1ddc6669564ad4bb4625f6b46a8779d19dd2de27b8dc9beff01"
+    },
+    {
+      "tile_id": 34,
+      "bbox_px": [
+        12288,
+        6144,
+        14336,
+        8192
+      ],
+      "source_l8_sha256": "074f1a13c9297bee8331aa8028d3541f36a22db32e37c15ce3008a325ba7fa3e"
+    },
+    {
+      "tile_id": 35,
+      "bbox_px": [
+        14336,
+        6144,
+        16384,
+        8192
+      ],
+      "source_l8_sha256": "64b1faf248b10a9942a61baf925546c7a9814f98a33cbbec22c36126186b8fae"
+    },
+    {
+      "tile_id": 36,
+      "bbox_px": [
+        16384,
+        6144,
+        17600,
+        8192
+      ],
+      "source_l8_sha256": "3b796ede7703598aad08f73284c23c50d7ef5d748f3dd7c030e9ccfa916555b5"
+    },
+    {
+      "tile_id": 37,
+      "bbox_px": [
+        0,
+        8192,
+        2048,
+        10240
+      ],
+      "source_l8_sha256": "cb8ec1475c714d9a01deefdb1ed017fcaca638f6ea2c9256ae327f41cd1dab10"
+    },
+    {
+      "tile_id": 38,
+      "bbox_px": [
+        2048,
+        8192,
+        4096,
+        10240
+      ],
+      "source_l8_sha256": "ccd854eaacb35ab793a5bdcb68af5f681770e321230cce39c1082d6cf54c4749"
+    },
+    {
+      "tile_id": 39,
+      "bbox_px": [
+        4096,
+        8192,
+        6144,
+        10240
+      ],
+      "source_l8_sha256": "132ffc9d97c809f9e6bd4d4b52894c49468a56f684969d9d2c079bc59790b0d7"
+    },
+    {
+      "tile_id": 40,
+      "bbox_px": [
+        6144,
+        8192,
+        8192,
+        10240
+      ],
+      "source_l8_sha256": "fafa1ff5c7fb3ed63db7273307e9ea075161ea8edf52c5f40510b744c47bb806"
+    },
+    {
+      "tile_id": 41,
+      "bbox_px": [
+        8192,
+        8192,
+        10240,
+        10240
+      ],
+      "source_l8_sha256": "41708ea875612ab770cb6f4e6ec67ef25c7f6ab80c22b7636e01786d3ea72a79"
+    },
+    {
+      "tile_id": 42,
+      "bbox_px": [
+        10240,
+        8192,
+        12288,
+        10240
+      ],
+      "source_l8_sha256": "b3b2bb95314d530d88befa0d6d8d6b0b37901f287b48ad2ebc1d530bb35d5a72"
+    },
+    {
+      "tile_id": 43,
+      "bbox_px": [
+        12288,
+        8192,
+        14336,
+        10240
+      ],
+      "source_l8_sha256": "0c79baeb749eb6a2188d87ca427ee6aaa5361efe0cef5067bd1ee3e9f4f6f80f"
+    },
+    {
+      "tile_id": 44,
+      "bbox_px": [
+        14336,
+        8192,
+        16384,
+        10240
+      ],
+      "source_l8_sha256": "57b94cd8fe3c9baf4a4c7d542e5366b78a81786bce403ae8a48611d1e4f5f9da"
+    },
+    {
+      "tile_id": 45,
+      "bbox_px": [
+        16384,
+        8192,
+        17600,
+        10240
+      ],
+      "source_l8_sha256": "59dd2c8175e17c448c77555018a4e4c09b9f87899e569a5f8a20409054186d2b"
+    },
+    {
+      "tile_id": 46,
+      "bbox_px": [
+        0,
+        10240,
+        2048,
+        12288
+      ],
+      "source_l8_sha256": "e71836614b3958187b8f56d8a0cf12f585ccb37d2c40ddb8785c91f13e941f00"
+    },
+    {
+      "tile_id": 47,
+      "bbox_px": [
+        2048,
+        10240,
+        4096,
+        12288
+      ],
+      "source_l8_sha256": "e472fed962071541dbb9721834ad4ce9f18f5a7b524fca3644b285c668e8400f"
+    },
+    {
+      "tile_id": 48,
+      "bbox_px": [
+        4096,
+        10240,
+        6144,
+        12288
+      ],
+      "source_l8_sha256": "07e44875771046e254755e55362f437d301f74a9bcfd1ac7602b5b9204749c4d"
+    },
+    {
+      "tile_id": 49,
+      "bbox_px": [
+        6144,
+        10240,
+        8192,
+        12288
+      ],
+      "source_l8_sha256": "b98933a9fa134ff3b734322d8c203951b9079960b6c450e06c14e3c86ab3a381"
+    },
+    {
+      "tile_id": 50,
+      "bbox_px": [
+        8192,
+        10240,
+        10240,
+        12288
+      ],
+      "source_l8_sha256": "041e1d95fedc0d3182a9f2cf96a4d267cd9beba1e32d080702d726d54852cf64"
+    },
+    {
+      "tile_id": 51,
+      "bbox_px": [
+        10240,
+        10240,
+        12288,
+        12288
+      ],
+      "source_l8_sha256": "57e2a753c7c6c8fe804b115486f9f2f20aa986ddd73c430f8fe520fbf37b5f1e"
+    },
+    {
+      "tile_id": 52,
+      "bbox_px": [
+        12288,
+        10240,
+        14336,
+        12288
+      ],
+      "source_l8_sha256": "5d62b0ea6764ead2f2a2ec20327200c6d21ef3966f5935e86b3dc3d1a2cefc89"
+    },
+    {
+      "tile_id": 53,
+      "bbox_px": [
+        14336,
+        10240,
+        16384,
+        12288
+      ],
+      "source_l8_sha256": "b9e74f479a5eb37cd4baf327b5cb11e9a73531ac72e4bfc481f949e26627e95d"
+    },
+    {
+      "tile_id": 54,
+      "bbox_px": [
+        16384,
+        10240,
+        17600,
+        12288
+      ],
+      "source_l8_sha256": "45992b567084a7347a51b0b2d1521a7d7c9e0881b00db60a0165ab29dc826320"
+    },
+    {
+      "tile_id": 55,
+      "bbox_px": [
+        0,
+        12288,
+        2048,
+        13600
+      ],
+      "source_l8_sha256": "e4082a8cdfd4c56e709189eb86572a06aa2eec026addedf2bd2897a206ef7bbb"
+    },
+    {
+      "tile_id": 56,
+      "bbox_px": [
+        2048,
+        12288,
+        4096,
+        13600
+      ],
+      "source_l8_sha256": "d2fad737405c628e7ca21d086ddd05d3bacb88859a24cb90fd0f783a6d38b39a"
+    },
+    {
+      "tile_id": 57,
+      "bbox_px": [
+        4096,
+        12288,
+        6144,
+        13600
+      ],
+      "source_l8_sha256": "181cb1efe352e2fadeaf9df0f2225da267b2f30298a4775af2380606172d8b81"
+    },
+    {
+      "tile_id": 58,
+      "bbox_px": [
+        6144,
+        12288,
+        8192,
+        13600
+      ],
+      "source_l8_sha256": "827b08e5c06fd3b8dc7f79b7a3e4f23a1ceff8da1a88728eaa21117861c7c489"
+    },
+    {
+      "tile_id": 59,
+      "bbox_px": [
+        8192,
+        12288,
+        10240,
+        13600
+      ],
+      "source_l8_sha256": "437ab3db274f6c324991f2b958689b8ee98def06067c4eab5d350e4e860f79c3"
+    },
+    {
+      "tile_id": 60,
+      "bbox_px": [
+        10240,
+        12288,
+        12288,
+        13600
+      ],
+      "source_l8_sha256": "bebda1b68df12db02b3fd3cb72565ddc968ec7b658fda83328f63f98e3bafbb2"
+    },
+    {
+      "tile_id": 61,
+      "bbox_px": [
+        12288,
+        12288,
+        14336,
+        13600
+      ],
+      "source_l8_sha256": "392c39675657b90a78586d39fd298586c28750b089e0e83aef6d042515ecf9d9"
+    },
+    {
+      "tile_id": 62,
+      "bbox_px": [
+        14336,
+        12288,
+        16384,
+        13600
+      ],
+      "source_l8_sha256": "04a658dc7b2fc16291919dbbfdd0a695c5ddf124820983a764ba47eda9381582"
+    },
+    {
+      "tile_id": 63,
+      "bbox_px": [
+        16384,
+        12288,
+        17600,
+        13600
+      ],
+      "source_l8_sha256": "87b903a8a1c22ac87235662cc40d086527838ccec6a0454be4c8807aa35091b2"
+    }
+  ]
+}

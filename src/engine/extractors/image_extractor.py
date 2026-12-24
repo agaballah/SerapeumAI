@@ -99,5 +99,27 @@ class ImageExtractor(BaseExtractor):
                 "char_count":sum(len(r["data"]["text_content"]) for r in records),"partial":bool(holds),
                 "ocr_holds":holds,"ocr_languages":lang,"ocr_unverified_pages":[r["data"]["page_no"] for r in records
                     if r["data"]["metadata"]["evidence_quality"]=="OCR_UNVERIFIED"]})
+        except Image.DecompressionBombError as exc:
+            # The ordinary decoder remains guarded. Only a separately verified
+            # finite, uncompressed bilevel TIFF may use bounded source tiles.
+            if os.path.splitext(os.fspath(file_path))[1].lower() not in (".tif",".tiff"):
+                return ExtractionResult(success=False,diagnostics=[str(exc)])
+            try:
+                from src.engine.extractors.bounded_tiff import extract_review
+                info,receipt,text,words=extract_review(file_path,lang)
+            except Exception as failure:
+                return ExtractionResult(success=False,diagnostics=[str(exc),str(failure)])
+            w,h=info["width"],info["height"]
+            quality="OCR_UNVERIFIED" if words else "OCR_REQUIRED"
+            hold={"page":1,"reason":"Oversized raw bilevel TIFF tiled OCR is partial review; tile boundaries, unrecognized and unprocessed areas require review."}
+            return ExtractionResult(records=[{"type":"pdf_page","data":{"page_no":1,"text_content":text,
+                "metadata":{"source_type":"image","location_kind":"image_frame","location":"Image frame 1",
+                            "evidence_quality":quality,"ocr_languages":lang,"width":w,"height":h,"format":"TIFF","mode":"1",
+                            "ocr_regions":{"coordinate_space":"original_image_pixels_top_left","width":w,"height":h,
+                                           "status":"OCR_UNVERIFIED","table_structure":"NOT_INFERRED","words":words},
+                            "bounded_tiff_source":info,"bounded_tiff_receipt":receipt}},
+                "provenance":{"source":"image_extractor","page":1}}],
+                metadata={"page_count":1,"char_count":len(text),"partial":True,"ocr_holds":[hold],"ocr_languages":lang,
+                          "ocr_unverified_pages":[1] if words else []})
         except Exception as exc:
             return ExtractionResult(success=False,diagnostics=[str(exc)])
