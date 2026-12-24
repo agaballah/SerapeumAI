@@ -1,0 +1,317 @@
+{
+  "checkpoint": "EV234",
+  "status": "OPEN",
+  "scope": "Source-level RVT 0.31 candidate / Revit 2024 native wall compound layer type and explicit confirmed wall-to-type associations. No geometry/quantity or general native material certification. Production package pin remains 0.29.0. No new EXE/CI.",
+  "source_upstream": "https://github.com/DrunkOnJava/rvt-rs/tree/v0.31.0",
+  "root_cause": "Native compound layer values existed in upstream Rust; Python API exposed vector length only. Read exact native type frames through recorded value-source offsets, check each gzip member CRC and re-read bounded source windows. No material derived from IFC or model. Preserve raw category sentinel without guessing and retain distinct native conflicting material observations.",
+  "nordic": {
+    "status": "REVIEW_ONLY",
+    "operation": {
+      "file": "ARK_NordicLCA_Office_Concrete_As-Built.rvt",
+      "extension": ".rvt",
+      "expected_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+      "benchmark_accuracy": null,
+      "extractor": "native-rvt-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 15560,
+      "persisted_counts": {
+        "native_reader_records": 15560
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "dca2edfae13e51ccdce313343084ee6f839a7442c419d97e5bd13c41eb52048e",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+          "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+          "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+          "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 76.85
+    },
+    "source_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+    "oracle_sha256": "478e67563c741873f453c1243919532cc94e1817b09b582a67a85002c106d7b6",
+    "summary": {
+      "use": "NATIVE_COMPOUND_LAYER_REVIEW_ONLY",
+      "eligible_walls": 628,
+      "source_types": 21,
+      "recovered_types": 21,
+      "recovered_wall_links": 605,
+      "type_holds": {},
+      "stream_receipts": {
+        "Partitions/425": {
+          "stored_stream_sha256": "de442f2689c04032faa316299c28f3fc7006f583786a78be464116fb59e96079",
+          "stored_stream_bytes": 62040540,
+          "inflated_bytes": 378004704,
+          "crc_verified_members": 3635
+        }
+      }
+    },
+    "byte_verified_source_layers": 56,
+    "linked_by_category_unresolved": 20,
+    "restored_native_records_identical": true,
+    "link_evidence_counts": {
+      "READER_VALUE_SOURCE": 410,
+      "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT": 195
+    },
+    "independent_named_layer_pairs": {
+      "expected": 1000,
+      "emitted": 1000,
+      "correct": 1000,
+      "missing": 0,
+      "unexpected": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 20,
+      "unnamed_emitted_hold": 0,
+      "unnamed_literal_matches": 0,
+      "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {},
+      "unexpected_name_counts": {}
+    },
+    "native_baseline": {
+      "expected": 12761,
+      "emitted": 11887,
+      "correct": 11658,
+      "missing": 1103,
+      "unexpected": 229,
+      "recall_pct": 91.3564767651438,
+      "precision_pct": 98.07352570034492,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 22,
+      "unnamed_literal_matches": 22,
+      "missing_pairs_sha256": "188bb16b8b744859b1eae1971afee697081a3ca29e84d3972b6c02601f820796",
+      "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+      "missing_name_counts": {
+        "M27.3200 Tuulensuojalevy, mineraalivilla": 37,
+        "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 247,
+        "M21.71 Runkobetonielementit": 307,
+        "M27.1400 Muovieristeet, EPS": 8,
+        "M26.10 Kipsilevyt, määrittelemätön": 260,
+        "M41.100 Keraamiset laatat, julkisivulaatat": 21,
+        "M21.30 Paikallavalubetonit": 45,
+        "Tuuletusväli": 27,
+        "Bitumihuopa": 2,
+        "Luonnosmateriaali - väliseinät": 11,
+        "M22.13 Terästuotteet, julkisivulevyt corten-teräs": 20,
+        "M22.13 Terästuotteet, poimulevy": 2,
+        "M27.1110 Pehmeät mineraalipohjaiset eristeet": 45,
+        "M27.1000 Lämmöneristeet, määrittelemätön": 11,
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 5,
+        "M27.2200 Askelääneneristyslevyt": 6,
+        "M24.10 Sahatavara, koolaus / Ilmaväli": 18,
+        "Luonnosmateriaali - vesikatteet": 4,
+        "Luonnosmateriaali - perustukset": 12,
+        "M15.31 Betonilaatat": 1,
+        "M27.1121 Paloeristeet, mineraalipohjaiset": 1,
+        "M24.20 Höylätavara, vaakalauta": 4,
+        "M23.210 Kevytsoraharkot": 2,
+        "Maksaruoho": 1,
+        "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+        "M26.22 Vanerit": 1,
+        "M12.7 Salaojamatto": 1,
+        "Kevytsora": 1,
+        "M13.310 Multa": 1,
+        "M26.21 Lastulevyt": 1
+      },
+      "unexpected_name_counts": {
+        "Puu - havupuu, höylätty": 152,
+        "Metalli - teräs": 69,
+        "M22.10 Terästuotteet, määrittelemätön": 8
+      }
+    },
+    "native_explicit_plus_compound": {
+      "expected": 12761,
+      "emitted": 12887,
+      "correct": 12658,
+      "missing": 103,
+      "unexpected": 229,
+      "recall_pct": 99.19285322466891,
+      "precision_pct": 98.2230154419182,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 22,
+      "unnamed_literal_matches": 22,
+      "missing_pairs_sha256": "db7cfeeb7cd6026aa0dee7d404f290b37a2772268db0d3393a4255e84d569366",
+      "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+      "missing_name_counts": {
+        "M21.71 Runkobetonielementit": 22,
+        "Luonnosmateriaali - perustukset": 12,
+        "M27.1400 Muovieristeet, EPS": 8,
+        "M21.30 Paikallavalubetonit": 21,
+        "M27.1000 Lämmöneristeet, määrittelemätön": 7,
+        "M27.2200 Askelääneneristyslevyt": 6,
+        "M27.1121 Paloeristeet, mineraalipohjaiset": 1,
+        "M26.22 Vanerit": 1,
+        "Bitumihuopa": 2,
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 5,
+        "M22.13 Terästuotteet, poimulevy": 2,
+        "Kevytsora": 1,
+        "Luonnosmateriaali - vesikatteet": 4,
+        "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 1,
+        "M23.210 Kevytsoraharkot": 2,
+        "Maksaruoho": 1,
+        "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+        "M12.7 Salaojamatto": 1,
+        "M27.1110 Pehmeät mineraalipohjaiset eristeet": 2,
+        "M13.310 Multa": 1,
+        "M15.31 Betonilaatat": 1,
+        "M26.21 Lastulevyt": 1
+      },
+      "unexpected_name_counts": {
+        "Puu - havupuu, höylätty": 152,
+        "Metalli - teräs": 69,
+        "M22.10 Terästuotteet, määrittelemätön": 8
+      }
+    },
+    "layers_named_comparable_element_count": 584,
+    "no_quantity_authority": true
+  },
+  "core_distinct_model": {
+    "status": "REVIEW_ONLY",
+    "operation": {
+      "file": "2024_Core_Interior.rvt",
+      "extension": ".rvt",
+      "expected_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+      "benchmark_accuracy": null,
+      "extractor": "native-rvt-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1784,
+      "persisted_counts": {
+        "native_reader_records": 1784
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "360177808e28c45c1abf0e8775f9f29050f7cfc94c1709255b7dd16cbb10e0ce",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+          "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+          "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+          "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 12.37
+    },
+    "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+    "oracle_sha256": "2ca54c65c4d375a2c3913777c61c4f36366ee7e3a249be46c1669e428cb1cc2d",
+    "summary": {
+      "use": "NATIVE_COMPOUND_LAYER_REVIEW_ONLY",
+      "eligible_walls": 360,
+      "source_types": 1,
+      "recovered_types": 1,
+      "recovered_wall_links": 127,
+      "type_holds": {},
+      "stream_receipts": {
+        "Partitions/46": {
+          "stored_stream_sha256": "d844102ce8e1b7fcefb9b42abed9cbf03e0b95a12b878aea35fe5150a2c59027",
+          "stored_stream_bytes": 17072209,
+          "inflated_bytes": 98772093,
+          "crc_verified_members": 935
+        }
+      }
+    },
+    "byte_verified_source_layers": 1,
+    "linked_by_category_unresolved": 127,
+    "restored_native_records_identical": true,
+    "link_evidence_counts": {
+      "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT": 119,
+      "READER_VALUE_SOURCE": 8
+    },
+    "independent_named_layer_pairs": {
+      "expected": 0,
+      "emitted": 0,
+      "correct": 0,
+      "missing": 0,
+      "unexpected": 0,
+      "recall_pct": null,
+      "precision_pct": null,
+      "unnamed_expected_hold": 0,
+      "unnamed_emitted_hold": 0,
+      "unnamed_literal_matches": 0,
+      "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {},
+      "unexpected_name_counts": {}
+    },
+    "native_baseline": {
+      "expected": 860,
+      "emitted": 431,
+      "correct": 431,
+      "missing": 429,
+      "unexpected": 0,
+      "recall_pct": 50.116279069767444,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 119,
+      "unnamed_emitted_hold": 107,
+      "unnamed_literal_matches": 107,
+      "missing_pairs_sha256": "b254f8dfbb0f831e0f9d9a8d8fdb0d2d534bf363515bf7240279a210b346b4f6",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "Default Wall": 356,
+        "Concrete": 71,
+        "Under Slab Fill": 1,
+        "Polyvinyl Chloride, Rigid": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "native_explicit_plus_compound": {
+      "expected": 860,
+      "emitted": 431,
+      "correct": 431,
+      "missing": 429,
+      "unexpected": 0,
+      "recall_pct": 50.116279069767444,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 119,
+      "unnamed_emitted_hold": 107,
+      "unnamed_literal_matches": 107,
+      "missing_pairs_sha256": "b254f8dfbb0f831e0f9d9a8d8fdb0d2d534bf363515bf7240279a210b346b4f6",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "Default Wall": 356,
+        "Concrete": 71,
+        "Under Slab Fill": 1,
+        "Polyvinyl Chloride, Rigid": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "layers_named_comparable_element_count": 0,
+    "no_quantity_authority": true
+  },
+  "core_reference_sha256": "bfdf36ffb0bb768f3409d818403990e64d4c262c6780603be87f8077387ad86d",
+  "source_rights_and_identity": "Exact source and publisher IFC receipts EV227/EV233; original public data not redistributed. Both models are known to upstream, distinct actual project and publisher, not blind reader holdouts.",
+  "tests": {
+    "focused_passed": 5,
+    "skipped": 0
+  },
+  "remaining": [
+    "Nordic 23 eligible walls unlinked, 103 named pairs missing, 229 unexpected original explicit observations retained, 20 linked category assignments unresolved.",
+    "Core by-category 127 links preserved with unresolved material: 360 eligible walls, only 127 supported links, 429 of 860 named material pairs still missing, including Default Wall and Concrete. Other host types remain unqualified.",
+    "Native absolute site/project coordinate basis unverified; no broad geometry acceptance.",
+    "Need fresh independent positive named layer model outside prior publisher and dependency training/evaluation scope, then native category material and non-wall layers."
+  ]
+}

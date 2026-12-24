@@ -4,6 +4,7 @@ import sys
 import warnings
 from pathlib import Path
 import rvt
+from rvt_compound_source import capture_compound_layers
 from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory
 
 def main():
@@ -16,7 +17,9 @@ def main():
     with warnings.catch_warnings(record=True) as observed:
         warnings.simplefilter("always")
         derivative=f.write_ifc(mode="scaffold",allow_partial=False)
-        diagnostics=json.loads(f.export_diagnostics_json())
+        compound_supported=rvt.__version__=="0.31.0" and f.version==2024
+        diagnostics=json.loads(f.export_diagnostics_json(element_provenance=True) if compound_supported else f.export_diagnostics_json())
+        provenance=diagnostics.get("decoded",{}).pop("element_provenance",{}) if compound_supported else {}
         elements=f.decoded_elements()
     if len(derivative.encode("utf-8"))>256*1024*1024:
         return 4
@@ -49,6 +52,15 @@ def main():
                 source_metadata["saved_element_inventory_hold"]="Native saved identity coverage or reader warnings require review"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
             source_metadata["saved_element_inventory_hold"]=str(exc)[:200]
+    if compound_supported:
+        try:
+            compound=capture_compound_layers(f,elements[:50000],provenance.get("elements",{}),f.declared_element_ids())
+            if compound is not None:
+                source_metadata["compound_layer_inventory"]=compound
+                if compound["recovered_wall_links"]!=compound["eligible_walls"] or compound["type_holds"]:
+                    source_metadata["compound_layer_hold"]="Some native compound wall types/links remain unqualified"
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+            source_metadata["compound_layer_hold"]=str(exc)[:200]
     data["native_source_metadata"]=source_metadata
     encoded=json.dumps(data,ensure_ascii=False,default=str)
     if len(encoded.encode("utf-8"))>256*1024*1024:
