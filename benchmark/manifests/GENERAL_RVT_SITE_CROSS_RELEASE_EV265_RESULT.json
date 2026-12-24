@@ -1,0 +1,850 @@
+{
+  "oracle_sha256": "7ecb28c885def7b9a06b3c38f6116bf9744e7347a39567cc93a8f480251c6c06",
+  "results": [
+    {
+      "file": "20_T_U_Roof.rvt",
+      "operation": {
+        "file": "20_T_U_Roof.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 108,
+        "persisted_counts": {
+          "native_reader_records": 108
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "c9d99edc2cba8b9f5a3a37081e74bfad5c880b336930133f3f8df5cd5a357109",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.57
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 1682,
+        "active_geo_location_id": 1684,
+        "project_geo_location_id": 1687,
+        "geo_site_id": 1683,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.74027902136738,
+        "longitude_radians": -1.2436879732676245,
+        "latitude_degrees": 42.41486358642576,
+        "longitude_degrees": -71.25807189941403,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 1682,
+            "stream": "Partitions/10",
+            "inflated_offset": 918602,
+            "body_offset": 105,
+            "bytes_hex": "94060000000000009706000000000000",
+            "sha256": "f16a9a80a089a17c6ce3745b8098a0e40d24c2de23f467af1cf91daf5e628f48"
+          },
+          "transform_and_symbol": {
+            "element_id": 1684,
+            "stream": "Partitions/10",
+            "inflated_offset": 919381,
+            "body_offset": 174,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f0000000000000000000000000000000000000000000000009306000000000000",
+            "sha256": "a8e0ca6acac2c335f74c4681d15b12f10b32d4e00146db235389e088ea6a6de4"
+          },
+          "site_angles": {
+            "element_id": 1683,
+            "stream": "Partitions/10",
+            "inflated_offset": 918765,
+            "body_offset": 127,
+            "bytes_hex": "500256a15db0e73fb9ce395c25e6f3bf",
+            "sha256": "c3ca5b07407f2e01017840d5e598ec579a0c69371abdcfb70480d6f7b6407fd6"
+          }
+        },
+        "source_layout_revit_year": 2025,
+        "site_angle_prefix_observation": {
+          "element_id": 1683,
+          "stream": "Partitions/10",
+          "inflated_offset": 918743,
+          "body_offset": 105,
+          "bytes_hex": "ffffffff3c10ffffffffffffffffffffffffffffffff",
+          "sha256": "d9a9e8fdd0a4dcfb3b75856b8f2122b11805239d807dd9554929ad70cea6c442"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-2025.rvt",
+      "operation": {
+        "file": "rvt-holdout-2025.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "f6b5dc1229ba363e8dff7fd8754bd1e5515afdea3e4b9ea103a639f2f2990e5b",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 365,
+        "persisted_counts": {
+          "native_reader_records": 365
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "62502782e2172325d1a786b1579c1ba17cc3e043e6b102570b4ad371b9c7a4a5",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 9.0
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 28454324,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 28119175,
+            "body_offset": 186,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 19885005,
+            "body_offset": 127,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2025,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 19884983,
+          "body_offset": 105,
+          "bytes_hex": "ffffffff3c10ffffffffffffffffffffffffffffffff",
+          "sha256": "d9a9e8fdd0a4dcfb3b75856b8f2122b11805239d807dd9554929ad70cea6c442"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-2026.rvt",
+      "operation": {
+        "file": "rvt-holdout-2026.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "401eb1c3445f1bbbded0fc305a5751058f688df8d6407507808ff47461fcbfae",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 366,
+        "persisted_counts": {
+          "native_reader_records": 366
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "ba9717df884e87a99ffe73f4a43e8cc95868acdb8ed52094180464474ebbad81",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.93
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 27584629,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 27249500,
+            "body_offset": 178,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 19006388,
+            "body_offset": 127,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2026,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 19006366,
+          "body_offset": 105,
+          "bytes_hex": "ffffffff9010ffffffffffffffffffffffffffffffff",
+          "sha256": "0789c3e32ea11a492484991c71c08594472a9c44ef0c378cf39604b275e28f5e"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-2027.rvt",
+      "operation": {
+        "file": "rvt-holdout-2027.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "7d1301e1a924996ad56ace01ec30246cb8e26d355a38b2f70db526a01321ccca",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 366,
+        "persisted_counts": {
+          "native_reader_records": 366
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "f682b5615eb9e26c608f1dd5418b4f1f4aff8d57d3509a4b19517f9f520d03f9",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.95
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 27599389,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 27263541,
+            "body_offset": 178,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 19017799,
+            "body_offset": 133,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2027,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 19017771,
+          "body_offset": 105,
+          "bytes_hex": "ffffffffd710ffffffffffffffffffffffffffffffffffffffff5706",
+          "sha256": "7d682f7316e72c1df8bf16ec1bef766100ae5c8e8127dbc7593509bd9c7346f4"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-office-2025.rvt",
+      "operation": {
+        "file": "rvt-holdout-office-2025.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "b95f2e0046ab592199c920c4c66b67487dbbe97c468c75183e82c9938296fd16",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 343,
+        "persisted_counts": {
+          "native_reader_records": 343
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "b3e83c226936a00b0100548672c92ac9f3b73d5efe008603468b5bdb9e4d0984",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.34
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 27968459,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 27633310,
+            "body_offset": 186,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 19399140,
+            "body_offset": 127,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2025,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 19399118,
+          "body_offset": 105,
+          "bytes_hex": "ffffffff3c10ffffffffffffffffffffffffffffffff",
+          "sha256": "d9a9e8fdd0a4dcfb3b75856b8f2122b11805239d807dd9554929ad70cea6c442"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-office-2026.rvt",
+      "operation": {
+        "file": "rvt-holdout-office-2026.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "4291439232de8219a4b8b05ca8b4cfd16115cb1111776ff4045f0174277447dd",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 344,
+        "persisted_counts": {
+          "native_reader_records": 344
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "cf4b040c62f0473b4193d1325a58aabec01a4417189b8a03976a44c390bee0af",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.34
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 27100056,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 26764927,
+            "body_offset": 178,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 18521815,
+            "body_offset": 127,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2026,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 18521793,
+          "body_offset": 105,
+          "bytes_hex": "ffffffff9010ffffffffffffffffffffffffffffffff",
+          "sha256": "0789c3e32ea11a492484991c71c08594472a9c44ef0c378cf39604b275e28f5e"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    },
+    {
+      "file": "rvt-holdout-office-2027.rvt",
+      "operation": {
+        "file": "rvt-holdout-office-2027.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "c1266621e6044daf1d1d6ff49b395c398287f26fca4374350db13bf74eaa3b4a",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 344,
+        "persisted_counts": {
+          "native_reader_records": 344
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "bf818808605bd79bf93bfa29fee70b74ba3bfee4fac31fc98a45a6912137b6cf",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.12
+      },
+      "native_site_record_count": 5,
+      "verified_source_spans": 9,
+      "site_matches_pinned_source_cli": true,
+      "publisher_ifc_lat_long_match": true,
+      "source_site": {
+        "use": "NATIVE_ACTIVE_SITE_REVIEW_ONLY",
+        "tracker_element_id": 146468,
+        "active_geo_location_id": 47145,
+        "project_geo_location_id": 143299,
+        "geo_site_id": 47144,
+        "shared_to_internal_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shared_to_internal_origin_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_origin_in_shared_feet": [
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_radians": 0.7392991778233129,
+        "longitude_radians": -1.2401744648414834,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "source_fields": {
+          "tracker_ids": {
+            "element_id": 146468,
+            "stream": "Partitions/0",
+            "inflated_offset": 27112176,
+            "body_offset": 105,
+            "bytes_hex": "29b8000000000000c32f020000000000",
+            "sha256": "47839adf99f10bf5612bafceaca2b28030bd2b5bd1c7f5099e4284fca5d8f06d"
+          },
+          "transform_and_symbol": {
+            "element_id": 47145,
+            "stream": "Partitions/0",
+            "inflated_offset": 26776328,
+            "body_offset": 178,
+            "bytes_hex": "000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f00000000000000000000000000000000000000000000000028b8000000000000",
+            "sha256": "e31effefa4df08aa2c1389fb4f8f14c6425a8bc5f6dfc7d9060cec55af5e4390"
+          },
+          "site_angles": {
+            "element_id": 47144,
+            "stream": "Partitions/0",
+            "inflated_offset": 18530586,
+            "body_offset": 133,
+            "bytes_hex": "04bfd6bf56a8e73f6d41fd2dc1d7f3bf",
+            "sha256": "33057e74ed0e9ec07d7b0f7829e3f465bc7e10985e740cd7ca1247e37a47a75b"
+          }
+        },
+        "source_layout_revit_year": 2027,
+        "site_angle_prefix_observation": {
+          "element_id": 47144,
+          "stream": "Partitions/0",
+          "inflated_offset": 18530558,
+          "body_offset": 105,
+          "bytes_hex": "ffffffffd710ffffffffffffffffffffffffffffffffffffffff5706",
+          "sha256": "7d682f7316e72c1df8bf16ec1bef766100ae5c8e8127dbc7593509bd9c7346f4"
+        },
+        "can_govern_absolute_placement": false
+      },
+      "absolute_survey_authority": false
+    }
+  ],
+  "source_reader": "rvt-rs 0.31.0 official source distribution SHA e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+  "official_cli": {
+    "release_url": "https://github.com/DrunkOnJava/rvt-rs/releases/download/v0.31.0/rvt-rs-v0.31.0-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "2fea350377275e0fab9798581f3d238e920e3b1e919004fc4f66f5fd18fa1e8d",
+    "rvt_info_sha256": "060319f8ca39e7a71d53c35aaf57268b08c4ef48512bd9cbf7b9eaf28318ed96"
+  },
+  "publishers": [
+    {
+      "url": "https://github.com/hemanth1986/rvt-holdout-models",
+      "commit": "b9499a43a9b7d20bdad6111babedc4affe47b095",
+      "scope": "Six original house/office models from 2025,2026,2027; same inherited active site."
+    },
+    {
+      "url": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip",
+      "archive_sha256": "38dad62722d5a6e1cf03405f99f4ece060ec7473e34dbb45de9e72247ca47e6e",
+      "scope": "puzzbobb independent 2025 original Revit and same-release IFC, distinct latitude/longitude."
+    }
+  ],
+  "regressions": "21 passed zero skips, including synthetic 40-degree rotation/nonzero translation across every release and fail-closed unknown 2027 optional-object prefix; actual publisher samples have identity site transforms, no broad nonzero placement claim."
+}

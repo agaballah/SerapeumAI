@@ -1783,6 +1783,11 @@
       "new_corpus_ev255": {
         "scope": "New author-paired Revit2025 roof/wall fixture: 18/18 native identities, 18/18 derived persisted material pairs; 14/14 bounded extent and volume matches, no native explicit material names in same selected lane. Geometry derivative review only.",
         "result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+      },
+      "ev265_rvt_cross_release_site": {
+        "status": "SOURCE_SITE_2024_2027_SCOPED_REVIEW_ONLY_BODY_OPEN",
+        "receipt": "GENERAL_RVT_SITE_CROSS_RELEASE_EV265_RESULT.json",
+        "summary": "Extended exact native RVT active-site source read from qualified 2024 to explicit measured 2025–2027 segment/checkback and class IDs, matrix and angle markers plus 2027 optional-object prefix variants; preserve unparsed prefix and fail closed unknown variant, no numeric plausibility selection. Seven actual original projects independently mounted/restored, 35 source site records and 63 original byte spans exact; **7/7 site frames match pinned rvt-info source diagnostics, 7/7 latitudes/longitudes independently match author IFC**, including distinct publisher roof model with different geolocation. Six house/office versions share identity active frame; no absolute survey authority, no claim general nonzero placement for these releases. 21 focused tests pass, no skips, synthetic nonzero rotation/translation preserved. Upstream latest 0.31.0 remains limited for older joined wall bodies; source axis/box preserves original evidence but no fabricated joined geometry, and broad RVT geometry/material accuracy remains OPEN. No production runtime upgrade, EXE, CI, or model changes. Counts unchanged 49/69 dev,47/57 MVP. Next focus remaining MPP source schedule field qualification, PDF drawing dimension and OCR gaps."
       }
     },
     {
@@ -4103,6 +4108,10 @@
       "independently_scoped_measured": 31,
       "pending_route_baselines": [],
       "acceptance_status": "OPEN"
+    },
+    "ev265_rvt_cross_release_site": {
+      "result": "GENERAL_RVT_SITE_CROSS_RELEASE_EV265_RESULT.json",
+      "summary": "Extended exact native RVT active-site source read from qualified 2024 to explicit measured 2025–2027 segment/checkback and class IDs, matrix and angle markers plus 2027 optional-object prefix variants; preserve unparsed prefix and fail closed unknown variant, no numeric plausibility selection. Seven actual original projects independently mounted/restored, 35 source site records and 63 original byte spans exact; **7/7 site frames match pinned rvt-info source diagnostics, 7/7 latitudes/longitudes independently match author IFC**, including distinct publisher roof model with different geolocation. Six house/office versions share identity active frame; no absolute survey authority, no claim general nonzero placement for these releases. 21 focused tests pass, no skips, synthetic nonzero rotation/translation preserved. Upstream latest 0.31.0 remains limited for older joined wall bodies; source axis/box preserves original evidence but no fabricated joined geometry, and broad RVT geometry/material accuracy remains OPEN. No production runtime upgrade, EXE, CI, or model changes. Counts unchanged 49/69 dev,47/57 MVP. Next focus remaining MPP source schedule field qualification, PDF drawing dimension and OCR gaps."
     }
   }
 }

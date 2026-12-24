@@ -1,0 +1,170 @@
+{
+  "scope": "Pinned rvt-info --json --site and independent author IFC angular fields, frozen before actual mounts.",
+  "sources": [
+    {
+      "file": "20_T_U_Roof.rvt",
+      "bytes": 528384,
+      "sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+      "reference_sha256": "b99fd9a7cbffc5c024f9e368574f6a1550033f150ff2920e6dbcae523fece473",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.41486358642576,
+        "longitude_degrees": -71.25807189941403,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "aa096083505309c9a550e11c501db308a9a5da2411d7d87f5064ce890108dc01",
+      "publisher_ifc_latitude": 42.41486358638889,
+      "publisher_ifc_longitude": -71.25807189916667,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-2025.rvt",
+      "bytes": 38830080,
+      "sha256": "f6b5dc1229ba363e8dff7fd8754bd1e5515afdea3e4b9ea103a639f2f2990e5b",
+      "reference_sha256": "79bb951ec9cc4477c6b401f923d955d306ca1ba20065e59d6053f97db6f52b6c",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "976e828cefde58a311fafc1817cf7f6bb3214d73cb7de8e2e4bcf711964679e1",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-2026.rvt",
+      "bytes": 38711296,
+      "sha256": "401eb1c3445f1bbbded0fc305a5751058f688df8d6407507808ff47461fcbfae",
+      "reference_sha256": "445d6fa453b86e1d0822f1c60765250f2d0c89a26f26ec405e5264a718086c02",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "66f7584cb12512c8c86f77b832fd24ab7969e7443bfce05873e4912e24ba5432",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-2027.rvt",
+      "bytes": 38891520,
+      "sha256": "7d1301e1a924996ad56ace01ec30246cb8e26d355a38b2f70db526a01321ccca",
+      "reference_sha256": "63d65f7382e223a0c3f327461668a906be3b8fb772ab5e516521b479ba76f9c9",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "aad81fecc7419a3bcd88fbb3879bd95ae881f0f8afade48a26b669b770daeff2",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-office-2025.rvt",
+      "bytes": 38658048,
+      "sha256": "b95f2e0046ab592199c920c4c66b67487dbbe97c468c75183e82c9938296fd16",
+      "reference_sha256": "f83a29149f9c502aa1240b0326f86116453236c09b4cde05d05d637482cf573f",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "ce796705e342e2b77daa287e38190c427c4d27a87c948331135c65252be223ca",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-office-2026.rvt",
+      "bytes": 38535168,
+      "sha256": "4291439232de8219a4b8b05ca8b4cfd16115cb1111776ff4045f0174277447dd",
+      "reference_sha256": "245403d03c9b8467a0219ad6a29c9f865fb3b27e589b5e1ff90eb5c2ce569711",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "4f59297f658800478d0f26bd480b36a1f2274e02ba01d89d3ca30ec329cd59d9",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    },
+    {
+      "file": "rvt-holdout-office-2027.rvt",
+      "bytes": 38719488,
+      "sha256": "c1266621e6044daf1d1d6ff49b395c398287f26fca4374350db13bf74eaa3b4a",
+      "reference_sha256": "79a8128eff2915d6c72faba02a2ec43f3e8f242e7ec9cda74bf67960ae464897",
+      "source_cli_site": {
+        "internal_origin_in_shared_feet": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_x_axis_turn_degrees": 0.0,
+        "latitude_degrees": 42.35872268676758,
+        "longitude_degrees": -71.0567626953125,
+        "name": "Default Site"
+      },
+      "source_cli_report_sha256": "f50284c0b1a19aeeab00c0afdb7d433214ba20efe28700c0f8112baf84229704",
+      "publisher_ifc_latitude": 42.35872268666667,
+      "publisher_ifc_longitude": -71.05676269527778,
+      "publisher_ifc_elevation": 0.0
+    }
+  ],
+  "source_reader": "rvt-rs 0.31.0 official source distribution SHA e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+  "official_cli": {
+    "release_url": "https://github.com/DrunkOnJava/rvt-rs/releases/download/v0.31.0/rvt-rs-v0.31.0-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "2fea350377275e0fab9798581f3d238e920e3b1e919004fc4f66f5fd18fa1e8d",
+    "rvt_info_sha256": "060319f8ca39e7a71d53c35aaf57268b08c4ef48512bd9cbf7b9eaf28318ed96"
+  },
+  "publishers": [
+    {
+      "url": "https://github.com/hemanth1986/rvt-holdout-models",
+      "commit": "b9499a43a9b7d20bdad6111babedc4affe47b095",
+      "scope": "Six original house/office models from 2025,2026,2027; same inherited active site."
+    },
+    {
+      "url": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip",
+      "archive_sha256": "38dad62722d5a6e1cf03405f99f4ece060ec7473e34dbb45de9e72247ca47e6e",
+      "scope": "puzzbobb independent 2025 original Revit and same-release IFC, distinct latitude/longitude."
+    }
+  ]
+}

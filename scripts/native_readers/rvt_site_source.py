@@ -1,8 +1,8 @@
-"""Revit 2024 native active-site source observations, review only.
+"""Measured Revit 2024–2027 native active-site observations, review only.
 
 Measured source groups/field anchors are based on rvt-rs Apache-2.0
 native_segments.rs, native_document.rs, geo_location.rs. This is a
-conservative 2024-specific reader; no fitted IFC transform or location
+conservative explicitly release-framed reader; no fitted IFC transform or location
 inference. Coordinates are project-local sensitive data, never telemetry.
 """
 import collections
@@ -24,13 +24,25 @@ USE="NATIVE_ACTIVE_SITE_REVIEW_ONLY"
 SITE_ANGLE_MARK=bytes.fromhex("ffffffffdb0f")+b"\xff"*16
 MATRIX_MARKS=(bytes.fromhex("01000000ffffffff")+b"\x00"*12,
               bytes.fromhex("01000000ffffffff4901"))
+# Exact segment/checkback and native site class tags observed and checked
+# against each release's original records, not inferred by a version offset.
+# 2027 GeoSite has one of two explicitly measured optional-object prefixes
+# after the angle marker; their semantics are not inferred.
+SITE_LAYOUTS={
+    2024:(3708,3701,TAGS,0x0149,0x0fdb,0),
+    2025:(3801,3794,{"ActiveGeoLocationTrackingElement":0x0089,"GeoLocation":0x08b8,"GeoSite":0x08b9},0x015c,0x103c,0),
+    2026:(3880,3873,{"ActiveGeoLocationTrackingElement":0x0089,"GeoLocation":0x08e0,"GeoSite":0x08e1},0x0164,0x1090,0),
+    2027:(3939,3932,{"ActiveGeoLocationTrackingElement":0x0088,"GeoLocation":0x0908,"GeoSite":0x0909},0x0168,0x10d7,4),
+}
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
 
-def read_site_record_groups(raw,stream,wanted):
+def read_site_record_groups(raw,stream,wanted,version=2024):
     """Match only complete channel-102 group records, CRC/checkback/count/size checked."""
+    if version not in SITE_LAYOUTS:raise ValueError("Unsupported native site release")
+    seg,check,tags,_,_,_=SITE_LAYOUTS[version]
     if len(raw)>MAX_PARTITION_STORED:raise ValueError("Site partition budget")
     framed=b"".join(raw[i:i+64896] for i in range(0,len(raw),65249))
     pos=base=members=0;active=None;records=[];raw_digest=sha(raw)
@@ -38,9 +50,9 @@ def read_site_record_groups(raw,stream,wanted):
         if at<26:raise ValueError("Site segment marker absent")
         tag,flags,count,size,bodybytes,channel=struct.unpack_from("<HIIIIQ",framed,at-26)
         end=at+size-8
-        if not (tag==3708 and flags>>2 and size>=18 and end+6<=len(framed) and
-                channel in (101,102,103) and struct.unpack_from("<HI",framed,end)==(3701,size)):
-            raise ValueError("Unsupported 2024 site segment/checkback")
+        if not (tag==seg and flags>>2 and size>=18 and end+6<=len(framed) and
+                channel in (101,102,103) and struct.unpack_from("<HI",framed,end)==(check,size)):
+            raise ValueError("Unsupported site release segment/checkback")
         pos=end+6
         d=zlib.decompressobj(31);data=d.decompress(framed[at:end],MAX_MEMBER+1)
         if not d.eof or d.unused_data or len(data)>MAX_MEMBER:raise ValueError("Site member CRC/size/budget")
@@ -60,7 +72,7 @@ def read_site_record_groups(raw,stream,wanted):
                     if id_ in wanted:
                         if n>MAX_SITE_RECORD or len(records)>=MAX_SITE_ROWS:raise ValueError("Site record budget")
                         body=bytes(buf[b:end_]);record=bytes(buf[offset:end_+4])
-                        if len(body)<2 or struct.unpack_from("<H",body)[0]!=TAGS[wanted[id_]]:
+                        if len(body)<2 or struct.unpack_from("<H",body)[0]!=tags[wanted[id_]]:
                             raise ValueError("Native site class tag mismatch")
                         records.append({"use":USE,"element_id":id_,"class_name":wanted[id_],"stream":stream,
                                         "inflated_record_offset":start+offset,"group_marker_offset_prepared":marker,
@@ -96,7 +108,11 @@ def _rotation(m):
     return abs(det-1)<=1e-9
 
 
-def decode_active_site(records,wanted):
+def decode_active_site(records,wanted,version=2024):
+    if version not in SITE_LAYOUTS:raise ValueError("Unsupported native site release")
+    _,_,_,matrix_tag,angle_tag,extra_angle_bytes=SITE_LAYOUTS[version]
+    matrix_marks=(MATRIX_MARKS[0],bytes.fromhex("01000000ffffffff")+struct.pack("<H",matrix_tag))
+    angle_mark=b"\xff"*4+struct.pack("<H",angle_tag)+b"\xff"*16
     by_id=collections.defaultdict(list)
     for row in records:by_id[row["element_id"]].append(row)
     if set(by_id)!=set(wanted):raise ValueError("Native saved site record coverage incomplete")
@@ -116,7 +132,7 @@ def decode_active_site(records,wanted):
     if not any(struct.unpack_from("<Q",b,k)[0]==active for k in (40,42) if len(b)>=k+8):
         raise ValueError("Site location root self ID mismatch")
     candidates=[]
-    for marker in MATRIX_MARKS:
+    for marker in matrix_marks:
         pos=0
         while (hit:=b.find(marker,pos))>=0:
             pos=hit+len(marker);off=pos
@@ -129,9 +145,18 @@ def decode_active_site(records,wanted):
     off,m,origin,sid=candidates[0]
     gs,g=current(sid)
     if not any(struct.unpack_from("<Q",g,k)[0]==sid for k in (38,40) if len(g)>=k+8):raise ValueError("GeoSite root self ID mismatch")
-    hit=g.find(SITE_ANGLE_MARK)
-    if hit<0 or g.find(SITE_ANGLE_MARK,hit+1)>=0:raise ValueError("GeoSite angle field absent or ambiguous")
-    angle_off=hit+len(SITE_ANGLE_MARK);lat,lon=struct.unpack_from("<dd",g,angle_off)
+    hit=g.find(angle_mark)
+    if hit<0 or g.find(angle_mark,hit+1)>=0:raise ValueError("GeoSite angle field absent or ambiguous")
+    prefix_end=hit+len(angle_mark)
+    if version==2027:
+        # The source has either the observed null-pointer frame or the exact
+        # present-object tag. Do not pick an offset by numeric plausibility.
+        if g[prefix_end:prefix_end+4]==b"\0"*4:
+            extra_angle_bytes=4
+        elif g[prefix_end:prefix_end+6]==b"\xff"*4+b"\x57\x06":
+            extra_angle_bytes=6
+        else:raise ValueError("Unqualified 2027 GeoSite angle prefix")
+    angle_off=prefix_end+extra_angle_bytes;lat,lon=struct.unpack_from("<dd",g,angle_off)
     if not (math.isfinite(lat) and math.isfinite(lon) and abs(lat)<=math.pi/2 and abs(lon)<=math.pi):raise ValueError("Native site angle outside bounds")
     shared_origin=[-sum(m[k][i]*origin[k] for k in range(3)) for i in range(3)]
     return {"use":USE,"tracker_element_id":trackers[0],"active_geo_location_id":active,"project_geo_location_id":project,
@@ -139,23 +164,25 @@ def decode_active_site(records,wanted):
             "internal_origin_in_shared_feet":shared_origin,"internal_x_axis_turn_degrees":math.degrees(math.atan2(m[0][1],m[0][0])),
             "latitude_radians":lat,"longitude_radians":lon,"latitude_degrees":math.degrees(lat),"longitude_degrees":math.degrees(lon),
             "source_fields":{"tracker_ids":_field(tr,t,105,16),"transform_and_symbol":_field(loc,b,off,104),
-                             "site_angles":_field(gs,g,angle_off,16)},"can_govern_absolute_placement":False}
+                             "site_angles":_field(gs,g,angle_off,16)},
+            "source_layout_revit_year":version,"site_angle_prefix_observation":_field(gs,g,hit,len(angle_mark)+extra_angle_bytes),
+            "can_govern_absolute_placement":False}
 
 
 def capture_site_source(reader,saved_rows):
-    if reader.version!=2024:return None
+    if reader.version not in SITE_LAYOUTS:return None
     wanted={r["id"]:r["class_name"] for r in saved_rows if r.get("class_name") in TAGS}
     if not wanted:return {"use":USE,"records":[],"status":"NO_MEASURED_SITE_RECORDS"}
     if len(wanted)>MAX_SITE_ROWS:raise ValueError("Native site record inventory budget")
     records=[];receipts={};total=0
     for stream in sorted(reader.stream_names()):
         if not stream.startswith("Partitions/") or not stream[11:].isdigit():continue
-        rows,info=read_site_record_groups(reader.read_stream(stream),stream,wanted)
+        rows,info=read_site_record_groups(reader.read_stream(stream),stream,wanted,reader.version)
         records.extend(rows);receipts[stream]=info;total+=info["inflated_bytes"]
         if len(records)>MAX_SITE_ROWS or total>1024*1024*1024:raise ValueError("Aggregate site source budget")
     result={"use":USE,"records":records,"record_count":len(records),"stream_receipts":receipts,"saved_site_ids":sorted(wanted)}
     try:
-        result.update({"status":"NATIVE_SOURCE_FRAME_REVIEW_ONLY","site":decode_active_site(records,wanted)})
+        result.update({"status":"NATIVE_SOURCE_FRAME_REVIEW_ONLY","site":decode_active_site(records,wanted,reader.version)})
     except (ValueError,struct.error) as exc:
         result.update({"status":"HOLD","hold":str(exc)})
     return result

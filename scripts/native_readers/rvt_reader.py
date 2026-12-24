@@ -75,7 +75,7 @@ def main():
                 if geometry["holds"]:source_metadata["wall_frame_hold"]="Some source wall axis/box records remain unqualified"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError,struct.error,zlib.error) as exc:
             source_metadata["wall_frame_hold"]=str(exc)[:200]
-    if compound_supported and f.version==2024 and saved and source.suffix.lower()==".rvt":
+    if compound_supported and f.version in (2024,2025,2026,2027) and saved and source.suffix.lower()==".rvt":
         try:
             site=capture_site_source(f,saved)
             if site is not None:
