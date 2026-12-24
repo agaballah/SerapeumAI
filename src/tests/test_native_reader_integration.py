@@ -221,7 +221,7 @@ def test_independent_autocad_properties_and_revit_variants(tmp_path):
         db.close_all_connections()
 
 
-@pytest.mark.parametrize("version,accepted",[("0.29.0",True),("0.30.0",True),("0.31.0",False)])
+@pytest.mark.parametrize("version,accepted",[("0.29.0",True),("0.30.0",True),("0.31.0",True),("0.32.0",False)])
 def test_rvt_release_admission_records_exact_version_without_quantity_authority(tmp_path,version,accepted):
     import ifcopenshell
     source=tmp_path/"source.rvt";source.write_bytes(b"source")

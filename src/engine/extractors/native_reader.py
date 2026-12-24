@@ -16,7 +16,7 @@ MAX_RECORDS=50_000
 TIMEOUT_SECONDS=120
 # Reviewed exact reader releases only. The production package remains pinned
 # to its own approved distribution receipt; never auto-update an installer.
-SUPPORTED_RVT_REVISIONS=frozenset(("0.29.0","0.30.0"))
+SUPPORTED_RVT_REVISIONS=frozenset(("0.29.0","0.30.0","0.31.0"))
 
 def helper_for(extension):
     root=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
@@ -173,11 +173,24 @@ class NativeReaderExtractor(BaseExtractor):
                                 data.extend(chunks)
                                 decoded["element_inventory_summary"]=inventory
                             else:decoded["element_inventory_hold"]="Raw record budget exceeded"
+                        saved=metadata.get("saved_element_inventory")
+                        if isinstance(saved,dict):
+                            rows=saved.pop("record_rows")
+                            if not isinstance(rows,list) or len(rows)!=saved.get("row_count") or len(rows)>200000:
+                                raise ValueError("Native saved element inventory count mismatch")
+                            chunks=[(f"saved-element:{start//500}","rvt_native_saved_element_chunk",
+                                       {"use":"NATIVE_SAVED_ELEMENT_REVIEW_ONLY","first_ordinal":start,
+                                        "rows":rows[start:start+500]}) for start in range(0,len(rows),500)]
+                            if len(data)+len(chunks)+1<=MAX_RECORDS:
+                                data.append(("saved-element-inventory","rvt_native_saved_element_summary",saved))
+                                data.extend(chunks)
+                                decoded["saved_element_inventory_summary"]=saved
+                            else:decoded["saved_element_inventory_hold"]="Raw record budget exceeded"
                         if isinstance(family,dict) and len(data)<MAX_RECORDS:
                             data.append(("PartAtom","rvt_native_family_catalogue",family))
                             decoded["family_catalogue_summary"]={k:family[k] for k in (
                                 "family_title","declared_variation_count","categories","stream_sha256")}
-                        for k in ("element_inventory_hold","family_catalogue_hold"):
+                        for k in ("element_inventory_hold","family_catalogue_hold","saved_element_inventory_hold"):
                             if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
                         diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'

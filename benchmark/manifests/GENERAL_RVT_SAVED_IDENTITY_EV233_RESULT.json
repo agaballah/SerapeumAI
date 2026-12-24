@@ -1,0 +1,3530 @@
+{
+  "checkpoint": "EV233",
+  "status": "OPEN",
+  "qualification": "Source-level candidate release 0.31.0 only; production Windows distribution pin remains 0.29.0. No new installer or CI. Saved identity scope accepted on actual Revit 2024 source, not general RVT coverage.",
+  "publisher_source": {
+    "publisher": "VTT/Nordic Innovation BIM4LCA",
+    "license": "CC BY-SA 4.0",
+    "publisher_url": "https://www.nordicsustainableconstruction.com/knowledge/2024/august/bim4lca-files",
+    "archive_url": "https://www.nordicsustainableconstruction.com/Media/638593249820446520/ARCH.zip",
+    "archive_bytes": 1579459850,
+    "archive_etag": "\"1dd634f5ecf660a\"",
+    "members": [
+      {
+        "name": "ARCH/IFC/ARK_NordicLCA_Office_Concrete_As-Built_Revit.ifc",
+        "bytes": 83761311,
+        "compressed_bytes": 18850874,
+        "header_offset": 751881916,
+        "crc32": "0x36e8396f"
+      },
+      {
+        "name": "ARCH/REVIT/ARK_NordicLCA_Office_Concrete_As-Built.rvt",
+        "bytes": 64622592,
+        "compressed_bytes": 61348347,
+        "header_offset": 1243519305,
+        "crc32": "0xc44e76d2"
+      }
+    ],
+    "source_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+    "reference_sha256": "b2f530eba8b4424c4542b98e9a2c7bbcc726367f21b2740f3074e4a6ce917382",
+    "acquisition": "Range retrieval of exact central-directory and member data; zip CRC checked on extraction; no entire archive or model committed. Frozen reference first. New publisher/project to Serapeum; explicitly known to rvt-rs upstream evaluation, not a blind dependency holdout."
+  },
+  "reader_release": {
+    "source_url": "https://github.com/DrunkOnJava/rvt-rs/blob/v0.31.0/CHANGELOG.md",
+    "pypi": "https://pypi.org/project/rvt/0.31.0/",
+    "license": "Apache-2.0 per release source; final Windows redistribution review pending",
+    "artifacts": [
+      {
+        "filename": "rvt-0.31.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "b5f48995feff6502cb4592ed2904997851542cf4fc5b02c45e65df90c37dd754",
+        "bytes": 9274904,
+        "url": "https://files.pythonhosted.org/packages/3b/52/3ec311a57c286eb842dbdadf26d69ff858cc1a20af5a858e2738b9f27862/rvt-0.31.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "uploaded": "2026-12-23T23:05:54.515867Z"
+      },
+      {
+        "filename": "rvt-0.31.0-cp38-abi3-win_amd64.whl",
+        "sha256": "1542594c96bea502b694ab06e154a47df0d1abf1de6f27f8ab455d8a112312d1",
+        "bytes": 10139408,
+        "url": "https://files.pythonhosted.org/packages/89/64/3b875e544d17ba9fa5dabca33642d8547daf89768b825fd03857fa166af2/rvt-0.31.0-cp38-abi3-win_amd64.whl",
+        "uploaded": "2026-12-23T23:06:00.746279Z"
+      },
+      {
+        "filename": "rvt-0.31.0.tar.gz",
+        "sha256": "e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+        "bytes": 1988687,
+        "url": "https://files.pythonhosted.org/packages/a0/4a/abd7a2c4d3c39b51cdaea330ab14a4fecb83a7ccb28cb4d62c7cf69c3a0c/rvt-0.31.0.tar.gz",
+        "uploaded": "2026-12-23T23:06:02.825814Z"
+      }
+    ]
+  },
+  "identity_audit": {
+    "source_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+    "oracle_sha256": "478e67563c741873f453c1243919532cc94e1817b09b582a67a85002c106d7b6",
+    "saved_rows": 72798,
+    "direct_source_table_matches": 72798,
+    "source_inflated_bytes": 2911950,
+    "source_inflated_sha256": "fd8c682d9680744801e71ce25d3e9dac625d66a354e52c90fa41b6c5977befb9",
+    "source_gzip_integrity": true,
+    "restored_native_rows_identical": true,
+    "saved_inventory": {
+      "use": "NATIVE_SAVED_ELEMENT_REVIEW_ONLY",
+      "source_reader": "rvt-rs.saved_elements",
+      "source_byte_range_status": "NOT_EXPOSED_BY_READER",
+      "row_count": 72798,
+      "declared_id_count": 72798,
+      "declared_id_matches": 72798,
+      "saved_only_count": 0,
+      "declared_only_count": 0,
+      "unique_id_suffix_matches": 72798,
+      "physical_entity_count_verified": false,
+      "reader_warning_count": 0
+    },
+    "table_inventory": {
+      "use": "NATIVE_ELEMENT_TABLE_INVENTORY_REVIEW_ONLY",
+      "stream_name": "Global/ElemTable",
+      "stream_sha256": "e644649796df6f9a08c8319b6b5f1bd8c06979b82a8702e23ec00b73f9455744",
+      "stream_bytes": 365394,
+      "header": {
+        "element_count": 1411,
+        "record_count": 72798,
+        "header_flag": 0,
+        "decompressed_bytes": 2911950
+      },
+      "declared_id_count": 72798,
+      "row_count": 72798,
+      "source_field_status": "SOURCE_2024_FIELDS_MATCH",
+      "source_field_matches": 72798,
+      "source_trailing_bytes_uninterpreted": 303,
+      "physical_entity_count_verified": false
+    },
+    "publisher_ifc_guid_matches": 11970,
+    "publisher_ifc_guid_expected": 11970,
+    "publisher_ifc_guid_mismatches": [],
+    "can_govern_quantity": false,
+    "direct_reader_saved_rows_exact": true,
+    "canonical_saved_rows_sha256": "ec5cc2d2d2ec479af9ac08ea7668d4da1ff03a04d583bdb1048fc5380ed633fc"
+  },
+  "comparison": {
+    "expected_oracle_sha256": "478e67563c741873f453c1243919532cc94e1817b09b582a67a85002c106d7b6",
+    "source_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+    "reference_sha256": "b2f530eba8b4424c4542b98e9a2c7bbcc726367f21b2740f3074e4a6ce917382",
+    "operation": {
+      "file": "ARK_NordicLCA_Office_Concrete_As-Built.rvt",
+      "extension": ".rvt",
+      "expected_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+      "benchmark_accuracy": null,
+      "extractor": "native-rvt-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 14933,
+      "persisted_counts": {
+        "native_reader_records": 14933
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "0eb558038337ce88988b09a2f675840c128f35dd66722574f9e737592b45869b",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+          "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+          "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 51.81
+    },
+    "reader_version": "0.31.0",
+    "derivative_sha256": "0eb558038337ce88988b09a2f675840c128f35dd66722574f9e737592b45869b",
+    "direct_only": false,
+    "reader_exported_summary": {
+      "total_entities": 91464,
+      "building_elements": 12975,
+      "building_elements_with_geometry": 12739,
+      "building_elements_carried_by_parts": 235,
+      "by_ifc_type": {
+        "IFCAIRTERMINAL": 1,
+        "IFCBEAM": 8,
+        "IFCBUILDINGELEMENTPROXY": 12,
+        "IFCCOLUMN": 279,
+        "IFCCOVERING": 111,
+        "IFCCURTAINWALL": 220,
+        "IFCDOOR": 269,
+        "IFCELECTRICAPPLIANCE": 51,
+        "IFCFIRESUPPRESSIONTERMINAL": 40,
+        "IFCFLOWTERMINAL": 1,
+        "IFCFURNITURE": 98,
+        "IFCLIGHTFIXTURE": 43,
+        "IFCMEMBER": 10003,
+        "IFCPIPESEGMENT": 12,
+        "IFCPLATE": 260,
+        "IFCRAILING": 41,
+        "IFCRAMP": 5,
+        "IFCRAMPFLIGHT": 1,
+        "IFCSANITARYTERMINAL": 144,
+        "IFCSLAB": 63,
+        "IFCSPACE": 308,
+        "IFCSTAIR": 16,
+        "IFCSTAIRFLIGHT": 35,
+        "IFCWALL": 607,
+        "IFCWASTETERMINAL": 78,
+        "IFCWINDOW": 269
+      },
+      "classification_count": 0,
+      "unit_assignment_count": 6,
+      "material_count": 815,
+      "storey_count": 10,
+      "storey_names": [
+        "Sea Level",
+        "Foundation",
+        "Basement",
+        "Level_01",
+        "Level_02a_Parking",
+        "Level_02",
+        "Level_03",
+        "Level_04",
+        "Level_05",
+        "Roof"
+      ],
+      "storey_elevations_feet": [
+        -2.842170943040401e-14,
+        167.32283464566927,
+        169.61942257217845,
+        182.08661417322833,
+        193.24146981627294,
+        195.8661417322899,
+        208.82545931758528,
+        221.78477690288713,
+        235.95800524934384,
+        255.54461942257223
+      ],
+      "storey_bound_elements": 12975,
+      "material_names_sample": [
+        "Default",
+        "Default Wall",
+        "Phase - Temporary",
+        "Earth",
+        "Concrete, Cast In Situ",
+        "Aluminium",
+        "Default Floor",
+        "Roofing, EPDM Membrane",
+        "Asphalt, Bitumen",
+        "Phase - New",
+        "Parking Stripe",
+        "Poche"
+      ],
+      "layered_element_count": 739,
+      "body_sources": {
+        "family_type_hollow_section": 79,
+        "native_area_plan_topology": 30,
+        "native_landing_soffit_join": 21,
+        "native_landing_tread": 1,
+        "native_slab_shape_edit": 8,
+        "native_spiral_run_treads": 1,
+        "none_railing_record_box_withheld": 1,
+        "partition_beam_axis": 8,
+        "partition_element_record_bbox": 349,
+        "partition_element_record_join_trimmed": 418,
+        "partition_pipe_axis": 12,
+        "partition_stair_run_sketch": 34,
+        "partition_wall_centreline": 91,
+        "partition_wall_centreline_layer_joins": 307,
+        "saved_graphics_mesh": 11614
+      },
+      "bounding_box_bodies": 69,
+      "bounding_box_spaces": 0,
+      "area_body_refusals": {},
+      "slab_shape_refusals": {},
+      "saved_mesh_refusals": {
+        "not_a_candidate: whole_drawn_by_its_parts": 15,
+        "not_a_closed_solid": 1,
+        "partial: a trim loop does not close in the surface's parameters; disconnected UV boundary; disconnected parametric trim in model coordinates; unsupported surface HermiteSurf": 15,
+        "partial: a trim loop is open or crosses itself; unsupported surface HermiteSurf": 10,
+        "partial: boundary sample was discarded by triangulation": 2,
+        "partial: disconnected UV boundary": 2,
+        "partial: malformed ruled-surface edge is connected to face ####": 19,
+        "partial: triangulated area mismatch: ####.########### vs ####.############": 1,
+        "partial: unsupported faceted topology": 2,
+        "partial: unsupported surface HermiteSurf": 9
+      },
+      "wall_base_refusals": {},
+      "wall_end_refusals": {},
+      "wall_end_sources": {
+        "wall_end_stepped_to_joined_walls": 1
+      },
+      "wall_top_stubs_cut": {
+        "inside_another_wall": 1
+      },
+      "wall_profile_top_sources": {},
+      "wall_profile_cuts": {
+        "wall_profile_cut_in_body": 2
+      },
+      "wall_base_sources": {
+        "wall_base_sloped_at_covering_floor": 2
+      },
+      "wall_ends_order_dependent": 1,
+      "wall_profile_sources": {
+        "wall_profile_sloped_past_the_high_end": 1,
+        "wall_profile_sloped_past_the_low_end": 1
+      },
+      "wall_profile_refusals": {},
+      "resolved_outline_spaces": 9,
+      "edge_outline_spaces": 0,
+      "approximate_outline_spaces": 4,
+      "space_kinds": {
+        "area": 30,
+        "family_instance": 44,
+        "room": 234
+      },
+      "spaces_without_kind": 0,
+      "wall_cut_openings_left_out": {
+        "door_second_wall_spans_other_heights_than_door_wall": 6
+      },
+      "wall_end_reads_unmarked": {
+        "end_join_curve_not_at_the_box_end": 2
+      },
+      "wall_profile_height_checks": {
+        "carried_sloped_high_falling_below": 6,
+        "carried_sloped_low_falling_below": 2
+      },
+      "port_joins_left_out": {},
+      "body_pieces_folded": {
+        "IFCCOVERING": 47
+      }
+    },
+    "source_coverage": {
+      "status": "measured",
+      "notes": "Measured from export diagnostics counts only (production walker, exported building elements, ElementIds declared by Global/ElemTable). Not a converter-grade completeness claim.",
+      "decoded_element_fraction": 0.1894008,
+      "exported_element_fraction": 0.94096315,
+      "geometry_element_fraction": 0.98196393
+    },
+    "scope": "No union between independent observation lanes. Material precision is scoped to expected numeric Tag identities only; mismatched names are false positives against publisher export, omitted names are missing, unnamed placeholders held. Extra/missing derivative typed IDs separately reported. Geometry is an archived derivative comparison against publisher IFC and not 3D source authority.",
+    "classification_by_category": {
+      "IfcWall": {
+        "expected_ids": 607,
+        "native_ids_present": 607,
+        "derived_typed_id": {
+          "expected": 607,
+          "emitted": 607,
+          "correct": 607,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 1024,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 1024,
+          "unexpected": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null,
+          "unnamed_expected_hold": 20,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "fd54d29ebf49a130569949a052d41d2aa838fc6c4bb282fd27831a611304a9af",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {
+            "M21.71 Runkobetonielementit": 290,
+            "M24.10 Sahatavara, koolaus / Ilmaväli": 18,
+            "M26.10 Kipsilevyt, määrittelemätön": 260,
+            "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 246,
+            "M41.100 Keraamiset laatat, julkisivulaatat": 21,
+            "M27.1110 Pehmeät mineraalipohjaiset eristeet": 44,
+            "M21.30 Paikallavalubetonit": 24,
+            "M27.3200 Tuulensuojalevy, mineraalivilla": 37,
+            "Luonnosmateriaali - väliseinät": 11,
+            "Tuuletusväli": 27,
+            "M22.13 Terästuotteet, julkisivulevyt corten-teräs": 20,
+            "M27.1000 Lämmöneristeet, määrittelemätön": 8,
+            "Luonnosmateriaali - perustukset": 12,
+            "M23.210 Kevytsoraharkot": 2,
+            "M24.20 Höylätavara, vaakalauta": 4
+          },
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 1024,
+          "emitted": 1024,
+          "correct": 1024,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 20,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 1024,
+          "emitted": 1024,
+          "correct": 1024,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 20,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcColumn": {
+        "expected_ids": 279,
+        "native_ids_present": 279,
+        "derived_typed_id": {
+          "expected": 279,
+          "emitted": 279,
+          "correct": 279,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 278,
+          "emitted": 278,
+          "correct": 278,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 1,
+          "unnamed_emitted_hold": 1,
+          "unnamed_literal_matches": 1,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 278,
+          "emitted": 278,
+          "correct": 278,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 1,
+          "unnamed_emitted_hold": 1,
+          "unnamed_literal_matches": 1,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 278,
+          "emitted": 278,
+          "correct": 278,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 1,
+          "unnamed_emitted_hold": 1,
+          "unnamed_literal_matches": 1,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcSlab": {
+        "expected_ids": 63,
+        "native_ids_present": 63,
+        "derived_typed_id": {
+          "expected": 63,
+          "emitted": 63,
+          "correct": 63,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 79,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 79,
+          "unexpected": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null,
+          "unnamed_expected_hold": 27,
+          "unnamed_emitted_hold": 21,
+          "unnamed_literal_matches": 21,
+          "missing_pairs_sha256": "4fa2c377343958bd2d97265260bed0c8ae3c43bcbf70375be90a318ebaec20da",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {
+            "M27.1400 Muovieristeet, EPS": 8,
+            "M21.30 Paikallavalubetonit": 21,
+            "M21.71 Runkobetonielementit": 17,
+            "Luonnosmateriaali - vesikatteet": 4,
+            "Kevytsora": 1,
+            "Bitumihuopa": 2,
+            "M22.13 Terästuotteet, poimulevy": 2,
+            "M22.10 Terästuotteet, kuumasinkitty verkko": 5,
+            "M27.1110 Pehmeät mineraalipohjaiset eristeet": 1,
+            "M27.1000 Lämmöneristeet, määrittelemätön": 3,
+            "M12.7 Salaojamatto": 1,
+            "M27.2200 Askelääneneristyslevyt": 6,
+            "M27.1121 Paloeristeet, mineraalipohjaiset": 1,
+            "Maksaruoho": 1,
+            "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+            "M26.21 Lastulevyt": 1,
+            "M26.22 Vanerit": 1,
+            "M15.31 Betonilaatat": 1,
+            "M13.310 Multa": 1,
+            "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 1
+          },
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 79,
+          "emitted": 78,
+          "correct": 78,
+          "missing": 1,
+          "unexpected": 0,
+          "recall_pct": 98.73417721518987,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 27,
+          "unnamed_emitted_hold": 27,
+          "unnamed_literal_matches": 27,
+          "missing_pairs_sha256": "fb9078372a718f998c11432c809f83ef79d9572025db292992985ceda6724556",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {
+            "M22.10 Terästuotteet, kuumasinkitty verkko": 1
+          },
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 79,
+          "emitted": 78,
+          "correct": 78,
+          "missing": 1,
+          "unexpected": 0,
+          "recall_pct": 98.73417721518987,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 27,
+          "unnamed_emitted_hold": 27,
+          "unnamed_literal_matches": 27,
+          "missing_pairs_sha256": "fb9078372a718f998c11432c809f83ef79d9572025db292992985ceda6724556",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {
+            "M22.10 Terästuotteet, kuumasinkitty verkko": 1
+          },
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcDoor": {
+        "expected_ids": 269,
+        "native_ids_present": 269,
+        "derived_typed_id": {
+          "expected": 269,
+          "emitted": 269,
+          "correct": 269,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 579,
+          "emitted": 808,
+          "correct": 579,
+          "missing": 0,
+          "unexpected": 229,
+          "recall_pct": 100.0,
+          "precision_pct": 71.65841584158416,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {
+            "Metalli - teräs": 69,
+            "Puu - havupuu, höylätty": 152,
+            "M22.10 Terästuotteet, määrittelemätön": 8
+          }
+        },
+        "persisted_derivative_material": {
+          "expected": 579,
+          "emitted": 579,
+          "correct": 579,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 579,
+          "emitted": 579,
+          "correct": 579,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcWindow": {
+        "expected_ids": 269,
+        "native_ids_present": 269,
+        "derived_typed_id": {
+          "expected": 269,
+          "emitted": 269,
+          "correct": 269,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 538,
+          "emitted": 538,
+          "correct": 538,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 538,
+          "emitted": 538,
+          "correct": 538,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 538,
+          "emitted": 538,
+          "correct": 538,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcCurtainWall": {
+        "expected_ids": 220,
+        "native_ids_present": 220,
+        "derived_typed_id": {
+          "expected": 220,
+          "emitted": 220,
+          "correct": 220,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 0,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 0,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 0,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcPlate": {
+        "expected_ids": 260,
+        "native_ids_present": 260,
+        "derived_typed_id": {
+          "expected": 260,
+          "emitted": 260,
+          "correct": 260,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 260,
+          "emitted": 260,
+          "correct": 260,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 260,
+          "emitted": 260,
+          "correct": 260,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 260,
+          "emitted": 260,
+          "correct": 260,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      },
+      "IfcMember": {
+        "expected_ids": 10003,
+        "native_ids_present": 10003,
+        "derived_typed_id": {
+          "expected": 10003,
+          "emitted": 10003,
+          "correct": 10003,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "native_explicit_material": {
+          "expected": 10003,
+          "emitted": 10003,
+          "correct": 10003,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 10003,
+          "emitted": 10003,
+          "correct": 10003,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 10003,
+          "emitted": 10003,
+          "correct": 10003,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        }
+      }
+    },
+    "native_ids_present": 11970,
+    "expected_native_ids": 11970,
+    "native_explicit_material": {
+      "expected": 12761,
+      "emitted": 11887,
+      "correct": 11658,
+      "missing": 1103,
+      "unexpected": 229,
+      "recall_pct": 91.3564767651438,
+      "precision_pct": 98.07352570034492,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 22,
+      "unnamed_literal_matches": 22,
+      "missing_pairs_sha256": "188bb16b8b744859b1eae1971afee697081a3ca29e84d3972b6c02601f820796",
+      "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+      "missing_name_counts": {
+        "M21.71 Runkobetonielementit": 307,
+        "M26.10 Kipsilevyt, määrittelemätön": 260,
+        "M24.10 Sahatavara, koolaus / Ilmaväli": 18,
+        "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 247,
+        "M41.100 Keraamiset laatat, julkisivulaatat": 21,
+        "M27.1110 Pehmeät mineraalipohjaiset eristeet": 45,
+        "M21.30 Paikallavalubetonit": 45,
+        "M27.3200 Tuulensuojalevy, mineraalivilla": 37,
+        "Tuuletusväli": 27,
+        "Luonnosmateriaali - väliseinät": 11,
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 5,
+        "M24.20 Höylätavara, vaakalauta": 4,
+        "M22.13 Terästuotteet, julkisivulevyt corten-teräs": 20,
+        "M27.1400 Muovieristeet, EPS": 8,
+        "Luonnosmateriaali - perustukset": 12,
+        "M23.210 Kevytsoraharkot": 2,
+        "M27.1000 Lämmöneristeet, määrittelemätön": 11,
+        "M27.2200 Askelääneneristyslevyt": 6,
+        "Kevytsora": 1,
+        "Luonnosmateriaali - vesikatteet": 4,
+        "M22.13 Terästuotteet, poimulevy": 2,
+        "M13.310 Multa": 1,
+        "Bitumihuopa": 2,
+        "M27.1121 Paloeristeet, mineraalipohjaiset": 1,
+        "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+        "M26.21 Lastulevyt": 1,
+        "M12.7 Salaojamatto": 1,
+        "M26.22 Vanerit": 1,
+        "Maksaruoho": 1,
+        "M15.31 Betonilaatat": 1
+      },
+      "unexpected_name_counts": {
+        "Metalli - teräs": 69,
+        "Puu - havupuu, höylätty": 152,
+        "M22.10 Terästuotteet, määrittelemätön": 8
+      }
+    },
+    "persisted_derivative_material": {
+      "expected": 12761,
+      "emitted": 12760,
+      "correct": 12760,
+      "missing": 1,
+      "unexpected": 0,
+      "recall_pct": 99.99216362354048,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 28,
+      "unnamed_literal_matches": 28,
+      "missing_pairs_sha256": "fb9078372a718f998c11432c809f83ef79d9572025db292992985ceda6724556",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "archived_ifc_material_graph": {
+      "expected": 12761,
+      "emitted": 12760,
+      "correct": 12760,
+      "missing": 1,
+      "unexpected": 0,
+      "recall_pct": 99.99216362354048,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 28,
+      "unnamed_literal_matches": 28,
+      "missing_pairs_sha256": "fb9078372a718f998c11432c809f83ef79d9572025db292992985ceda6724556",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "geometry": {
+      "bbox_expected": 84,
+      "volume_expected": 84,
+      "bbox_emitted": 84,
+      "bbox_correct": 0,
+      "volume_emitted": 84,
+      "volume_correct": 81,
+      "reference_geometry_hold": 12,
+      "bbox_recall_pct": 0.0,
+      "bbox_precision_pct": 0.0,
+      "volume_recall_pct": 96.42857142857143,
+      "volume_precision_pct": 96.42857142857143
+    },
+    "geometry_checks": [
+      {
+        "id": "1341937",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            4.298796772808956,
+            5.263238026967496,
+            3.90000000000267
+          ],
+          "volume_m3": 7.797378470289295,
+          "representations": [
+            "Curve3D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.4350000000000023,
+            6.1298580000000005,
+            3.8999999999999986
+          ],
+          "volume_m3": 7.711707290998373,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1457511",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.9289509737468933,
+            1.6660425624663588,
+            3.8700000000000188
+          ],
+          "volume_m3": 0.7326212921131318,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.456479999999999,
+            0.10000000000000142,
+            3.8700000000000045
+          ],
+          "volume_m3": 0.7326211799809257,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1746447",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.5880502714324365,
+            2.2222837773124127,
+            3.499999999998522
+          ],
+          "volume_m3": 1.3607314399996588,
+          "representations": [
+            "Curve3D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            3.2947499999999934,
+            0.11799999999999855,
+            3.5
+          ],
+          "volume_m3": 1.3607317499991058,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1892053",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            4.035606148074017,
+            4.703410088285452,
+            3.720000000000013
+          ],
+          "volume_m3": 3.2915705540411286,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.19999999999998863,
+            6.0,
+            3.719999999999999
+          ],
+          "volume_m3": 3.291570500019587,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2215855",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.0542389975974515,
+            1.8078423713809713,
+            1.500000000000007
+          ],
+          "volume_m3": 1.0979999999981374,
+          "representations": [
+            "Curve3D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.4399999999999977,
+            0.3000000000000007,
+            1.5
+          ],
+          "volume_m3": 1.0980000000054133,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2601868",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.2735344950213054,
+            1.4750270631885556,
+            2.500000000000014
+          ],
+          "volume_m3": 0.4625000000038833,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09999999999999432,
+            1.8500000000000014,
+            2.5
+          ],
+          "volume_m3": 0.4624999999869077,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2868822",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.3478144698955745,
+            2.0357888357622755,
+            4.200000000001474
+          ],
+          "volume_m3": 2.444400000036695,
+          "representations": [
+            "Curve3D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.9099999999999966,
+            0.1999999999999993,
+            4.200000000000003
+          ],
+          "volume_m3": 2.44439999999304,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3011915",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.8201163715642323,
+            1.57714747263568,
+            3.4999999999975557
+          ],
+          "volume_m3": 1.1866205518890636,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.26023,
+            0.14999999999999858,
+            3.5
+          ],
+          "volume_m3": 1.1866207499915626,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3065982",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.0592468021843047,
+            1.2100783817846974,
+            3.7500000000024443
+          ],
+          "volume_m3": 0.8212500000081593,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.15000000000000568,
+            1.4600000000000009,
+            3.75
+          ],
+          "volume_m3": 0.821249999987534,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3121302",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.0676981914957793,
+            1.7873356683089554,
+            3.499999999999993
+          ],
+          "volume_m3": 0.7239750314959882,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.5849999999999937,
+            0.14999999999999858,
+            3.500000000000007
+          ],
+          "volume_m3": 0.723974999993515,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3124828",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            3.035728980356737,
+            2.60234717123528,
+            3.499999999998039
+          ],
+          "volume_m3": 1.6032663403020702,
+          "representations": [
+            "Curve3D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            3.8820010000000025,
+            0.1180000000000021,
+            3.5
+          ],
+          "volume_m3": 1.6032664129888836,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3491311",
+        "class": "IfcWall",
+        "expected": {
+          "bbox_axis_extents_m": [
+            11.931136403039488,
+            14.03875099126428,
+            0.8500000000000014
+          ],
+          "volume_m3": 4.699082602610968,
+          "representations": [
+            "Curve3D",
+            "Tessellation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.4000000000000057,
+            18.076028,
+            0.8500000000000014
+          ],
+          "volume_m3": 4.909758658013099,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": false,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1343741",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5779026795071776,
+            0.5779026795071829,
+            3.3499999999999943
+          ],
+          "volume_m3": 0.5631350000015409,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.4099999999999966,
+            0.4099999999999966,
+            3.3500000000000014
+          ],
+          "volume_m3": 0.5631350000039689,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1926707",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171241639771,
+            0.5356171241639771,
+            3.750000000001954
+          ],
+          "volume_m3": 0.541499999999359,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.379999999999999,
+            3.75
+          ],
+          "volume_m3": 0.5414999999993584,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1926737",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171175920252,
+            0.535617117592011,
+            3.750000000001954
+          ],
+          "volume_m3": 0.541499999992088,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.38000000000000256,
+            3.75
+          ],
+          "volume_m3": 0.541500000026033,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1927737",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171175920323,
+            0.535617117592011,
+            3.4999999999980247
+          ],
+          "volume_m3": 0.5053999999945493,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.3800000000000008,
+            3.5
+          ],
+          "volume_m3": 0.5053999999981895,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2230509",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.1327520792041028,
+            0.13275207920410992,
+            4.5
+          ],
+          "volume_m3": 0.008251411396485848,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09999999999999432,
+            0.10000000000000009,
+            4.5
+          ],
+          "volume_m3": 0.008251334255949776,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2473198",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.1327520792041028,
+            0.1327520792040957,
+            3.3999999999999986
+          ],
+          "volume_m3": 0.0062343998433793645,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09999999999999432,
+            0.10000000000000142,
+            3.3999999999999986
+          ],
+          "volume_m3": 0.006234341402887506,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3451776",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7837314491089487,
+            0.7526439671418359,
+            3.3499999999999943
+          ],
+          "volume_m3": 0.9339800000016125,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.6800000000000068,
+            0.4099999999999966,
+            3.3500000000000014
+          ],
+          "volume_m3": 0.9339800000161658,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3461468",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171175920181,
+            0.5356171175920252,
+            3.499999999998032
+          ],
+          "volume_m3": 0.5053999999945542,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.3800000000000008,
+            3.500000000000007
+          ],
+          "volume_m3": 0.5054000000045553,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3461494",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171175920252,
+            0.535617117592011,
+            3.499999999998032
+          ],
+          "volume_m3": 0.5054000000236556,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.3800000000000008,
+            3.500000000000007
+          ],
+          "volume_m3": 0.5054000000042578,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3461623",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5356171175920323,
+            0.5356171175920394,
+            3.8699999999999903
+          ],
+          "volume_m3": 0.558827999993809,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.37999999999999545,
+            0.38000000000000256,
+            3.8700000000000045
+          ],
+          "volume_m3": 0.5588280000229139,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3513379",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.24059370168258454,
+            0.24059370168257033,
+            5.000000000000014
+          ],
+          "volume_m3": 0.026670681516410975,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.18000000000000682,
+            0.17999999999999972,
+            5.0
+          ],
+          "volume_m3": 0.02667078104422931,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3515145",
+        "class": "IfcColumn",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.752643967141843,
+            0.7837314491089558,
+            3.3499999999999943
+          ],
+          "volume_m3": 0.9339799999979745,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.4099999999999966,
+            0.6799999999999997,
+            3.3500000000000014
+          ],
+          "volume_m3": 0.9339800000034333,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1384047",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            53.61281369506877,
+            53.02354705163873,
+            0.45000000000000995
+          ],
+          "volume_m3": 457.66132748889106,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            60.165232,
+            18.476562,
+            0.45000000000000284
+          ],
+          "volume_m3": 457.6613476436104,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1451421",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            62.88313894140025,
+            57.34463034032777,
+            0.45000000000000995
+          ],
+          "volume_m3": 537.382656767259,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            66.70000000000002,
+            18.597034,
+            0.45000000000000284
+          ],
+          "volume_m3": 537.3826418329382,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1498471",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            17.006552105316928,
+            22.25419782419742,
+            0.7000000000000028
+          ],
+          "volume_m3": 111.19608014054643,
+          "representations": [
+            "Curve2D",
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            12.444999999999993,
+            18.627028,
+            0.7000000000000028
+          ],
+          "volume_m3": 111.19608357200393,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1760740",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            5.152157907875576,
+            4.693330545506129,
+            0.3199999999999932
+          ],
+          "volume_m3": 2.632799999933937,
+          "representations": [
+            "SweptSolid",
+            "Curve2D"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            5.485000000000014,
+            1.5,
+            0.3200000000000003
+          ],
+          "volume_m3": 2.6327999999982037,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1994321",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.2631755649281615,
+            1.9385998222632992,
+            0.25
+          ],
+          "volume_m3": 0.0117449999973663,
+          "representations": [
+            "SweptSolid",
+            "Curve2D"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.9000000000000057,
+            0.08099999999999996,
+            0.25
+          ],
+          "volume_m3": 0.011745000000019584,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2057673",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.160484594829848,
+            2.156166748509804,
+            0.8800000923585003
+          ],
+          "volume_m3": 0.6564250589957119,
+          "representations": [
+            "SweptSolid",
+            "Curve2D"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.5499999999999972,
+            1.5125000000000028,
+            0.8800000000000026
+          ],
+          "volume_m3": 0.6564249999973981,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2765485",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            13.439118877285466,
+            12.769472719307885,
+            0.7199999999999989
+          ],
+          "volume_m3": 56.143976399936875,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            12.205000000000013,
+            6.389000000000003,
+            0.7199999999999989
+          ],
+          "volume_m3": 56.14397639999512,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2862247",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.8261330723523486,
+            1.8744100202678524,
+            0.31318144116388424
+          ],
+          "volume_m3": 0.5042901388320994,
+          "representations": [
+            "Tessellation",
+            "GeometricSet",
+            "GeometricSet"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.2999999999999972,
+            1.3551420000000007,
+            0.31318199999999763
+          ],
+          "volume_m3": 0.5042904604706562,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2869617",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.868061149702342,
+            1.8388145664888498,
+            0.3245211813972375
+          ],
+          "volume_m3": 0.5067963651478439,
+          "representations": [
+            "Tessellation",
+            "GeometricSet",
+            "GeometricSet"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.3000000000000114,
+            1.3551420000000007,
+            0.32452200000000175
+          ],
+          "volume_m3": 0.5067966624386211,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2872558",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.8337603311269959,
+            1.8808852930285838,
+            0.3299999999999983
+          ],
+          "volume_m3": 0.512088687275536,
+          "representations": [
+            "Tessellation",
+            "GeometricSet",
+            "GeometricSet"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.3100059999999871,
+            1.3551420000000007,
+            0.3299999999999983
+          ],
+          "volume_m3": 0.5120893413016646,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3067686",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            22.121872644087617,
+            20.001595133916467,
+            0.29999999999999716
+          ],
+          "volume_m3": 41.5500750000211,
+          "representations": [
+            "SweptSolid"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            24.150000000000006,
+            5.735000000000001,
+            0.29999999999999716
+          ],
+          "volume_m3": 41.55007500000784,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3202702",
+        "class": "IfcSlab",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.9701104602567234,
+            2.8089164057229254,
+            0.3866699735156729
+          ],
+          "volume_m3": 1.1088912053479945,
+          "representations": [
+            "Tessellation",
+            "GeometricSet"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            2.75,
+            1.3500000000000014,
+            0.3866700000000023
+          ],
+          "volume_m3": 1.1088912161479427,
+          "representations": [
+            "Brep"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1382481",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8532342216146063,
+            0.9819591880208876,
+            2.200000000000017
+          ],
+          "volume_m3": 0.06905700000424977,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09199999999999875,
+            1.2100000000000009,
+            2.200000000000003
+          ],
+          "volume_m3": 0.0860114999941276,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": false,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1696698",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8354648737722385,
+            0.7220533425466797,
+            2.0450000000000017
+          ],
+          "volume_m3": 0.06618306919214385,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0649999999999977,
+            0.19570999999999827,
+            2.0450000000000017
+          ],
+          "volume_m3": 0.06618419148435346,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1756089",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7704569306960138,
+            1.3074930018575657,
+            1.328000000000003
+          ],
+          "volume_m3": 0.06065377998553485,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.9500000000000028,
+            1.001999999999999,
+            1.328000000000003
+          ],
+          "volume_m3": 0.060653779990386916,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1832476",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8294934522027759,
+            0.7237962078727591,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.10009383562525405,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.009999999999991,
+            0.1041950000000007,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.10009878034179522,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2302357",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8545230907495025,
+            0.7382330942644089,
+            2.0449999999999946
+          ],
+          "volume_m3": 0.06718119430903811,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0900000000000034,
+            0.19571000000000005,
+            2.0450000000000017
+          ],
+          "volume_m3": 0.06718231642419856,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2607586",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.5943581941308871,
+            0.6770277163846501,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.08250832046906231,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.10419500000000426,
+            0.8099999999999987,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.08251294694067131,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3010130",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.0356759789703318,
+            0.9165075149229338,
+            2.100000020000003
+          ],
+          "volume_m3": 0.14574250318401097,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.210000000000008,
+            0.17499999999999893,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.14574249999714195,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3020448",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8294934522027759,
+            0.7237962078727591,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.10009383539969892,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0100000000000051,
+            0.1041950000000007,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.10009878034664603,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3100452",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7237962078727591,
+            0.8294934522027759,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.1000938351135118,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.10419500000000426,
+            1.0100000000000016,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.10009878035391737,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3121350",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7237962078727556,
+            0.8294934522027759,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.10009383533663876,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.10419500000000426,
+            1.0100000000000016,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.10009878035028154,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3123949",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.753260584293713,
+            0.6590772010018213,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.09130107635670942,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.9099999999999966,
+            0.10419499999999982,
+            2.0999999999999943
+          ],
+          "volume_m3": 0.09130586363729308,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3448563",
+        "class": "IfcDoor",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.9819591880208804,
+            0.8532342216146134,
+            2.3000000000000185
+          ],
+          "volume_m3": 0.07136099995598999,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.210000000000008,
+            0.09200000000000053,
+            2.299999999999997
+          ],
+          "volume_m3": 0.08920549998583759,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": false,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1459125",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081722,
+            1.2630513405020984,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.1232791495179602,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6099999999999994,
+            0.30600000000000005,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.12327891588514334,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505049",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020949,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.1232791494597536,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000136,
+            0.30600000000000005,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.1232789158766537,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505105",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020949,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.1232791494597521,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000065,
+            0.30600000000000094,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.12327891585543202,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505262",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.2630513405020984,
+            1.4150343085081687,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.12327914951553214,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.3059999999999974,
+            1.6099999999999994,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.1232789158815003,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505578",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020949,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.12327914961982146,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000136,
+            0.30600000000000005,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.12327891588968991,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505602",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081722,
+            1.2630513405020949,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.1232791494912801,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6099999999999994,
+            0.30600000000000094,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.12327891590636825,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505627",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020878,
+            2.5950739229048736
+          ],
+          "volume_m3": 0.1232791493724399,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000136,
+            0.30600000000000094,
+            2.5950739999999968
+          ],
+          "volume_m3": 0.12327891602277677,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505791",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081722,
+            1.2630513405020984,
+            2.3950739229048637
+          ],
+          "volume_m3": 0.11586856833067359,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6099999999999994,
+            0.30600000000000005,
+            2.395074000000001
+          ],
+          "volume_m3": 0.11586834626965943,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505925",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020949,
+            2.3950739229048637
+          ],
+          "volume_m3": 0.11586856841556105,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000136,
+            0.30600000000000005,
+            2.395074000000001
+          ],
+          "volume_m3": 0.11586834623631181,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2505978",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4150343085081687,
+            1.2630513405020878,
+            2.3950739229048637
+          ],
+          "volume_m3": 0.11586856834765419,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.6100000000000136,
+            0.30600000000000094,
+            2.395074000000001
+          ],
+          "volume_m3": 0.11586834619326129,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2506310",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.2630513405020878,
+            1.4150343085081687,
+            2.3950739229048637
+          ],
+          "volume_m3": 0.11586856819727936,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.3059999999999974,
+            1.6100000000000003,
+            2.395074000000001
+          ],
+          "volume_m3": 0.11586834628058433,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3448565",
+        "class": "IfcWindow",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.0248167418358065,
+            0.9062239708403013,
+            2.3100000200000324
+          ],
+          "volume_m3": 0.09810417104745327,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.210000000000008,
+            0.18599999999999994,
+            2.3100000000000023
+          ],
+          "volume_m3": 0.09810404212839792,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1417009",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "1749407",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "2103540",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "2500503",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3027380",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3156755",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3157698",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3158612",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3159395",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3160144",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3161693",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "3450547",
+        "class": "IfcCurtainWall",
+        "expected": {
+          "hold": "No suitable IfcRepresentation found"
+        },
+        "status": "REFERENCE_HOLD"
+      },
+      {
+        "id": "1417010",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.436571164316959,
+            2.0738848653622988,
+            2.8000000000000043
+          ],
+          "volume_m3": 0.22224980316968804,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            3.174998000000002,
+            0.025000000000000355,
+            2.799999999999997
+          ],
+          "volume_m3": 0.22224986000037375,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1428261",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.50888332017891,
+            1.7710527912016687,
+            2.8000000000000043
+          ],
+          "volume_m3": 0.1611393040220625,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.025000000000005684,
+            2.3019900000000035,
+            2.799999999999997
+          ],
+          "volume_m3": 0.16113929996935406,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1746163",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.6338417473854605,
+            0.5434313914093138,
+            2.4000000000000057
+          ],
+          "volume_m3": 0.048613833831041675,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.81022999999999,
+            0.02499999999999858,
+            2.3999999999999986
+          ],
+          "volume_m3": 0.04861380000511489,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1795377",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.8355329575940047,
+            0.7146600907528153,
+            2.4000000000000057
+          ],
+          "volume_m3": 0.06448818427694963,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0748040000000003,
+            0.02499999999999858,
+            2.4000000000000057
+          ],
+          "volume_m3": 0.0644882400083584,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1892116",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.4719085974462232,
+            1.7275000654981199,
+            0.3250000000005002
+          ],
+          "volume_m3": 0.018239478580651967,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.025000000000005684,
+            2.2448580000000007,
+            0.32500000000000284
+          ],
+          "volume_m3": 0.01823947123193711,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2293363",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.08962684336114535,
+            0.09930291806011837,
+            3.300000000001482
+          ],
+          "volume_m3": 0.00899567524174897,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.025000000000005684,
+            0.10903799999999997,
+            3.299999999999997
+          ],
+          "volume_m3": 0.008995635000246693,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2299437",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7403919968538304,
+            0.6338887822511339,
+            2.0249999999999986
+          ],
+          "volume_m3": 0.04809374999967955,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.9500000000000028,
+            0.025000000000000355,
+            2.0249999999999986
+          ],
+          "volume_m3": 0.0480937499990739,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2495452",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.1726323731447792,
+            1.0008455641531242,
+            2.4000000000000057
+          ],
+          "volume_m3": 0.09058250120142526,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.516999999999996,
+            0.02499999999999858,
+            2.4000000000000057
+          ],
+          "volume_m3": 0.09058250000816685,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2500538",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.835683081740136,
+            0.7147875408397937,
+            0.32500000000000284
+          ],
+          "volume_m3": 0.008734375005587991,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0750000000000028,
+            0.02499999999999858,
+            0.32500000000000284
+          ],
+          "volume_m3": 0.008734375005587991,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3008117",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.9309741666264557,
+            0.7956862994284393,
+            1.3000000000000114
+          ],
+          "volume_m3": 0.03899999998975612,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.1999999999999886,
+            0.02499999999999858,
+            1.2999999999999972
+          ],
+          "volume_m3": 0.03899999998975612,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3062839",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.816624864762872,
+            0.6986077891220503,
+            2.2249999999999943
+          ],
+          "volume_m3": 0.058406249983819436,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.0500000000000114,
+            0.02499999999999858,
+            2.2249999999999943
+          ],
+          "volume_m3": 0.05840624998381705,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3450527",
+        "class": "IfcPlate",
+        "expected": {
+          "bbox_axis_extents_m": [
+            1.1863585753198151,
+            1.0124986240109308,
+            0.32500000000000284
+          ],
+          "volume_m3": 0.012471920854295632,
+          "representations": [
+            "MappedRepresentation",
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            1.5350060000000099,
+            0.025000000000000355,
+            0.32500000000000284
+          ],
+          "volume_m3": 0.012471923757402636,
+          "representations": [
+            "Tessellation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1417012",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            2.51747206641906,
+            2.169177770015679,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.023812499974155826,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            3.1750000000000114,
+            0.15000000000000036,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.02381250000326085,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "1909573",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.10283544082546436,
+            0.10859237134452826,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.00025000000005092476,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.04999999999999716,
+            0.10000000000000142,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.0002499999973224476,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "2299389",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.7542593515783018,
+            0.6509838560199661,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.0023674166695854815,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.9469660000000033,
+            0.05000000000000071,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.002367415001572226,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3025552",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.10859237134452826,
+            0.10283544082545859,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.00025000001187436044,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09999999999999432,
+            0.050000000000000044,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.00024999999914143223,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3027580",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593739000035,
+            0.07047593739000035,
+            0.7000000000000028
+          ],
+          "volume_m3": 0.001749999966705145,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.05000000000000071,
+            0.7000000000000028
+          ],
+          "volume_m3": 0.0017499999812571332,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3028598",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.1028355798949292,
+            0.1085925351551964,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.0002500005648471415,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.10010400000000175,
+            0.050207000000000335
+          ],
+          "volume_m3": 0.0002500010741641658,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3038014",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593758726123,
+            0.07047593762234783,
+            0.05000000000001137
+          ],
+          "volume_m3": 0.00012499999138527312,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.04999999999999716,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.00012500002048909664,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3070320",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.10859237134453537,
+            0.1028354408254657,
+            0.05000000000001137
+          ],
+          "volume_m3": 0.0002499999973224502,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.09999999999999432,
+            0.05000000000000071,
+            0.04999999999999716
+          ],
+          "volume_m3": 0.0002499999973224476,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3093797",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593739000035,
+            0.07047593739000035,
+            4.449999999999989
+          ],
+          "volume_m3": 0.011125000004540218,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.05000000000000071,
+            4.450000000000003
+          ],
+          "volume_m3": 0.011125000000902219,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3158038",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593739000035,
+            0.07047593739000035,
+            2.4499999999999957
+          ],
+          "volume_m3": 0.006125000028987259,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.04999999999999982,
+            2.450000000000003
+          ],
+          "volume_m3": 0.006125000003521272,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3160143",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593739000035,
+            0.07047593739000035,
+            2.3999999999999986
+          ],
+          "volume_m3": 0.006000000037602166,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.04999999999999982,
+            2.3999999999999986
+          ],
+          "volume_m3": 0.0059999999975842225,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      },
+      {
+        "id": "3450588",
+        "class": "IfcMember",
+        "expected": {
+          "bbox_axis_extents_m": [
+            0.07047593739000035,
+            0.07047593739000035,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.0052500000019790535,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "observed": {
+          "bbox_axis_extents_m": [
+            0.05000000000001137,
+            0.05000000000000071,
+            2.1000000000000014
+          ],
+          "volume_m3": 0.0052499999953094165,
+          "representations": [
+            "MappedRepresentation"
+          ]
+        },
+        "bbox_match": false,
+        "volume_match": true,
+        "status": "OBSERVED_REVIEW_ONLY"
+      }
+    ],
+    "can_govern_quantity": false
+  },
+  "tests": {
+    "focused_passed": 6,
+    "skipped": 0
+  },
+  "remaining": [
+    "Native explicit material coverage 11,658/12,761; 1,103 missing named pairs, 229 wrong extras. Native vectors m_wall_layers contain values internally, but current Python and CLI wrappers expose only length. Source material provenance and exact native type layer fields must be recovered; do not use derivative names as native evidence.",
+    "Derived named material pairs 12,760/12,761, review only, not native proof.",
+    "World-coordinate site/project frame remains unverified; bbox 0/84 world-frame and volume 81/84; geometry and quantity gate remains open.",
+    "General saved element coverage and source slot format for other versions not yet asserted."
+  ],
+  "next": "Recover exact native compound-structure material IDs and source locations, or explicitly hold fields the reader does not expose; verify against frozen independent IFC and distinct model."
+}

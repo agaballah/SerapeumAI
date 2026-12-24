@@ -4,7 +4,7 @@ import sys
 import warnings
 from pathlib import Path
 import rvt
-from rvt_source_metadata import capture_family_catalogue,capture_element_inventory
+from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory
 
 def main():
     if len(sys.argv)!=4:
@@ -37,6 +37,18 @@ def main():
             source_metadata["family_catalogue"]=capture_family_catalogue(f.read_stream("PartAtom"))
     except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
         source_metadata["family_catalogue_hold"]=str(exc)[:200]
+    if hasattr(f,"saved_elements"):
+        try:
+            with warnings.catch_warnings(record=True) as saved_warnings:
+                warnings.simplefilter("always")
+                saved=f.saved_elements()
+            inventory=capture_saved_element_inventory(saved,f.declared_element_ids())
+            inventory["reader_warning_count"]=len(saved_warnings)
+            source_metadata["saved_element_inventory"]=inventory
+            if saved_warnings or inventory["saved_only_count"] or inventory["declared_only_count"] or inventory["unique_id_suffix_matches"]!=inventory["row_count"]:
+                source_metadata["saved_element_inventory_hold"]="Native saved identity coverage or reader warnings require review"
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+            source_metadata["saved_element_inventory_hold"]=str(exc)[:200]
     data["native_source_metadata"]=source_metadata
     encoded=json.dumps(data,ensure_ascii=False,default=str)
     if len(encoded.encode("utf-8"))>256*1024*1024:
