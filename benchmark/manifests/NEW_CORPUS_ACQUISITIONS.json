@@ -1869,5 +1869,986 @@
         "git_blob": "cba7f78def6c43a4eb3f75f45c494a37b635659d"
       }
     }
-  ]
+  ],
+  "xer_generalization_retest": {
+    "frozen_manifest": "XER_PROJECTION_EV256_EXPECTED.json",
+    "result": "XER_PROJECTION_EV256_RESULT.json",
+    "sources": [
+      {
+        "file": "PredecessorCalendar.xer",
+        "source_url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/PredecessorCalendar.xer",
+        "archive_member": null,
+        "sha256": "46f3c1c68552429cf32191ebc8f48d12f52e517481b6fb588ad1955937c5cd1d",
+        "bytes": 6428,
+        "kind": "public_schedule_authoring_fixture",
+        "independent_oracle": "independent raw table fields and published paired revision",
+        "rights_status": "Upstream MPXJ test data; source-specific redistribution review pending; no vendoring",
+        "qualification": "ACQUIRED_NOT_QUALIFIED",
+        "oracle": {
+          "raw_rows": 24,
+          "fields": 384,
+          "source_row_digest": "aebe5de59bdb73b3619b23b0c1c95f77b9ae1f33d82343b1857477c6b5ed02c3",
+          "relation_tuples": [],
+          "relation_holds": []
+        }
+      },
+      {
+        "file": "SuccessorCalendar.xer",
+        "source_url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/SuccessorCalendar.xer",
+        "archive_member": null,
+        "sha256": "ab420cc573be248ef7ef344f77b204176c3263fceb45c27866276929bf1e59e2",
+        "bytes": 6426,
+        "kind": "public_schedule_authoring_fixture",
+        "independent_oracle": "independent raw table fields and published paired revision",
+        "rights_status": "Upstream MPXJ test data; source-specific redistribution review pending; no vendoring",
+        "qualification": "ACQUIRED_NOT_QUALIFIED",
+        "oracle": {
+          "raw_rows": 24,
+          "fields": 384,
+          "source_row_digest": "3c9f08e13e881c6b81111fd5544d0688ee42077e88669c01bde8ead9c8f8e0bc",
+          "relation_tuples": [],
+          "relation_holds": []
+        }
+      },
+      {
+        "file": "health-demo.xer",
+        "extension": ".xer",
+        "source_url": "https://raw.githubusercontent.com/akhilkarthik/P6-Schedule-AI-Automation/19583c2f5a99e46e11f17116d613c877fc58a761/sample_schedule.xer",
+        "source_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+        "sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+        "bytes": 10012,
+        "publisher": "akhilkarthik/P6-Schedule-AI-Automation",
+        "commit": "19583c2f5a99e46e11f17116d613c877fc58a761",
+        "git_blob": "aebaa2a5b24e53ed381d26d1a871b33663100bb6",
+        "kind": "public controlled source fixture; exact companion source",
+        "oracle": {
+          "raw_rows": 179,
+          "fields": 1282,
+          "source_row_digest": "f51a9db6df8ddb762a5ebfdccf84d1f91ab25c3eaee0674fadf05ef4162dccac",
+          "relation_tuples": [
+            [
+              "1",
+              "1002",
+              "1003",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1003",
+              "1004",
+              "PR_FS",
+              16.0
+            ],
+            [
+              "1",
+              "1005",
+              "1006",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1006",
+              "1007",
+              "PR_FS",
+              -16.0
+            ],
+            [
+              "1",
+              "1007",
+              "1008",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1010",
+              "1011",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1011",
+              "1012",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1012",
+              "1013",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "1",
+              "1013",
+              "1014",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1014",
+              "1015",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1015",
+              "1016",
+              "PR_FS",
+              16.0
+            ],
+            [
+              "1",
+              "1016",
+              "1017",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1017",
+              "1018",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1018",
+              "1019",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1019",
+              "1020",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1020",
+              "1021",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1021",
+              "1022",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1022",
+              "1023",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1023",
+              "1024",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "1",
+              "1025",
+              "1026",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1027",
+              "1028",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1028",
+              "1029",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1030",
+              "1031",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1032",
+              "1033",
+              "PR_FS",
+              -8.0
+            ],
+            [
+              "1",
+              "1033",
+              "1034",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1035",
+              "1036",
+              "PR_FS",
+              40.0
+            ],
+            [
+              "1",
+              "1036",
+              "1037",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1037",
+              "1038",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1039",
+              "1040",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1040",
+              "1041",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1041",
+              "1042",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1042",
+              "1043",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1043",
+              "1044",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1044",
+              "1045",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1045",
+              "1046",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1046",
+              "1047",
+              "PR_FS",
+              32.0
+            ],
+            [
+              "1",
+              "1047",
+              "1048",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1048",
+              "1049",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "1",
+              "1050",
+              "1051",
+              "PR_FS",
+              32.0
+            ],
+            [
+              "1",
+              "1051",
+              "1052",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1052",
+              "1053",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1053",
+              "1054",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1054",
+              "1055",
+              "PR_FS",
+              -40.0
+            ],
+            [
+              "1",
+              "1055",
+              "1056",
+              "PR_SS",
+              0.0
+            ],
+            [
+              "1",
+              "1056",
+              "1057",
+              "PR_FS",
+              -32.0
+            ],
+            [
+              "1",
+              "1057",
+              "1058",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1058",
+              "1059",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1059",
+              "1060",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1060",
+              "1061",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "1",
+              "1061",
+              "1062",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1062",
+              "1063",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1063",
+              "1064",
+              "PR_FS",
+              0.0
+            ]
+          ],
+          "relation_holds": []
+        }
+      },
+      {
+        "file": "construction-xer-sample.xer",
+        "extension": ".xer",
+        "source_url": "https://raw.githubusercontent.com/os-construction/construction-xer/d92b7450078186e692f3ee18070ed23946fdde2e/examples/sample.xer",
+        "sha256": "9eb3a36bc3409255ef00b1c4e0a104d89fac6145415bed7f79995353666811eb",
+        "bytes": 3438,
+        "publisher": "os-construction/construction-xer",
+        "commit": "d92b7450078186e692f3ee18070ed23946fdde2e",
+        "git_blob": "c8c402b79ce967a357a849dc88d8fb7124cca0c9",
+        "kind": "distinct new public controlled fixture; freeze literal source rows before testing",
+        "oracle": {
+          "raw_rows": 41,
+          "fields": 517,
+          "source_row_digest": "e0cf5a481aae94f3929a93ff87c6e22ce04c8a077aca746dcde91d5778861e61",
+          "relation_tuples": [
+            [
+              "1",
+              "1",
+              "10",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "1",
+              "2",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "10",
+              "4",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "2",
+              "6",
+              "PR_FS",
+              -8.0
+            ],
+            [
+              "1",
+              "3",
+              "4",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "3",
+              "5",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "1",
+              "4",
+              "8",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "1",
+              "5",
+              "8",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "1",
+              "7",
+              "8",
+              "PR_FS",
+              0.0
+            ]
+          ],
+          "relation_holds": []
+        }
+      },
+      {
+        "file": "p6flow-synthetic_v2212.xer",
+        "extension": ".xer",
+        "source_url": "https://raw.githubusercontent.com/wllmtrng/p6flow/9dbe615d1d1ddd65d09e90793f97730027816fae/fixtures/synthetic_v2212.xer",
+        "sha256": "1d7bd29d2c157bdd9abad5723f84edab1f8cd925cdf3003aff181b597431a948",
+        "bytes": 2185,
+        "publisher": "wllmtrng/p6flow",
+        "commit": "9dbe615d1d1ddd65d09e90793f97730027816fae",
+        "git_blob": "db077ae15d2f380e5560798055c44dd30555067c",
+        "kind": "distinct new public controlled fixture; freeze literal source rows before testing",
+        "oracle": {
+          "raw_rows": 18,
+          "fields": 151,
+          "source_row_digest": "123024a67c7fcd0e038cb78bdb4cbdfd57f8310bdc408f89303d83a254514482",
+          "relation_tuples": [
+            [
+              "100",
+              "1001",
+              "1002",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "100",
+              "1002",
+              "1003",
+              "PR_FS",
+              0.0
+            ]
+          ],
+          "relation_holds": []
+        }
+      },
+      {
+        "file": "holdout-CONSRTRUCTION.xer",
+        "extension": ".xer",
+        "source_url": "https://raw.githubusercontent.com/bhatticoder/XER-Parser/c195840ef4dd48e419f2384a2e35abf779f058cc/Files/CONSRTRUCTION.xer",
+        "sha256": "e9a3d45112293bd5378e8168897a5596e932d2b2286c861c6cdf626d909d24b1",
+        "bytes": 53187,
+        "publisher": "bhatticoder/XER-Parser",
+        "commit": "c195840ef4dd48e419f2384a2e35abf779f058cc",
+        "git_blob": "4d096ca0ed4aa496e7afc0d4ce51468bff203c21",
+        "kind": "additional distinct publisher holdout, frozen after coding before app intake",
+        "oracle": {
+          "raw_rows": 293,
+          "fields": 8416,
+          "source_row_digest": "3b925bf5fd74340b0d56a1d05d8723fd47e6fe95a22e22bf8f0eb9aba6af2e4e",
+          "relation_tuples": [
+            [
+              "771",
+              "80965",
+              "80966",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80966",
+              "80972",
+              "PR_FS",
+              56.0
+            ],
+            [
+              "771",
+              "80967",
+              "81018",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "80968",
+              "80981",
+              "PR_FS",
+              16.0
+            ],
+            [
+              "771",
+              "80969",
+              "81019",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80972",
+              "80973",
+              "PR_FS",
+              -8.0
+            ],
+            [
+              "771",
+              "80973",
+              "80976",
+              "PR_FF",
+              8.0
+            ],
+            [
+              "771",
+              "80973",
+              "80976",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "771",
+              "80974",
+              "80975",
+              "PR_SS",
+              8.0
+            ],
+            [
+              "771",
+              "80975",
+              "80976",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "771",
+              "80975",
+              "80976",
+              "PR_SS",
+              0.0
+            ],
+            [
+              "771",
+              "80976",
+              "80977",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80977",
+              "80978",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80978",
+              "80979",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80979",
+              "80980",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80980",
+              "80981",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "771",
+              "80981",
+              "80982",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80982",
+              "80983",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80982",
+              "80984",
+              "PR_SS",
+              8.0
+            ],
+            [
+              "771",
+              "80982",
+              "80994",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80984",
+              "80985",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80985",
+              "80986",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80985",
+              "80987",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80985",
+              "80988",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80985",
+              "80989",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80986",
+              "80990",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80986",
+              "80998",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80986",
+              "81019",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80990",
+              "80991",
+              "PR_FS",
+              -8.0
+            ],
+            [
+              "771",
+              "80991",
+              "80997",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "80994",
+              "80996",
+              "PR_SF",
+              0.0
+            ],
+            [
+              "771",
+              "80995",
+              "80996",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "771",
+              "80995",
+              "80996",
+              "PR_SS",
+              0.0
+            ],
+            [
+              "771",
+              "80996",
+              "81002",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "80997",
+              "81018",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80998",
+              "80999",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "80999",
+              "80967",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "80999",
+              "81000",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81001",
+              "81004",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81004",
+              "81005",
+              "PR_FF",
+              16.0
+            ],
+            [
+              "771",
+              "81004",
+              "81005",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "771",
+              "81004",
+              "81009",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81005",
+              "81006",
+              "PR_FF",
+              16.0
+            ],
+            [
+              "771",
+              "81005",
+              "81006",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "771",
+              "81006",
+              "81007",
+              "PR_FF",
+              16.0
+            ],
+            [
+              "771",
+              "81006",
+              "81007",
+              "PR_SS",
+              16.0
+            ],
+            [
+              "771",
+              "81007",
+              "81008",
+              "PR_FF",
+              0.0
+            ],
+            [
+              "771",
+              "81007",
+              "81008",
+              "PR_SS",
+              0.0
+            ],
+            [
+              "771",
+              "81009",
+              "81010",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81010",
+              "81011",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81011",
+              "81012",
+              "PR_FS",
+              24.0
+            ],
+            [
+              "771",
+              "81012",
+              "81013",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "81013",
+              "81002",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81013",
+              "81003",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81013",
+              "81014",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81013",
+              "81019",
+              "PR_FS",
+              0.0
+            ],
+            [
+              "771",
+              "81015",
+              "81017",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "81016",
+              "81017",
+              "PR_FS",
+              8.0
+            ],
+            [
+              "771",
+              "81016",
+              "81019",
+              "PR_FS",
+              0.0
+            ]
+          ],
+          "relation_holds": []
+        }
+      }
+    ],
+    "scope": "six original input sources, including independent third publisher holdout after the final projection fix; new baseline not altered"
+  }
 }

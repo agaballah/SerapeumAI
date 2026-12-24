@@ -263,6 +263,12 @@ class ExtractJob(Job):
             _on_stage("PERSISTING", f"Saving {len(result.records)} items")
             # This logic depends on the record 'type' returned by P6Extractor
             with db.transaction():
+                if self.extractor_name == "p6" and result.metadata.get("raw_xer_row_count",0):
+                    # Rebuild only this source version's derived schedule
+                    # projection. Exact raw rows and originals remain intact;
+                    # corrected lag/identity must not leave stale duplicates.
+                    for table in ("p6_relations","p6_activities","p6_wbs","p6_projects"):
+                        db.execute(f"DELETE FROM {table} WHERE file_version_id=?",(self.file_version_id,))
                 for rec in result.records:
                     self._insert_record(db, rec, doc_id)
             
@@ -474,12 +480,12 @@ class ExtractJob(Job):
                              total_float = round(float(float_hours) / 8.0, 2)
                      except (TypeError, ValueError):
                          total_float = None
-                 db.execute("INSERT OR REPLACE INTO p6_activities (activity_id, file_version_id, p6_project_id, wbs_id, code, name, start_date, finish_date, status_code, total_float, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (data.get("task_id"), vid, data.get("proj_id"), data.get("wbs_id"), data.get("task_code"), data.get("task_name"), data.get("target_start_date"), data.get("target_end_date"), data.get("status_code"), total_float, json.dumps(data)))
+                 db.execute("INSERT OR REPLACE INTO p6_activities (activity_id, file_version_id, p6_project_id, wbs_id, code, name, start_date, finish_date, status_code, total_float, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (data.get("task_id"), vid, data.get("proj_id"), data.get("wbs_id") or "", data.get("task_code"), data.get("task_name"), data.get("target_start_date"), data.get("target_end_date"), data.get("status_code"), total_float, json.dumps(data)))
             elif rtype == "p6_relation":
                  pid = data.get("pred_task_id")
                  sid = data.get("task_id")
                  rel_type = data.get("pred_type")
-                 lag = data.get("lag", 0)
+                 lag = data.get("projection_lag",data.get("lag_hr_cnt",data.get("lag")))
                  relation_key = json.dumps(
                      {
                          "pred_task_id": pid,
@@ -494,7 +500,7 @@ class ExtractJob(Job):
                  rel_id = f"{pid}_{sid}_{relation_digest}"
                  db.execute(
                      "INSERT OR REPLACE INTO p6_relations (relation_id, file_version_id, p6_project_id, pred_activity_id, succ_activity_id, rel_type, lag) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                     (rel_id, vid, data.get("proj_id"), pid, sid, rel_type, lag),
+                     (rel_id, vid, data.get("projection_project_id",data.get("proj_id")), pid, sid, rel_type, lag),
                  )
 
         # IFC Logic

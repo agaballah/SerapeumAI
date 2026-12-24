@@ -54,6 +54,12 @@ class ScheduleBuilder:
             # Track status for aggregate facts
             status_counts[status] = status_counts.get(status, 0) + 1
             
+            # A missing source task code cannot identify a code-keyed fact.
+            # Raw and normalized activity records remain available.
+            if not code:
+                logger.warning("[ScheduleBuilder] Activity %s lacks source task code; code-keyed facts held",act_id)
+                continue
+
             # Detect milestones (0-day duration heuristic)
             start = r_dict.get("start_date")
             finish = r_dict.get("finish_date")
@@ -159,6 +165,9 @@ class ScheduleBuilder:
         
         for row in relations:
             rel_id = row["relation_id"]
+            if not row["pred_code"] or not row["succ_code"]:
+                logger.warning("[ScheduleBuilder] Relation %s lacks source task code; code-keyed fact held",rel_id)
+                continue
             
             f_logic = Fact(
                 fact_id=f"fact_sched_logic_{rel_id}_{snapshot_id}",
@@ -281,7 +290,7 @@ class ScheduleBuilder:
         for row in activities_rows:
             r_dict = dict(row)
             total_float = r_dict.get("total_float")
-            if total_float in (None, ""):
+            if total_float in (None, "") or not r_dict.get("code"):
                 continue
 
             try:

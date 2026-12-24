@@ -1,0 +1,1109 @@
+{
+  "frozen_manifest_sha256": "53e4faaab5fff1a4a1fc9690e897ab7e05e8e9f612f0ff3ae2b006ec2bcf983b",
+  "results": [
+    {
+      "file": "PredecessorCalendar.xer",
+      "operation": {
+        "file": "PredecessorCalendar.xer",
+        "extension": ".xer",
+        "expected_sha256": "46f3c1c68552429cf32191ebc8f48d12f52e517481b6fb588ad1955937c5cd1d",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 27,
+        "persisted_counts": {
+          "p6_projects": 1,
+          "p6_wbs": 1,
+          "p6_activities": 1,
+          "p6_raw_rows": 24
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "CURRTYPE": 18,
+            "OBS": 1,
+            "PROJECT": 1,
+            "CALENDAR": 1,
+            "SCHEDOPTIONS": 1,
+            "PROJWBS": 1,
+            "TASK": 1
+          },
+          "persisted_raw_table_rows": {
+            "CALENDAR": 1,
+            "CURRTYPE": 18,
+            "OBS": 1,
+            "PROJECT": 1,
+            "PROJWBS": 1,
+            "SCHEDOPTIONS": 1,
+            "TASK": 1
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 24,
+          "observed": 24,
+          "correct": 24
+        },
+        "literal_fields": {
+          "expected": 384,
+          "observed": 384,
+          "correct": 384
+        },
+        "relations": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": []
+      }
+    },
+    {
+      "file": "SuccessorCalendar.xer",
+      "operation": {
+        "file": "SuccessorCalendar.xer",
+        "extension": ".xer",
+        "expected_sha256": "ab420cc573be248ef7ef344f77b204176c3263fceb45c27866276929bf1e59e2",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 27,
+        "persisted_counts": {
+          "p6_projects": 1,
+          "p6_wbs": 1,
+          "p6_activities": 1,
+          "p6_raw_rows": 24
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "CURRTYPE": 18,
+            "OBS": 1,
+            "PROJECT": 1,
+            "CALENDAR": 1,
+            "SCHEDOPTIONS": 1,
+            "PROJWBS": 1,
+            "TASK": 1
+          },
+          "persisted_raw_table_rows": {
+            "CALENDAR": 1,
+            "CURRTYPE": 18,
+            "OBS": 1,
+            "PROJECT": 1,
+            "PROJWBS": 1,
+            "SCHEDOPTIONS": 1,
+            "TASK": 1
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 24,
+          "observed": 24,
+          "correct": 24
+        },
+        "literal_fields": {
+          "expected": 384,
+          "observed": 384,
+          "correct": 384
+        },
+        "relations": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": []
+      }
+    },
+    {
+      "file": "health-demo.xer",
+      "operation": {
+        "file": "health-demo.xer",
+        "extension": ".xer",
+        "expected_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 304,
+        "persisted_counts": {
+          "p6_projects": 1,
+          "p6_wbs": 8,
+          "p6_activities": 64,
+          "p6_relations": 52,
+          "p6_raw_rows": 179
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "PROJECT": 1,
+            "PROJWBS": 8,
+            "TASK": 64,
+            "TASKPRED": 52,
+            "TASKRSRC": 54
+          },
+          "persisted_raw_table_rows": {
+            "PROJECT": 1,
+            "PROJWBS": 8,
+            "TASK": 64,
+            "TASKPRED": 52,
+            "TASKRSRC": 54
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 179,
+          "observed": 179,
+          "correct": 179
+        },
+        "literal_fields": {
+          "expected": 1282,
+          "observed": 1282,
+          "correct": 1282
+        },
+        "relations": {
+          "expected": 52,
+          "observed": 52,
+          "correct": 52,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": []
+      }
+    },
+    {
+      "file": "construction-xer-sample.xer",
+      "operation": {
+        "file": "construction-xer-sample.xer",
+        "extension": ".xer",
+        "expected_sha256": "9eb3a36bc3409255ef00b1c4e0a104d89fac6145415bed7f79995353666811eb",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 73,
+        "persisted_counts": {
+          "p6_projects": 2,
+          "p6_activities": 20,
+          "p6_relations": 10,
+          "p6_raw_rows": 41
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "PROJECT": 2,
+            "CALENDAR": 2,
+            "TASK": 20,
+            "TASKPRED": 10,
+            "RSRC": 1,
+            "TASKRSRC": 6
+          },
+          "persisted_raw_table_rows": {
+            "CALENDAR": 2,
+            "PROJECT": 2,
+            "RSRC": 1,
+            "TASK": 20,
+            "TASKPRED": 10,
+            "TASKRSRC": 6
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Some XER source rows lack unambiguous projection data; exact raw rows retained."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.16
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 41,
+          "observed": 41,
+          "correct": 41
+        },
+        "literal_fields": {
+          "expected": 517,
+          "observed": 517,
+          "correct": 517
+        },
+        "relations": {
+          "expected": 10,
+          "observed": 10,
+          "correct": 10,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": [
+          {
+            "table": "TASK",
+            "source_line": 12,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 13,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 14,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 15,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 16,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 17,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 18,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 19,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 20,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 21,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 22,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 23,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 24,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 25,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 26,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 27,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 28,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 29,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 30,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          },
+          {
+            "table": "TASK",
+            "source_line": 31,
+            "reason": "ACTIVITY_WBS_NOT_DECLARED"
+          }
+        ]
+      }
+    },
+    {
+      "file": "p6flow-synthetic_v2212.xer",
+      "operation": {
+        "file": "p6flow-synthetic_v2212.xer",
+        "extension": ".xer",
+        "expected_sha256": "1d7bd29d2c157bdd9abad5723f84edab1f8cd925cdf3003aff181b597431a948",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 27,
+        "persisted_counts": {
+          "p6_projects": 1,
+          "p6_wbs": 3,
+          "p6_activities": 3,
+          "p6_relations": 2,
+          "p6_raw_rows": 18
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "PROJECT": 1,
+            "ACTVTYPE": 1,
+            "PROJWBS": 3,
+            "CALENDAR": 1,
+            "TASK": 3,
+            "TASKPRED": 2,
+            "UDFTYPE": 3,
+            "UDFVALUE": 4
+          },
+          "persisted_raw_table_rows": {
+            "ACTVTYPE": 1,
+            "CALENDAR": 1,
+            "PROJECT": 1,
+            "PROJWBS": 3,
+            "TASK": 3,
+            "TASKPRED": 2,
+            "UDFTYPE": 3,
+            "UDFVALUE": 4
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 18,
+          "observed": 18,
+          "correct": 18
+        },
+        "literal_fields": {
+          "expected": 151,
+          "observed": 151,
+          "correct": 151
+        },
+        "relations": {
+          "expected": 2,
+          "observed": 2,
+          "correct": 2,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": []
+      }
+    },
+    {
+      "file": "holdout-CONSRTRUCTION.xer",
+      "operation": {
+        "file": "holdout-CONSRTRUCTION.xer",
+        "extension": ".xer",
+        "expected_sha256": "e9a3d45112293bd5378e8168897a5596e932d2b2286c861c6cdf626d909d24b1",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 408,
+        "persisted_counts": {
+          "p6_projects": 1,
+          "p6_wbs": 4,
+          "p6_activities": 51,
+          "p6_relations": 59,
+          "p6_raw_rows": 293
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "CURRTYPE": 17,
+            "OBS": 2,
+            "UMEASURE": 4,
+            "PROJECT": 1,
+            "APPLYACTOPTIONS": 1,
+            "CALENDAR": 2,
+            "PROJWBS": 4,
+            "SCHEDOPTIONS": 1,
+            "ACTVTYPE": 1,
+            "RSRC": 21,
+            "ACTVCODE": 6,
+            "RSRCRATE": 15,
+            "TASK": 51,
+            "TASKACTV": 51,
+            "TASKNOTE": 1,
+            "TASKPRED": 59,
+            "TASKRSRC": 56
+          },
+          "persisted_raw_table_rows": {
+            "ACTVCODE": 6,
+            "ACTVTYPE": 1,
+            "APPLYACTOPTIONS": 1,
+            "CALENDAR": 2,
+            "CURRTYPE": 17,
+            "OBS": 2,
+            "PROJECT": 1,
+            "PROJWBS": 4,
+            "RSRC": 21,
+            "RSRCRATE": 15,
+            "SCHEDOPTIONS": 1,
+            "TASK": 51,
+            "TASKACTV": 51,
+            "TASKNOTE": 1,
+            "TASKPRED": 59,
+            "TASKRSRC": 56,
+            "UMEASURE": 4
+          },
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": true
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.18
+      },
+      "metrics": {
+        "raw_rows": {
+          "expected": 293,
+          "observed": 293,
+          "correct": 293
+        },
+        "literal_fields": {
+          "expected": 8416,
+          "observed": 8416,
+          "correct": 8416
+        },
+        "relations": {
+          "expected": 59,
+          "observed": 59,
+          "correct": 59,
+          "missing": [],
+          "unexpected": []
+        },
+        "holds": []
+      }
+    }
+  ],
+  "first_retest_before_blank_wbs_fix": {
+    "frozen_manifest_sha256": "e13e2ccb6ee4df37ff283d9f5ffa3bdd4c9c54db87270bcc04ae4aec1ae67c30",
+    "results": [
+      {
+        "file": "PredecessorCalendar.xer",
+        "operation": {
+          "file": "PredecessorCalendar.xer",
+          "extension": ".xer",
+          "expected_sha256": "46f3c1c68552429cf32191ebc8f48d12f52e517481b6fb588ad1955937c5cd1d",
+          "benchmark_accuracy": null,
+          "extractor": "p6-extractor-standard",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 27,
+          "persisted_counts": {
+            "p6_projects": 1,
+            "p6_wbs": 1,
+            "p6_activities": 1,
+            "p6_raw_rows": 24
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 0,
+            "independent_source_table_rows": {
+              "CURRTYPE": 18,
+              "OBS": 1,
+              "PROJECT": 1,
+              "CALENDAR": 1,
+              "SCHEDOPTIONS": 1,
+              "PROJWBS": 1,
+              "TASK": 1
+            },
+            "persisted_raw_table_rows": {
+              "CALENDAR": 1,
+              "CURRTYPE": 18,
+              "OBS": 1,
+              "PROJECT": 1,
+              "PROJWBS": 1,
+              "SCHEDOPTIONS": 1,
+              "TASK": 1
+            },
+            "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+            "raw_rows_complete": true
+          },
+          "holds": {},
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REQUIRED_DATA_PRESENT",
+          "seconds": 0.15
+        },
+        "metrics": {
+          "raw_rows": {
+            "expected": 24,
+            "observed": 24,
+            "correct": 24
+          },
+          "literal_fields": {
+            "expected": 384,
+            "observed": 384,
+            "correct": 384
+          },
+          "relations": {
+            "expected": 0,
+            "observed": 0,
+            "correct": 0,
+            "missing": [],
+            "unexpected": []
+          },
+          "holds": []
+        }
+      },
+      {
+        "file": "SuccessorCalendar.xer",
+        "operation": {
+          "file": "SuccessorCalendar.xer",
+          "extension": ".xer",
+          "expected_sha256": "ab420cc573be248ef7ef344f77b204176c3263fceb45c27866276929bf1e59e2",
+          "benchmark_accuracy": null,
+          "extractor": "p6-extractor-standard",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 27,
+          "persisted_counts": {
+            "p6_projects": 1,
+            "p6_wbs": 1,
+            "p6_activities": 1,
+            "p6_raw_rows": 24
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 0,
+            "independent_source_table_rows": {
+              "CURRTYPE": 18,
+              "OBS": 1,
+              "PROJECT": 1,
+              "CALENDAR": 1,
+              "SCHEDOPTIONS": 1,
+              "PROJWBS": 1,
+              "TASK": 1
+            },
+            "persisted_raw_table_rows": {
+              "CALENDAR": 1,
+              "CURRTYPE": 18,
+              "OBS": 1,
+              "PROJECT": 1,
+              "PROJWBS": 1,
+              "SCHEDOPTIONS": 1,
+              "TASK": 1
+            },
+            "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+            "raw_rows_complete": true
+          },
+          "holds": {},
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REQUIRED_DATA_PRESENT",
+          "seconds": 0.16
+        },
+        "metrics": {
+          "raw_rows": {
+            "expected": 24,
+            "observed": 24,
+            "correct": 24
+          },
+          "literal_fields": {
+            "expected": 384,
+            "observed": 384,
+            "correct": 384
+          },
+          "relations": {
+            "expected": 0,
+            "observed": 0,
+            "correct": 0,
+            "missing": [],
+            "unexpected": []
+          },
+          "holds": []
+        }
+      },
+      {
+        "file": "health-demo.xer",
+        "operation": {
+          "file": "health-demo.xer",
+          "extension": ".xer",
+          "expected_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+          "benchmark_accuracy": null,
+          "extractor": "p6-extractor-standard",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 304,
+          "persisted_counts": {
+            "p6_projects": 1,
+            "p6_wbs": 8,
+            "p6_activities": 64,
+            "p6_relations": 52,
+            "p6_raw_rows": 179
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 0,
+            "independent_source_table_rows": {
+              "PROJECT": 1,
+              "PROJWBS": 8,
+              "TASK": 64,
+              "TASKPRED": 52,
+              "TASKRSRC": 54
+            },
+            "persisted_raw_table_rows": {
+              "PROJECT": 1,
+              "PROJWBS": 8,
+              "TASK": 64,
+              "TASKPRED": 52,
+              "TASKRSRC": 54
+            },
+            "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+            "raw_rows_complete": true
+          },
+          "holds": {},
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REQUIRED_DATA_PRESENT",
+          "seconds": 0.21
+        },
+        "metrics": {
+          "raw_rows": {
+            "expected": 179,
+            "observed": 179,
+            "correct": 179
+          },
+          "literal_fields": {
+            "expected": 1282,
+            "observed": 1282,
+            "correct": 1282
+          },
+          "relations": {
+            "expected": 52,
+            "observed": 52,
+            "correct": 52,
+            "missing": [],
+            "unexpected": []
+          },
+          "holds": []
+        }
+      },
+      {
+        "file": "construction-xer-sample.xer",
+        "operation": {
+          "file": "construction-xer-sample.xer",
+          "extension": ".xer",
+          "expected_sha256": "9eb3a36bc3409255ef00b1c4e0a104d89fac6145415bed7f79995353666811eb",
+          "benchmark_accuracy": null,
+          "extractor": "p6-extractor-standard",
+          "extraction_status": "PARTIAL",
+          "raw_record_count": 43,
+          "persisted_counts": {
+            "p6_projects": 2,
+            "p6_raw_rows": 41
+          },
+          "required_data_presence": false,
+          "observations": {
+            "nonempty_source_text_records": 0,
+            "independent_source_table_rows": {
+              "PROJECT": 2,
+              "CALENDAR": 2,
+              "TASK": 20,
+              "TASKPRED": 10,
+              "RSRC": 1,
+              "TASKRSRC": 6
+            },
+            "persisted_raw_table_rows": {
+              "CALENDAR": 2,
+              "PROJECT": 2,
+              "RSRC": 1,
+              "TASK": 20,
+              "TASKPRED": 10,
+              "TASKRSRC": 6
+            },
+            "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+            "raw_rows_complete": true
+          },
+          "holds": {
+            "partial": true,
+            "coverage_holds": [
+              "Some XER source rows lack unambiguous projection data; exact raw rows retained."
+            ]
+          },
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "HOLD_NO_REQUIRED_DATA",
+          "seconds": 0.15
+        },
+        "metrics": {
+          "raw_rows": {
+            "expected": 41,
+            "observed": 41,
+            "correct": 41
+          },
+          "literal_fields": {
+            "expected": 517,
+            "observed": 517,
+            "correct": 517
+          },
+          "relations": {
+            "expected": 10,
+            "observed": 0,
+            "correct": 0,
+            "missing": [
+              [
+                "1",
+                "1",
+                "10",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "1",
+                "2",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "10",
+                "4",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "2",
+                "3",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "2",
+                "6",
+                "PR_FS",
+                -8.0
+              ],
+              [
+                "1",
+                "3",
+                "4",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "3",
+                "5",
+                "PR_SS",
+                16.0
+              ],
+              [
+                "1",
+                "4",
+                "8",
+                "PR_FS",
+                0.0
+              ],
+              [
+                "1",
+                "5",
+                "8",
+                "PR_FF",
+                0.0
+              ],
+              [
+                "1",
+                "7",
+                "8",
+                "PR_FS",
+                0.0
+              ]
+            ],
+            "unexpected": []
+          },
+          "holds": [
+            {
+              "table": "TASK",
+              "source_line": 12,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 13,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 14,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 15,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 16,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 17,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 18,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 19,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 20,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 21,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 22,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 23,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 24,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 25,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 26,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 27,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 28,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 29,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 30,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASK",
+              "source_line": 31,
+              "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 34,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 35,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 36,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 37,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 38,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 39,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 40,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 41,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 42,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            },
+            {
+              "table": "TASKPRED",
+              "source_line": 43,
+              "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+            }
+          ]
+        }
+      },
+      {
+        "file": "p6flow-synthetic_v2212.xer",
+        "operation": {
+          "file": "p6flow-synthetic_v2212.xer",
+          "extension": ".xer",
+          "expected_sha256": "1d7bd29d2c157bdd9abad5723f84edab1f8cd925cdf3003aff181b597431a948",
+          "benchmark_accuracy": null,
+          "extractor": "p6-extractor-standard",
+          "extraction_status": "SUCCESS",
+          "raw_record_count": 27,
+          "persisted_counts": {
+            "p6_projects": 1,
+            "p6_wbs": 3,
+            "p6_activities": 3,
+            "p6_relations": 2,
+            "p6_raw_rows": 18
+          },
+          "required_data_presence": true,
+          "observations": {
+            "nonempty_source_text_records": 0,
+            "independent_source_table_rows": {
+              "PROJECT": 1,
+              "ACTVTYPE": 1,
+              "PROJWBS": 3,
+              "CALENDAR": 1,
+              "TASK": 3,
+              "TASKPRED": 2,
+              "UDFTYPE": 3,
+              "UDFVALUE": 4
+            },
+            "persisted_raw_table_rows": {
+              "ACTVTYPE": 1,
+              "CALENDAR": 1,
+              "PROJECT": 1,
+              "PROJWBS": 3,
+              "TASK": 3,
+              "TASKPRED": 2,
+              "UDFTYPE": 3,
+              "UDFVALUE": 4
+            },
+            "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+            "raw_rows_complete": true
+          },
+          "holds": {},
+          "failed_jobs": [],
+          "archive_exact": true,
+          "independent_restore_exact": true,
+          "operation": "READ_REQUIRED_DATA_PRESENT",
+          "seconds": 0.15
+        },
+        "metrics": {
+          "raw_rows": {
+            "expected": 18,
+            "observed": 18,
+            "correct": 18
+          },
+          "literal_fields": {
+            "expected": 151,
+            "observed": 151,
+            "correct": 151
+          },
+          "relations": {
+            "expected": 2,
+            "observed": 2,
+            "correct": 2,
+            "missing": [],
+            "unexpected": []
+          },
+          "holds": []
+        }
+      }
+    ]
+  },
+  "first_retest_oracle_sha256": "e13e2ccb6ee4df37ff283d9f5ffa3bdd4c9c54db87270bcc04ae4aec1ae67c30",
+  "final_focused_regression": "20 passed: relation/data preservation, revisions, schedule workflow, critical path unknown and truth tests; same-version stale projection replacement.",
+  "scope": "All six exact archives independently restored; all literal raw fields and scoped source relation tuples exact. Twenty activities in independent construction specimen explicitly have blank WBS; they are retained and flagged, not given invented WBS. No engineering schedule approval, no complete semantic assessment; duplicate cross-project activity-code facts to qualify in fact stage."
+}

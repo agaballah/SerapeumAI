@@ -2,6 +2,9 @@
 import csv
 from typing import List, Dict, Any, Optional
 import io
+import math
+from collections import Counter, defaultdict
+from decimal import Decimal, InvalidOperation
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
 
@@ -20,7 +23,7 @@ class P6Extractor(BaseExtractor):
         
     @property
     def version(self) -> str:
-        return "1.1.0"
+        return "1.2.0"
         
     @property
     def supported_extensions(self) -> List[str]:
@@ -36,8 +39,6 @@ class P6Extractor(BaseExtractor):
                 
             raw_rows = []
             tables = self._parse_xer(content, raw_rows=raw_rows)
-            if not tables.get('PROJECT') or not tables.get('TASK'):
-                raise ValueError('XER project or activity records missing; no schedule accepted')
             
             # Keep every source row before the derived projection mutates task
             # fields or joins relationships. The original byte archive remains
@@ -50,42 +51,86 @@ class P6Extractor(BaseExtractor):
                     "provenance": {"table": raw["source_table"], "line": raw["source_line"]},
                 })
 
-            # Map XER tables to Staging Records
-            
-            # 1. Projects
-            if "PROJECT" in tables:
-                for row in tables["PROJECT"]:
-                    records.append({
-                        "type": "p6_project",
-                        "data": row,
-                        "provenance": {"table": "PROJECT"}
-                    })
-                    
-            # 2. WBS
-            if "PROJWBS" in tables:
-                 for row in tables["PROJWBS"]:
-                    records.append({
-                        "type": "p6_wbs",
-                        "data": row,
-                        "provenance": {"table": "PROJWBS"}
-                    })
+            # Raw evidence is independent of projection. A malformed or
+            # ambiguous required ID cannot cause the entire input to roll back.
+            source_lines = defaultdict(list)
+            for raw in raw_rows:
+                source_lines[raw["source_table"]].append(raw["source_line"])
+            holds = []
+            def hold(table, index, reason):
+                holds.append({"table": table, "source_line": source_lines[table][index], "reason": reason})
+            def qualified(table, id_key, extra_required=()):
+                rows = tables.get(table, [])
+                counts = Counter(row.get(id_key) for row in rows)
+                valid = []
+                for i, row in enumerate(rows):
+                    identity = row.get(id_key)
+                    if not identity or counts[identity] != 1 or any(not row.get(field) for field in extra_required):
+                        hold(table, i, "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY")
+                        continue
+                    valid.append(dict(row))
+                return valid
 
-            # 3. Tasks (Activities) & 4. Relationships (Logic Engine)
-            if "TASK" in tables:
-                task_map = {t.get("task_id"): t for t in tables["TASK"]}
-                
-                # Phase 1.3: Native Logic Engine Computation
-                # Map Predecessors / Successors from TASKPRED
-                if "TASKPRED" in tables:
-                    for rel in tables["TASKPRED"]:
-                        succ_id = rel.get("task_id")
-                        pred_id = rel.get("pred_task_id")
-                        if succ_id in task_map and pred_id in task_map:
-                            # Explicitly link IDs for the truth engine
-                            task_map[succ_id].setdefault("predecessor_ids", []).append(pred_id)
-                            task_map[pred_id].setdefault("successor_ids", []).append(succ_id)
+            projects = qualified("PROJECT", "proj_id")
+            project_ids = {r["proj_id"] for r in projects}
+            for row in projects:
+                records.append({"type": "p6_project", "data": row, "provenance": {"table": "PROJECT"}})
+            for row in qualified("PROJWBS", "wbs_id", ("proj_id",)):
+                records.append({"type": "p6_wbs", "data": row, "provenance": {"table": "PROJWBS"}})
 
-                for row in tables["TASK"]:
+            tasks = qualified("TASK", "task_id", ("proj_id",))
+            # A blank WBS is source evidence, not an invalid activity ID.
+            # Keep the normalized activity (empty projection sentinel only);
+            # do not insert a fictitious WBS parent.
+            eligible_ids = {r["task_id"] for r in tasks}
+            for i,row in enumerate(tables.get("TASK", [])):
+                if row.get("task_id") in eligible_ids and not row.get("wbs_id"):
+                    hold("TASK", i, "ACTIVITY_WBS_NOT_DECLARED")
+            task_map = {r["task_id"]: r for r in tasks}
+            relations = []
+            for i, raw in enumerate(tables.get("TASKPRED", [])):
+                row = dict(raw)
+                succ_id, pred_id = row.get("task_id"), row.get("pred_task_id")
+                succ, pred = task_map.get(succ_id), task_map.get(pred_id)
+                project_id = row.get("proj_id")
+                if not succ_id or not pred_id:
+                    hold("TASKPRED", i, "MISSING_RELATION_ENDPOINT"); continue
+                if not project_id:
+                    # TASKPRED project identity can be absent. Only derive it
+                    # from unambiguous local successor/predecessor source rows;
+                    # cross-project or incomplete linkage remains raw evidence.
+                    if not succ or not pred or succ["proj_id"] not in project_ids or pred["proj_id"] != succ["proj_id"]:
+                        hold("TASKPRED", i, "RELATION_PROJECT_ID_UNRESOLVED"); continue
+                    project_id = succ["proj_id"]
+                    row["projection_project_basis"] = "UNIQUE_SAME_PROJECT_TASK_ENDPOINTS"
+                elif succ and project_id != succ["proj_id"]:
+                    hold("TASKPRED", i, "RELATION_PROJECT_CONTRADICTS_SUCCESSOR"); continue
+                else:
+                    row["projection_project_basis"] = "EXPLICIT_SOURCE_PROJECT_ID"
+                row["projection_project_id"] = project_id
+                row["source_line"] = source_lines["TASKPRED"][i]
+                # Preserve the native XER lag in hours, or explicitly unknown.
+                a, b = row.get("lag_hr_cnt"), row.get("lag")
+                present = [v for v in (a,b) if v not in (None,"")]
+                try:
+                    values = [Decimal(str(v)) for v in present]
+                    if any(not v.is_finite() for v in values) or len(set(values)) > 1:
+                        raise InvalidOperation
+                    row["projection_lag"] = float(values[0]) if values else None
+                    if row["projection_lag"] is not None and not math.isfinite(row["projection_lag"]):
+                        raise InvalidOperation
+                except (InvalidOperation, ValueError, OverflowError):
+                    row["projection_lag"] = None
+                    hold("TASKPRED", i, "INVALID_OR_CONTRADICTORY_LAG")
+                if not present:
+                    hold("TASKPRED", i, "RELATION_LAG_NOT_DECLARED")
+                relations.append(row)
+                if succ and pred:
+                    succ.setdefault("predecessor_ids", []).append(pred_id)
+                    pred.setdefault("successor_ids", []).append(succ_id)
+
+            if tasks:
+                for row in tasks:
                     # Refine Float & Critical Path Logic
                     float_hr = row.get("total_float_hr_cnt")
                     is_critical = None
@@ -119,21 +164,20 @@ class P6Extractor(BaseExtractor):
                         }
                     })
 
-            # 5. Raw Relationships (for trace preservation)
-            if "TASKPRED" in tables:
-                for row in tables["TASKPRED"]:
-                    records.append({
-                        "type": "p6_relation",
-                        "data": row,
-                        "provenance": {"table": "TASKPRED"}
-                    })
-            
-            return ExtractionResult(records=records, diagnostics=diagnostics, success=True,
-                metadata={"raw_xer_row_count":len(raw_rows),
-                          "raw_xer_table_counts":{k:len(v) for k,v in tables.items()},
-                          "raw_xer_encoding":"latin-1",
-                          "calendar_status":"RAW_SOURCE_ONLY_NOT_INTERPRETED"})
-            
+            # Project only qualified relationships; raw TASKPRED rows are
+            # still retained regardless of projection disposition.
+            for row in relations:
+                records.append({"type":"p6_relation", "data":row,
+                    "provenance":{"table":"TASKPRED","line":row["source_line"],
+                                  "project_basis":row["projection_project_basis"]}})
+            metadata={"raw_xer_row_count":len(raw_rows),
+                      "raw_xer_table_counts":{k:len(v) for k,v in tables.items()},
+                      "raw_xer_encoding":"latin-1",
+                      "calendar_status":"RAW_SOURCE_ONLY_NOT_INTERPRETED",
+                      "projection_holds":holds}
+            if holds or not projects or not tasks:
+                metadata.update(partial=True,coverage_holds=["Some XER source rows lack unambiguous projection data; exact raw rows retained."])
+            return ExtractionResult(records=records, diagnostics=diagnostics, success=True, metadata=metadata)            
         except Exception as e:
             logger.error(f"P6 Extraction failed: {e}")
             return ExtractionResult(success=False, diagnostics=[str(e)])
