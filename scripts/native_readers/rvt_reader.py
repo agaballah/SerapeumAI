@@ -40,6 +40,7 @@ def main():
             source_metadata["family_catalogue"]=capture_family_catalogue(f.read_stream("PartAtom"))
     except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
         source_metadata["family_catalogue_hold"]=str(exc)[:200]
+    saved=[]
     if hasattr(f,"saved_elements"):
         try:
             with warnings.catch_warnings(record=True) as saved_warnings:
@@ -51,13 +52,14 @@ def main():
             if saved_warnings or inventory["saved_only_count"] or inventory["declared_only_count"] or inventory["unique_id_suffix_matches"]!=inventory["row_count"]:
                 source_metadata["saved_element_inventory_hold"]="Native saved identity coverage or reader warnings require review"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+            saved=[]
             source_metadata["saved_element_inventory_hold"]=str(exc)[:200]
     if compound_supported:
         try:
-            compound=capture_compound_layers(f,elements[:50000],provenance.get("elements",{}),f.declared_element_ids())
+            compound=capture_compound_layers(f,elements[:50000],provenance.get("elements",{}),f.declared_element_ids(),saved)
             if compound is not None:
                 source_metadata["compound_layer_inventory"]=compound
-                if compound["recovered_wall_links"]!=compound["eligible_walls"] or compound["type_holds"]:
+                if compound["recovered_host_links"]!=compound["eligible_hosts"] or compound["type_holds"] or compound["stream_holds"] or compound["category_holds"]:
                     source_metadata["compound_layer_hold"]="Some native compound wall types/links remain unqualified"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
             source_metadata["compound_layer_hold"]=str(exc)[:200]

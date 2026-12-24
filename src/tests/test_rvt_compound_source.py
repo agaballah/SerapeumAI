@@ -45,3 +45,23 @@ def test_native_type_links_require_confirmation_and_matching_count():
     assert [v["element_id"] for v in x["links"]]==[1,2]
     assert [v["link_evidence"] for v in x["links"]]==["READER_VALUE_SOURCE","CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT"]
     assert x["types"][0]["use"]=="NATIVE_COMPOUND_LAYER_REVIEW_ONLY"
+
+def test_category_discovery_and_copy_conflict_no_guess():
+    from scripts.native_readers.rvt_compound_source import CATEGORY_FRAME,discover_type_and_category_frames
+    cat=-2000011
+    frame_bytes=struct.pack("<q",cat)+CATEGORY_FRAME+struct.pack("<Q",7)
+    raw=gzip.compress(frame_bytes[:17])+gzip.compress(frame_bytes[17:]+fixture())
+    wins,rows,receipt=discover_type_and_category_frames(raw,{42},{cat})
+    assert rows[0]["bytes_hex"]==frame_bytes.hex() and rows[0]["material_id_raw"]==7
+    assert list(wins)==[36]
+    class Reader:
+        version=2024
+        def stream_names(self):return ["Partitions/1","Partitions/2"]
+        def read_stream(self,stream):
+            return gzip.compress(fixture()+frame_bytes if stream.endswith("1") else struct.pack("<q",cat)+CATEGORY_FRAME+struct.pack("<Q",U64_MAX))
+    wall={"id":1,"class_name":"Wall","fields":[{"name":"m_builtinCategory","value":cat},{"name":"m_type_id","id":42},{"name":"m_wall_layers","len":2},{"name":"m_wall_type_confirmed","value":True}]}
+    x=capture_compound_layers(Reader(),[wall,{"id":7,"class_name":"Material","typed":{"name":"Glass"}}],{},[1,7,42],[{"id":42,"class_name":"BasicWallType"}])
+    assert x["recovered_wall_links"]==1
+    assert x["categories"][0]["status"]=="UNRESOLVED"
+    assert x["links"][0]["category_material"] is None
+    assert len(x["categories"][0]["source_copies"])==2

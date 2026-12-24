@@ -27,16 +27,10 @@ def _digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def capture_windows(raw,offsets):
-    """CRC-checked windows in concatenated native member coordinates.
-
-    Do not retain entire inflated partition (real source expands 378 MB).
-    Any unsupported or missing checksum holds this partition's observations.
-    """
-    if len(raw)>MAX_PARTITION_STORED or len(offsets)>MAX_TYPES or any(type(x) is not int or not 0<=x<MAX_PARTITION_INFLATED for x in offsets):
-        raise ValueError("Compound partition budget/offset hold")
+def _verified_members(raw):
+    if len(raw)>MAX_PARTITION_STORED:
+        raise ValueError("Compound partition stored budget exceeded")
     framed=b"".join(raw[i:i+64896] for i in range(0,len(raw),65249))
-    offsets=sorted(set(offsets)); windows={x:bytearray() for x in offsets}
     cursor=total=members=0
     while (at:=framed.find(b"\x1f\x8b\x08",cursor))>=0:
         if at+10>len(framed) or framed[at+3]&0xe0:
@@ -62,14 +56,70 @@ def capture_windows(raw,offsets):
         if end+8>len(framed) or struct.unpack_from("<II",framed,end)!=(zlib.crc32(member),len(member)&0xffffffff):
             raise ValueError("Compound gzip source CRC/size hold")
         cursor=end+8
-        for x in offsets[bisect.bisect_right(offsets,total-WINDOW):bisect.bisect_left(offsets,total+len(member))]:
-            lo=max(x,total);hi=min(x+WINDOW,total+len(member))
-            if lo<hi:windows[x].extend(member[lo-total:hi-total])
+        yield total,member
         members+=1;total+=len(member)
+    if not members:raise ValueError("Compound source has no verified members")
+
+
+def capture_windows(raw,offsets):
+    """CRC-checked windows in concatenated native member coordinates."""
+    if len(offsets)>MAX_TYPES or any(type(x) is not int or not 0<=x<MAX_PARTITION_INFLATED for x in offsets):
+        raise ValueError("Compound partition budget/offset hold")
+    offsets=sorted(set(offsets));windows={x:bytearray() for x in offsets}
+    total=members=0
+    for base,member in _verified_members(raw):
+        for x in offsets[bisect.bisect_right(offsets,base-WINDOW):bisect.bisect_left(offsets,base+len(member))]:
+            lo=max(x,base);hi=min(x+WINDOW,base+len(member))
+            if lo<hi:windows[x].extend(member[lo-base:hi-base])
+        members+=1;total=base+len(member)
     if not members or any(len(b)<18 for b in windows.values()):
         raise ValueError("Compound source frame not located")
     return windows,{"stored_stream_sha256":_digest(raw),"stored_stream_bytes":len(raw),
                     "inflated_bytes":total,"crc_verified_members":members}
+
+
+CATEGORY_FRAME=b"\xff"*8+b"\x01\x00\x00\x00"+b"\xff"*8
+MAX_DISCOVERY_COPIES=4096
+
+def discover_type_and_category_frames(raw,wanted_types,categories):
+    """Discover exact type and object-style frames in CRC-verified members.
+
+    Preserve every candidate copy, including unset category values. Match
+    across member boundaries; retain only small windows and the category spans.
+    """
+    if len(wanted_types)>MAX_TYPES or len(categories)>16:raise ValueError("Native discovery budget")
+    patterns={struct.pack("<q",cat)+CATEGORY_FRAME:cat for cat in categories}
+    windows={};category_hits={};active=[];tail=b"";total=members=0
+    for base,member in _verified_members(raw):
+        for off in active:
+            buf=windows[off][1]
+            buf.extend(member[:WINDOW-len(buf)])
+        active=[off for off in active if len(windows[off][1])<WINDOW]
+        chunk=tail+member;base0=base-len(tail)
+        pos=0
+        while wanted_types and (hit:=chunk.find(HEADER,pos))>=0:
+            pos=hit+len(HEADER)
+            if hit+18>len(chunk):continue
+            t=struct.unpack_from("<Q",chunk,hit+10)[0];off=base0+hit
+            if t not in wanted_types or off in windows:continue
+            if len(windows)>=MAX_DISCOVERY_COPIES:raise ValueError("Native type copy budget exceeded")
+            windows[off]=(t,bytearray(chunk[hit:hit+WINDOW]))
+            if len(windows[off][1])<WINDOW:active.append(off)
+        for pattern,cat in patterns.items():
+            pos=0
+            while (hit:=chunk.find(pattern,pos))>=0:
+                pos=hit+len(pattern)
+                if hit+36>len(chunk):continue
+                offset=base0+hit
+                key=(cat,offset)
+                if key in category_hits:continue
+                if len(category_hits)>=MAX_DISCOVERY_COPIES:raise ValueError("Native category copy budget exceeded")
+                span=bytes(chunk[hit:hit+36])
+                category_hits[key]={"category_id":cat,"inflated_offset":offset,"material_id_raw":struct.unpack_from("<Q",span,28)[0],"bytes_hex":span.hex(),"source_span_sha256":_digest(span)}
+        tail=bytes(chunk[-35:])
+        total=base+len(member);members+=1
+    return windows,list(category_hits.values()),{"stored_stream_sha256":_digest(raw),"stored_stream_bytes":len(raw),
+                                                "inflated_bytes":total,"crc_verified_members":members}
 
 
 def _framing(data,at):
@@ -116,50 +166,113 @@ def parse_type(window,type_id,offset,materials,declared):
     return candidates[0]
 
 
-def capture_compound_layers(reader,elements,provenance,declared_ids):
+def capture_compound_layers(reader,elements,provenance,declared_ids,saved_rows=None):
     if reader.version!=2024:return None
     declared=set(declared_ids)
     mats={e["id"]:e["typed"].get("name") for e in elements if e.get("class_name")=="Material" and isinstance(e.get("typed"),dict)}
+    saved_class={row["id"]:row["class_name"] for row in (saved_rows or [])}
     elig={}
     for e in elements:
-        if e.get("class_name")!="Wall":continue
+        cls=e.get("class_name")
+        if cls not in ("Wall","Floor"):continue
         fields={v["name"]:v for v in e.get("fields",[]) if isinstance(v,dict) and "name" in v}
         t=fields.get("m_type_id",{}).get("id")
-        n=fields.get("m_wall_layers",{}).get("len")
-        if type(t) is int and t in declared and type(n) is int and 1<=n<=32 and fields.get("m_wall_type_confirmed",{}).get("value") is True:
-            elig[e["id"]]=(t,n)
+        category=fields.get("m_builtinCategory",{}).get("value")
+        if cls=="Wall":
+            n=fields.get("m_wall_layers",{}).get("len")
+            confirmed=fields.get("m_wall_type_confirmed",{}).get("value") is True
+            # Historical provenance-backed wall lane is unchanged.
+        else:
+            n=fields.get("m_slab_layers",{}).get("len")
+            confirmed=(saved_class.get(t)=="FloorAttributes" and category==-2000032
+                       and fields.get("m_slab_type_layer_count",{}).get("value")==n)
+        if type(t) is int and t in declared and type(n) is int and 1<=n<=32 and confirmed:
+            elig[e["id"]]=(t,n,cls,category,fields.get("m_slab_type_thickness",{}).get("value"))
     direct={};type_sources=collections.defaultdict(set)
-    for id_,(t,n) in elig.items():
-        for s in provenance.get(str(id_),{}).get("value_sources",[]):
-            if s.get("reader")!="wall_type_layers" or s.get("rule") not in ("agreeing","current"):continue
-            parts=s.get("parts",[])
+    for id_,(t,n,cls,category,thickness) in elig.items():
+        for source in provenance.get(str(id_),{}).get("value_sources",[]):
+            if source.get("reader")!="wall_type_layers" or source.get("rule") not in ("agreeing","current"):continue
+            parts=source.get("parts",[])
             if len(parts)!=1:continue
             part=parts[0];stream=part.get("stream");off=part.get("offset")
             if part.get("element_id")==t and isinstance(stream,str) and stream.startswith("Partitions/") and stream[11:].isdigit() and type(off) is int:
                 type_sources[t].add((stream,off));direct[id_]=(stream,off)
-    by_stream=collections.defaultdict(list);holds={}
-    for t,sources in type_sources.items():
-        if len(sources)!=1:holds[str(t)]="Conflicting native type source locations";continue
-        stream,off=next(iter(sources));by_stream[stream].append((t,off))
-    types={};receipts={}
-    for stream,pairs in by_stream.items():
+    # Discover exact missing type frames and category object-style assignments.
+    # All partitions must be CRC-verified before selecting an unprovenanced copy
+    # or a category assignment; never infer from IFC or an unset category value.
+    wanted={v[0] for v in elig.values()}
+    category_ids={v[3] for v in elig.values() if v[3] in (-2000011,-2000032)}
+    copies=collections.defaultdict(list);unread_copies=collections.defaultdict(int)
+    category_copies=collections.defaultdict(list);receipts={};stream_holds={}
+    streams=sorted(x for x in reader.stream_names() if x.startswith("Partitions/") and x[11:].isdigit()) if hasattr(reader,"stream_names") else sorted({s for v in type_sources.values() for s,_ in v})
+    total_stored=0;total_inflated=0
+    for stream in streams:
         try:
-            windows,receipt=capture_windows(reader.read_stream(stream),[x[1] for x in pairs])
-            receipts[stream]=receipt
-            for t,off in pairs:
+            raw=reader.read_stream(stream);total_stored+=len(raw)
+            if total_stored>256*1024*1024:raise ValueError("Aggregate partition source budget exceeded")
+            windows,categories,receipt=discover_type_and_category_frames(raw,wanted,category_ids)
+            receipts[stream]=receipt;total_inflated+=receipt["inflated_bytes"]
+            if total_inflated>1024*1024*1024:raise ValueError("Aggregate partition inflated budget exceeded")
+            for off,(t,window) in windows.items():
                 try:
-                    obj=parse_type(windows[off],t,off,mats,declared)
-                    types[t]={"use":REVIEW,"stream":stream,**obj,**receipt}
-                except (ValueError,struct.error) as exc:holds[str(t)]=str(exc)
+                    obj=parse_type(window,t,off,mats,declared)
+                    copies[t].append({"use":REVIEW,"stream":stream,**obj,**receipt})
+                except (ValueError,struct.error):
+                    unread_copies[t]+=1
+            for row in categories:
+                category_copies[row["category_id"]].append({"use":"NATIVE_CATEGORY_MATERIAL_REVIEW_ONLY","stream":stream,**row,**receipt})
         except (ValueError,TypeError,RuntimeError,OverflowError,struct.error,zlib.error) as exc:
-            for t,_ in pairs:holds[str(t)]=str(exc)[:150]
+            stream_holds[stream]=str(exc)[:150]
+    types={};holds={}
+    for t in wanted:
+        found=copies[t];sources=type_sources.get(t,set())
+        if len(sources)==1:
+            selected=[x for x in found if (x["stream"],x["source_type_header_offset"])==next(iter(sources))]
+            if len(selected)==1:
+                types[t]={**selected[0],"selection":"READER_SELECTED_SOURCE"}
+                continue
+            holds[str(t)]="Reader-selected native type source not recovered";continue
+        elif len(sources)>1:
+            holds[str(t)]="Conflicting native type source locations";continue
+        if not found or stream_holds or unread_copies[t]:
+            holds[str(t)]="Native type source absent, unread or incomplete";continue
+        def signature(x):
+            return [(r["width_feet"],r["material_element_id"],r["deck_profile_element_id"],r["function_code"]) for r in x["rows"]]
+        if any(signature(x)!=signature(found[0]) for x in found[1:]):
+            holds[str(t)]="Native type copies disagree; current copy not proven";continue
+        types[t]={**found[0],"selection":"ALL_DISCOVERED_TYPE_COPIES_AGREE","agreeing_copy_count":len(found),
+                  "agreeing_copy_sources":[{"stream":x["stream"],"source_type_header_offset":x["source_type_header_offset"],"source_span_sha256":x["source_span_sha256"]} for x in found]}
+    category_records=[];category_matches={};category_holds={}
+    for cat in category_ids:
+        rows=category_copies[cat]
+        values={x["material_id_raw"] for x in rows}
+        status="UNRESOLVED"
+        if not stream_holds and rows and len(values)==1:
+            val=next(iter(values))
+            if val in mats and mats[val]:
+                status="NATIVE_CATEGORY_MATERIAL_ID"
+                category_matches[cat]={"material_id":val,"material_name_reader_observation":mats[val],
+                                      "source_span_sha256":rows[0]["source_span_sha256"]}
+            elif val in (0,U64_MAX):
+                status="SOURCE_CATEGORY_UNSET"
+        if status!="NATIVE_CATEGORY_MATERIAL_ID":category_holds[str(cat)]=status
+        category_records.append({"use":"NATIVE_CATEGORY_MATERIAL_REVIEW_ONLY","category_id":cat,"status":status,
+                                 "copy_count":len(rows),"source_copies":rows,"resolved_material":category_matches.get(cat)})
     links=[]
-    for id_,(t,n) in elig.items():
+    for id_,(t,n,cls,category,thickness) in elig.items():
         obj=types.get(t)
         if obj is None or len(obj["rows"])!=n:continue
-        links.append({"use":REVIEW,"element_id":id_,"type_id":t,"layer_count":n,
+        if cls=="Floor" and (not isinstance(thickness,(float,int)) or not math.isfinite(thickness) or abs(sum(r["width_feet"] for r in obj["rows"])-thickness)>1e-5):continue
+        if obj["selection"]!="READER_SELECTED_SOURCE":
+            expected_class="BasicWallType" if cls=="Wall" else "FloorAttributes"
+            if saved_class.get(t)!=expected_class:continue
+        cat=category_matches.get(category) if any(r["material_element_id"] is None for r in obj["rows"]) else None
+        links.append({"use":REVIEW,"element_id":id_,"type_id":t,"layer_count":n,"host_class":cls,"category_id":category,
+                      "category_material":cat,
                       "link_evidence":"READER_VALUE_SOURCE" if direct.get(id_)==(obj["stream"],obj["source_type_header_offset"]) else "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT",
                       "stream":obj["stream"],"source_span_sha256":obj["source_span_sha256"]})
-    return {"use":REVIEW,"eligible_walls":len(elig),"source_types":len(type_sources),"recovered_types":len(types),
-            "recovered_wall_links":len(links),"type_holds":holds,"stream_receipts":receipts,
-            "types":list(types.values()),"links":links}
+    wall_count=sum(v[2]=="Wall" for v in elig.values())
+    return {"use":REVIEW,"eligible_walls":wall_count,"source_types":len(type_sources),"recovered_types":len(types),
+            "recovered_wall_links":sum(x["host_class"]=="Wall" for x in links),"eligible_hosts":len(elig),"recovered_host_links":len(links),
+            "type_holds":holds,"stream_holds":stream_holds,"stream_receipts":receipts,"category_holds":category_holds,
+            "category_record_count":len(category_records),"types":list(types.values()),"links":links,"categories":category_records}

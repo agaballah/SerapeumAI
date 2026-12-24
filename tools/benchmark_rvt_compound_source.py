@@ -37,14 +37,26 @@ def audit(work,oracle_path):
     if not summary:
         return {"status":"NO_COMPOUND_INVENTORY","operation":op,"source_sha256":sha(original)}
     summary,=summary
-    assert len(types)==summary["recovered_types"] and len(links)==summary["recovered_wall_links"]
+    assert len(types)==summary["recovered_types"] and len(links)==summary.get("recovered_host_links",summary["recovered_wall_links"])
     by_stream=collections.defaultdict(list)
     for t in types.values():by_stream[t["stream"]].append(t)
-    checked=0
+    cats={r["category_id"]:r for k,r in rec if k=="rvt_native_compound_layer_category"}
+    cat_by_stream=collections.defaultdict(list)
+    for cat in cats.values():
+        for row in cat["source_copies"]:cat_by_stream[row["stream"]].append(row)
+    checked=checked_categories=0
     with olefile.OleFileIO(str(original)) as f:
-        for stream,rows in by_stream.items():
+        for stream in set(by_stream)|set(cat_by_stream):
+            rows=by_stream[stream];category_rows=cat_by_stream[stream]
             raw=f.openstream(stream).read()
-            windows,receipt=capture_windows(raw,[t["source_type_header_offset"] for t in rows])
+            windows,receipt=capture_windows(raw,[t["source_type_header_offset"] for t in rows]+[r["inflated_offset"] for r in category_rows])
+            for row in category_rows:
+                span=windows[row["inflated_offset"]][:36]
+                assert span.hex()==row["bytes_hex"] and hashlib.sha256(span).hexdigest()==row["source_span_sha256"]
+                assert struct.unpack_from("<q",span)[0]==row["category_id"]
+                assert struct.unpack_from("<Q",span,28)[0]==row["material_id_raw"]
+                assert receipt["stored_stream_sha256"]==row["stored_stream_sha256"]
+                checked_categories+=1
             for t in rows:
                 offset=t["source_type_header_offset"];w=windows[offset]
                 assert struct.unpack_from("<Q",w,10)[0]==t["type_id"]
@@ -64,11 +76,18 @@ def audit(work,oracle_path):
     records=[r for _,r in rec if "id" in r and "class_name" in r]
     native=material_names(records)
     ids=set(oracle["elements"]); baseline=material_metric(ids,oracle["elements"],native)
-    lanes=collections.defaultdict(set);by_category_count=0
+    lanes=collections.defaultdict(set);by_category_count=resolved_category_count=0
     for link in links:
         t=types[link["type_id"]];assert link["source_span_sha256"]==t["source_span_sha256"]
         for row in t["rows"]:
-            if row["material_element_id"] is None:by_category_count+=1
+            if row["material_element_id"] is None:
+                cat=link.get("category_material")
+                if cat:
+                    assert cats[link["category_id"]]["resolved_material"]==cat
+                    assert cats[link["category_id"]]["status"]=="NATIVE_CATEGORY_MATERIAL_ID"
+                    resolved_category_count+=1
+                    if row["width_feet"]>0:lanes[str(link["element_id"])].add(cat["material_name_reader_observation"])
+                else:by_category_count+=1
             # Publisher layer comparison excludes widthless membranes and unknown category assignment.
             if row["material_name_reader_observation"] is not None and row["width_feet"]>0:
                 lanes[str(link["element_id"])].add(row["material_name_reader_observation"])
@@ -77,7 +96,7 @@ def audit(work,oracle_path):
     for id_,vals in lanes.items():native[id_].update(vals)
     combined=material_metric(ids,oracle["elements"],native)
     return {"status":"REVIEW_ONLY","operation":op,"source_sha256":sha(original),"oracle_sha256":sha(oracle_path),
-            "summary":summary,"byte_verified_source_layers":checked,"linked_by_category_unresolved":by_category_count,
+            "summary":summary,"byte_verified_source_layers":checked,"linked_by_category_unresolved":by_category_count,"linked_by_category_resolved":resolved_category_count,"byte_verified_category_source_frames":checked_categories,
             "restored_native_records_identical":True,"link_evidence_counts":dict(collections.Counter(r["link_evidence"] for r in links)),
             "independent_named_layer_pairs":layer_metric,"native_baseline":baseline,"native_explicit_plus_compound":combined,
             "layers_named_comparable_element_count":len(comparable),"no_quantity_authority":True}

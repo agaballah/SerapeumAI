@@ -190,12 +190,14 @@ class NativeReaderExtractor(BaseExtractor):
                         if isinstance(compound,dict):
                             types=compound.pop("types")
                             links=compound.pop("links")
-                            if (len(types)!=compound.get("recovered_types") or len(links)!=compound.get("recovered_wall_links")):
+                            cats=compound.pop("categories",[])
+                            if (len(types)!=compound.get("recovered_types") or len(links)!=compound.get("recovered_host_links",compound.get("recovered_wall_links")) or len(cats)!=compound.get("category_record_count",0)):
                                 raise ValueError("Native compound layer counts mismatch")
-                            if len(data)+1+len(types)+len(links)<=MAX_RECORDS:
+                            if len(data)+1+len(types)+len(links)+len(cats)<=MAX_RECORDS:
                                 data.append(("compound-layer-inventory","rvt_native_compound_layer_summary",compound))
                                 data.extend((f"compound-type:{row['type_id']}","rvt_native_compound_layer_type",row) for row in types)
                                 data.extend((f"compound-element:{row['element_id']}","rvt_native_compound_layer_link",row) for row in links)
+                                data.extend((f"compound-category:{row['category_id']}","rvt_native_compound_layer_category",row) for row in cats)
                                 decoded["compound_layer_inventory_summary"]=compound
                             else:decoded["compound_layer_hold"]="Raw record budget exceeded"
                         if isinstance(family,dict) and len(data)<MAX_RECORDS:

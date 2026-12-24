@@ -1,0 +1,375 @@
+{
+  "checkpoint": "EV235",
+  "status": "OPEN",
+  "scope": "Native Revit 2024 wall/floor host compound source and explicit object-style category material. No derivative IFC is used as native evidence. Both actual files are known to upstream, independent publisher IFC, not blind holdouts. Reader 0.31 candidate only, production package pin unchanged.",
+  "root_cause": "Value-source provenance did not expose all type IDs, and material sentinel represented category assignment. Discover exact framed source type IDs across all CRC-verified partition members; use reader-selected copy when provided; otherwise require all discovered copies agree, saved type class, confirmed wall or explicit floor layer count and summed thickness. Preserve original category sentinel and separate source object-style frame; reject conflicting, absent or unset assignments.",
+  "core": {
+    "status": "REVIEW_ONLY",
+    "operation": {
+      "file": "2024_Core_Interior.rvt",
+      "extension": ".rvt",
+      "expected_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+      "benchmark_accuracy": null,
+      "extractor": "native-rvt-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 2125,
+      "persisted_counts": {
+        "native_reader_records": 2125
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "a94447b8cc4f315e7d991f28fd2e5b309d18e0aa2dcf6eeda554171d0e640830",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+          "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+          "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+          "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 12.65
+    },
+    "source_sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+    "oracle_sha256": "2ca54c65c4d375a2c3913777c61c4f36366ee7e3a249be46c1669e428cb1cc2d",
+    "summary": {
+      "use": "NATIVE_COMPOUND_LAYER_REVIEW_ONLY",
+      "eligible_walls": 360,
+      "source_types": 1,
+      "recovered_types": 8,
+      "recovered_wall_links": 360,
+      "eligible_hosts": 459,
+      "recovered_host_links": 459,
+      "type_holds": {},
+      "stream_holds": {},
+      "stream_receipts": {
+        "Partitions/46": {
+          "stored_stream_sha256": "d844102ce8e1b7fcefb9b42abed9cbf03e0b95a12b878aea35fe5150a2c59027",
+          "stored_stream_bytes": 17072209,
+          "inflated_bytes": 98772093,
+          "crc_verified_members": 935
+        },
+        "Partitions/48": {
+          "stored_stream_sha256": "01d09acc77a5e7eadc58626f124bea5ae1c52ee834e37c73ad3e3ca5a273379a",
+          "stored_stream_bytes": 2388625,
+          "inflated_bytes": 17142729,
+          "crc_verified_members": 139
+        },
+        "Partitions/51": {
+          "stored_stream_sha256": "3bda148787625a831c90fc78f90c0e3f59ab1289e4d552eaea64a7d89065ae9a",
+          "stored_stream_bytes": 598771,
+          "inflated_bytes": 3315208,
+          "crc_verified_members": 28
+        },
+        "Partitions/53": {
+          "stored_stream_sha256": "1a06b17704c6a0eec6c87557e8084078fb801a3824a158ba6fa1c51efa3aa0ad",
+          "stored_stream_bytes": 5692783,
+          "inflated_bytes": 32170195,
+          "crc_verified_members": 251
+        },
+        "Partitions/55": {
+          "stored_stream_sha256": "4bc62554fc36f4fc6f012d47cae949c751b3ced7dee23e8b1c163c2f8fedc269",
+          "stored_stream_bytes": 2695935,
+          "inflated_bytes": 13074355,
+          "crc_verified_members": 103
+        },
+        "Partitions/59": {
+          "stored_stream_sha256": "8712d3a506cd378aa4716f6a8b1ee3fe01f37fe8ac174b1263328f8968741a76",
+          "stored_stream_bytes": 1598473,
+          "inflated_bytes": 9239919,
+          "crc_verified_members": 76
+        },
+        "Partitions/61": {
+          "stored_stream_sha256": "bb4e2fdee0fece71548ebffaf777481ac1158ead3c50215568572f3b97626210",
+          "stored_stream_bytes": 2809648,
+          "inflated_bytes": 13440880,
+          "crc_verified_members": 106
+        },
+        "Partitions/65": {
+          "stored_stream_sha256": "7643df2e42202ac95f345b5edaf9628477ad670dac54bda44bfb4b5d37d4ba95",
+          "stored_stream_bytes": 94163,
+          "inflated_bytes": 443218,
+          "crc_verified_members": 6
+        }
+      },
+      "category_holds": {
+        "-2000032": "SOURCE_CATEGORY_UNSET"
+      },
+      "category_record_count": 2
+    },
+    "byte_verified_source_layers": 9,
+    "linked_by_category_unresolved": 12,
+    "linked_by_category_resolved": 356,
+    "byte_verified_category_source_frames": 2,
+    "restored_native_records_identical": true,
+    "link_evidence_counts": {
+      "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT": 451,
+      "READER_VALUE_SOURCE": 8
+    },
+    "independent_named_layer_pairs": {
+      "expected": 428,
+      "emitted": 428,
+      "correct": 428,
+      "missing": 0,
+      "unexpected": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 0,
+      "unnamed_emitted_hold": 0,
+      "unnamed_literal_matches": 0,
+      "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {},
+      "unexpected_name_counts": {}
+    },
+    "native_baseline": {
+      "expected": 860,
+      "emitted": 431,
+      "correct": 431,
+      "missing": 429,
+      "unexpected": 0,
+      "recall_pct": 50.116279069767444,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 119,
+      "unnamed_emitted_hold": 107,
+      "unnamed_literal_matches": 107,
+      "missing_pairs_sha256": "b254f8dfbb0f831e0f9d9a8d8fdb0d2d534bf363515bf7240279a210b346b4f6",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "Default Wall": 356,
+        "Concrete": 71,
+        "Polyvinyl Chloride, Rigid": 1,
+        "Under Slab Fill": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "native_explicit_plus_compound": {
+      "expected": 860,
+      "emitted": 859,
+      "correct": 859,
+      "missing": 1,
+      "unexpected": 0,
+      "recall_pct": 99.88372093023256,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 119,
+      "unnamed_emitted_hold": 107,
+      "unnamed_literal_matches": 107,
+      "missing_pairs_sha256": "d856398aecca5e0b9b0093712f759d2e85c7768c09a03775f0c8c32a84f6cd02",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {
+        "Under Slab Fill": 1
+      },
+      "unexpected_name_counts": {}
+    },
+    "layers_named_comparable_element_count": 427,
+    "no_quantity_authority": true
+  },
+  "nordic": {
+    "status": "REVIEW_ONLY",
+    "operation": {
+      "file": "ARK_NordicLCA_Office_Concrete_As-Built.rvt",
+      "extension": ".rvt",
+      "expected_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+      "benchmark_accuracy": null,
+      "extractor": "native-rvt-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 15621,
+      "persisted_counts": {
+        "native_reader_records": 15621
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "7f73834a1dd3a6362e720f9a7cd4dad97610b868400027fa0b2c8e78eee502e1",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+          "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+          "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+          "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 65.48
+    },
+    "source_sha256": "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
+    "oracle_sha256": "478e67563c741873f453c1243919532cc94e1817b09b582a67a85002c106d7b6",
+    "summary": {
+      "use": "NATIVE_COMPOUND_LAYER_REVIEW_ONLY",
+      "eligible_walls": 628,
+      "source_types": 21,
+      "recovered_types": 34,
+      "recovered_wall_links": 628,
+      "eligible_hosts": 651,
+      "recovered_host_links": 651,
+      "type_holds": {},
+      "stream_holds": {},
+      "stream_receipts": {
+        "Partitions/425": {
+          "stored_stream_sha256": "de442f2689c04032faa316299c28f3fc7006f583786a78be464116fb59e96079",
+          "stored_stream_bytes": 62040540,
+          "inflated_bytes": 378004704,
+          "crc_verified_members": 3635
+        },
+        "Partitions/426": {
+          "stored_stream_sha256": "9d8d7694d5e45ce1c049c330e2de9c2c7ce493566ac8bcb93ba24704bd6e330d",
+          "stored_stream_bytes": 919,
+          "inflated_bytes": 1646,
+          "crc_verified_members": 3
+        }
+      },
+      "category_holds": {
+        "-2000032": "UNRESOLVED",
+        "-2000011": "UNRESOLVED"
+      },
+      "category_record_count": 2
+    },
+    "byte_verified_source_layers": 79,
+    "linked_by_category_unresolved": 26,
+    "linked_by_category_resolved": 0,
+    "byte_verified_category_source_frames": 0,
+    "restored_native_records_identical": true,
+    "link_evidence_counts": {
+      "READER_VALUE_SOURCE": 410,
+      "CONFIRMED_NATIVE_TYPE_ID_AND_LAYER_COUNT": 241
+    },
+    "independent_named_layer_pairs": {
+      "expected": 1063,
+      "emitted": 1063,
+      "correct": 1063,
+      "missing": 0,
+      "unexpected": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "unnamed_expected_hold": 26,
+      "unnamed_emitted_hold": 0,
+      "unnamed_literal_matches": 0,
+      "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "missing_name_counts": {},
+      "unexpected_name_counts": {}
+    },
+    "native_baseline": {
+      "expected": 12761,
+      "emitted": 11887,
+      "correct": 11658,
+      "missing": 1103,
+      "unexpected": 229,
+      "recall_pct": 91.3564767651438,
+      "precision_pct": 98.07352570034492,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 22,
+      "unnamed_literal_matches": 22,
+      "missing_pairs_sha256": "188bb16b8b744859b1eae1971afee697081a3ca29e84d3972b6c02601f820796",
+      "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+      "missing_name_counts": {
+        "M21.30 Paikallavalubetonit": 45,
+        "M26.10 Kipsilevyt, määrittelemätön": 260,
+        "M21.71 Runkobetonielementit": 307,
+        "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 247,
+        "Luonnosmateriaali - perustukset": 12,
+        "Luonnosmateriaali - vesikatteet": 4,
+        "M24.10 Sahatavara, koolaus / Ilmaväli": 18,
+        "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+        "M24.20 Höylätavara, vaakalauta": 4,
+        "Tuuletusväli": 27,
+        "M22.13 Terästuotteet, poimulevy": 2,
+        "M27.1110 Pehmeät mineraalipohjaiset eristeet": 45,
+        "M27.1400 Muovieristeet, EPS": 8,
+        "M22.13 Terästuotteet, julkisivulevyt corten-teräs": 20,
+        "M27.3200 Tuulensuojalevy, mineraalivilla": 37,
+        "M41.100 Keraamiset laatat, julkisivulaatat": 21,
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 5,
+        "M27.1000 Lämmöneristeet, määrittelemätön": 11,
+        "M27.2200 Askelääneneristyslevyt": 6,
+        "M23.210 Kevytsoraharkot": 2,
+        "Bitumihuopa": 2,
+        "Luonnosmateriaali - väliseinät": 11,
+        "M15.31 Betonilaatat": 1,
+        "Maksaruoho": 1,
+        "M12.7 Salaojamatto": 1,
+        "M27.1121 Paloeristeet, mineraalipohjaiset": 1,
+        "M13.310 Multa": 1,
+        "M26.22 Vanerit": 1,
+        "Kevytsora": 1,
+        "M26.21 Lastulevyt": 1
+      },
+      "unexpected_name_counts": {
+        "Puu - havupuu, höylätty": 152,
+        "Metalli - teräs": 69,
+        "M22.10 Terästuotteet, määrittelemätön": 8
+      }
+    },
+    "native_explicit_plus_compound": {
+      "expected": 12761,
+      "emitted": 12950,
+      "correct": 12721,
+      "missing": 40,
+      "unexpected": 229,
+      "recall_pct": 99.68654494161899,
+      "precision_pct": 98.23166023166023,
+      "unnamed_expected_hold": 48,
+      "unnamed_emitted_hold": 22,
+      "unnamed_literal_matches": 22,
+      "missing_pairs_sha256": "99295dac59a5913695f981a04da2115febcd4c1593de4d3fc579d365374438b3",
+      "unexpected_pairs_sha256": "13d02ba5d9ce0e1c104d86c6623080d79599da9263ac68803b433b0254bf6fde",
+      "missing_name_counts": {
+        "M27.1000 Lämmöneristeet, määrittelemätön": 3,
+        "M13.310 Multa": 1,
+        "M21.30 Paikallavalubetonit": 9,
+        "M27.1400 Muovieristeet, EPS": 4,
+        "M26.21 Lastulevyt": 1,
+        "M21.71 Runkobetonielementit": 4,
+        "Luonnosmateriaali - vesikatteet": 4,
+        "M22.11 Terästuotteet, ranka / Tuuletusväli": 1,
+        "M22.13 Terästuotteet, poimulevy": 2,
+        "M22.10 Terästuotteet, kuumasinkitty verkko": 1,
+        "Bitumihuopa": 2,
+        "M27.1110 / M22.11 Pehmeät mineraalipohjaiset eristeet / Terästuotteet, teräsranka": 1,
+        "M27.1110 Pehmeät mineraalipohjaiset eristeet": 1,
+        "Kevytsora": 1,
+        "M26.22 Vanerit": 1,
+        "M15.31 Betonilaatat": 1,
+        "M12.7 Salaojamatto": 1,
+        "Maksaruoho": 1,
+        "M27.1121 Paloeristeet, mineraalipohjaiset": 1
+      },
+      "unexpected_name_counts": {
+        "Puu - havupuu, höylätty": 152,
+        "Metalli - teräs": 69,
+        "M22.10 Terästuotteet, määrittelemätön": 8
+      }
+    },
+    "layers_named_comparable_element_count": 630,
+    "no_quantity_authority": true
+  },
+  "tests": {
+    "focused_passed": 6,
+    "skipped": 0
+  },
+  "remaining": [
+    "Core named pair 859/860 (99.88% recall, 100% precision); Under Slab Fill missing; 12 linked unresolved floor category sentinels and unnamed placeholders remain explicit.",
+    "Nordic named pairs 12721/12761 (99.69% recall, 98.23% precision); 40 missing, 229 unexpected original explicit observations retained distinct, 26 category-sentinel links unresolved; neither wall/floor category frame found.",
+    "Both tested named-material scopes meet 95%; general extraction coverage, unseen independent reader holdout, other host categories and source geometry/site frame remain open.",
+    "RVT source active site metadata path exists in rvt-rs0.31 geo_location.rs (ActiveGeoLocationTrackingElement → GeoLocation → InstanceInfo and GeoSite); Python write_ifc binding lacks site option, CLI --site explicitly uses native rotation/lat/lon but leaves placement at internal origin. Evaluate that independently against the original publisher source basis; avoid fitting or deriving native absolute coordinate claims from the exported IFC."
+  ]
+}
