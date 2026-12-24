@@ -1639,6 +1639,11 @@
       "checkpoint": "EV221",
       "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
       "summary": "Bounded <=6 pixel source-ink supported gap detection improved third real rotated scanned drawing selected row from 8/15 to 12/15 (80% recall, 12/13=92.31% precision). Fourth frozen same-document row 10/15 (66.67% recall, 10/14=71.43% precision). Both actually mounted/restored exactly, zero facts; third primary data unchanged. First two direct source checks retain previous row readings. 15 regressions passed. OCR remains OPEN; numeric reading faults, Arabic text orientation and English stacked fractions remain, no global acceptance."
+    },
+    "stacked_fraction_and_arabic_line": {
+      "checkpoint": "EV222",
+      "receipt": "benchmark/manifests/GENERAL_OCR_SCAN_HOLDOUT_RESULT.json",
+      "summary": "Whole-frame source fraction component discovery: 10/10 visually checked English development observations; fresh same-document 14/16 independently frozen numerator/denominator pairs, 14/14 scoped precision, all 20 emitted fraction-part candidates visually correct (6 extra post-discovery, not recall denominator). Multi-digit denominator 3/16 missing; 7/B held. Both actual project mount/restore, zero facts. Arabic line-only pinned candidate on fresh actual Arabic scan 3/8 exact, 3/7 precision, title loses critical 30→3; not adopted. 18 tests pass. OCR still OPEN."
     }
   }
 }

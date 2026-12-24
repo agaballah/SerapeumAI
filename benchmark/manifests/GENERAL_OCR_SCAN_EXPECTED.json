@@ -613,5 +613,419 @@
       787
     ],
     "scope": "Fourth actual same-document embedded raster, independently transcribed before extraction. Selected row only."
+  },
+  "arabic-line-p14-expected.json": {
+    "source_file": "momah-fourth-000.jpg",
+    "image_sha256": "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
+    "source_pdf_sha256": "a7600e5ce01a5bdcce5c5edd20c4923bdc3427a003752d078e7e4b53af0c0284",
+    "page": 14,
+    "oriented_degrees": -90,
+    "scope": "Whole-line literal text, visually frozen from the actual scan before any Arabic-line inference on this image; selected title/section labels, not complete transcription.",
+    "anchors": [
+      {
+        "id": "title-1",
+        "box": [
+          140,
+          926,
+          901,
+          965
+        ],
+        "expected": "نموذج رقم (٦): شارع عرض ٣٠م وأكثر موضحا ممر المشاة + ممر الدراجات +"
+      },
+      {
+        "id": "title-2",
+        "box": [
+          140,
+          962,
+          901,
+          993
+        ],
+        "expected": "مواقف المركبات بجزيرة وسطية (في حال كون الشارع شرياني رئيسي أو محوري"
+      },
+      {
+        "id": "title-3",
+        "box": [
+          722,
+          989,
+          903,
+          1018
+        ],
+        "expected": "ذو كثافة مرورية)."
+      },
+      {
+        "id": "agency-1",
+        "box": [
+          919,
+          928,
+          1195,
+          959
+        ],
+        "expected": "المملكة العربية السعودية"
+      },
+      {
+        "id": "agency-2",
+        "box": [
+          919,
+          958,
+          1198,
+          985
+        ],
+        "expected": "وزارة الشؤون البلدية والقروية"
+      },
+      {
+        "id": "agency-3",
+        "box": [
+          919,
+          983,
+          1198,
+          1011
+        ],
+        "expected": "وكالة الوزارة لتخطيط المدن"
+      },
+      {
+        "id": "parking",
+        "box": [
+          959,
+          655,
+          1029,
+          676
+        ],
+        "expected": "مواقف المركبات"
+      },
+      {
+        "id": "pedestrian",
+        "box": [
+          1178,
+          659,
+          1239,
+          677
+        ],
+        "expected": "ممر مشاة"
+      }
+    ]
+  },
+  "penndot-page2-fraction-review-expected.json": {
+    "source_file": "penndot-source-000.jpg",
+    "image_sha256": "57ce6dd54fd8b58ce0399ca671383172ab8d9f932592ff727b985f94279c5412",
+    "image_size": [
+      3300,
+      5100
+    ],
+    "oracle_orientation_degrees": 90,
+    "oracle_scale": 0.3,
+    "scope": "Development only. 6 frozen pre-existing whole-label fraction anchors, 4 additional geometry-discovered locations independently visually checked before candidate recognition. Post-discovery anchors not an independent recall denominator.",
+    "anchors": [
+      {
+        "id": "p2-discovery-reviewed-1",
+        "box": [
+          1104,
+          286,
+          1112,
+          307
+        ],
+        "numerator": "3",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-2",
+        "box": [
+          1126,
+          303,
+          1134,
+          323
+        ],
+        "numerator": "3",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-3",
+        "box": [
+          1168,
+          331,
+          1176,
+          351
+        ],
+        "numerator": "1",
+        "denominator": "2",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-4",
+        "box": [
+          286,
+          636,
+          294,
+          656
+        ],
+        "numerator": "3",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-5",
+        "box": [
+          711,
+          650,
+          718,
+          666
+        ],
+        "numerator": "1",
+        "denominator": "2",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-6",
+        "box": [
+          860,
+          666,
+          866,
+          679
+        ],
+        "numerator": "1",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-7",
+        "box": [
+          678,
+          675,
+          687,
+          695
+        ],
+        "numerator": "3",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-8",
+        "box": [
+          825,
+          754,
+          834,
+          775
+        ],
+        "numerator": "3",
+        "denominator": "8",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-9",
+        "box": [
+          669,
+          758,
+          677,
+          778
+        ],
+        "numerator": "3",
+        "denominator": "4",
+        "post_discovery_visual_oracle": true
+      },
+      {
+        "id": "p2-discovery-reviewed-10",
+        "box": [
+          402,
+          762,
+          410,
+          782
+        ],
+        "numerator": "3",
+        "denominator": "8",
+        "post_discovery_visual_oracle": true
+      }
+    ]
+  },
+  "penndot-page3-fraction-expected.json": {
+    "source_file": "penndot-page3-000.jpg",
+    "image_sha256": "d7989c73674dedbffb4fb35e7b40e017df26cb7a5037263684514f3214bbce24",
+    "source_pdf_sha256": "cd8b4403adac95240f9854d7c7c716f76327c41a36c05c2a64ad2dc4a608199f",
+    "page": 3,
+    "image_size": [
+      3300,
+      5100
+    ],
+    "oracle_orientation_degrees": 90,
+    "oracle_scale": 0.3,
+    "scope": "Predeclared mixed-number stacked numerator and denominator regions visually read before whole-frame discovery. Pure fractions, adjacent whole number, radius symbol and units are not claimed. Includes multi-digit denominator.",
+    "anchors": [
+      {
+        "id": "plate-a2-width",
+        "box": [
+          308,
+          43,
+          339,
+          74
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "plate-a3-width",
+        "box": [
+          528,
+          43,
+          559,
+          72
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "assembly-a-plan-width",
+        "box": [
+          113,
+          331,
+          141,
+          358
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "assembly-a-front-width",
+        "box": [
+          532,
+          295,
+          558,
+          314
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "assembly-a-front-mid",
+        "box": [
+          509,
+          315,
+          529,
+          336
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "assembly-c-left",
+        "box": [
+          870,
+          74,
+          900,
+          104
+        ],
+        "numerator": "5",
+        "denominator": "8"
+      },
+      {
+        "id": "assembly-c-right",
+        "box": [
+          953,
+          74,
+          985,
+          104
+        ],
+        "numerator": "5",
+        "denominator": "8"
+      },
+      {
+        "id": "plate-c2-width",
+        "box": [
+          991,
+          308,
+          1024,
+          337
+        ],
+        "numerator": "1",
+        "denominator": "4"
+      },
+      {
+        "id": "plate-c1-height",
+        "box": [
+          861,
+          370,
+          904,
+          398
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "plate-c2-height",
+        "box": [
+          980,
+          370,
+          1029,
+          398
+        ],
+        "numerator": "1",
+        "denominator": "2"
+      },
+      {
+        "id": "stiffener-width",
+        "box": [
+          1076,
+          336,
+          1108,
+          365
+        ],
+        "numerator": "7",
+        "denominator": "8"
+      },
+      {
+        "id": "stiffener-depth",
+        "box": [
+          1070,
+          393,
+          1107,
+          424
+        ],
+        "numerator": "3",
+        "denominator": "16"
+      },
+      {
+        "id": "top-plate-width",
+        "box": [
+          1347,
+          289,
+          1383,
+          319
+        ],
+        "numerator": "3",
+        "denominator": "4"
+      },
+      {
+        "id": "top-plate-left",
+        "box": [
+          1252,
+          367,
+          1284,
+          391
+        ],
+        "numerator": "3",
+        "denominator": "4"
+      },
+      {
+        "id": "top-plate-right",
+        "box": [
+          1384,
+          359,
+          1419,
+          387
+        ],
+        "numerator": "7",
+        "denominator": "8"
+      },
+      {
+        "id": "top-plate-bottom",
+        "box": [
+          1351,
+          413,
+          1386,
+          440
+        ],
+        "numerator": "1",
+        "denominator": "4"
+      }
+    ]
   }
 }

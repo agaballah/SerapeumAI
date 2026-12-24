@@ -56,6 +56,7 @@ def independent_image_candidate(image):
             if table_asset:command += ['--table-arabic-asset',str(Path(table_asset).resolve())]
             if table_fonts:command += ['--table-font-dir',str(Path(table_fonts).resolve())]
             if os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS')=='1':command += ['--dimension-rows']
+            if os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_STACKED_FRACTIONS')=='1':command += ['--stacked-fractions']
             subprocess.run(command, cwd=workspace, env=reader_environment(sys.executable, workspace),
                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            timeout=60, check=True, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if os.name=='nt' else 0)
@@ -85,6 +86,9 @@ def independent_image_candidate(image):
                 else:
                     from src.engine.extractors.dimension_row_candidates import validate_dimension_rows
                     validate_dimension_rows(dimension_review,image.width,image.height)
+            if 'stacked_fraction_review' in received:
+                from src.engine.extractors.stacked_fraction_candidates import validate_stacked_fractions
+                validate_stacked_fractions(received['stacked_fraction_review'],image.width,image.height)
             return received
     except (OSError,ValueError,RuntimeError,TypeError,KeyError,AttributeError,subprocess.SubprocessError) as exc:
         return {**base,'reason':f'{type(exc).__name__}: {str(exc)[:180]}'}

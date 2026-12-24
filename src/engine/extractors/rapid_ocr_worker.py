@@ -65,7 +65,7 @@ def _observation(text, score, polygon, width, height, line, word):
             "source_region_valid": 0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height}
 
 
-def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dimension_rows=False):
+def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dimension_rows=False, stacked_fractions=False):
     paths = asset_paths(model_dir)
     if any(version(name) != expected for name, expected in VERSIONS.items()):
         raise ValueError('Independent OCR engine version mismatch')
@@ -108,6 +108,22 @@ def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dim
                 module.validate_dimension_rows(dimension_review,width,height)
             except Exception as exc:
                 dimension_review={"schema":"dimension-row-review/v2","authority":"OCR_REVIEW_ONLY","status":"UNAVAILABLE","reason":f"{type(exc).__name__}: {str(exc)[:160]}"}
+        fraction_review=None
+        if stacked_fractions:
+            try:
+                import importlib.util
+                import cv2
+                import numpy as np
+                spec=importlib.util.spec_from_file_location("source_stacked_fraction_candidates",Path(__file__).with_name("stacked_fraction_candidates.py"))
+                module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                def recognize_fraction(crop):
+                    r=engine(cv2.cvtColor(np.asarray(crop.convert("RGB")),cv2.COLOR_RGB2BGR),use_det=False,use_cls=False,use_rec=True)
+                    return (r.txts[0],r.scores[0]) if r.txts else ("",0.)
+                with Image.open(source) as image:
+                    fraction_review=module.extract_stacked_fractions(image,recognize_fraction)
+                module.validate_stacked_fractions(fraction_review,width,height)
+            except Exception as exc:
+                fraction_review={"schema":"stacked-fraction-review/v1","authority":"OCR_REVIEW_ONLY","coordinate_space":"original_image_pixels_top_left","width":width,"height":height,"status":"UNAVAILABLE","rows":[],"holds":[f"{type(exc).__name__}: {str(exc)[:160]}"]}
         table_review=None
         if table_arabic_asset or table_font_dir:
             try:
@@ -170,13 +186,14 @@ def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dim
             'authority': 'OCR_REVIEW_ONLY', 'execution': 'SOURCE_CHILD_PYTHON_NETWORK_GUARD_ONLY',
             'words': words, 'lines': lines, 'geometry_holds': holds,
             **({'table_review':table_review} if table_review is not None else {}),
-            **({'dimension_row_review':dimension_review} if dimension_review is not None else {})}
+            **({'dimension_row_review':dimension_review} if dimension_review is not None else {}),
+            **({'stacked_fraction_review':fraction_review} if fraction_review is not None else {})}
 
 
 def main():
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('source',type=Path);parser.add_argument('output',type=Path);parser.add_argument('model_dir',type=Path)
-    parser.add_argument('dependencies',nargs='*');parser.add_argument('--table-arabic-asset',type=Path);parser.add_argument('--table-font-dir',type=Path);parser.add_argument('--dimension-rows',action='store_true');args=parser.parse_args()
+    parser.add_argument('dependencies',nargs='*');parser.add_argument('--table-arabic-asset',type=Path);parser.add_argument('--table-font-dir',type=Path);parser.add_argument('--dimension-rows',action='store_true');parser.add_argument('--stacked-fractions',action='store_true');args=parser.parse_args()
     source,output,model_dir=args.source,args.output,args.model_dir
     if not source.is_file() or source.is_symlink() or source.stat().st_size > 100 * 1024 * 1024 or output.exists():
         raise ValueError('Invalid independent OCR workspace')
@@ -187,7 +204,7 @@ def main():
         if not path.is_dir():
             raise ValueError('Source dependency directory invalid')
         sys.path.insert(0, str(path))
-    payload = extract(source, model_dir,args.table_arabic_asset,args.table_font_dir,args.dimension_rows)
+    payload = extract(source, model_dir,args.table_arabic_asset,args.table_font_dir,args.dimension_rows,args.stacked_fractions)
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
     if len(data) > MAX_JSON:
         raise ValueError('Independent OCR response exceeds budget')
