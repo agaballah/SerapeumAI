@@ -1,5 +1,6 @@
 import logging
 import json
+import hashlib
 import re
 import os
 import io
@@ -19,6 +20,37 @@ from src.engine.extractors.pdf_viewport_evidence import read_viewport_declaratio
 from src.engine.extractors.pdf_written_anchor import capture_written_anchors
 
 logger = logging.getLogger(__name__)
+
+def _text_layer_evidence(text, native, method):
+    """Identify exact native and OCR spans without duplicating stored text.
+
+    Offsets refer to the persisted pdf_page.text_content (Unicode code points,
+    zero-based and end-exclusive), not PDF coordinates. OCR never promotes
+    native evidence; a missing visual layer does not erase native observations.
+    """
+    def segment(start,end,status):
+        return {"status":status,"char_start":start,"char_end":end,
+                "sha256_utf8":hashlib.sha256(text[start:end].encode("utf-8")).hexdigest()}
+    native_receipt={"status":"NO_NATIVE_TEXT","char_start":None,"char_end":None,"sha256_utf8":None}
+    if native:
+        if not text.startswith(native):
+            raise ValueError("Persisted PDF native layer no longer matches source extraction")
+        native_receipt=segment(0,len(native),"RAW_NATIVE_TEXT")
+    ocr_receipt={"status":"NOT_REQUESTED","char_start":None,"char_end":None,"sha256_utf8":None}
+    if method=="hybrid_mixed":
+        bridge=native+"\n--OCR--\n"
+        if not native or not text.startswith(bridge):
+            raise ValueError("Mixed PDF text layer has no exact OCR boundary")
+        ocr_receipt=segment(len(bridge),len(text),"OCR_REVIEW_ONLY")
+    elif method=="pytesseract_ocr":
+        if native:
+            raise ValueError("OCR-only evidence unexpectedly includes native text")
+        ocr_receipt=segment(0,len(text),"OCR_REVIEW_ONLY")
+    elif method=="ocr_unavailable":
+        ocr_receipt["status"]="OCR_REQUIRED_HELD"
+    return {"schema":"pdf-text-layers/v1","offset_basis":"PERSISTED_TEXT_UNICODE_0_BASED_END_EXCLUSIVE",
+            "native":native_receipt,"ocr":ocr_receipt}
+
 
 class UniversalPdfExtractor(BaseExtractor):
     """
@@ -243,6 +275,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "ocr_languages": ocr_language if composition in ("scanned", "combined") else None,
                             "is_visual": composition in ("scanned", "combined", "interactive"),
                             "ocr_regions":ocr_regions,
+                            "text_layer_evidence":_text_layer_evidence(text,native,method),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
