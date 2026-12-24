@@ -200,11 +200,20 @@ class NativeReaderExtractor(BaseExtractor):
                                 data.extend((f"compound-category:{row['category_id']}","rvt_native_compound_layer_category",row) for row in cats)
                                 decoded["compound_layer_inventory_summary"]=compound
                             else:decoded["compound_layer_hold"]="Raw record budget exceeded"
+                        site=metadata.get("native_site_inventory")
+                        if isinstance(site,dict):
+                            rows=site.pop("records",[])
+                            if len(rows)!=site.get("record_count",0):raise ValueError("Native site record count mismatch")
+                            if len(data)+1+len(rows)<=MAX_RECORDS:
+                                data.append(("native-site-inventory","rvt_native_site_summary",site))
+                                data.extend((f"site:{row['element_id']}:{row['inflated_record_offset']}","rvt_native_site_record",row) for row in rows)
+                                decoded["native_site_inventory_summary"]=site
+                            else:decoded["native_site_hold"]="Native site record budget exceeded"
                         if isinstance(family,dict) and len(data)<MAX_RECORDS:
                             data.append(("PartAtom","rvt_native_family_catalogue",family))
                             decoded["family_catalogue_summary"]={k:family[k] for k in (
                                 "family_title","declared_variation_count","categories","stream_sha256")}
-                        for k in ("element_inventory_hold","family_catalogue_hold","saved_element_inventory_hold","compound_layer_hold"):
+                        for k in ("element_inventory_hold","family_catalogue_hold","saved_element_inventory_hold","compound_layer_hold","native_site_hold"):
                             if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
                         diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'
@@ -237,6 +246,8 @@ class NativeReaderExtractor(BaseExtractor):
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
                         holds.append("RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.")
+                        if diagnostics.get("native_site_hold"):
+                            holds.append("RVT native active site coverage: "+diagnostics["native_site_hold"])
                         if diagnostics.get("compound_layer_hold"):
                             holds.append("RVT native compound layer coverage: "+diagnostics["compound_layer_hold"])
                         if diagnostics.get("derivative_material_association_status")=="HOLD":

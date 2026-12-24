@@ -2,9 +2,12 @@
 import json
 import sys
 import warnings
+import struct
+import zlib
 from pathlib import Path
 import rvt
 from rvt_compound_source import capture_compound_layers
+from rvt_site_source import capture_site_source
 from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory
 
 def main():
@@ -63,6 +66,15 @@ def main():
                     source_metadata["compound_layer_hold"]="Some native compound wall types/links remain unqualified"
         except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
             source_metadata["compound_layer_hold"]=str(exc)[:200]
+    if compound_supported and saved and source.suffix.lower()==".rvt":
+        try:
+            site=capture_site_source(f,saved)
+            if site is not None:
+                source_metadata["native_site_inventory"]=site
+                if site.get("status")!="NATIVE_SOURCE_FRAME_REVIEW_ONLY":
+                    source_metadata["native_site_hold"]=site.get("hold",site.get("status","Native site unsupported"))
+        except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError,struct.error,zlib.error) as exc:
+            source_metadata["native_site_hold"]=str(exc)[:200]
     data["native_source_metadata"]=source_metadata
     encoded=json.dumps(data,ensure_ascii=False,default=str)
     if len(encoded.encode("utf-8"))>256*1024*1024:
