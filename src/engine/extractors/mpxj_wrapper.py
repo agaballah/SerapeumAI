@@ -125,6 +125,50 @@ def decode_schedule(path,source_kind):
                  "unknown_float_count":sum(r[0]=="task" and r[2]["total_slack_tenths_minute"] is None for r in records)}
     return records,diagnostics
 
+def compare_native_derivative_identities(records, metadata):
+    """Separate validated native identities from exported MSPDI observations.
+
+    Neither source is rewritten. An export-only ID is not proof of a native
+    element; an omitted native ID is not evidence the element is absent.
+    Keep duplicates/blank identities visible instead of choosing a row.
+    """
+    contract={
+        "assignments":("Assignments","Assignment","mpp_native_assignment_field","mpp_native_assignments_status"),
+        "resources":("Resources","Resource","mpp_native_resource_field","mpp_native_resource_calendar_status"),
+        "calendars":("Calendars","Calendar","mpp_native_calendar_link","mpp_native_resource_calendar_status")}
+    out={}
+    for label,(section,element,native_kind,status) in contract.items():
+        if metadata.get(status)!="REVIEW_ONLY":
+            out[label]={"status":"NATIVE_IDENTITY_UNAVAILABLE"}
+            continue
+        native=Counter()
+        derivative=Counter()
+        for record in records:
+            data=record["data"]
+            if data["record_kind"]==native_kind:
+                native[str(data["source_uid"])]+=1
+            elif (data["record_kind"]=="raw_xml_section" and
+                  data["source_kind"]=="MPP_DERIVATIVE" and
+                  data["raw"].get("tag")==NS+section):
+                root=ET.fromstring(data["raw"]["xml"])
+                for row in root.findall(NS+element):
+                    derivative[row.findtext(NS+"UID") or ""]+=1
+        if "" in native or any(n!=1 for n in native.values()):
+            raise ValueError("Validated native "+label+" identities are ambiguous")
+        if sum(derivative.values())>MAX_RECORDS:
+            raise ValueError("Derived "+label+" identity budget exceeded")
+        unique={u for u,n in derivative.items() if u and n==1}
+        nids=set(native)
+        duplicates=sorted(u for u,n in derivative.items() if u and n>1)
+        out[label]={"status":"SOURCE_AND_DERIVATIVE_REVIEW_ONLY",
+            "native_count":len(nids),"derivative_count":sum(derivative.values()),
+            "matched_unique_id_count":len(nids&unique),
+            "native_only_ids":sorted(nids-set(derivative)),
+            "derivative_only_ids":sorted(unique-nids),
+            "ambiguous_derivative_ids":duplicates,
+            "missing_derivative_uid_count":derivative.get("",0)}
+    return out
+
 def helper_paths():
     app=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
     base=app/"native_readers"/"mpp"
@@ -387,6 +431,21 @@ class MPXJWrapper(BaseExtractor):
                         result.metadata["coverage_holds"].append("Native resource/calendar fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
+                try:
+                    identities=compare_native_derivative_identities(result.records,result.metadata)
+                    result.metadata["mpp_native_derivative_identity_review"]=identities
+                    for label,summary in identities.items():
+                        if summary.get("status")!="SOURCE_AND_DERIVATIVE_REVIEW_ONLY":
+                            continue
+                        native_only=len(summary["native_only_ids"])
+                        derivative_only=len(summary["derivative_only_ids"])
+                        ambiguous=len(summary["ambiguous_derivative_ids"])+summary["missing_derivative_uid_count"]
+                        if native_only or derivative_only or ambiguous:
+                            result.metadata["coverage_holds"].append(
+                                f"MPP {label}: {native_only} native-only, {derivative_only} derivative-only, "
+                                f"{ambiguous} ambiguous/blank derivative identities; no source equivalence or inferred identity.")
+                except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,ET.ParseError) as exc:
+                    result.metadata["coverage_holds"].append("Native/derivative identity comparison unavailable: "+str(exc)[:200])
                 return result
         except Exception as exc:
             return hold("MPXJ read failed: "+type(exc).__name__+" "+str(exc)[:200])
