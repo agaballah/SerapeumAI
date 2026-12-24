@@ -1,0 +1,538 @@
+{
+  "scope": "Visible source anchors independently transcribed from publisher paired PDF page 1 before DGN extraction. Selected numeric callouts and section labels; not all source content. Distinct publisher from tuning FHWA. No embedded PDF text; manual visual reference. Preserve exact DGN source IDs and wrong/missing status; no guessed generated dimensions.",
+  "expected_spec_sha256": "f8dbee3472ef271e4f72b0db48b0da2fe8be80191b7fc0a827d5db704f2ca0a5",
+  "results": [
+    {
+      "file": "steel-eh",
+      "operation": {
+        "file": "steel-eh.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "b3d08f4fbd70327f5e1f93ea4b2da0e279d03a5419de6228eee9889ba36cff5a",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 3869,
+        "persisted_counts": {
+          "native_reader_records": 3869
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 2020,
+          "units": [
+            {
+              "master": "'",
+              "sub": "'"
+            }
+          ],
+          "text_count": 116,
+          "coordinate_entity_count": 1517,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 2031,
+          "all_decoded_entity_count": 2031,
+          "unknown_native_object_count": 2,
+          "persisted_native_unknown_records": 2,
+          "persisted_native_model_records": 1,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 2031,
+            "dgn_native_unknown": 2,
+            "dgn_native_structure": 30,
+            "dgn_raw_control": 5,
+            "dgn_raw_named": 1793,
+            "dgn_raw_auxiliary": 6,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 2031,
+            "dgn_native_unknown": 2,
+            "dgn_native_structure": 30,
+            "dgn_raw_control": 5,
+            "dgn_raw_named": 1793,
+            "dgn_raw_auxiliary": 6,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 116,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 0,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "2 native object records remain uninterpreted; raw bytes only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.83
+      },
+      "expected": 16,
+      "matched": 16,
+      "matches": [
+        {
+          "area": "plan-upper-left",
+          "expected": "1\" DIA. RIGID PVC CONDUIT",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2059"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "plan-upper-left",
+          "expected": "12\" BELOW TOP",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2060"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "plan-lower-right",
+          "expected": "6\"-8\" STUB OUT",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:680"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-conduit",
+          "expected": "MIN 1/4\" TO MAX 1\" PROJECTION",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1968"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-bolt",
+          "expected": "4\" MAX. BOLT PROJ.",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:133"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-ground-rod",
+          "expected": "5/8\" DIA. X 10' LONG GROUND ROD",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1972"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-ground-rod-dimension",
+          "expected": "10'-0\"",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:147"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-vertical-minimum",
+          "expected": "3\" MIN.",
+          "direct_native_ids": [],
+          "adjacent_native_ids": [
+            [
+              "/Dgn-Md/#000000:163",
+              "/Dgn-Md/#000000:164"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "area": "upper-right-title",
+          "expected": "DOUBLE NUT ANCHOR ROD CONNECTION",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2019"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "upper-right-nut-note",
+          "expected": "2 HEAVY HEX NUTS",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1004"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "middle-right-title",
+          "expected": "SINGLE NUT ANCHOR ROD CONNECTION",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2032"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "middle-right-nut-note",
+          "expected": "1 HEAVY HEX NUT",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1202"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-right-title",
+          "expected": "GRADING ON ROADSIDE SLOPE DETAIL",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1211"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-left-title",
+          "expected": "STEEL SCREW IN LIGHT FOUNDATION DESIGN E & H",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1915"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-middle-bolt-e",
+          "expected": "1\" X 5\" LONG HEX HEAD",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1994"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-middle-bolt-h",
+          "expected": "1 1/4\" X 5 1/4\" LONG HEX HEAD",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1996"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        }
+      ],
+      "wrong_variant_ground_rod_dimension": "15'-0\"",
+      "wrong_variant_exact_hits": [],
+      "legacy_glyph_holds": [],
+      "fact_count": 0
+    },
+    {
+      "file": "steel-p",
+      "operation": {
+        "file": "steel-p.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "5969f03032eecc3a1c39a843fb888bc32ea12d376494f4cbaf9451e53f1ed0c7",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 4507,
+        "persisted_counts": {
+          "native_reader_records": 4507
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 2534,
+          "units": [
+            {
+              "master": "'",
+              "sub": "'"
+            }
+          ],
+          "text_count": 169,
+          "coordinate_entity_count": 1942,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 2635,
+          "all_decoded_entity_count": 2635,
+          "unknown_native_object_count": 7,
+          "persisted_native_unknown_records": 7,
+          "persisted_native_model_records": 1,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 2635,
+            "dgn_native_unknown": 7,
+            "dgn_native_structure": 59,
+            "dgn_raw_control": 5,
+            "dgn_raw_named": 1793,
+            "dgn_raw_auxiliary": 6,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 2635,
+            "dgn_native_unknown": 7,
+            "dgn_native_structure": 59,
+            "dgn_raw_control": 5,
+            "dgn_raw_named": 1793,
+            "dgn_raw_auxiliary": 6,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 175,
+          "dimension_source_count": 5,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 0,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "7 native object records remain uninterpreted; raw bytes only.",
+            "5 type-33 dimension records retained; displayed dimension values not decoded.",
+            "6 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.6
+      },
+      "expected": 16,
+      "matched": 16,
+      "matches": [
+        {
+          "area": "plan-upper-left",
+          "expected": "12\" BELOW TOP",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1857"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "plan-lower-right",
+          "expected": "6\"-8\" STUB OUT",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1218"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-bolt",
+          "expected": "3 3/4\" MAX. BOLT PROJ.",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2470"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-ground-rod",
+          "expected": "5/8\" DIA. X 15' LONG",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2069"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-ground-rod-dimension",
+          "expected": "15'-0\"",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:678"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "side-vertical-minimum",
+          "expected": "3\" MIN.",
+          "direct_native_ids": [],
+          "adjacent_native_ids": [
+            [
+              "/Dgn-Md/#000000:698",
+              "/Dgn-Md/#000000:699"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "area": "upper-right-title",
+          "expected": "CARRIAGE BOLT ANCHOR DETAIL",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2049"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "upper-right-bolt-note",
+          "expected": "3/4\" X 5\" CARRIAGE BOLTS",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2054"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "upper-right-nut-note",
+          "expected": "12 HEAVY HEX NUTS",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2055"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "upper-right-washer-note",
+          "expected": "12 FLAT WASHERS",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2056"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "middle-right-title",
+          "expected": "GRADING ON SLOPE DETAIL",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2128"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-right-title",
+          "expected": "SIDEWALK OR CONCRETE AREA DETAIL",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2434"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-right-max",
+          "expected": "1/4\" MAX.",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:2456"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "bottom-left-title",
+          "expected": "STEEL SCREW IN LIGHT FOUNDATION DESIGN P",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1874"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "notes-conduit",
+          "expected": "3803",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1840"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        },
+        {
+          "area": "notes-bolt",
+          "expected": "5/16 STAINLESS STEEL BOLT",
+          "direct_native_ids": [
+            "/Dgn-Md/#000000:1863"
+          ],
+          "adjacent_native_ids": [],
+          "matched": true
+        }
+      ],
+      "wrong_variant_ground_rod_dimension": "10'-0\"",
+      "wrong_variant_exact_hits": [],
+      "legacy_glyph_holds": [
+        {
+          "native_id": "/Dgn-Md/#000000:18",
+          "font_id": 0,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "388722"
+          },
+          "decoded_candidate": "8‡\"",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:121",
+          "font_id": 0,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "8122205820312220424152"
+          },
+          "decoded_candidate": "\" X 1\" BAR",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:2459",
+          "font_id": 36,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "338322"
+          },
+          "decoded_candidate": "3ƒ\"",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:2466",
+          "font_id": 36,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "338322"
+          },
+          "decoded_candidate": "3ƒ\"",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:2467",
+          "font_id": 36,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "338322"
+          },
+          "decoded_candidate": "3ƒ\"",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:2468",
+          "font_id": 36,
+          "source_bytes": {
+            "encoding": "hex",
+            "data": "338322"
+          },
+          "decoded_candidate": "3ƒ\"",
+          "status": "LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED"
+        }
+      ],
+      "fact_count": 0
+    }
+  ],
+  "total_selected_anchors": 32,
+  "total_matched": 32,
+  "precision_scope": "Ground rod contrast only; other returned text may be valid native content outside the printed sheet; no universal precision claimed.",
+  "extra_observation": {
+    "status": "UNRESOLVED_FONT_MAPPING",
+    "source": "MnDOT Design P printed drawing vs native font 36 byte 0x83",
+    "detail": "Four raw records decode to 3ƒ inch, including two identical geometry records at one location. Three distinct printed positions show 3¾ inch. Both exact source bytes and candidates held, not silently remapped. Two additional font-0 legacy glyph records not represented in printed sheet are also held. MicroStation RSC fonts may use custom glyphs; official font configuration and exact referenced resource required. No automatic dimension acceptance.",
+    "source_links": [
+      "https://www.dot.state.mn.us/trafficeng/lighting/details.html",
+      "https://bentleysystems.service-now.com/community?id=kb_article_view&sysparm_article=KB0108247",
+      "https://docs.bentley.com/LiveContent/web/MicroStation%20Help-v26/en/GUID-610971AE-03F8-D5B8-A3E8-7C9B3D0E9377.html"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "publisher": "Minnesota Department of Transportation",
+  "publisher_page": "https://www.dot.state.mn.us/trafficeng/lighting/details.html",
+  "scope": "Visible source anchors independently transcribed from publisher paired PDF page 1 before DGN extraction. Selected numeric callouts and section labels; not all source content. Distinct publisher from tuning FHWA. No embedded PDF text; manual visual reference. Preserve exact DGN source IDs and wrong/missing status; no guessed generated dimensions.",
+  "steel-eh": {
+    "pdf_sha256":"10cbad18e50d80ecd1590602529bc2259c652c1e3450b52a9c46b0c241405e6b",
+    "dgn_sha256":"b3d08f4fbd70327f5e1f93ea4b2da0e279d03a5419de6228eee9889ba36cff5a",
+    "anchors":[
+      ["plan-upper-left","1\" DIA. RIGID PVC CONDUIT"],
+      ["plan-upper-left","12\" BELOW TOP"],
+      ["plan-lower-right","6\"-8\" STUB OUT"],
+      ["side-conduit","MIN 1/4\" TO MAX 1\" PROJECTION"],
+      ["side-bolt","4\" MAX. BOLT PROJ."],
+      ["side-ground-rod","5/8\" DIA. X 10' LONG GROUND ROD"],
+      ["side-ground-rod-dimension","10'-0\""],
+      ["side-vertical-minimum","3\" MIN."],
+      ["upper-right-title","DOUBLE NUT ANCHOR ROD CONNECTION"],
+      ["upper-right-nut-note","2 HEAVY HEX NUTS"],
+      ["middle-right-title","SINGLE NUT ANCHOR ROD CONNECTION"],
+      ["middle-right-nut-note","1 HEAVY HEX NUT"],
+      ["bottom-right-title","GRADING ON ROADSIDE SLOPE DETAIL"],
+      ["bottom-left-title","STEEL SCREW IN LIGHT FOUNDATION DESIGN E & H"],
+      ["bottom-middle-bolt-e","1\" X 5\" LONG HEX HEAD"],
+      ["bottom-middle-bolt-h","1 1/4\" X 5 1/4\" LONG HEX HEAD"]
+    ]
+  },
+  "steel-p":{
+    "pdf_sha256":"631dd3949ef5bbce40d293dae00ac9f8952892e7a3e37a2cfe04e70d910aded4",
+    "dgn_sha256":"5969f03032eecc3a1c39a843fb888bc32ea12d376494f4cbaf9451e53f1ed0c7",
+    "anchors":[
+      ["plan-upper-left","12\" BELOW TOP"],
+      ["plan-lower-right","6\"-8\" STUB OUT"],
+      ["side-bolt","3 3/4\" MAX. BOLT PROJ."],
+      ["side-ground-rod","5/8\" DIA. X 15' LONG"],
+      ["side-ground-rod-dimension","15'-0\""],
+      ["side-vertical-minimum","3\" MIN."],
+      ["upper-right-title","CARRIAGE BOLT ANCHOR DETAIL"],
+      ["upper-right-bolt-note","3/4\" X 5\" CARRIAGE BOLTS"],
+      ["upper-right-nut-note","12 HEAVY HEX NUTS"],
+      ["upper-right-washer-note","12 FLAT WASHERS"],
+      ["middle-right-title","GRADING ON SLOPE DETAIL"],
+      ["bottom-right-title","SIDEWALK OR CONCRETE AREA DETAIL"],
+      ["bottom-right-max","1/4\" MAX."],
+      ["bottom-left-title","STEEL SCREW IN LIGHT FOUNDATION DESIGN P"],
+      ["notes-conduit","3803"],
+      ["notes-bolt","5/16 STAINLESS STEEL BOLT"]
+    ]
+  }
+}

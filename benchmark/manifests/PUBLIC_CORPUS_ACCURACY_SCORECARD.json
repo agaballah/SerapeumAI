@@ -190,7 +190,13 @@
       "source_receipt": "PUBLIC_CORPUS_DGN_FIRST_CHECKS.json",
       "description": "Exact same public FHWA DGN: all 3,462 parsed raw graphical/control/named/auxiliary objects matched and restored; 3,467 persisted incl. model/container metadata (previous 1,374). 414 decoded drawable entities, 956 unknown objects raw, 60 structural, 287 control, 565 named, 1,180 auxiliary. 139 native text observations, 20 escaped literal markers. 29 note-leader point sequences match secondary cadkit reader after model units normalization, source observation only. 12 linear subtype-1 displayed values and 914 extended objects remain uninterpreted; 8 reference attachment and 16 override raw records unresolved. Independent printed labels 17/23; no full engineering acceptance.",
       "metrics": [],
-      "additional_receipt": "PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json"
+      "additional_receipt": "PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json",
+      "general_holdout": {
+        "checkpoint": "EV217",
+        "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
+        "receipt": "benchmark/manifests/GENERAL_DGN_MNDOT_HOLDOUT_RESULT.json",
+        "summary": "Two actual MnDOT V8 DGN lighting drawings, visually predeclared 32 print anchors 32/32 restored native matches (30 direct, 2 adjacent), 0 wrong cross-variant ground rod dimensions in selected negative check. 3 additional printed fractional dimension positions (4 native records, one duplicate) font 36 unresolved; 2 additional font-0 glyph holds. Native records 3869 and 4507, exact restore, no engineering facts. No general precision or all-DGN acceptance; font mapping remains scoped hold."
+      }
     },
     {
       "extension": ".doc",
@@ -1579,6 +1585,12 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational; 19 bounded scope matches, one bounded with field hold, 11 below-target/partial/unmeasured. Not 20 general passes.",
-    "next": "Drawing-first: native DGN distinct source challenge, PDF vector/scanned drawing/OCR, RVT material/geometry, MPP schedule fields, remaining legacy office fields, then independent holdout coverage for all 31 extensions."
+    "next": "Drawing-first: native DGN distinct source challenge, PDF vector/scanned drawing/OCR, RVT material/geometry, MPP schedule fields, remaining legacy office fields, then independent holdout coverage for all 31 extensions.",
+    "first_distinct_publisher": {
+      "checkpoint": "EV217",
+      "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
+      "receipt": "benchmark/manifests/GENERAL_DGN_MNDOT_HOLDOUT_RESULT.json",
+      "summary": "Two actual MnDOT V8 DGN lighting drawings, visually predeclared 32 print anchors 32/32 restored native matches (30 direct, 2 adjacent), 0 wrong cross-variant ground rod dimensions in selected negative check. 3 additional printed fractional dimension positions (4 native records, one duplicate) font 36 unresolved; 2 additional font-0 glyph holds. Native records 3869 and 4507, exact restore, no engineering facts. No general precision or all-DGN acceptance; font mapping remains scoped hold."
+    }
   }
 }

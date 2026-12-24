@@ -126,7 +126,10 @@ def _v8_native_inventory(drawing):
         for e in model.elements:
             if getattr(e.data,"text",None):
                 text_observations.append({"model_storage_path":ref,"model_index":i,"raw_index":e.raw.index,
-                    "element_index":e.index,"element_id":e.common.element_id,"source_text":e.data.text,"native_record_id":f"{ref}:{e.raw.index}"})
+                    "element_index":e.index,"element_id":e.common.element_id,"source_text":e.data.text,"native_record_id":f"{ref}:{e.raw.index}",
+                    "font_id":getattr(e.data,"font_id",None),"text_encoding":getattr(e.data,"encoding",None),
+                    "source_text_bytes":_json_native(getattr(e.data,"text_bytes",None)),
+                    "glyph_mapping_status":"LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" if getattr(e.data,"encoding",None) in ("windows-1252","latin-1") and any(ord(c)>127 or ord(c)<32 for c in e.data.text) else "DECODED_SOURCE_TEXT_REVIEW_ONLY"})
             if e.raw.element_type==33:
                 dimensions.append({"model_storage_path":ref,"model_index":i,"raw_index":e.raw.index,"element_id":e.common.element_id,
                     "raw_type":33,"documented_type_family":"DIMENSION","decoded_kind":e.data.kind,
@@ -218,7 +221,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                            "structural_type_counts":dict(Counter(q.data.kind for _,_,q in inventory["structural"])),
                            "documented_unknown_families":{str(k):v for k,v in _DOCUMENTED_V8_FAMILY.items() if str(k) in result["unknown_type_counts"]},
                            "dimension_source_count":len(dims),"dimension_marker_observation_count":sum(len(x["escaped_marker_observations"]) for x in dims),
-                           "dimension_source_observations":dims,"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
+                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
                            "raw_reference_attachment_record_count":sum(q.element_type==100 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_reference_override_record_count":sum(q.element_type==108 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_inventory_scope":"PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY"})
