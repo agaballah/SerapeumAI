@@ -129,19 +129,32 @@ def recognize_evidence(image, lang):
     return text.strip(),coverage
 
 
-def _parse_regions(tsv,width,height):
+def _parse_regions(tsv,width,height,*,include_page=False):
     words=[]
-    for row in csv.DictReader(io.StringIO(tsv),delimiter="\t"):
+    # Tesseract TSV is tab-delimited literal text, not quoted CSV.
+    # A standalone inch mark (") must never consume subsequent rows.
+    reader=csv.DictReader(io.StringIO(tsv),delimiter="\t",quoting=csv.QUOTE_NONE)
+    required={"level","page_num","block_num","par_num","line_num","word_num","left","top","width","height","conf","text"}
+    if not reader.fieldnames or set(reader.fieldnames)!=required:
+        raise ValueError("Unexpected OCR TSV header")
+    for row in reader:
+        if None in row or any(row.get(k) is None for k in required):
+            raise ValueError("Malformed OCR TSV row")
         raw=row["text"]
+        if "\n" in raw or "\r" in raw or "\t" in raw:
+            raise ValueError("OCR word spans multiple source rows")
         if not str(raw).strip():
             continue
+        if row["level"]!="5":
+            raise ValueError("OCR non-word row unexpectedly contains text")
         x,y,w,h=(int(row[k]) for k in ("left","top","width","height"))
         if x<0 or y<0 or w<=0 or h<=0 or x+w>width or y+h>height:
             raise ValueError("Invalid OCR word region")
         words.append({"text":str(raw),"bbox_px":[x,y,x+w,y+h],
                       "confidence_raw":float(row["conf"]),
                       "block":int(row["block_num"]),"paragraph":int(row["par_num"]),
-                      "line":int(row["line_num"]),"word":int(row["word_num"])})
+                      "line":int(row["line_num"]),"word":int(row["word_num"]),
+                      **({"page_num":int(row["page_num"])} if include_page else {})})
         if len(words)>10000:
             raise ValueError("OCR word region budget exceeded")
     if not words:

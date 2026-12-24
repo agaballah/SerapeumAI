@@ -166,6 +166,8 @@ class UniversalPdfExtractor(BaseExtractor):
             vector_holds = []
             annotation_holds = []
             font_mapping_holds = []
+            outlined_dimension_holds = []
+            outlined_review_pages = 0
             widget_total=0
             widget_captured=0
             embedded_3d_receipts = []
@@ -332,12 +334,28 @@ class UniversalPdfExtractor(BaseExtractor):
                 vector, consumed = capture_page_vectors(p_fitz, self._page_backend, vector_budget)
                 vector_budget -= consumed
                 raw_vector_manifest = None
+                outlined_review = None
                 if self._page_backend == "pdfium":
                     raw_vector_manifest, raw_records, used_bytes = capture_page(
                         p_fitz, source_sha, i + 1, (context or {}).get("run_id"),
                         raw_vector_ordinal, raw_vector_budget)
                     raw_vector_ordinal += len(raw_records)
                     raw_vector_budget -= used_bytes
+                    # Path-rich pages with sparse selectable text may contain
+                    # outlined drawing labels. Their original source paths are
+                    # captured above; the review OCR never enters native text.
+                    path_count=raw_vector_manifest.get("counts",{}).get("paths",0)
+                    if (raw_vector_manifest.get("status")=="RAW_VECTOR_CAPTURED" and
+                            path_count>=400 and sum(c.isalnum() for c in native)<path_count/10):
+                        if outlined_review_pages>=4:
+                            outlined_review={"status":"HOLD","reason":"DOCUMENT_OUTLINED_REVIEW_BUDGET","authority":"OCR_REVIEW_ONLY"}
+                        else:
+                            from src.engine.extractors.pdf_outlined_dimension_review import from_capture
+                            outlined_review=from_capture(p_fitz,raw_vector_manifest,raw_records,ocr_language)
+                            outlined_review_pages+=1
+                        if outlined_review and outlined_review.get("status")!="NO_QUALIFIED_OUTLINED_SHAFT":
+                            outlined_dimension_holds.append({"page":i+1,"status":outlined_review.get("status"),
+                                "reason":"Outlined dimension labels remain source review candidates; native text not complete."})
                     records.extend(raw_records)
                     del raw_records
                     if raw_vector_manifest["status"] == "HOLD":
@@ -372,6 +390,7 @@ class UniversalPdfExtractor(BaseExtractor):
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
+                            **({"pdf_outlined_dimension_review": outlined_review} if outlined_review is not None else {}),
                             **({"pdf_drawing_markers": drawing_markers} if drawing_markers is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
                             **({"pdf_written_anchor_evidence": written_anchors} if written_anchors is not None else {})
@@ -427,9 +446,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds),
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
-                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds],
+                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds],
+                "pdf_outlined_dimension_holds":outlined_dimension_holds,
                 "pdf_native_font_mapping_holds":font_mapping_holds,
                 "pdf_annotation_holds": annotation_holds,
                 "pdf_widget_source_fields_observed":widget_total,

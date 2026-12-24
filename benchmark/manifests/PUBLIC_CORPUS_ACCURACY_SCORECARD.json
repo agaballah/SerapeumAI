@@ -188,6 +188,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -671,6 +675,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -778,6 +786,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -1386,6 +1398,10 @@
           "GENERAL_PDF_GAPPED_ARROW_EV250_RESULT.json"
         ],
         "general_pass": false
+      },
+      "ev257_generalized_fix": {
+        "result": "GENERAL_PDF_OUTLINED_EV257_RESULT.json",
+        "scope": "WSDOT outlined 26/26 shaft endpoints, 18/26 raw primary OCR labels, 25/26 unique structured source-assisted review labels (25/25 scoped precision). Native ODOT RD701 10/10 from 8/10; RD700 unchanged 21/26. Unseen F1016 native 9/12, geometry 10/12. Unseen F1064 scanned 5/18 primary and 3/18 sparse; OCR remains open. No quantity authority."
       }
     },
     {
@@ -1500,6 +1516,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -1822,6 +1842,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -1921,6 +1945,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -2169,6 +2197,10 @@
           }
         ],
         "general_qualification": "OPEN_BELOW_TARGET"
+      },
+      "ev257_shared_ocr_parser_retest": {
+        "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
+        "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
       }
     },
     {
@@ -3775,7 +3807,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "Continue drawings first: vector PDF native outline, dimension relation and scale/layout accuracy; then shared OCR. DOC story and spreadsheet array linkage targeted fixes, plus residual native scope and DWG actual source test. No EXE/CI/model changes.",
+    "next": "Continue drawing OCR on fresh scanned source and images using source-region localization and bounded OCR; distinct outlined source for independent validation and then remaining native geometry failures. No model/build.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -3946,6 +3978,16 @@
       "relation_tuples": "123/123",
       "holdout": "293/293 rows; 8416/8416 fields; 59/59 relations",
       "remaining": "WBS blank source and multi-project fact context are explicit holds; other extraction routes remain open"
+    },
+    "ev257_drawing_fix": {
+      "result": "GENERAL_PDF_OUTLINED_EV257_RESULT.json",
+      "geometry": "26/26 WSDOT outlined shaft endpoints",
+      "source_assisted_review_labels": "25/26 recall, 25/25 scoped precision; raw OCR 18/26",
+      "rd701": "10/10",
+      "rd700": "21/26",
+      "fresh_native": "9/12 native associations",
+      "fresh_scanned": "5/18 primary, 3/18 sparse",
+      "remaining": "Need distinct outlined holdout; new OCR improvement not established; native residual ODOT and new F1016; image OCR, large image budget, DOC, XLSM, DXF table layer, DGN dimension meaning, RVT/MPP scoped holds, DWG native measurement."
     }
   }
 }

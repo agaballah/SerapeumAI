@@ -223,3 +223,35 @@ def test_external_arrow_inline_label_ends_at_observed_tail():
     assert not discover_dimension_relationships(g,w)["relationships"]
     w["candidates"][0].update(bbox=[56,38,63,42],kind="BARE_NATIVE_NUMBER",unit=None)
     assert not discover_dimension_relationships(g,w)["relationships"]
+
+def test_filled_notched_arrow_exact_duplicate_shafts_and_oblique_extensions():
+    g,w=input_pair()
+    g["paths"]=[path("0",[(20,40),(80,40)]),
+        path("1",[(20,40),(26,38.5),(25.7,40),(26,41.5)],1),
+        path("2",[(80,40),(74,38.5),(74.3,40),(74,41.5)],1),
+        path("3",[(16,34),(24,46)]),path("4",[(76,34),(84,46)]),
+        path("5",[(20,40),(80,40)])]
+    r,=discover_dimension_relationships(g,w)["relationships"]
+    assert r["geometry_class"]=="PAINTED_NOTCHED_ARROW_SHAFT"
+    assert r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert r["distinct_arrow_geometry_pairs"]==1
+    assert all(r["extension_candidates"])
+    assert {x["source_occurrence"] for x in r["shaft"]["equivalent_source_segments"]}=={"0","5"}
+    assert len(r["arrow_pairs"][0][0]["vertices"])==4
+    assert not r["can_govern_quantity"]
+    # Convex quadrilateral is not a notched arrow.
+    g["paths"][1]=path("1",[(20,40),(26,38.5),(26.8,40),(26,41.5)],1)
+    assert not any(x.get("geometry_class")=="PAINTED_NOTCHED_ARROW_SHAFT" for x in discover_dimension_relationships(g,w)["relationships"])
+
+def test_external_arrow_tails_can_contain_centered_native_dimension_in_empty_interval():
+    g,w=input_pair()
+    g["paths"]=[path("0",[(5,40),(20,40)]),path("1",[(35,40),(55,40)]),
+        path("2",[(14,38.5),(20,40),(14,41.5)],1),path("3",[(41,38.5),(35,40),(41,41.5)],1),
+        path("4",[(20,37),(20,60)]),path("5",[(35,37),(35,60)])]
+    w["candidates"][0].update(bbox=[23,38,32,42],kind="PRINTED_DIMENSION")
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["geometry_class"]=="EXTERNAL_ARROW_TAILS"
+    assert row["arrow_tip_interval"]==[[20,40],[35,40]] and not row["interval_is_painted_shaft"]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    g["paths"].append(path("6",[(24,40),(30,40)]))
+    assert not any(r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(g,w)["relationships"])

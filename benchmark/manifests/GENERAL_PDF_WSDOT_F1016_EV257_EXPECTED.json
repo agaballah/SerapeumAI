@@ -1,0 +1,268 @@
+{
+  "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.16-00_e.pdf",
+  "source_sha256": "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
+  "publisher": "WSDOT F-10.16-00 (2006; distinct source, Adobe PDF Library 6.0)",
+  "page": 1,
+  "rotation": 0,
+  "display_to_pdf_points": 0.765,
+  "display_image_72dpi": [
+    1224,
+    792
+  ],
+  "independent_render_sha256": "7ef952d0039bf317249720a9120f2ba4d77e6b543e44010a36e32f00eefee48f",
+  "scope": "Frozen independent selected visual finite dimension labels and endpoints on sections A/B before app extraction; no completeness claim, approximate/variable/short endpoint ambiguities excluded. Native text and shaft candidate scores separate.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "section A width",
+      "literal": "2’ - 10 1/2\"",
+      "label_region_90dpi": [
+        222,
+        454,
+        285,
+        467
+      ],
+      "endpoint_90dpi": [
+        [
+          92,
+          469
+        ],
+        [
+          417,
+          469
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "section A curb width",
+      "literal": "6 1/2\"",
+      "label_region_90dpi": [
+        105,
+        480,
+        140,
+        491
+      ],
+      "endpoint_90dpi": [
+        [
+          92,
+          492
+        ],
+        [
+          153,
+          492
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "section A offset",
+      "literal": "13\"",
+      "label_region_90dpi": [
+        204,
+        480,
+        225,
+        491
+      ],
+      "endpoint_90dpi": [
+        [
+          153,
+          492
+        ],
+        [
+          275,
+          492
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "section A face width",
+      "literal": "5 1/2\"",
+      "label_region_90dpi": [
+        104,
+        503,
+        139,
+        515
+      ],
+      "endpoint_90dpi": [
+        [
+          92,
+          516
+        ],
+        [
+          145,
+          516
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "section A height",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        45,
+        594,
+        57,
+        614
+      ],
+      "endpoint_90dpi": [
+        [
+          59,
+          549
+        ],
+        [
+          59,
+          662
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "section A recess width",
+      "literal": "3\"",
+      "label_region_90dpi": [
+        160,
+        554,
+        178,
+        566
+      ],
+      "endpoint_90dpi": [
+        [
+          153,
+          568
+        ],
+        [
+          181,
+          568
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "section A frame width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        388,
+        553,
+        401,
+        566
+      ],
+      "endpoint_90dpi": [
+        [
+          370,
+          568
+        ],
+        [
+          417,
+          568
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "section B curb width",
+      "literal": "6 1/2\"",
+      "label_region_90dpi": [
+        730,
+        477,
+        763,
+        490
+      ],
+      "endpoint_90dpi": [
+        [
+          713,
+          491
+        ],
+        [
+          775,
+          491
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "section B face width",
+      "literal": "5 1/2\"",
+      "label_region_90dpi": [
+        725,
+        501,
+        758,
+        514
+      ],
+      "endpoint_90dpi": [
+        [
+          713,
+          515
+        ],
+        [
+          765,
+          515
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "section B height",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        666,
+        594,
+        678,
+        614
+      ],
+      "endpoint_90dpi": [
+        [
+          681,
+          548
+        ],
+        [
+          681,
+          661
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "section B curb face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        794,
+        553,
+        807,
+        576
+      ],
+      "endpoint_90dpi": [
+        [
+          807,
+          546
+        ],
+        [
+          807,
+          596
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "section B gutter thickness",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        986,
+        625,
+        998,
+        649
+      ],
+      "endpoint_90dpi": [
+        [
+          999,
+          610
+        ],
+        [
+          999,
+          664
+        ]
+      ]
+    }
+  ]
+}

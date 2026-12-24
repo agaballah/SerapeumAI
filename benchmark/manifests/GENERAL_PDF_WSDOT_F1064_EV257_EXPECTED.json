@@ -1,0 +1,211 @@
+{
+  "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.64-03_e.pdf",
+  "source_sha256": "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
+  "publisher": "WSDOT F10.64-03 Adobe Acrobat 10.19 Paper Capture source; distinct scanned drawing",
+  "display_size_px": [
+    1600,
+    1035
+  ],
+  "independent_render_sha256": "3bf99a3a2f85152bc989b21e56b18f7b5e26fc9a8bdf11b4f859d0f36fee3027",
+  "scope": "Frozen 18 selected recognizable source labels across drawing before actual application extraction; no measurement or complete OCR truth claim. Closed regions include vertical and horizontal labels.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "top left taper width",
+      "literal": "24\"",
+      "bbox_px": [
+        251,
+        79,
+        266,
+        105
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "top right taper width",
+      "literal": "20\"",
+      "bbox_px": [
+        638,
+        81,
+        653,
+        104
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "top left reinforcement clearance",
+      "literal": "1 1/2\"",
+      "bbox_px": [
+        305,
+        160,
+        342,
+        176
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "top right reinforcement clearance",
+      "literal": "1 1/2\"",
+      "bbox_px": [
+        570,
+        150,
+        609,
+        165
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "top taper length",
+      "literal": "5' - 0\"",
+      "bbox_px": [
+        434,
+        196,
+        479,
+        210
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "top side thickness",
+      "literal": "6\"",
+      "bbox_px": [
+        257,
+        251,
+        271,
+        272
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "top side right thickness",
+      "literal": "5 1/2\"",
+      "bbox_px": [
+        640,
+        211,
+        654,
+        245
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "top front block width",
+      "literal": "24\"",
+      "bbox_px": [
+        109,
+        312,
+        138,
+        325
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "second left taper width",
+      "literal": "20\"",
+      "bbox_px": [
+        251,
+        426,
+        266,
+        453
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "second right taper width",
+      "literal": "16\"",
+      "bbox_px": [
+        638,
+        428,
+        653,
+        451
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "second taper length",
+      "literal": "5' - 0\"",
+      "bbox_px": [
+        435,
+        537,
+        478,
+        552
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "second front block width",
+      "literal": "20\"",
+      "bbox_px": [
+        119,
+        646,
+        145,
+        660
+      ]
+    },
+    {
+      "id": 13,
+      "detail": "third left taper width",
+      "literal": "16\"",
+      "bbox_px": [
+        251,
+        750,
+        267,
+        777
+      ]
+    },
+    {
+      "id": 14,
+      "detail": "third right taper width",
+      "literal": "12\"",
+      "bbox_px": [
+        638,
+        756,
+        653,
+        778
+      ]
+    },
+    {
+      "id": 15,
+      "detail": "third taper length",
+      "literal": "5' - 0\"",
+      "bbox_px": [
+        435,
+        853,
+        478,
+        867
+      ]
+    },
+    {
+      "id": 16,
+      "detail": "third front block width",
+      "literal": "16\"",
+      "bbox_px": [
+        132,
+        964,
+        156,
+        980
+      ]
+    },
+    {
+      "id": 17,
+      "detail": "dual block top width",
+      "literal": "12\"",
+      "bbox_px": [
+        1246,
+        58,
+        1260,
+        82
+      ]
+    },
+    {
+      "id": 18,
+      "detail": "nosing block top width",
+      "literal": "12\"",
+      "bbox_px": [
+        1247,
+        322,
+        1260,
+        342
+      ]
+    }
+  ]
+}

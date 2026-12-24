@@ -55,6 +55,27 @@ def _triangle(points):
 
 
 
+def _notched_arrow(points):
+    """Strict filled dart arrow: tip, two fins and an inward base notch.
+
+    Four actual painted vertices, not a triangle reconstructed from line art.
+    Retain the original notch and both fins in source coordinates.
+    """
+    if len(points)==5 and math.dist(points[0],points[-1])<=.01:points=points[:-1]
+    if len(points)!=4:return None
+    for i in range(4):
+        tip,fin1,notch,fin2=[points[(i+j)%4] for j in range(4)]
+        a=_triangle([tip,fin1,fin2])
+        if not a:continue
+        u=a["direction_vector"];v=_sub(notch,a["base_midpoint"])
+        length=math.dist(tip,a["base_midpoint"])
+        along=_dot(v,u);perp=abs(v[0]*u[1]-v[1]*u[0])
+        # A genuine recess toward the tip and centered between the fins.
+        if not .04<=along<=.35*length or perp>.20:continue
+        return {**a,"vertices":sorted(points),"notch":notch,"marker_type":"OBSERVED_FILLED_NOTCHED_ARROW"}
+    return None
+
+
 def _thin_axis_bar(path,point):
     """A narrow, filled polygon may be the CAD exporter’s painted line.
     Preserve its vertices; its center axis is a review-only geometric candidate.
@@ -149,8 +170,9 @@ def discover_dimension_relationships(projected,written):
             bar=_thin_axis_bar(p,point)
             if bar:
                 bars.append(bar);a,b=bar["points"];axis=bar["axis"];bar_axes[(axis,grid((a[1-axis]+b[1-axis])/2))].append(bar)
-            if p.get("fill_mode") and len(seq) in (3,4) and seq[0][1]==2 and all(q[1]==0 for q in seq[1:]):
-                a=_triangle([point(q) for q in seq])
+            if p.get("fill_mode") and len(seq) in (3,4,5) and seq[0][1]==2 and all(q[1]==0 for q in seq[1:]):
+                vertices=[point(q) for q in seq]
+                a=_triangle(vertices) or _notched_arrow(vertices)
                 if a:
                     t=a["tip"];entry={**a,"source_occurrence":loc}
                     if a["axis"] is None:diagonal_arrows[(grid(t[0]),grid(t[1]))].append(entry)
@@ -172,7 +194,7 @@ def discover_dimension_relationships(projected,written):
         def arrow_hits(axis,t):
             return [a for i in range(grid(t[0])-1,grid(t[0])+2) for j in range(grid(t[1])-1,grid(t[1])+2)
                     for a in arrows.get((axis,i,j),[]) if math.dist(a["tip"],t)<=TOL]
-        def extensions(axis,t):
+        def extensions(axis,t,allow_oblique=False):
             opposite=1-axis
             found=[]
             for i in range(grid(t[axis])-1,grid(t[axis])+2):
@@ -181,7 +203,21 @@ def discover_dimension_relationships(projected,written):
                     if abs((a[axis]+b[axis])/2-t[axis])<=TOL and a[opposite]-TOL<=t[opposite]<=b[opposite]+TOL:
                         found.append(s)
                         if len(found)>32:raise ValueError("AMBIGUOUS_EXTENSION_BUDGET")
+            if allow_oblique:
+                for s in diagonal_strokes:
+                    a,b=s["points"];u=s["direction_vector"];length=math.dist(a,b)
+                    if abs(u[opposite])<.30:continue
+                    along=_dot(_sub(t,a),u)
+                    if not -TOL<=along<=length+TOL:continue
+                    nearest=[a[k]+max(0.,min(length,along))*u[k] for k in (0,1)]
+                    if math.dist(t,nearest)<=TOL:
+                        found.append(s)
+                        if len(found)>32:raise ValueError("AMBIGUOUS_EXTENSION_BUDGET")
             return found
+        exact_strokes=defaultdict(list)
+        for stroke in strokes:
+            exact_strokes[(stroke["axis"],tuple(map(tuple,stroke["points"])))].append(stroke)
+        reviewed_notched=set()
         relationships=[]
         candidates=[*written.get("candidates",[]),*written.get("conditional_dimension_observations",[])]
         for shaft in strokes:
@@ -196,6 +232,14 @@ def discover_dimension_relationships(projected,written):
             pairs=[(l,r) for l,r in opposed if l["direction"]==-1 and r["direction"]==1
                    and a[axis]<l["base_midpoint"][axis]<=b[axis] and a[axis]<=r["base_midpoint"][axis]<b[axis]]
             other=[(l,r) for l,r in opposed if (l,r) not in pairs]
+            notched=bool(pairs) and all(l.get("marker_type")==r.get("marker_type")=="OBSERVED_FILLED_NOTCHED_ARROW" for l,r in pairs)
+            if notched:
+                key=(axis,tuple(map(tuple,shaft["points"])))
+                if key in reviewed_notched:continue
+                reviewed_notched.add(key)
+                # The same exact painted shaft may be repeated. All occurrence
+                # IDs/segment indices remain traceable; no tolerance-based merge.
+                shaft={**shaft,"equivalent_source_segments":[{"source_occurrence":q["source_occurrence"],"source_segment":q["source_segment"]} for q in exact_strokes[key]]}
             # Some CAD exports paint the exact same triangle more than once.
             # Preserve every raw occurrence/pair, but count only strictly
             # identical projected vertices as one geometric hypothesis.
@@ -215,13 +259,14 @@ def discover_dimension_relationships(projected,written):
                 distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
                 if not .15<=distance<=min(9.,max(3.5,1.4*cross)):continue
                 labels.append(label)
-            ends=[extensions(axis,a),extensions(axis,b)]
+            ends=[extensions(axis,a,allow_oblique=notched),extensions(axis,b,allow_oblique=notched)]
             status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(geometry_groups)==1 and len(labels)==1 and all(ends) else "CONTEXT_HELD"
             if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":
                 status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
             if len(labels)==1 and labels[0].get("kind")=="PRINTED_DIMENSION_CHAIN" and not labels[0].get("printed_arithmetic_consistent"):
                 status="CONTEXT_HELD_CHAIN_CONTRADICTION"
             relationships.append({"shaft":shaft,"arrow_pairs":[list(p) for p in pairs],"other_opposed_pairs":[list(p) for p in other],"distinct_arrow_geometry_pairs":len(geometry_groups),"extension_candidates":ends,
+                                  **({"geometry_class":"PAINTED_NOTCHED_ARROW_SHAFT"} if notched else {}),
                                   "label_candidates":labels,"status":status,"can_govern_quantity":False})
         # Diagonal shafts use actual two-dimensional source geometry.
         # Extensions are supported where the source has nonparallel axis
@@ -325,8 +370,25 @@ def discover_dimension_relationships(projected,written):
                             end_label=(label.get("kind") in ("PRINTED_DIMENSION","PRINTED_VARIABLE_DIMENSION_EXPRESSION") and bbox[1-axis]-.12<=perp<=bbox[3-axis]+.12 and (
                                 any(abs(bbox[axis+2]-x["points"][0][axis])<=tol and c[axis]<x["points"][0][axis] for x in left) or
                                 any(abs(bbox[axis]-x["points"][1][axis])<=tol and c[axis]>x["points"][1][axis] for x in right)))
-                            if not (above_tail or end_label):continue
-                            if a[axis]<=c[axis]<=b[axis]:continue
+                            # A short dimension may put its native number
+                            # in the completely unpainted interval between
+                            # two independently observed inward arrow tips.
+                            # Require an explicit dimension wholly within the
+                            # interval, centered on the tips, and no collinear
+                            # source ink across that interval.
+                            center_label=(label.get("kind")=="PRINTED_DIMENSION"
+                                and a[axis]+.05<=bbox[axis]<=bbox[axis+2]<=b[axis]-.05
+                                and abs(c[axis]-(a[axis]+b[axis])/2)<=max(2.,span*.2)
+                                and (bbox[1-axis]-.12<=perp<=bbox[3-axis]+.12
+                                     or .15<=distance<=min(9.,max(3.5,1.4*cross))))
+                            if center_label:
+                                center_label=not any(
+                                    abs(q["points"][0][1-axis]-perp)<=.12
+                                    and min(q["points"][1][axis],b[axis])-max(q["points"][0][axis],a[axis])>.25
+                                    for i in range(grid(perp)-1,grid(perp)+2) for q in by_axis.get((axis,i),[]))
+                            if a[axis]<=c[axis]<=b[axis]:
+                                if not center_label:continue
+                            elif not (above_tail or end_label):continue
                             if min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))>25:continue
                             if tuple(label["source_char_range"]) in painted_label_spans:
                                 adjacent.append(label)

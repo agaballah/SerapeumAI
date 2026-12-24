@@ -1,0 +1,2257 @@
+{
+  "frozen_manifest_sha256": "e16fbef1f1bbda0fc4a085f1a145350aa17c9c8eac49c9d935c2c1839aa92a27",
+  "results": [
+    {
+      "file": "iron-ar.png",
+      "extension": ".png",
+      "source_sha256": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141",
+      "operation": {
+        "file": "iron-ar.png",
+        "extension": ".png",
+        "expected_sha256": "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 17,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.97
+      },
+      "score": {
+        "expected_regions": 13,
+        "observed_nonempty_regions": 5,
+        "correct_normalized_exact": 5,
+        "correct_literal_exact": 5,
+        "wrong_regions": 0,
+        "missing_regions": 8,
+        "recall_pct": 38.46153846153846,
+        "precision_pct": 100.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "3000",
+          "observed": "3000",
+          "reference_bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ],
+          "source_pixel_box": [
+            0.0,
+            80.0,
+            74.0,
+            112.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "2500",
+          "observed": "2500",
+          "reference_bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ],
+          "source_pixel_box": [
+            0.0,
+            185.0,
+            74.0,
+            217.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "2000",
+          "observed": "2000",
+          "reference_bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ],
+          "source_pixel_box": [
+            0.0,
+            285.0,
+            74.0,
+            316.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 4,
+          "expected": "1500",
+          "observed": "1500",
+          "reference_bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ],
+          "source_pixel_box": [
+            0.0,
+            389.0,
+            74.0,
+            418.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 5,
+          "expected": "1000",
+          "observed": "1000",
+          "reference_bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ],
+          "source_pixel_box": [
+            0.0,
+            490.0,
+            74.0,
+            522.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 6,
+          "expected": "1538",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ],
+          "source_pixel_box": [
+            716.0,
+            371.0,
+            775.0,
+            394.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "1394",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ],
+          "source_pixel_box": [
+            716.0,
+            401.0,
+            775.0,
+            424.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "910",
+          "observed": "",
+          "reference_bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ],
+          "source_pixel_box": [
+            723.0,
+            494.0,
+            772.0,
+            520.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "بخار",
+          "observed": "",
+          "reference_bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ],
+          "source_pixel_box": [
+            244.0,
+            207.0,
+            321.0,
+            249.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 10,
+          "expected": "سائل",
+          "observed": "",
+          "reference_bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ],
+          "source_pixel_box": [
+            613.0,
+            204.0,
+            683.0,
+            243.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 11,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ],
+          "source_pixel_box": [
+            520.0,
+            397.0,
+            568.0,
+            421.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ],
+          "source_pixel_box": [
+            484.0,
+            461.0,
+            534.0,
+            488.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 13,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ],
+          "source_pixel_box": [
+            426.0,
+            572.0,
+            475.0,
+            599.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "mosque-ar.png",
+      "extension": ".png",
+      "source_sha256": "38537d769603a6213098841b8c2a759c12bda6b331bc88b010080f21db47504e",
+      "operation": {
+        "file": "mosque-ar.png",
+        "extension": ".png",
+        "expected_sha256": "38537d769603a6213098841b8c2a759c12bda6b331bc88b010080f21db47504e",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 3,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 7.31
+      },
+      "score": {
+        "expected_regions": 9,
+        "observed_nonempty_regions": 1,
+        "correct_normalized_exact": 0,
+        "correct_literal_exact": 0,
+        "wrong_regions": 1,
+        "missing_regions": 8,
+        "recall_pct": 0.0,
+        "precision_pct": 0.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "المراحيض",
+          "observed": "",
+          "reference_bbox_px": [
+            745,
+            199,
+            851,
+            232
+          ],
+          "source_pixel_box": [
+            1205.2444444444445,
+            321.8892100192678,
+            1376.7288888888888,
+            375.26782273603084
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 2,
+          "expected": "المحراب",
+          "observed": "",
+          "reference_bbox_px": [
+            198,
+            516,
+            286,
+            549
+          ],
+          "source_pixel_box": [
+            320.32,
+            834.6473988439307,
+            462.68444444444447,
+            888.0260115606936
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 3,
+          "expected": "بيت الصلاة",
+          "observed": "",
+          "reference_bbox_px": [
+            406,
+            519,
+            525,
+            555
+          ],
+          "source_pixel_box": [
+            656.8177777777778,
+            839.5,
+            849.3333333333334,
+            897.7312138728323
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 4,
+          "expected": "مكان الوضوء",
+          "observed": "",
+          "reference_bbox_px": [
+            865,
+            462,
+            995,
+            516
+          ],
+          "source_pixel_box": [
+            1399.3777777777777,
+            747.3005780346821,
+            1609.6888888888889,
+            834.6473988439307
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 5,
+          "expected": "البئر",
+          "observed": "",
+          "reference_bbox_px": [
+            1181,
+            550,
+            1232,
+            583
+          ],
+          "source_pixel_box": [
+            1910.5955555555556,
+            889.6435452793834,
+            1993.1022222222223,
+            943.0221579961465
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 6,
+          "expected": "فناء",
+          "observed": "",
+          "reference_bbox_px": [
+            925,
+            677,
+            970,
+            703
+          ],
+          "source_pixel_box": [
+            1496.4444444444443,
+            1095.0703275529866,
+            1569.2444444444445,
+            1137.126204238921
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "المدرسة القرآنية",
+          "observed": "73 1 J",
+          "reference_bbox_px": [
+            1350,
+            691,
+            1504,
+            732
+          ],
+          "source_pixel_box": [
+            2184.0,
+            1117.7157996146436,
+            2433.137777777778,
+            1184.0346820809248
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": false
+        },
+        {
+          "id": 8,
+          "expected": "المئذنة",
+          "observed": "",
+          "reference_bbox_px": [
+            600,
+            893,
+            668,
+            928
+          ],
+          "source_pixel_box": [
+            970.6666666666666,
+            1444.4576107899807,
+            1080.6755555555555,
+            1501.0712909441233
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "المدخل",
+          "observed": "",
+          "reference_bbox_px": [
+            945,
+            962,
+            1023,
+            997
+          ],
+          "source_pixel_box": [
+            1528.8,
+            1556.0674373795762,
+            1654.9866666666667,
+            1612.6811175337186
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "smithsonian.jpg",
+      "extension": ".jpg",
+      "source_sha256": "5536e21e8f98688bf8861485723f94d0c286cb3542d3f1a66f2f32a13a19ffd4",
+      "operation": {
+        "file": "smithsonian.jpg",
+        "extension": ".jpg",
+        "expected_sha256": "5536e21e8f98688bf8861485723f94d0c286cb3542d3f1a66f2f32a13a19ffd4",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1
+        },
+        "required_data_presence": false,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "recognized_word_regions": 0,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": true,
+          "ocr_holds": [
+            {
+              "page": 1,
+              "reason": "No OCR word regions"
+            },
+            {
+              "page": 1,
+              "reason": "No OCR text recognized"
+            }
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "HOLD_NO_REQUIRED_DATA",
+        "seconds": 9.7
+      },
+      "score": {
+        "expected_regions": 6,
+        "observed_nonempty_regions": 0,
+        "correct_normalized_exact": 0,
+        "correct_literal_exact": 0,
+        "wrong_regions": 0,
+        "missing_regions": 6,
+        "recall_pct": 0.0,
+        "precision_pct": null,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "THE NORTH (ENTRANCE) ELEVATION",
+          "observed": "",
+          "reference_bbox_px": [
+            358,
+            484,
+            645,
+            505
+          ],
+          "source_pixel_box": [
+            358.0,
+            484.0,
+            645.0,
+            505.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 2,
+          "expected": "PARTIAL ROOF PLAN",
+          "observed": "",
+          "reference_bbox_px": [
+            151,
+            640,
+            284,
+            660
+          ],
+          "source_pixel_box": [
+            151.0,
+            640.0,
+            284.0,
+            660.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 3,
+          "expected": "SCALE IN FEET",
+          "observed": "",
+          "reference_bbox_px": [
+            728,
+            477,
+            788,
+            493
+          ],
+          "source_pixel_box": [
+            728.0,
+            477.0,
+            788.0,
+            493.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 4,
+          "expected": "SCALE IN METERS",
+          "observed": "",
+          "reference_bbox_px": [
+            726,
+            492,
+            790,
+            507
+          ],
+          "source_pixel_box": [
+            726.0,
+            492.0,
+            790.0,
+            507.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 5,
+          "expected": "THE OLD SMITHSONIAN INSTITUTION",
+          "observed": "",
+          "reference_bbox_px": [
+            333,
+            725,
+            738,
+            742
+          ],
+          "source_pixel_box": [
+            333.0,
+            725.0,
+            738.0,
+            742.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 6,
+          "expected": "HISTORIC AMERICAN BUILDINGS SURVEY",
+          "observed": "",
+          "reference_bbox_px": [
+            814,
+            719,
+            908,
+            739
+          ],
+          "source_pixel_box": [
+            814.0,
+            719.0,
+            908.0,
+            739.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "sudan-plan.jpeg",
+      "extension": ".jpeg",
+      "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+      "operation": {
+        "file": "sudan-plan.jpeg",
+        "extension": ".jpeg",
+        "expected_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 40,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 28.32
+      },
+      "score": {
+        "expected_regions": 12,
+        "observed_nonempty_regions": 4,
+        "correct_normalized_exact": 3,
+        "correct_literal_exact": 3,
+        "wrong_regions": 1,
+        "missing_regions": 8,
+        "recall_pct": 25.0,
+        "precision_pct": 75.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "GROUND FLOOR",
+          "observed": "GROUND  FL00R",
+          "reference_bbox_px": [
+            351,
+            945,
+            500,
+            973
+          ],
+          "source_pixel_box": [
+            967.785,
+            2605.0549450549447,
+            1378.611111111111,
+            2682.241758241758
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "SECRETARY",
+          "observed": "SECRETARY",
+          "reference_bbox_px": [
+            1102,
+            241,
+            1189,
+            266
+          ],
+          "source_pixel_box": [
+            3038.458888888889,
+            664.3579277864992,
+            3278.337222222222,
+            733.2747252747253
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "GEN. MANAGER",
+          "observed": "",
+          "reference_bbox_px": [
+            994,
+            310,
+            1093,
+            341
+          ],
+          "source_pixel_box": [
+            2740.6788888888887,
+            854.5682888540031,
+            3013.643888888889,
+            940.0251177394034
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 4,
+          "expected": "BUFFET",
+          "observed": "",
+          "reference_bbox_px": [
+            711,
+            324,
+            776,
+            347
+          ],
+          "source_pixel_box": [
+            1960.3849999999998,
+            893.1616954474097,
+            2139.604444444444,
+            956.5651491365777
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 5,
+          "expected": "DEPARTMENTAL STORE",
+          "observed": "",
+          "reference_bbox_px": [
+            548,
+            704,
+            746,
+            727
+          ],
+          "source_pixel_box": [
+            1510.9577777777777,
+            1940.6970172684457,
+            2056.8877777777775,
+            2004.1004709576137
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 6,
+          "expected": "SERVICE COUNTER",
+          "observed": "",
+          "reference_bbox_px": [
+            568,
+            659,
+            676,
+            679
+          ],
+          "source_pixel_box": [
+            1566.102222222222,
+            1816.646781789639,
+            1863.882222222222,
+            1871.7802197802196
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "SERVICE COUNTER",
+          "observed": "",
+          "reference_bbox_px": [
+            566,
+            745,
+            679,
+            770
+          ],
+          "source_pixel_box": [
+            1560.5877777777778,
+            2053.7205651491363,
+            1872.1538888888888,
+            2122.6373626373625
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "NORTH.",
+          "observed": "",
+          "reference_bbox_px": [
+            1547,
+            518,
+            1608,
+            544
+          ],
+          "source_pixel_box": [
+            4265.422777777778,
+            1427.956043956044,
+            4433.613333333333,
+            1499.6295133437989
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "PROPOSED SAVINGS BANK HEAD OFFICE",
+          "observed": "PROPOSED SAVINGS BANK HEAD OFFICE",
+          "reference_bbox_px": [
+            1278,
+            990,
+            1647,
+            1020
+          ],
+          "source_pixel_box": [
+            3523.7299999999996,
+            2729.105180533752,
+            4541.1449999999995,
+            2811.805337519623
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 10,
+          "expected": "SAVINGS BANK",
+          "observed": "SAVINGS BANK",
+          "reference_bbox_px": [
+            1335,
+            1053,
+            1487,
+            1079
+          ],
+          "source_pixel_box": [
+            3680.8916666666664,
+            2902.7755102040815,
+            4099.989444444444,
+            2974.4489795918366
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 11,
+          "expected": "1:100",
+          "observed": "",
+          "reference_bbox_px": [
+            1537,
+            1044,
+            1578,
+            1059
+          ],
+          "source_pixel_box": [
+            4237.850555555555,
+            2877.96546310832,
+            4350.8966666666665,
+            2919.3155416012555
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "2",
+          "observed": "",
+          "reference_bbox_px": [
+            1602,
+            1059,
+            1629,
+            1086
+          ],
+          "source_pixel_box": [
+            4417.07,
+            2919.3155416012555,
+            4491.514999999999,
+            2993.7456828885397
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "iron-ar.bmp",
+      "extension": ".bmp",
+      "source_sha256": "2929c108eac54e01ca574d85f721b5ea89524bf3c675755362906bc4c858dc26",
+      "operation": {
+        "file": "iron-ar.bmp",
+        "extension": ".bmp",
+        "expected_sha256": "2929c108eac54e01ca574d85f721b5ea89524bf3c675755362906bc4c858dc26",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 17,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.68
+      },
+      "score": {
+        "expected_regions": 13,
+        "observed_nonempty_regions": 5,
+        "correct_normalized_exact": 5,
+        "correct_literal_exact": 5,
+        "wrong_regions": 0,
+        "missing_regions": 8,
+        "recall_pct": 38.46153846153846,
+        "precision_pct": 100.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "3000",
+          "observed": "3000",
+          "reference_bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ],
+          "source_pixel_box": [
+            0.0,
+            80.0,
+            74.0,
+            112.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "2500",
+          "observed": "2500",
+          "reference_bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ],
+          "source_pixel_box": [
+            0.0,
+            185.0,
+            74.0,
+            217.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "2000",
+          "observed": "2000",
+          "reference_bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ],
+          "source_pixel_box": [
+            0.0,
+            285.0,
+            74.0,
+            316.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 4,
+          "expected": "1500",
+          "observed": "1500",
+          "reference_bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ],
+          "source_pixel_box": [
+            0.0,
+            389.0,
+            74.0,
+            418.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 5,
+          "expected": "1000",
+          "observed": "1000",
+          "reference_bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ],
+          "source_pixel_box": [
+            0.0,
+            490.0,
+            74.0,
+            522.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 6,
+          "expected": "1538",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ],
+          "source_pixel_box": [
+            716.0,
+            371.0,
+            775.0,
+            394.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "1394",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ],
+          "source_pixel_box": [
+            716.0,
+            401.0,
+            775.0,
+            424.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "910",
+          "observed": "",
+          "reference_bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ],
+          "source_pixel_box": [
+            723.0,
+            494.0,
+            772.0,
+            520.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "بخار",
+          "observed": "",
+          "reference_bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ],
+          "source_pixel_box": [
+            244.0,
+            207.0,
+            321.0,
+            249.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 10,
+          "expected": "سائل",
+          "observed": "",
+          "reference_bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ],
+          "source_pixel_box": [
+            613.0,
+            204.0,
+            683.0,
+            243.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 11,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ],
+          "source_pixel_box": [
+            520.0,
+            397.0,
+            568.0,
+            421.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ],
+          "source_pixel_box": [
+            484.0,
+            461.0,
+            534.0,
+            488.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 13,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ],
+          "source_pixel_box": [
+            426.0,
+            572.0,
+            475.0,
+            599.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "iron-ar.webp",
+      "extension": ".webp",
+      "source_sha256": "62905a96363ca827555740dfd9f192320bbc8e980a966a8c5cafba3ea6b06545",
+      "operation": {
+        "file": "iron-ar.webp",
+        "extension": ".webp",
+        "expected_sha256": "62905a96363ca827555740dfd9f192320bbc8e980a966a8c5cafba3ea6b06545",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 17,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.56
+      },
+      "score": {
+        "expected_regions": 13,
+        "observed_nonempty_regions": 5,
+        "correct_normalized_exact": 5,
+        "correct_literal_exact": 5,
+        "wrong_regions": 0,
+        "missing_regions": 8,
+        "recall_pct": 38.46153846153846,
+        "precision_pct": 100.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "3000",
+          "observed": "3000",
+          "reference_bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ],
+          "source_pixel_box": [
+            0.0,
+            80.0,
+            74.0,
+            112.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "2500",
+          "observed": "2500",
+          "reference_bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ],
+          "source_pixel_box": [
+            0.0,
+            185.0,
+            74.0,
+            217.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "2000",
+          "observed": "2000",
+          "reference_bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ],
+          "source_pixel_box": [
+            0.0,
+            285.0,
+            74.0,
+            316.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 4,
+          "expected": "1500",
+          "observed": "1500",
+          "reference_bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ],
+          "source_pixel_box": [
+            0.0,
+            389.0,
+            74.0,
+            418.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 5,
+          "expected": "1000",
+          "observed": "1000",
+          "reference_bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ],
+          "source_pixel_box": [
+            0.0,
+            490.0,
+            74.0,
+            522.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 6,
+          "expected": "1538",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ],
+          "source_pixel_box": [
+            716.0,
+            371.0,
+            775.0,
+            394.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "1394",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ],
+          "source_pixel_box": [
+            716.0,
+            401.0,
+            775.0,
+            424.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "910",
+          "observed": "",
+          "reference_bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ],
+          "source_pixel_box": [
+            723.0,
+            494.0,
+            772.0,
+            520.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "بخار",
+          "observed": "",
+          "reference_bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ],
+          "source_pixel_box": [
+            244.0,
+            207.0,
+            321.0,
+            249.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 10,
+          "expected": "سائل",
+          "observed": "",
+          "reference_bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ],
+          "source_pixel_box": [
+            613.0,
+            204.0,
+            683.0,
+            243.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 11,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ],
+          "source_pixel_box": [
+            520.0,
+            397.0,
+            568.0,
+            421.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ],
+          "source_pixel_box": [
+            484.0,
+            461.0,
+            534.0,
+            488.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 13,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ],
+          "source_pixel_box": [
+            426.0,
+            572.0,
+            475.0,
+            599.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "iron-ar.tif",
+      "extension": ".tif",
+      "source_sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+      "operation": {
+        "file": "iron-ar.tif",
+        "extension": ".tif",
+        "expected_sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 17,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.98
+      },
+      "score": {
+        "expected_regions": 13,
+        "observed_nonempty_regions": 5,
+        "correct_normalized_exact": 5,
+        "correct_literal_exact": 5,
+        "wrong_regions": 0,
+        "missing_regions": 8,
+        "recall_pct": 38.46153846153846,
+        "precision_pct": 100.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "3000",
+          "observed": "3000",
+          "reference_bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ],
+          "source_pixel_box": [
+            0.0,
+            80.0,
+            74.0,
+            112.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "2500",
+          "observed": "2500",
+          "reference_bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ],
+          "source_pixel_box": [
+            0.0,
+            185.0,
+            74.0,
+            217.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "2000",
+          "observed": "2000",
+          "reference_bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ],
+          "source_pixel_box": [
+            0.0,
+            285.0,
+            74.0,
+            316.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 4,
+          "expected": "1500",
+          "observed": "1500",
+          "reference_bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ],
+          "source_pixel_box": [
+            0.0,
+            389.0,
+            74.0,
+            418.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 5,
+          "expected": "1000",
+          "observed": "1000",
+          "reference_bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ],
+          "source_pixel_box": [
+            0.0,
+            490.0,
+            74.0,
+            522.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 6,
+          "expected": "1538",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ],
+          "source_pixel_box": [
+            716.0,
+            371.0,
+            775.0,
+            394.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "1394",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ],
+          "source_pixel_box": [
+            716.0,
+            401.0,
+            775.0,
+            424.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "910",
+          "observed": "",
+          "reference_bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ],
+          "source_pixel_box": [
+            723.0,
+            494.0,
+            772.0,
+            520.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "بخار",
+          "observed": "",
+          "reference_bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ],
+          "source_pixel_box": [
+            244.0,
+            207.0,
+            321.0,
+            249.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 10,
+          "expected": "سائل",
+          "observed": "",
+          "reference_bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ],
+          "source_pixel_box": [
+            613.0,
+            204.0,
+            683.0,
+            243.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 11,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ],
+          "source_pixel_box": [
+            520.0,
+            397.0,
+            568.0,
+            421.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ],
+          "source_pixel_box": [
+            484.0,
+            461.0,
+            534.0,
+            488.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 13,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ],
+          "source_pixel_box": [
+            426.0,
+            572.0,
+            475.0,
+            599.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "iron-ar.tiff",
+      "extension": ".tiff",
+      "source_sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+      "operation": {
+        "file": "iron-ar.tiff",
+        "extension": ".tiff",
+        "expected_sha256": "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 1,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "recognized_word_regions": 17,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "partial": false,
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 4.38
+      },
+      "score": {
+        "expected_regions": 13,
+        "observed_nonempty_regions": 5,
+        "correct_normalized_exact": 5,
+        "correct_literal_exact": 5,
+        "wrong_regions": 0,
+        "missing_regions": 8,
+        "recall_pct": 38.46153846153846,
+        "precision_pct": 100.0,
+        "scope": "One expected region per predeclared label, normalized whitespace/case/Unicode only. Extra/wrong text in region fails exact match. Precision limited to these regions."
+      },
+      "checks": [
+        {
+          "id": 1,
+          "expected": "3000",
+          "observed": "3000",
+          "reference_bbox_px": [
+            0,
+            80,
+            74,
+            112
+          ],
+          "source_pixel_box": [
+            0.0,
+            80.0,
+            74.0,
+            112.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 2,
+          "expected": "2500",
+          "observed": "2500",
+          "reference_bbox_px": [
+            0,
+            185,
+            74,
+            217
+          ],
+          "source_pixel_box": [
+            0.0,
+            185.0,
+            74.0,
+            217.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 3,
+          "expected": "2000",
+          "observed": "2000",
+          "reference_bbox_px": [
+            0,
+            285,
+            74,
+            316
+          ],
+          "source_pixel_box": [
+            0.0,
+            285.0,
+            74.0,
+            316.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 4,
+          "expected": "1500",
+          "observed": "1500",
+          "reference_bbox_px": [
+            0,
+            389,
+            74,
+            418
+          ],
+          "source_pixel_box": [
+            0.0,
+            389.0,
+            74.0,
+            418.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 5,
+          "expected": "1000",
+          "observed": "1000",
+          "reference_bbox_px": [
+            0,
+            490,
+            74,
+            522
+          ],
+          "source_pixel_box": [
+            0.0,
+            490.0,
+            74.0,
+            522.0
+          ],
+          "exact": true,
+          "normalized_exact": true,
+          "missing": false
+        },
+        {
+          "id": 6,
+          "expected": "1538",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            371,
+            775,
+            394
+          ],
+          "source_pixel_box": [
+            716.0,
+            371.0,
+            775.0,
+            394.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 7,
+          "expected": "1394",
+          "observed": "",
+          "reference_bbox_px": [
+            716,
+            401,
+            775,
+            424
+          ],
+          "source_pixel_box": [
+            716.0,
+            401.0,
+            775.0,
+            424.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 8,
+          "expected": "910",
+          "observed": "",
+          "reference_bbox_px": [
+            723,
+            494,
+            772,
+            520
+          ],
+          "source_pixel_box": [
+            723.0,
+            494.0,
+            772.0,
+            520.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 9,
+          "expected": "بخار",
+          "observed": "",
+          "reference_bbox_px": [
+            244,
+            207,
+            321,
+            249
+          ],
+          "source_pixel_box": [
+            244.0,
+            207.0,
+            321.0,
+            249.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 10,
+          "expected": "سائل",
+          "observed": "",
+          "reference_bbox_px": [
+            613,
+            204,
+            683,
+            243
+          ],
+          "source_pixel_box": [
+            613.0,
+            204.0,
+            683.0,
+            243.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 11,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            520,
+            397,
+            568,
+            421
+          ],
+          "source_pixel_box": [
+            520.0,
+            397.0,
+            568.0,
+            421.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 12,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            484,
+            461,
+            534,
+            488
+          ],
+          "source_pixel_box": [
+            484.0,
+            461.0,
+            534.0,
+            488.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        },
+        {
+          "id": 13,
+          "expected": "حديد",
+          "observed": "",
+          "reference_bbox_px": [
+            426,
+            572,
+            475,
+            599
+          ],
+          "source_pixel_box": [
+            426.0,
+            572.0,
+            475.0,
+            599.0
+          ],
+          "exact": false,
+          "normalized_exact": false,
+          "missing": true
+        }
+      ]
+    },
+    {
+      "file": "ellis-window.tif",
+      "extension": ".tif",
+      "source_sha256": "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
+      "operation": {
+        "file": "ellis-window.tif",
+        "extension": ".tif",
+        "expected_sha256": "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
+        "benchmark_accuracy": null,
+        "extractor": "image-extractor-v1",
+        "extraction_status": "FAILED",
+        "raw_record_count": null,
+        "persisted_counts": {},
+        "required_data_presence": false,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "recognized_word_regions": 0,
+          "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+        },
+        "holds": {
+          "error": "Extraction failed: ['Image size (239360000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.']"
+        },
+        "failed_jobs": [
+          [
+            "EXTRACT",
+            "Extraction failed: ['Image size (239360000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack.']"
+          ]
+        ],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "FAIL",
+        "seconds": 0.86
+      },
+      "score": null,
+      "checks": []
+    }
+  ]
+}

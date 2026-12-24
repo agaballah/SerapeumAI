@@ -47,3 +47,20 @@ def test_atlas_only_maps_words_inside_actual_source_region(monkeypatch):
     assert count==1 and len(words)==1 and words[0]["text"]=="VAL"
     assert all(0<=x<=100 for x,y in words[0]["source_polygon_px"])
     assert all(0<=y<=60 for x,y in words[0]["source_polygon_px"])
+
+def test_tesseract_literal_inch_mark_cannot_swallow_following_words():
+    lines=['level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext',
+           '5\t1\t1\t1\t1\t1\t5\t10\t6\t10\t90\t"',
+           '5\t1\t2\t1\t1\t1\t20\t20\t10\t10\t91\t12',
+           '5\t1\t3\t1\t1\t1\t30\t30\t12\t10\t92\t6"',
+           '5\t1\t4\t1\t1\t1\t60\t40\t12\t10\t93\t900']
+    words=local_ocr._parse_regions('\n'.join(lines)+'\n',100,100)
+    assert [x['text'] for x in words]==['"','12','6"','900']
+    assert [x['bbox_px'] for x in words]==[[5,10,11,20],[20,20,30,30],[30,30,42,40],[60,40,72,50]]
+    assert len(words)==4
+
+def test_malformed_ocr_tsv_is_not_silently_merged():
+    import pytest
+    tsv='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t20\t20\t20\t20\t90\tbroken\textra\n'
+    with pytest.raises(ValueError,match='Malformed OCR TSV row'):
+        local_ocr._parse_regions(tsv,100,100)
