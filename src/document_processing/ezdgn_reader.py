@@ -73,6 +73,47 @@ def _dimension_marker_observations(raw):
     return out
 
 
+def _linear_dimension_source_observation(entity, metadata):
+    """Bounded 2D type-1 source-geometry candidate, never displayed text.
+
+    Observed layout verified on two FHWA publisher drawings with several
+    element scales; offsets remain empirical, not a documented full schema.
+    A printed dimension can override the projected geometric value.
+    """
+    raw=entity.raw
+    b=raw.primary_bytes
+    hold={"status":"LINEAR_LAYOUT_UNQUALIFIED_REVIEW_ONLY","can_govern_measurement":False}
+    if metadata.dimension!=2 or len(b)<0x130 or b[0x85]!=1:return hold
+    count=b[0x87]
+    attr=struct.unpack_from("<I",raw.raw_bytes,8)[0]*2
+    if attr!=len(b) or attr>len(raw.raw_bytes) or count<2 or 0x130+(count-1)*0x30+24>attr:return hold
+    factor=struct.unpack_from("<d",b,0x78)[0]
+    axes=struct.unpack_from("<4d",b,0x110)
+    if not (math.isfinite(factor) and 0<factor<=1e9 and all(math.isfinite(x) for x in axes)):return hold
+    a,bx,c,d=axes
+    if not (math.isclose(a*a+bx*bx,1,abs_tol=1e-8) and math.isclose(c*c+d*d,1,abs_tol=1e-8) and math.isclose(a*c+bx*d,0,abs_tol=1e-8)):return hold
+    points=[struct.unpack_from("<3d",b,0x130+i*0x30) for i in range(count)]
+    lo,hi=entity.common.range_uor
+    origin=metadata.global_origin_uor
+    scale=metadata.scale
+    if not (math.isfinite(scale) and scale>0 and all(math.isfinite(v) for v in origin)
+            and all(math.isfinite(v) and lo[j]-2<=v<=hi[j]+2 for p in points for j,v in enumerate(p))
+            and max(p[2] for p in points)-min(p[2] for p in points)<=2):return hold
+    projected=[abs((q[0]-p[0])*a+(q[1]-p[1])*bx)*scale for p,q in zip(points,points[1:])]
+    scaled=[v*factor for v in projected]
+    if not all(math.isfinite(v) and v>0 for v in scaled):return hold
+    markers=_dimension_marker_observations(raw)
+    return {"status":"LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY","can_govern_measurement":False,
+            "display_value_status":"NOT_DECODED_REVIEW_ONLY","model_master_unit":metadata.master_unit,
+            "model_scale":scale,"model_origin_uor":origin,"candidate_factor":factor,
+            "candidate_factor_offset_bytes":0x78,"candidate_axes":axes,"candidate_axes_offset_bytes":0x110,
+            "point_byte_offsets":[0x130+i*0x30 for i in range(count)],"points_uor":points,
+            "points_master":[tuple((v-origin[j])*scale for j,v in enumerate(p)) for p in points],
+            "unscaled_projected_master":projected,"scaled_projected_master_candidate":scaled,
+            "potential_text_override_observations":[m for m in markers if m["literal_ascii"] not in ("(typ.)","* clear")],
+            "warning":"Empirical type-1 geometry/scale candidate; text override, working units, style and printed rounding may differ. Never treat as authored dimension."}
+
+
 def _dimension_source_observation(entity, metadata):
     """Source note-leader points only; never a generated dimension value.
 
@@ -86,6 +127,9 @@ def _dimension_source_observation(entity, metadata):
     b=raw.primary_bytes
     if len(b)<=0x87:return out
     out["dimension_subtype_byte"]=b[0x85]
+    if b[0x85]==1:
+        out["linear_geometry_observation"]=_linear_dimension_source_observation(entity,metadata)
+        return out
     if b[0x85]!=53:return out
     count=b[0x87]
     attr=struct.unpack_from("<I",raw.raw_bytes,8)[0]*2
@@ -221,7 +265,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                            "structural_type_counts":dict(Counter(q.data.kind for _,_,q in inventory["structural"])),
                            "documented_unknown_families":{str(k):v for k,v in _DOCUMENTED_V8_FAMILY.items() if str(k) in result["unknown_type_counts"]},
                            "dimension_source_count":len(dims),"dimension_marker_observation_count":sum(len(x["escaped_marker_observations"]) for x in dims),
-                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
+                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"dimension_linear_candidate_count":sum(d.get("linear_geometry_observation",{}).get("status")=="LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
                            "raw_reference_attachment_record_count":sum(q.element_type==100 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_reference_override_record_count":sum(q.element_type==108 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_inventory_scope":"PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY"})
@@ -278,3 +322,4 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
             result["decoded_record_hold"]=str(exc)
     if sha256_file(source)!=digest:raise ValueError("DGN source changed during native extraction")
     return result
+

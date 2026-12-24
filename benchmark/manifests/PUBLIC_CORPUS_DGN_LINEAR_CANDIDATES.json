@@ -1,0 +1,2018 @@
+{
+  "scope": "Numeric groups only from exact publisher PDFs; empirical raw type-1 geometry/scale observations, not authored display text, no per-location precision or general acceptance. Mounted and independent restore when supplied, no engineering facts.",
+  "results": [
+    {
+      "file": "Std501-1",
+      "source_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+      "publisher_pdf_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+      "raw_record_count": 3467,
+      "linear_source_candidates": 12,
+      "selected_candidate_count_matches": [
+        {
+          "model": "Std 501-1",
+          "value": 2,
+          "unit": "in",
+          "expected_occurrences": 4,
+          "candidate_matches": 4,
+          "source_ids": [
+            "/Dgn-Md/#000003:2025",
+            "/Dgn-Md/#000003:2026",
+            "/Dgn-Md/#000003:2027",
+            "/Dgn-Md/#000003:2028"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std 501-1",
+          "value": 12,
+          "unit": "in",
+          "expected_occurrences": 1,
+          "candidate_matches": 1,
+          "source_ids": [
+            "/Dgn-Md/#000003:2024"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std 501-1",
+          "value": 24,
+          "unit": "in",
+          "expected_occurrences": 1,
+          "candidate_matches": 1,
+          "source_ids": [
+            "/Dgn-Md/#000003:2023"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std M501-1",
+          "value": 51,
+          "unit": "mm",
+          "expected_occurrences": 4,
+          "candidate_matches": 4,
+          "source_ids": [
+            "/Dgn-Md/#000004:2443",
+            "/Dgn-Md/#000004:2444",
+            "/Dgn-Md/#000004:2445",
+            "/Dgn-Md/#000004:2446"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std M501-1",
+          "value": 305,
+          "unit": "mm",
+          "expected_occurrences": 1,
+          "candidate_matches": 1,
+          "source_ids": [
+            "/Dgn-Md/#000004:2442"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std M501-1",
+          "value": 610,
+          "unit": "mm",
+          "expected_occurrences": 1,
+          "candidate_matches": 1,
+          "source_ids": [
+            "/Dgn-Md/#000004:2441"
+          ],
+          "exact_count": true
+        }
+      ],
+      "all_linear_candidates": [
+        {
+          "native_id": "/Dgn-Md/#000003:2023",
+          "element_id": 4321,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              7416.666666663329,
+              3166.66666666455,
+              0.0
+            ],
+            [
+              7916.666666663329,
+              3166.66666666455,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            24.0
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000003:2024",
+          "element_id": 4322,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              10208.333333329998,
+              3820.7857142829585,
+              0.0
+            ],
+            [
+              10208.333333329998,
+              3570.7857142829585,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            12.0
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000003:2025",
+          "element_id": 4323,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              8708.333333329996,
+              2166.6666666645497,
+              0.0
+            ],
+            [
+              8749.999999996666,
+              2124.999999997883,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            2.0000000000001457
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000003:2026",
+          "element_id": 4324,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              10208.333333329998,
+              2166.6666666645497,
+              0.0
+            ],
+            [
+              10208.333333329998,
+              2124.999999997883,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            1.999999999999993
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000003:2027",
+          "element_id": 4325,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              10208.333333329996,
+              5770.833333331218,
+              0.0
+            ],
+            [
+              10208.333333329996,
+              5729.166666664551,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            2.0000000000000147
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000003:2028",
+          "element_id": 4326,
+          "model_name": "Std 501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              8708.333333329996,
+              7166.666666664551,
+              0.0
+            ],
+            [
+              8749.999999996664,
+              7166.666666664551,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            2.000000000000058
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2441",
+          "element_id": 4827,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              2260.5999999999995,
+              965.200000000012,
+              0.0
+            ],
+            [
+              2412.9999999999995,
+              965.200000000012,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            609.6000000000004
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2442",
+          "element_id": 4828,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              3111.5,
+              1164.5754857141028,
+              0.0
+            ],
+            [
+              3111.5,
+              1088.375485714103,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            304.7999999999993
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2443",
+          "element_id": 4829,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            -1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              2666.9999999999995,
+              2184.4000000000124,
+              0.0
+            ],
+            [
+              2654.3,
+              2184.4000000000124,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            50.79999999999745
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2444",
+          "element_id": 4830,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              3111.5,
+              1758.950000000012,
+              0.0
+            ],
+            [
+              3111.5,
+              1746.250000000012,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            50.80000000000018
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2445",
+          "element_id": 4831,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              3111.5,
+              660.4000000000119,
+              0.0
+            ],
+            [
+              3111.5,
+              647.7000000000119,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            50.80000000000018
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000004:2446",
+          "element_id": 4832,
+          "model_name": "Std M501-1",
+          "source_factor_candidate": 40.0,
+          "source_axes_candidate": [
+            -1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              2667.0000000000005,
+              647.7000000000119,
+              0.0
+            ],
+            [
+              2654.3,
+              660.4000000000119,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            50.80000000000109
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        }
+      ],
+      "mounted_restore": {
+        "restored_raw_records": 3467,
+        "exact_source_candidate_parity": true,
+        "facts_created": 0,
+        "application_operation": "READ_REVIEW_OR_PARTIAL"
+      }
+    },
+    {
+      "file": "Std501-2",
+      "source_sha256": "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
+      "publisher_pdf_sha256": "327e01273d4c45e3aeba3042a8f286afdb96afae2c61386f4eb0307ea6dd8d72",
+      "raw_record_count": 1735,
+      "linear_source_candidates": 40,
+      "selected_candidate_count_matches": [
+        {
+          "model": "Std 501-2",
+          "value": 9,
+          "unit": "in",
+          "expected_occurrences": 6,
+          "candidate_matches": 6,
+          "source_ids": [
+            "/Dgn-Md/#000008:751",
+            "/Dgn-Md/#000008:751",
+            "/Dgn-Md/#000008:754",
+            "/Dgn-Md/#000008:754",
+            "/Dgn-Md/#000008:757",
+            "/Dgn-Md/#000008:757"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std 501-2",
+          "value": 18,
+          "unit": "in",
+          "expected_occurrences": 8,
+          "candidate_matches": 8,
+          "source_ids": [
+            "/Dgn-Md/#000008:755",
+            "/Dgn-Md/#000008:755",
+            "/Dgn-Md/#000008:756",
+            "/Dgn-Md/#000008:756",
+            "/Dgn-Md/#000008:758",
+            "/Dgn-Md/#000008:758",
+            "/Dgn-Md/#000008:788",
+            "/Dgn-Md/#000008:788"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std M501-2",
+          "value": 225,
+          "unit": "mm",
+          "expected_occurrences": 6,
+          "candidate_matches": 6,
+          "source_ids": [
+            "/Dgn-Md/#000007:540",
+            "/Dgn-Md/#000007:540",
+            "/Dgn-Md/#000007:542",
+            "/Dgn-Md/#000007:542",
+            "/Dgn-Md/#000007:543",
+            "/Dgn-Md/#000007:543"
+          ],
+          "exact_count": true
+        },
+        {
+          "model": "Std M501-2",
+          "value": 450,
+          "unit": "mm",
+          "expected_occurrences": 8,
+          "candidate_matches": 8,
+          "source_ids": [
+            "/Dgn-Md/#000007:541",
+            "/Dgn-Md/#000007:541",
+            "/Dgn-Md/#000007:544",
+            "/Dgn-Md/#000007:544",
+            "/Dgn-Md/#000007:546",
+            "/Dgn-Md/#000007:546",
+            "/Dgn-Md/#000007:562",
+            "/Dgn-Md/#000007:562"
+          ],
+          "exact_count": true
+        }
+      ],
+      "all_linear_candidates": [
+        {
+          "native_id": "/Dgn-Md/#000000:114",
+          "element_id": 8580,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              125000.0,
+              63333.006111304,
+              0.0
+            ],
+            [
+              110443.02636572719,
+              67500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            5.000392666435202
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:115",
+          "element_id": 8457,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              42500.0,
+              113333.33333333334,
+              0.0
+            ],
+            [
+              47721.51318286359,
+              117500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            4.999999999999989
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:116",
+          "element_id": 8473,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              117500.0,
+              113333.33333333334,
+              0.0
+            ],
+            [
+              110443.02636572719,
+              117500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            4.999999999999989
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:117",
+          "element_id": 8493,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              125000.0,
+              88333.006111304,
+              0.0
+            ],
+            [
+              110443.02636572719,
+              92500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            5.000392666435202
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:118",
+          "element_id": 8485,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              50000.0,
+              88333.006111304,
+              0.0
+            ],
+            [
+              47721.51318286359,
+              92500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            5.000392666435202
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:119",
+          "element_id": 8927,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            -1.0,
+            1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              79994.53883753112,
+              31831.545662352917,
+              0.0
+            ],
+            [
+              79994.53883753112,
+              42586.541604424,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            12.905995130485298
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/3"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:129",
+          "element_id": 8979,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            -1.0,
+            1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              120239.84556531158,
+              31831.545662352917,
+              0.0
+            ],
+            [
+              120239.70195452175,
+              42584.588768022615,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            12.90365172680364
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/3"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:143",
+          "element_id": 9012,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            -1.0,
+            1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              162116.36651075596,
+              31831.545662352917,
+              0.0
+            ],
+            [
+              162116.51012156054,
+              42393.14740917051,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            12.673922096181112
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/3"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:169",
+          "element_id": 8581,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              135000.0,
+              67500.0,
+              0.0
+            ],
+            [
+              135000.0,
+              59166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:170",
+          "element_id": 8494,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              135000.0,
+              92500.0,
+              0.0
+            ],
+            [
+              135000.0,
+              84166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:171",
+          "element_id": 8474,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              135000.0,
+              117500.0,
+              0.0
+            ],
+            [
+              135000.0,
+              109166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:172",
+          "element_id": 8367,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              135000.0,
+              142500.0,
+              0.0
+            ],
+            [
+              135000.0,
+              134166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:173",
+          "element_id": 8360,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              60000.0,
+              142500.0,
+              0.0
+            ],
+            [
+              60000.0,
+              134166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:174",
+          "element_id": 8375,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              60000.0,
+              117500.0,
+              0.0
+            ],
+            [
+              60000.0,
+              109166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:175",
+          "element_id": 8486,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              60000.0,
+              92500.0,
+              0.0
+            ],
+            [
+              60000.0,
+              84166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:176",
+          "element_id": 8502,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              60000.0,
+              67500.0,
+              0.0
+            ],
+            [
+              60000.0,
+              59166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:177",
+          "element_id": 8906,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              9999.999999999998,
+              40500.0,
+              0.0
+            ],
+            [
+              9999.999999999998,
+              32166.666666666657,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:218",
+          "element_id": 8501,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              42500.0,
+              63333.33333333334,
+              0.0
+            ],
+            [
+              47877.76318286359,
+              67500.0,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            4.999999999999989
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:233",
+          "element_id": 9535,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            1.0,
+            -0.0
+          ],
+          "points_uor": [
+            [
+              200000.0,
+              63333.006111304,
+              0.0
+            ],
+            [
+              185443.0263657272,
+              67499.34555594134,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            4.999607333564811
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T/2"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000000:310",
+          "element_id": 9846,
+          "model_name": "Elements",
+          "source_factor_candidate": 1.0,
+          "source_axes_candidate": [
+            0.0,
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "points_uor": [
+            [
+              210000.0,
+              67500.0,
+              0.0
+            ],
+            [
+              210000.0,
+              59166.66666666666,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            10.000000000000012
+          ],
+          "unit": "in",
+          "potential_override_markers": [
+            "T"
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:540",
+          "element_id": 9140,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              656.7714285714285,
+              2041.071428571417,
+              0.0
+            ],
+            [
+              787.4,
+              1977.5714285714168,
+              0.0
+            ],
+            [
+              918.0285714285714,
+              2041.071428571417,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            225.00000011340015,
+            225.00000011339992
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:541",
+          "element_id": 9141,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              526.1428571428571,
+              1609.2657292985862,
+              0.0
+            ],
+            [
+              787.4,
+              1542.1428571428453,
+              0.0
+            ],
+            [
+              1048.6571428571428,
+              1609.2657292985862,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            450.00000022680007,
+            450.00000022680007
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:542",
+          "element_id": 9153,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            -1.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              918.0285714285714,
+              1170.2142857142742,
+              0.0
+            ],
+            [
+              787.4,
+              1106.714285714274,
+              0.0
+            ],
+            [
+              656.7714285714285,
+              1170.2142857142742,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            225.00000011339992,
+            225.00000011340015
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:543",
+          "element_id": 9315,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              1963.0571428571427,
+              2041.071428571417,
+              0.0
+            ],
+            [
+              2093.6857142857143,
+              1977.5714285714168,
+              0.0
+            ],
+            [
+              2224.3142857142857,
+              2041.071428571417,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            225.00000011340032,
+            225.00000011339992
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:544",
+          "element_id": 9316,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              1832.4285714285713,
+              1609.2657292985862,
+              0.0
+            ],
+            [
+              2093.6857142857143,
+              1542.1428571428453,
+              0.0
+            ],
+            [
+              2354.942857142857,
+              1609.2657292985862,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            450.0000002268003,
+            450.00000022679984
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:546",
+          "element_id": 9335,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              1832.4285714285713,
+              1173.8371578700146,
+              0.0
+            ],
+            [
+              2093.6857142857143,
+              1106.714285714274,
+              0.0
+            ],
+            [
+              2354.942857142857,
+              1173.8371578700146,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            450.0000002268003,
+            450.00000022679984
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:562",
+          "element_id": 9545,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              3138.7142857142853,
+              1173.8371578700146,
+              0.0
+            ],
+            [
+              3399.971428571428,
+              1106.714285714274,
+              0.0
+            ],
+            [
+              3661.2285714285717,
+              1173.8371578700146,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            450.00000022679984,
+            450.00000022680143
+          ],
+          "unit": "mm",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:574",
+          "element_id": 9163,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              1571.0763107245418,
+              817.935878915899,
+              0.0
+            ],
+            [
+              1616.8798375232095,
+              814.5675045894268,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            78.89387001778266
+          ],
+          "unit": "mm",
+          "potential_override_markers": [
+            "13 typ."
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:575",
+          "element_id": 9164,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              2272.032066042185,
+              817.9018660853195,
+              0.0
+            ],
+            [
+              2317.838094130494,
+              814.5675045894268,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            78.89817834147833
+          ],
+          "unit": "mm",
+          "potential_override_markers": [
+            "3 typ."
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000007:576",
+          "element_id": 9336,
+          "model_name": "Std M501-2",
+          "source_factor_candidate": 17.224409457500002,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              2955.600388200356,
+              817.9018660853195,
+              0.0
+            ],
+            [
+              3001.406416288666,
+              814.5675045894268,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            78.8981783414799
+          ],
+          "unit": "mm",
+          "potential_override_markers": [
+            "3 typ."
+          ],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:751",
+          "element_id": 9227,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              2154.7619047619055,
+              6696.428571428533,
+              0.0
+            ],
+            [
+              2583.333333333334,
+              6488.095238095199,
+              0.0
+            ],
+            [
+              3011.9047619047624,
+              6696.428571428533,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            8.999999999999996,
+            8.999999999999996
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:754",
+          "element_id": 9258,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              6440.476190476191,
+              6696.428571428533,
+              0.0
+            ],
+            [
+              6869.047619047619,
+              6488.095238095199,
+              0.0
+            ],
+            [
+              7297.619047619048,
+              6696.428571428533,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            8.999999999999996,
+            8.999999999999996
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:755",
+          "element_id": 9259,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              1726.1904761904768,
+              5279.74320636019,
+              0.0
+            ],
+            [
+              2583.333333333334,
+              5059.523809523771,
+              0.0
+            ],
+            [
+              3440.476190476191,
+              5279.74320636019,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            18.0,
+            17.999999999999993
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:756",
+          "element_id": 9260,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              6011.904761904762,
+              5279.74320636019,
+              0.0
+            ],
+            [
+              6869.047619047619,
+              5059.523809523771,
+              0.0
+            ],
+            [
+              7726.190476190476,
+              5279.74320636019,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            17.999999999999993,
+            17.999999999999993
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:757",
+          "element_id": 9261,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              2154.7619047619055,
+              3822.9433251583478,
+              0.0
+            ],
+            [
+              2583.333333333334,
+              3630.952380952342,
+              0.0
+            ],
+            [
+              3011.9047619047624,
+              3839.285714285676,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            8.999999999999996,
+            8.999999999999996
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:758",
+          "element_id": 9262,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            -0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              6011.904761904762,
+              3851.1717777887616,
+              0.0
+            ],
+            [
+              6869.04761904762,
+              3630.952380952342,
+              0.0
+            ],
+            [
+              7726.190476190476,
+              3851.1717777887616,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            18.000000000000014,
+            17.999999999999975
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:788",
+          "element_id": 9563,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "points_uor": [
+            [
+              10297.619047619048,
+              3851.1717777887616,
+              0.0
+            ],
+            [
+              11154.761904761905,
+              3630.952380952342,
+              0.0
+            ],
+            [
+              12011.904761904761,
+              3851.1717777887616,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            17.999999999999993,
+            17.999999999999993
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:797",
+          "element_id": 9217,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              9696.851667324003,
+              2683.4050724583967,
+              0.0
+            ],
+            [
+              9847.13391170822,
+              2672.4655662382766,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            3.155927132068575
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:798",
+          "element_id": 9216,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              7454.173445020291,
+              2683.4050724583967,
+              0.0
+            ],
+            [
+              7604.45568940451,
+              2672.4655662382766,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            3.155927132068594
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        },
+        {
+          "native_id": "/Dgn-Md/#000008:799",
+          "element_id": 9218,
+          "model_name": "Std 501-2",
+          "source_factor_candidate": 17.5,
+          "source_axes_candidate": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "points_uor": [
+            [
+              5154.441632004265,
+              2683.4050724583967,
+              0.0
+            ],
+            [
+              5304.723876388483,
+              2672.4655662382766,
+              0.0
+            ]
+          ],
+          "candidate_values": [
+            3.155927132068594
+          ],
+          "unit": "in",
+          "potential_override_markers": [],
+          "can_govern_measurement": false
+        }
+      ],
+      "mounted_restore": {
+        "restored_raw_records": 1735,
+        "exact_source_candidate_parity": true,
+        "facts_created": 0,
+        "application_operation": "READ_REVIEW_OR_PARTIAL"
+      }
+    }
+  ],
+  "selected_expected": 40,
+  "selected_candidate_matches": 40,
+  "baseline_reader_parity": [
+    {
+      "file": "Std501-1",
+      "source_sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+      "native_records": 3467,
+      "linear_candidates": 12,
+      "baseline_unchanged_except_candidate_metadata": true
+    },
+    {
+      "file": "Std501-2",
+      "source_sha256": "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
+      "native_records": 1735,
+      "linear_candidates": 40,
+      "baseline_unchanged_except_candidate_metadata": true
+    },
+    {
+      "file": "steel-p",
+      "source_sha256": "5969f03032eecc3a1c39a843fb888bc32ea12d376494f4cbaf9451e53f1ed0c7",
+      "native_records": 4507,
+      "linear_candidates": 1,
+      "baseline_unchanged_except_candidate_metadata": true
+    },
+    {
+      "file": "680",
+      "source_sha256": "ddfa0c7b6bf1c11edffa07fba2c570e261f6f76e83fc59860216f7f8a9dc11c4",
+      "native_records": 6065,
+      "linear_candidates": 0,
+      "baseline_unchanged_except_candidate_metadata": true
+    }
+  ],
+  "prefrozen_new_drawing_expected": {
+    "dgn_sha256": "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
+    "pdf_sha256": "327e01273d4c45e3aeba3042a8f286afdb96afae2c61386f4eb0307ea6dd8d72",
+    "source": "FHWA separate drawing Std501-2; same publisher/source family as development, not a fully independent publisher holdout",
+    "prefrozen_anchors": [
+      {
+        "page": 1,
+        "label": "9 inch",
+        "count": 6
+      },
+      {
+        "page": 1,
+        "label": "18 inch",
+        "count": 8
+      },
+      {
+        "page": 2,
+        "label": "225 mm",
+        "count": 6
+      },
+      {
+        "page": 2,
+        "label": "450 mm",
+        "count": 8
+      }
+    ],
+    "scope": "Four numeric groups from visible paired PDF rows, not all dimension values or exact location correspondence."
+  },
+  "tests": "16 passed, 7 subtests passed, no fixture skips; local source-mode archive/restore.",
+  "additional_caveats": [
+    "Same FHWA publisher; new Std501-2 is an unseen drawing but not a distinct publisher.",
+    "All 40 selected numeric occurrences match per sheet/group, not individual point-to-printed-glyph identity and not comprehensive precision.",
+    "Six other sheet candidates on Std501-2 have different potential text overrides or unresolved display content; internal Elements model contains T/T/2/T/3 overrides. Never substitute a calculated value for printed or authored text.",
+    "MnDOT steel-p one type-1 geometry candidate has no matching independently attributable printed value. The different 680 DGN contains no type-33 objects, paired PDF unavailable (HTTP 503); no semantic score for these.",
+    "Legacy RSC font mapping is font-resource-specific per Bentley official docs. Font36 mapping and 914 extended graphical objects on Std501-1 remain unresolved."
+  ],
+  "source_links": [
+    "https://highways.dot.gov/federal-lands/std-drawings/Std501-1.dgn",
+    "https://highways.dot.gov/federal-lands/std-drawings/Std501-1.pdf",
+    "https://highways.dot.gov/federal-lands/std-drawings/Std501-2.dgn",
+    "https://highways.dot.gov/federal-lands/std-drawings/Std501-2.pdf",
+    "https://docs.bentley.com/LiveContent/web/MicroStation-v2026/Help/en/topics/123002/GUID-F563BD14-0A6B-CC97-C634-6082FB9E1A79.html",
+    "https://bentleysystems.service-now.com/community?id=kb_article_view&sysparm_article=KB0108247"
+  ],
+  "mndot_steel_p_operation": {
+    "file": "steel-p.dgn",
+    "extension": ".dgn",
+    "expected_sha256": "5969f03032eecc3a1c39a843fb888bc32ea12d376494f4cbaf9451e53f1ed0c7",
+    "benchmark_accuracy": null,
+    "extractor": "dgn-extractor-v1",
+    "extraction_status": "PARTIAL",
+    "raw_record_count": 4507,
+    "persisted_counts": {
+      "native_reader_records": 4507
+    },
+    "required_data_presence": true,
+    "observations": {
+      "nonempty_source_text_records": 0,
+      "native_entity_count": 2534,
+      "units": [
+        {
+          "master": "'",
+          "sub": "'"
+        }
+      ],
+      "text_count": 169,
+      "coordinate_entity_count": 1942,
+      "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+      "persisted_native_entity_records": 2635,
+      "all_decoded_entity_count": 2635,
+      "unknown_native_object_count": 7,
+      "persisted_native_unknown_records": 7,
+      "persisted_native_model_records": 1,
+      "native_v8_raw_inventory_expected": {
+        "dgn_native_entity": 2635,
+        "dgn_native_unknown": 7,
+        "dgn_native_structure": 59,
+        "dgn_raw_control": 5,
+        "dgn_raw_named": 1793,
+        "dgn_raw_auxiliary": 6,
+        "dgn_native_model": 1,
+        "dgn_native_container": 1
+      },
+      "native_v8_raw_inventory_observed": {
+        "dgn_native_entity": 2635,
+        "dgn_native_unknown": 7,
+        "dgn_native_structure": 59,
+        "dgn_raw_control": 5,
+        "dgn_raw_named": 1793,
+        "dgn_raw_auxiliary": 6,
+        "dgn_native_model": 1,
+        "dgn_native_container": 1
+      },
+      "all_native_text_observation_count": 175,
+      "dimension_source_count": 5,
+      "dimension_marker_observation_count": 0,
+      "raw_reference_attachment_record_count": 0,
+      "complete_raw_record_counts_match": true
+    },
+    "holds": {
+      "dgn_status": "read_only",
+      "partial": true,
+      "native_reader_status": "NATIVE_REVIEW_ONLY",
+      "coverage_holds": [
+        "Decoded native geometry and properties are review-only; no certified takeoff.",
+        "7 native object records remain uninterpreted; raw bytes only.",
+        "5 type-33 dimension records retained; displayed dimension values not decoded.",
+        "1 linear source geometry candidates retained; scaling/axis observed, displayed text and overrides remain unqualified.",
+        "6 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+      ]
+    },
+    "failed_jobs": [],
+    "archive_exact": true,
+    "independent_restore_exact": true,
+    "operation": "READ_REVIEW_OR_PARTIAL",
+    "seconds": 1.79
+  }
+}

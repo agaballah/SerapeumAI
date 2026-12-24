@@ -73,6 +73,11 @@
       "checkpoint": "EV216",
       "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json",
       "scope": "3462/3462 raw records restored, 3467 persisted, 29/29 secondary-reader note leaders (shared source layout; not independent semantic oracle), 17/23 published PDF labels, 13 passing native tests; not general qualification."
+    },
+    "local_dgn_linear_geometry_candidates": {
+      "checkpoint": "EV218",
+      "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_LINEAR_CANDIDATES.json",
+      "summary": "Type-1 native source geometry, scale and orthogonal-axis candidates; Std501-1 12/12 and new same-publisher Std501-2 28/28 selected printed numeric occurrence group matches, 40/40 combined; actual source mount + exact independent restoration, baseline raw data unchanged. No authored display text, per-location precision or general qualification; explicit overrides, fonts and unknown extended objects remain. 16 native tests passed."
     }
   },
   "operational_extension_routes": 31,
@@ -196,6 +201,11 @@
         "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
         "receipt": "benchmark/manifests/GENERAL_DGN_MNDOT_HOLDOUT_RESULT.json",
         "summary": "Two actual MnDOT V8 DGN lighting drawings, visually predeclared 32 print anchors 32/32 restored native matches (30 direct, 2 adjacent), 0 wrong cross-variant ground rod dimensions in selected negative check. 3 additional printed fractional dimension positions (4 native records, one duplicate) font 36 unresolved; 2 additional font-0 glyph holds. Native records 3869 and 4507, exact restore, no engineering facts. No general precision or all-DGN acceptance; font mapping remains scoped hold."
+      },
+      "linear_geometry_candidate_receipt": {
+        "checkpoint": "EV218",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_LINEAR_CANDIDATES.json",
+        "summary": "Type-1 native source geometry, scale and orthogonal-axis candidates; Std501-1 12/12 and new same-publisher Std501-2 28/28 selected printed numeric occurrence group matches, 40/40 combined; actual source mount + exact independent restoration, baseline raw data unchanged. No authored display text, per-location precision or general qualification; explicit overrides, fonts and unknown extended objects remain. 16 native tests passed."
       }
     },
     {
@@ -1591,6 +1601,11 @@
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
       "receipt": "benchmark/manifests/GENERAL_DGN_MNDOT_HOLDOUT_RESULT.json",
       "summary": "Two actual MnDOT V8 DGN lighting drawings, visually predeclared 32 print anchors 32/32 restored native matches (30 direct, 2 adjacent), 0 wrong cross-variant ground rod dimensions in selected negative check. 3 additional printed fractional dimension positions (4 native records, one duplicate) font 36 unresolved; 2 additional font-0 glyph holds. Native records 3869 and 4507, exact restore, no engineering facts. No general precision or all-DGN acceptance; font mapping remains scoped hold."
+    },
+    "linear_numeric_source_challenge": {
+      "checkpoint": "EV218",
+      "receipt": "benchmark/manifests/PUBLIC_CORPUS_DGN_LINEAR_CANDIDATES.json",
+      "summary": "Type-1 native source geometry, scale and orthogonal-axis candidates; Std501-1 12/12 and new same-publisher Std501-2 28/28 selected printed numeric occurrence group matches, 40/40 combined; actual source mount + exact independent restoration, baseline raw data unchanged. No authored display text, per-location precision or general qualification; explicit overrides, fonts and unknown extended objects remain. 16 native tests passed."
     }
   }
 }
