@@ -349,6 +349,12 @@ class DXFExtractor(BaseExtractor):
             _h = __import__("hashlib").sha1(str((abs_path, etype, _k, _v)).encode()).hexdigest()[:12]
         handle = _h
         layer = str(getattr(ent.dxf, "layer", "0"))
+        # ACAD_TABLE and other DXFTagStorage wrappers can expose a default
+        # namespace layer even though the actual common-entity subclass
+        # retained by ezdxf contains a different source group 8.
+        layer_receipt = self._tag_storage_layer(ent, layer)
+        if layer_receipt is not None:
+            layer = layer_receipt.get("source_layer", "")
 
         base = {
             "type": f"dxf_{etype.lower()}",
@@ -360,6 +366,11 @@ class DXFExtractor(BaseExtractor):
                 "source_file": abs_path,
             },
         }
+
+        if layer_receipt is not None:
+            base["data"]["source_layer_observation"] = layer_receipt
+            if layer_receipt["status"] != "SOURCE_COMMON_ENTITY_LAYER":
+                base["data"]["error"] = "Common-entity source layer is missing or ambiguous"
 
         if etype == "LINE":
             try:
@@ -746,6 +757,31 @@ class DXFExtractor(BaseExtractor):
             self._retain_unsupported(ent,base["data"],doc)
 
         return base
+
+    @staticmethod
+    def _tag_storage_layer(ent, decoded_layer):
+        """Group 8 belongs to AcDbEntity, not table/cell/embedded data.
+
+        Read the actual preserved parsed subclass, not the export or an
+        assumed layer zero. A source layer is not geometry authority.
+        """
+        from ezdxf.entities.dxfentity import DXFTagStorage
+        if not isinstance(ent, DXFTagStorage):
+            return None
+        subclasses = getattr(getattr(ent, "xtags", None), "subclasses", ())
+        matches = [(i, tags) for i,tags in enumerate(subclasses)
+                   if tags and tags[0].code == 100 and tags[0].value == "AcDbEntity"]
+        observations = [{"subclass_index":i,"tag_index":j,"group_code":8,"value":tag.value}
+                        for i,tags in matches for j,tag in enumerate(tags) if tag.code==8]
+        receipt = {"basis":"EZDXF_PRESERVED_COMMON_ENTITY_TAGS_NOT_EXPORT",
+                   "subclass":"AcDbEntity","namespace_layer":decoded_layer,
+                   "observations":observations,"status":"SOURCE_LAYER_HELD",
+                   "engineering_authority":"NONE"}
+        if len(matches)==1 and len(observations)==1:
+            value=observations[0]["value"]
+            if isinstance(value,str) and value.strip():
+                receipt.update({"source_layer":value,"status":"SOURCE_COMMON_ENTITY_LAYER"})
+        return receipt
 
     @staticmethod
     def _retain_unsupported(ent,data,doc):

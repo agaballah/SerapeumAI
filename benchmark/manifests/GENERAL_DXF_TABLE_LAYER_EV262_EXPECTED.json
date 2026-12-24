@@ -1,0 +1,129 @@
+{
+  "scope": "Native table source AcDbEntity group 8; selected identity and geometry scopes preserve EV254 contextual oracle distinctions.",
+  "sources": [
+    {
+      "file": "ac1032.dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032_ascii.dxf",
+      "git_blob": "e4401ec6d62d940c11c9346a39a84887344797c9",
+      "sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "bytes": 2566547,
+      "table_source_layers": {
+        "528": {
+          "source_layer": "Layer1",
+          "source_group_code_line": 20069,
+          "section": "ENTITIES",
+          "block": null
+        },
+        "A35": {
+          "source_layer": "0",
+          "source_group_code_line": 23211,
+          "section": "ENTITIES",
+          "block": null
+        }
+      },
+      "identities_digest": "8463c53c23067a4f823176fb8b101b6dd1cf71aeed7b5b0c63c811eed1dae449",
+      "fields_digest": "186e4be64d97015533c80603577e5414673a5bac31627024b29c2339da0aa61c",
+      "mtext_context_corrected": [
+        "3EC",
+        "3F5",
+        "3F6",
+        "779"
+      ]
+    },
+    {
+      "file": "studio-plan.dxf",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dxf",
+      "git_blob": "1bff6656b27a6e79159457bf8a3f8b33652c2a14",
+      "sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "bytes": 72539,
+      "table_source_layers": {},
+      "identities_digest": "5cb026d4c424dbf68c34c7e4d5d0fa34beb91a4e972d65ccaa83a51c484323ae",
+      "fields_digest": "91344ce9ea87d837d7109966687728cccd3cd28520c6337989b8b2aaa2f87522",
+      "mtext_context_corrected": []
+    },
+    {
+      "file": "ac1021.dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1021_ascii.dxf",
+      "git_blob": "83b0f48d55a5872ad65630e56c9bbc3e728852c2",
+      "sha256": "39ebdd9a48fef7a6240a04e3b5ca6d45ba5bb30b560fb9dadf26774e1af83731",
+      "bytes": 2633018,
+      "table_source_layers": {
+        "528": {
+          "source_layer": "Layer1",
+          "source_group_code_line": 20095,
+          "section": "ENTITIES",
+          "block": null
+        },
+        "A35": {
+          "source_layer": "0",
+          "source_group_code_line": 23173,
+          "section": "ENTITIES",
+          "block": null
+        }
+      },
+      "identities_digest": "bdb2714c43b3959d44bed055e651aeb8ff6b09abbd5bc5ef39f8aff49c4f612b",
+      "fields_digest": "186e4be64d97015533c80603577e5414673a5bac31627024b29c2339da0aa61c",
+      "mtext_context_corrected": []
+    },
+    {
+      "file": "ac1027.dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1027_ascii.dxf",
+      "git_blob": "acf66fade8503d551b16242eea92a213c3d9ada4",
+      "sha256": "4f26752008643642c37f7bab410b23cfd8b6dd9ee3aaa19746b612ea956b61e6",
+      "bytes": 2572072,
+      "table_source_layers": {
+        "528": {
+          "source_layer": "Layer1",
+          "source_group_code_line": 20041,
+          "section": "ENTITIES",
+          "block": null
+        },
+        "A35": {
+          "source_layer": "0",
+          "source_group_code_line": 23145,
+          "section": "ENTITIES",
+          "block": null
+        }
+      },
+      "identities_digest": "8463c53c23067a4f823176fb8b101b6dd1cf71aeed7b5b0c63c811eed1dae449",
+      "fields_digest": "186e4be64d97015533c80603577e5414673a5bac31627024b29c2339da0aa61c",
+      "mtext_context_corrected": []
+    },
+    {
+      "file": "ezdxf-table-simple.dxf",
+      "source_url": "https://raw.githubusercontent.com/mozman/ezdxf/19d6560111c9f3edb255643e6951e7a90b0c21d3/examples_dxf/acad_table_simple.dxf",
+      "git_blob": "a846939a8935f7f24aa0389d2a0578b26813ccb1",
+      "sha256": "2fc8d0e9517b36dd13db95740b37bc2f534005f16abc222faab036c3407d9e8d",
+      "bytes": 92040,
+      "table_source_layers": {
+        "9C": {
+          "source_layer": "0",
+          "source_group_code_line": 2637,
+          "section": "ENTITIES",
+          "block": null
+        }
+      },
+      "identities_digest": "9225aa6755bebd16eeb1f547332f2b3167638b77c0b22ec0013de1cd3cd5a3e9",
+      "fields_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mtext_context_corrected": []
+    },
+    {
+      "file": "ezdxf-table-block.dxf",
+      "source_url": "https://raw.githubusercontent.com/mozman/ezdxf/19d6560111c9f3edb255643e6951e7a90b0c21d3/examples_dxf/acad_table_with_blk_ref.dxf",
+      "git_blob": "46e01119a9888dd715fb567f0159f96302a20fae",
+      "sha256": "7c42eac2e0c21b386273294b7937845ddda3da58f85c30fe130db229570f8015",
+      "bytes": 156603,
+      "table_source_layers": {
+        "CF": {
+          "source_layer": "0",
+          "source_group_code_line": 4273,
+          "section": "ENTITIES",
+          "block": null
+        }
+      },
+      "identities_digest": "404a733c24ae4ae9279f2ba7639d5beff214bd1d38323deb93135f0da83a4f28",
+      "fields_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mtext_context_corrected": []
+    }
+  ]
+}

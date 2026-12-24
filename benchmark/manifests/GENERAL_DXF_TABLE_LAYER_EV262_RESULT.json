@@ -1,0 +1,442 @@
+{
+  "oracle_sha256": "80b294bdaa0f7f6a0fefb646591c4d504801a986fb5282d8f1d3c0e1a54acba4",
+  "results": [
+    {
+      "file": "ac1032.dxf",
+      "operation": {
+        "file": "ac1032.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 216,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 128,
+          "cad_layers": 19,
+          "cad_blocks": 23,
+          "cad_dimensions": 11,
+          "cad_text_annotations": 34
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.96
+      },
+      "table_layers": {
+        "expected": 2,
+        "observed": 2,
+        "correct": 2,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {
+        "528": "Layer1",
+        "A35": "0"
+      },
+      "identities": {
+        "expected": 169,
+        "observed": 169,
+        "correct": 169,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 479,
+        "observed": 479,
+        "correct": 479,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    },
+    {
+      "file": "studio-plan.dxf",
+      "operation": {
+        "file": "studio-plan.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 133,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 38,
+          "cad_layers": 10,
+          "cad_blocks": 26,
+          "cad_dimensions": 25,
+          "cad_text_annotations": 33
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.16
+      },
+      "table_layers": {
+        "expected": 0,
+        "observed": 0,
+        "correct": 0,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": null,
+        "precision_pct": null,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {},
+      "identities": {
+        "expected": 96,
+        "observed": 96,
+        "correct": 96,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 327,
+        "observed": 327,
+        "correct": 327,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    },
+    {
+      "file": "ac1021.dxf",
+      "operation": {
+        "file": "ac1021.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "39ebdd9a48fef7a6240a04e3b5ca6d45ba5bb30b560fb9dadf26774e1af83731",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 218,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 128,
+          "cad_layers": 21,
+          "cad_blocks": 23,
+          "cad_dimensions": 11,
+          "cad_text_annotations": 34
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.6
+      },
+      "table_layers": {
+        "expected": 2,
+        "observed": 2,
+        "correct": 2,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {
+        "528": "Layer1",
+        "A35": "0"
+      },
+      "identities": {
+        "expected": 169,
+        "observed": 169,
+        "correct": 169,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 479,
+        "observed": 479,
+        "correct": 479,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    },
+    {
+      "file": "ac1027.dxf",
+      "operation": {
+        "file": "ac1027.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "4f26752008643642c37f7bab410b23cfd8b6dd9ee3aaa19746b612ea956b61e6",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 216,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 128,
+          "cad_layers": 19,
+          "cad_blocks": 23,
+          "cad_dimensions": 11,
+          "cad_text_annotations": 34
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.5
+      },
+      "table_layers": {
+        "expected": 2,
+        "observed": 2,
+        "correct": 2,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {
+        "528": "Layer1",
+        "A35": "0"
+      },
+      "identities": {
+        "expected": 169,
+        "observed": 169,
+        "correct": 169,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 479,
+        "observed": 479,
+        "correct": 479,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    },
+    {
+      "file": "ezdxf-table-simple.dxf",
+      "operation": {
+        "file": "ezdxf-table-simple.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "2fc8d0e9517b36dd13db95740b37bc2f534005f16abc222faab036c3407d9e8d",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 5,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 1,
+          "cad_layers": 2,
+          "cad_blocks": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.15
+      },
+      "table_layers": {
+        "expected": 1,
+        "observed": 1,
+        "correct": 1,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {
+        "9C": "0"
+      },
+      "identities": {
+        "expected": 1,
+        "observed": 1,
+        "correct": 1,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 0,
+        "observed": 0,
+        "correct": 0,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": null,
+        "precision_pct": null,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    },
+    {
+      "file": "ezdxf-table-block.dxf",
+      "operation": {
+        "file": "ezdxf-table-block.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "7c42eac2e0c21b386273294b7937845ddda3da58f85c30fe130db229570f8015",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 7,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 1,
+          "cad_layers": 2,
+          "cad_blocks": 3
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.15
+      },
+      "table_layers": {
+        "expected": 1,
+        "observed": 1,
+        "correct": 1,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "observed_table_layers": {
+        "CF": "0"
+      },
+      "identities": {
+        "expected": 1,
+        "observed": 1,
+        "correct": 1,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "mismatch_sample": []
+      },
+      "selected_fields": {
+        "expected": 0,
+        "observed": 0,
+        "correct": 0,
+        "missing": 0,
+        "unexpected": 0,
+        "wrong": 0,
+        "recall_pct": null,
+        "precision_pct": null,
+        "mismatch_sample": []
+      },
+      "table_geometry": "UNINTERPRETED"
+    }
+  ],
+  "regressions": "43 passed, zero skips; ordinary DXF, dimension source evidence and new common-tag scope ambiguity cases.",
+  "scope": "Only source identity and common entity layer, selected geometry/text fields, not TABLE geometry/values. Two genuinely different ezdxf publisher specimens and two additional ACadSharp source releases; six exact actual projects and independent restores."
+}

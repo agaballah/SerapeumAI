@@ -562,6 +562,11 @@
       "new_corpus_ev254": {
         "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
         "scope": "ACadSharp 168/169 identity/layer and 479/479 selected fields after entity-versus-embedded object source context disambiguation; studio 96/96 and 327/327. One real table layer mismatch and held complex geometry."
+      },
+      "ev262_dxf_table_layer_retest": {
+        "status": "SCOPED_SOURCE_LAYER_IDENTITY_VERIFIED_GEOMETRY_HELD",
+        "receipt": "GENERAL_DXF_TABLE_LAYER_EV262_RESULT.json",
+        "summary": "Fixed ACAD_TABLE layer mismatch: ezdxf AcadTableBlockContent is DXFTagStorage and exposes default namespace layer 0 despite retained AcDbEntity group 8 Layer1. Strict unique common-entity subclass observation; no use of table/cell/embedded group 8, no fictitious fallback when absent/ambiguous; retain namespace value separately, unsupported geometry still held. Original AC1032 now 169/169 context-qualified entity identity/type/layer, 479/479 selected fields; studio plan 96/96, 327/327. Additional AC1021 and AC1027 169/169, 479/479 each; two distinct ezdxf publisher table drawings 1/1 identity each. **8/8 source table layers, 605/605 scoped identities, 1,764/1,764 selected source fields** across six actual mounted/restored files. 43 focused checks passed, zero skips. Table cell values, table geometry and unsupported complex geometry still not qualified; no engineering authority or universal DXF/extraction accuracy claim. No model, EXE, CI, paid compute. Counts unchanged 49/69 development and 47/57 MVP. Next DGN remaining native dimensions and object semantics, then DWG native independent measurement and other residuals."
       }
     },
     {
@@ -4071,6 +4076,10 @@
     "ev261_doc_header_story_retest": {
       "result": "GENERAL_DOC_HEADER_STORIES_EV261_RESULT.json",
       "summary": "Fixed missing Unicode headers/footer directly in binary DOC using MS-DOC PlcfHdd and existing original-stream CP/piece map; final undefined CP ignored, validate all story bounds and guard paragraph, retain per-section slot, exact native source spans, no invented physical pages or dynamic fields. Original EV255 public POI DOC now **13/13** scoped text fragments vs 11/13. Six actual projects mounted/restored; **60/60** exact native story slots across four positive sources (including newly tested HeaderWithMacros), 46 original byte spans verified; independent Apache POI 5.5.1 direct story text oracle, one no-header control produces 0 false records; one malformed header fixture independently rejected and held, no fabricated text. Ten simple header/footer stories separately searchable as unverified source; eight field/control stories retained raw only. Engineering InputOutputReference.doc preserved all four historical native date caches and 24/24 new header slots. Inspector exposes versioned raw source story records. Eight focused tests pass (zero skips); no VBA execution or field recalculation, no new runtime dependency, EXE or CI. This closes the scoped missing Unicode header/footer defect; complex dynamic/control fields and overall DOC/general accuracy remain OPEN. Counts unchanged 49/69 development and 47/57 MVP. Next DXF TABLE layer."
+    },
+    "ev262_dxf_table_layer_retest": {
+      "result": "GENERAL_DXF_TABLE_LAYER_EV262_RESULT.json",
+      "summary": "Fixed ACAD_TABLE layer mismatch: ezdxf AcadTableBlockContent is DXFTagStorage and exposes default namespace layer 0 despite retained AcDbEntity group 8 Layer1. Strict unique common-entity subclass observation; no use of table/cell/embedded group 8, no fictitious fallback when absent/ambiguous; retain namespace value separately, unsupported geometry still held. Original AC1032 now 169/169 context-qualified entity identity/type/layer, 479/479 selected fields; studio plan 96/96, 327/327. Additional AC1021 and AC1027 169/169, 479/479 each; two distinct ezdxf publisher table drawings 1/1 identity each. **8/8 source table layers, 605/605 scoped identities, 1,764/1,764 selected source fields** across six actual mounted/restored files. 43 focused checks passed, zero skips. Table cell values, table geometry and unsupported complex geometry still not qualified; no engineering authority or universal DXF/extraction accuracy claim. No model, EXE, CI, paid compute. Counts unchanged 49/69 development and 47/57 MVP. Next DGN remaining native dimensions and object semantics, then DWG native independent measurement and other residuals."
     }
   }
 }
