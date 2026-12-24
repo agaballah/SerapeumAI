@@ -37,7 +37,7 @@ def _json_native(value):
 
 # Public vendor element-type list identifies the record family, not its payload.
 # https://bentleysystems.service-now.com/community?id=kb_article&sysparm_article=KB0055168
-_DOCUMENTED_V8_FAMILY={7:"TEXT_NODE",33:"DIMENSION",39:"DGNSTORE_COMPONENT",66:"APPLICATION_ELEMENT",
+_DOCUMENTED_V8_FAMILY={7:"TEXT_NODE",33:"DIMENSION",39:"DGNSTORE_COMPONENT",66:"APPLICATION_ELEMENT",37:"TAG_VALUE",
                        95:"TABLE_ENTRY",96:"TABLE_HEADER",97:"VIEW_GROUP",98:"VIEW",99:"LEVEL_MASK",
                        100:"REFERENCE_ATTACHMENT",106:"GRAPHICAL_EXTENDED",107:"NON_GRAPHICAL_EXTENDED",
                        108:"REFERENCE_OVERRIDE"}
@@ -150,6 +150,113 @@ def _dimension_source_observation(entity, metadata):
     return out
 
 
+def _source_ascii(data):
+    if all(32<=v<=126 for v in data):
+        return data.decode("ascii")
+    raise ValueError("TAG_TEXT_ENCODING_UNQUALIFIED")
+
+
+def _tag_typed_value(value_type, payload):
+    # Bounded source-only subset. Unknown encodings remain raw, never defaults.
+    if value_type==1 and payload.endswith(b"\0"):
+        return _source_ascii(payload[:-1])
+    if value_type==3 and len(payload)==4:
+        return struct.unpack("<i",payload)[0]
+    if value_type==4 and len(payload)==8:
+        value=struct.unpack("<d",payload)[0]
+        if math.isfinite(value):return value
+    raise ValueError("TAG_VALUE_TYPE_OR_ENCODING_UNQUALIFIED")
+
+
+def _v8_tag_set(raw):
+    """Bounded type-39 definition source spans, not arbitrary type-39 payloads.
+
+    Layout evidence adapted from cadkit 0.5.8 decode_v8.rs / linkage.rs (MIT).
+    Only observed ASCII and exact typed spans are promoted to source review.
+    """
+    b=raw.primary_bytes
+    if raw.element_type!=39 or len(b)<60 or b[40:44]!=b"teSt":return None
+    out={"status":"TAG_SET_HELD","can_govern_quantity":False}
+    try:
+        end=60+struct.unpack_from("<I",b,52)[0]
+        if end>len(b) or end<=60:raise ValueError("TAG_SET_LENGTH_INVALID")
+        def cstr(i):
+            j=b.find(b"\0",i,end)
+            if j<0:raise ValueError("TAG_SET_STRING_UNTERMINATED")
+            return _source_ascii(b[i:j]),j+1
+        defs=[];pos=60
+        while pos<end:
+            start=pos;name,pos=cstr(pos)
+            if pos+2>end:raise ValueError("TAG_SET_ID_TRUNCATED")
+            ident=struct.unpack_from("<H",b,pos)[0];pos+=2
+            prompt,pos=cstr(pos)
+            if pos+7>end:raise ValueError("TAG_SET_TYPE_TRUNCATED")
+            ty=struct.unpack_from("<H",b,pos)[0];flags=b[pos+2:pos+7].hex();pos+=7
+            begin=pos
+            if ty==1:_,pos=cstr(pos)
+            elif ty in (3,4):pos+=4 if ty==3 else 8
+            else:raise ValueError("TAG_SET_DEFAULT_TYPE_UNQUALIFIED")
+            if pos>end or not name or len(defs)>=4096:raise ValueError("TAG_SET_DEFAULT_TRUNCATED")
+            defs.append({"tag_index":ident,"name":name,"prompt":prompt,"type":ty,"default":_tag_typed_value(ty,b[begin:pos]),"flags_hex":flags,"source_span":[start,pos],"default_span":[begin,pos]})
+        if len({x["tag_index"] for x in defs})!=len(defs):raise ValueError("TAG_SET_DUPLICATE_INDEX")
+        attrs=raw.attribute_bytes;at=0;names=[]
+        while at+4<=len(attrs):
+            words,kind=struct.unpack_from("<HH",attrs,at)
+            if words==kind==0:break
+            size=2*((words&255)+1)
+            if size<4 or at+size>len(attrs):raise ValueError("TAG_SET_LINKAGE_FRAMING")
+            link=attrs[at:at+size]
+            if kind==0x56d2 and len(link)>=12 and struct.unpack_from("<I",link,4)[0]==1:
+                n=struct.unpack_from("<I",link,8)[0]
+                if not 0<n<=len(link)-12:raise ValueError("TAG_SET_NAME_LENGTH")
+                raw_name=link[12:12+n];start=len(b)+at+12
+                if raw_name.startswith(b"\xff\xfe\x01\x00"):
+                    literal_end=n-1 if raw_name.endswith(b"\0") else n
+                    names.append((_source_ascii(raw_name[4:literal_end]),[start+4,start+literal_end],[start,start+n],"ESCAPED_ASCII_MARKER"))
+                else:names.append((_source_ascii(raw_name),[start,start+n],[start,start+n],"PLAIN_ASCII"))
+            at+=size
+        if len(names)!=1:raise ValueError("TAG_SET_NAME_AMBIGUOUS")
+        return {**out,"status":"SOURCE_TAG_SET_REVIEW_ONLY","set_element_id":raw.element_id,"name":names[0][0],"name_source_span":names[0][1],"name_raw_span":names[0][2],"name_encoding":names[0][3],"definitions":defs}
+    except (ValueError,struct.error) as exc:return {**out,"reason":str(exc)}
+
+
+def _v8_tag_value(entity, sets, target_ids):
+    raw=entity.raw;b=raw.primary_bytes
+    out={"status":"TAG_VALUE_HELD","can_govern_quantity":False}
+    if raw.element_type!=37:return None
+    try:
+        if len(b)<0x140:raise ValueError("TAG_HEADER_TRUNCATED")
+        idx,ty=struct.unpack_from("<HH",b,0xd0);length=struct.unpack_from("<I",b,0x138)[0]
+        if length>len(b)-0x140 or length>65536:raise ValueError("TAG_VALUE_LENGTH_INVALID")
+        payload=b[0x140:0x140+length];value=_tag_typed_value(ty,payload)
+        out.update(tag_index=idx,value_type=ty,value=value,value_source_span=[0x140,0x140+length],value_hex=payload.hex())
+        dep={}
+        for link in entity.linkages:
+            q=link.raw_bytes
+            if not link.complete or len(q)<12 or q[2:4]!=b"\xd0\x56":continue
+            app=struct.unpack_from("<H",q,4)[0]
+            if app not in (0x2717,0x2710):continue
+            root_type=q[9];count=struct.unpack_from("<H",q,10)[0]
+            off=12 if root_type==2 else 20 if root_type in (9,10) else -1
+            if count!=1 or off<0 or off+8>len(q) or app in dep:raise ValueError("TAG_DEPENDENCY_UNQUALIFIED")
+            source_offset=len(b)+link.offset+off
+            root=struct.unpack_from("<Q",q,off)[0]
+            if raw.raw_bytes[source_offset:source_offset+8]!=q[off:off+8]:raise ValueError("TAG_DEPENDENCY_SPAN_MISMATCH")
+            dep[app]=(root,[source_offset,source_offset+8])
+        if set(dep)!={0x2717,0x2710}:raise ValueError("TAG_DEPENDENCY_MISSING")
+        set_id,target=dep[0x2717][0],dep[0x2710][0]
+        no_target=target==2**64-1
+        out.update(set_element_id=set_id,target_element_id=None if no_target else target,target_root_raw=target,
+                   source_tag_element_id=entity.common.element_id,set_id_source_span=dep[0x2717][1],target_id_source_span=dep[0x2710][1])
+        choices=sets.get(set_id,[])
+        if len(choices)!=1 or (not no_target and target_ids.get(target,0)!=1):raise ValueError("TAG_REFERENCE_UNRESOLVED")
+        definition=choices[0]
+        candidates=[x for x in definition["definitions"] if x["tag_index"]==idx and x["type"]==ty]
+        if len(candidates)!=1:raise ValueError("TAG_DEFINITION_UNRESOLVED")
+        return {**out,"status":"SOURCE_TAG_VALUE_TARGET_SENTINEL_REVIEW_ONLY" if no_target else "SOURCE_TAG_VALUE_REVIEW_ONLY","set_name":definition["name"],"tag_name":candidates[0]["name"],"definition_record_id":definition["record_id"]}
+    except (ValueError,struct.error) as exc:return {**out,"reason":str(exc)}
+
+
 def _v8_native_inventory(drawing):
     """Partition exactly all parsed graphical/control/named and auxiliary records."""
     raw_models={m.storage_path:m for m in drawing.raw.models}
@@ -191,7 +298,7 @@ def _v8_native_inventory(drawing):
     return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count}
 
 
-def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False) -> dict[str, Any]:
+def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False, record_sink=None) -> dict[str, Any]:
     source = Path(path)
     size = source.stat().st_size
     if size > max_file_size:
@@ -272,28 +379,42 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         except (ValueError,TypeError) as exc:result["decoded_record_hold"]=str(exc)
     if include_records:
         decoded=[]
-        byte_budget=64*1024*1024
-        used=0
+        byte_budget=256*1024*1024 if record_sink is not None else 64*1024*1024
+        used=0;count=0;tag_counts=Counter()
         def add(kind,identifier,value):
-            nonlocal used
+            nonlocal used,count
             raw=_json_native(value)
             size=len(json.dumps(raw,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8"))
-            if used+size>byte_budget or len(decoded)>=100000:
+            if used+size>byte_budget or count>=100000:
                 raise ValueError("Decoded native DGN record budget exceeded")
             used+=size
-            decoded.append({"type":kind,"identifier":str(identifier),"raw":raw})
+            item={"type":kind,"identifier":str(identifier),"raw":raw}
+            if record_sink is None:decoded.append(item)
+            else:record_sink(item,count,digest)
+            count+=1
         try:
             if is_v8:
                 if inventory is None:raise ValueError(result.get("decoded_record_hold","Complete raw inventory unavailable"))
+                sets={};source_sets={}
+                for _,_,raw in inventory["named"]:
+                    tag_set=_v8_tag_set(raw)
+                    if tag_set is not None:
+                        key="dgn_raw_named:"+_raw_id(raw)
+                        tag_set["record_id"]=key;source_sets[key]=tag_set
+                        if tag_set["status"]=="SOURCE_TAG_SET_REVIEW_ONLY":sets.setdefault(raw.element_id,[]).append(tag_set)
                 for i,model,raw_model,structural in inventory["pairs"]:
+                    target_ids=Counter(e.common.element_id for e in model.elements if e.raw.element_type!=37)
                     modelref=model.metadata.storage_path
                     for kind,objects in (("dgn_native_entity",model.all_entities),("dgn_native_unknown",model.unknown_elements),("dgn_native_structure",structural)):
                         for entity in objects:
                             data=_json_native(entity)
                             if entity.raw.element_type in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[entity.raw.element_type]
                             if entity.raw.element_type==33:data["dimension_source_observation"]=_dimension_source_observation(entity,model.metadata)
+                            if entity.raw.element_type==37:
+                                tag=_v8_tag_value(entity,sets,target_ids);data["tag_source_observation"]=tag
+                                tag_counts[tag["status"]]+=1
                             add(kind,f"{modelref}:{entity.raw.index}",{"model_storage_path":modelref,"model_index":i,
-                                "interpretation_status":"UNKNOWN_RAW_ONLY" if kind=="dgn_native_unknown" else "DECODED_STRUCTURE_REVIEW_ONLY" if kind=="dgn_native_structure" else "DECODED_REVIEW_ONLY",**data})
+                                "interpretation_status":"SOURCE_TAG_VALUE_REVIEW_ONLY" if data.get("tag_source_observation",{}).get("status") in ("SOURCE_TAG_VALUE_REVIEW_ONLY","SOURCE_TAG_VALUE_TARGET_SENTINEL_REVIEW_ONLY") else "UNKNOWN_RAW_ONLY" if kind=="dgn_native_unknown" else "DECODED_STRUCTURE_REVIEW_ONLY" if kind=="dgn_native_structure" else "DECODED_REVIEW_ONLY",**data})
                     add("dgn_native_model",modelref,{**_json_native(model.metadata),"raw_model_index":_json_native(raw_model.index),
                         "model_header_stream_path":raw_model.model_header_stream_path,"model_header_stream_bytes":raw_model.model_header_stream_bytes,
                         "model_header_bytes":raw_model.model_header_bytes})
@@ -302,7 +423,11 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                         data={"model_storage_path":ref,"model_index":i,"interpretation_status":"RAW_ONLY","raw":obj}
                         code=getattr(obj,"element_type",None)
                         if code in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[code]
-                        add(kind,kind+":"+_raw_id(obj),data)
+                        key=kind+":"+_raw_id(obj)
+                        if key in source_sets:
+                            data["tag_set_source_observation"]=source_sets[key]
+                            if source_sets[key]["status"]=="SOURCE_TAG_SET_REVIEW_ONLY":data["interpretation_status"]="SOURCE_TAG_SET_REVIEW_ONLY"
+                        add(kind,key,data)
                 add("dgn_native_container","container",{"container":drawing.raw.container,"total_inflated_bytes":drawing.raw.total_inflated_bytes,
                         "raw_object_count":drawing.raw.total_object_count,"graphical_object_count":drawing.raw.graphical_object_count,
                         "interpretation_status":"CONTAINER_DIRECTORY_REVIEW_ONLY"})
@@ -314,9 +439,12 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                 if getattr(drawing,"design_settings",None) is not None:
                     add("dgn_native_design_settings",0,drawing.design_settings)
             result["decoded_records"]=decoded
-            result["decoded_record_count"]=len(decoded)
+            result["decoded_record_count"]=count
+            result["source_tag_value_status_counts"]=dict(tag_counts)
+            result["source_tag_set_count"]=len(source_sets) if is_v8 else 0
+            result["source_tag_set_status_counts"]=dict(Counter(x["status"] for x in source_sets.values())) if is_v8 else {}
             result["decoded_record_bytes"]=used
-        except (ValueError,TypeError) as exc:
+        except (ValueError,TypeError,OSError) as exc:
             result["decoded_records"]=[]
             result["decoded_record_count"]=0
             result["decoded_record_hold"]=str(exc)

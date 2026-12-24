@@ -182,10 +182,10 @@ class ExtractJob(Job):
                 "run_id": run_id,
                 "db_root": db.root_dir
             }
-            if self.extractor_name=="pdf":
+            if self.extractor_name in ("pdf","dgn"):
                 from src.engine.extractors.pdf_record_spool import PdfRecordSpool
                 pdf_spool=PdfRecordSpool(db.root_dir)
-                extraction_context["pdf_record_spool"]=pdf_spool
+                extraction_context[self.extractor_name+"_record_spool"]=pdf_spool
             # Legacy records are recoverable only if the working source still
             # matches their recorded digest. Never read a changed working path.
             archive_relpath = row["archive_relpath"]

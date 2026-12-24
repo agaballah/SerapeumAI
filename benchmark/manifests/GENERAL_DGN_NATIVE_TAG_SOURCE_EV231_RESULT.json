@@ -1,0 +1,605 @@
+{
+  "checkpoint": "EV231",
+  "status": "OPEN",
+  "scope": "V8 typed native tag values and exact attachment/standalone source identity; source-only, no automatic engineering fact. Five real drawings, all scoped matches after targeted development, not a general DGN accuracy claim.",
+  "baseline": {
+    "tree_tags_source_native_records_expected": 33377,
+    "previous_persisted_records": 0,
+    "reason": "64 MiB in-memory serialized inventory exceeded; entire record list discarded",
+    "restored_raw_bytes_final": 92979235
+  },
+  "correction": "Reuse existing bounded disk record spool for mounted DGN, 256 MiB serialized per-file limit and free-space headroom; failure cannot publish partial records. Native tag type37 values and type39 teSt definitions retain exact spans, typed ASCII/integer/double where qualified, root IDs from type2/9/10 dependencies and source target identity, all-ones sentinel remains no resolved target, not attached to invented object. Explicit-length legacy escaped ASCII set name recognized without dropping the marker or source span.",
+  "challenge_history": {
+    "tree-tags-direct": "13808/13808",
+    "txdot-matt23_initial": {
+      "matched": 0,
+      "expected": 52,
+      "held": "root type 9 not recognized"
+    },
+    "txdot-cd-pb-20_initial": {
+      "matched": 0,
+      "expected": 7,
+      "held": "root type 9 not recognized; all-ones target sentinel"
+    },
+    "txdot-bb-afl-24_frozen": {
+      "matched": 3,
+      "expected": 3,
+      "held_sets": 1
+    },
+    "txdot-bb-b20-12_frozen": {
+      "matched": 27,
+      "expected": 30,
+      "held_sets": 2,
+      "reason": "explicit-length escaped source tag set name rejected; three tag values held"
+    },
+    "final": "All scoped observations after corrections, no post-final unseen claim"
+  },
+  "results": [
+    {
+      "file": "txdot-matt23.dgn",
+      "source_sha256": "5f53e609c331f1d012c2d03c2fe13f45fd2a65d2819476f2ac36cd63a14dc1d4",
+      "oracle_sha256": "0ac6edad81cb56028f64a388d40467372d6879ea9e03f560eae934ccf700ff66",
+      "scope": "Exact target/model/set/tag/typed value; external Cadkit parser and exact stored source-byte checks. No universal DGN or quantity certification.",
+      "expected": 52,
+      "emitted": 52,
+      "matched": 52,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "extras": [],
+      "held": {},
+      "source_spans_verified": 253,
+      "target_sentinel_values": 30,
+      "native_record_count": 24381,
+      "record_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_record_bytes": 54480840,
+      "original_restore": true,
+      "operation": {
+        "file": "txdot-matt23.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "5f53e609c331f1d012c2d03c2fe13f45fd2a65d2819476f2ac36cd63a14dc1d4",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 24381,
+        "persisted_counts": {
+          "native_reader_records": 24381
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 15846,
+          "units": [
+            {
+              "master": "FT",
+              "sub": "IN"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            }
+          ],
+          "text_count": 2194,
+          "coordinate_entity_count": 11618,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 18394,
+          "all_decoded_entity_count": 18394,
+          "unknown_native_object_count": 1805,
+          "persisted_native_unknown_records": 1805,
+          "persisted_native_model_records": 9,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 18394,
+            "dgn_native_unknown": 1805,
+            "dgn_native_structure": 1947,
+            "dgn_raw_control": 201,
+            "dgn_raw_named": 1882,
+            "dgn_raw_auxiliary": 142,
+            "dgn_native_model": 9,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 18394,
+            "dgn_native_unknown": 1805,
+            "dgn_native_structure": 1947,
+            "dgn_raw_control": 201,
+            "dgn_raw_named": 1882,
+            "dgn_raw_auxiliary": 142,
+            "dgn_native_model": 9,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 2508,
+          "dimension_source_count": 169,
+          "dimension_marker_observation_count": 2,
+          "raw_reference_attachment_record_count": 8,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "1805 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "169 type-33 dimension records retained; displayed dimension values not decoded.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified.",
+            "58 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 24.3
+      },
+      "source_url": "https://raw.githubusercontent.com/flywave/go-dgn/main/dgn/testdata/txdot-matt23.dgn",
+      "source_terms": "Public test mirror of TxDOT drawing; original publisher download returned 503. Used locally only; no source files or source value inventory redistributed.",
+      "named_reference_sets": 9,
+      "native_named_sets": 9,
+      "named_set_identity_matches": 9,
+      "external_non_named_type39_entries_not_qualified": 0,
+      "source_set_schema_digest": "87d4c645469a214404b43694b81ef080016f0d0276d0d766bf061295f56de1bb",
+      "external_set_schema_digest": "cc257fa5e68837379c0c3ba23a7d70a3685b1734d5f02843d54c6d6a66d01f65"
+    },
+    {
+      "file": "txdot-cd-pb-20.dgn",
+      "source_sha256": "d23fe8d081a789ad76f8d3bfdcbc6807c676c05b0af2959575c43aeedf4bcd92",
+      "oracle_sha256": "7809475b29da11e172454d029288cc25bde806287fcf265053fd34c1864e8bad",
+      "scope": "Exact target/model/set/tag/typed value; external Cadkit parser and exact stored source-byte checks. No universal DGN or quantity certification.",
+      "expected": 7,
+      "emitted": 7,
+      "matched": 7,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "extras": [],
+      "held": {},
+      "source_spans_verified": 50,
+      "target_sentinel_values": 7,
+      "native_record_count": 4287,
+      "record_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_record_bytes": 9733501,
+      "original_restore": true,
+      "operation": {
+        "file": "txdot-cd-pb-20.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "d23fe8d081a789ad76f8d3bfdcbc6807c676c05b0af2959575c43aeedf4bcd92",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 4287,
+        "persisted_counts": {
+          "native_reader_records": 4287
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 1920,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            }
+          ],
+          "text_count": 250,
+          "coordinate_entity_count": 1776,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 2478,
+          "all_decoded_entity_count": 2478,
+          "unknown_native_object_count": 69,
+          "persisted_native_unknown_records": 69,
+          "persisted_native_model_records": 2,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 2478,
+            "dgn_native_unknown": 69,
+            "dgn_native_structure": 133,
+            "dgn_raw_control": 699,
+            "dgn_raw_named": 194,
+            "dgn_raw_auxiliary": 711,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 2478,
+            "dgn_native_unknown": 69,
+            "dgn_native_structure": 133,
+            "dgn_raw_control": 699,
+            "dgn_raw_named": 194,
+            "dgn_raw_auxiliary": 711,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 250,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "69 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 2.2
+      },
+      "source_url": "https://raw.githubusercontent.com/flywave/go-dgn/main/dgn/testdata/txdot-cd-pb-20.dgn",
+      "source_terms": "Public test mirror of TxDOT drawing; original publisher download returned 503. Used locally only; no source files or source value inventory redistributed.",
+      "named_reference_sets": 1,
+      "native_named_sets": 1,
+      "named_set_identity_matches": 1,
+      "external_non_named_type39_entries_not_qualified": 4,
+      "source_set_schema_digest": "4661e888d1f758575fa799322257f9b94fb46d34c6d5dc14a62fc91b366922d4",
+      "external_set_schema_digest": "b6665f8530aee41d67fac1a7c38ce9556ea02be24c7f0f93dbd39b2672cee718"
+    },
+    {
+      "file": "tree-tags.dgn",
+      "source_sha256": "8439e6d3a18227122c10c5367799561ebe94737d9d27932f4eb89d743b108270",
+      "oracle_sha256": "e29c34f1952aebaa75292d9940cd8d048c5ebb28749143057d32574a256a6546",
+      "scope": "Exact target/model/set/tag/typed value; external Cadkit parser and exact stored source-byte checks. No universal DGN or quantity certification.",
+      "expected": 13808,
+      "emitted": 13808,
+      "matched": 13808,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "extras": [],
+      "held": {},
+      "source_spans_verified": 41427,
+      "target_sentinel_values": 0,
+      "native_record_count": 33377,
+      "record_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_record_bytes": 92979235,
+      "original_restore": true,
+      "operation": {
+        "file": "tree-tags.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "8439e6d3a18227122c10c5367799561ebe94737d9d27932f4eb89d743b108270",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 33377,
+        "persisted_counts": {
+          "native_reader_records": 33377
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 12623,
+          "units": [
+            {
+              "master": "m",
+              "sub": "m"
+            }
+          ],
+          "text_count": 12623,
+          "coordinate_entity_count": 12623,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 12623,
+          "all_decoded_entity_count": 12623,
+          "unknown_native_object_count": 13808,
+          "persisted_native_unknown_records": 13808,
+          "persisted_native_model_records": 1,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 12623,
+            "dgn_native_unknown": 13808,
+            "dgn_native_structure": 6904,
+            "dgn_raw_control": 1,
+            "dgn_raw_named": 37,
+            "dgn_raw_auxiliary": 2,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 12623,
+            "dgn_native_unknown": 13808,
+            "dgn_native_structure": 6904,
+            "dgn_raw_control": 1,
+            "dgn_raw_named": 37,
+            "dgn_raw_auxiliary": 2,
+            "dgn_native_model": 1,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 12623,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 0,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "13808 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 54.37
+      },
+      "source_url": "https://support.safe.com/hc/article_attachments/36260727163917",
+      "source_terms": "City of Vancouver Open Government License, as attributed in Safe Software FME source article; locally tested only",
+      "named_reference_sets": 1,
+      "native_named_sets": 1,
+      "named_set_identity_matches": 1,
+      "external_non_named_type39_entries_not_qualified": 0,
+      "source_set_schema_digest": "058796dfbf75bae820209d82b76ea54cb6786c4b9c1ca963eb079cc13a0b28ca",
+      "external_set_schema_digest": "6444abec7455a633031379e555d3ccb09d019d913b756cba0166cfcfe229d5aa"
+    },
+    {
+      "file": "txdot-bb-afl-24.dgn",
+      "source_sha256": "8c25816f5c665ea0428747ed4f059e78837d54ecc86f21ce3cb09f99b4ed7dc0",
+      "oracle_sha256": "2f288d7d6e5e41fc350eed38e29b0c0e112aac824d09bca87484d5d6f9823163",
+      "scope": "Exact target/model/set/tag/typed value; external Cadkit parser and exact stored source-byte checks. No universal DGN or quantity certification.",
+      "expected": 3,
+      "emitted": 3,
+      "matched": 3,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "extras": [],
+      "held": {},
+      "source_spans_verified": 98,
+      "target_sentinel_values": 3,
+      "native_record_count": 3069,
+      "record_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_record_bytes": 5409305,
+      "original_restore": true,
+      "operation": {
+        "file": "txdot-bb-afl-24.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "8c25816f5c665ea0428747ed4f059e78837d54ecc86f21ce3cb09f99b4ed7dc0",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 3069,
+        "persisted_counts": {
+          "native_reader_records": 3069
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 1060,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            }
+          ],
+          "text_count": 631,
+          "coordinate_entity_count": 1041,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 1376,
+          "all_decoded_entity_count": 1376,
+          "unknown_native_object_count": 65,
+          "persisted_native_unknown_records": 65,
+          "persisted_native_model_records": 2,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 1376,
+            "dgn_native_unknown": 65,
+            "dgn_native_structure": 81,
+            "dgn_raw_control": 653,
+            "dgn_raw_named": 229,
+            "dgn_raw_auxiliary": 662,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 1376,
+            "dgn_native_unknown": 65,
+            "dgn_native_structure": 81,
+            "dgn_raw_control": 653,
+            "dgn_raw_named": 229,
+            "dgn_raw_auxiliary": 662,
+            "dgn_native_model": 2,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 631,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "65 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.77
+      },
+      "source_url": "https://raw.githubusercontent.com/flywave/go-dgn/main/dgn/testdata/txdot-bb-afl-24.dgn",
+      "source_terms": "Public test mirror of TxDOT drawing; original publisher download returned 503. Used locally only; no source files or source value inventory redistributed.",
+      "named_reference_sets": 2,
+      "native_named_sets": 2,
+      "named_set_identity_matches": 2,
+      "external_non_named_type39_entries_not_qualified": 4,
+      "source_set_schema_digest": "54c73c6d66cccc6c1d576c6b72c8d3c866edb2b05d98526c8dc4ddef89349ca4",
+      "external_set_schema_digest": "79465bb1000f687f16828d4d145e2af79216fc04b1d91c173ec86edfc10456b5"
+    },
+    {
+      "file": "txdot-bb-b20-12.dgn",
+      "source_sha256": "0ebdda55f2a2f7ed2bc9c0c72145e16cf59a35c993f1e4a324cc70008ae9420c",
+      "oracle_sha256": "a9e8c597373deaabbcf815750baad253804df1bb6b8a05900034de9354f888ce",
+      "scope": "Exact target/model/set/tag/typed value; external Cadkit parser and exact stored source-byte checks. No universal DGN or quantity certification.",
+      "expected": 30,
+      "emitted": 30,
+      "matched": 30,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "missing": [],
+      "extras": [],
+      "held": {},
+      "source_spans_verified": 180,
+      "target_sentinel_values": 0,
+      "native_record_count": 10163,
+      "record_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_record_bytes": 23142715,
+      "original_restore": true,
+      "operation": {
+        "file": "txdot-bb-b20-12.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "0ebdda55f2a2f7ed2bc9c0c72145e16cf59a35c993f1e4a324cc70008ae9420c",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 10163,
+        "persisted_counts": {
+          "native_reader_records": 10163
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 3708,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            },
+            {
+              "master": "ft",
+              "sub": "tn"
+            }
+          ],
+          "text_count": 653,
+          "coordinate_entity_count": 3475,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 9250,
+          "all_decoded_entity_count": 9250,
+          "unknown_native_object_count": 216,
+          "persisted_native_unknown_records": 216,
+          "persisted_native_model_records": 4,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 9250,
+            "dgn_native_unknown": 216,
+            "dgn_native_structure": 270,
+            "dgn_raw_control": 77,
+            "dgn_raw_named": 269,
+            "dgn_raw_auxiliary": 76,
+            "dgn_native_model": 4,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 9250,
+            "dgn_native_unknown": 216,
+            "dgn_native_structure": 270,
+            "dgn_raw_control": 77,
+            "dgn_raw_named": 269,
+            "dgn_raw_auxiliary": 76,
+            "dgn_native_model": 4,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 838,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 3,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "216 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified.",
+            "44 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 8.11
+      },
+      "source_url": "https://raw.githubusercontent.com/flywave/go-dgn/main/dgn/testdata/txdot-bb-b20-12.dgn",
+      "source_terms": "Public test mirror of TxDOT drawing; original publisher download returned 503. Used locally only; no source files or source value inventory redistributed.",
+      "named_reference_sets": 3,
+      "native_named_sets": 3,
+      "named_set_identity_matches": 3,
+      "external_non_named_type39_entries_not_qualified": 0,
+      "source_set_schema_digest": "087f45c7768375b2ef2a902f39122058257f7a1cd59206d77c46204f447a35c5",
+      "external_set_schema_digest": "68be8658243794c928b9b7c535e77844c69971951a4af9b3c355f423a00c10bb"
+    }
+  ],
+  "aggregate_descriptive_only": {
+    "matched": 13900,
+    "expected": 13900,
+    "native_records": 75277,
+    "target_sentinel_values": 40,
+    "source_spans_verified": 42008
+  },
+  "tests": {
+    "passed": 15,
+    "skipped": 0,
+    "subtests_passed": 7,
+    "prior_FHWA_and_GDAL_v7_v8_fixtures_supplied": true
+  },
+  "external_reference": "pycadkit 0.5.8 test-only distinct executable; layout adapted from same published source, independently checked raw byte spans and published Safe Software FME tag documentation. No independent whole-file general correctness claim.",
+  "source_layout": "https://github.com/TNYCL/cadkit/tree/v0.5.8/crates/cadkit-dgn/src/native",
+  "publisher_reference": "https://support.safe.com/hc/en-us/articles/25407424644749-Reading-MicroStation-DGN-Tags-with-FME",
+  "remaining": "General DGN native generated dimension display, extended graphical type106, other XML/item type payload, and non-ASCII styles remain open. No EXE, new dependency, model, or quantity authority. Next OCR."
+}

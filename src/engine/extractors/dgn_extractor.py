@@ -54,7 +54,12 @@ class DGNExtractor(BaseExtractor):
             update_stage("INITIALIZING", "Loading DGN processor", source_path=source_path)
 
             from src.document_processing.ezdgn_reader import read_dgn
-            native_meta = read_dgn(source_path, include_records=True)
+            spool=context.get("dgn_record_spool") if context.get("run_id") else None
+            def sink(item,ordinal,digest):
+                spool.append({"type":"native_reader_record","data":{
+                    "run_id":context["run_id"],"ordinal":ordinal,"native_or_derivative_id":item["identifier"],
+                    "record_type":item["type"],"raw":item["raw"],"derivative_sha256":digest}})
+            native_meta = read_dgn(source_path, include_records=True,record_sink=sink if spool is not None else None)
             if context.get("source_sha256") and native_meta.get("source_sha256") != context["source_sha256"]:
                 raise ValueError("Native DGN source does not match registered original")
             result = {"status": native_meta.get("status", "hold"), "meta": native_meta}
@@ -86,7 +91,10 @@ class DGNExtractor(BaseExtractor):
             # CAD/BIM projections or facts. The historical hash column is
             # bound to the original source here, not a nonexistent derivative.
             decoded=native_meta.pop("decoded_records",[])
-            if context.get("run_id"):
+            if spool is not None and not native_meta.get("decoded_record_hold"):
+                if len(spool)!=native_meta.get("decoded_record_count"):raise ValueError("DGN staging count mismatch")
+                records=spool
+            elif context.get("run_id"):
                 digest=native_meta.get("source_sha256")
                 for ordinal,item in enumerate(decoded):
                     records.append({"type":"native_reader_record","data":{
@@ -116,10 +124,11 @@ class DGNExtractor(BaseExtractor):
                     "partial": True,
                     "native_reader_status":"NATIVE_REVIEW_ONLY" if records else "ARCHIVE_OR_SUMMARY_ONLY",
                     "raw_record_count":len(records),
+                    "native_record_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY",
                     "source_record_hash_kind":"ORIGINAL_SHA256",
                     "native_inventory_version":native_meta.get("native_inventory_version",1),
                     "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
-                       ([f"{native_meta['unsupported_count']} native object records remain uninterpreted; raw bytes only."]
+                       ([f"{native_meta['unsupported_count']} native objects remain unsupported by the base reader; raw payloads and qualified source observations retained."]
                         if native_meta.get("unsupported_count") else [])+
                        ([f"{native_meta['dimension_source_count']} type-33 dimension records retained; displayed dimension values not decoded."]
                         if native_meta.get("dimension_source_count") else [])+
