@@ -5,7 +5,8 @@ and its historical scores remain untouched. Each specimen has an isolated
 project, including identical TIF/TIFF bytes, so extension routing is tested.
 """
 from __future__ import annotations
-import argparse, collections, hashlib, json, logging, shutil, sqlite3, sys, time
+import argparse, collections, hashlib, json, logging, shutil, sqlite3, sys, time, re
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import nullcontext
@@ -25,6 +26,127 @@ SHEETS={".xls",".xlsx",".xlsm"}
 DOCS={".doc",".docx",".ppt",".pptx"}
 REFERENCES={"publisher_reference_output","reference_output"}
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def score_required_items(expected, observed, held_ids=(), *, negative_control=False):
+    """One field/category score on complete independently enumerated source IDs.
+
+    Strict typed JSON identity/value; no fuzzy matches, candidates unioned, or
+    unscored emitted items omitted. A held item cannot be an accepted emission.
+    The caller must establish complete oracle scope before using this score.
+    """
+    def key(row):
+        id=row["id"]
+        if not isinstance(id,str) or not id or "value" not in row:
+            raise ValueError("Each observation requires a stable source ID and literal value")
+        return id,json.dumps(row["value"],ensure_ascii=False,sort_keys=True,allow_nan=False,separators=(",",":"))
+    e=[key(r) for r in expected];o=[key(r) for r in observed];ids={k[0] for k in e}
+    if len(ids)!=len(e):raise ValueError("Oracle source IDs reused")
+    held=set(held_ids)
+    if not held<=ids:raise ValueError("Hold outside enumerated source category")
+    if any(k[0] in held for k in o):raise ValueError("Held source ID cannot also be selected")
+    if negative_control and e:raise ValueError("Negative oracle must contain zero positive items")
+    es,os=collections.Counter(e),collections.Counter(o);matched=es&os
+    missing=es-matched;extra=os-matched
+    missing_ids=collections.Counter({k[0]:v for k,v in missing.items()})
+    extra_ids=collections.Counter()
+    for k,v in extra.items():extra_ids[k[0]]+=v
+    wrong=sum((missing_ids&extra_ids).values())
+    correct=sum(matched.values());unexpected=sum(extra.values())-wrong
+    recall=100*correct/len(e) if e else None
+    precision=100*correct/len(o) if o else None
+    critical={r["id"] for r in expected if r.get("critical") is True}
+    # A duplicate or competing value on a critical source ID is also a block.
+    critical_bad=sorted(critical&({k[0] for k in missing}|{k[0] for k in extra}))
+    passed=(not o and negative_control) if not e else bool(recall>=95 and precision is not None and precision>=95 and not critical_bad)
+    return {"expected":len(e),"observed":len(o),"correct":correct,"missing":sum(missing.values())-wrong,
+        "wrong":wrong,"unexpected":unexpected,"held":len(held),"recall_pct":recall,"precision_pct":precision,
+        "critical_failures":critical_bad,"passed":passed,"negative_control":negative_control,
+        "unmatched_expected_ids":sorted(k[0] for k in missing),"unmatched_observed_ids":sorted(k[0] for k in extra)}
+
+
+def score_literal_regions(anchors, words, scale_xy, *, typography_quotes=False, complete_scope=False, negative_control=False):
+    """Source-text/region scoring independent of dimension or drawing semantics.
+
+    Source oracle anchors and OCR word boxes use independently specified pixel
+    frames; the scale maps oracle coordinates into actual render pixels.
+    Complete scope counts every unmatched OCR region as unexpected. A selected
+    region-only oracle is useful diagnostically, never a whole-page precision
+    claim. Typography normalization must be declared by the oracle.
+    """
+    sx,sy=scale_xy
+    if sx<=0 or sy<=0:raise ValueError("Invalid coordinate mapping")
+    def normalize(text):
+        text=" ".join(text.split())
+        return text.replace("”",'"').replace("“",'"') if typography_quotes else text
+    boxes={}
+    expected=[]
+    for a in anchors:
+        i=str(a["id"]);l,t,r,b=a["bbox_px"]
+        if i in boxes or l>=r or t>=b:raise ValueError("Duplicate or invalid oracle region")
+        boxes[i]=[l*sx,t*sy,r*sx,b*sy]
+        expected.append({"id":i,"value":normalize(a["literal"]),"critical":a.get("critical",False)})
+    owned=collections.defaultdict(list);outside=[];ambiguous=[]
+    for j,w in enumerate(words):
+        l,t,r,b=w["bbox_px"];x,y=(l+r)/2,(t+b)/2
+        matches=[i for i,(L,T,R,B) in boxes.items() if L<=x<=R and T<=y<=B]
+        if len(matches)==1:owned[matches[0]].append(w["text"])
+        elif matches:ambiguous.append({"word_index":j,"regions":matches,"word":w["text"]})
+        else:outside.append({"id":"outside:"+str(j),"value":normalize(w["text"])})
+    # Overlaps are ambiguous source alignment, not two independent hits.
+    held={i for row in ambiguous for i in row["regions"]}
+    observed=[{"id":i,"value":normalize(" ".join(text))} for i,text in owned.items() if i not in held and text]
+    if complete_scope:observed.extend(outside)
+    score=score_required_items(expected,observed,held_ids=held,negative_control=negative_control)
+    if negative_control and not complete_scope:raise ValueError("Negative region oracle requires complete scope")
+    score.update({"scope":"COMPLETE_ORACLE_REGIONS" if complete_scope else "SELECTED_REGIONS_ONLY",
+        "outside_word_count":len(outside),"ambiguous_word_count":len(ambiguous),"typography_quotes":typography_quotes,
+        "qualification_eligible":bool(complete_scope and not ambiguous),"checks":[{"id":q["id"],"expected":q["value"],
+            "observed":normalize(" ".join(owned[q["id"]])) if q["id"] in owned else None,"held":q["id"] in held} for q in expected]})
+    return score
+
+
+def qualification_batch_inputs(manifest, corpus, matrix):
+    """Validate sealed source+oracle receipts before mounting anything.
+
+    This checks bytes, defined class/route/slot, and prior exact-byte exclusion
+    for a holdout. Publisher/source-family independence is independently audited,
+    recorded in the freeze, not inferred merely from filenames or hashes.
+    """
+    if manifest.get("schema")!="serapeum.qualification.batch/v1":raise ValueError("Unsupported qualification batch schema")
+    purpose=manifest.get("purpose")
+    if purpose not in ("development","regression","holdout"):raise ValueError("Missing batch purpose")
+    when=datetime.fromisoformat(manifest["frozen_at_utc"].replace("Z","+00:00"))
+    if when.tzinfo is None or when>datetime.now(timezone.utc):raise ValueError("Invalid pre-run freeze time")
+    suites={q["id"]:q for q in matrix["source_suites"]}
+    prior={q["sha256"] for q in matrix["inventory"]["prior_receipt_index"]}|set(matrix["inventory"].get("prior_observed_source_sha_exclusion",[]))
+    rows=manifest["inputs"]
+    if not isinstance(rows,list) or not rows:raise ValueError("Empty batch")
+    corpus=Path(corpus).resolve()
+    seen=set();out=[]
+    for entry in rows:
+        for f in ("file","sha256","source_url","publisher","source_family","producer_version","language","complexity","class_id","oracle_file","oracle_sha256","oracle_scope"):
+            if not isinstance(entry.get(f),str) or not entry[f].strip():raise ValueError("Missing source freeze field: "+f)
+        file=entry["file"];oracle=entry["oracle_file"]
+        if Path(file).name!=file or Path(oracle).name!=oracle or any(c in file+oracle for c in ("/","\\",":")) or file in (".","..") or oracle in (".",".."):raise ValueError("Unsafe source or oracle path")
+        if not re.fullmatch("[a-f0-9]{64}",entry["sha256"]) or not re.fullmatch("[a-f0-9]{64}",entry["oracle_sha256"]):raise ValueError("Invalid frozen digest")
+        if not entry["source_url"].startswith(("https://","http://")):raise ValueError("Missing traceable source URL")
+        cls=suites.get(entry["class_id"]);ext=Path(file).suffix.lower()
+        if not cls or ext not in cls["routes"]:raise ValueError("Source class/route mismatch")
+        slot=entry.get("slot")
+        if type(slot) is not int or not 1<=slot<=len(cls["final_holdout_slots"]):raise ValueError("Undefined source slot")
+        source=corpus/file;truth=corpus/oracle
+        if source.is_symlink() or truth.is_symlink() or source==truth or entry["sha256"]==entry["oracle_sha256"]:raise ValueError("Non-independent source/expected files")
+        if type(entry.get("bytes")) is not int or entry["bytes"]<=0 or not source.is_file() or source.stat().st_size!=entry["bytes"] or sha(source)!=entry["sha256"]:raise ValueError("Frozen source bytes mismatch: "+file)
+        if not truth.is_file() or sha(truth)!=entry["oracle_sha256"]:raise ValueError("Frozen oracle mismatch: "+oracle)
+        key=(entry["sha256"],ext)
+        if key in seen:raise ValueError("Duplicate route/source hash in same batch")
+        seen.add(key)
+        if purpose=="holdout":
+            if entry["sha256"] in prior:raise ValueError("Development or previously inspected exact source cannot be final holdout")
+            if not isinstance(entry.get("independence_audit"),str) or not entry["independence_audit"].strip():raise ValueError("Final holdout requires explicit source-family independence audit")
+        out.append(entry)
+    return out
+
+
 def snapshot(conn,vid):
     result={}
     for table in TABLES:
@@ -182,15 +304,30 @@ def one(x,corpus,work,pdf_backend=None):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--corpus",required=True,type=Path);ap.add_argument("--work",required=True,type=Path)
-    ap.add_argument("--extension",action="append",default=[]);ap.add_argument("--file",action="append",default=[]);ap.add_argument("--pdf-backend",choices=("pdfium","pymupdf"));args=ap.parse_args()
-    args.corpus=args.corpus.resolve();args.work=args.work.resolve();args.work.mkdir(parents=True,exist_ok=False)
-    manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
-    inputs=[x for x in manifest["artifacts"] if x["kind"] not in REFERENCES]
+    ap.add_argument("--extension",action="append",default=[]);ap.add_argument("--file",action="append",default=[]);ap.add_argument("--pdf-backend",choices=("pdfium","pymupdf"))
+    ap.add_argument("--batch",type=Path,help="Pre-frozen qualification batch manifest (source plus independent oracle receipts)")
+    ap.add_argument("--validate-only",action="store_true",help="Validate entire frozen batch without mounting or scoring");args=ap.parse_args()
+    args.corpus=args.corpus.resolve();args.work=args.work.resolve()
+    batch_sha=None
+    if args.batch:
+        matrix=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+        manifest=json.loads(args.batch.read_bytes());batch_sha=sha(args.batch)
+        inputs=qualification_batch_inputs(manifest,args.corpus,matrix)
+        if args.validate_only:
+            print("BATCH VERIFIED",batch_sha,len(inputs),"sources; no semantic acceptance");return
+    else:
+        if args.validate_only:ap.error("--validate-only requires --batch")
+        manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
+        inputs=[x for x in manifest["artifacts"] if x["kind"] not in REFERENCES]
+    args.work.mkdir(parents=True,exist_ok=False)
     if args.extension:inputs=[x for x in inputs if Path(x["file"]).suffix.lower() in args.extension]
     if args.file:inputs=[x for x in inputs if x["file"] in args.file]
     results=[]
     for x in inputs:
-        result=one(x,args.corpus,args.work,args.pdf_backend);results.append(result)
+        result=one(x,args.corpus,args.work,args.pdf_backend)
+        if batch_sha:
+            result["qualification_freeze"]={"batch_sha256":batch_sha,"purpose":manifest["purpose"],"class_id":x["class_id"],"slot":x["slot"],"source_family":x["source_family"],"oracle_sha256":x["oracle_sha256"],"semantic_score":"PENDING_INDEPENDENT_ADAPTER"}
+        results.append(result)
         (args.work/"operation-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
         print(json.dumps({k:result.get(k) for k in ("file","extension","operation","extraction_status","required_data_presence","seconds","reason")}),flush=True)
     print("SUMMARY",collections.Counter(x["operation"] for x in results),flush=True)
