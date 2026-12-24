@@ -41,3 +41,36 @@ def decode_source_observation(name,obs):
     if name in _DURATION:
         return {"encoding":"SIGNED_TENTHS_MINUTE","status":"NATIVE_INTEGER_REVIEW_ONLY","tenths_minute":v}
     return {"encoding":"NATIVE_INTEGER_CODE","status":"NATIVE_INTEGER_REVIEW_ONLY","value":v}
+
+
+def total_slack_source_disposition(map_status, rows, held_uids=()):
+    """Distinguish a source-map absence from a declared but unread field.
+
+    Only call after the native field receipt and identity/row byte envelopes
+    have been validated. A derivative TotalSlack is never used here.
+    """
+    declared_status="FIELD_DECLARED_REVIEW_ONLY"
+    absent_status="NOT_DECLARED_IN_CAPTURED_TASK_MAPS"
+    if map_status not in (declared_status,absent_status):
+        raise ValueError("Unrecognized total slack source map disposition")
+    values=sum(row["fields"].get("total_slack") is not None for row in rows)
+    if map_status==absent_status and values:
+        raise ValueError("Native totals conflict with absent field map")
+    n=len(rows)
+    held=len(held_uids)
+    start=sum(row["fields"].get("start_slack") is not None for row in rows)
+    finish=sum(row["fields"].get("finish_slack") is not None for row in rows)
+    actual=sum(row["fields"].get("actual_start") is not None for row in rows)
+    if map_status==absent_status:
+        status="NOT_DECLARED_IN_CAPTURED_SOURCE_MAPS_CALCULATION_REQUIRED"
+        raw_acceptance="NOT_APPLICABLE_TO_LITERAL_FIELD_EXTRACTION_IN_THIS_MAP"
+    elif values==n and not held and n:
+        status="NATIVE_LITERAL_FIELDS_RETAINED_REVIEW_ONLY"
+        raw_acceptance="PRESENT_REVIEW_ONLY"
+    else:
+        status="DECLARED_NATIVE_FIELD_HAS_UNREAD_VALUES"
+        raw_acceptance="OPEN_EXTRACTION_HOLD"
+    return {"status":status,"literal_extraction_disposition":raw_acceptance,"native_literal_count":values,
+            "identified_task_rows":n,"held_task_rows":held,"start_slack_source_count":start,
+            "finish_slack_source_count":finish,"actual_start_source_count":actual,
+            "calculated_or_converted_value_is_native":False,"can_govern_schedule":False}

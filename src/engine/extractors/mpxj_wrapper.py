@@ -281,7 +281,7 @@ class MPXJWrapper(BaseExtractor):
                         hashes=("props_sha256","fixed_meta_sha256","fixed_data_sha256","field_map_sha256")
                         if any(not isinstance(native.get(k),str) or len(native[k])!=64 or any(c not in "0123456789abcdef" for c in native[k]) for k in hashes):
                             raise ValueError("Invalid native fixed stream digest")
-                        from src.engine.extractors.mpp_native_values import LEGACY_FIELDS,FIELDS_V2,decode_source_observation
+                        from src.engine.extractors.mpp_native_values import LEGACY_FIELDS,FIELDS_V2,decode_source_observation,total_slack_source_disposition
                         contract=native.get("field_contract",1)
                         if contract not in (1,2):raise ValueError("Unrecognized native fixed field contract")
                         expected_fields=FIELDS_V2 if contract==2 else LEGACY_FIELDS
@@ -307,6 +307,7 @@ class MPXJWrapper(BaseExtractor):
                             if str(row["native_uid"]["value"])!=row["uid"] or row["native_id"]["value"]!=row["id"]:
                                 raise ValueError("Native UID/ID value mismatch")
                         summary={k:v for k,v in native.items() if k!="tasks"}
+                        summary["total_slack_source_disposition"]=total_slack_source_disposition(native["total_slack_map_status"],rows,held)
                         offset=len(result.records)
                         for i,row in enumerate(rows):
                             result.records.append({"type":"mspdi_record","data":{
@@ -318,7 +319,9 @@ class MPXJWrapper(BaseExtractor):
                         result.metadata.update({"mpp_native_fixed_status":"REVIEW_ONLY","mpp_native_fixed_count":len(rows),
                                                 "mpp_native_fixed_summary":summary})
                         if native["total_slack_map_status"]=="NOT_DECLARED_IN_CAPTURED_TASK_MAPS":
-                            result.metadata["coverage_holds"].append("Total slack is not declared in captured native task maps; converted or calculated totals are not native evidence.")
+                            result.metadata["coverage_holds"].append("Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.")
+                        elif summary["total_slack_source_disposition"]["literal_extraction_disposition"]=="OPEN_EXTRACTION_HOLD":
+                            result.metadata["coverage_holds"].append("Total slack is declared in a native map, but some source values remain unread; literal extraction hold.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
                         result.metadata["coverage_holds"].append("Native fixed field evidence unavailable: "+str(exc)[:200])
                 result.metadata["mpp_native_manual_status"]="UNAVAILABLE"

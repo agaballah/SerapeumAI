@@ -39,6 +39,7 @@ def schedule_inspector(db,file_version_id):
         "Counts: "+json.dumps(info.get("schedule_diagnostics",{})),"Critical path: not computed",
         "Pre-writer cache: "+str(info.get("mpp_cached_observations_status","not applicable"))+"; cached fields are reader observations, not certified native float.",
         "Native fixed fields: "+str(info.get("mpp_native_fixed_status","not applicable"))+"; "+str((info.get("mpp_native_fixed_summary") or {}).get("total_slack_map_status","not applicable"))+"; original field codes and offsets are review-only.",
+        "Total slack source: "+str(((info.get("mpp_native_fixed_summary") or {}).get("total_slack_source_disposition") or {}).get("status","not qualified"))+"; no calculated or converted total is native evidence.",
         "Native manual fields: "+str(info.get("mpp_native_manual_status","not applicable"))+"; raw displayed dates, duration, flags and source text kept separately.",
         "Coverage: "+"; ".join(info.get("coverage_holds",[]))])
     return {"title":title,"consolidated_review":report,"full_metadata":json.dumps(info,indent=2),
