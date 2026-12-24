@@ -46,6 +46,7 @@ public class MppReader {
             "category",u16(m,at+20),"size_bytes",u16(m,at+22),"block",block,
             "map_record_hex",HexFormat.of().formatHex(m,at,at+28));
     }
+    static final Set<Integer> TARGET_FIELDS=Set.of(17,18,21,22,23,25,28,29,31,32,33,35,36,37,38,39,40,41,42,86,93,99,100,152,181,249,401,437,438,439,1289);
     static Map<Integer,Map<String,Object>> fieldMap(byte[] m) {
         if(m.length%28!=0) throw new IllegalArgumentException("Malformed native field map");
         Map<Integer,Map<String,Object>> rows=new HashMap<>();
@@ -53,18 +54,22 @@ public class MppReader {
         for(int i=0;i<m.length;i+=28) {
             int off=u16(m,i+4), category=u16(m,i+20), field=i32(m,i+12);
             if(category!=0x0b && category!=0x64 && off!=65535) {if(off<last)block++;last=off;}
-            if(field>=188743680 && field<188743680+65536 && Set.of(21,22,23,86,29,152,181,438,439,1289).contains(field-188743680)) {
+            if(field>=188743680 && field<188743680+65536 && TARGET_FIELDS.contains(field-188743680)) {
                 if(rows.put(field-188743680,declared(m,i,block))!=null) throw new IllegalArgumentException("Duplicate target map field");
             }
         }
         return rows;
     }
-    static boolean fixed(Map<String,Object> f,int size) {
+    static boolean fixed(Map<String,Object> f,int size) { return fixed(f,size,size==2?2:3); }
+    static boolean fixed(Map<String,Object> f,int size,int category) {
         return f!=null && (int)f.get("block")==0 && (int)f.get("size_bytes")==size &&
-            (int)f.get("data_offset")!=65535 && (int)f.get("category")== (size==2?2:3);
+            (int)f.get("data_offset")!=65535 && (int)f.get("category")==category;
     }
     static Map<String,Object> observation(byte[] b,int start,int end,Map<String,Object> f,String path,int size) {
-        if(!fixed(f,size)) return null;
+        return observation(b,start,end,f,path,size,size==2?2:3);
+    }
+    static Map<String,Object> observation(byte[] b,int start,int end,Map<String,Object> f,String path,int size,int category) {
+        if(!fixed(f,size,category)) return null;
         int off=start+(int)f.get("data_offset");
         if(off<start || off+size>end) return null;
         return Map.of("stream",path,"offset",off,"size_bytes",size,"value",size==2?u16(b,off):i32(b,off),
@@ -96,11 +101,15 @@ public class MppReader {
             if(!maps.containsKey(131092))throw new IllegalArgumentException("No explicit primary task field map");
             Map<Integer,Map<String,Object>> map=fieldMap(maps.get(131092));
             Map<Integer,Map<String,Object>> second=maps.containsKey(50331668)?fieldMap(maps.get(50331668)):Map.of();
-            for(int k:List.of(21,22,23,86,29,152,181,438,439)) {
+            Set<Integer> conflictingExtended=new HashSet<>();
+            for(int k:TARGET_FIELDS) {
                 Map<String,Object> a=map.get(k),b=second.get(k);
                 // Field locations must agree wherever both maps declare the same fixed field.
                 if(a!=null && b!=null)for(String name:List.of("data_offset","category","size_bytes","block"))
-                    if(!a.get(name).equals(b.get(name)))throw new IllegalArgumentException("Conflicting native task field maps");
+                    if(!a.get(name).equals(b.get(name))) {
+                        if(Set.of(21,22,23,86,29,152,181,438,439).contains(k))throw new IllegalArgumentException("Conflicting native task field maps");
+                        conflictingExtended.add(k);
+                    }
             }
             if(!fixed(map.get(86),4)||!fixed(map.get(23),4))throw new IllegalArgumentException("Native task identity mapping absent");
             DirectoryEntry td=(DirectoryEntry)pd.getEntry("TBkndTask");
@@ -142,6 +151,32 @@ public class MppReader {
                 fields.put("scheduled_duration",observation(data,start,end,map.get(29),streamPath,4));
                 fields.put("actual_duration_units_code",observation(data,start,end,map.get(181),streamPath,2));
                 fields.put("duration_units_code",observation(data,start,end,map.get(152),streamPath,2));
+                Map<String,int[]> extended=new LinkedHashMap<>();
+                extended.put("constraint_type_code",new int[]{17,2,2});
+                extended.put("constraint_date",new int[]{18,4,19});
+                extended.put("priority",new int[]{25,2,2});
+                extended.put("actual_duration",new int[]{28,4,3});
+                extended.put("remaining_duration",new int[]{31,4,3});
+                extended.put("percent_complete",new int[]{32,2,2});
+                extended.put("percent_work_complete",new int[]{33,2,2});
+                extended.put("scheduled_start",new int[]{35,4,19});
+                extended.put("scheduled_finish",new int[]{36,4,19});
+                extended.put("early_start",new int[]{37,4,19});
+                extended.put("early_finish",new int[]{38,4,19});
+                extended.put("late_start",new int[]{39,4,19});
+                extended.put("late_finish",new int[]{40,4,19});
+                extended.put("actual_start",new int[]{41,4,19});
+                extended.put("actual_finish",new int[]{42,4,19});
+                extended.put("created_date",new int[]{93,4,19});
+                extended.put("resume_date",new int[]{99,4,19});
+                extended.put("stop_date",new int[]{100,4,19});
+                extended.put("outline_level",new int[]{249,2,2});
+                extended.put("calendar_uid",new int[]{401,4,3});
+                extended.put("deadline",new int[]{437,4,19});
+                for(var entry:extended.entrySet()) {
+                    int[] spec=entry.getValue();
+                    fields.put(entry.getKey(),conflictingExtended.contains(spec[0])?null:observation(data,start,end,map.get(spec[0]),streamPath,spec[1],spec[2]));
+                }
                 row.put("fields",fields);candidates.computeIfAbsent(uid,k->new ArrayList<>()).add(row);
             }
             List<Map<String,Object>> tasks=new ArrayList<>();
@@ -157,6 +192,7 @@ public class MppReader {
             receipt.put("field_map_sha256",sha(maps.get(131092)));receipt.put("field_map_props_offset",mapOffsets.get(131092));
             receipt.put("secondary_field_map_sha256",maps.containsKey(50331668)?sha(maps.get(50331668)):null);
             receipt.put("total_slack_map_status",map.containsKey(22)||second.containsKey(22)?"FIELD_DECLARED_REVIEW_ONLY":"NOT_DECLARED_IN_CAPTURED_TASK_MAPS");
+            receipt.put("field_contract",2);receipt.put("conflicting_extended_field_ids",new TreeSet<>(conflictingExtended));
             receipt.put("held_uids",held);receipt.put("tasks",tasks);return receipt;
         }
     }
