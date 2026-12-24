@@ -1,0 +1,1310 @@
+{
+  "schema": "new-bim-schedule-v1",
+  "scope": "Direct STEP entity identities, names, native tags, containers and explicit quantity values; RVT publisher IFC paired numeric tag, material and geometry comparison; MPP publisher paired XML selected explicit task and relation fields; separate archive/restore. Not geometry or source completeness certification.",
+  "script_sha256": "afbc7d10746f315fa8b8be3613f5d436b5b35314a44c2af639a5fe3d7a3dc315",
+  "sources": [
+    {
+      "file": "cert-hvac-ifc2x3.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%202.3.0.1%20%28IFC%202x3%20TC1%29/Simple-Scene/Building-Hvac.ifc",
+      "bytes": 69893,
+      "sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "4ff261b087e62cf38cbc438c75280387986bc83f",
+      "kind": "official controlled certification model; published STEP source",
+      "oracle": {
+        "step_entity_count": 1625,
+        "project": {
+          "2Ndyd$OSX7s9A04nc4lyye": "ifc silly sample scene - project"
+        },
+        "products": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null,
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            null,
+            null
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            null,
+            null
+          ],
+          "3Fbgsvr8nAYfGs9y5keub0": [
+            "IFCBUILDINGELEMENTPROXY",
+            "house - chimney",
+            "454425.1027891.979946.932083.2023772",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "23uPJWDfXEcwHH3kdFgV9c": [
+            "IFCFLOWTERMINAL",
+            "chimney cover",
+            "454425.1027891.979946.932083.2023772.884510.880033",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "38WbwIGD90nB_3T2BTU5Ed": [
+            "IFCFLOWSEGMENT",
+            "building element",
+            "454425.1027891.979946.932083.2023772.884510.880032",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "34Y6EIt3nDCAS1k$kPGOKm": [
+            "IFCFLOWTERMINAL",
+            "house fireplace cap",
+            "454425.1027891.979946.932083.2023772.884510.880034",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "2F44QMqSH3TOkM$SZoqCBe": [
+            "IFCBUILDINGELEMENTPROXY",
+            "origin",
+            "454425.1027891.1032757",
+            "23sFQGRy90RxVbRHD9iSE2"
+          ],
+          "3Fit2Fad92zf2f6aWdJtF5": [
+            "IFCBUILDINGELEMENTPROXY",
+            "geo-reference",
+            "454425.1032696",
+            "23sFQGRy90RxVbRHD9iSE2"
+          ]
+        },
+        "spatial": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            "23sFQGRy90RxVbRHD9iSE2"
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            "0c$N1CTon2BB2Sp89385G8"
+          ]
+        },
+        "occurrence_quantity_values": {},
+        "all_literal_root_classes": {
+          "IFCPROJECT": 1,
+          "IFCSITE": 1,
+          "IFCRELAGGREGATES": 3,
+          "IFCBUILDING": 1,
+          "IFCRELASSOCIATESCLASSIFICATION": 1,
+          "IFCBUILDINGSTOREY": 1,
+          "IFCBUILDINGELEMENTPROXYTYPE": 3,
+          "IFCRELDEFINESBYTYPE": 6,
+          "IFCBUILDINGELEMENTPROXY": 3,
+          "IFCRELASSOCIATESMATERIAL": 6,
+          "IFCRELCONTAINEDINSPATIALSTRUCTURE": 2,
+          "IFCSYSTEM": 1,
+          "IFCRELASSIGNSTOGROUP": 1,
+          "IFCAIRTERMINALTYPE": 2,
+          "IFCFLOWTERMINAL": 2,
+          "IFCDUCTSEGMENTTYPE": 1,
+          "IFCFLOWSEGMENT": 1
+        }
+      }
+    },
+    {
+      "file": "cert-struct-ifc4.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.0.2.1%20%28IFC%204%20ADD2%20TC1%29/Simple-Scene/Building-Structural.ifc",
+      "bytes": 185185,
+      "sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "0a0fc46360cd713fb92cf424f134356dc868a103",
+      "kind": "official controlled certification model; published STEP source",
+      "oracle": {
+        "step_entity_count": 339,
+        "project": {
+          "2Ndyd$OSX7s9A04nc4lyye": "ifc silly sample scene - project"
+        },
+        "products": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null,
+            null
+          ],
+          "1Pbuu0tu59NfhrTsztVBK1": [
+            "IFCSITE",
+            "house - site",
+            null,
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            null,
+            null
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            null,
+            null
+          ],
+          "0pFmhV8oD1dB40_b4pscr8": [
+            "IFCFOOTING",
+            "house - foundation",
+            "454425.1027891.979946.932083.920028",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "0DyViLJJ175RvWQi1rE7a6": [
+            "IFCWALL",
+            "house - outer wall - house back",
+            "454425.1027891.979946.932083.920030",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "3SGBcf7Lv0r80vKtUCgOpf": [
+            "IFCWALL",
+            "house - outer wall - house front",
+            "454425.1027891.979946.932083.920035",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "3oNJ9yHi5FJuFnK8yg68Yt": [
+            "IFCWALL",
+            "house - outer wall - house front right",
+            "454425.1027891.979946.932083.920036",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "3Fbgsvr8nAYfGs9y5keub0": [
+            "IFCCHIMNEY",
+            "house - chimney",
+            "454425.1027891.979946.932083.2023772",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "37GxndZsXCwBzM0QrdRDLo": [
+            "IFCWALL",
+            "house - inner wall",
+            "454425.1027891.979946.932083.2037932.920033",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "2iPwJwpPDCSgMheXwk9cBT": [
+            "IFCROOF",
+            "house - roof",
+            "454425.1027891.979946.932084",
+            "1Pbuu0tu59NfhrTsztVBK1"
+          ],
+          "0fqX614OH1YO1Njdxms2$Q": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902513",
+            null
+          ],
+          "0rh7bRO0L9fg1NzgGKU$Ut": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902515",
+            null
+          ],
+          "3roxUKbVv98xiUcl22_T07": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902519",
+            null
+          ],
+          "0Lvk$Qa81D5et3l3a4S9Vk": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902516",
+            null
+          ],
+          "2ddLgAnQf4mBfh5IpUp54U": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902517",
+            null
+          ],
+          "2fjJuPht9EIQaZQYZfC1Op": [
+            "IFCBEAM",
+            "girder",
+            "454425.1027891.979946.932084.902512",
+            null
+          ],
+          "38dURdIk57HPT_EckeLnt6": [
+            "IFCDISCRETEACCESSORY",
+            "beam shoe",
+            "454425.1027891.979946.932084.2037920.2037925",
+            null
+          ],
+          "0kNW_gyKT7mgsI4WnaPU0I": [
+            "IFCDISCRETEACCESSORY",
+            "beam shoe",
+            "454425.1027891.979946.932084.2037920.2037924",
+            null
+          ],
+          "2F44QMqSH3TOkM$SZoqCBe": [
+            "IFCBUILDINGELEMENTPROXY",
+            "origin",
+            "454425.1027891.1032757",
+            "1Pbuu0tu59NfhrTsztVBK1"
+          ],
+          "3Fit2Fad92zf2f6aWdJtF5": [
+            "IFCBUILDINGELEMENTPROXY",
+            "geo-reference",
+            "454425.1032696",
+            "23sFQGRy90RxVbRHD9iSE2"
+          ]
+        },
+        "spatial": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null
+          ],
+          "1Pbuu0tu59NfhrTsztVBK1": [
+            "IFCSITE",
+            "house - site",
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            "1Pbuu0tu59NfhrTsztVBK1"
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            "0c$N1CTon2BB2Sp89385G8"
+          ]
+        },
+        "occurrence_quantity_values": {
+          "0DyViLJJ175RvWQi1rE7a6:72": [
+            "Qto_WallBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            4.286515368539449,
+            77
+          ],
+          "0DyViLJJ175RvWQi1rE7a6:73": [
+            "Qto_WallBaseQuantities",
+            "Width",
+            "IFCQUANTITYLENGTH",
+            200.0,
+            77
+          ],
+          "0DyViLJJ175RvWQi1rE7a6:74": [
+            "Qto_WallBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            5200.0,
+            77
+          ],
+          "0DyViLJJ175RvWQi1rE7a6:75": [
+            "Qto_WallBaseQuantities",
+            "NetSideArea",
+            "IFCQUANTITYAREA",
+            21.432576842688732,
+            77
+          ],
+          "3SGBcf7Lv0r80vKtUCgOpf:94": [
+            "Qto_WallBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            2.9313093077792756,
+            99
+          ],
+          "3SGBcf7Lv0r80vKtUCgOpf:95": [
+            "Qto_WallBaseQuantities",
+            "Width",
+            "IFCQUANTITYLENGTH",
+            200.0,
+            99
+          ],
+          "3SGBcf7Lv0r80vKtUCgOpf:96": [
+            "Qto_WallBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            3800.0,
+            99
+          ],
+          "3SGBcf7Lv0r80vKtUCgOpf:97": [
+            "Qto_WallBaseQuantities",
+            "NetSideArea",
+            "IFCQUANTITYAREA",
+            14.656546538889096,
+            99
+          ],
+          "3oNJ9yHi5FJuFnK8yg68Yt:113": [
+            "Qto_WallBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.7456913421348147,
+            118
+          ],
+          "3oNJ9yHi5FJuFnK8yg68Yt:114": [
+            "Qto_WallBaseQuantities",
+            "Width",
+            "IFCQUANTITYLENGTH",
+            200.0,
+            118
+          ],
+          "3oNJ9yHi5FJuFnK8yg68Yt:115": [
+            "Qto_WallBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            1300.0,
+            118
+          ],
+          "3oNJ9yHi5FJuFnK8yg68Yt:116": [
+            "Qto_WallBaseQuantities",
+            "NetSideArea",
+            "IFCQUANTITYAREA",
+            3.728456710673145,
+            118
+          ],
+          "37GxndZsXCwBzM0QrdRDLo:148": [
+            "Qto_WallBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            3.0445740264050034,
+            153
+          ],
+          "37GxndZsXCwBzM0QrdRDLo:149": [
+            "Qto_WallBaseQuantities",
+            "Width",
+            "IFCQUANTITYLENGTH",
+            200.0,
+            153
+          ],
+          "37GxndZsXCwBzM0QrdRDLo:150": [
+            "Qto_WallBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            3900.0,
+            153
+          ],
+          "37GxndZsXCwBzM0QrdRDLo:151": [
+            "Qto_WallBaseQuantities",
+            "NetSideArea",
+            "IFCQUANTITYAREA",
+            15.22287013201683,
+            153
+          ],
+          "0fqX614OH1YO1Njdxms2$Q:178": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.05400000000000022,
+            182
+          ],
+          "0fqX614OH1YO1Njdxms2$Q:179": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            2700.0,
+            182
+          ],
+          "0fqX614OH1YO1Njdxms2$Q:180": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.020000000000000503,
+            182
+          ],
+          "0rh7bRO0L9fg1NzgGKU$Ut:198": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.11600000000000245,
+            202
+          ],
+          "0rh7bRO0L9fg1NzgGKU$Ut:199": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            5800.0,
+            202
+          ],
+          "0rh7bRO0L9fg1NzgGKU$Ut:200": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.02000000000000051,
+            202
+          ],
+          "3roxUKbVv98xiUcl22_T07:214": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.011999999999998975,
+            218
+          ],
+          "3roxUKbVv98xiUcl22_T07:215": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            600.0,
+            218
+          ],
+          "3roxUKbVv98xiUcl22_T07:216": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.020000000000000486,
+            218
+          ],
+          "0Lvk$Qa81D5et3l3a4S9Vk:230": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.08000000000000054,
+            234
+          ],
+          "0Lvk$Qa81D5et3l3a4S9Vk:231": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            4000.0,
+            234
+          ],
+          "0Lvk$Qa81D5et3l3a4S9Vk:232": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.02000000000000048,
+            234
+          ],
+          "2ddLgAnQf4mBfh5IpUp54U:246": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.11600000000000235,
+            250
+          ],
+          "2ddLgAnQf4mBfh5IpUp54U:247": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            5800.0,
+            250
+          ],
+          "2ddLgAnQf4mBfh5IpUp54U:248": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.020000000000000493,
+            250
+          ],
+          "2fjJuPht9EIQaZQYZfC1Op:262": [
+            "Qto_BeamBaseQuantities",
+            "NetVolume",
+            "IFCQUANTITYVOLUME",
+            0.11600000000000235,
+            266
+          ],
+          "2fjJuPht9EIQaZQYZfC1Op:263": [
+            "Qto_BeamBaseQuantities",
+            "Length",
+            "IFCQUANTITYLENGTH",
+            5800.0,
+            266
+          ],
+          "2fjJuPht9EIQaZQYZfC1Op:264": [
+            "Qto_BeamBaseQuantities",
+            "CrossSectionArea",
+            "IFCQUANTITYAREA",
+            0.020000000000000493,
+            266
+          ]
+        },
+        "all_literal_root_classes": {
+          "IFCPROJECT": 1,
+          "IFCSITE": 2,
+          "IFCRELAGGREGATES": 5,
+          "IFCBUILDING": 1,
+          "IFCRELASSOCIATESCLASSIFICATION": 1,
+          "IFCBUILDINGSTOREY": 1,
+          "IFCFOOTINGTYPE": 1,
+          "IFCRELDEFINESBYTYPE": 11,
+          "IFCFOOTING": 1,
+          "IFCRELASSOCIATESMATERIAL": 6,
+          "IFCRELCONTAINEDINSPATIALSTRUCTURE": 3,
+          "IFCWALLTYPE": 4,
+          "IFCWALL": 4,
+          "IFCELEMENTQUANTITY": 10,
+          "IFCRELDEFINESBYPROPERTIES": 10,
+          "IFCCHIMNEYTYPE": 1,
+          "IFCCHIMNEY": 1,
+          "IFCROOFTYPE": 1,
+          "IFCROOF": 1,
+          "IFCBEAMTYPE": 1,
+          "IFCBEAM": 6,
+          "IFCDISCRETEACCESSORYTYPE": 1,
+          "IFCDISCRETEACCESSORY": 2,
+          "IFCBUILDINGELEMENTPROXYTYPE": 2,
+          "IFCBUILDINGELEMENTPROXY": 2
+        }
+      }
+    },
+    {
+      "file": "cert-hvac-ifc4x3.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.3.2.0%20%28IFC%204.3%20ADD2%29/Simple-Scene/Building-Hvac.ifc",
+      "bytes": 111304,
+      "sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "41a5c92a0e1cdc965d68fa8a8d09baaa9643855b",
+      "kind": "official controlled certification model; published STEP source",
+      "oracle": {
+        "step_entity_count": 152,
+        "project": {
+          "2Ndyd$OSX7s9A04nc4lyye": "ifc silly sample scene - project"
+        },
+        "products": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null,
+            null
+          ],
+          "1Pbuu0tu59NfhrTsztVBK1": [
+            "IFCSITE",
+            "house - site",
+            null,
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            null,
+            null
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            null,
+            null
+          ],
+          "3Fbgsvr8nAYfGs9y5keub0": [
+            "IFCCHIMNEY",
+            "house - chimney",
+            "454425.1027891.979946.932083.2023772",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "23uPJWDfXEcwHH3kdFgV9c": [
+            "IFCAIRTERMINAL",
+            "chimney cover",
+            "454425.1027891.979946.932083.2023772.884510.880033",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "38WbwIGD90nB_3T2BTU5Ed": [
+            "IFCDUCTSEGMENT",
+            "building element",
+            "454425.1027891.979946.932083.2023772.884510.880032",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "34Y6EIt3nDCAS1k$kPGOKm": [
+            "IFCAIRTERMINAL",
+            "house fireplace cap",
+            "454425.1027891.979946.932083.2023772.884510.880034",
+            "1Ano2ZUxnEIvVQ_beukl8b"
+          ],
+          "2F44QMqSH3TOkM$SZoqCBe": [
+            "IFCBUILDINGELEMENTPROXY",
+            "origin",
+            "454425.1027891.1032757",
+            "1Pbuu0tu59NfhrTsztVBK1"
+          ],
+          "3Fit2Fad92zf2f6aWdJtF5": [
+            "IFCBUILDINGELEMENTPROXY",
+            "geo-reference",
+            "454425.1032696",
+            "23sFQGRy90RxVbRHD9iSE2"
+          ]
+        },
+        "spatial": {
+          "23sFQGRy90RxVbRHD9iSE2": [
+            "IFCSITE",
+            "environment - site",
+            null
+          ],
+          "1Pbuu0tu59NfhrTsztVBK1": [
+            "IFCSITE",
+            "house - site",
+            null
+          ],
+          "0c$N1CTon2BB2Sp89385G8": [
+            "IFCBUILDING",
+            "Single-family house",
+            "1Pbuu0tu59NfhrTsztVBK1"
+          ],
+          "1Ano2ZUxnEIvVQ_beukl8b": [
+            "IFCBUILDINGSTOREY",
+            "00 groundfloor",
+            "0c$N1CTon2BB2Sp89385G8"
+          ]
+        },
+        "occurrence_quantity_values": {},
+        "all_literal_root_classes": {
+          "IFCPROJECT": 1,
+          "IFCSITE": 2,
+          "IFCRELAGGREGATES": 4,
+          "IFCBUILDING": 1,
+          "IFCRELASSOCIATESCLASSIFICATION": 1,
+          "IFCBUILDINGSTOREY": 1,
+          "IFCCHIMNEYTYPE": 1,
+          "IFCRELDEFINESBYTYPE": 6,
+          "IFCCHIMNEY": 1,
+          "IFCRELASSOCIATESMATERIAL": 6,
+          "IFCRELCONTAINEDINSPATIALSTRUCTURE": 3,
+          "IFCDISTRIBUTIONSYSTEM": 1,
+          "IFCRELASSIGNSTOGROUP": 1,
+          "IFCAIRTERMINALTYPE": 2,
+          "IFCAIRTERMINAL": 2,
+          "IFCDUCTSEGMENTTYPE": 1,
+          "IFCDUCTSEGMENT": 1,
+          "IFCBUILDINGELEMENTPROXYTYPE": 2,
+          "IFCBUILDINGELEMENTPROXY": 2
+        }
+      }
+    },
+    {
+      "file": "20_T_U_Roof.rvt",
+      "extension": ".rvt",
+      "bytes": 528384,
+      "sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+      "archive_member": "20_T_U_Roof.rvt",
+      "source_url": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip",
+      "archive_sha256": "38dad62722d5a6e1cf03405f99f4ece060ec7473e34dbb45de9e72247ca47e6e",
+      "publisher": "puzzbobb original Revit2025 test model from rvt-rs issue #885, Apache-2.0",
+      "reference": {
+        "file": "20_T_U_Roof.ifc",
+        "extension": ".ifc",
+        "bytes": 84753,
+        "sha256": "b99fd9a7cbffc5c024f9e368574f6a1550033f150ff2920e6dbcae523fece473",
+        "archive_member": "20_T_U_Roof.ifc"
+      },
+      "kind": "actual native Revit source paired with same release author IFC4 Reference View export",
+      "oracle": {
+        "source_sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+        "reference_sha256": "b99fd9a7cbffc5c024f9e368574f6a1550033f150ff2920e6dbcae523fece473",
+        "reference_file": "20_T_U_Roof.ifc",
+        "publisher_export_schema": "IFC4",
+        "classes": [
+          "IfcWall",
+          "IfcRoof"
+        ],
+        "scope": "Frozen before fresh RVT decode: all unique numeric IFC Tag IDs in selected classes; separate per-element named and unnamed five/eight classification material pairs. Geometry: deterministic evenly spaced <=12 numeric Tag IDs per class, publisher mesh world-axis extents and enclosed volume from IFC; zero/failed or non-solid geometry is held, not discarded. Compare absent and incorrect fields, no equivalence/authority claimed. BBox absolute tolerance 0.005m or 1%, volume 0.001m3 or 2%.",
+        "duplicate_tag_records": [],
+        "excluded_missing_nonnumeric_tag_records": [],
+        "elements": {
+          "2787": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "02wary0bzElhxpseKsHAAX",
+            "name": "Basic Wall:Wall 1:2787",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                6.199999999999999,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.9599999999999795,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "2788": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "02wary0bzElhxpseKsHAAc",
+            "name": "Basic Wall:Wall 1:2788",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                0.19999999999999996,
+                3.100000000000027,
+                3.9999999999999996
+              ],
+              "volume_m3": 2.480000000000021,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "2789": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "02wary0bzElhxpseKsHAAd",
+            "name": "Basic Wall:Wall 1:2789",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                10.911,
+                0.19999999999999996,
+                3.9999999999999996
+              ],
+              "volume_m3": 8.728799999999996,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "2790": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "02wary0bzElhxpseKsHAAa",
+            "name": "Basic Wall:Wall 1:2790",
+            "materials": [
+              "Default Wall"
+            ]
+          },
+          "3753": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "1tXiAvk$P4G9RwVb82pPYE",
+            "name": "Basic Wall:Wall 1:3753",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                0.1999999999999993,
+                4.80000000000002,
+                3.9999999999999996
+              ],
+              "volume_m3": 3.8400000000000243,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "3795": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "1tXiAvk$P4G9RwVb82pPZq",
+            "name": "Basic Wall:Wall 1:3795",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                2.711000000000002,
+                0.20000000000000062,
+                3.9999999999999996
+              ],
+              "volume_m3": 2.1688000000000063,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "3975": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC0rW",
+            "name": "Basic Wall:Wall 1:3975",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                2.1999999999999957,
+                0.20000000000000018,
+                3.9999999999999996
+              ],
+              "volume_m3": 1.7600000000000007,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "4013": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC0rA",
+            "name": "Basic Wall:Wall 1:4013",
+            "materials": [
+              "Default Wall"
+            ]
+          },
+          "5639": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1JW",
+            "name": "Basic Wall:Wall 1:5639",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                5.899999999999974,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.719999999999919,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "5679": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1J8",
+            "name": "Basic Wall:Wall 1:5679",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                0.19999999999999574,
+                6.2,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.959999999999913,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "5745": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1IM",
+            "name": "Basic Wall:Wall 1:5745",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                6.0000000000000036,
+                0.20000000000000018,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.800000000000098,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "5772": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1Hh",
+            "name": "Basic Wall:Wall 1:5772",
+            "materials": [
+              "Default Wall"
+            ]
+          },
+          "5801": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1HE",
+            "name": "Basic Wall:Wall 1:5801",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                5.599999999999998,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.47999999999978,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "5834": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1Gj",
+            "name": "Basic Wall:Wall 1:5834",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                0.20000000000000284,
+                12.900000000000002,
+                4.000000000000001
+              ],
+              "volume_m3": 10.32000000000003,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "5889": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1Nc",
+            "name": "Basic Wall:Wall 1:5889",
+            "materials": [
+              "Default Wall"
+            ]
+          },
+          "5924": {
+            "class": "IfcWall",
+            "category": "IfcWall",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1N3",
+            "name": "Basic Wall:Wall 1:5924",
+            "materials": [
+              "Default Wall"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                0.19999999999999574,
+                12.700000000000003,
+                3.9999999999999996
+              ],
+              "volume_m3": 10.15999999999974,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            }
+          },
+          "4149": {
+            "class": "IfcRoof",
+            "category": "IfcRoof",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1BI",
+            "name": "Basic Roof:Roof 1:4149",
+            "materials": [
+              "Default Roof"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                10.911000000000001,
+                7.5000000000000195,
+                2.187477580356317
+              ],
+              "volume_m3": 12.366177018530335,
+              "representations": [
+                "Tessellation"
+              ]
+            }
+          },
+          "5941": {
+            "class": "IfcRoof",
+            "category": "IfcRoof",
+            "global_id": "3ab4xYc4z3Q8Wz3TctC1NI",
+            "name": "Basic Roof:Roof 1:5941",
+            "materials": [
+              "Default Roof"
+            ],
+            "geometry": {
+              "bbox_axis_extents_m": [
+                17.300000000000008,
+                12.900000000000059,
+                5.7263677014239995
+              ],
+              "volume_m3": 52.26092081758698,
+              "representations": [
+                "Tessellation"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "file": "downtown-bank.mpp",
+      "extension": ".mpp",
+      "source_url": "https://raw.githubusercontent.com/andrewbergsma/msp-export/e0c5648db92a0d523f48d469fd6fbe50f9f9f10c/test_data/Downtown%20Bank%20MPP.mpp",
+      "bytes": 393216,
+      "sha256": "d19621ba5371bcadce63e28c46cf88dae9d1fda68cb925a8a6016a1adea24d13",
+      "publisher": "andrewbergsma/msp-export",
+      "commit": "e0c5648db92a0d523f48d469fd6fbe50f9f9f10c",
+      "git_blob": "539a40a7c770649489ee2f9a06dd6282355cb1ad",
+      "kind": "publisher-paired Downtown Bank construction schedule native MPP and XML; version and same-state comparability verify before scoring",
+      "reference": {
+        "file": "downtown-bank.xml",
+        "extension": ".xml",
+        "source_url": "https://raw.githubusercontent.com/andrewbergsma/msp-export/e0c5648db92a0d523f48d469fd6fbe50f9f9f10c/test_data/Downtown%20Bank%20XML.xml",
+        "bytes": 115270,
+        "sha256": "96a56d00353fd4f3cb94375005aef7fbbe4bc70fc1a058a67856f932ce081c66",
+        "publisher": "andrewbergsma/msp-export",
+        "commit": "e0c5648db92a0d523f48d469fd6fbe50f9f9f10c",
+        "git_blob": "cba7f78def6c43a4eb3f75f45c494a37b635659d"
+      },
+      "oracle": {
+        "project": {
+          "GUID": "90441259-5E95-F011-AA2B-7413EAAF0DE7",
+          "Title": "Downtown Bank",
+          "Name": "Downtown Bank XML.xml",
+          "LastSaved": "2025-12-10T11:27:00",
+          "StartDate": "2025-09-19T08:00:00",
+          "FinishDate": "2025-10-29T17:00:00"
+        },
+        "tasks": {
+          "2": {
+            "Name": "Design Phase",
+            "Start": "2025-09-19T08:00:00",
+            "Finish": "2025-09-24T17:00:00",
+            "Duration": "PT32H0M0S",
+            "DurationFormat": "21",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "1",
+            "Summary": "1"
+          },
+          "3": {
+            "Name": "Sign Contract",
+            "Start": "2025-09-19T08:00:00",
+            "Finish": "2025-09-19T08:00:00",
+            "Duration": "PT0H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "0"
+          },
+          "31": {
+            "Name": "Design Building",
+            "Start": "2025-09-19T08:00:00",
+            "Finish": "2025-09-24T17:00:00",
+            "Duration": "PT32H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "0"
+          },
+          "4": {
+            "Name": "Construction",
+            "Start": "2025-09-25T08:00:00",
+            "Finish": "2025-10-22T17:00:00",
+            "Duration": "PT160H0M0S",
+            "DurationFormat": "21",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "1",
+            "Summary": "1"
+          },
+          "14": {
+            "Name": "Prep Phase",
+            "Start": "2025-09-25T08:00:00",
+            "Finish": "2025-10-03T17:00:00",
+            "Duration": "PT56H0M0S",
+            "DurationFormat": "21",
+            "TotalSlack": "240",
+            "FreeSlack": "240",
+            "StartSlack": "0",
+            "FinishSlack": "240",
+            "OutlineLevel": "2",
+            "Summary": "1"
+          },
+          "5": {
+            "Name": "Site Prep",
+            "Start": "2025-09-25T08:00:00",
+            "Finish": "2025-09-29T17:00:00",
+            "Duration": "PT24H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "960",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "960",
+            "OutlineLevel": "3",
+            "Summary": "0"
+          },
+          "32": {
+            "Name": "Excavation",
+            "Start": "2025-09-30T08:00:00",
+            "Finish": "2025-10-03T17:00:00",
+            "Duration": "PT32H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "240",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "240",
+            "OutlineLevel": "3",
+            "Summary": "0"
+          },
+          "18": {
+            "Name": "Build Phase",
+            "Start": "2025-10-06T08:00:00",
+            "Finish": "2025-10-22T17:00:00",
+            "Duration": "PT104H0M0S",
+            "DurationFormat": "21",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "1"
+          },
+          "19": {
+            "Name": "Build Frame",
+            "Start": "2025-10-06T08:00:00",
+            "Finish": "2025-10-10T17:00:00",
+            "Duration": "PT40H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "768",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "768",
+            "OutlineLevel": "3",
+            "Summary": "0"
+          },
+          "33": {
+            "Name": "Build Roof",
+            "Start": "2025-10-13T08:00:00",
+            "Finish": "2025-10-16T17:00:00",
+            "Duration": "PT32H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "4800",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "4800",
+            "OutlineLevel": "3",
+            "Summary": "0"
+          },
+          "34": {
+            "Name": "Build Interior",
+            "Start": "2025-10-17T08:00:00",
+            "Finish": "2025-10-22T17:00:00",
+            "Duration": "PT32H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "3",
+            "Summary": "0"
+          },
+          "25": {
+            "Name": "Closeout Phase",
+            "Start": "2025-10-23T08:00:00",
+            "Finish": "2025-10-29T17:00:00",
+            "Duration": "PT40H0M0S",
+            "DurationFormat": "21",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "1",
+            "Summary": "1"
+          },
+          "26": {
+            "Name": "Finish Punch List",
+            "Start": "2025-10-23T08:00:00",
+            "Finish": "2025-10-27T17:00:00",
+            "Duration": "PT24H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "0"
+          },
+          "35": {
+            "Name": "Site Clean Up",
+            "Start": "2025-10-28T08:00:00",
+            "Finish": "2025-10-29T17:00:00",
+            "Duration": "PT16H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "0"
+          },
+          "36": {
+            "Name": "Owner Sign Off",
+            "Start": "2025-10-29T17:00:00",
+            "Finish": "2025-10-29T17:00:00",
+            "Duration": "PT0H0M0S",
+            "DurationFormat": "7",
+            "TotalSlack": "0",
+            "FreeSlack": "0",
+            "StartSlack": "0",
+            "FinishSlack": "0",
+            "OutlineLevel": "2",
+            "Summary": "0"
+          }
+        },
+        "relations": {
+          "31:3:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "5:31:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "32:5:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "19:32:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "33:19:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "34:33:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "26:34:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "35:26:0": [
+            "1",
+            "0",
+            "7"
+          ],
+          "36:35:0": [
+            "1",
+            "0",
+            "7"
+          ]
+        }
+      }
+    }
+  ]
+}

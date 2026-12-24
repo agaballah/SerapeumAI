@@ -370,6 +370,10 @@
         ],
         "general_qualification": "OPEN",
         "status": "OPERATION_ONLY_INDEPENDENT_ORACLE_MISSING"
+      },
+      "new_corpus_ev255": {
+        "scope": "POI HWPF independent text stories: 11/11 body text but header/footer both missing, 11/13 recall 84.62%, 11/11 scoped literal precision. Existing conversion discards header/footer.",
+        "result": "NEW_CORPUS_LEGACY_EV255_RESULT.json"
       }
     },
     {
@@ -562,6 +566,10 @@
           "PUBLIC_CORPUS_IFC_NATIVE_RETEST.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev255": {
+        "scope": "Three official schema files: 40/40 product ID/type/name/tag/container tuples, 11/11 spatial records and 3/3 projects; all 34 native occurrence quantity literal values exact. Other attributes/geometry not complete.",
+        "result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
       }
     },
     {
@@ -1323,6 +1331,10 @@
           "GENERAL_MPP_TOTAL_SLACK_DISPOSITION_EV243_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev255": {
+        "scope": "Fresh publisher pairing: 15/15 task IDs, names, dates, duration, outline/summary; 9/9 links. 448 source byte observations verified; native free/start/finish slack and DurationFormat each 15/15; total slack absent in captured map, calculated not native. Writer defaults and float omission separately measured; companion GUID/time differ, not exact revision proof.",
+        "result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
       }
     },
     {
@@ -1526,6 +1538,10 @@
         ],
         "general_qualification": "OPEN",
         "status": "OPERATION_ONLY_INDEPENDENT_ORACLE_MISSING"
+      },
+      "new_corpus_ev255": {
+        "scope": "POI HSLF independent selected visible slide literals 3/3 by slide. Converted dynamic date/number/visual layout not qualified; no full precision claim.",
+        "result": "NEW_CORPUS_LEGACY_EV255_RESULT.json"
       }
     },
     {
@@ -1698,6 +1714,10 @@
           "GENERAL_RVT_WALL_FRAME_EV247_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev255": {
+        "scope": "New author-paired Revit2025 roof/wall fixture: 18/18 native identities, 18/18 derived persisted material pairs; 14/14 bounded extent and volume matches, no native explicit material names in same selected lane. Geometry derivative review only.",
+        "result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
       }
     },
     {
@@ -3751,7 +3771,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "Freeze and execute new IFC/RVT/MPP, then qualify held DWG and legacy DOC/PPT; fix demonstrated failures using existing architecture, no build.",
+    "next": "Fix demonstrated common architecture losses sequentially and retest development+fresh independent holdout; remaining DWG native measurement held until existing helper available. No EXE/CI or model change.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -3893,6 +3913,27 @@
         "DWG native helper and actual extraction",
         "DOC/PPT independent scoring",
         "Generalization fixes after baseline"
+      ]
+    },
+    "ev255_baseline": {
+      "acquired": 31,
+      "exercised": 31,
+      "independently_scored": 30,
+      "native_bim_result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+      "legacy_result": "NEW_CORPUS_LEGACY_EV255_RESULT.json",
+      "remaining_measurement": [
+        "DWG native source helper absent: archive only; no accuracy score; existing Windows qualified helper next authorized session"
+      ],
+      "specific_failures": [
+        "OCR recall across new sources",
+        "PDF vector dimension/annotation relations",
+        "XER missing relation project IDs roll back raw corpus",
+        "DOC header/footer loss",
+        "XLSM array follower linkage",
+        "DXF table layer",
+        "DGN dimension semantics",
+        "RVT broader source material/geometry",
+        "MPP derivative calculated float/display format; native literal source map separately qualified"
       ]
     }
   }

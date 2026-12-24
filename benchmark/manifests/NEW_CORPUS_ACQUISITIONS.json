@@ -71,16 +71,21 @@
     ".bmp",
     ".csv",
     ".dgn",
+    ".doc",
     ".docx",
     ".dxf",
+    ".ifc",
     ".jpeg",
     ".jpg",
     ".json",
     ".log",
     ".md",
+    ".mpp",
     ".pdf",
     ".png",
+    ".ppt",
     ".pptx",
+    ".rvt",
     ".tif",
     ".tiff",
     ".tsv",
@@ -96,12 +101,7 @@
   ],
   "pending_acquisition_routes": [],
   "pending_measurement_routes": [
-    ".doc",
-    ".dwg",
-    ".ifc",
-    ".mpp",
-    ".ppt",
-    ".rvt"
+    ".dwg"
   ],
   "structured_frozen_manifest": "NEW_CORPUS_STRUCTURED_EV251_EXPECTED.json",
   "structured_result": "NEW_CORPUS_STRUCTURED_EV251_RESULT.json",
@@ -332,7 +332,10 @@
     "Other 14 historical routes still require distinct sources, field oracles and actual benchmark. 21 routes remain unmeasured.",
     "EV252 9 Office originals/controlled fixtures all mounted/independently restored; 5 routes scoped measured, 2 legacy operation only; new XLSM array follower gap 955/955. Current 17/31 exercised, 15/31 scored, 14 routes sourcing, 16 unmeasured incl legacy DOC/PPT.",
     "EV253 24/31 routes exercised,22 scored,28 sourced including staged new CAD/DGN/XER sources, 3 pending acquisition IFC,RVT,MPP. All 7 raster routes below threshold. Four exact-pixel derivative aliases are codec checks only; oversized TIFF explicit fail, exact archive/restore. No changed engine/language data.",
-    "EV254: 31/31 acquired, 28/31 exercised and 25/31 independently scored within scoped fields; no blanket pass. DWG missing native helper; DOC/PPT independent oracle pending; IFC/RVT/MPP acquired not yet exercised. XER raw ingestion failure, DXF context oracle audited, DGN literal labels only."
+    "EV254: 31/31 acquired, 28/31 exercised and 25/31 independently scored within scoped fields; no blanket pass. DWG missing native helper; DOC/PPT independent oracle pending; IFC/RVT/MPP acquired not yet exercised. XER raw ingestion failure, DXF context oracle audited, DGN literal labels only.",
+    "Historical EV254 freeze-script compatibility alias native_acquired_not_measured is not current measured status; see actual_scored_routes.",
+    "Historical EV255 freeze-script compatibility alias bim_schedule_acquired_not_measured is not current measured status; see actual_scored_routes.",
+    "EV255: all 31 routes exercised (DWG archive/restore only) and 30 scoped measured. IFC 40/40 products and 34/34 explicit quantity values. RVT 18/18 native IDs and derivation material pairs; 14/14 geometry extent/volume comparisons. MPP 15/15 selected task fields/9 links, 448 native fixed-byte observations independently checked, 15/15 free/start/finish float and duration-format native codes; absent total float maps not literal extraction. Companion project GUID/save time different, not full revision equivalence. DOC missing header/footer 11/13; PPT 3/3 selected authored literal strings, precision/dynamic fields held. DWG full toolchain setup blocked; use already qualified Windows reader when available."
   ],
   "office_frozen_manifest": "NEW_CORPUS_OFFICE_EV252_EXPECTED.json",
   "office_result": "NEW_CORPUS_OFFICE_EV252_RESULT.json",
@@ -435,10 +438,7 @@
       "kind": "public construction materials handling educational presentation"
     }
   ],
-  "office_operation_only_routes": [
-    ".doc",
-    ".ppt"
-  ],
+  "office_operation_only_routes": [],
   "actual_exercised_routes": [
     ".bmp",
     ".csv",
@@ -447,15 +447,18 @@
     ".docx",
     ".dwg",
     ".dxf",
+    ".ifc",
     ".jpeg",
     ".jpg",
     ".json",
     ".log",
     ".md",
+    ".mpp",
     ".pdf",
     ".png",
     ".ppt",
     ".pptx",
+    ".rvt",
     ".tif",
     ".tiff",
     ".tsv",
@@ -1642,6 +1645,157 @@
   ],
   "native_frozen_manifest": "NEW_CORPUS_NATIVE_EV254_EXPECTED.json",
   "native_result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+  "bim_schedule_sources": [
+    {
+      "file": "cert-hvac-ifc2x3.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%202.3.0.1%20%28IFC%202x3%20TC1%29/Simple-Scene/Building-Hvac.ifc",
+      "bytes": 69893,
+      "sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "4ff261b087e62cf38cbc438c75280387986bc83f",
+      "kind": "official controlled certification model; published STEP source"
+    },
+    {
+      "file": "cert-struct-ifc4.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.0.2.1%20%28IFC%204%20ADD2%20TC1%29/Simple-Scene/Building-Structural.ifc",
+      "bytes": 185185,
+      "sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "0a0fc46360cd713fb92cf424f134356dc868a103",
+      "kind": "official controlled certification model; published STEP source"
+    },
+    {
+      "file": "cert-hvac-ifc4x3.ifc",
+      "extension": ".ifc",
+      "source_url": "https://raw.githubusercontent.com/buildingSMART/Certification-datasets/5030f652e85d3e679b392fcb38bfa3328d6d9f79/IFC%204.3.2.0%20%28IFC%204.3%20ADD2%29/Simple-Scene/Building-Hvac.ifc",
+      "bytes": 111304,
+      "sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+      "publisher": "buildingSMART Certification datasets",
+      "commit": "5030f652e85d3e679b392fcb38bfa3328d6d9f79",
+      "git_blob": "41a5c92a0e1cdc965d68fa8a8d09baaa9643855b",
+      "kind": "official controlled certification model; published STEP source"
+    },
+    {
+      "file": "20_T_U_Roof.rvt",
+      "extension": ".rvt",
+      "bytes": 528384,
+      "sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+      "archive_member": "20_T_U_Roof.rvt",
+      "source_url": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip",
+      "archive_sha256": "38dad62722d5a6e1cf03405f99f4ece060ec7473e34dbb45de9e72247ca47e6e",
+      "publisher": "puzzbobb original Revit2025 test model from rvt-rs issue #885, Apache-2.0",
+      "reference": {
+        "file": "20_T_U_Roof.ifc",
+        "extension": ".ifc",
+        "bytes": 84753,
+        "sha256": "b99fd9a7cbffc5c024f9e368574f6a1550033f150ff2920e6dbcae523fece473",
+        "archive_member": "20_T_U_Roof.ifc"
+      },
+      "kind": "actual native Revit source paired with same release author IFC4 Reference View export"
+    },
+    {
+      "file": "downtown-bank.mpp",
+      "extension": ".mpp",
+      "source_url": "https://raw.githubusercontent.com/andrewbergsma/msp-export/e0c5648db92a0d523f48d469fd6fbe50f9f9f10c/test_data/Downtown%20Bank%20MPP.mpp",
+      "bytes": 393216,
+      "sha256": "d19621ba5371bcadce63e28c46cf88dae9d1fda68cb925a8a6016a1adea24d13",
+      "publisher": "andrewbergsma/msp-export",
+      "commit": "e0c5648db92a0d523f48d469fd6fbe50f9f9f10c",
+      "git_blob": "539a40a7c770649489ee2f9a06dd6282355cb1ad",
+      "kind": "publisher-paired Downtown Bank construction schedule native MPP and XML; version and same-state comparability verify before scoring",
+      "reference": {
+        "file": "downtown-bank.xml",
+        "extension": ".xml",
+        "source_url": "https://raw.githubusercontent.com/andrewbergsma/msp-export/e0c5648db92a0d523f48d469fd6fbe50f9f9f10c/test_data/Downtown%20Bank%20XML.xml",
+        "bytes": 115270,
+        "sha256": "96a56d00353fd4f3cb94375005aef7fbbe4bc70fc1a058a67856f932ce081c66",
+        "publisher": "andrewbergsma/msp-export",
+        "commit": "e0c5648db92a0d523f48d469fd6fbe50f9f9f10c",
+        "git_blob": "cba7f78def6c43a4eb3f75f45c494a37b635659d"
+      }
+    }
+  ],
+  "bim_schedule_frozen_manifest": "NEW_CORPUS_BIM_SCHEDULE_EV255_EXPECTED.json",
+  "bim_schedule_result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+  "legacy_frozen_manifest": "NEW_CORPUS_LEGACY_EV255_EXPECTED.json",
+  "legacy_result": "NEW_CORPUS_LEGACY_EV255_RESULT.json",
+  "native_acquired_not_measured": [
+    {
+      "file": "ac1032.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032.dwg",
+      "source_sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "bytes": 1081979,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "4cfa790d6719acf3aad9818bacbd693ac3ab71b8",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "ac1032.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032_ascii.dxf",
+      "source_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "bytes": 2566547,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "e4401ec6d62d940c11c9346a39a84887344797c9",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "studio-plan.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dwg",
+      "source_sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "bytes": 23918,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "d0cb29d017b91d334554d4a44212059efc189b7a",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "studio-plan.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dxf",
+      "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "bytes": 72539,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "1bff6656b27a6e79159457bf8a3f8b33652c2a14",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "health-demo.xer",
+      "extension": ".xer",
+      "source_url": "https://raw.githubusercontent.com/akhilkarthik/P6-Schedule-AI-Automation/19583c2f5a99e46e11f17116d613c877fc58a761/sample_schedule.xer",
+      "source_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "bytes": 10012,
+      "publisher": "akhilkarthik/P6-Schedule-AI-Automation",
+      "commit": "19583c2f5a99e46e11f17116d613c877fc58a761",
+      "git_blob": "aebaa2a5b24e53ed381d26d1a871b33663100bb6",
+      "kind": "public controlled source fixture; exact companion source"
+    },
+    {
+      "file": "RD701.dgn",
+      "extension": ".dgn",
+      "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.dgn",
+      "sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+      "bytes": 122880,
+      "publisher": "Oregon DOT",
+      "reference": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.pdf",
+      "reference_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+      "kind": "original native published engineering drawing with PDF counterpart"
+    }
+  ],
   "bim_schedule_acquired_not_measured": [
     {
       "file": "cert-hvac-ifc2x3.ifc",

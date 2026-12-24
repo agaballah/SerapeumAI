@@ -1,0 +1,115 @@
+{
+  "scope": "Apache POI 5.5.1 direct binary live stories/visible per-slide literal text vs application ODT/PPTX conversion. No claim of all field/layout/shape fidelity.",
+  "java_source_sha256": "25a0032822c1f527a16b736904217ba8be449d831a1609696abcbed94162b7e8",
+  "script_sha256": "abbb8af436178be25586ddc7f171dd6457629a52fe09c6ed4483b2b876f246fd",
+  "sources": [
+    {
+      "file": "POI-HeaderFooterUnicode.doc",
+      "extension": ".doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/HeaderFooterUnicode.doc",
+      "publisher": "apache/poi",
+      "commit": "fbc525241500155221aab68dbf33749f6874372c",
+      "git_blob": "1b517f6a2e08e4584351708a950ea1234bed7b50",
+      "bytes": 28672,
+      "sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+      "kind": "independent vendor controlled legacy Unicode document fixture; not AECO",
+      "oracle_rows": [
+        {
+          "kind": "body",
+          "ordinal": 1,
+          "source_text": "This is a fairly simple word document, over two pages, with headers and footers.\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 2,
+          "source_text": "The trick with this one is that it contains some Unicode based strings in it.\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 3,
+          "source_text": "Firstly, some currency symbols:\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 4,
+          "source_text": "\tGBP - £\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 5,
+          "source_text": "\tEUR - €\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 6,
+          "source_text": "Now, we’ll have some French text, in bold and big:\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 7,
+          "source_text": "\tMolière\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 8,
+          "source_text": "And some normal French text:\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 9,
+          "source_text": "\tL'Avare ou l'École du mensonge\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 10,
+          "source_text": "That’s it for page one\r\n"
+        },
+        {
+          "kind": "body",
+          "ordinal": 13,
+          "source_text": "This is page two. Les Précieuses ridicules. The end.\r\n"
+        },
+        {
+          "kind": "header",
+          "ordinal": 1,
+          "source_text": "This is a simple header, with a € euro symbol in it.\n\n"
+        },
+        {
+          "kind": "footer",
+          "ordinal": 1,
+          "source_text": "The footer, with Molière, has Unicode in it.\n"
+        }
+      ],
+      "oracle_tsv_sha256": "93565b064409cdc9e7f9e4c2b72eee3a172a1afbe012d90efd00a6988699b560"
+    },
+    {
+      "file": "POI-headers_footers.ppt",
+      "extension": ".ppt",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/slideshow/headers_footers.ppt",
+      "publisher": "apache/poi",
+      "commit": "fbc525241500155221aab68dbf33749f6874372c",
+      "git_blob": "891d73f95ebfed39f551c87851ad2d7ff1aac94c",
+      "bytes": 12800,
+      "sha256": "9160be9bc9a4c65f54da5f91dee8e4fc21f53d0ee6fc7eb1e2c65ebc1ae0279a",
+      "kind": "independent vendor legacy presentation fixture; not AECO",
+      "oracle_rows": [
+        {
+          "kind": "slide_footer",
+          "ordinal": 1,
+          "source_text": "Global Slide Footer"
+        },
+        {
+          "kind": "slide_footer",
+          "ordinal": 2,
+          "source_text": "per-slide footer"
+        },
+        {
+          "kind": "slide_datetime",
+          "ordinal": 2,
+          "source_text": "custom date format"
+        }
+      ],
+      "oracle_tsv_sha256": "cb27afd86b651f423a2ee470ae1fea1a1ab8afcfa8f9f653c8f1cd7feb05e69f"
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "oracle_sha256": "baa63656f61fc4edb7bd70a42ca2647e8865d45aeb003c5c34aca6545c94db0b",
+  "results": [
+    {
+      "file": "POI-HeaderFooterUnicode.doc",
+      "operation": {
+        "file": "POI-HeaderFooterUnicode.doc",
+        "extension": ".doc",
+        "expected_sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 11,
+        "persisted_counts": {
+          "pdf_pages": 11,
+          "doc_blocks": 11
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 11,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.27
+      },
+      "pages": [
+        {
+          "page": 1,
+          "text": "This is a fairly simple word document, over two pages, with headers and footers."
+        },
+        {
+          "page": 2,
+          "text": "The trick with this one is that it contains some Unicode based strings in it."
+        },
+        {
+          "page": 3,
+          "text": "Firstly, some currency symbols:"
+        },
+        {
+          "page": 4,
+          "text": "\tGBP - £"
+        },
+        {
+          "page": 5,
+          "text": "\tEUR - €"
+        },
+        {
+          "page": 6,
+          "text": "Now, we’ll have some French text, in bold and big:"
+        },
+        {
+          "page": 7,
+          "text": "\tMolière"
+        },
+        {
+          "page": 8,
+          "text": "And some normal French text:"
+        },
+        {
+          "page": 9,
+          "text": "\tL'Avare ou l'École du mensonge"
+        },
+        {
+          "page": 10,
+          "text": "That’s it for page one"
+        },
+        {
+          "page": 11,
+          "text": "This is page two. Les Précieuses ridicules. The end."
+        }
+      ],
+      "blocks": [
+        {
+          "page_index": 0,
+          "heading_title": "Converted Paragraph 1",
+          "text": "This is a fairly simple word document, over two pages, with headers and footers.",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 1,
+          "heading_title": "Converted Paragraph 2",
+          "text": "The trick with this one is that it contains some Unicode based strings in it.",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 2,
+          "heading_title": "Converted Paragraph 3",
+          "text": "Firstly, some currency symbols:",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 3,
+          "heading_title": "Converted Paragraph 4",
+          "text": "GBP - £",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 4,
+          "heading_title": "Converted Paragraph 5",
+          "text": "EUR - €",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 5,
+          "heading_title": "Converted Paragraph 6",
+          "text": "Now, we’ll have some French text, in bold and big:",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 6,
+          "heading_title": "Converted Paragraph 7",
+          "text": "Molière",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 7,
+          "heading_title": "Converted Paragraph 8",
+          "text": "And some normal French text:",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 8,
+          "heading_title": "Converted Paragraph 9",
+          "text": "L'Avare ou l'École du mensonge",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 9,
+          "heading_title": "Converted Paragraph 10",
+          "text": "That’s it for page one",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 10,
+          "heading_title": "Converted Paragraph 12",
+          "text": "This is page two. Les Précieuses ridicules. The end.",
+          "source_type": "legacy_office_unverified"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "body",
+          "ordinal": 1,
+          "source_text": "This is a fairly simple word document, over two pages, with headers and footers.\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 2,
+          "source_text": "The trick with this one is that it contains some Unicode based strings in it.\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 3,
+          "source_text": "Firstly, some currency symbols:\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 4,
+          "source_text": "\tGBP - £\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 5,
+          "source_text": "\tEUR - €\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 6,
+          "source_text": "Now, we’ll have some French text, in bold and big:\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 7,
+          "source_text": "\tMolière\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 8,
+          "source_text": "And some normal French text:\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 9,
+          "source_text": "\tL'Avare ou l'École du mensonge\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 10,
+          "source_text": "That’s it for page one\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "body",
+          "ordinal": 13,
+          "source_text": "This is page two. Les Précieuses ridicules. The end.\r\n",
+          "literal_text_found": true
+        },
+        {
+          "kind": "header",
+          "ordinal": 1,
+          "source_text": "This is a simple header, with a € euro symbol in it.\n\n",
+          "literal_text_found": false
+        },
+        {
+          "kind": "footer",
+          "ordinal": 1,
+          "source_text": "The footer, with Molière, has Unicode in it.\n",
+          "literal_text_found": false
+        }
+      ],
+      "literal_recall": {
+        "expected": 13,
+        "matching": 11,
+        "precision_status": "NOT_MEASURED (complete converted text and extra occurrences require separately scoped comparison)"
+      },
+      "literal_story_multiset": {
+        "expected": 13,
+        "observed": 11,
+        "correct": 11,
+        "missing": 2,
+        "unexpected": 0,
+        "recall_pct": 84.61538461538461,
+        "precision_pct": 100.0,
+        "missing_story_kinds": [
+          "header",
+          "footer"
+        ],
+        "body_paragraphs_exact": 11
+      }
+    },
+    {
+      "file": "POI-headers_footers.ppt",
+      "operation": {
+        "file": "POI-headers_footers.ppt",
+        "extension": ".ppt",
+        "expected_sha256": "9160be9bc9a4c65f54da5f91dee8e4fc21f53d0ee6fc7eb1e2c65ebc1ae0279a",
+        "benchmark_accuracy": null,
+        "extractor": "pptx-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 2,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 2
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted content requires comparison with original; formulas/cache may change"
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.06
+      },
+      "pages": [
+        {
+          "page": 1,
+          "text": "Global Slide Footer\n1\n12/24/26"
+        },
+        {
+          "page": 2,
+          "text": "per-slide footer\n2\ncustom date format"
+        }
+      ],
+      "blocks": [
+        {
+          "page_index": 0,
+          "heading_title": "Converted Slide 1",
+          "text": "Global Slide Footer\n1\n12/24/26",
+          "source_type": "legacy_office_unverified"
+        },
+        {
+          "page_index": 1,
+          "heading_title": "Converted Slide 2",
+          "text": "per-slide footer\n2\ncustom date format",
+          "source_type": "legacy_office_unverified"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "slide_footer",
+          "ordinal": 1,
+          "source_text": "Global Slide Footer",
+          "literal_text_found": true
+        },
+        {
+          "kind": "slide_footer",
+          "ordinal": 2,
+          "source_text": "per-slide footer",
+          "literal_text_found": true
+        },
+        {
+          "kind": "slide_datetime",
+          "ordinal": 2,
+          "source_text": "custom date format",
+          "literal_text_found": true
+        }
+      ],
+      "literal_recall": {
+        "expected": 3,
+        "matching": 3,
+        "precision_status": "NOT_MEASURED (complete converted text and extra occurrences require separately scoped comparison)"
+      },
+      "scope_hold": "3/3 selected source-authored literal visible slide footer/date strings found by slide; converted dynamic date and slide numbering not independently qualified. No full precision claim; verify dynamic field provenance and layout."
+    }
+  ]
+}

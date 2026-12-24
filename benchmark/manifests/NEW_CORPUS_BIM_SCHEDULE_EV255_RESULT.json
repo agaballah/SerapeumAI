@@ -1,0 +1,1349 @@
+{
+  "manifest_sha256": "e73514d106d79455b6892b35347322ad8705582a1e9b4a6955b775a7c0a414ee",
+  "results": [
+    {
+      "file": "cert-hvac-ifc2x3.ifc",
+      "operation": {
+        "file": "cert-hvac-ifc2x3.ifc",
+        "extension": ".ifc",
+        "expected_sha256": "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+        "benchmark_accuracy": null,
+        "extractor": "ifc-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 34,
+        "persisted_counts": {
+          "ifc_elements": 9,
+          "ifc_spatial_structure": 3,
+          "ifc_projects": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.41
+      },
+      "metrics": {
+        "project": {
+          "expected": 1,
+          "observed": 1,
+          "correct": 1,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "products": {
+          "expected": 9,
+          "observed": 9,
+          "correct": 9,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "spatial": {
+          "expected": 3,
+          "observed": 3,
+          "correct": 3,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "occurrence_quantity_values": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        }
+      }
+    },
+    {
+      "file": "cert-struct-ifc4.ifc",
+      "operation": {
+        "file": "cert-struct-ifc4.ifc",
+        "extension": ".ifc",
+        "expected_sha256": "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+        "benchmark_accuracy": null,
+        "extractor": "ifc-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 47,
+        "persisted_counts": {
+          "ifc_elements": 21,
+          "ifc_spatial_structure": 4,
+          "ifc_projects": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "project": {
+          "expected": 1,
+          "observed": 1,
+          "correct": 1,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "products": {
+          "expected": 21,
+          "observed": 21,
+          "correct": 21,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "spatial": {
+          "expected": 4,
+          "observed": 4,
+          "correct": 4,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "occurrence_quantity_values": {
+          "expected": 34,
+          "observed": 34,
+          "correct": 34,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        }
+      }
+    },
+    {
+      "file": "cert-hvac-ifc4x3.ifc",
+      "operation": {
+        "file": "cert-hvac-ifc4x3.ifc",
+        "extension": ".ifc",
+        "expected_sha256": "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
+        "benchmark_accuracy": null,
+        "extractor": "ifc-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 36,
+        "persisted_counts": {
+          "ifc_elements": 10,
+          "ifc_spatial_structure": 4,
+          "ifc_projects": 1
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+        },
+        "holds": {},
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.14
+      },
+      "metrics": {
+        "project": {
+          "expected": 1,
+          "observed": 1,
+          "correct": 1,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "products": {
+          "expected": 10,
+          "observed": 10,
+          "correct": 10,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "spatial": {
+          "expected": 4,
+          "observed": 4,
+          "correct": 4,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "occurrence_quantity_values": {
+          "expected": 0,
+          "observed": 0,
+          "correct": 0,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": null,
+          "precision_pct": null,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        }
+      }
+    },
+    {
+      "file": "20_T_U_Roof.rvt",
+      "operation": {
+        "file": "20_T_U_Roof.rvt",
+        "extension": ".rvt",
+        "expected_sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+        "benchmark_accuracy": null,
+        "extractor": "native-rvt-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 102,
+        "persisted_counts": {
+          "native_reader_records": 102
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": "d10e4b6bd7b09bff2697f8758bf54e229295fe7e5b1379d61008989082270d5d",
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": false,
+          "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence.",
+            "RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.",
+            "RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.",
+            "RVT native compound layer coverage: Some native compound wall types/links remain unqualified"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.56
+      },
+      "metrics": {
+        "scope": "No union between independent observation lanes. Material precision is scoped to expected numeric Tag identities only; mismatched names are false positives against publisher export, omitted names are missing, unnamed placeholders held. Extra/missing derivative typed IDs separately reported. Geometry is an archived derivative comparison against publisher IFC and not 3D source authority.",
+        "classification_by_category": {
+          "IfcWall": {
+            "expected_ids": 16,
+            "native_ids_present": 16,
+            "derived_typed_id": {
+              "expected": 16,
+              "emitted": 16,
+              "correct": 16,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "native_explicit_material": {
+              "expected": 16,
+              "emitted": 0,
+              "correct": 0,
+              "missing": 16,
+              "unexpected": 0,
+              "recall_pct": 0.0,
+              "precision_pct": null,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "9ae99f4f73802db6aeb93e827f88f2c9dd36545c7db345f4ec4d91542e08e197",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {
+                "Default Wall": 16
+              },
+              "unexpected_name_counts": {}
+            },
+            "persisted_derivative_material": {
+              "expected": 16,
+              "emitted": 16,
+              "correct": 16,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {},
+              "unexpected_name_counts": {}
+            },
+            "archived_ifc_material_graph": {
+              "expected": 16,
+              "emitted": 16,
+              "correct": 16,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {},
+              "unexpected_name_counts": {}
+            }
+          },
+          "IfcRoof": {
+            "expected_ids": 2,
+            "native_ids_present": 2,
+            "derived_typed_id": {
+              "expected": 2,
+              "emitted": 2,
+              "correct": 2,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "native_explicit_material": {
+              "expected": 2,
+              "emitted": 0,
+              "correct": 0,
+              "missing": 2,
+              "unexpected": 0,
+              "recall_pct": 0.0,
+              "precision_pct": null,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "bb5542d7d4965ed53c537c60877e5b3f2b11ad6ea186b2b674e45439fdaa0940",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {
+                "Default Roof": 2
+              },
+              "unexpected_name_counts": {}
+            },
+            "persisted_derivative_material": {
+              "expected": 2,
+              "emitted": 2,
+              "correct": 2,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {},
+              "unexpected_name_counts": {}
+            },
+            "archived_ifc_material_graph": {
+              "expected": 2,
+              "emitted": 2,
+              "correct": 2,
+              "missing": 0,
+              "unexpected": 0,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0,
+              "unnamed_expected_hold": 0,
+              "unnamed_emitted_hold": 0,
+              "unnamed_literal_matches": 0,
+              "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "missing_name_counts": {},
+              "unexpected_name_counts": {}
+            }
+          }
+        },
+        "native_ids_present": 18,
+        "expected_native_ids": 18,
+        "native_explicit_material": {
+          "expected": 18,
+          "emitted": 0,
+          "correct": 0,
+          "missing": 18,
+          "unexpected": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "9a56768d63e9e7d2cb59b1845b16db8229f12d4cabe27b7809f8d7ee40fbd59d",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {
+            "Default Wall": 16,
+            "Default Roof": 2
+          },
+          "unexpected_name_counts": {}
+        },
+        "persisted_derivative_material": {
+          "expected": 18,
+          "emitted": 18,
+          "correct": 18,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "archived_ifc_material_graph": {
+          "expected": 18,
+          "emitted": 18,
+          "correct": 18,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "unnamed_expected_hold": 0,
+          "unnamed_emitted_hold": 0,
+          "unnamed_literal_matches": 0,
+          "missing_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "unexpected_pairs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "missing_name_counts": {},
+          "unexpected_name_counts": {}
+        },
+        "geometry": {
+          "bbox_expected": 14,
+          "volume_expected": 14,
+          "bbox_emitted": 14,
+          "bbox_correct": 14,
+          "volume_emitted": 14,
+          "volume_correct": 14,
+          "bbox_recall_pct": 100.0,
+          "bbox_precision_pct": 100.0,
+          "volume_recall_pct": 100.0,
+          "volume_precision_pct": 100.0
+        },
+        "geometry_checks": [
+          {
+            "id": "2787",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                6.199999999999999,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.9599999999999795,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                6.200000000000001,
+                0.1999999999999993,
+                4.0
+              ],
+              "volume_m3": 4.959999999999974,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "2788",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                0.19999999999999996,
+                3.100000000000027,
+                3.9999999999999996
+              ],
+              "volume_m3": 2.480000000000021,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                0.19999999999999996,
+                3.0999999999999996,
+                4.0
+              ],
+              "volume_m3": 2.4799999999999995,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "2789",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                10.911,
+                0.19999999999999996,
+                3.9999999999999996
+              ],
+              "volume_m3": 8.728799999999996,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                10.911000000000001,
+                0.19999999999999996,
+                4.0
+              ],
+              "volume_m3": 8.728799999999994,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "3753",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                0.1999999999999993,
+                4.80000000000002,
+                3.9999999999999996
+              ],
+              "volume_m3": 3.8400000000000243,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                0.1999999999999993,
+                4.799999999999999,
+                4.0
+              ],
+              "volume_m3": 3.839999999999982,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "3795",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                2.711000000000002,
+                0.20000000000000062,
+                3.9999999999999996
+              ],
+              "volume_m3": 2.1688000000000063,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                2.7109999999999985,
+                0.20000000000000018,
+                4.0
+              ],
+              "volume_m3": 2.168800000000018,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "3975",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                2.1999999999999957,
+                0.20000000000000018,
+                3.9999999999999996
+              ],
+              "volume_m3": 1.7600000000000007,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                2.2,
+                0.20000000000000018,
+                4.0
+              ],
+              "volume_m3": 1.7599999999999973,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5639",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                5.899999999999974,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.719999999999919,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                5.899999999999999,
+                0.1999999999999993,
+                4.0
+              ],
+              "volume_m3": 4.720000000000022,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5679",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                0.19999999999999574,
+                6.2,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.959999999999913,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                0.20000000000000284,
+                6.200000000000001,
+                4.0
+              ],
+              "volume_m3": 4.960000000000164,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5745",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                6.0000000000000036,
+                0.20000000000000018,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.800000000000098,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                6.0,
+                0.20000000000000018,
+                4.0
+              ],
+              "volume_m3": 4.799999999999983,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5801",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                5.599999999999998,
+                0.1999999999999993,
+                3.9999999999999996
+              ],
+              "volume_m3": 4.47999999999978,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                5.599999999999998,
+                0.1999999999999993,
+                4.0
+              ],
+              "volume_m3": 4.4800000000002544,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5834",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                0.20000000000000284,
+                12.900000000000002,
+                4.000000000000001
+              ],
+              "volume_m3": 10.32000000000003,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                0.20000000000000284,
+                12.9,
+                4.0
+              ],
+              "volume_m3": 10.320000000000181,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5924",
+            "class": "IfcWall",
+            "expected": {
+              "bbox_axis_extents_m": [
+                0.19999999999999574,
+                12.700000000000003,
+                3.9999999999999996
+              ],
+              "volume_m3": 10.15999999999974,
+              "representations": [
+                "Curve3D",
+                "SweptSolid"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                0.20000000000000284,
+                12.7,
+                4.0
+              ],
+              "volume_m3": 10.160000000000167,
+              "representations": [
+                "SweptSolid"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "4149",
+            "class": "IfcRoof",
+            "expected": {
+              "bbox_axis_extents_m": [
+                10.911000000000001,
+                7.5000000000000195,
+                2.187477580356317
+              ],
+              "volume_m3": 12.366177018530335,
+              "representations": [
+                "Tessellation"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                10.911000000000001,
+                7.500000000000001,
+                2.1874779999999996
+              ],
+              "volume_m3": 12.366188238749134,
+              "representations": [
+                "Brep"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          },
+          {
+            "id": "5941",
+            "class": "IfcRoof",
+            "expected": {
+              "bbox_axis_extents_m": [
+                17.300000000000008,
+                12.900000000000059,
+                5.7263677014239995
+              ],
+              "volume_m3": 52.26092081758698,
+              "representations": [
+                "Tessellation"
+              ]
+            },
+            "observed": {
+              "bbox_axis_extents_m": [
+                17.300000000000004,
+                12.9,
+                5.726368
+              ],
+              "volume_m3": 52.26094543768152,
+              "representations": [
+                "Tessellation"
+              ]
+            },
+            "bbox_match": true,
+            "volume_match": true,
+            "status": "OBSERVED_REVIEW_ONLY"
+          }
+        ],
+        "can_govern_quantity": false
+      }
+    },
+    {
+      "file": "downtown-bank.mpp",
+      "operation": {
+        "file": "downtown-bank.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "d19621ba5371bcadce63e28c46cf88dae9d1fda68cb925a8a6016a1adea24d13",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 143,
+        "persisted_counts": {
+          "mspdi_records": 143
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 4,
+            "mpp_cached_field": 16,
+            "mpp_native_fixed_field": 16,
+            "mpp_native_manual_field": 16,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 64,
+            "relation": 9,
+            "task": 16
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.06
+      },
+      "metrics": {
+        "project_companion": {
+          "GUID": "90441259-5E95-F011-AA2B-7413EAAF0DE7",
+          "Title": "Downtown Bank",
+          "Name": "Downtown Bank XML.xml",
+          "LastSaved": "2025-12-10T11:27:00",
+          "StartDate": "2025-09-19T08:00:00",
+          "FinishDate": "2025-10-29T17:00:00"
+        },
+        "observed_project": {
+          "GUID": "860E581E-E5D5-F011-AA40-7413EAAF0DE7",
+          "Title": "Downtown Bank",
+          "Name": "project.xml",
+          "LastSaved": "2025-12-10T14:27:00",
+          "StartDate": "2025-09-19T08:00:00",
+          "FinishDate": "2025-10-29T17:00:00"
+        },
+        "identity": {
+          "expected": 15,
+          "observed": 15,
+          "correct": 15,
+          "wrong": 0,
+          "missing": 0,
+          "unexpected": 0,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0,
+          "mismatches": [],
+          "missing_sample": [],
+          "unexpected_sample": []
+        },
+        "fields": {
+          "Duration": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "DurationFormat": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 10,
+            "wrong": 5,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 66.66666666666667,
+            "precision_pct": 66.66666666666667,
+            "mismatches": [
+              [
+                "14",
+                "21",
+                "7"
+              ],
+              [
+                "18",
+                "21",
+                "7"
+              ],
+              [
+                "2",
+                "21",
+                "7"
+              ],
+              [
+                "25",
+                "21",
+                "7"
+              ],
+              [
+                "4",
+                "21",
+                "7"
+              ]
+            ],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "Finish": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "FinishSlack": {
+            "expected": 15,
+            "observed": 5,
+            "correct": 5,
+            "wrong": 0,
+            "missing": 10,
+            "unexpected": 0,
+            "recall_pct": 33.333333333333336,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [
+              "18",
+              "2",
+              "25",
+              "26",
+              "3",
+              "31",
+              "34",
+              "35",
+              "36",
+              "4"
+            ],
+            "unexpected_sample": []
+          },
+          "FreeSlack": {
+            "expected": 15,
+            "observed": 1,
+            "correct": 1,
+            "wrong": 0,
+            "missing": 14,
+            "unexpected": 0,
+            "recall_pct": 6.666666666666667,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [
+              "18",
+              "19",
+              "2",
+              "25",
+              "26",
+              "3",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "4",
+              "5"
+            ],
+            "unexpected_sample": []
+          },
+          "Name": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "OutlineLevel": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "Start": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "StartSlack": {
+            "expected": 15,
+            "observed": 0,
+            "correct": 0,
+            "wrong": 0,
+            "missing": 15,
+            "unexpected": 0,
+            "recall_pct": 0.0,
+            "precision_pct": null,
+            "mismatches": [],
+            "missing_sample": [
+              "14",
+              "18",
+              "19",
+              "2",
+              "25",
+              "26",
+              "3",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "4",
+              "5"
+            ],
+            "unexpected_sample": []
+          },
+          "Summary": {
+            "expected": 15,
+            "observed": 15,
+            "correct": 15,
+            "wrong": 0,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [],
+            "unexpected_sample": []
+          },
+          "TotalSlack": {
+            "expected": 15,
+            "observed": 5,
+            "correct": 5,
+            "wrong": 0,
+            "missing": 10,
+            "unexpected": 0,
+            "recall_pct": 33.333333333333336,
+            "precision_pct": 100.0,
+            "mismatches": [],
+            "missing_sample": [
+              "18",
+              "2",
+              "25",
+              "26",
+              "3",
+              "31",
+              "34",
+              "35",
+              "36",
+              "4"
+            ],
+            "unexpected_sample": []
+          }
+        },
+        "relations": {
+          "expected": 9,
+          "observed": 9,
+          "correct": 9,
+          "recall_pct": 100.0,
+          "precision_pct": 100.0
+        },
+        "scope": "Publisher counterpart comparison; check title, GUID, task identity and dates for state comparability. XML derivative float/format differences do not certify binary source values."
+      }
+    }
+  ],
+  "mpp_native_source_byte_audit": {
+    "source_sha256": "d19621ba5371bcadce63e28c46cf88dae9d1fda68cb925a8a6016a1adea24d13",
+    "frozen_oracle_sha256": "e73514d106d79455b6892b35347322ad8705582a1e9b4a6955b775a7c0a414ee",
+    "reference_sha256": "96a56d00353fd4f3cb94375005aef7fbbe4bc70fc1a058a67856f932ce081c66",
+    "verified_native_fixed_observations": 448,
+    "total_slack_declared": false,
+    "records": 16,
+    "fields": {
+      "free_slack": {
+        "expected": 15,
+        "emitted_in_reference_scope": 15,
+        "correct": 15,
+        "wrong": {},
+        "missing": [],
+        "emitted_without_reference": [],
+        "recall_pct": 100.0,
+        "scoped_precision_pct": 100.0
+      },
+      "start_slack": {
+        "expected": 15,
+        "emitted_in_reference_scope": 15,
+        "correct": 15,
+        "wrong": {},
+        "missing": [],
+        "emitted_without_reference": [],
+        "recall_pct": 100.0,
+        "scoped_precision_pct": 100.0
+      },
+      "finish_slack": {
+        "expected": 15,
+        "emitted_in_reference_scope": 15,
+        "correct": 15,
+        "wrong": {},
+        "missing": [],
+        "emitted_without_reference": [],
+        "recall_pct": 100.0,
+        "scoped_precision_pct": 100.0
+      },
+      "total_slack": {
+        "expected": 15,
+        "emitted_in_reference_scope": 0,
+        "correct": 0,
+        "wrong": {},
+        "missing": [
+          "14",
+          "18",
+          "19",
+          "2",
+          "25",
+          "26",
+          "3",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "4",
+          "5"
+        ],
+        "emitted_without_reference": [],
+        "recall_pct": 0.0,
+        "scoped_precision_pct": null
+      },
+      "actual_duration_units_code": {
+        "expected": 15,
+        "emitted_in_reference_scope": 15,
+        "correct": 15,
+        "wrong": {},
+        "missing": [],
+        "emitted_without_reference": [],
+        "recall_pct": 100.0,
+        "scoped_precision_pct": 100.0
+      }
+    },
+    "reference_state_hold": "Companion differs in project GUID and last-saved timestamp; 15 task identities, names, dates and duration match. No full revision-equivalence claim.",
+    "total_slack_disposition": "not declared in captured native maps; calculation required; no literal extraction failure for absent field; separate XML derivative accuracy held."
+  },
+  "source_runtime_receipt": {
+    "rvt": {
+      "version": "0.31.0",
+      "ifcopenshell": "0.9.0.post1",
+      "source_helper_sha256": "1c2e9d2d4a77da2d140cbb1d0bb89b053c34133cdfafc6700e951433f56ba66a",
+      "mode": "local Python source entrypoint; not packaged Windows proof"
+    },
+    "mpp": {
+      "version": "16.11.0",
+      "mpxj_jar_source": "https://repo.maven.apache.org/maven2/net/sf/mpxj/mpxj/16.11.0/mpxj-16.11.0.jar",
+      "direct_pom_sha256": "dfbec68c9abb54976f968d3c10910686bc02b1d12db779478d587dc3d9b4712d",
+      "dependency_source": "mpxj Python 16.12.0 wheel, matching every direct runtime dependency version in 16.11.0 Maven POM; native core 16.12 jar excluded",
+      "dependency_wheel_sha256": "af0797e9d5017ad924240600af8ad7ad846337f2327f875d741c51872d360598",
+      "ecj_sha256": "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b",
+      "jar_sha256": {
+        "SparseBitSet-1.3.jar": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a",
+        "commons-codec-1.20.0.jar": "6af66595f9f6a7bb58ce66518d6888d40b547c366d2262f06676eee19528ff66",
+        "commons-collections4-4.5.0.jar": "00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845",
+        "commons-io-2.21.0.jar": "7d643a2afea8b058b762aa6fb90e5b256f6c729739f8b3784c3370ddc609e88d",
+        "commons-lang3-3.18.0.jar": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+        "commons-logging-1.2.jar": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+        "commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+        "istack-commons-runtime-4.0.1.jar": "9f91115f449384886f572bd62c8812ee1004273d4b5c85cac65179ad4c16990f",
+        "jackcess-4.0.10.jar": "adf3f6f513c888f158862b00cf2db51ad6309732105e6de4bfd747670f60a033",
+        "jackson-annotations-2.22.jar": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+        "jackson-core-2.22.4.jar": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+        "jackson-databind-2.22.4.jar": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+        "jakarta.activation-2.0.1.jar": "b9e24b7dd6e07495562ea96531be3130c96dba4d78e1dfd88adbbdebf4332871",
+        "jakarta.xml.bind-api-3.0.1.jar": "b8fb4bee3ff5b5c1ef77144d8411316018d7bbd41fcf1ede0646f7978546b867",
+        "jaxb-core-3.0.2.jar": "f9a360b939597643b2676e35fc497afb561d20e8a513128a5c0070366db11bbd",
+        "jaxb-runtime-3.0.2.jar": "7b3a3784b9c6e343a8d38fc108602ba810177f03f2d8d1e7258b1cef7fd9d4c7",
+        "jgoodies-binding-2.13.0.jar": "83c4db194424416f1698f2a290f8b09592738dfc5cf5ceb1cc3a5154d2ada256",
+        "jgoodies-common-1.8.1.jar": "ddca10c16e1dc7a1b399c14580f0aae23014851e57d224cb96c260e6d649d2ad",
+        "jsoup-1.23.2.jar": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003",
+        "log4j-api-2.24.3.jar": "5b4a0a0cd0e751ded431c162442bdbdd53328d1f8bb2bae5fc1bbeee0f66d80f",
+        "mpxj-16.11.0.jar": "9939a6c4b8f4fd5e7c47e59ab474e86c71b9e559de42bbb41f805ad5da4a765f",
+        "poi-5.5.1.jar": "6c52e876ca75775a11b56e4b36a7541f682827f56406725fcd87560b792ee3d8",
+        "rtfparserkit-1.16.0.jar": "aa13625c4a9fc0234caf5e13a6cc3f44ce0d34c5541bb4b1d8ecaf52cb031237",
+        "sqlite-jdbc-3.51.2.0.jar": "5454be00f3a04b4d67ef6179121aa900a904da53b9cbffea742d548d737f0ebc",
+        "txw2-3.0.2.jar": "b4bcf94fb0a759456e2521724513baec94b78e93127544af162e3cff08d93343"
+      },
+      "source_sha256": "d22bb24738bdee4e15edb7d1887603e542aae560ca9c8fa38c266337bd0aa05c",
+      "class_sha256": "9ddb95d2fe6716ca4dbf76579f181661c40dffa8c88e800dab0bdd7406f88ec0",
+      "mode": "Java 21 local source runtime; not distribution or Windows isolation proof"
+    },
+    "ifc": {
+      "version": "0.8.5",
+      "mode": "same reader API source test; official STEP literal oracle separate"
+    },
+    "legacy_oracle": {
+      "poi_scratchpad_sha256": "24c3f407eff517432d5cfd5628b6b8a091f94c1dbb7481384599b5a0fbeedeb9",
+      "version": "5.5.1",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/poi/poi-scratchpad/5.5.1/poi-scratchpad-5.5.1.jar",
+      "scope": "development-only independent native source oracle"
+    }
+  }
+}
