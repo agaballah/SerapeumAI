@@ -1,7 +1,9 @@
 # SerapeumAI — Execution Plan and Live Delivery Tracker
 
-**Document ID:** SEP-001 · **Revision:** 1.226 · **Status date:** 2026-12-24 KSA
+**Document ID:** SEP-001 · **Revision:** 1.227 · **Status date:** 2026-12-24 KSA
 **Owner:** Ahmed Gaballa · **Implementation authority:** `task/startup-windows`  
+
+**Zero-cost route verified — 2026-12-24 07:52 KSA:** account GitHub Free live billing showed Actions compute $3.68/$12 included, storage 0.1/0.5 GB included, zero net billable usage and an existing account Actions budget $0.00/$0.00 with usage blocked. No billing setting changed. One private owner-only run [51512691929](https://github.com/agaballah/SerapeumAI-private-trial/actions/runs/51512691929) started from recipe `5646ab9f16a47327151e99b1a6d67ee42c924404` pinned to consolidated source `46c38429b5ab9562cd38ffb7061e86441e53c8ac`; final artifact retention reduced from two days to one (monthly GB-hour allowance). Existing 240-minute job cap and owner-only guard retained. Proceed only inside existing free allowance, no cost or public release; if execution/asset upload is blocked by limits, leave blocked. This is a single trial, not final MVP approval. No source functionality changed.
 
 **Owner decision — 2026-12-24 07:31 KSA:** Additional GitHub cost declined. Zero incremental charge is mandatory. The exact tested source is pinned by private `task/final-owner-trial` recipe commit `8f65174ef1c03dd6ba5a86ff29a22db311eeb19c`; no build was triggered. Do not launch paid/uncertain hosted private execution, change billing, upload private binaries publicly, or reduce application/model quality to fit an arbitrary delivery limit. Prefer a verified included GitHub allowance with spending stopped at zero, otherwise an authorized local Windows build and local delivery using the same pinned inputs and proof gates, without hosted artifact upload. Both connected Windows and cloud environments were offline at the initial check; availability and free-use controls must be verified before starting. MVP 47/57 unchanged.
 
