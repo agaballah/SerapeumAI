@@ -129,3 +129,19 @@ def test_native_alternative_dimensions_are_not_scalar_values(tmp_path):
     rows=d["conditional_dimension_observations"]
     assert [[a["literal"] for a in x["alternatives"]] for x in rows]==[['24"','30"'],['150 mm','200 mm']]
     assert all(not x["can_govern_quantity"] for x in rows)
+
+def test_paired_apostrophe_dimensions_and_scale_are_distinct(tmp_path):
+    p=tmp_path/"paired.pdf";c=canvas.Canvas(str(p),pagesize=(400,300))
+    for i,literal in enumerate(["6''","2'-0''","5'","3'''","30''x60''","SCALE: 1'' = 50'"]):
+        c.drawString(30,260-35*i,literal)
+    c.save()
+    d=read_pdfium_written_page(p,sha256_file(p),1)
+    explicit={r["literal"]:r for r in d["candidates"] if r["unit"]=="in"}
+    assert set(explicit)=={"6''","2'-0''","5'","30''x60''"}
+    assert explicit["6''"]["exact_inches_fraction"]==[6,1]
+    assert explicit["2'-0''"]["exact_inches_fraction"]==[24,1]
+    assert explicit["5'"]["exact_inches_fraction"]==[60,1]
+    assert explicit["30''x60''"]["value"]=="30 × 60"
+    assert explicit["6''"]["inch_mark_source_spelling"]=="PAIRED_ASCII_APOSTROPHES"
+    assert explicit["6''"]["source_glyph_boxes"][-1]["literal"]=="'"
+    assert len(d["scale_observations"])==1 and d["scale_observations"][0]["literal"]=="1'' = 50'"

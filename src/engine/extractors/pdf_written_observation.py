@@ -31,9 +31,10 @@ UNIT_WORDS = {
 # explicit feet/inch marks or spelled units. Never apply a drawing scale.
 _INT = r"[0-9]{1,6}"
 _INCH = rf"(?:{_INT}[ \t-]+{_INT}/{_INT}|{_INT}/{_INT}|{_INT}(?:\.[0-9]{{1,4}})?)"
+_INCH_MARK = r"(?:''|[\"″“”])"
 IMPERIAL_DIMENSION = re.compile(
-    rf"(?<![\w.\-/'′’‘\"″“”])(?:(?P<feet>{_INT}(?:\.[0-9]{{1,4}})?)[ \t]*['′’‘](?:[ \t]*-?[ \t]*(?P<inch_with_feet>{_INCH})[ \t]*[\"″“”])?"
-    rf"|(?P<inch>{_INCH})[ \t]*[\"″“”]|(?P<spelled>{_INCH})[ \t]+(?P<word>inches|inch|feet|foot)\b)"
+    rf"(?<![\w.\-/'′’‘\"″“”])(?:(?P<feet>{_INT}(?:\.[0-9]{{1,4}})?)[ \t]*['′’‘](?:[ \t]*-?[ \t]*(?P<inch_with_feet>{_INCH})[ \t]*{_INCH_MARK})?"
+    rf"|(?P<inch>{_INCH})[ \t]*{_INCH_MARK}|(?P<spelled>{_INCH})[ \t]+(?P<word>inches|inch|feet|foot)\b)"
     r"(?![\w/'′’‘\"″“”]|\.[0-9]|[ \t]*[-–][ \t]*[0-9])", re.I,
 )
 
@@ -259,7 +260,7 @@ def read_pdfium_written_page(archive, digest, page_no):
     frame={"page_box":[0,0,w,h],"rotation_degrees":rot}
     # No crossing line boundaries for explicit dimension tokens.
     dimension=re.compile(r"(?<![\w.])([0-9]{1,9}(?:\.[0-9]{1,4})?)[ \t]*(mm|cm|m)(?![\w/²³])",re.I)
-    imperial_pair=re.compile(r'(?<![\w.])([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”][ \t]*[x×][ \t]*([0-9]{1,6}(?:\.[0-9]{1,4})?)[ \t]*["″“”](?!\w)',re.I)
+    imperial_pair=re.compile(rf"(?<![\w.])([0-9]{{1,6}}(?:\.[0-9]{{1,4}})?)[ \t]*{_INCH_MARK}[ \t]*[x×][ \t]*([0-9]{{1,6}}(?:\.[0-9]{{1,4}})?)[ \t]*{_INCH_MARK}(?![\w'′’‘\"″“”])",re.I)
     bare_token=re.compile(r"(?<![\w.\-/'\u2032’‘])([0-9]{1,9}(?:\.[0-9]{1,4})?)(?![\w.\-/'\u2032’‘\"\u2033“”])")
     from src.engine.extractors.pdf_drawing_markers import SCALE_RATIO,SCALE_EXPRESSION,scale_text_context,source_text_origin
     candidates,notes,occupied,scale_observations,conditional_observations=[],[],[],[],[]
@@ -329,7 +330,7 @@ def read_pdfium_written_page(archive, digest, page_no):
                 # A native alternative is one conditional observation,
                 # not two interchangeable exact engineering dimensions. Only
                 # a single source line containing both explicit operands qualifies.
-                explicit_operand=rf"(?:{_INCH}[ \t]*[\"″“”]|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*['′’‘]|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*(?:mm|cm|m))"
+                explicit_operand=rf"(?:{_INCH}[ \t]*{_INCH_MARK}|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*['′’‘]|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*(?:mm|cm|m))"
                 alternative=re.compile(rf"(?<![\w.])(?:var(?:iable)?\.?[ \t]+)?(?P<first>{explicit_operand})[ \t]+or[ \t]+(?P<second>{explicit_operand})(?![\w.])",re.I)
                 for match in alternative.finditer(chars):
                     if any(a<match.end() and b>match.start() for a,b in occupied):continue
@@ -358,6 +359,7 @@ def read_pdfium_written_page(archive, digest, page_no):
                         if pattern is imperial_pair:
                             if float(match[1])<=0 or float(match[2])<=0:continue
                             record=row(match,f"{match[1]} × {match[2]}","in","PRINTED_SIZE_PAIR")
+                            if record and "''" in match[0]:record["inch_mark_source_spelling"]="PAIRED_ASCII_APOSTROPHES"
                         elif pattern is IMPERIAL_DIMENSION:
                             parsed=_imperial_value(match)
                             if parsed is None:
@@ -365,6 +367,8 @@ def read_pdfium_written_page(archive, digest, page_no):
                             record=row(match,parsed[0],"in","PRINTED_DIMENSION")
                             if record:
                                 record["exact_inches_fraction"]=parsed[1]
+                                if "''" in match[0]:
+                                    record["inch_mark_source_spelling"]="PAIRED_ASCII_APOSTROPHES"
                         else:
                             if float(match[1])<=0:continue
                             record=row(match,match[1],match[2].lower(),"PRINTED_DIMENSION")

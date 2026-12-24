@@ -9,8 +9,8 @@ MAX_MARKERS = 256
 # Keep exact source literals; never normalize a dubious foot/inch mark.
 _SCALE_NUMBER = r"(?:[0-9]+[ \t]+)?(?:[0-9]+/[0-9]+|[0-9]*(?:¼|½|¾|⅛|⅜|⅝|⅞)|[0-9]+(?:\.[0-9]+)?)"
 _SCALE_FEET = "['′’‘]"
-_SCALE_INCH = '["″“”]'
-_SCALE_UNIT = rf"(?:{_SCALE_FEET}|{_SCALE_INCH}|mm|cm|m)"
+_SCALE_INCH = r"(?:''|[\"″“”])"
+_SCALE_UNIT = rf"(?:{_SCALE_INCH}|{_SCALE_FEET}|mm|cm|m)"
 SCALE_RATIO = re.compile(r"(?<![\w.:])1[ \t]*:[ \t]*[1-9]\d{0,4}(?:\.\d+)?(?![\w.:])")
 SCALE_EXPRESSION = re.compile(rf"(?<![\w.]){_SCALE_NUMBER}[ \t]*(?:{_SCALE_INCH}|mm|cm|m)[ \t]*=[ \t]*{_SCALE_NUMBER}[ \t]*{_SCALE_UNIT}(?:[ \t]*-[ \t]*{_SCALE_NUMBER}[ \t]*{_SCALE_INCH})?",re.I)
 

@@ -1,0 +1,500 @@
+{
+  "source_url": "https://www.portland.gov/transportation/engineering/documents/p-540/download",
+  "source_sha256": "613eca715b99e72ff06e21d80b67a0d60bf0a397c624c4824166eff5776f54fa",
+  "publisher": "Portland Bureau of Transportation P-540 (2022), MicroStation 10.13.1.1/PDFKit.NET 22.1.201.32149",
+  "page": 1,
+  "rotation": 0,
+  "display_image_72dpi": [
+    1224,
+    792
+  ],
+  "display_to_pdf_points": 0.612,
+  "independent_render_sha256": "71b16d38b7d90ec0cb4b9ec2d70377905bd8ef2c96a2b7ad6316bb01156ccbb3",
+  "independent_poppler_bbox_sha256": "99e05bc80cc09d788628ff743400c1fbe163ac958d910990497741f79ed030f9",
+  "scope": "New publisher, independent 2000 px Poppler render and native Poppler text, 23 simple finite scalar dimensions on six curb details; radius, stacked fractions, conditional variable alternatives and 1-inch starred truck apron dimension excluded. Visually fixed endpoint locations in display image before application evaluation, existing 2 pt tolerance. No whole-sheet or quantity claim.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "standard top width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        364,
+        106,
+        387,
+        125
+      ],
+      "endpoint_90dpi": [
+        [
+          346,
+          116
+        ],
+        [
+          405,
+          116
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "standard full height",
+      "literal": "16\"",
+      "label_region_90dpi": [
+        298,
+        211,
+        328,
+        232
+      ],
+      "endpoint_90dpi": [
+        [
+          312,
+          143
+        ],
+        [
+          312,
+          300
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "standard exposed height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        454,
+        165,
+        474,
+        183
+      ],
+      "endpoint_90dpi": [
+        [
+          464,
+          144
+        ],
+        [
+          464,
+          203
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "thickened curb top",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        835,
+        82,
+        854,
+        101
+      ],
+      "endpoint_90dpi": [
+        [
+          814,
+          91
+        ],
+        [
+          873,
+          91
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "thickened face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        900,
+        164,
+        919,
+        183
+      ],
+      "endpoint_90dpi": [
+        [
+          909,
+          143
+        ],
+        [
+          909,
+          201
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "thickened offset",
+      "literal": "2\"",
+      "label_region_90dpi": [
+        1017,
+        175,
+        1040,
+        193
+      ],
+      "endpoint_90dpi": [
+        [
+          970,
+          183
+        ],
+        [
+          990,
+          183
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "thickened gutter depth",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        1075,
+        245,
+        1103,
+        266
+      ],
+      "endpoint_90dpi": [
+        [
+          1088,
+          200
+        ],
+        [
+          1088,
+          318
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "curb and gutter top",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1322,
+        112,
+        1343,
+        131
+      ],
+      "endpoint_90dpi": [
+        [
+          1303,
+          120
+        ],
+        [
+          1361,
+          120
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "curb and gutter exposure",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1387,
+        201,
+        1408,
+        223
+      ],
+      "endpoint_90dpi": [
+        [
+          1397,
+          183
+        ],
+        [
+          1397,
+          240
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "curb and gutter depth",
+      "literal": "7\"",
+      "label_region_90dpi": [
+        1557,
+        265,
+        1578,
+        284
+      ],
+      "endpoint_90dpi": [
+        [
+          1568,
+          240
+        ],
+        [
+          1568,
+          310
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "mountable top width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        368,
+        474,
+        389,
+        492
+      ],
+      "endpoint_90dpi": [
+        [
+          350,
+          482
+        ],
+        [
+          409,
+          482
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "mountable full height",
+      "literal": "16\"",
+      "label_region_90dpi": [
+        305,
+        579,
+        329,
+        599
+      ],
+      "endpoint_90dpi": [
+        [
+          316,
+          510
+        ],
+        [
+          316,
+          666
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "detail": "mountable exposure",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        459,
+        531,
+        479,
+        550
+      ],
+      "endpoint_90dpi": [
+        [
+          468,
+          510
+        ],
+        [
+          468,
+          570
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "detail": "low profile upper nose height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        793,
+        564,
+        815,
+        583
+      ],
+      "endpoint_90dpi": [
+        [
+          803,
+          545
+        ],
+        [
+          803,
+          603
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "detail": "low profile lower nose height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        793,
+        623,
+        815,
+        643
+      ],
+      "endpoint_90dpi": [
+        [
+          803,
+          603
+        ],
+        [
+          803,
+          662
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "detail": "low profile upper offset",
+      "literal": "4\"",
+      "label_region_90dpi": [
+        1035,
+        554,
+        1055,
+        573
+      ],
+      "endpoint_90dpi": [
+        [
+          1044,
+          545
+        ],
+        [
+          1044,
+          583
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "detail": "low profile depth",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        973,
+        614,
+        993,
+        632
+      ],
+      "endpoint_90dpi": [
+        [
+          983,
+          583
+        ],
+        [
+          983,
+          661
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "detail": "low profile lower step",
+      "literal": "2\"",
+      "label_region_90dpi": [
+        824,
+        691,
+        846,
+        709
+      ],
+      "endpoint_90dpi": [
+        [
+          823,
+          700
+        ],
+        [
+          843,
+          700
+        ]
+      ]
+    },
+    {
+      "id": 19,
+      "detail": "low profile lower width",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        888,
+        690,
+        913,
+        710
+      ],
+      "endpoint_90dpi": [
+        [
+          843,
+          700
+        ],
+        [
+          960,
+          700
+        ]
+      ]
+    },
+    {
+      "id": 20,
+      "detail": "modified left step",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        1280,
+        476,
+        1307,
+        496
+      ],
+      "endpoint_90dpi": [
+        [
+          1233,
+          486
+        ],
+        [
+          1350,
+          486
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "detail": "modified curb top",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1369,
+        477,
+        1392,
+        496
+      ],
+      "endpoint_90dpi": [
+        [
+          1350,
+          486
+        ],
+        [
+          1409,
+          486
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "detail": "modified exposed height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1435,
+        554,
+        1455,
+        576
+      ],
+      "endpoint_90dpi": [
+        [
+          1445,
+          536
+        ],
+        [
+          1445,
+          595
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "detail": "modified gutter depth",
+      "literal": "7\"",
+      "label_region_90dpi": [
+        1669,
+        617,
+        1689,
+        637
+      ],
+      "endpoint_90dpi": [
+        [
+          1678,
+          592
+        ],
+        [
+          1678,
+          662
+        ]
+      ]
+    }
+  ]
+}

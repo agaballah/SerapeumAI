@@ -296,3 +296,47 @@ def test_perpendicular_leader_requires_source_dot_and_qualified_label():
     assert discover_dimension_relationships(missing,w)["relationships"][0]["status"]=="CONTEXT_HELD"
     missing_qualifier=deepcopy(w);del missing_qualifier["candidates"][0]["source_dimension_qualifier"]
     assert discover_dimension_relationships(geo,missing_qualifier)["relationships"][0]["status"]=="CONTEXT_HELD"
+
+def _curve_source(loc,control):
+    return {"source_occurrence":str(loc),"stroke":True,"fill_mode":0,"local_dash":[],
+            "local_stroke_width":.24,"object_matrix_in_pdf_space":[1,0,0,1,0,0],"visibility":"CLIPPING_NOT_CERTIFIED",
+            "points":[[i,2 if i==0 else 1,x,100-y,False] for i,(x,y) in enumerate(control)]}
+
+def _curved_group(tip=(20,40),direction=-1,base_id=10):
+    # Closed outline assembled from three independently painted cubic
+    # source curves and a directly observed degenerate tip closure.
+    x,y=tip;d=-direction
+    def p(a,b):return x+d*a,y+b
+    cap=[p(3.3,-.55),p(3.03,-.25),p(3.03,.25),p(3.3,.55)]
+    leg1=[p(0,0),p(1.1,0),p(2.2,.18),p(3.3,.55)]
+    leg2=[p(3.3,-.55),p(2.2,-.18),p(1.1,0),p(0,0)]
+    return [_curve_source(base_id+i,c) for i,c in enumerate([cap,leg1,leg2,[p(0,0)]*4])]
+
+def test_curved_outline_marker_uses_actual_source_cubics_and_holds_ambiguity():
+    from src.application.services.pdfium_dimension_relationships import _curved_stroke_arrow
+    paths=_curved_group()
+    a=_curved_stroke_arrow(paths,lambda q:[q[2],100-q[3]])
+    assert a["marker_type"]=="OBSERVED_CURVED_STROKE_ARROW"
+    assert a["source_occurrences"]==["10","11","12","13"] and a["tip"]==[20,40]
+    bad=deepcopy(paths);bad[2]["points"][-1][2]+=1
+    assert _curved_stroke_arrow(bad,lambda q:[q[2],100-q[3]]) is None
+    bad=deepcopy(paths);bad[1]["local_dash"]=[1,2]
+    assert _curved_stroke_arrow(bad,lambda q:[q[2],100-q[3]]) is None
+    bad=deepcopy(paths);bad[3]["source_occurrence"]="14"
+    assert _curved_stroke_arrow(bad,lambda q:[q[2],100-q[3]]) is None
+
+def test_actual_curved_markers_link_transverse_label_only_with_extension_evidence():
+    g,w=input_pair()
+    g["paths"]=[path("0",[(20,40),(43,40)]),path("1",[(57,40),(80,40)]),
+                path("2",[(20,37),(20,60)]),path("3",[(80,37),(80,60)])]+_curved_group()+_curved_group((80,40),1,20)
+    label=w["candidates"][0]
+    label.update(literal="6''",value="6",unit="in",bbox=[48,34,52,46],
+                 source_glyph_boxes=[{"literal":"6","source_char_index":1,"bbox":[48,34,52,37]},
+                    {"literal":"'","source_char_index":2,"bbox":[48,39,49,42]},
+                    {"literal":"'","source_char_index":3,"bbox":[48,43,49,46]}])
+    rows=discover_dimension_relationships(g,w)["relationships"]
+    a,=[q for q in rows if q.get("geometry_class")=="GAPPED_NATIVE_SHAFT_CURVED_ARROWS"]
+    assert a["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" and not a["interval_is_painted_shaft"]
+    assert len(a["arrow_pairs"][0][0]["source_cubic_paths"])==4 and not a["can_govern_quantity"]
+    bad=deepcopy(g);bad["paths"].pop(2)
+    assert not any(q["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for q in discover_dimension_relationships(bad,w)["relationships"])

@@ -1,0 +1,4350 @@
+{
+  "checkpoint": "EV269",
+  "status": "OPEN_EXTRACTION_GATE",
+  "scope": "Native written paired ASCII apostrophes retained as exact inch-token source spelling, size pairs and scale expressions separated. Native outlined arrowheads recognized as four consecutive original cubic path records with symmetry/closure/source-style guards; half-arrow intervals, transverse labels, source terminal extensions and explicit diagonal leader chains are kept as exact source evidence. Kentucky RPM100 now 18/18 vs 0/18, 18/18 scoped precision, 86 native apostrophe label observations, 104 original curve marker groups/actual control-point receipts verified (47 emitted relationships overall, 29 outside frozen scope). Oregon RD700 25/26, RD701 10/10, WSDOT F1016 9/12 unchanged, outlined native F1012 0/26 unchanged; eight historical direct pages 122/122. Six original files actual intake/archive/independent restore. Fresh distinct Portland city P540 frozen simple finite non-radius labels 8/23, 8/8 scoped precision, 15 missing: transverse captions in gaps between conventional filled arrows not yet supported on that lane; examples 16-inch,6-inch,12-inch. No final 95% generalization claim. Minnesota 7100 source returned 503, Arizona C05.10 returned 403, New York 609-03 download unavailable; Portland original source acquired and frozen before app run. Twenty-eight focused checks pass (including actual legacy Cook/Farmhouse), zero skips. No new runtime dependencies, EXE/CI/model changes. Counts remain 49/69 dev,47/57 MVP. Next apply transverse-label geometry to ordinary filled arrow lane with exact guards, new independent publisher verification and then OCR.",
+  "reproducibility": {
+    "pdfium_package": "5.15.2",
+    "pdfium_engine": "159.0.8149.0@sourcebuild-toolchained",
+    "fresh_expected": "GENERAL_PDF_PBOT_P540_EV269_EXPECTED.json",
+    "fresh_expected_sha256": "e53b2e593063a54c40c1988aa158678e4ec14184758e24ad2ac7dbaf1cc78527",
+    "mounted_score_script": "tools/benchmark_pdf_curved_arrows.py",
+    "prior_direct_regression": "tools/benchmark_pdf_prior_relationship_regression.py"
+  },
+  "fresh_source_diagnosis": {
+    "source_sha256": "613eca715b99e72ff06e21d80b67a0d60bf0a397c624c4824166eff5776f54fa",
+    "source_examples": [
+      {
+        "literal": "16\"",
+        "source_filled_arrows": [
+          "273",
+          "274"
+        ]
+      },
+      {
+        "literal": "6\"",
+        "source_filled_arrows": [
+          "323",
+          "324"
+        ]
+      },
+      {
+        "literal": "12\"",
+        "source_filled_arrows": [
+          "968",
+          "969"
+        ]
+      }
+    ],
+    "note": "Conventional triangular source markers physically retained. Literal source text crosses the shaft transversely; existing transverse lane restricted to curved markers. General fix remains open."
+  },
+  "prior_direct_regression": [
+    {
+      "file": "fhwa.pdf",
+      "page": 12,
+      "sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "expected": 13,
+      "correct": 13,
+      "recall_pct": 100.0,
+      "axis_expected": 13,
+      "axis_correct": 13,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 13,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 26,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "fhwa.pdf",
+      "page": 14,
+      "sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "expected": 17,
+      "correct": 17,
+      "recall_pct": 100.0,
+      "axis_expected": 17,
+      "axis_correct": 17,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 17,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 46,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "fhwa.pdf",
+      "page": 16,
+      "sha256": "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+      "expected": 15,
+      "correct": 15,
+      "recall_pct": 100.0,
+      "axis_expected": 12,
+      "axis_correct": 12,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 15,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 28,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "cook.pdf",
+      "page": 27,
+      "sha256": "46ce0ce1f431c33ae2f795fdebdce6c906a9317b59dc41f446452fb2cf69e5b9",
+      "expected": 12,
+      "correct": 12,
+      "recall_pct": 100.0,
+      "axis_expected": 12,
+      "axis_correct": 12,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 12,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 30,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "farmhouse.pdf",
+      "page": 6,
+      "sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+      "expected": 18,
+      "correct": 18,
+      "recall_pct": 100.0,
+      "axis_expected": 18,
+      "axis_correct": 18,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 18,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 53,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "farmhouse.pdf",
+      "page": 7,
+      "sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+      "expected": 31,
+      "correct": 31,
+      "recall_pct": 100.0,
+      "axis_expected": 31,
+      "axis_correct": 31,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 31,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 49,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "cambridge.pdf",
+      "page": 10,
+      "sha256": "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
+      "expected": 5,
+      "correct": 5,
+      "recall_pct": 100.0,
+      "axis_expected": 5,
+      "axis_correct": 5,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 5,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 5,
+      "can_govern_quantity": false,
+      "misses": []
+    },
+    {
+      "file": "cambridge.pdf",
+      "page": 11,
+      "sha256": "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
+      "expected": 11,
+      "correct": 11,
+      "recall_pct": 100.0,
+      "axis_expected": 11,
+      "axis_correct": 11,
+      "axis_recall_pct": 100.0,
+      "emitted_in_regions": 11,
+      "scoped_precision_pct": 100.0,
+      "emitted_all": 12,
+      "can_govern_quantity": false,
+      "misses": []
+    }
+  ],
+  "focused_tests": {
+    "passed": 28,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "file": "KYTC_RPM100.pdf",
+      "operation": {
+        "file": "KYTC_RPM100.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "b835c01130e7890e258d042f93d9076e19486014d44fd2d14264b84e3c75daf1",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 204,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 201
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 201,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 3.58
+      },
+      "source_manifest_sha256": "8664db7eb77d6b84aa53aab38c23de6d5eee7d3aee5d2301a5d191eb02b8f1ea",
+      "score": {
+        "expected": 18,
+        "correct": 18,
+        "recall_pct": 100.0,
+        "axis_expected": 18,
+        "axis_correct": 18,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 18,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 47,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "standard top width",
+              "literal": "6''",
+              "label_region_90dpi": [
+                185,
+                210,
+                210,
+                232
+              ],
+              "endpoint_90dpi": [
+                [
+                  171,
+                  222
+                ],
+                [
+                  221,
+                  222
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 47,
+                "literal": "6''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.15087487891292986,
+                "source_char_range": [
+                  2264,
+                  2267
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "standard top offset",
+              "literal": "1''",
+              "label_region_90dpi": [
+                243,
+                188,
+                267,
+                211
+              ],
+              "endpoint_90dpi": [
+                [
+                  221,
+                  222
+                ],
+                [
+                  229,
+                  222
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 18,
+                "literal": "1''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.13063098585747926,
+                "source_char_range": [
+                  2259,
+                  2262
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "standard gutter width",
+              "literal": "2'-0''",
+              "label_region_90dpi": [
+                300,
+                209,
+                357,
+                233
+              ],
+              "endpoint_90dpi": [
+                [
+                  229,
+                  222
+                ],
+                [
+                  427,
+                  222
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 48,
+                "literal": "2'-0''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.25674550593571643,
+                "source_char_range": [
+                  2268,
+                  2274
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "standard face height",
+              "literal": "6''",
+              "label_region_90dpi": [
+                255,
+                270,
+                280,
+                290
+              ],
+              "endpoint_90dpi": [
+                [
+                  262,
+                  255
+                ],
+                [
+                  262,
+                  305
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 50,
+                "literal": "6''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.16907263600141925,
+                "source_char_range": [
+                  2295,
+                  2298
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "standard gutter thickness",
+              "literal": "8''",
+              "label_region_90dpi": [
+                438,
+                324,
+                460,
+                345
+              ],
+              "endpoint_90dpi": [
+                [
+                  444,
+                  304
+                ],
+                [
+                  444,
+                  369
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 49,
+                "literal": "8''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.8252865755242337,
+                "source_char_range": [
+                  2283,
+                  2286
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "barrier gutter width",
+              "literal": "2'-0''",
+              "label_region_90dpi": [
+                680,
+                221,
+                735,
+                244
+              ],
+              "endpoint_90dpi": [
+                [
+                  603,
+                  233
+                ],
+                [
+                  802,
+                  233
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 53,
+                "literal": "2'-0''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2085854710660377,
+                "source_char_range": [
+                  2317,
+                  2323
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "barrier face height",
+              "literal": "9''",
+              "label_region_90dpi": [
+                618,
+                290,
+                640,
+                315
+              ],
+              "endpoint_90dpi": [
+                [
+                  620,
+                  267
+                ],
+                [
+                  620,
+                  340
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 51,
+                "literal": "9''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3226116962680593,
+                "source_char_range": [
+                  2300,
+                  2303
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "barrier gutter thickness",
+              "literal": "8''",
+              "label_region_90dpi": [
+                813,
+                359,
+                836,
+                380
+              ],
+              "endpoint_90dpi": [
+                [
+                  818,
+                  337
+                ],
+                [
+                  818,
+                  403
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 52,
+                "literal": "8''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.338794929337333,
+                "source_char_range": [
+                  2312,
+                  2315
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "lip top width",
+              "literal": "9''",
+              "label_region_90dpi": [
+                933,
+                203,
+                958,
+                227
+              ],
+              "endpoint_90dpi": [
+                [
+                  903,
+                  218
+                ],
+                [
+                  978,
+                  218
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 25,
+                "literal": "9''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.32247122297033126,
+                "source_char_range": [
+                  122,
+                  125
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "lip gutter width",
+              "literal": "2'-0''",
+              "label_region_90dpi": [
+                1050,
+                203,
+                1105,
+                228
+              ],
+              "endpoint_90dpi": [
+                [
+                  978,
+                  218
+                ],
+                [
+                  1176,
+                  218
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 24,
+                "literal": "2'-0''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2924388965362839,
+                "source_char_range": [
+                  100,
+                  106
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 11,
+              "detail": "lip top difference",
+              "literal": "3''",
+              "label_region_90dpi": [
+                860,
+                239,
+                883,
+                261
+              ],
+              "endpoint_90dpi": [
+                [
+                  887,
+                  277
+                ],
+                [
+                  887,
+                  300
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 6,
+                "literal": "3''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.16894369230144007,
+                "source_char_range": [
+                  2345,
+                  2348
+                ],
+                "source_occurrence": "4791",
+                "geometry_class": "PAINTED_CURVED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 12,
+              "detail": "lip gutter thickness",
+              "literal": "8''",
+              "label_region_90dpi": [
+                1187,
+                318,
+                1210,
+                340
+              ],
+              "endpoint_90dpi": [
+                [
+                  1193,
+                  298
+                ],
+                [
+                  1193,
+                  363
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 26,
+                "literal": "8''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.34058771639892027,
+                "source_char_range": [
+                  127,
+                  130
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 13,
+              "detail": "island top width",
+              "literal": "7''",
+              "label_region_90dpi": [
+                1310,
+                215,
+                1333,
+                239
+              ],
+              "endpoint_90dpi": [
+                [
+                  1290,
+                  227
+                ],
+                [
+                  1348,
+                  227
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 29,
+                "literal": "7''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.28751029365697955,
+                "source_char_range": [
+                  183,
+                  186
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 14,
+              "detail": "island top offset",
+              "literal": "2''",
+              "label_region_90dpi": [
+                1318,
+                240,
+                1339,
+                260
+              ],
+              "endpoint_90dpi": [
+                [
+                  1290,
+                  253
+                ],
+                [
+                  1307,
+                  253
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 10,
+                "literal": "2''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.23999492627839925,
+                "source_char_range": [
+                  188,
+                  191
+                ],
+                "source_occurrence": null,
+                "geometry_class": "STROKED_HALF_ARROW_INTERVAL"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 15,
+              "detail": "island gutter width",
+              "literal": "2'-0''",
+              "label_region_90dpi": [
+                1421,
+                214,
+                1477,
+                240
+              ],
+              "endpoint_90dpi": [
+                [
+                  1348,
+                  227
+                ],
+                [
+                  1547,
+                  227
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 27,
+                "literal": "2'-0''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.24691405659346816,
+                "source_char_range": [
+                  132,
+                  138
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 16,
+              "detail": "island face height",
+              "literal": "4''",
+              "label_region_90dpi": [
+                1388,
+                281,
+                1414,
+                305
+              ],
+              "endpoint_90dpi": [
+                [
+                  1381,
+                  276
+                ],
+                [
+                  1381,
+                  309
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 8,
+                "literal": "4''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.270651594572997,
+                "source_char_range": [
+                  173,
+                  176
+                ],
+                "source_occurrence": "11371",
+                "geometry_class": "PAINTED_CURVED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 17,
+              "detail": "island small offset",
+              "literal": "1''",
+              "label_region_90dpi": [
+                1378,
+                319,
+                1400,
+                342
+              ],
+              "endpoint_90dpi": [
+                [
+                  1365,
+                  301
+                ],
+                [
+                  1365,
+                  309
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 19,
+                "literal": "1''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.1374623670307567,
+                "source_char_range": [
+                  178,
+                  181
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 18,
+              "detail": "island gutter thickness",
+              "literal": "8''",
+              "label_region_90dpi": [
+                1558,
+                327,
+                1581,
+                351
+              ],
+              "endpoint_90dpi": [
+                [
+                  1564,
+                  307
+                ],
+                [
+                  1564,
+                  371
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 28,
+                "literal": "8''",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.5964451030062726,
+                "source_char_range": [
+                  154,
+                  157
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_CURVED_ARROWS"
+              }
+            ]
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 86,
+      "native_curve_marker_groups_verified": 104,
+      "native_curve_source_occurrences_verified": 400,
+      "geometry_paths": 13930,
+      "unscored_emitted_count": 29,
+      "held_count": 7
+    },
+    {
+      "file": "ODOT_RD700.pdf",
+      "operation": {
+        "file": "ODOT_RD700.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "bde5960c928352c8b5b51c85901529ebb8736eedcf31a370a0aed920ccb33a2b",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 157,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 154
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 154,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 2.5
+      },
+      "source_manifest_sha256": "ba3ad60bdaa9157e90f417415480c93c69e72db9894d05e7e418ba2134eca417",
+      "score": {
+        "expected": 26,
+        "correct": 25,
+        "recall_pct": 96.15384615384616,
+        "axis_expected": 26,
+        "axis_correct": 25,
+        "axis_recall_pct": 96.15384615384616,
+        "emitted_in_regions": 25,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 26,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "standard curb width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                234,
+                76,
+                260,
+                93
+              ],
+              "endpoint_90dpi": [
+                [
+                  220,
+                  84
+                ],
+                [
+                  273,
+                  84
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 13,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.5517245689653293,
+                "source_char_range": [
+                  58,
+                  60
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "standard curb minimum height",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                178,
+                157,
+                195,
+                228
+              ],
+              "endpoint_90dpi": [
+                [
+                  178,
+                  115
+                ],
+                [
+                  178,
+                  257
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 0,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6791400817249584,
+                "source_char_range": [
+                  989,
+                  992
+                ],
+                "source_occurrence": "7",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "mountable curb width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                622,
+                76,
+                645,
+                94
+              ],
+              "endpoint_90dpi": [
+                [
+                  607,
+                  84
+                ],
+                [
+                  659,
+                  84
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 22,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.523454290811083,
+                "source_char_range": [
+                  1040,
+                  1042
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "mountable curb height",
+              "literal": "16\"",
+              "label_region_90dpi": [
+                552,
+                173,
+                575,
+                197
+              ],
+              "endpoint_90dpi": [
+                [
+                  564,
+                  115
+                ],
+                [
+                  564,
+                  257
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 23,
+                "literal": "16\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6648330548056833,
+                "source_char_range": [
+                  1047,
+                  1050
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "curb ending top width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1465,
+                62,
+                1489,
+                77
+              ],
+              "endpoint_90dpi": [
+                [
+                  1450,
+                  78
+                ],
+                [
+                  1503,
+                  78
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 8,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.39697144534960166,
+                "source_char_range": [
+                  1444,
+                  1446
+                ],
+                "source_occurrence": "4002",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "curb ending first segment",
+              "literal": "1.5'",
+              "label_region_90dpi": [
+                933,
+                264,
+                963,
+                283
+              ],
+              "endpoint_90dpi": [
+                [
+                  868,
+                  274
+                ],
+                [
+                  1027,
+                  274
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 19,
+                "literal": "1.5'",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2863351073721097,
+                "source_char_range": [
+                  737,
+                  741
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "curb ending second segment",
+              "literal": "4.5'",
+              "label_region_90dpi": [
+                1248,
+                264,
+                1283,
+                283
+              ],
+              "endpoint_90dpi": [
+                [
+                  1027,
+                  274
+                ],
+                [
+                  1503,
+                  274
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 20,
+                "literal": "4.5'",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3820732668137824,
+                "source_char_range": [
+                  742,
+                  746
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "curb ending overall length",
+              "literal": "6'",
+              "label_region_90dpi": [
+                1175,
+                280,
+                1201,
+                299
+              ],
+              "endpoint_90dpi": [
+                [
+                  868,
+                  289
+                ],
+                [
+                  1503,
+                  289
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 21,
+                "literal": "6'",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.38210297830704854,
+                "source_char_range": [
+                  748,
+                  750
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "curb ending local depth",
+              "literal": "4\"",
+              "label_region_90dpi": [
+                1051,
+                223,
+                1069,
+                247
+              ],
+              "endpoint_90dpi": [
+                [
+                  1071,
+                  217
+                ],
+                [
+                  1071,
+                  252
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 6,
+                "literal": "4\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.46689685855255386,
+                "source_char_range": [
+                  752,
+                  754
+                ],
+                "source_occurrence": "3900",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "curb and gutter curb width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                173,
+                372,
+                194,
+                387
+              ],
+              "endpoint_90dpi": [
+                [
+                  156,
+                  380
+                ],
+                [
+                  209,
+                  380
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 14,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.15621046425481122,
+                "source_char_range": [
+                  100,
+                  102
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 11,
+              "detail": "curb and gutter min depth",
+              "literal": "7\"",
+              "label_region_90dpi": [
+                497,
+                480,
+                518,
+                511
+              ],
+              "endpoint_90dpi": [
+                [
+                  508,
+                  463
+                ],
+                [
+                  508,
+                  526
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 15,
+                "literal": "7\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.5772494058152592,
+                "source_char_range": [
+                  107,
+                  109
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 12,
+              "detail": "mountable curb and gutter width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                641,
+                378,
+                663,
+                396
+              ],
+              "endpoint_90dpi": [
+                [
+                  623,
+                  389
+                ],
+                [
+                  676,
+                  389
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 24,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.5099127244091549,
+                "source_char_range": [
+                  1440,
+                  1442
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 13,
+              "detail": "mountable curb and gutter min depth",
+              "literal": "7\"",
+              "label_region_90dpi": [
+                973,
+                477,
+                994,
+                521
+              ],
+              "endpoint_90dpi": [
+                [
+                  978,
+                  469
+                ],
+                [
+                  978,
+                  533
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 3,
+                "literal": "7\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.8062088171472335,
+                "source_char_range": [
+                  1151,
+                  1153
+                ],
+                "source_occurrence": "1105",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 14,
+              "detail": "low profile mountable curb and gutter first portion",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                1371,
+                504,
+                1398,
+                525
+              ],
+              "endpoint_90dpi": [
+                [
+                  1332,
+                  517
+                ],
+                [
+                  1438,
+                  517
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 17,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.07211779746716085,
+                "source_char_range": [
+                  548,
+                  551
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 15,
+              "detail": "low profile mountable curb and gutter second portion",
+              "literal": "18\"",
+              "label_region_90dpi": [
+                1480,
+                504,
+                1538,
+                525
+              ],
+              "endpoint_90dpi": [
+                [
+                  1438,
+                  517
+                ],
+                [
+                  1596,
+                  517
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 18,
+                "literal": "18\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.5234985994577391,
+                "source_char_range": [
+                  625,
+                  628
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 16,
+              "detail": "low profile mountable curb and gutter depth",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                1654,
+                422,
+                1677,
+                468
+              ],
+              "endpoint_90dpi": [
+                [
+                  1674,
+                  405
+                ],
+                [
+                  1674,
+                  475
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 5,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4103579572625538,
+                "source_char_range": [
+                  727,
+                  729
+                ],
+                "source_occurrence": "3821",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 17,
+              "detail": "low profile mountable curb depth",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                288,
+                719,
+                310,
+                739
+              ],
+              "endpoint_90dpi": [
+                [
+                  258,
+                  695
+                ],
+                [
+                  258,
+                  765
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 1,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.20396796258730682,
+                "source_char_range": [
+                  2314,
+                  2316
+                ],
+                "source_occurrence": "48",
+                "geometry_class": "PAINTED_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 18,
+              "detail": "low profile mountable curb width",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                171,
+                776,
+                199,
+                795
+              ],
+              "endpoint_90dpi": [
+                [
+                  131,
+                  787
+                ],
+                [
+                  236,
+                  787
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 25,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6324624804773415,
+                "source_char_range": [
+                  2790,
+                  2793
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 19,
+              "detail": "keyway left width",
+              "literal": "2\"",
+              "label_region_90dpi": [
+                590,
+                802,
+                615,
+                824
+              ],
+              "endpoint_90dpi": [
+                [
+                  630,
+                  812
+                ],
+                [
+                  648,
+                  812
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 10,
+                "literal": "2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.42379461412520275,
+                "source_char_range": [
+                  2529,
+                  2531
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 20,
+              "detail": "valley gutter depth",
+              "literal": "7\"",
+              "label_region_90dpi": [
+                1291,
+                703,
+                1314,
+                728
+              ],
+              "endpoint_90dpi": [
+                [
+                  1305,
+                  687
+                ],
+                [
+                  1305,
+                  747
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 16,
+                "literal": "7\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 1.0399840369798945,
+                "source_char_range": [
+                  190,
+                  192
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 21,
+              "detail": "valley gutter center depression",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1522,
+                664,
+                1545,
+                683
+              ],
+              "endpoint_90dpi": [
+                [
+                  1513,
+                  673
+                ],
+                [
+                  1513,
+                  695
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 22,
+              "detail": "valley gutter cover horizontal",
+              "literal": "2\"",
+              "label_region_90dpi": [
+                1374,
+                760,
+                1399,
+                782
+              ],
+              "endpoint_90dpi": [
+                [
+                  1337,
+                  769
+                ],
+                [
+                  1355,
+                  769
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 11,
+                "literal": "2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4000120544880607,
+                "source_char_range": [
+                  194,
+                  196
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 23,
+              "detail": "valley gutter left span",
+              "literal": "20\"",
+              "label_region_90dpi": [
+                1413,
+                786,
+                1443,
+                806
+              ],
+              "endpoint_90dpi": [
+                [
+                  1337,
+                  796
+                ],
+                [
+                  1513,
+                  796
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 26,
+                "literal": "20\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6261208703963891,
+                "source_char_range": [
+                  2823,
+                  2826
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 24,
+              "detail": "valley gutter right span",
+              "literal": "20\"",
+              "label_region_90dpi": [
+                1590,
+                785,
+                1620,
+                805
+              ],
+              "endpoint_90dpi": [
+                [
+                  1513,
+                  796
+                ],
+                [
+                  1690,
+                  796
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 28,
+                "literal": "20\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6260560432599744,
+                "source_char_range": [
+                  2833,
+                  2836
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 25,
+              "detail": "valley gutter total span",
+              "literal": "40\"",
+              "label_region_90dpi": [
+                1499,
+                807,
+                1531,
+                827
+              ],
+              "endpoint_90dpi": [
+                [
+                  1337,
+                  817
+                ],
+                [
+                  1690,
+                  817
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 27,
+                "literal": "40\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2884551053063571,
+                "source_char_range": [
+                  2828,
+                  2831
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 26,
+              "detail": "valley gutter cover vertical",
+              "literal": "2\"",
+              "label_region_90dpi": [
+                1701,
+                795,
+                1723,
+                823
+              ],
+              "endpoint_90dpi": [
+                [
+                  1711,
+                  730
+                ],
+                [
+                  1711,
+                  747
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 12,
+                "literal": "2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.39997695935074157,
+                "source_char_range": [
+                  2905,
+                  2907
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 0,
+      "native_curve_marker_groups_verified": 0,
+      "native_curve_source_occurrences_verified": 0,
+      "geometry_paths": 11904,
+      "unscored_emitted_count": 1,
+      "held_count": 3
+    },
+    {
+      "file": "ODOT_RD701.pdf",
+      "operation": {
+        "file": "ODOT_RD701.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 51,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 48
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 48,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.87
+      },
+      "source_manifest_sha256": "0a1c69e97584b05b7f9edbd57ab5105b613c07299d8a932776758c2d7fc87807",
+      "score": {
+        "expected": 10,
+        "correct": 10,
+        "recall_pct": 100.0,
+        "axis_expected": 10,
+        "axis_correct": 10,
+        "axis_recall_pct": 100.0,
+        "emitted_in_regions": 10,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 10,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "asphalt shoulder width",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                373,
+                175,
+                398,
+                189
+              ],
+              "endpoint_90dpi": [
+                [
+                  331,
+                  181
+                ],
+                [
+                  437,
+                  181
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 3,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.32061677719793585,
+                "source_char_range": [
+                  326,
+                  329
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "asphalt drain curb height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                410,
+                267,
+                426,
+                286
+              ],
+              "endpoint_90dpi": [
+                [
+                  418,
+                  252
+                ],
+                [
+                  418,
+                  305
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 4,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3423678656855899,
+                "source_char_range": [
+                  331,
+                  333
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "asphalt drain curb width",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                358,
+                325,
+                377,
+                342
+              ],
+              "endpoint_90dpi": [
+                [
+                  331,
+                  333
+                ],
+                [
+                  402,
+                  333
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 5,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.41231352341694166,
+                "source_char_range": [
+                  335,
+                  337
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "concrete shoulder width",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                943,
+                173,
+                973,
+                190
+              ],
+              "endpoint_90dpi": [
+                [
+                  903,
+                  181
+                ],
+                [
+                  1009,
+                  181
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 2,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3605781506893294,
+                "source_char_range": [
+                  81,
+                  84
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "concrete drain curb height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                983,
+                266,
+                997,
+                288
+              ],
+              "endpoint_90dpi": [
+                [
+                  990,
+                  252
+                ],
+                [
+                  990,
+                  305
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 7,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.34002460501646853,
+                "source_char_range": [
+                  371,
+                  373
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "concrete drain curb width",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                931,
+                324,
+                953,
+                341
+              ],
+              "endpoint_90dpi": [
+                [
+                  903,
+                  333
+                ],
+                [
+                  974,
+                  333
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 6,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4440990053200286,
+                "source_char_range": [
+                  367,
+                  369
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "under guardrail asphalt height",
+              "literal": "4\"",
+              "label_region_90dpi": [
+                371,
+                879,
+                388,
+                897
+              ],
+              "endpoint_90dpi": [
+                [
+                  379,
+                  871
+                ],
+                [
+                  379,
+                  907
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 0,
+                "literal": "4\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.6440472311047122,
+                "source_char_range": [
+                  611,
+                  613
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "under guardrail asphalt width",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                319,
+                913,
+                338,
+                931
+              ],
+              "endpoint_90dpi": [
+                [
+                  293,
+                  923
+                ],
+                [
+                  363,
+                  923
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 8,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.461728865906728,
+                "source_char_range": [
+                  615,
+                  617
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "under guardrail concrete height",
+              "literal": "4\"",
+              "label_region_90dpi": [
+                924,
+                879,
+                941,
+                899
+              ],
+              "endpoint_90dpi": [
+                [
+                  931,
+                  871
+                ],
+                [
+                  931,
+                  907
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 1,
+                "literal": "4\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.7353865681214434,
+                "source_char_range": [
+                  710,
+                  712
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "under guardrail concrete width",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                872,
+                919,
+                890,
+                936
+              ],
+              "endpoint_90dpi": [
+                [
+                  845,
+                  928
+                ],
+                [
+                  916,
+                  928
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 9,
+                "literal": "8\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.25611353104295564,
+                "source_char_range": [
+                  714,
+                  716
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 0,
+      "native_curve_marker_groups_verified": 0,
+      "native_curve_source_occurrences_verified": 0,
+      "geometry_paths": 2147,
+      "unscored_emitted_count": 0,
+      "held_count": 0
+    },
+    {
+      "file": "PBOT_P540.pdf",
+      "operation": {
+        "file": "PBOT_P540.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "613eca715b99e72ff06e21d80b67a0d60bf0a397c624c4824166eff5776f54fa",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 60,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 57
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 57,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: unsupported native annotation content (/Widget)"
+          ],
+          "ocr_holds": [
+            {
+              "page": 1,
+              "reason": "OCR language data not installed: ara"
+            }
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.26
+      },
+      "source_manifest_sha256": "ba07077adfce59c6114dd684a8b947a8d456dcfff6e734ac0bfc279664b9504c",
+      "score": {
+        "expected": 23,
+        "correct": 8,
+        "recall_pct": 34.78260869565217,
+        "axis_expected": 23,
+        "axis_correct": 8,
+        "axis_recall_pct": 34.78260869565217,
+        "emitted_in_regions": 8,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 8,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "standard top width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                364,
+                106,
+                387,
+                125
+              ],
+              "endpoint_90dpi": [
+                [
+                  346,
+                  116
+                ],
+                [
+                  405,
+                  116
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 5,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.06052512289345414,
+                "source_char_range": [
+                  1477,
+                  1479
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "standard full height",
+              "literal": "16\"",
+              "label_region_90dpi": [
+                298,
+                211,
+                328,
+                232
+              ],
+              "endpoint_90dpi": [
+                [
+                  312,
+                  143
+                ],
+                [
+                  312,
+                  300
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "standard exposed height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                454,
+                165,
+                474,
+                183
+              ],
+              "endpoint_90dpi": [
+                [
+                  464,
+                  144
+                ],
+                [
+                  464,
+                  203
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "thickened curb top",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                835,
+                82,
+                854,
+                101
+              ],
+              "endpoint_90dpi": [
+                [
+                  814,
+                  91
+                ],
+                [
+                  873,
+                  91
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 10,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2064675214305793,
+                "source_char_range": [
+                  2004,
+                  2006
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "thickened face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                900,
+                164,
+                919,
+                183
+              ],
+              "endpoint_90dpi": [
+                [
+                  909,
+                  143
+                ],
+                [
+                  909,
+                  201
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "thickened offset",
+              "literal": "2\"",
+              "label_region_90dpi": [
+                1017,
+                175,
+                1040,
+                193
+              ],
+              "endpoint_90dpi": [
+                [
+                  970,
+                  183
+                ],
+                [
+                  990,
+                  183
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 3,
+                "literal": "2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.682326100078388,
+                "source_char_range": [
+                  2013,
+                  2015
+                ],
+                "source_occurrence": null,
+                "geometry_class": "EXTERNAL_ARROW_TAILS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "thickened gutter depth",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                1075,
+                245,
+                1103,
+                266
+              ],
+              "endpoint_90dpi": [
+                [
+                  1088,
+                  200
+                ],
+                [
+                  1088,
+                  318
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "curb and gutter top",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1322,
+                112,
+                1343,
+                131
+              ],
+              "endpoint_90dpi": [
+                [
+                  1303,
+                  120
+                ],
+                [
+                  1361,
+                  120
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 4,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.7298186400728585,
+                "source_char_range": [
+                  1350,
+                  1352
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "curb and gutter exposure",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1387,
+                201,
+                1408,
+                223
+              ],
+              "endpoint_90dpi": [
+                [
+                  1397,
+                  183
+                ],
+                [
+                  1397,
+                  240
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "curb and gutter depth",
+              "literal": "7\"",
+              "label_region_90dpi": [
+                1557,
+                265,
+                1578,
+                284
+              ],
+              "endpoint_90dpi": [
+                [
+                  1568,
+                  240
+                ],
+                [
+                  1568,
+                  310
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 11,
+              "detail": "mountable top width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                368,
+                474,
+                389,
+                492
+              ],
+              "endpoint_90dpi": [
+                [
+                  350,
+                  482
+                ],
+                [
+                  409,
+                  482
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 7,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3739647825772919,
+                "source_char_range": [
+                  1670,
+                  1672
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 12,
+              "detail": "mountable full height",
+              "literal": "16\"",
+              "label_region_90dpi": [
+                305,
+                579,
+                329,
+                599
+              ],
+              "endpoint_90dpi": [
+                [
+                  316,
+                  510
+                ],
+                [
+                  316,
+                  666
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 13,
+              "detail": "mountable exposure",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                459,
+                531,
+                479,
+                550
+              ],
+              "endpoint_90dpi": [
+                [
+                  468,
+                  510
+                ],
+                [
+                  468,
+                  570
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 14,
+              "detail": "low profile upper nose height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                793,
+                564,
+                815,
+                583
+              ],
+              "endpoint_90dpi": [
+                [
+                  803,
+                  545
+                ],
+                [
+                  803,
+                  603
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 15,
+              "detail": "low profile lower nose height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                793,
+                623,
+                815,
+                643
+              ],
+              "endpoint_90dpi": [
+                [
+                  803,
+                  603
+                ],
+                [
+                  803,
+                  662
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 16,
+              "detail": "low profile upper offset",
+              "literal": "4\"",
+              "label_region_90dpi": [
+                1035,
+                554,
+                1055,
+                573
+              ],
+              "endpoint_90dpi": [
+                [
+                  1044,
+                  545
+                ],
+                [
+                  1044,
+                  583
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 17,
+              "detail": "low profile depth",
+              "literal": "8\"",
+              "label_region_90dpi": [
+                973,
+                614,
+                993,
+                632
+              ],
+              "endpoint_90dpi": [
+                [
+                  983,
+                  583
+                ],
+                [
+                  983,
+                  661
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 18,
+              "detail": "low profile lower step",
+              "literal": "2\"",
+              "label_region_90dpi": [
+                824,
+                691,
+                846,
+                709
+              ],
+              "endpoint_90dpi": [
+                [
+                  823,
+                  700
+                ],
+                [
+                  843,
+                  700
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 19,
+              "detail": "low profile lower width",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                888,
+                690,
+                913,
+                710
+              ],
+              "endpoint_90dpi": [
+                [
+                  843,
+                  700
+                ],
+                [
+                  960,
+                  700
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 6,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.519995305110075,
+                "source_char_range": [
+                  1501,
+                  1504
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 20,
+              "detail": "modified left step",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                1280,
+                476,
+                1307,
+                496
+              ],
+              "endpoint_90dpi": [
+                [
+                  1233,
+                  486
+                ],
+                [
+                  1350,
+                  486
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 9,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.46242672751693076,
+                "source_char_range": [
+                  1900,
+                  1903
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 21,
+              "detail": "modified curb top",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1369,
+                477,
+                1392,
+                496
+              ],
+              "endpoint_90dpi": [
+                [
+                  1350,
+                  486
+                ],
+                [
+                  1409,
+                  486
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 8,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4624259025351551,
+                "source_char_range": [
+                  1838,
+                  1840
+                ],
+                "source_occurrence": null,
+                "geometry_class": "GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 22,
+              "detail": "modified exposed height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1435,
+                554,
+                1455,
+                576
+              ],
+              "endpoint_90dpi": [
+                [
+                  1445,
+                  536
+                ],
+                [
+                  1445,
+                  595
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 23,
+              "detail": "modified gutter depth",
+              "literal": "7\"",
+              "label_region_90dpi": [
+                1669,
+                617,
+                1689,
+                637
+              ],
+              "endpoint_90dpi": [
+                [
+                  1678,
+                  592
+                ],
+                [
+                  1678,
+                  662
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 0,
+      "native_curve_marker_groups_verified": 0,
+      "native_curve_source_occurrences_verified": 0,
+      "geometry_paths": 2669,
+      "unscored_emitted_count": 0,
+      "held_count": 3
+    },
+    {
+      "file": "WSDOT_F1012.pdf",
+      "operation": {
+        "file": "WSDOT_F1012.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "809c05ff59bc39d8d5d6d001a11d4d5003728343956bd3bd8a35103ea7e51dba",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 71,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 68
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 68,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": [
+            {
+              "page": 1,
+              "reason": "OCR language data not installed: ara"
+            }
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.56
+      },
+      "source_manifest_sha256": "5c8ae46ee35382dbe154537783e759c30f09996b75f286733cbd1b943b870dc0",
+      "score": {
+        "expected": 26,
+        "correct": 0,
+        "recall_pct": 0.0,
+        "axis_expected": 26,
+        "axis_correct": 0,
+        "axis_recall_pct": 0.0,
+        "emitted_in_regions": 0,
+        "scoped_precision_pct": null,
+        "emitted_all": 0,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "dual curb gutter left height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                132,
+                270,
+                151,
+                299
+              ],
+              "endpoint_90dpi": [
+                [
+                  150,
+                  260
+                ],
+                [
+                  150,
+                  310
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "dual curb left face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                231,
+                184,
+                247,
+                208
+              ],
+              "endpoint_90dpi": [
+                [
+                  249,
+                  174
+                ],
+                [
+                  249,
+                  227
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "dual curb right face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                430,
+                184,
+                446,
+                208
+              ],
+              "endpoint_90dpi": [
+                [
+                  448,
+                  174
+                ],
+                [
+                  448,
+                  227
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "dual curb gutter right height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                530,
+                271,
+                544,
+                299
+              ],
+              "endpoint_90dpi": [
+                [
+                  547,
+                  260
+                ],
+                [
+                  547,
+                  309
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "dual curb left gutter width",
+              "literal": "11 1/2\"",
+              "label_region_90dpi": [
+                211,
+                308,
+                265,
+                322
+              ],
+              "endpoint_90dpi": [
+                [
+                  185,
+                  325
+                ],
+                [
+                  287,
+                  325
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "dual curb right gutter width",
+              "literal": "11 1/2\"",
+              "label_region_90dpi": [
+                434,
+                308,
+                491,
+                322
+              ],
+              "endpoint_90dpi": [
+                [
+                  410,
+                  325
+                ],
+                [
+                  512,
+                  325
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "traffic curb gutter full height",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                791,
+                218,
+                807,
+                247
+              ],
+              "endpoint_90dpi": [
+                [
+                  810,
+                  183
+                ],
+                [
+                  810,
+                  290
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "traffic curb face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                915,
+                188,
+                930,
+                210
+              ],
+              "endpoint_90dpi": [
+                [
+                  932,
+                  174
+                ],
+                [
+                  932,
+                  227
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "traffic curb gutter height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1018,
+                263,
+                1036,
+                291
+              ],
+              "endpoint_90dpi": [
+                [
+                  1040,
+                  252
+                ],
+                [
+                  1040,
+                  308
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "traffic curb gutter width",
+              "literal": "1' - 6\"",
+              "label_region_90dpi": [
+                900,
+                307,
+                953,
+                322
+              ],
+              "endpoint_90dpi": [
+                [
+                  845,
+                  325
+                ],
+                [
+                  1005,
+                  325
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 11,
+              "detail": "depressed curb gutter width",
+              "literal": "1' - 6\"",
+              "label_region_90dpi": [
+                1471,
+                306,
+                1522,
+                322
+              ],
+              "endpoint_90dpi": [
+                [
+                  1413,
+                  325
+                ],
+                [
+                  1573,
+                  325
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 12,
+              "detail": "depressed curb gutter height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1590,
+                264,
+                1604,
+                290
+              ],
+              "endpoint_90dpi": [
+                [
+                  1607,
+                  253
+                ],
+                [
+                  1607,
+                  308
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 13,
+              "detail": "pedestrian curb width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                485,
+                492,
+                509,
+                506
+              ],
+              "endpoint_90dpi": [
+                [
+                  467,
+                  509
+                ],
+                [
+                  520,
+                  509
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 14,
+              "detail": "pedestrian curb full height",
+              "literal": "1' - 0\"",
+              "label_region_90dpi": [
+                414,
+                574,
+                430,
+                613
+              ],
+              "endpoint_90dpi": [
+                [
+                  432,
+                  545
+                ],
+                [
+                  432,
+                  650
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 15,
+              "detail": "pedestrian curb exposed height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                539,
+                548,
+                554,
+                571
+              ],
+              "endpoint_90dpi": [
+                [
+                  556,
+                  534
+                ],
+                [
+                  556,
+                  589
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 16,
+              "detail": "ramp curb width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1055,
+                523,
+                1075,
+                537
+              ],
+              "endpoint_90dpi": [
+                [
+                  1036,
+                  540
+                ],
+                [
+                  1089,
+                  540
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 17,
+              "detail": "ramp curb base height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                983,
+                615,
+                998,
+                634
+              ],
+              "endpoint_90dpi": [
+                [
+                  1001,
+                  597
+                ],
+                [
+                  1001,
+                  650
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 18,
+              "detail": "dual traffic curb full height",
+              "literal": "1' - 4\"",
+              "label_region_90dpi": [
+                225,
+                1036,
+                238,
+                1085
+              ],
+              "endpoint_90dpi": [
+                [
+                  240,
+                  984
+                ],
+                [
+                  240,
+                  1125
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 19,
+              "detail": "dual traffic curb left face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                250,
+                990,
+                266,
+                1012
+              ],
+              "endpoint_90dpi": [
+                [
+                  270,
+                  976
+                ],
+                [
+                  270,
+                  1029
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 20,
+              "detail": "dual traffic curb right face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                432,
+                989,
+                449,
+                1013
+              ],
+              "endpoint_90dpi": [
+                [
+                  452,
+                  976
+                ],
+                [
+                  452,
+                  1029
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 21,
+              "detail": "traffic curb full height",
+              "literal": "1' - 4\"",
+              "label_region_90dpi": [
+                751,
+                1028,
+                765,
+                1076
+              ],
+              "endpoint_90dpi": [
+                [
+                  768,
+                  984
+                ],
+                [
+                  768,
+                  1125
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 22,
+              "detail": "traffic curb face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                870,
+                987,
+                886,
+                1012
+              ],
+              "endpoint_90dpi": [
+                [
+                  890,
+                  976
+                ],
+                [
+                  890,
+                  1029
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 23,
+              "detail": "mountable traffic curb full height",
+              "literal": "1' - 4\"",
+              "label_region_90dpi": [
+                1264,
+                1028,
+                1278,
+                1076
+              ],
+              "endpoint_90dpi": [
+                [
+                  1281,
+                  984
+                ],
+                [
+                  1281,
+                  1125
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 24,
+              "detail": "mountable traffic curb left top span",
+              "literal": "3\"",
+              "label_region_90dpi": [
+                1322,
+                921,
+                1340,
+                935
+              ],
+              "endpoint_90dpi": [
+                [
+                  1316,
+                  937
+                ],
+                [
+                  1343,
+                  937
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 25,
+              "detail": "mountable traffic curb right top span",
+              "literal": "4\"",
+              "label_region_90dpi": [
+                1351,
+                921,
+                1371,
+                935
+              ],
+              "endpoint_90dpi": [
+                [
+                  1343,
+                  937
+                ],
+                [
+                  1380,
+                  937
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 26,
+              "detail": "mountable traffic curb vertical right",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                1425,
+                983,
+                1440,
+                1002
+              ],
+              "endpoint_90dpi": [
+                [
+                  1443,
+                  966
+                ],
+                [
+                  1443,
+                  1020
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 0,
+      "native_curve_marker_groups_verified": 0,
+      "native_curve_source_occurrences_verified": 0,
+      "geometry_paths": 5696,
+      "unscored_emitted_count": 0,
+      "held_count": 43
+    },
+    {
+      "file": "WSDOT_F1016.pdf",
+      "operation": {
+        "file": "WSDOT_F1016.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 146,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 143
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 143,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.87
+      },
+      "source_manifest_sha256": "0e4dcad2ef038a09199662502cbd99b2ce4783ee3fef447ea6d2d470e39e138d",
+      "score": {
+        "expected": 12,
+        "correct": 9,
+        "recall_pct": 75.0,
+        "axis_expected": 12,
+        "axis_correct": 9,
+        "axis_recall_pct": 75.0,
+        "emitted_in_regions": 9,
+        "scoped_precision_pct": 100.0,
+        "emitted_all": 19,
+        "checks": [
+          {
+            "expected": {
+              "id": 1,
+              "detail": "section A width",
+              "literal": "2’ - 10 1/2\"",
+              "label_region_90dpi": [
+                222,
+                454,
+                285,
+                467
+              ],
+              "endpoint_90dpi": [
+                [
+                  92,
+                  469
+                ],
+                [
+                  417,
+                  469
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 4,
+                "literal": "2’ - 10 1/2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.2853926035109874,
+                "source_char_range": [
+                  237,
+                  249
+                ],
+                "source_occurrence": "4653",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 2,
+              "detail": "section A curb width",
+              "literal": "6 1/2\"",
+              "label_region_90dpi": [
+                105,
+                480,
+                140,
+                491
+              ],
+              "endpoint_90dpi": [
+                [
+                  92,
+                  492
+                ],
+                [
+                  153,
+                  492
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 2,
+                "literal": "6 1/2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4266323455126364,
+                "source_char_range": [
+                  216,
+                  222
+                ],
+                "source_occurrence": "4591",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 3,
+              "detail": "section A offset",
+              "literal": "13\"",
+              "label_region_90dpi": [
+                204,
+                480,
+                225,
+                491
+              ],
+              "endpoint_90dpi": [
+                [
+                  153,
+                  492
+                ],
+                [
+                  275,
+                  492
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": [
+              {
+                "row_index": 19,
+                "literal": "13\"",
+                "status": "CONTEXT_HELD",
+                "shaft_error_pt": 0.5435214701641617,
+                "source_char_range": [
+                  771,
+                  774
+                ],
+                "source_occurrence": "10417",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 4,
+              "detail": "section A face width",
+              "literal": "5 1/2\"",
+              "label_region_90dpi": [
+                104,
+                503,
+                139,
+                515
+              ],
+              "endpoint_90dpi": [
+                [
+                  92,
+                  516
+                ],
+                [
+                  145,
+                  516
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 1,
+                "literal": "5 1/2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 1.006790552065587,
+                "source_char_range": [
+                  205,
+                  211
+                ],
+                "source_occurrence": "4590",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 5,
+              "detail": "section A height",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                45,
+                594,
+                57,
+                614
+              ],
+              "endpoint_90dpi": [
+                [
+                  59,
+                  549
+                ],
+                [
+                  59,
+                  662
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 0,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.0335469565354095,
+                "source_char_range": [
+                  224,
+                  227
+                ],
+                "source_occurrence": "4588",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 6,
+              "detail": "section A recess width",
+              "literal": "3\"",
+              "label_region_90dpi": [
+                160,
+                554,
+                178,
+                566
+              ],
+              "endpoint_90dpi": [
+                [
+                  153,
+                  568
+                ],
+                [
+                  181,
+                  568
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 18,
+                "literal": "3\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.44116095232321967,
+                "source_char_range": [
+                  744,
+                  746
+                ],
+                "source_occurrence": "10257",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 7,
+              "detail": "section A frame width",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                388,
+                553,
+                401,
+                566
+              ],
+              "endpoint_90dpi": [
+                [
+                  370,
+                  568
+                ],
+                [
+                  417,
+                  568
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 8,
+              "detail": "section B curb width",
+              "literal": "6 1/2\"",
+              "label_region_90dpi": [
+                730,
+                477,
+                763,
+                490
+              ],
+              "endpoint_90dpi": [
+                [
+                  713,
+                  491
+                ],
+                [
+                  775,
+                  491
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 8,
+                "literal": "6 1/2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3871104551717431,
+                "source_char_range": [
+                  383,
+                  389
+                ],
+                "source_occurrence": "5728",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 9,
+              "detail": "section B face width",
+              "literal": "5 1/2\"",
+              "label_region_90dpi": [
+                725,
+                501,
+                758,
+                514
+              ],
+              "endpoint_90dpi": [
+                [
+                  713,
+                  515
+                ],
+                [
+                  765,
+                  515
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 7,
+                "literal": "5 1/2\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.3427202083654163,
+                "source_char_range": [
+                  372,
+                  378
+                ],
+                "source_occurrence": "5727",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 10,
+              "detail": "section B height",
+              "literal": "12\"",
+              "label_region_90dpi": [
+                666,
+                594,
+                678,
+                614
+              ],
+              "endpoint_90dpi": [
+                [
+                  681,
+                  548
+                ],
+                [
+                  681,
+                  661
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 6,
+                "literal": "12\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 0.4633043048776969,
+                "source_char_range": [
+                  391,
+                  394
+                ],
+                "source_occurrence": "5725",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          },
+          {
+            "expected": {
+              "id": 11,
+              "detail": "section B curb face height",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                794,
+                553,
+                807,
+                576
+              ],
+              "endpoint_90dpi": [
+                [
+                  807,
+                  546
+                ],
+                [
+                  807,
+                  596
+                ]
+              ]
+            },
+            "matched": false,
+            "candidates": []
+          },
+          {
+            "expected": {
+              "id": 12,
+              "detail": "section B gutter thickness",
+              "literal": "6\"",
+              "label_region_90dpi": [
+                986,
+                625,
+                998,
+                649
+              ],
+              "endpoint_90dpi": [
+                [
+                  999,
+                  610
+                ],
+                [
+                  999,
+                  664
+                ]
+              ]
+            },
+            "matched": true,
+            "candidates": [
+              {
+                "row_index": 10,
+                "literal": "6\"",
+                "status": "DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY",
+                "shaft_error_pt": 1.3807366304962307,
+                "source_char_range": [
+                  424,
+                  426
+                ],
+                "source_occurrence": "5998",
+                "geometry_class": "PAINTED_NOTCHED_ARROW_SHAFT"
+              }
+            ]
+          }
+        ],
+        "can_govern_quantity": false
+      },
+      "paired_apostrophe_source_labels": 0,
+      "native_curve_marker_groups_verified": 0,
+      "native_curve_source_occurrences_verified": 0,
+      "geometry_paths": 15865,
+      "unscored_emitted_count": 10,
+      "held_count": 3
+    }
+  ]
+}

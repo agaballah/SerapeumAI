@@ -76,6 +76,114 @@ def _notched_arrow(points):
     return None
 
 
+def _curved_stroke_arrow(group,point):
+    """Four consecutive source cubic paths form an outlined arrow marker.
+
+    Keep every control point and occurrence. A closed, symmetric, narrow
+    curved marker is evidence only; no filled triangle is synthesized.
+    """
+    if len(group)!=4:return None
+    curves=[];style=[];locs=[]
+    for p in group:
+        seq=p["points"];loc=p["source_occurrence"];locs.append(loc)
+        if not p.get("stroke") or p.get("fill_mode") or p.get("local_dash")!=[] or p.get("visibility")=="EXPLICIT_CLIP_REVIEW_REQUIRED" or len(seq)!=4 or [z[1] for z in seq]!=[2,1,1,1]:return None
+        m=p.get("object_matrix_in_pdf_space",[]);width=p.get("local_stroke_width")
+        if len(m)!=6 or type(width) not in (int,float) or width<=0:return None
+        a,b,c,d,_,_=m;u=math.hypot(a,b);v=math.hypot(c,d)
+        if u<=0 or not math.isclose(u,v,rel_tol=1e-5) or abs(a*c+b*d)>1e-5*u*v:return None
+        style.append(width*u);curves.append([point(z) for z in seq])
+    parents=[q.rpartition("/") for q in locs]
+    if len({q[0] for q in parents})!=1 or any(not q[2].isdecimal() for q in parents) or [int(q[2]) for q in parents]!=list(range(int(parents[0][2]),int(parents[0][2])+4)):return None
+    if not all(math.isclose(x,style[0],rel_tol=.01,abs_tol=.001) for x in style):return None
+    close=curves[3];tip=close[0]
+    if any(math.dist(tip,p)>.015 for p in close):return None
+    # Match the two side curves at the directly observed tip and
+    # the cap curve at their opposite ends. Do not snap source geometry.
+    cap=curves[0]
+    legs=[]
+    for c in curves[1:3]:
+        if math.dist(c[0],tip)<=.035:legs.append(c)
+        elif math.dist(c[-1],tip)<=.035:legs.append(list(reversed(c)))
+        else:return None
+    f1,f2=legs[0][-1],legs[1][-1]
+    if math.dist(f1,cap[0])<=.035 and math.dist(f2,cap[-1])<=.035:pass
+    elif math.dist(f1,cap[-1])<=.035 and math.dist(f2,cap[0])<=.035:cap=list(reversed(cap))
+    else:return None
+    mid=[(f1[k]+f2[k])/2 for k in (0,1)]
+    axis=_axis(mid,tip)
+    if axis is None:return None
+    cross=1-axis;length=abs(tip[axis]-mid[axis]);base=abs(f1[cross]-f2[cross])
+    if not 1.5<=length<=12 or not .35<=base<=4 or not 1.8<=length/base<=6 or abs(f1[axis]-f2[axis])>.07 or abs(tip[cross]-mid[cross])>.07:return None
+    direction=1 if tip[axis]>mid[axis] else -1
+    if not .025<=style[0]<=min(.65,.5*base):return None
+    # Side tangents start on the centreline and bow monotonically to
+    # mirrored fins; their longitudinal controls must match on both sides.
+    for leg in legs:
+        t=[direction*(tip[axis]-q[axis]) for q in leg]
+        lateral=[q[cross]-tip[cross] for q in leg];side=1 if lateral[-1]>0 else -1
+        lateral=[side*v for v in lateral]
+        if not 0<t[1]<t[2]<t[3] or abs(t[1]/length-1/3)>.14 or abs(t[2]/length-2/3)>.14:return None
+        if abs(lateral[1])>.12 or not -.05<=lateral[2]<=lateral[3] or not .12*base<=lateral[2]<=.42*base:return None
+    for a,b in zip(legs[0],legs[1]):
+        if abs(a[axis]-b[axis])>.08 or abs(a[cross]+b[cross]-2*tip[cross])>.09:return None
+    cap_in=[direction*(q[axis]-mid[axis]) for q in cap[1:3]]
+    if not all(.05*length<=v<=.25*length for v in cap_in) or abs(cap_in[0]-cap_in[1])>.08:return None
+    if abs(cap[1][cross]+cap[2][cross]-2*mid[cross])>.09:return None
+    if not min(f1[cross],f2[cross])<cap[1][cross]<max(f1[cross],f2[cross]) or not min(f1[cross],f2[cross])<cap[2][cross]<max(f1[cross],f2[cross]):return None
+    return {"tip":tip,"base_midpoint":mid,"vertices":sorted(q for c in curves for q in c),"axis":axis,
+            "direction":direction,"direction_vector":[direction if k==axis else 0 for k in (0,1)],
+            "marker_type":"OBSERVED_CURVED_STROKE_ARROW","source_occurrence":locs[3],"source_occurrences":locs,
+            "source_cubic_paths":[{"source_occurrence":loc,"points":c} for loc,c in zip(locs,curves)],
+            "effective_stroke_width":style[0],"base_midpoint_is_derived":True}
+
+
+def _curved_diagonal_leader_arrow(group,point):
+    """Validate the same curved source marker in a rotated local frame."""
+    if len(group)!=4 or any(len(p.get("points",[]))!=4 for p in group):return None
+    cap=[point(q) for q in group[0]["points"]];tip=point(group[3]["points"][0])
+    mid=[(cap[0][k]+cap[-1][k])/2 for k in (0,1)]
+    if _axis(mid,tip) is not None:return None
+    u=_unit(_sub(tip,mid))
+    if u is None or min(abs(v) for v in u)<.2:return None
+    normal=[-u[1],u[0]]
+    def local(q):
+        d=_sub(point(q),tip);return [_dot(d,u),_dot(d,normal)]
+    local_marker=_curved_stroke_arrow(group,local)
+    if not local_marker:return None
+    curves=[[point(q) for q in p["points"]] for p in group]
+    return {**local_marker,"tip":tip,"base_midpoint":mid,"vertices":sorted(q for c in curves for q in c),
+            "axis":None,"direction":None,"direction_vector":u,
+            "source_cubic_paths":[{"source_occurrence":p["source_occurrence"],"points":c} for p,c in zip(group,curves)]}
+
+
+def _curved_half_arrow(group,point):
+    """A single side curve and directly observed degenerate tip marker."""
+    if len(group)!=2:return None
+    curves=[];locs=[];styles=[]
+    for p in group:
+        locs.append(p["source_occurrence"]);seq=p["points"]
+        if not p.get("stroke") or p.get("fill_mode") or p.get("local_dash")!=[] or p.get("visibility")=="EXPLICIT_CLIP_REVIEW_REQUIRED" or len(seq)!=4 or [z[1] for z in seq]!=[2,1,1,1]:return None
+        m=p.get("object_matrix_in_pdf_space",[]);width=p.get("local_stroke_width")
+        if len(m)!=6 or type(width) not in (int,float) or width<=0:return None
+        a,b,c,d,_,_=m;u=math.hypot(a,b);v=math.hypot(c,d)
+        if u<=0 or not math.isclose(u,v,rel_tol=1e-5) or abs(a*c+b*d)>1e-5*u*v:return None
+        styles.append(width*u);curves.append([point(z) for z in seq])
+    l,r=[q.rpartition("/") for q in locs]
+    if l[0]!=r[0] or not l[2].isdecimal() or not r[2].isdecimal() or int(r[2])!=int(l[2])+1 or not math.isclose(*styles,rel_tol=.01,abs_tol=.001):return None
+    tip=curves[1][0];leg=curves[0]
+    if any(math.dist(tip,q)>.015 for q in curves[1]):return None
+    if math.dist(tip,leg[-1])<=.035:leg=list(reversed(leg))
+    elif math.dist(tip,leg[0])>.035:return None
+    fin=leg[-1];dx,dy=_sub(fin,tip);axis=0 if abs(dx)>abs(dy) else 1;cross=1-axis
+    length=abs(fin[axis]-tip[axis]);half=abs(fin[cross]-tip[cross]);direction=1 if tip[axis]>fin[axis] else -1;side=1 if fin[cross]>tip[cross] else -1
+    if not 1.5<=length<=12 or not .18<=half<=2 or not 1.8<=length/(2*half)<=6 or not .025<=styles[0]<=min(.65,half):return None
+    t=[direction*(tip[axis]-q[axis]) for q in leg];c=[side*(q[cross]-tip[cross]) for q in leg]
+    if not 0<t[1]<t[2]<t[3] or abs(t[1]/length-1/3)>.14 or abs(t[2]/length-2/3)>.14 or abs(c[1])>.12 or not .24*half<=c[2]<=.84*half:return None
+    return {"marker_type":"OBSERVED_CURVED_HALF_ARROW","source_occurrence":locs[1],"source_occurrences":locs,"tip":tip,
+            "axis":axis,"direction":direction,"side":side,"length":length,"half_width":half,"effective_stroke_width":styles[0],
+            "source_cubic_paths":[{"source_occurrence":loc,"points":c} for loc,c in zip(locs,curves)]}
+
+
 def _thin_axis_bar(path,point):
     """A narrow, filled polygon may be the CAD exporter’s painted line.
     Preserve its vertices; its center axis is a review-only geometric candidate.
@@ -152,6 +260,17 @@ def _association_bbox(label,axis):
     return label["bbox"]
 
 
+def _transverse_dimension_label(label,axis):
+    if label.get("kind")!="PRINTED_DIMENSION" or not label.get("unit"):return False
+    glyphs=label.get("source_glyph_boxes",[])
+    if len(glyphs)<2:return False
+    b=label["bbox"];along=b[axis+2]-b[axis];cross=b[3-axis]-b[1-axis]
+    if not along<.8*cross:return False
+    centres=[[(g["bbox"][0]+g["bbox"][2])/2,(g["bbox"][1]+g["bbox"][3])/2] for g in glyphs]
+    d=_unit(_sub(centres[-1],centres[0]))
+    return d is not None and abs(d[1-axis])>=.9 and max(q[axis] for q in centres)-min(q[axis] for q in centres)<=max(2.,along)
+
+
 def discover_dimension_relationships(projected,written):
     base={"schema":"pdfium-dimension-relationship/v1","use":"SOURCE_REVIEW_ONLY","can_govern_quantity":False,"calibration":"UNVERIFIED","visibility":"NOT_CERTIFIED","relationships":[]}
     if projected.get("status")!="PROJECTED_SOURCE_PATHS":return {**base,"status":"HOLD","reason":projected.get("reason","SOURCE_GEOMETRY_UNAVAILABLE")}
@@ -204,6 +323,16 @@ def discover_dimension_relationships(projected,written):
                 row={"source_occurrence":loc,"source_segment":[q[0],s[0]],"points":[a,b],"axis":axis}
                 strokes.append(row);by_axis[(axis,grid((a[1-axis]+b[1-axis])/2))].append(row)
                 if len(strokes)>MAX_STROKES:return {**base,"status":"HOLD","reason":"STROKE_BUDGET"}
+        curved_leader_markers=defaultdict(list)
+        for index in range(len(paths)-3):
+            group=paths[index:index+4]
+            a=_curved_stroke_arrow(group,point)
+            if a:
+                t=a["tip"];arrows[(a["axis"],grid(t[0]),grid(t[1]))].append(a)
+            else:
+                a=_curved_diagonal_leader_arrow(group,point)
+                if a:
+                    t=a["tip"];curved_leader_markers[(grid(t[0]),grid(t[1]))].append(a)
         def arrow_hits(axis,t):
             return [a for i in range(grid(t[0])-1,grid(t[0])+2) for j in range(grid(t[1])-1,grid(t[1])+2)
                     for a in arrows.get((axis,i,j),[]) if math.dist(a["tip"],t)<=TOL]
@@ -246,7 +375,8 @@ def discover_dimension_relationships(projected,written):
                    and a[axis]<l["base_midpoint"][axis]<=b[axis] and a[axis]<=r["base_midpoint"][axis]<b[axis]]
             other=[(l,r) for l,r in opposed if (l,r) not in pairs]
             notched=bool(pairs) and all(l.get("marker_type")==r.get("marker_type")=="OBSERVED_FILLED_NOTCHED_ARROW" for l,r in pairs)
-            if notched:
+            curved=bool(pairs) and all(l.get("marker_type")==r.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW" for l,r in pairs)
+            if notched or curved:
                 key=(axis,tuple(map(tuple,shaft["points"])))
                 if key in reviewed_notched:continue
                 reviewed_notched.add(key)
@@ -267,11 +397,37 @@ def discover_dimension_relationships(projected,written):
             for label in candidates:
                 bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                 along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
-                if along<.8*cross:continue
+                transverse=curved and _transverse_dimension_label(label,axis)
+                if along<.8*cross and not transverse:continue
                 if not a[axis]-2<=c[axis]<=b[axis]+2 or abs(c[axis]-mid)>max(3.,min(12.,span*.2)):continue
                 distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
                 if not .15<=distance<=min(9.,max(3.5,1.4*cross)):continue
                 labels.append(label)
+            # The source may put a transverse label beyond the short
+            # painted interval, over a distinct collinear continuation.
+            # Require the exact original shaft endpoint and source tail.
+            terminal_evidence=[]
+            if not labels and curved and len(geometry_groups)==1:
+                links=defaultdict(list)
+                for end,side in ((a,-1),(b,1)):
+                    for i in range(grid(end[1-axis])-1,grid(end[1-axis])+2):
+                        for tail in by_axis.get((axis,i),[]):
+                            for j in (0,1):
+                                t,u=tail["points"][j],tail["points"][1-j]
+                                if math.dist(t,end)>.05 or not 2<=side*(u[axis]-t[axis])<=30:continue
+                                for label in candidates:
+                                    if not _transverse_dimension_label(label,axis):continue
+                                    bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                                    if not side*(c[axis]-end[axis])>0:continue
+                                    lo,hi=sorted((t[axis],u[axis]))
+                                    if min(hi,bbox[axis+2])-max(lo,bbox[axis])<.25:continue
+                                    distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
+                                    if distance>min(9.,max(3.5,1.4*(bbox[3-axis]-bbox[1-axis]))):continue
+                                    links[tuple(label["source_char_range"])].append({"label":label,"tail":tail})
+                if len(links)==1:
+                    found=next(iter(links.values()))
+                    if len({tuple(map(tuple,v["tail"]["points"])) for v in found})==1:
+                        labels=[found[0]["label"]];terminal_evidence=[v["tail"] for v in found]
             # A dimension can use a separate perpendicular leader from a
             # painted dot on the shaft to its text, rather than a parallel
             # label. Require actual midpoint dot, exact leader and terminal
@@ -305,15 +461,63 @@ def discover_dimension_relationships(projected,written):
                     found=next(iter(links.values()))
                     if len({(tuple(map(tuple,v["leader"]["points"])),tuple(v["dot"]["crossing"])) for v in found})==1:
                         labels=[found[0]["label"]];leader_evidence=[{"leader":v["leader"],"dot":v["dot"]} for v in found]
-            ends=[extensions(axis,a,allow_oblique=notched),extensions(axis,b,allow_oblique=notched)]
+            ends=[extensions(axis,a,allow_oblique=notched or curved),extensions(axis,b,allow_oblique=notched or curved)]
             status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(geometry_groups)==1 and len(labels)==1 and all(ends) else "CONTEXT_HELD"
             if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":
                 status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
             if len(labels)==1 and labels[0].get("kind")=="PRINTED_DIMENSION_CHAIN" and not labels[0].get("printed_arithmetic_consistent"):
                 status="CONTEXT_HELD_CHAIN_CONTRADICTION"
             relationships.append({"shaft":shaft,"arrow_pairs":[list(p) for p in pairs],"other_opposed_pairs":[list(p) for p in other],"distinct_arrow_geometry_pairs":len(geometry_groups),"extension_candidates":ends,
-                                  **({"geometry_class":"PAINTED_NOTCHED_ARROW_SHAFT"} if notched else {}),
-                                  "label_candidates":labels,**({"source_label_leader":leader_evidence} if leader_evidence else {}),"status":status,"can_govern_quantity":False})
+                                  **({"geometry_class":"PAINTED_NOTCHED_ARROW_SHAFT"} if notched else {"geometry_class":"PAINTED_CURVED_ARROW_SHAFT"} if curved else {}),
+                                  "label_candidates":labels,**({"source_label_leader":leader_evidence} if leader_evidence else {}),
+                                  **({"source_label_terminal_tails":terminal_evidence} if terminal_evidence else {}),"status":status,"can_govern_quantity":False})
+        # Some tight chained CAD dimensions use opposed half-arrow
+        # strokes rather than a complete arrowhead. Only qualify a
+        # pair on one actual continuous shaft with both extension lines,
+        # opposite lateral sides, and one explicit terminal label.
+        full_curve_ids={loc for group in arrows.values() for marker in group
+                        if marker.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW" for loc in marker["source_occurrences"]}
+        half_lines=defaultdict(list)
+        for i in range(len(paths)-1):
+            h=_curved_half_arrow(paths[i:i+2],point)
+            if h and not set(h["source_occurrences"])&full_curve_ids:
+                half_lines[(h["axis"],grid(h["tip"][1-h["axis"]]))].append(h)
+        half_groups=defaultdict(list);half_checks=0
+        for shaft in strokes:
+            axis=shaft["axis"];a,b=shaft["points"];p=(a[1-axis]+b[1-axis])/2
+            hs=[h for i in range(grid(p)-1,grid(p)+2) for h in half_lines.get((axis,i),[])
+                if abs(h["tip"][1-axis]-p)<=.08 and a[axis]-.05<=h["tip"][axis]<=b[axis]+.05]
+            if len(hs)>32:continue
+            for l in hs:
+                for r in hs:
+                    half_checks+=1
+                    if half_checks>100000:return {**base,"status":"HOLD","reason":"HALF_ARROW_PAIR_BUDGET"}
+                    x,y=l["tip"],r["tip"];span=y[axis]-x[axis]
+                    if l["direction"]!=-1 or r["direction"]!=1 or l["side"]==r["side"] or not 2<=span<=24:continue
+                    if abs(l["length"]-r["length"])>.10 or abs(l["half_width"]-r["half_width"])>.10 or not math.isclose(l["effective_stroke_width"],r["effective_stroke_width"],rel_tol=.01):continue
+                    ends=[extensions(axis,x),extensions(axis,y)]
+                    if not all(ends):continue
+                    labels=[]
+                    for label in candidates:
+                        if label.get("kind")!="PRINTED_DIMENSION":continue
+                        bbox=_association_bbox(label,axis);w=bbox[axis+2]-bbox[axis];h=bbox[3-axis]-bbox[1-axis]
+                        if w<.8*h or not bbox[1-axis]-.12<=p<=bbox[3-axis]+.12:continue
+                        tol=max(1.,min(4.,h))
+                        if (a[axis]<x[axis]-.05 and 0<=a[axis]-bbox[axis+2]<=tol) or (b[axis]>y[axis]+.05 and 0<=bbox[axis]-b[axis]<=tol):
+                            labels.append(label)
+                    if labels:
+                        key=(tuple(x),tuple(y))
+                        half_groups[key].append({"shaft":shaft,"markers":[l,r],"extension_candidates":ends,"labels":labels})
+        for (x,y),variants in half_groups.items():
+            first=variants[0];labels={tuple(q["source_char_range"]):q for v in variants for q in v["labels"]}
+            groups={tuple(tuple(m["source_occurrences"]) for m in v["markers"]) for v in variants}
+            status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(labels)==len(groups)==1 else "CONTEXT_HELD"
+            if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+            relationships.append({"geometry_class":"STROKED_HALF_ARROW_INTERVAL","shaft":None,"arrow_tip_interval":[list(x),list(y)],
+                "interval_is_painted_shaft":True,"source_painted_shaft":first["shaft"],"source_variants":variants,
+                "arrow_pairs":[v["markers"] for v in variants],"distinct_arrow_geometry_pairs":len(groups),
+                "extension_candidates":first["extension_candidates"],"label_candidates":list(labels.values()),"status":status,"can_govern_quantity":False})
+
         # Diagonal shafts use actual two-dimensional source geometry.
         # Extensions are supported where the source has nonparallel axis
         # strokes crossing each tip; arbitrary diagonal extensions remain held.
@@ -385,7 +589,7 @@ def discover_dimension_relationships(projected,written):
                         a,b=shaft["points"][k],shaft["points"][1-k]
                         if math.dist(a,t)<=.05 and side*(b[axis]-t[axis])>=abs(q["base_midpoint"][axis]-t[axis])-.05:found.append(shaft)
             return found
-        external_groups=defaultdict(list)
+        external_groups=defaultdict(list);curved_leader_checks=0
         for arr in arrow_lines.values():
             for l in arr:
                 if l["direction"]!=1:continue
@@ -404,11 +608,16 @@ def discover_dimension_relationships(projected,written):
                         for label in candidates:
                             bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                             along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
-                            if along<.8*cross:continue
+                            transverse=(l.get("marker_type")==r.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW"
+                                        and _transverse_dimension_label(label,axis))
+                            if along<.8*cross and not transverse:continue
                             perp=(a[1-axis]+b[1-axis])/2
                             distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
                             above_tail=(.15<=distance<=min(9.,max(3.5,1.4*cross)) and
                                 any(x["points"][0][axis]-.05<=c[axis]<=x["points"][1][axis]+.05 for x in left+right))
+                            if transverse:
+                                above_tail=(.15<=distance<=min(9.,max(3.5,1.4*cross)) and
+                                    any(min(x["points"][1][axis],bbox[axis+2])-max(x["points"][0][axis],bbox[axis])>=.25 for x in left+right))
                             # Some CAD exporters stop the external tail at
                             # the edge of an inline number rather than paint
                             # underneath it. Match only the actual far end.
@@ -432,7 +641,9 @@ def discover_dimension_relationships(projected,written):
                                     abs(q["points"][0][1-axis]-perp)<=.12
                                     and min(q["points"][1][axis],b[axis])-max(q["points"][0][axis],a[axis])>.25
                                     for i in range(grid(perp)-1,grid(perp)+2) for q in by_axis.get((axis,i),[]))
-                            if a[axis]<=c[axis]<=b[axis]:
+                            if transverse:
+                                if a[axis]<=c[axis]<=b[axis] or not above_tail:continue
+                            elif a[axis]<=c[axis]<=b[axis]:
                                 if not center_label:continue
                             elif not (above_tail or end_label):continue
                             reach=min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))
@@ -442,9 +653,50 @@ def discover_dimension_relationships(projected,written):
                             if tuple(label["source_char_range"]) in painted_label_spans:
                                 adjacent.append(label)
                             else:labels.append(label)
+                        # A narrow unpainted interval may be named by a
+                        # separate diagonal arrow leader with a terminal elbow.
+                        # Both inward arrows, both actual outward tails and
+                        # both extension lines are already proved above.
+                        leader_links=[]
+                        if not labels and not adjacent and l.get("marker_type")==r.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW" and span<=12:
+                            mid=[(a[k]+b[k])/2 for k in (0,1)]
+                            markers=[m for i in range(grid(mid[0])-1,grid(mid[0])+2)
+                                     for j in range(grid(mid[1])-1,grid(mid[1])+2)
+                                     for m in curved_leader_markers.get((i,j),[]) if math.dist(m["tip"],mid)<=.6]
+                            linked=defaultdict(list)
+                            for m in markers:
+                                tip=m["tip"];v=m["direction_vector"]
+                                for lead in diagonal_strokes:
+                                    curved_leader_checks+=1
+                                    if curved_leader_checks>500000:return {**base,"status":"HOLD","reason":"CURVED_LEADER_SCAN_BUDGET"}
+                                    for j in (0,1):
+                                        t,e=lead["points"][j],lead["points"][1-j]
+                                        if math.dist(t,tip)>.05 or not 3<=math.dist(t,e)<=40:continue
+                                        u=_unit(_sub(e,t))
+                                        if u is None or _dot(u,v)>-.97:continue
+                                        for la in (0,1):
+                                            for i in range(grid(e[1-la])-1,grid(e[1-la])+2):
+                                                for tail in by_axis.get((la,i),[]):
+                                                    for k in (0,1):
+                                                        q,z=tail["points"][k],tail["points"][1-k]
+                                                        if math.dist(e,q)>.05 or not 2<=math.dist(q,z)<=30:continue
+                                                        direction=1 if z[la]>q[la] else -1
+                                                        for label in candidates:
+                                                            if label.get("kind")!="PRINTED_DIMENSION":continue
+                                                            bbox=_association_bbox(label,la);width=bbox[la+2]-bbox[la];height=bbox[3-la]-bbox[1-la]
+                                                            if width<.8*height or not bbox[1-la]-.12<=z[1-la]<=bbox[3-la]+.12:continue
+                                                            near=bbox[la] if direction==1 else bbox[la+2]
+                                                            if not .1<=direction*(near-z[la])<=max(5.,min(8.,1.5*height)):continue
+                                                            if tuple(label["source_char_range"]) in painted_label_spans:continue
+                                                            linked[tuple(label["source_char_range"])].append({"label":label,"marker":m,"diagonal_leader":lead,"terminal_tail":tail})
+                            if len(linked)==1:
+                                values=next(iter(linked.values()))
+                                shapes={(tuple(v["marker"]["source_occurrences"]),tuple(map(tuple,v["diagonal_leader"]["points"])),tuple(map(tuple,v["terminal_tail"]["points"]))) for v in values}
+                                if len(shapes)==1:
+                                    labels=[values[0]["label"]];leader_links=[{k:v for k,v in q.items() if k!="label"} for q in values]
                         if not labels and not adjacent:continue
                         key=(tuple(a),tuple(b),tuple(tuple(x) for x in l["vertices"]),tuple(tuple(x) for x in r["vertices"]))
-                        external_groups[key].append({"arrows":[l,r],"tails":[left,right],"ends":ends,"labels":labels,"adjacent_painted_labels":adjacent})
+                        external_groups[key].append({"arrows":[l,r],"tails":[left,right],"ends":ends,"labels":labels,"adjacent_painted_labels":adjacent,"source_interval_leader":leader_links})
         for key,variants in external_groups.items():
             first=variants[0];a,b=key[:2];labels=first["labels"]
             if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
@@ -455,7 +707,8 @@ def discover_dimension_relationships(projected,written):
                 "arrow_tip_interval":[list(a),list(b)],"interval_is_painted_shaft":False,
                 "arrow_pairs":[v["arrows"] for v in variants],"other_opposed_pairs":[],"distinct_arrow_geometry_pairs":1,
                 "tail_stroke_candidates":first["tails"],"extension_candidates":first["ends"],
-                "label_candidates":labels,"adjacent_painted_label_candidates":first["adjacent_painted_labels"],"status":status,"can_govern_quantity":False})
+                "label_candidates":labels,"adjacent_painted_label_candidates":first["adjacent_painted_labels"],
+                **({"source_interval_leader":first["source_interval_leader"]} if first["source_interval_leader"] else {}),"status":status,"can_govern_quantity":False})
         # Architectural sheets may use oblique ticks instead of filled
         # arrows, and narrow filled polygons in place of actual line strokes.
         # Require two observed crossing ticks AND perpendicular extension
@@ -644,7 +897,8 @@ def discover_dimension_relationships(projected,written):
                 bbox=_association_bbox(label,axis)
                 v=1-axis;along=(bbox[axis]+bbox[axis+2])/2
                 width=bbox[axis+2]-bbox[axis];height=bbox[v+2]-bbox[v]
-                if width<.8*height or not (width>0 and height>0):continue
+                transverse=_transverse_dimension_label(label,axis)
+                if (width<.8*height and not transverse) or not (width>0 and height>0):continue
                 margin=max(2.,min(8.,1.5*height))
                 left=[];right=[];local=[]
                 for i in range(grid(bbox[v]-.25),grid(bbox[v+2]+.25)+1):
@@ -676,7 +930,8 @@ def discover_dimension_relationships(projected,written):
                         if any(abs(q["points"][0][v]-a[v])<=.12 and min(q["points"][1][axis],c[axis])-max(q["points"][0][axis],b[axis])>.25 for q in local):continue
                         ends=[extensions(axis,a),extensions(axis,d)]
                         if not all(ends):continue
-                        combos=[(x,y) for x in lh for y in rh if x["source_occurrence"]!=y["source_occurrence"]]
+                        combos=[(x,y) for x in lh for y in rh if x["source_occurrence"]!=y["source_occurrence"] and
+                                (not transverse or x.get("marker_type")==y.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW")]
                         if not combos:continue
                         key=tuple(tuple(p) for p in (a,b,c,d))
                         paired[key].append((l,r,combos,ends))
@@ -687,7 +942,8 @@ def discover_dimension_relationships(projected,written):
                     status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(paired)==1 and len(groups)==1 else "CONTEXT_HELD"
                     if label.get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
                     if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
-                    relationships.append({"geometry_class":"GAPPED_NATIVE_SHAFT_FILLED_ARROWS","shaft":None,
+                    curved=all(x.get("marker_type")==y.get("marker_type")=="OBSERVED_CURVED_STROKE_ARROW" for x,y in combos)
+                    relationships.append({"geometry_class":"GAPPED_NATIVE_SHAFT_CURVED_ARROWS" if curved else "GAPPED_NATIVE_SHAFT_FILLED_ARROWS","shaft":None,
                         "arrow_tip_interval":[list(a),list(d)],"interval_is_painted_shaft":False,
                         "source_painted_shaft_parts":[l,r],"unpainted_gap":[list(b),list(c)],
                         "arrow_pairs":[list(q) for q in combos],"distinct_arrow_geometry_pairs":len(groups),
@@ -696,11 +952,11 @@ def discover_dimension_relationships(projected,written):
                         "status":status,"can_govern_quantity":False})
         gap_labels=defaultdict(set)
         for r in relationships:
-            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS"):
+            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS","GAPPED_NATIVE_SHAFT_CURVED_ARROWS"):
                 key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
                 gap_labels[key].add(tuple(r["label_candidates"][0]["source_char_range"]))
         for r in relationships:
-            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS"):
+            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS","GAPPED_NATIVE_SHAFT_CURVED_ARROWS"):
                 key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
                 if len(gap_labels[key])>1:r["status"]="CONTEXT_HELD_AMBIGUOUS_LABEL"
         counts=defaultdict(int)
