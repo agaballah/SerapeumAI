@@ -261,6 +261,63 @@ class MPXJWrapper(BaseExtractor):
                             "mpp_cached_observations_archive_relpath":cached_rel})
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError) as exc:
                         result.metadata["coverage_holds"].append("MPXJ cache observations unavailable: "+str(exc)[:200])
+                result.metadata["mpp_native_fixed_status"]="UNAVAILABLE"
+                if result.metadata["mpp_cached_observations_status"]=="REVIEW_ONLY":
+                    try:
+                        native=receipt.get("native_fixed")
+                        if native is None:
+                            raise ValueError(receipt.get("native_fixed_hold","Installed helper did not capture native fixed fields"))
+                        if native.get("status")!="MPP_NATIVE_FIXED_SOURCE_REVIEW_ONLY":
+                            raise ValueError("Invalid native fixed receipt status")
+                        rows=native["tasks"]
+                        if not isinstance(rows,list) or len(result.records)+len(rows)>MAX_RECORDS:
+                            raise ValueError("Native fixed field record budget")
+                        native_uids=[row["uid"] for row in rows]
+                        if len(native_uids)!=len(set(native_uids)) or not set(native_uids)<=set(uids):
+                            raise ValueError("Native field task identities mismatch")
+                        held=native["held_uids"]
+                        if not isinstance(held,list) or set(held)&set(native_uids) or set(held)|set(native_uids)!=set(uids):
+                            raise ValueError("Native field task hold accounting mismatch")
+                        hashes=("props_sha256","fixed_meta_sha256","fixed_data_sha256","field_map_sha256")
+                        if any(not isinstance(native.get(k),str) or len(native[k])!=64 or any(c not in "0123456789abcdef" for c in native[k]) for k in hashes):
+                            raise ValueError("Invalid native fixed stream digest")
+                        expected_fields={"free_slack":21,"start_slack":438,"finish_slack":439,"total_slack":22,
+                                         "scheduled_duration":29,"actual_duration_units_code":181,"duration_units_code":152}
+                        for row in rows:
+                            if set(row["fields"])!=set(expected_fields):
+                                raise ValueError("Native fixed field names mismatch")
+                            for name,ob in {**row["fields"],"native_uid":row["native_uid"],"native_id":row["native_id"]}.items():
+                                if ob is None:
+                                    if name in ("native_uid","native_id"):raise ValueError("Missing native identity evidence")
+                                    continue
+                                width=2 if name.endswith("_code") else 4
+                                field_id={"native_uid":86,"native_id":23}.get(name,expected_fields.get(name))
+                                if ob["stream"]!=native["project_storage"]+"/TBkndTask/FixedData" or ob["size_bytes"]!=width:
+                                    raise ValueError("Native field stream or size mismatch")
+                                b=bytes.fromhex(ob["bytes_hex"])
+                                m=ob["field_map"]
+                                mb=bytes.fromhex(m["map_record_hex"])
+                                if len(b)!=width or len(mb)!=28 or m["field_id"]!=188743680+field_id or m["block"]!=0 or m["size_bytes"]!=width or int.from_bytes(mb[12:16],"little")!=m["field_id"] or int.from_bytes(mb[4:6],"little")!=m["data_offset"] or int.from_bytes(mb[22:24],"little")!=width:
+                                    raise ValueError("Native field map identity mismatch")
+                                if ob["value"]!=int.from_bytes(b,"little",signed=width==4) or ob["offset"]!=row["fixed_data_start"]+m["data_offset"] or not row["fixed_data_start"]<=ob["offset"]<=row["fixed_data_end"]-width:
+                                    raise ValueError("Native fixed value or offset mismatch")
+                            if str(row["native_uid"]["value"])!=row["uid"] or row["native_id"]["value"]!=row["id"]:
+                                raise ValueError("Native UID/ID value mismatch")
+                        summary={k:v for k,v in native.items() if k!="tasks"}
+                        offset=len(result.records)
+                        for i,row in enumerate(rows):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_fixed_field",
+                                "source_uid":row["uid"],"source_kind":"MPP_NATIVE_FIXED",
+                                "raw":{"status":native["status"],"cache_sha256":cached_sha,
+                                       **{k:native[k] for k in hashes}, "field_map_props_offset":native["field_map_props_offset"],
+                                       "total_slack_map_status":native["total_slack_map_status"],**row}}})
+                        result.metadata.update({"mpp_native_fixed_status":"REVIEW_ONLY","mpp_native_fixed_count":len(rows),
+                                                "mpp_native_fixed_summary":summary})
+                        if native["total_slack_map_status"]=="NOT_DECLARED_IN_CAPTURED_TASK_MAPS":
+                            result.metadata["coverage_holds"].append("Total slack is not declared in captured native task maps; converted or calculated totals are not native evidence.")
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
+                        result.metadata["coverage_holds"].append("Native fixed field evidence unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result

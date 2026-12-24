@@ -301,3 +301,29 @@ def test_windows_mpp_isolation_failure_preserves_source_no_unrestricted_fallback
     assert result.metadata["mpp_reader_pending"] and not result.records
     assert "no unrestricted fallback" in result.metadata["coverage_holds"][0]
     assert source.read_bytes()==b"MPP source"
+
+
+@pytest.mark.skipif(not os.environ.get("SERAPEUM_MPP_FIXTURES"),reason="Pinned native MPP fixed field qualification")
+def test_mpp_native_fixed_fields_source_and_unknown_total(tmp_path):
+    fixtures=Path(os.environ["SERAPEUM_MPP_FIXTURES"])
+    path=tmp_path/"task-durations.mpp"
+    import shutil
+    shutil.copy2(fixtures/"task-durations.mpp",path)
+    db=run_ingest(tmp_path,[path])
+    try:
+        info=json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs ORDER BY rowid DESC LIMIT 1").fetchone()[0])
+        assert info["mpp_native_fixed_status"]=="REVIEW_ONLY"
+        assert info["mpp_native_fixed_summary"]["total_slack_map_status"]=="NOT_DECLARED_IN_CAPTURED_TASK_MAPS"
+        rows=query_msproject(db,record_kind="mpp_native_fixed_field",limit=200)
+        assert len(rows)==111
+        for raw in rows:
+            row=json.loads(raw["raw_json"])
+            assert row["fields"]["total_slack"] is None
+            assert row["fields"]["free_slack"]["value"]==0
+            assert row["fields"]["actual_duration_units_code"]["value"]==53
+            assert row["fields"]["actual_duration_units_code"]["bytes_hex"]=="3500"
+            assert row["native_uid"]["value"]==int(row["uid"])
+        review=schedule_inspector(db,rows[0]["file_version_id"])
+        assert "NOT_DECLARED_IN_CAPTURED_TASK_MAPS" in review["consolidated_review"]
+        assert "mpp_native_fixed_field" in review["raw_deterministic_extraction"]
+    finally:db.close_all_connections()
