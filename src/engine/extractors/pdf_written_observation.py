@@ -326,6 +326,20 @@ def read_pdfium_written_page(archive, digest, page_no):
                         conditional_observations.append({"literal":match[0],"bbox":box,"source_char_range":[match.start(),match.end()],
                            "kind":"PRINTED_VARIABLE_DIMENSION_EXPRESSION","variable":match["variable"],"operator":match["operator"],
                            "printed_offset":match["offset"],"source_glyph_boxes":native_glyphs(match.start(),match.end()),"can_govern_quantity":False})
+                # A native alternative is one conditional observation,
+                # not two interchangeable exact engineering dimensions. Only
+                # a single source line containing both explicit operands qualifies.
+                explicit_operand=rf"(?:{_INCH}[ \t]*[\"″“”]|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*['′’‘]|{_INT}(?:\.[0-9]{{1,4}})?[ \t]*(?:mm|cm|m))"
+                alternative=re.compile(rf"(?<![\w.])(?:var(?:iable)?\.?[ \t]+)?(?P<first>{explicit_operand})[ \t]+or[ \t]+(?P<second>{explicit_operand})(?![\w.])",re.I)
+                for match in alternative.finditer(chars):
+                    if any(a<match.end() and b>match.start() for a,b in occupied):continue
+                    box=bounds(match)
+                    if box:
+                        occupied.append(match.span())
+                        conditional_observations.append({"literal":match[0],"bbox":box,"source_char_range":[match.start(),match.end()],
+                           "kind":"PRINTED_VARIABLE_DIMENSION_EXPRESSION","operator":"or",
+                           "alternatives":[{"literal":match[g],"source_char_range":list(match.span(g))} for g in ("first","second")],
+                           "source_glyph_boxes":native_glyphs(match.start(),match.end()),"can_govern_quantity":False})
                 for match in DIMENSION_CHAIN.finditer(chars):
                     if any(a<match.end() and b>match.start() for a,b in occupied):continue
                     # Retain count, spacing and total as actually written;

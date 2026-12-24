@@ -1097,14 +1097,15 @@
       },
       "acceptance_ev248": {
         "required_information": "Native text with glyph position, page/view/scale labels, vector path/coordinates, visible dimension labels and geometric links, annotations/forms; scanned OCR and embedded 3D separate",
-        "qualified_scope": "67,901/67,901 original vector occurrences on 16 sheets; 54/54 widgets; 122/122 selected written dimension/geometry links across eight pages (scoped recall/precision, not all emitted candidate precision). EV245 19 actual ToUnicode numerical glyph conflicts held; raw native text preserved, not facts. Scanned PDF primary 0/13 true numeric fields; source-only candidate 12/13, separate genuine low-resolution scan primary 0/14 and candidate 5/14. No measurement authority. EV249 untouched ODOT MicroStation curb sheet: 4/26 finite numeric shaft relationships (15.38% recall, 4/4 in declared regions precision; two other outputs conditional, three held; no whole-page precision). Actual source mount, exact archive and independent restore. Generalization fails despite prior 122/122 scoped.",
-        "remaining": "Native gapped arrowhead shafts (not oblique tick marks), conditional variable alternatives and gap-aware labels are demonstrated defects; OPEN: whole-page dimension precision and non-axis annotations, mixed/native glyph conflicts and source-scale/view calibration; raster OCR separate. PRC source evidence bounded; distribution separately held.",
+        "qualified_scope": "67,901/67,901 original vector occurrences on 16 sheets; 54/54 widgets; 122/122 selected written dimension/geometry links across eight pages (scoped recall/precision, not all emitted candidate precision). EV245 19 actual ToUnicode numerical glyph conflicts held; raw native text preserved, not facts. Scanned PDF primary 0/13 true numeric fields; source-only candidate 12/13, separate genuine low-resolution scan primary 0/14 and candidate 5/14. No measurement authority. EV249 untouched ODOT MicroStation curb sheet: 4/26 finite numeric shaft relationships (15.38% recall, 4/4 in declared regions precision; two other outputs conditional, three held; no whole-page precision). Actual source mount, exact archive and independent restore. Generalization fails despite prior 122/122 scoped. EV250 general gapped filled-arrow and explicit inline external-tail lane: RD700 mounted/restore 21/26 (80.77%) vs4/26; RD701 untouched same-publisher 8/10 (80%), all 29 matched declared-region emissions correct. Prior eight pages exact sources direct 122/122 retained. WSDOT separate older producer outlined visual drawing 0/26 native relations; local OCR lang ara unavailable so no OCR score.",
+        "remaining": "General drawing relationship threshold remains OPEN: residual qualified/displaced/partial labels, both under-guardrail heights, outlined text bridge to visual/OCR evidence. No model changes. Native gapped arrowhead shafts (not oblique tick marks), conditional variable alternatives and gap-aware labels are demonstrated defects; OPEN: whole-page dimension precision and non-axis annotations, mixed/native glyph conflicts and source-scale/view calibration; raster OCR separate. PRC source evidence bounded; distribution separately held.",
         "existing_evidence": [
           "PUBLIC_CORPUS_PDF_FIRST_CHECKS.json",
           "GENERAL_PDF_DIMENSION_RELATIONSHIPS_EV241_RESULT.json",
           "GENERAL_PDF_FONT_MAPPING_OCR_EV245_RESULT.json",
           "GENERAL_OCR_NUMERIC_GLYPH_EV246_RESULT.json",
-          "GENERAL_PDF_ODOT_RD700_EV249_RESULT.json"
+          "GENERAL_PDF_ODOT_RD700_EV249_RESULT.json",
+          "GENERAL_PDF_GAPPED_ARROW_EV250_RESULT.json"
         ],
         "general_pass": false
       }
@@ -1933,7 +1934,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "Work against the remaining entries in acceptance_ev248; freeze independent final acceptance corpus before running, not after seeing outputs. Prioritize genuine required-field failures over repeatedly proving source retention.",
+    "next": "New-corpus qualification across all 31 routes, not just PDF. Freeze sources and independent required-field oracles by family before extraction, report coverage and separately recall/precision for each. Existing and EV-specific inputs retain regression role. Then prioritize real failures without fixture tailoring.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -2037,6 +2038,11 @@
       "receipt": "GENERAL_PDF_ODOT_RD700_EV249_RESULT.json",
       "result": "4/26 (15.38%) recall, 4/4 precision within frozen label regions, two out-of-scope conditional scalar candidates, three held. 22 missing in frozen scope. No general acceptance.",
       "next": "Correct actual general interrupted-shaft convention and variable/alternative labels; development on ODOT frozen baseline, then fresh unseen source tests, preserve prior regression."
+    },
+    "ev250_general_gap_correction": {
+      "receipt": "GENERAL_PDF_GAPPED_ARROW_EV250_RESULT.json",
+      "result": "RD700 21/26 recall 80.77%, 21/21 scoped precision, one unscored output, five held; fresh RD701 8/10 recall, 8/8 precision; WSDOT 0/26 native (OCR local language hold), prior 122/122 direct, 18 focused tests no skips.",
+      "next": "User asked whether all 31 extractors are being retested against a new corpus; explicitly yes as next work: assemble new independent source/ground-truth manifest for all 31, freeze before grouped runs, measure first then prioritize highest-impact actual defects. No further isolated PDF-only work before broader baseline is advanced."
     }
   }
 }

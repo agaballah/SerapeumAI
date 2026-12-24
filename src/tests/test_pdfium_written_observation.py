@@ -112,3 +112,20 @@ def test_printed_chain_preserves_operands_and_conditional_not_scalar(tmp_path):
     assert a["literal"]=="D + 225 min." and not a["can_govern_quantity"]
     with pytest.raises(Hold,match="inconsistent"):
         select_written_text(data,center(data["candidates"][1]))
+
+
+def test_native_alternative_dimensions_are_not_scalar_values(tmp_path):
+    from reportlab.pdfgen import canvas
+    from src.engine.extractors.pdf_written_observation import read_pdfium_written_page
+    from hashlib import sha256
+    p=tmp_path/"alternatives.pdf"
+    c=canvas.Canvas(str(p),pagesize=(300,300))
+    c.drawString(30,250,'Var. 24" or 30"')
+    c.drawString(30,225,'150 mm or 200 mm')
+    c.drawString(30,200,'9"')
+    c.save()
+    d=read_pdfium_written_page(p,sha256(p.read_bytes()).hexdigest(),1)
+    assert [a["literal"] for a in d["candidates"]]==['9"']
+    rows=d["conditional_dimension_observations"]
+    assert [[a["literal"] for a in x["alternatives"]] for x in rows]==[['24"','30"'],['150 mm','200 mm']]
+    assert all(not x["can_govern_quantity"] for x in rows)

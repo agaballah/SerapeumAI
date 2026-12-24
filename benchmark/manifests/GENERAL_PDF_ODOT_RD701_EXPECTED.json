@@ -1,0 +1,223 @@
+{
+  "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.pdf",
+  "source_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+  "publisher": "ODOT same publisher different drawing RD701",
+  "page": 1,
+  "rotation": 0,
+  "display_to_pdf_points": 0.68,
+  "independent_render_sha256": "b32bad79e7e4188b5d2e03f8dc8ac0e92c5b3bccd03b6bb51e06e5fb221c5aea",
+  "independent_poppler_bbox_sha256": "3a96078919e83cec6eaf313082c9d5867f045cf5ce7cfcd650a63438ce120464",
+  "scope": "Frozen ten explicit finite shaft labels across all four details; radius, slope, and leader notes outside scope. Same authoring family, separate original sheet, no final independent publisher acceptance.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "asphalt shoulder width",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        373,
+        175,
+        398,
+        189
+      ],
+      "endpoint_90dpi": [
+        [
+          331,
+          181
+        ],
+        [
+          437,
+          181
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "asphalt drain curb height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        410,
+        267,
+        426,
+        286
+      ],
+      "endpoint_90dpi": [
+        [
+          418,
+          252
+        ],
+        [
+          418,
+          305
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "asphalt drain curb width",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        358,
+        325,
+        377,
+        342
+      ],
+      "endpoint_90dpi": [
+        [
+          331,
+          333
+        ],
+        [
+          402,
+          333
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "concrete shoulder width",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        943,
+        173,
+        973,
+        190
+      ],
+      "endpoint_90dpi": [
+        [
+          903,
+          181
+        ],
+        [
+          1009,
+          181
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "concrete drain curb height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        983,
+        266,
+        997,
+        288
+      ],
+      "endpoint_90dpi": [
+        [
+          990,
+          252
+        ],
+        [
+          990,
+          305
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "concrete drain curb width",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        931,
+        324,
+        953,
+        341
+      ],
+      "endpoint_90dpi": [
+        [
+          903,
+          333
+        ],
+        [
+          974,
+          333
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "under guardrail asphalt height",
+      "literal": "4\"",
+      "label_region_90dpi": [
+        371,
+        879,
+        388,
+        897
+      ],
+      "endpoint_90dpi": [
+        [
+          379,
+          871
+        ],
+        [
+          379,
+          907
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "under guardrail asphalt width",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        319,
+        913,
+        338,
+        931
+      ],
+      "endpoint_90dpi": [
+        [
+          293,
+          923
+        ],
+        [
+          363,
+          923
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "under guardrail concrete height",
+      "literal": "4\"",
+      "label_region_90dpi": [
+        924,
+        879,
+        941,
+        899
+      ],
+      "endpoint_90dpi": [
+        [
+          931,
+          871
+        ],
+        [
+          931,
+          907
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "under guardrail concrete width",
+      "literal": "8\"",
+      "label_region_90dpi": [
+        872,
+        919,
+        890,
+        936
+      ],
+      "endpoint_90dpi": [
+        [
+          845,
+          928
+        ],
+        [
+          916,
+          928
+        ]
+      ]
+    }
+  ]
+}

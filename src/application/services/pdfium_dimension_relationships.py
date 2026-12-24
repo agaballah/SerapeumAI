@@ -315,8 +315,17 @@ def discover_dimension_relationships(projected,written):
                             along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
                             if along<.8*cross:continue
                             perp=(a[1-axis]+b[1-axis])/2
-                            if not .15<=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)<=min(9.,max(3.5,1.4*cross)):continue
-                            if not any(x["points"][0][axis]-.05<=c[axis]<=x["points"][1][axis]+.05 for x in left+right):continue
+                            distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
+                            above_tail=(.15<=distance<=min(9.,max(3.5,1.4*cross)) and
+                                any(x["points"][0][axis]-.05<=c[axis]<=x["points"][1][axis]+.05 for x in left+right))
+                            # Some CAD exporters stop the external tail at
+                            # the edge of an inline number rather than paint
+                            # underneath it. Match only the actual far end.
+                            tol=max(1.,min(4.,cross))
+                            end_label=(label.get("kind") in ("PRINTED_DIMENSION","PRINTED_VARIABLE_DIMENSION_EXPRESSION") and bbox[1-axis]-.12<=perp<=bbox[3-axis]+.12 and (
+                                any(abs(bbox[axis+2]-x["points"][0][axis])<=tol and c[axis]<x["points"][0][axis] for x in left) or
+                                any(abs(bbox[axis]-x["points"][1][axis])<=tol and c[axis]>x["points"][1][axis] for x in right)))
+                            if not (above_tail or end_label):continue
                             if a[axis]<=c[axis]<=b[axis]:continue
                             if min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))>25:continue
                             if tuple(label["source_char_range"]) in painted_label_spans:
@@ -513,13 +522,74 @@ def discover_dimension_relationships(projected,written):
                         "unpainted_gap":[list(b),list(c)],"tick_crossings":[lt,rt],"extension_candidates":ends,
                         "source_variants":[{"parts":[x,y],"ticks":[u,v],"extension_candidates":e} for x,y,u,v,e in variants],
                         "arrow_pairs":[],"other_opposed_pairs":[],"label_candidates":[label],"status":status,"can_govern_quantity":False})
+        # CAD print drivers also interrupt an ordinary filled-arrow shaft
+        # under its label. Pair exact outward-tip strokes, not a generated
+        # line, and require one spatially contained written label and the
+        # independent extensions. Adjacent chain arrows are not interchangeable.
+        filled_gap_scan_checks=0
+        for label in candidates:
+            if label.get("kind") not in ("PRINTED_DIMENSION","PRINTED_VARIABLE_DIMENSION_EXPRESSION"):continue
+            bbox=label["bbox"]
+            for axis in (0,1):
+                v=1-axis;along=(bbox[axis]+bbox[axis+2])/2
+                width=bbox[axis+2]-bbox[axis];height=bbox[v+2]-bbox[v]
+                if width<.8*height or not (width>0 and height>0):continue
+                margin=max(2.,min(8.,1.5*height))
+                left=[];right=[];local=[]
+                for i in range(grid(bbox[v]-.25),grid(bbox[v+2]+.25)+1):
+                    for row in by_axis.get((axis,i),[]):
+                        filled_gap_scan_checks+=1
+                        if filled_gap_scan_checks>2_000_000:return {**base,"status":"HOLD","reason":"FILLED_GAP_SCAN_BUDGET"}
+                        if row["source_occurrence"] not in solid_occurrences:continue
+                        a,b=row["points"];cross=(a[v]+b[v])/2
+                        if not bbox[v]-.25<=cross<=bbox[v+2]+.25:continue
+                        local.append(row)
+                        if bbox[axis]-margin<=b[axis]<=bbox[axis]+margin and a[axis]<along:
+                            hits=[q for q in arrow_hits(axis,a) if q["direction"]==-1 and a[axis]<q["base_midpoint"][axis]<=b[axis]]
+                            if hits:left.append((row,hits))
+                        if bbox[axis+2]-margin<=a[axis]<=bbox[axis+2]+margin and b[axis]>along:
+                            hits=[q for q in arrow_hits(axis,b) if q["direction"]==1 and a[axis]<=q["base_midpoint"][axis]<b[axis]]
+                            if hits:right.append((row,hits))
+                paired=defaultdict(list)
+                for l,lh in left:
+                    a,b=l["points"]
+                    for r,rh in right:
+                        gapped_pair_checks+=1
+                        if gapped_pair_checks>100000:return {**base,"status":"HOLD","reason":"GAPPED_PAIR_BUDGET"}
+                        c,d=r["points"]
+                        if l==r or not b[axis]<along<c[axis] or abs(a[v]-b[v])>.12 or abs(c[v]-d[v])>.12 or abs(a[v]-c[v])>.12:continue
+                        gap=c[axis]-b[axis]
+                        if gap<.5*width or gap>width+2*margin or abs((b[axis]+c[axis])/2-along)>margin:continue
+                        # Never infer a gap across actually observed ink or
+                        # another dimension junction inside the label interval.
+                        if any(abs(q["points"][0][v]-a[v])<=.12 and min(q["points"][1][axis],c[axis])-max(q["points"][0][axis],b[axis])>.25 for q in local):continue
+                        ends=[extensions(axis,a),extensions(axis,d)]
+                        if not all(ends):continue
+                        combos=[(x,y) for x in lh for y in rh if x["source_occurrence"]!=y["source_occurrence"]]
+                        if not combos:continue
+                        key=tuple(tuple(p) for p in (a,b,c,d))
+                        paired[key].append((l,r,combos,ends))
+                for coords,variants in paired.items():
+                    l,r,_,ends=variants[0];a,b,c,d=coords
+                    combos=[q for _,_,ps,_ in variants for q in ps]
+                    groups={(tuple(tuple(pt) for pt in x["vertices"]),tuple(tuple(pt) for pt in y["vertices"])) for x,y in combos}
+                    status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(paired)==1 and len(groups)==1 else "CONTEXT_HELD"
+                    if label.get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
+                    if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+                    relationships.append({"geometry_class":"GAPPED_NATIVE_SHAFT_FILLED_ARROWS","shaft":None,
+                        "arrow_tip_interval":[list(a),list(d)],"interval_is_painted_shaft":False,
+                        "source_painted_shaft_parts":[l,r],"unpainted_gap":[list(b),list(c)],
+                        "arrow_pairs":[list(q) for q in combos],"distinct_arrow_geometry_pairs":len(groups),
+                        "other_opposed_pairs":[],"extension_candidates":ends,"label_candidates":[label],
+                        "source_variants":[{"parts":[x,y],"arrow_pairs":[list(q) for q in ps],"extension_candidates":e} for x,y,ps,e in variants],
+                        "status":status,"can_govern_quantity":False})
         gap_labels=defaultdict(set)
         for r in relationships:
-            if r.get("geometry_class")=="GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS":
+            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS"):
                 key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
                 gap_labels[key].add(tuple(r["label_candidates"][0]["source_char_range"]))
         for r in relationships:
-            if r.get("geometry_class")=="GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS":
+            if r.get("geometry_class") in ("GAPPED_NATIVE_SHAFT_TWO_TRIANGLE_TICKS","GAPPED_NATIVE_SHAFT_FILLED_ARROWS"):
                 key=tuple(tuple(p) for p in r["arrow_tip_interval"]+r["unpainted_gap"])
                 if len(gap_labels[key])>1:r["status"]="CONTEXT_HELD_AMBIGUOUS_LABEL"
         counts=defaultdict(int)

@@ -1,0 +1,563 @@
+{
+  "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.12-04_e.pdf",
+  "source_sha256": "809c05ff59bc39d8d5d6d001a11d4d5003728343956bd3bd8a35103ea7e51dba",
+  "publisher": "WSDOT; PScript5/Acrobat Distiller",
+  "page": 1,
+  "rotation": 90,
+  "display_image_72dpi": [
+    1224,
+    792
+  ],
+  "display_to_pdf_points": 0.612,
+  "independent_render_sha256": "1bf5bdbcdf4db93f9d06855e5d79794231d32f085c78cadec29345f161c78a05",
+  "independent_poppler_bbox_sha256": "c473ce529546b5c76db3a23087438ec7b34d86b8a820dc03a99a4c44e0af6d4a",
+  "scope": "Frozen 26 visual finite dimension-to-shaft locations in different-source 2020 traffic/pedestrian curb details; text exactly visually transcribed, not from output. Fraction/variable/leader classes unscored. Independent Poppler raw text only garbled signature text, so printed drawing text may be path outlines, native-literal lane alone cannot qualify. This sheet tests generalization beyond gapped shafts.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "dual curb gutter left height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        132,
+        270,
+        151,
+        299
+      ],
+      "endpoint_90dpi": [
+        [
+          150,
+          260
+        ],
+        [
+          150,
+          310
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "dual curb left face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        231,
+        184,
+        247,
+        208
+      ],
+      "endpoint_90dpi": [
+        [
+          249,
+          174
+        ],
+        [
+          249,
+          227
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "dual curb right face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        430,
+        184,
+        446,
+        208
+      ],
+      "endpoint_90dpi": [
+        [
+          448,
+          174
+        ],
+        [
+          448,
+          227
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "dual curb gutter right height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        530,
+        271,
+        544,
+        299
+      ],
+      "endpoint_90dpi": [
+        [
+          547,
+          260
+        ],
+        [
+          547,
+          309
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "dual curb left gutter width",
+      "literal": "11 1/2\"",
+      "label_region_90dpi": [
+        211,
+        308,
+        265,
+        322
+      ],
+      "endpoint_90dpi": [
+        [
+          185,
+          325
+        ],
+        [
+          287,
+          325
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "dual curb right gutter width",
+      "literal": "11 1/2\"",
+      "label_region_90dpi": [
+        434,
+        308,
+        491,
+        322
+      ],
+      "endpoint_90dpi": [
+        [
+          410,
+          325
+        ],
+        [
+          512,
+          325
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "traffic curb gutter full height",
+      "literal": "12\"",
+      "label_region_90dpi": [
+        791,
+        218,
+        807,
+        247
+      ],
+      "endpoint_90dpi": [
+        [
+          810,
+          183
+        ],
+        [
+          810,
+          290
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "traffic curb face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        915,
+        188,
+        930,
+        210
+      ],
+      "endpoint_90dpi": [
+        [
+          932,
+          174
+        ],
+        [
+          932,
+          227
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "traffic curb gutter height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1018,
+        263,
+        1036,
+        291
+      ],
+      "endpoint_90dpi": [
+        [
+          1040,
+          252
+        ],
+        [
+          1040,
+          308
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "traffic curb gutter width",
+      "literal": "1' - 6\"",
+      "label_region_90dpi": [
+        900,
+        307,
+        953,
+        322
+      ],
+      "endpoint_90dpi": [
+        [
+          845,
+          325
+        ],
+        [
+          1005,
+          325
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "depressed curb gutter width",
+      "literal": "1' - 6\"",
+      "label_region_90dpi": [
+        1471,
+        306,
+        1522,
+        322
+      ],
+      "endpoint_90dpi": [
+        [
+          1413,
+          325
+        ],
+        [
+          1573,
+          325
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "depressed curb gutter height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1590,
+        264,
+        1604,
+        290
+      ],
+      "endpoint_90dpi": [
+        [
+          1607,
+          253
+        ],
+        [
+          1607,
+          308
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "detail": "pedestrian curb width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        485,
+        492,
+        509,
+        506
+      ],
+      "endpoint_90dpi": [
+        [
+          467,
+          509
+        ],
+        [
+          520,
+          509
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "detail": "pedestrian curb full height",
+      "literal": "1' - 0\"",
+      "label_region_90dpi": [
+        414,
+        574,
+        430,
+        613
+      ],
+      "endpoint_90dpi": [
+        [
+          432,
+          545
+        ],
+        [
+          432,
+          650
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "detail": "pedestrian curb exposed height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        539,
+        548,
+        554,
+        571
+      ],
+      "endpoint_90dpi": [
+        [
+          556,
+          534
+        ],
+        [
+          556,
+          589
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "detail": "ramp curb width",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1055,
+        523,
+        1075,
+        537
+      ],
+      "endpoint_90dpi": [
+        [
+          1036,
+          540
+        ],
+        [
+          1089,
+          540
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "detail": "ramp curb base height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        983,
+        615,
+        998,
+        634
+      ],
+      "endpoint_90dpi": [
+        [
+          1001,
+          597
+        ],
+        [
+          1001,
+          650
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "detail": "dual traffic curb full height",
+      "literal": "1' - 4\"",
+      "label_region_90dpi": [
+        225,
+        1036,
+        238,
+        1085
+      ],
+      "endpoint_90dpi": [
+        [
+          240,
+          984
+        ],
+        [
+          240,
+          1125
+        ]
+      ]
+    },
+    {
+      "id": 19,
+      "detail": "dual traffic curb left face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        250,
+        990,
+        266,
+        1012
+      ],
+      "endpoint_90dpi": [
+        [
+          270,
+          976
+        ],
+        [
+          270,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": 20,
+      "detail": "dual traffic curb right face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        432,
+        989,
+        449,
+        1013
+      ],
+      "endpoint_90dpi": [
+        [
+          452,
+          976
+        ],
+        [
+          452,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "detail": "traffic curb full height",
+      "literal": "1' - 4\"",
+      "label_region_90dpi": [
+        751,
+        1028,
+        765,
+        1076
+      ],
+      "endpoint_90dpi": [
+        [
+          768,
+          984
+        ],
+        [
+          768,
+          1125
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "detail": "traffic curb face height",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        870,
+        987,
+        886,
+        1012
+      ],
+      "endpoint_90dpi": [
+        [
+          890,
+          976
+        ],
+        [
+          890,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "detail": "mountable traffic curb full height",
+      "literal": "1' - 4\"",
+      "label_region_90dpi": [
+        1264,
+        1028,
+        1278,
+        1076
+      ],
+      "endpoint_90dpi": [
+        [
+          1281,
+          984
+        ],
+        [
+          1281,
+          1125
+        ]
+      ]
+    },
+    {
+      "id": 24,
+      "detail": "mountable traffic curb left top span",
+      "literal": "3\"",
+      "label_region_90dpi": [
+        1322,
+        921,
+        1340,
+        935
+      ],
+      "endpoint_90dpi": [
+        [
+          1316,
+          937
+        ],
+        [
+          1343,
+          937
+        ]
+      ]
+    },
+    {
+      "id": 25,
+      "detail": "mountable traffic curb right top span",
+      "literal": "4\"",
+      "label_region_90dpi": [
+        1351,
+        921,
+        1371,
+        935
+      ],
+      "endpoint_90dpi": [
+        [
+          1343,
+          937
+        ],
+        [
+          1380,
+          937
+        ]
+      ]
+    },
+    {
+      "id": 26,
+      "detail": "mountable traffic curb vertical right",
+      "literal": "6\"",
+      "label_region_90dpi": [
+        1425,
+        983,
+        1440,
+        1002
+      ],
+      "endpoint_90dpi": [
+        [
+          1443,
+          966
+        ],
+        [
+          1443,
+          1020
+        ]
+      ]
+    }
+  ]
+}

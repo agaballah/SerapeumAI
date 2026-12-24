@@ -164,3 +164,62 @@ def test_thin_stroked_shaft_and_thick_split_ticks_are_source_supported():
     double=deepcopy(w);double["candidates"].append({**w["candidates"][0],"source_char_range":[8,11]})
     row,=discover_dimension_relationships(g,double)["relationships"]
     assert row["status"]=="CONTEXT_HELD"
+
+
+def test_gapped_filled_arrow_pairs_preserve_source_and_hold_ambiguity():
+    g,w=input_pair()
+    g["paths"][0:1]=[path("lshaft",[(20,40),(44,40)]),path("rshaft",[(56,40),(80,40)])]
+    w["candidates"][0]["bbox"]=[45,38,55,42]
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert row["geometry_class"]=="GAPPED_NATIVE_SHAFT_FILLED_ARROWS"
+    assert row["arrow_tip_interval"]==[[20,40],[80,40]]
+    assert row["unpainted_gap"]==[[44,40],[56,40]]
+    assert [x["source_occurrence"] for x in row["source_painted_shaft_parts"]]==["lshaft","rshaft"]
+    assert not row["interval_is_painted_shaft"] and not row["can_govern_quantity"]
+    for i in (0,1,2,4):
+        broken=deepcopy(g);del broken["paths"][i]
+        assert not any(r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(broken,w)["relationships"])
+    for box in ([45,20,55,24],[12,38,17,42],[33,38,67,42]):
+        misplaced=deepcopy(w);misplaced["candidates"][0]["bbox"]=box
+        assert not any(r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(g,misplaced)["relationships"])
+    dash=deepcopy(g);dash["paths"][0]["local_dash"]=[2,2]
+    assert not discover_dimension_relationships(dash,w)["relationships"]
+    ink=deepcopy(g);ink["paths"].append(path("inside-gap",[(48,40),(52,40)]))
+    assert not discover_dimension_relationships(ink,w)["relationships"]
+    collision=deepcopy(w);collision["candidates"].append({**w["candidates"][0],"source_char_range":[9,12]})
+    assert all(x["status"]!="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for x in discover_dimension_relationships(g,collision)["relationships"])
+    alternative=deepcopy(w);label=alternative["candidates"].pop()
+    label["kind"]="PRINTED_VARIABLE_DIMENSION_EXPRESSION";alternative["conditional_dimension_observations"]=[label]
+    row,=discover_dimension_relationships(g,alternative)["relationships"]
+    assert row["status"]=="CONTEXT_HELD_CONDITIONAL_DIMENSION"
+
+
+def test_gapped_chain_common_junction_is_not_cross_joined():
+    g,w=input_pair()
+    g["paths"]=[path("a",[(8,40),(20,40)]),path("b",[(30,40),(45,40)]),
+       path("c",[(45,40),(61,40)]),path("d",[(71,40),(94,40)]),
+       path("a1",[(14,38.5),(8,40),(14,41.5)],1),path("b1",[(39,38.5),(45,40),(39,41.5)],1),
+       path("c1",[(51,38.5),(45,40),(51,41.5)],1),path("d1",[(88,38.5),(94,40),(88,41.5)],1),
+       *[path("e"+str(x),[(x,37),(x,60)]) for x in (8,45,94)]]
+    w["candidates"]=[{**w["candidates"][0],"bbox":[21,38,29,42],"source_char_range":[1,4]},
+                     {**w["candidates"][0],"bbox":[62,38,70,42],"source_char_range":[5,8]}]
+    rows=[x for x in discover_dimension_relationships(g,w)["relationships"] if x["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"]
+    assert [x["arrow_tip_interval"] for x in rows]==[[[8,40],[45,40]],[[45,40],[94,40]]]
+    assert [x["arrow_pairs"][0][1]["source_occurrence"] for x in rows]==["b1","d1"]
+
+
+def test_external_arrow_inline_label_ends_at_observed_tail():
+    g,w=input_pair()
+    g["paths"]=[path("0",[(5,40),(20,40)]),path("1",[(35,40),(55,40)]),
+        path("2",[(14,38.5),(20,40),(14,41.5)],1),path("3",[(41,38.5),(35,40),(41,41.5)],1),
+        path("4",[(20,37),(20,60)]),path("5",[(35,37),(35,60)])]
+    w["candidates"][0]["bbox"]=[56,38,63,42]
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["geometry_class"]=="EXTERNAL_ARROW_TAILS" and row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert row["arrow_tip_interval"]==[[20,40],[35,40]]
+    assert not row["interval_is_painted_shaft"] and not row["can_govern_quantity"]
+    w["candidates"][0]["bbox"]=[64,38,71,42]
+    assert not discover_dimension_relationships(g,w)["relationships"]
+    w["candidates"][0].update(bbox=[56,38,63,42],kind="BARE_NATIVE_NUMBER",unit=None)
+    assert not discover_dimension_relationships(g,w)["relationships"]
