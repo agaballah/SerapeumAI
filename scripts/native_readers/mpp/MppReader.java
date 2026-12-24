@@ -46,7 +46,7 @@ public class MppReader {
             "category",u16(m,at+20),"size_bytes",u16(m,at+22),"block",block,
             "map_record_hex",HexFormat.of().formatHex(m,at,at+28));
     }
-    static final Set<Integer> TARGET_FIELDS=Set.of(17,18,21,22,23,25,28,29,31,32,33,35,36,37,38,39,40,41,42,86,93,99,100,152,181,249,401,437,438,439,1289);
+    static final Set<Integer> TARGET_FIELDS=Set.of(17,18,21,22,23,25,28,29,31,32,33,35,36,37,38,39,40,41,42,86,93,99,100,152,181,249,401,437,438,439,1283,1284,1285,1286,1287,1288,1289);
     static Map<Integer,Map<String,Object>> fieldMap(byte[] m) {
         if(m.length%28!=0) throw new IllegalArgumentException("Malformed native field map");
         Map<Integer,Map<String,Object>> rows=new HashMap<>();
@@ -193,8 +193,104 @@ public class MppReader {
             receipt.put("secondary_field_map_sha256",maps.containsKey(50331668)?sha(maps.get(50331668)):null);
             receipt.put("total_slack_map_status",map.containsKey(22)||second.containsKey(22)?"FIELD_DECLARED_REVIEW_ONLY":"NOT_DECLARED_IN_CAPTURED_TASK_MAPS");
             receipt.put("field_contract",2);receipt.put("conflicting_extended_field_ids",new TreeSet<>(conflictingExtended));
-            receipt.put("held_uids",held);receipt.put("tasks",tasks);return receipt;
+            receipt.put("held_uids",held);receipt.put("tasks",tasks);
+            if(projectDir.equals("   114")) {
+                try {receipt.put("manual_lane",nativeManualFields(root,td,projectDir,map,conflictingExtended,meta,tasks));}
+                catch(Exception ex) {receipt.put("manual_lane_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
+            }
+            return receipt;
         }
+    }
+
+    // The MPP14 native second block shares the primary FixedMeta row index.
+    // Version-specific flag masks come from the pinned MPP14Reader source;
+    // CompObj's stored application name selects the measured layout.
+    static Map<String,Object> secondaryObservation(byte[] data,int start,int end,Map<String,Object> f,String path,int size,int category) {
+        if(f==null || (int)f.get("block")!=1 || (int)f.get("size_bytes")!=size || (int)f.get("category")!=category || (int)f.get("data_offset")==65535)return null;
+        int loc=start+(int)f.get("data_offset");
+        if(loc<start || loc+size>end)return null;
+        return Map.of("stream",path,"offset",loc,"size_bytes",size,"value",size==2?u16(data,loc):i32(data,loc),
+            "bytes_hex",HexFormat.of().formatHex(data,loc,loc+size),"field_map",f);
+    }
+    static Map<String,Object> sourceFlag(byte[] m,int start,int rel,int mask,String path) {
+        int b=Byte.toUnsignedInt(m[start+rel]);
+        return Map.of("stream",path,"offset",start+rel,"mask",mask,"byte_value",b,"bytes_hex",HexFormat.of().formatHex(m,start+rel,start+rel+1),"value",(b&mask)!=0);
+    }
+    static Map<String,Object> nativeManualFields(DirectoryEntry root,DirectoryEntry td,String projectDir,
+            Map<Integer,Map<String,Object>> map,Set<Integer> conflicts,byte[] primaryMeta,List<Map<String,Object>> primaryRows) throws Exception {
+        byte[] comp=stream(root,"\u0001CompObj");
+        if(comp.length<33)throw new IllegalArgumentException("CompObj version header absent");
+        int len=i32(comp,28);
+        if(len<2 || len>128 || 32+len>comp.length || comp[32+len-1]!=0)throw new IllegalArgumentException("CompObj version bounds");
+        String app=new String(comp,32,len-1,java.nio.charset.StandardCharsets.US_ASCII);
+        java.util.regex.Matcher v=java.util.regex.Pattern.compile("Microsoft[. ]Project[. ](14|15|16)\\.0").matcher(app);
+        if(!v.matches())throw new IllegalArgumentException("Native manual application version unqualified");
+        int version=Integer.parseInt(v.group(1));
+        byte[] meta=stream(td,"Fixed2Meta"),data=stream(td,"Fixed2Data");
+        int count=i32(primaryMeta,8);
+        if(count<=0 || meta.length<16 || i32(meta,0)!=0xFADFADBA || i32(meta,8)!=count || (meta.length-16)%count!=0)
+            throw new IllegalArgumentException("Fixed2Meta primary index parity unavailable");
+        int width=(meta.length-16)/count;
+        if(width<92 || width>96)throw new IllegalArgumentException("Fixed2Meta width unqualified");
+        int[] offsets=new int[count+1]; offsets[count]=data.length;
+        for(int i=0;i<count;i++)offsets[i]=i32(meta,16+i*width+4);
+        if(offsets[0]!=0)throw new IllegalArgumentException("Fixed2Data initial offset mismatch");
+        for(int i=0;i<count;i++)if(offsets[i]<0 || offsets[i+1]<=offsets[i] || offsets[i+1]>data.length)
+            throw new IllegalArgumentException("Fixed2Data row offsets ambiguous");
+        byte[] vm=stream(td,"VarMeta"),vd=stream(td,"Var2Data");
+        if(vm.length<24 || i32(vm,0)!=0xFADFADBA || i32(vm,8)<0 || i32(vm,8)>1000000 || 24L+12L*i32(vm,8)!=vm.length || i32(vm,20)!=vd.length)
+            throw new IllegalArgumentException("Native variable metadata layout unqualified");
+        Map<Integer,Map<Integer,Integer>> textEntries=new HashMap<>();
+        Set<String> duplicateText=new HashSet<>();
+        for(int j=24;j<vm.length;j+=12) {
+            int uid=i32(vm,j),type=u16(vm,j+8);
+            if(type>=1285&&type<=1287) {
+                Map<Integer,Integer> byType=textEntries.computeIfAbsent(uid,k->new HashMap<>());
+                if(byType.put(type,j)!=null)duplicateText.add(uid+":"+type);
+            }
+        }
+        String base=projectDir+"/TBkndTask/",metaPath=base+"Fixed2Meta",dataPath=base+"Fixed2Data";
+        List<Map<String,Object>> rows=new ArrayList<>();List<String> held=new ArrayList<>();
+        for(Map<String,Object> source:primaryRows) {
+            String uid=(String)source.get("uid");int pp=(int)source.get("fixed_meta_offset");
+            if(pp<16 || (pp-16)%47!=0 || (pp-16)/47>=count) {held.add(uid);continue;}
+            int index=(pp-16)/47,mp=16+index*width,st=offsets[index],en=offsets[index+1];
+            Map<String,Object> row=new LinkedHashMap<>();
+            row.put("uid",uid);row.put("id",source.get("id"));row.put("primary_fixed_meta_offset",pp);
+            row.put("fixed2_meta_offset",mp);row.put("fixed2_meta_row_hex",HexFormat.of().formatHex(meta,mp,mp+width));
+            row.put("fixed2_data_start",st);row.put("fixed2_data_end",en);
+            Map<String,Object> fields=new LinkedHashMap<>();
+            fields.put("displayed_start",conflicts.contains(1283)?null:secondaryObservation(data,st,en,map.get(1283),dataPath,4,19));
+            fields.put("displayed_finish",conflicts.contains(1284)?null:secondaryObservation(data,st,en,map.get(1284),dataPath,4,19));
+            fields.put("manual_duration",conflicts.contains(1288)?null:secondaryObservation(data,st,en,map.get(1288),dataPath,4,3));
+            fields.put("manual_duration_units_code",conflicts.contains(1289)?null:secondaryObservation(data,st,en,map.get(1289),dataPath,2,2));
+            row.put("fields",fields);
+            int startTextOff=version==14?86:87,finishTextOff=startTextOff,durationTextOff=version==16?88:startTextOff;
+            int startTextMask=version==14?4:version==15?2:64,finishTextMask=version==14?8:version==15?4:128,durationTextMask=version==14?16:version==15?8:1;
+            row.put("flags",Map.of("manual",sourceFlag(meta,mp,8,version==14?8:128,metaPath),
+                "active",sourceFlag(meta,mp,8,version==14?4:64,metaPath),
+                "show_start_text",sourceFlag(meta,mp,startTextOff,startTextMask,metaPath),
+                "show_finish_text",sourceFlag(meta,mp,finishTextOff,finishTextMask,metaPath),
+                "show_duration_text",sourceFlag(meta,mp,durationTextOff,durationTextMask,metaPath)));
+            Map<String,Object> texts=new LinkedHashMap<>();
+            for(int type=1285;type<=1287;type++) {
+                String name=type==1285?"start_text":type==1286?"finish_text":"duration_text";
+                Map<String,Object> fm=map.get(type);Integer j=textEntries.getOrDefault(Integer.parseInt(uid),Map.of()).get(type);
+                if(conflicts.contains(type) || fm==null || (int)fm.get("data_offset")!=65535 || (int)fm.get("category")!=8 || j==null || duplicateText.contains(uid+":"+type)) {texts.put(name,null);continue;}
+                int at=i32(vm,j+4);
+                if(at<0 || at>vd.length-4) {texts.put(name,null);continue;}
+                int size=i32(vd,at);
+                if(size<0 || size>65536 || (size&1)!=0 || size>vd.length-at-4) {texts.put(name,null);continue;}
+                texts.put(name,Map.of("stream",base+"Var2Data","offset",at,"size_bytes",size,"record_hex",HexFormat.of().formatHex(vd,at,at+4+size),
+                    "var_meta_offset",j,"var_meta_record_hex",HexFormat.of().formatHex(vm,j,j+12),"field_map",fm));
+            }
+            row.put("texts",texts);rows.add(row);
+        }
+        Map<String,Object> out=new LinkedHashMap<>();
+        out.put("status","MPP_NATIVE_MANUAL_SOURCE_REVIEW_ONLY");out.put("application_version",version);
+        out.put("compobj_sha256",sha(comp));out.put("compobj_offset",28);out.put("compobj_version_record_hex",HexFormat.of().formatHex(comp,28,32+len));
+        out.put("fixed2_meta_sha256",sha(meta));out.put("fixed2_data_sha256",sha(data));out.put("var_meta_sha256",sha(vm));out.put("var_data_sha256",sha(vd));
+        out.put("fixed2_meta_width",width);out.put("primary_row_count",count);out.put("held_uids",held);out.put("tasks",rows);return out;
     }
 
     static void cacheObservations(ProjectFile project, Path src, Path output) throws Exception {
@@ -223,7 +319,13 @@ public class MppReader {
         receipt.put("minutes_per_day",project.getProjectProperties().getMinutesPerDay());
         receipt.put("minutes_per_week",project.getProjectProperties().getMinutesPerWeek());
         receipt.put("tasks",rows);
-        try { receipt.put("native_fixed",nativeFixedFields(project,src)); }
+        try {
+            Map<String,Object> fixed=nativeFixedFields(project,src);
+            Object manual=fixed.remove("manual_lane"),manualHold=fixed.remove("manual_lane_hold");
+            if(manual!=null)receipt.put("native_manual",manual);
+            if(manualHold!=null)receipt.put("native_manual_hold",manualHold);
+            receipt.put("native_fixed",fixed);
+        }
         catch(Exception ex) { receipt.put("native_fixed_hold",ex.getClass().getSimpleName()+": "+ex.getMessage()); }
         byte[] encoded=new ObjectMapper().writeValueAsBytes(receipt);
         if(encoded.length>64L*1024*1024)throw new IllegalArgumentException("Cached-field byte budget exceeded");

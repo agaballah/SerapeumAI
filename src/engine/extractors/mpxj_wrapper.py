@@ -321,6 +321,25 @@ class MPXJWrapper(BaseExtractor):
                             result.metadata["coverage_holds"].append("Total slack is not declared in captured native task maps; converted or calculated totals are not native evidence.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
                         result.metadata["coverage_holds"].append("Native fixed field evidence unavailable: "+str(exc)[:200])
+                result.metadata["mpp_native_manual_status"]="UNAVAILABLE"
+                if result.metadata["mpp_native_fixed_status"]=="REVIEW_ONLY":
+                    try:
+                        manual=receipt.get("native_manual")
+                        if manual is None:
+                            raise ValueError(receipt.get("native_manual_hold","Native MPP14 manual lane not available"))
+                        from src.engine.extractors.mpp_native_manual import validate_manual_receipt
+                        manual_rows=validate_manual_receipt(manual,rows,native["project_storage"])
+                        if len(result.records)+len(manual_rows)>MAX_RECORDS:raise ValueError("Native manual record budget")
+                        offset=len(result.records)
+                        for i,row in enumerate(manual_rows):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_manual_field",
+                                "source_uid":row["uid"],"source_kind":"MPP_NATIVE_MANUAL",
+                                "raw":{"status":manual["status"],"cache_sha256":cached_sha,**row}}})
+                        result.metadata.update({"mpp_native_manual_status":"REVIEW_ONLY","mpp_native_manual_count":len(manual_rows),
+                                                "mpp_native_manual_summary":{k:v for k,v in manual.items() if k!="tasks"}})
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError,UnicodeError) as exc:
+                        result.metadata["coverage_holds"].append("Native manual fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result
