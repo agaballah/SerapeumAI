@@ -1,0 +1,335 @@
+{
+  "synthetic_control": {
+    "expected": [
+      "CLAUSE 7.2 AREA 875",
+      "المساحة ٨٧٥"
+    ],
+    "primary": "CLAUSE 7.2 AREA 875\n\nAVO ‏المساحة‎",
+    "english_independent_lines": [
+      "CLAUSE 7.2 AREA 875",
+      "vo "
+    ],
+    "arabic_independent": {
+      "scope": "Synthetic bilingual engineering control only, Arabic candidate not installed",
+      "model_sha256": "c1192e632d0baa9146ae5b756a0e635e3dc63c1733737ebfd1629e87144e9295",
+      "text": [
+        "CLAUSE 7.2 AREA 875",
+        "المساحة ٨٧٥"
+      ],
+      "seconds": 2.2994127450001542,
+      "boxes": [
+        [
+          [
+            71.0,
+            42.0
+          ],
+          [
+            1022.0,
+            42.0
+          ],
+          [
+            1022.0,
+            147.0
+          ],
+          [
+            71.0,
+            147.0
+          ]
+        ],
+        [
+          [
+            63.0,
+            275.0
+          ],
+          [
+            570.0,
+            275.0
+          ],
+          [
+            570.0,
+            389.0
+          ],
+          [
+            63.0,
+            389.0
+          ]
+        ]
+      ]
+    }
+  },
+  "public_rendered_page": {
+    "source_url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+    "pdf_sha256": "bf131e8b2f11330c2eccf7fa4cd9f984ed37b89d8cee92c78460b950b37be080",
+    "render_sha256": "15cf92a9f7816bf84a9b8d5e93df5cf7ab38e7cc3694c662dd92c7adecc87f55",
+    "page": 26,
+    "dpi": 180,
+    "scope": "Official native Arabic PDF page rendered to raster; independent Poppler numeric cell locations, 3 visually verified room labels. Numeric script/decimal equivalence separately normalized in oracle, raw responses preserved, no table or source authority claim.",
+    "arabic_recognition_model_sha256": "c1192e632d0baa9146ae5b756a0e635e3dc63c1733737ebfd1629e87144e9295",
+    "seconds": 6.223705128999882,
+    "anchors": [
+      {
+        "expected": "11.2",
+        "bbox_pts": [
+          294.53,
+          335.15864,
+          315.18284,
+          352.04876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "MY‏"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "١١،٢"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "2.8",
+        "bbox_pts": [
+          137.06,
+          335.15864,
+          151.83008,
+          352.04876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "vA"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "٢،٨"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "6.5",
+        "bbox_pts": [
+          297.41,
+          362.51864,
+          312.18008,
+          379.40876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "05"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "،٠"
+        ],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "2.1",
+        "bbox_pts": [
+          137.06,
+          362.51864,
+          151.83008,
+          379.40876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "3"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "٢،١"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "5",
+        "bbox_pts": [
+          301.85,
+          389.27864,
+          307.77488,
+          406.16876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "°"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "1.8",
+        "bbox_pts": [
+          137.06,
+          389.27864,
+          151.83008,
+          406.16876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "\\,A‏"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "١٨"
+        ],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "2.8",
+        "bbox_pts": [
+          297.41,
+          415.93864,
+          312.18008,
+          432.82876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "YA‏"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "٢،٨"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "1.4",
+        "bbox_pts": [
+          137.06,
+          415.93864,
+          151.83008,
+          432.82876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "1"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "١،٤"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "1.5",
+        "bbox_pts": [
+          297.41,
+          442.69864,
+          312.18008,
+          459.58876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "0,\\"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "١،٠"
+        ],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "1",
+        "bbox_pts": [
+          141.5,
+          442.69864,
+          147.42488,
+          459.58876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "\\"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "6.5",
+        "bbox_pts": [
+          297.41,
+          481.81864,
+          312.18008,
+          498.70876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "1,0"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "٧،٠"
+        ],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "2.1",
+        "bbox_pts": [
+          137.06,
+          481.81864,
+          151.83008,
+          498.70876
+        ],
+        "kind": "numeric_native_pdf_oracle",
+        "primary_observed": [
+          "y,\\"
+        ],
+        "primary_match": false,
+        "arabic_candidate_observed": [
+          "٢،١"
+        ],
+        "arabic_candidate_match": true
+      },
+      {
+        "expected": "غرف النوم",
+        "bbox_pts": [
+          480,
+          359,
+          540,
+          377
+        ],
+        "kind": "visual_arabic_label_oracle",
+        "primary_observed": [
+          "غرف",
+          "النوم"
+        ],
+        "primary_match": true,
+        "arabic_candidate_observed": [],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "المطبخ",
+        "bbox_pts": [
+          500,
+          386,
+          540,
+          404
+        ],
+        "kind": "visual_arabic_label_oracle",
+        "primary_observed": [
+          "المطبخ"
+        ],
+        "primary_match": true,
+        "arabic_candidate_observed": [],
+        "arabic_candidate_match": false
+      },
+      {
+        "expected": "الحمام",
+        "bbox_pts": [
+          500,
+          413,
+          540,
+          431
+        ],
+        "kind": "visual_arabic_label_oracle",
+        "primary_observed": [
+          "الحمام"
+        ],
+        "primary_match": true,
+        "arabic_candidate_observed": [
+          "الحمام"
+        ],
+        "arabic_candidate_match": true
+      }
+    ]
+  }
+}

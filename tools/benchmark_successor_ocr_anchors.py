@@ -5,6 +5,7 @@ not a full transcription or a geometric/semantic score.
 import argparse,json,sqlite3,re,unicodedata
 from pathlib import Path
 def norm(s):return re.sub(r'\s+','',unicodedata.normalize('NFKC',s).casefold())
+def literal(s):return re.sub(r'\s+','',unicodedata.normalize('NFC',s))
 CHART=[('title','Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)',[480,10,1450,50]),
        ('legend_eplus','E+',[215,65,270,100]),('legend_openbse','OpenBSE',[215,95,330,130]),
        ('axis','Energy [kWh]',[15,330,50,485]),
@@ -23,6 +24,8 @@ def main():
   con=sqlite3.connect(next(q.rglob('*.sqlite3')));meta=json.loads(con.execute('select metadata_json from pdf_pages').fetchone()[0]);m=meta['ocr_regions'];con.close()
   anchors,base= (CHART,(1800,900)) if 'annual_end' in name else (SCATTER,(800,317)) if ext=='.jpeg' else (DRAWING,(1024,683))
   result=[]
+  independent_passes=[p for p in (meta.get('ocr_candidates') or {}).get('passes',[]) if p.get('strategy')=='INDEPENDENT_RAPIDOCR']
+  independent=independent_passes[0] if len(independent_passes)==1 else None
   for key,expected,box in anchors:
    x0,y0,x1,y1=box;fx,fy=m['width']/base[0],m['height']/base[1];x0,x1=x0*fx,x1*fx;y0,y1=y0*fy,y1*fy
    def observe(words):
@@ -44,13 +47,16 @@ def main():
     if observed:
      alternatives.append({'angle':candidate['angle_degrees'],'psm':candidate['psm'],'strategy':candidate.get('strategy','WHOLE_IMAGE'),'observed':observed,'match':match(observed,tokens)})
    matched=match(actual,words)
+   independent_observed,independent_tokens=observe(independent.get('words',[])) if independent else ('',[])
+   independent_match=match(independent_observed,independent_tokens) if independent and independent.get('status')=='UNVERIFIED' else False
+   independent_literal=(any(literal(expected)==literal(w) for w in independent_tokens) if re.fullmatch(r'[+-]?\d+(?:\.\d+)?%?',expected) else literal(expected) in literal(independent_observed)) if independent else False
    result.append({'anchor':key,'expected':expected,'reference_bbox_px':box,'reference_dimensions':base,'observed':actual,'match':matched,
-                  'alternatives':alternatives,'candidate_recovered':not matched and any(x['match'] for x in alternatives),
+                  'independent_observed':independent_observed,'independent_match':independent_match,'independent_literal_match':independent_literal,'alternatives':alternatives,'candidate_recovered':not matched and any(x['match'] for x in alternatives),
                   'competing_nonmatching_candidates':sum(not x['match'] for x in alternatives)})
   matches=sum(x['match'] for x in result)
   recovered=sum(x['candidate_recovered'] for x in result)
   results.append({'file':name,'extension':ext,'source_sha256':r['expected_sha256'],'correct':matches,'expected':len(result),'recall_pct':round(matches*100/len(result),2),'candidate_recovered':recovered,
                   'candidate_union_recall_pct':round((matches+recovered)*100/len(result),2),'candidate_union_is_not_certified':True,
-                  'nonmatching_alternatives':sum(x['competing_nonmatching_candidates'] for x in result),'anchors':result})
+                  'nonmatching_alternatives':sum(x['competing_nonmatching_candidates'] for x in result),'independent_ocr':({'status':independent['status'],'matching':sum(x['independent_match'] for x in result),'literal_matching':sum(x['independent_literal_match'] for x in result),'expected':len(result),'nonmatching_observed':sum(bool(x['independent_observed']) and not x['independent_match'] for x in result),'missing':sum(not x['independent_observed'] for x in result),'geometry_holds':len(independent.get('geometry_holds',[])),'word_count':len(independent.get('words',[])),'line_count':len(independent.get('lines',[])),'scope':'Existing normalized selected-label recall; literal comparison separately retains case and Unicode typography (no whitespace grouping). Not source precision or authority.'} if independent else None),'anchors':result})
  a.output.write_text(json.dumps({'scope':'Manually transcribed visible selected labels; limited OCR anchor recall only; exact numeric token comparison; candidate union not accepted accuracy, alternatives may conflict; no full OCR accuracy or drawing geometry claims.','results':results},indent=2)+'\n')
 if __name__=='__main__':main()

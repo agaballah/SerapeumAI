@@ -52,6 +52,12 @@
       "language_data_comparison": "benchmark/manifests/PUBLIC_CORPUS_RASTER_OCR_LANGUAGE_COMPARISON.json",
       "rapidocr_candidate": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_CANDIDATE.json",
       "scope": "Four distinct actual public source images, exact old independent anchors, no automated approval or complete precision. RapidOCR 54/56; Tesseract fast 33/56; best 32/56. No production adoption or installed Windows/Arabic qualification."
+    },
+    "local_raster_ocr_mounted": {
+      "checkpoint": "EV213",
+      "mounted_receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+      "arabic_receipt": "benchmark/manifests/PUBLIC_CORPUS_ARABIC_OCR_CANDIDATE.json",
+      "scope": "All seven original-extension routes source-mounted and independently restored; distinct four-image normalized 54/56, literal 52/56, current primary 33/56, geometry holds 4. Arabic independent 7/15 real rendered-page controls, primary 3/15; not adopted, no general precision, auto authority or Windows installed qualification."
     }
   },
   "operational_extension_routes": 31,
@@ -109,6 +115,21 @@
         "rapidocr_selected_label_recall_pct": 100,
         "remaining_holds": [],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "7aa8ae2d88a137cb5ac852233e0ada5943b004ce21ac4455609d4d21b06d207d",
+        "primary_matching": 14,
+        "expected": 28,
+        "independent_normalized_matching": 28,
+        "independent_literal_matching": 27,
+        "nonmatching_observed": 0,
+        "missing": 0,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -337,6 +358,21 @@
           "left_x"
         ],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+        "primary_matching": 3,
+        "expected": 8,
+        "independent_normalized_matching": 7,
+        "independent_literal_matching": 6,
+        "nonmatching_observed": 1,
+        "missing": 0,
+        "geometry_holds": 4,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -391,6 +427,21 @@
           "title"
         ],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+        "primary_matching": 7,
+        "expected": 10,
+        "independent_normalized_matching": 9,
+        "independent_literal_matching": 9,
+        "nonmatching_observed": 0,
+        "missing": 1,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -875,6 +926,21 @@
         "rapidocr_selected_label_recall_pct": 100,
         "remaining_holds": [],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+        "primary_matching": 14,
+        "expected": 28,
+        "independent_normalized_matching": 28,
+        "independent_literal_matching": 27,
+        "nonmatching_observed": 0,
+        "missing": 0,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -1021,6 +1087,21 @@
         "rapidocr_selected_label_recall_pct": 100,
         "remaining_holds": [],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+        "primary_matching": 9,
+        "expected": 10,
+        "independent_normalized_matching": 10,
+        "independent_literal_matching": 10,
+        "nonmatching_observed": 0,
+        "missing": 0,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -1073,6 +1154,21 @@
         "rapidocr_selected_label_recall_pct": 100,
         "remaining_holds": [],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+        "primary_matching": 9,
+        "expected": 10,
+        "independent_normalized_matching": 10,
+        "independent_literal_matching": 10,
+        "nonmatching_observed": 0,
+        "missing": 0,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {
@@ -1185,6 +1281,21 @@
         "rapidocr_selected_label_recall_pct": 100,
         "remaining_holds": [],
         "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
+      },
+      "local_mounted_independent_ocr": {
+        "checkpoint": "EV213",
+        "receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
+        "source_sha256": "dd0085020a81138e2762b7873f559470d2f42aed2897491ac70b266b60d6381a",
+        "primary_matching": 14,
+        "expected": 28,
+        "independent_normalized_matching": 28,
+        "independent_literal_matching": 27,
+        "nonmatching_observed": 0,
+        "missing": 0,
+        "geometry_holds": 0,
+        "source_archive_and_restore_exact": true,
+        "can_govern_truth": false,
+        "scope": "Actual source-mode candidate, all seven extension paths; no installed Windows or complete extraction accuracy acceptance."
       }
     },
     {

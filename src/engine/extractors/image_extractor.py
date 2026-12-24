@@ -28,9 +28,11 @@ class ImageExtractor(BaseExtractor):
                 fmt=image.format
                 for n,frame in enumerate(ImageSequence.Iterator(image),1):
                     text=""
+                    rgb=None
                     regions=None
                     try:
-                        text,regions=local_ocr.recognize_evidence(frame.convert("RGB"),lang)
+                        rgb=frame.convert("RGB")
+                        text,regions=local_ocr.recognize_evidence(rgb,lang)
                         if regions["status"]=="REGIONS_UNAVAILABLE":
                             holds.append({"page":n,"reason":regions["reason"]})
                         if not text:
@@ -42,9 +44,20 @@ class ImageExtractor(BaseExtractor):
                     candidates=None
                     if regions is not None:
                         try:
-                            candidates=local_ocr.recognize_image_candidates(frame.convert("RGB"),lang)
+                            candidates=local_ocr.recognize_image_candidates(rgb,lang)
                         except Exception as exc:
                             candidates={"status":"UNAVAILABLE","reason":str(exc)[:200],"passes":[]}
+                    # Source-only independent OCR is a separate review pass. Never
+                    # replace configured-language text, geometric source, or facts.
+                    from src.engine.extractors.independent_ocr import independent_image_candidate
+                    independent = independent_image_candidate(rgb) if rgb is not None else None
+                    if independent is not None:
+                        if not isinstance(candidates, dict) or candidates.get("status") != "OCR_CANDIDATES_UNVERIFIED":
+                            incumbent=candidates if isinstance(candidates,dict) else {"status":"NOT_RUN"}
+                            candidates={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"original_image_pixels_top_left",
+                                        "baseline_unchanged":True,"width":frame.width,"height":frame.height,"passes":[],
+                                        "incumbent_candidate_disposition":incumbent}
+                        candidates["passes"].append(independent)
                     records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,

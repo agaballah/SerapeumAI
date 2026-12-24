@@ -1,0 +1,158 @@
+"""Bounded, source-only independent OCR candidate worker; never certifies facts."""
+from __future__ import annotations
+import hashlib
+import json
+import math
+import socket
+import sys
+from importlib.metadata import version
+from pathlib import Path
+from unittest.mock import patch
+
+PINS = {
+    "PP-OCRv6_det_small.onnx": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+    "PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "ch_ppocr_mobile_v2.0_cls_mobile.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+}
+VERSIONS = {"rapidocr": "3.10.1", "onnxruntime": "1.32.0"}
+MAX_PIXELS = 48_000_000  # up to 144 MB RGB; preserves the 7200x4800 public drawing
+MAX_OBSERVATIONS = 10_000
+MAX_JSON = 32 * 1024 * 1024
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def asset_paths(model_dir):
+    root = Path(model_dir)
+    if not root.is_dir() or root.is_symlink() or getattr(root.lstat(), 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Exact local independent OCR asset directory unavailable')
+    root = root.resolve()
+    paths = {}
+    for name, sha in PINS.items():
+        path = root / name
+        if (not path.is_file() or path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400
+                or path.stat().st_size > 32 * 1024 * 1024 or path.resolve().parent != root or digest(path) != sha):
+            raise ValueError('Independent OCR model identity mismatch: ' + name)
+        paths[name] = path
+    return paths
+
+
+def _blocked(*args, **kwargs):
+    raise RuntimeError('Network use denied in source OCR qualification worker')
+
+
+def _observation(text, score, polygon, width, height, line, word):
+    # Preserve original floating-point coordinates, but hold any invalid box.
+    text = str(text)
+    if not text.strip() or len(text) > 4096:
+        raise ValueError('Invalid OCR text length')
+    confidence = float(score)
+    if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+        raise ValueError('Invalid OCR confidence')
+    points = [[float(x), float(y)] for x, y in polygon]
+    if len(points) != 4 or not all(math.isfinite(v) for point in points for v in point):
+        raise ValueError('Invalid OCR polygon')
+    xs, ys = zip(*points)
+    box = [min(xs), min(ys), max(xs), max(ys)]
+    return {"text": text, "confidence_raw": confidence, "source_polygon_px": points,
+            "bbox_px": box, "block": 1, "paragraph": 1, "line": line, "word": word,
+            "source_region_valid": 0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height}
+
+
+def extract(source, model_dir):
+    paths = asset_paths(model_dir)
+    if any(version(name) != expected for name, expected in VERSIONS.items()):
+        raise ValueError('Independent OCR engine version mismatch')
+    from PIL import Image
+    with Image.open(source) as image:
+        width, height = image.size
+        if image.format != 'PNG' or image.mode != 'RGB' or width * height > MAX_PIXELS:
+            raise ValueError('Independent OCR requires bounded disposable RGB frame')
+        pixel_hash = hashlib.sha256(image.tobytes()).hexdigest()
+    # The source-only child restricts Python network calls. Installed Windows
+    # use additionally requires qualified, capability-free OS isolation.
+    with patch.object(socket.socket, 'connect', _blocked), patch.object(socket.socket, 'connect_ex', _blocked), \
+            patch.object(socket, 'create_connection', _blocked), patch.object(socket, 'getaddrinfo', _blocked), \
+            patch.object(socket.socket, 'sendto', _blocked):
+        import onnxruntime as ort
+        ort.disable_telemetry_events()
+        from rapidocr import RapidOCR
+        engine = RapidOCR(params={
+            'Det.model_path': str(paths['PP-OCRv6_det_small.onnx']),
+            'Rec.model_path': str(paths['PP-OCRv6_rec_small.onnx']),
+            'Cls.model_path': str(paths['ch_ppocr_mobile_v2.0_cls_mobile.onnx']),
+            'EngineConfig.onnxruntime.intra_op_num_threads': 2,
+            'EngineConfig.onnxruntime.inter_op_num_threads': 1,
+            'Global.log_level': 'warning',
+        })
+        result = engine(str(source), return_word_box=True)
+    words, lines, holds = [], [], []
+    boxes = result.boxes if result.boxes is not None else []
+    texts = result.txts if result.txts is not None else []
+    scores = result.scores if result.scores is not None else []
+    if len(boxes) != len(texts) or len(texts) != len(scores) or len(texts) > MAX_OBSERVATIONS:
+        raise ValueError('Independent OCR line alignment invalid')
+    def accept(target, row, kind):
+        if row.pop('source_region_valid'):
+            target.append(row)
+        else:
+            holds.append({**row, 'kind': kind, 'reason': 'OUTSIDE_SOURCE_PIXELS'})
+        if len(words) + len(lines) + len(holds) > MAX_OBSERVATIONS:
+            raise ValueError('Independent OCR observation budget exceeded')
+    for index, (polygon, text, score) in enumerate(zip(boxes, texts, scores), 1):
+        accept(lines, _observation(text, score, polygon, width, height, index, 1), 'line')
+    word_results = result.word_results if result.word_results is not None else []
+    if word_results and len(word_results) != len(texts):
+        raise ValueError('Independent OCR word/line alignment invalid')
+    for line_index, items in enumerate(word_results, 1):
+        if not items:
+            continue
+        # The API may supply a text-only fallback rather than word polygons.
+        if len(items) == 3 and isinstance(items[0], str):
+            continue
+        for word_index, item in enumerate(items, 1):
+            if not isinstance(item, (list, tuple)) or len(item) != 3 or item[2] is None:
+                continue
+            accept(words, _observation(item[0], item[1], item[2], width, height, line_index, word_index), 'word')
+    if not words and not lines:
+        status = 'NO_WORDS'
+    else:
+        status = 'UNVERIFIED'
+    # Recheck assets after inference, and bind everything to exact source pixels.
+    asset_paths(model_dir)
+    return {'schema':'independent-raster-ocr/v1', 'status': status, 'strategy': 'INDEPENDENT_RAPIDOCR', 'angle_degrees': 0, 'psm': None,
+            'languages': 'eng_candidate_only', 'engine_versions': VERSIONS, 'model_sha256': PINS,
+            'coordinate_space': 'original_image_pixels_top_left', 'width': width, 'height': height,
+            'rgb_pixel_sha256': pixel_hash, 'staged_png_sha256': digest(source),
+            'authority': 'OCR_REVIEW_ONLY', 'execution': 'SOURCE_CHILD_PYTHON_NETWORK_GUARD_ONLY',
+            'words': words, 'lines': lines, 'geometry_holds': holds}
+
+
+def main():
+    if len(sys.argv) < 4:
+        raise ValueError('Expected disposable input, output, model directory')
+    source, output, model_dir = map(Path, sys.argv[1:4])
+    if not source.is_file() or source.is_symlink() or source.stat().st_size > 100 * 1024 * 1024 or output.exists():
+        raise ValueError('Invalid independent OCR workspace')
+    # Explicit dependency directories are accepted by the source test only;
+    # the installed route will use its independently staged interpreter.
+    for dep in reversed(sys.argv[4:]):
+        path = Path(dep).resolve(strict=True)
+        if not path.is_dir():
+            raise ValueError('Source dependency directory invalid')
+        sys.path.insert(0, str(path))
+    payload = extract(source, model_dir)
+    data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    if len(data) > MAX_JSON:
+        raise ValueError('Independent OCR response exceeds budget')
+    output.write_bytes(data)
+
+
+if __name__ == '__main__':
+    main()
