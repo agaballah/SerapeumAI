@@ -255,3 +255,44 @@ def test_external_arrow_tails_can_contain_centered_native_dimension_in_empty_int
     assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
     g["paths"].append(path("6",[(24,40),(30,40)]))
     assert not any(r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in discover_dimension_relationships(g,w)["relationships"])
+
+def test_qualified_native_inline_gap_preserves_numeric_and_full_label_spans():
+    geo,w=input_pair()
+    # Label's actual numeric glyphs are left of centre; its printed
+    # qualifier fills the rest of the gap.
+    geo["paths"][0]=path("0",[(20,40),(39,40)])
+    geo["paths"].append(path("9",[(64,40),(80,40)]))
+    label=w["candidates"][0]
+    label.update(literal='8"',bbox=[40,38,45,42],source_dimension_qualifier={
+        "literal":" norm.","axis":0,"combined_bbox":[40,38,63,42],"status":"SOURCE_BASELINE_QUALIFIER_REVIEW_ONLY",
+        "source_char_range":[4,10],"source_glyph_boxes":[],"can_govern_quantity":False})
+    rows=discover_dimension_relationships(geo,w)["relationships"]
+    r=next(q for q in rows if q.get("geometry_class")=="GAPPED_NATIVE_SHAFT_FILLED_ARROWS")
+    assert r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert r["label_candidates"][0]["bbox"]==[40,38,45,42]
+    assert r["label_candidates"][0]["source_dimension_qualifier"]["combined_bbox"]==[40,38,63,42]
+    invalid=deepcopy(w);invalid["candidates"][0]["source_dimension_qualifier"]["axis"]=1
+    assert not any(q.get("geometry_class")=="GAPPED_NATIVE_SHAFT_FILLED_ARROWS" and q["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for q in discover_dimension_relationships(geo,invalid)["relationships"])
+
+def test_perpendicular_leader_requires_source_dot_and_qualified_label():
+    geo,w=input_pair()
+    # Actual fill circle drawn through four cubic Bezier segments.
+    x,y,r=50.,40.,1.5;k=.55228475*r
+    vertices=[(x+r,y),(x+r,y-k),(x+k,y-r),(x,y-r),(x-k,y-r),(x-r,y-k),(x-r,y),
+              (x-r,y+k),(x-k,y+r),(x,y+r),(x+k,y+r),(x+r,y+k),(x+r,y)]
+    dot={"source_occurrence":"6","stroke":False,"fill_mode":1,
+         "points":[[i,2 if i==0 else 1,a,100-b,i==12] for i,(a,b) in enumerate(vertices)],
+         "visibility":"CLIPPING_NOT_CERTIFIED"}
+    geo["paths"] += [path("5",[(50,40),(50,23)]),dot]
+    label=w["candidates"][0]
+    label.update(literal='8"',bbox=[48,16,52,21],source_dimension_qualifier={
+        "literal":" norm.","axis":1,"combined_bbox":[47,6,53,21],"status":"SOURCE_BASELINE_QUALIFIER_REVIEW_ONLY",
+        "source_char_range":[4,10],"source_glyph_boxes":[],"can_govern_quantity":False})
+    row=discover_dimension_relationships(geo,w)["relationships"][0]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert row["source_label_leader"][0]["dot"]["source_occurrence"]=="6"
+    assert row["source_label_leader"][0]["leader"]["source_occurrence"]=="5" and not row["can_govern_quantity"]
+    missing=deepcopy(geo);missing["paths"].pop()
+    assert discover_dimension_relationships(missing,w)["relationships"][0]["status"]=="CONTEXT_HELD"
+    missing_qualifier=deepcopy(w);del missing_qualifier["candidates"][0]["source_dimension_qualifier"]
+    assert discover_dimension_relationships(geo,missing_qualifier)["relationships"][0]["status"]=="CONTEXT_HELD"

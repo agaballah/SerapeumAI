@@ -1,0 +1,396 @@
+{
+  "source_url": "https://transportation.ky.gov/Highway-Design/Standard%20Drawings%20DGNS%202020/rpm100.pdf",
+  "source_sha256": "b835c01130e7890e258d042f93d9076e19486014d44fd2d14264b84e3c75daf1",
+  "publisher": "Kentucky Department of Highways RPM-100-11, ProjectWise InterPlot Organizer CONNECT / Adobe PDF Library 11.0",
+  "source_page": 1,
+  "page": 1,
+  "rotation": 270,
+  "display_image_72dpi": [
+    792,
+    612
+  ],
+  "display_to_pdf_points": 0.396,
+  "independent_render_sha256": "23cc63331eeeb7f886bb0e579b29f3cd5a2f2f1fe72895bac9d99c1c9a24a633",
+  "independent_poppler_bbox_sha256": "973ba25a7ddf29e42631b0fcc9c434a372d5e51d69acf7c5628eb42180891a43",
+  "scope": "Fresh publisher, independent 2000 px Poppler rendering and native Poppler text. All 18 simple finite scalar non-radius labels of the top four curb cross-sections; stacked fractions and radii separately out of scope. Apostrophe pairs in native text represent visually rendered inch marks, retained verbatim as independent source spelling. Endpoint coordinates visually enumerated before application run; existing 2 pt tolerance. Not a whole-page score.",
+  "anchors": [
+    {
+      "id": 1,
+      "detail": "standard top width",
+      "literal": "6''",
+      "label_region_90dpi": [
+        185,
+        210,
+        210,
+        232
+      ],
+      "endpoint_90dpi": [
+        [
+          171,
+          222
+        ],
+        [
+          221,
+          222
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "detail": "standard top offset",
+      "literal": "1''",
+      "label_region_90dpi": [
+        243,
+        188,
+        267,
+        211
+      ],
+      "endpoint_90dpi": [
+        [
+          221,
+          222
+        ],
+        [
+          229,
+          222
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "detail": "standard gutter width",
+      "literal": "2'-0''",
+      "label_region_90dpi": [
+        300,
+        209,
+        357,
+        233
+      ],
+      "endpoint_90dpi": [
+        [
+          229,
+          222
+        ],
+        [
+          427,
+          222
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "detail": "standard face height",
+      "literal": "6''",
+      "label_region_90dpi": [
+        255,
+        270,
+        280,
+        290
+      ],
+      "endpoint_90dpi": [
+        [
+          262,
+          255
+        ],
+        [
+          262,
+          305
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "detail": "standard gutter thickness",
+      "literal": "8''",
+      "label_region_90dpi": [
+        438,
+        324,
+        460,
+        345
+      ],
+      "endpoint_90dpi": [
+        [
+          444,
+          304
+        ],
+        [
+          444,
+          369
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "detail": "barrier gutter width",
+      "literal": "2'-0''",
+      "label_region_90dpi": [
+        680,
+        221,
+        735,
+        244
+      ],
+      "endpoint_90dpi": [
+        [
+          603,
+          233
+        ],
+        [
+          802,
+          233
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "detail": "barrier face height",
+      "literal": "9''",
+      "label_region_90dpi": [
+        618,
+        290,
+        640,
+        315
+      ],
+      "endpoint_90dpi": [
+        [
+          620,
+          267
+        ],
+        [
+          620,
+          340
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "detail": "barrier gutter thickness",
+      "literal": "8''",
+      "label_region_90dpi": [
+        813,
+        359,
+        836,
+        380
+      ],
+      "endpoint_90dpi": [
+        [
+          818,
+          337
+        ],
+        [
+          818,
+          403
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "detail": "lip top width",
+      "literal": "9''",
+      "label_region_90dpi": [
+        933,
+        203,
+        958,
+        227
+      ],
+      "endpoint_90dpi": [
+        [
+          903,
+          218
+        ],
+        [
+          978,
+          218
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "detail": "lip gutter width",
+      "literal": "2'-0''",
+      "label_region_90dpi": [
+        1050,
+        203,
+        1105,
+        228
+      ],
+      "endpoint_90dpi": [
+        [
+          978,
+          218
+        ],
+        [
+          1176,
+          218
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "detail": "lip top difference",
+      "literal": "3''",
+      "label_region_90dpi": [
+        860,
+        239,
+        883,
+        261
+      ],
+      "endpoint_90dpi": [
+        [
+          887,
+          277
+        ],
+        [
+          887,
+          300
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "detail": "lip gutter thickness",
+      "literal": "8''",
+      "label_region_90dpi": [
+        1187,
+        318,
+        1210,
+        340
+      ],
+      "endpoint_90dpi": [
+        [
+          1193,
+          298
+        ],
+        [
+          1193,
+          363
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "detail": "island top width",
+      "literal": "7''",
+      "label_region_90dpi": [
+        1310,
+        215,
+        1333,
+        239
+      ],
+      "endpoint_90dpi": [
+        [
+          1290,
+          227
+        ],
+        [
+          1348,
+          227
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "detail": "island top offset",
+      "literal": "2''",
+      "label_region_90dpi": [
+        1318,
+        240,
+        1339,
+        260
+      ],
+      "endpoint_90dpi": [
+        [
+          1290,
+          253
+        ],
+        [
+          1307,
+          253
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "detail": "island gutter width",
+      "literal": "2'-0''",
+      "label_region_90dpi": [
+        1421,
+        214,
+        1477,
+        240
+      ],
+      "endpoint_90dpi": [
+        [
+          1348,
+          227
+        ],
+        [
+          1547,
+          227
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "detail": "island face height",
+      "literal": "4''",
+      "label_region_90dpi": [
+        1388,
+        281,
+        1414,
+        305
+      ],
+      "endpoint_90dpi": [
+        [
+          1381,
+          276
+        ],
+        [
+          1381,
+          309
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "detail": "island small offset",
+      "literal": "1''",
+      "label_region_90dpi": [
+        1378,
+        319,
+        1400,
+        342
+      ],
+      "endpoint_90dpi": [
+        [
+          1365,
+          301
+        ],
+        [
+          1365,
+          309
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "detail": "island gutter thickness",
+      "literal": "8''",
+      "label_region_90dpi": [
+        1558,
+        327,
+        1581,
+        351
+      ],
+      "endpoint_90dpi": [
+        [
+          1564,
+          307
+        ],
+        [
+          1564,
+          371
+        ]
+      ]
+    }
+  ]
+}

@@ -100,10 +100,10 @@ def _thin_axis_bar(path,point):
 
 
 
-def _circular_endpoint(path,point):
+def _circular_endpoint(path,point,filled=False):
     """Strict observed four-cubic circle with optional degenerate closing curve."""
     seq=path["points"]
-    if not path.get("stroke") or path.get("fill_mode") or len(seq) not in (13,16) or seq[0][1]!=2 or any(v[1]!=1 for v in seq[1:]):return None
+    if ((not path.get("fill_mode") or path.get("stroke")) if filled else (not path.get("stroke") or path.get("fill_mode"))) or len(seq) not in (13,16) or seq[0][1]!=2 or any(v[1]!=1 for v in seq[1:]):return None
     pts=[point(q) for q in seq]
     if math.dist(pts[0],pts[12])>.03 or any(math.dist(v,pts[0])>.03 for v in pts[13:]):return None
     card=[pts[i] for i in (0,3,6,9)]
@@ -120,7 +120,7 @@ def _circular_endpoint(path,point):
         p0,p1,p2,p3=pts[3*i:3*i+4]
         if abs(_dot(_sub(p1,p0),v[i]))>.10*rad*rad or abs(_dot(_sub(p2,p3),v[(i+1)%4]))>.10*rad*rad:return None
         if any(not .45*rad<=math.dist(q,z)<=.65*rad for q,z in ((p0,p1),(p2,p3))):return None
-    return {"crossing":center,"marker_type":"OBSERVED_CIRCULAR_ENDPOINT","source_occurrence":path["source_occurrence"],"source_curve_points":pts}
+    return {"crossing":center,"marker_type":"OBSERVED_FILLED_LEADER_DOT" if filled else "OBSERVED_CIRCULAR_ENDPOINT","source_occurrence":path["source_occurrence"],"source_curve_points":pts}
 
 
 
@@ -142,6 +142,16 @@ def _two_triangle_tick(path,point):
     return {"crossing":center,"marker_type":"OBSERVED_TWO_TRIANGLE_TICK","source_occurrence":path["source_occurrence"],"source_vertices":pts}
 
 
+def _association_bbox(label,axis):
+    """Only the verified native same-baseline qualifier broadens association."""
+    q=label.get("source_dimension_qualifier")
+    if q and q.get("status")=="SOURCE_BASELINE_QUALIFIER_REVIEW_ONLY" and q.get("axis")==axis:
+        b=q.get("combined_bbox");a=label["bbox"]
+        if isinstance(b,list) and len(b)==4 and all(type(v) in (int,float) and math.isfinite(v) for v in b) and b[0]<=a[0]<=a[2]<=b[2] and b[1]<=a[1]<=a[3]<=b[3]:
+            return b
+    return label["bbox"]
+
+
 def discover_dimension_relationships(projected,written):
     base={"schema":"pdfium-dimension-relationship/v1","use":"SOURCE_REVIEW_ONLY","can_govern_quantity":False,"calibration":"UNVERIFIED","visibility":"NOT_CERTIFIED","relationships":[]}
     if projected.get("status")!="PROJECTED_SOURCE_PATHS":return {**base,"status":"HOLD","reason":projected.get("reason","SOURCE_GEOMETRY_UNAVAILABLE")}
@@ -156,7 +166,7 @@ def discover_dimension_relationships(projected,written):
         if len(paths)>MAX_PATHS:return {**base,"status":"HOLD","reason":"PATH_BUDGET"}
         def point(q):return [q[2]-box[0],box[3]-q[3]]
         def grid(v):return math.floor(v/TOL)
-        arrows=defaultdict(list);diagonal_arrows=defaultdict(list);strokes=[];diagonal_strokes=[];by_axis=defaultdict(list);bars=[];bar_axes=defaultdict(list);circle_ends=[];triangle_ticks=defaultdict(list)
+        arrows=defaultdict(list);diagonal_arrows=defaultdict(list);strokes=[];diagonal_strokes=[];by_axis=defaultdict(list);bars=[];bar_axes=defaultdict(list);circle_ends=[];leader_dots=defaultdict(list);triangle_ticks=defaultdict(list)
         for p in paths:
             # Existing source scope only. An exposed clip is held, not a
             # declaration of visible ink. Form geometry remains review-only.
@@ -167,6 +177,9 @@ def discover_dimension_relationships(projected,written):
                 t=tick["crossing"];triangle_ticks[(grid(t[0]),grid(t[1]))].append(tick)
             circle=_circular_endpoint(p,point)
             if circle:circle_ends.append(circle)
+            dot=_circular_endpoint(p,point,filled=True)
+            if dot:
+                c=dot["crossing"];leader_dots[(grid(c[0]),grid(c[1]))].append(dot)
             bar=_thin_axis_bar(p,point)
             if bar:
                 bars.append(bar);a,b=bar["points"];axis=bar["axis"];bar_axes[(axis,grid((a[1-axis]+b[1-axis])/2))].append(bar)
@@ -252,13 +265,46 @@ def discover_dimension_relationships(projected,written):
             span=b[axis]-a[axis];mid=(a[axis]+b[axis])/2;perp=(a[1-axis]+b[1-axis])/2
             labels=[]
             for label in candidates:
-                bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                 along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
                 if along<.8*cross:continue
                 if not a[axis]-2<=c[axis]<=b[axis]+2 or abs(c[axis]-mid)>max(3.,min(12.,span*.2)):continue
                 distance=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)
                 if not .15<=distance<=min(9.,max(3.5,1.4*cross)):continue
                 labels.append(label)
+            # A dimension can use a separate perpendicular leader from a
+            # painted dot on the shaft to its text, rather than a parallel
+            # label. Require actual midpoint dot, exact leader and terminal
+            # text placement, not arbitrary nearest-neighbor association.
+            leader_evidence=[]
+            if not labels and len(geometry_groups)==1:
+                midpoint=[(a[k]+b[k])/2 for k in (0,1)]
+                dots=[d for i in range(grid(midpoint[0])-1,grid(midpoint[0])+2)
+                      for j in range(grid(midpoint[1])-1,grid(midpoint[1])+2)
+                      for d in leader_dots.get((i,j),[]) if math.dist(d["crossing"],midpoint)<=.35]
+                links=defaultdict(list)
+                for dot in dots:
+                    cross=dot["crossing"];la=1-axis
+                    for i in range(grid(cross[axis])-1,grid(cross[axis])+2):
+                        for line in by_axis.get((la,i),[]):
+                            for j in (0,1):
+                                p,q=line["points"][j],line["points"][1-j]
+                                if math.dist(p,cross)>.25 or not 4<=math.dist(p,q)<=60:continue
+                                direction=1 if q[la]>p[la] else -1
+                                for label in candidates:
+                                    if label.get("kind")!="PRINTED_DIMENSION" or not label.get("source_dimension_qualifier"):continue
+                                    bbox=_association_bbox(label,la);width=bbox[la+2]-bbox[la];height=bbox[axis+2]-bbox[axis]
+                                    if width<.8*height or not bbox[axis]-.8<=q[axis]<=bbox[axis+2]+.8:continue
+                                    near=bbox[la] if direction==1 else bbox[la+2]
+                                    if not .15<=direction*(near-q[la])<=max(3.,1.5*height):continue
+                                    key=tuple(label["source_char_range"])
+                                    links[key].append({"label":label,"leader":line,"dot":dot})
+                if len(links)==1:
+                    # Exact duplicated source geometry can retain duplicate
+                    # occurrence evidence, but competing leaders are held.
+                    found=next(iter(links.values()))
+                    if len({(tuple(map(tuple,v["leader"]["points"])),tuple(v["dot"]["crossing"])) for v in found})==1:
+                        labels=[found[0]["label"]];leader_evidence=[{"leader":v["leader"],"dot":v["dot"]} for v in found]
             ends=[extensions(axis,a,allow_oblique=notched),extensions(axis,b,allow_oblique=notched)]
             status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(geometry_groups)==1 and len(labels)==1 and all(ends) else "CONTEXT_HELD"
             if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":
@@ -267,7 +313,7 @@ def discover_dimension_relationships(projected,written):
                 status="CONTEXT_HELD_CHAIN_CONTRADICTION"
             relationships.append({"shaft":shaft,"arrow_pairs":[list(p) for p in pairs],"other_opposed_pairs":[list(p) for p in other],"distinct_arrow_geometry_pairs":len(geometry_groups),"extension_candidates":ends,
                                   **({"geometry_class":"PAINTED_NOTCHED_ARROW_SHAFT"} if notched else {}),
-                                  "label_candidates":labels,"status":status,"can_govern_quantity":False})
+                                  "label_candidates":labels,**({"source_label_leader":leader_evidence} if leader_evidence else {}),"status":status,"can_govern_quantity":False})
         # Diagonal shafts use actual two-dimensional source geometry.
         # Extensions are supported where the source has nonparallel axis
         # strokes crossing each tip; arbitrary diagonal extensions remain held.
@@ -356,7 +402,7 @@ def discover_dimension_relationships(projected,written):
                         # never invent an interval using the printed number.
                         labels=[];adjacent=[]
                         for label in candidates:
-                            bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                            bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                             along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
                             if along<.8*cross:continue
                             perp=(a[1-axis]+b[1-axis])/2
@@ -389,7 +435,10 @@ def discover_dimension_relationships(projected,written):
                             if a[axis]<=c[axis]<=b[axis]:
                                 if not center_label:continue
                             elif not (above_tail or end_label):continue
-                            if min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))>25:continue
+                            reach=min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))
+                            if end_label and label.get("source_dimension_qualifier"):
+                                reach=min(reach,abs(bbox[axis+2]-a[axis]),abs(bbox[axis]-b[axis]))
+                            if reach>25:continue
                             if tuple(label["source_char_range"]) in painted_label_spans:
                                 adjacent.append(label)
                             else:labels.append(label)
@@ -460,7 +509,7 @@ def discover_dimension_relationships(projected,written):
             ends=[tick_extensions(axis,l),tick_extensions(axis,r)]
             labels=[];adjacent=[]
             for label in candidates:
-                bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                 along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
                 if along<.8*cross:continue
                 if not l[axis]-2<=c[axis]<=r[axis]+2 or abs(c[axis]-(l[axis]+r[axis])/2)>max(3.,min(12.,span*.2)):continue
@@ -521,7 +570,7 @@ def discover_dimension_relationships(projected,written):
                 labels=[]
                 for label in candidates:
                     if label.get("kind")!="PRINTED_DIMENSION":continue
-                    bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                    bbox=_association_bbox(label,axis);c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
                     along=bbox[axis+2]-bbox[axis];across=bbox[3-axis]-bbox[1-axis]
                     if along<.8*across or not l[axis]<=c[axis]<=r[axis] or abs(c[axis]-(l[axis]+r[axis])/2)>max(3.,min(12.,span*.2)):continue
                     if not .15<=max(bbox[1-axis]-cross,cross-bbox[3-axis],0.)<=min(12.,max(4.,1.5*across)):continue
@@ -591,8 +640,8 @@ def discover_dimension_relationships(projected,written):
         filled_gap_scan_checks=0
         for label in candidates:
             if label.get("kind") not in ("PRINTED_DIMENSION","PRINTED_VARIABLE_DIMENSION_EXPRESSION"):continue
-            bbox=label["bbox"]
             for axis in (0,1):
+                bbox=_association_bbox(label,axis)
                 v=1-axis;along=(bbox[axis]+bbox[axis+2])/2
                 width=bbox[axis+2]-bbox[axis];height=bbox[v+2]-bbox[v]
                 if width<.8*height or not (width>0 and height>0):continue

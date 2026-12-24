@@ -13,6 +13,10 @@ def score_relationships(data,spec):
         x,y=(v*scale for v in q)
         if spec.get("rotation",0)==90:
             return [y,spec["display_image_72dpi"][0]-x]
+        if spec.get("rotation",0)==270:
+            return [spec["display_image_72dpi"][1]-y,x]
+        if spec.get("rotation",0)==180:
+            return [spec["display_image_72dpi"][0]-x,spec["display_image_72dpi"][1]-y]
         if spec.get("rotation",0)!=0:
             raise ValueError("Unsupported oracle rotation")
         return [x,y]

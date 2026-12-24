@@ -371,6 +371,45 @@ def read_pdfium_written_page(archive, digest, page_no):
                         if record:
                             candidates.append(record)
                             occupied.append(match.span())
+                # A printed dimension may be followed on the same native
+                # baseline by a qualifier (e.g. normal, typical, min/max).
+                # Preserve numeric bbox and literal separately from the
+                # additional source glyph envelope used for association.
+                qualifier=re.compile(r"[ \t]+(?:\(\s*)?(?:norm(?:al)?|typ(?:ical)?|min(?:imum)?|max(?:imum)?)[.]?(?:\s*\))?(?![\w.])",re.I)
+                for record in candidates:
+                    if record.get("kind")!="PRINTED_DIMENSION":continue
+                    start,end=record["source_char_range"]
+                    suffix=qualifier.match(chars,end)
+                    if not suffix or "\r" in suffix[0] or "\n" in suffix[0]:continue
+                    glyphs=record["source_glyph_boxes"]
+                    if len(glyphs)<2:continue
+                    try:
+                        extra=native_glyphs(end,suffix.end())
+                        if not extra:continue
+                        def center(g):
+                            a,b,c,d=g["bbox"]
+                            return ((a+c)/2,(b+d)/2)
+                        first,last=center(glyphs[0]),center(glyphs[-1])
+                        dx,dy=last[0]-first[0],last[1]-first[1]
+                        axis=0 if abs(dx)>=abs(dy) else 1;other=1-axis
+                        direction=1 if last[axis]>first[axis] else -1
+                        if abs(last[axis]-first[axis])<1 or abs(last[other]-first[other])>max(2.,.5*abs(last[axis]-first[axis])):continue
+                        cross=record["bbox"][other+2]-record["bbox"][other]
+                        previous=last;valid=True
+                        for g in extra:
+                            c=center(g)
+                            if not 0<direction*(c[axis]-previous[axis])<=max(5.,2.5*cross) or abs(c[other]-first[other])>max(2.,cross):
+                                valid=False;break
+                            previous=c
+                        if not valid:continue
+                        box=bounds_span(start,suffix.end())
+                        if box:
+                            record["source_dimension_qualifier"]={"literal":suffix[0],"source_char_range":[end,suffix.end()],
+                                "source_glyph_boxes":extra,"combined_bbox":box,"axis":axis,"status":"SOURCE_BASELINE_QUALIFIER_REVIEW_ONLY",
+                                "can_govern_quantity":False}
+                    except Hold:
+                        # Do not lose any already extracted numeric glyph.
+                        continue
                 # Native layout may insert CR/LF between the digits of a
                 # rotated written size. Preserve literal character indices
                 # and require contiguous, collinear source glyph positions.
