@@ -1,0 +1,216 @@
+{
+  "source_url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_16494932/File/Standard%20Details/General%20Utility/GU-420.pdf",
+  "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+  "publisher": "City of Edmonds Public Works GU-420, April 2018, PDF-XChange Printer 2012 AcroPlot",
+  "page": 1,
+  "rotation": 0,
+  "display_image_72dpi": [
+    612,
+    792
+  ],
+  "display_to_pdf_points": 0.396,
+  "independent_render_sha256": "c79a5a1582ab830d8d06cb20e8b5d06cf04f7b01912275ce89662a2715cb4f3f",
+  "scope": "Fresh different municipal publisher and different plot driver. All ten finite paired-arrow dimension labels in cover/frame section, exact written numeric literal (diameter suffix retained visually but not part of numeric literal), frozen independently before Serapeum extraction. Leader labels not in scope; no inferred quantity or scale.",
+  "anchors": [
+    {
+      "id": 1,
+      "literal": "25\"",
+      "label_region_90dpi": [
+        410,
+        875,
+        458,
+        907
+      ],
+      "endpoint_90dpi": [
+        [
+          288,
+          908
+        ],
+        [
+          623,
+          908
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "literal": "1\"",
+      "label_region_90dpi": [
+        626,
+        1009,
+        660,
+        1040
+      ],
+      "endpoint_90dpi": [
+        [
+          674,
+          975
+        ],
+        [
+          674,
+          989
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "literal": "26-1/2\"",
+      "label_region_90dpi": [
+        376,
+        1171,
+        484,
+        1202
+      ],
+      "endpoint_90dpi": [
+        [
+          280,
+          1209
+        ],
+        [
+          632,
+          1209
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "literal": "25-1/4\"",
+      "label_region_90dpi": [
+        376,
+        1222,
+        484,
+        1255
+      ],
+      "endpoint_90dpi": [
+        [
+          288,
+          1260
+        ],
+        [
+          624,
+          1260
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "literal": "1-1/16\"",
+      "label_region_90dpi": [
+        726,
+        1273,
+        833,
+        1303
+      ],
+      "endpoint_90dpi": [
+        [
+          706,
+          1327
+        ],
+        [
+          706,
+          1342
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "literal": "6\"",
+      "label_region_90dpi": [
+        766,
+        1347,
+        798,
+        1381
+      ],
+      "endpoint_90dpi": [
+        [
+          758,
+          1327
+        ],
+        [
+          758,
+          1407
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "literal": "5/8\"",
+      "label_region_90dpi": [
+        185,
+        1344,
+        247,
+        1377
+      ],
+      "endpoint_90dpi": [
+        [
+          169,
+          1399
+        ],
+        [
+          169,
+          1407
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "literal": "23-3/8\"",
+      "label_region_90dpi": [
+        321,
+        1426,
+        430,
+        1458
+      ],
+      "endpoint_90dpi": [
+        [
+          304,
+          1461
+        ],
+        [
+          606,
+          1461
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "literal": "27-5/16\"",
+      "label_region_90dpi": [
+        368,
+        1480,
+        492,
+        1512
+      ],
+      "endpoint_90dpi": [
+        [
+          275,
+          1515
+        ],
+        [
+          637,
+          1515
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "literal": "34-1/8\"",
+      "label_region_90dpi": [
+        378,
+        1535,
+        484,
+        1566
+      ],
+      "endpoint_90dpi": [
+        [
+          231,
+          1569
+        ],
+        [
+          681,
+          1569
+        ]
+      ]
+    }
+  ]
+}

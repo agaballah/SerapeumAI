@@ -81,7 +81,7 @@ def _source_mark_candidate(meta):
         "authority":"OCR_REVIEW_ONLY","original_ocr":text,"source_mark_occurrences":[q["source_occurrence"] for q in proofs]}
 
 
-def _batch(crops,lang,timeout=35):
+def _batch(crops,lang,timeout=35,psm=7,digits_only=False):
     """One local Tesseract invocation, one padded input page per crop."""
     local_ocr.require_languages(lang)
     w=max(c.width for c in crops)+40;h=max(c.height for c in crops)+40
@@ -93,7 +93,7 @@ def _batch(crops,lang,timeout=35):
             name=d/f"{i:03d}.png";tile.save(name);files.append(str(name))
         listing=d/"sources.txt";listing.write_text("\n".join(files)+"\n",encoding="utf-8")
         output=d/"recognized"
-        local_ocr._ocr_run([str(listing),str(output),"-l",lang,"--psm","7","-c","tessedit_create_tsv=1"],d,timeout=timeout)
+        local_ocr._ocr_run([str(listing),str(output),"-l",lang,"--psm",str(psm),"-c","tessedit_create_tsv=1"]+(["-c","tessedit_char_whitelist=0123456789"] if digits_only else []),d,timeout=timeout)
         tsv=local_ocr._read_ocr_output(output.with_suffix(".tsv"),64*1024*1024)
         out=[[] for _ in crops]
         for word in local_ocr._parse_regions(tsv,w,h,include_page=True):
@@ -117,15 +117,17 @@ def review(page,projected,lang,allow_notched=True,render_allowed=True):
         wr={"source_sha":projected["source_sha256"],"page_no":projected["page_no"],
             "page_frame":{"page_box":[0,0,w,h],"rotation_degrees":f["rotation"]},
             "coordinate_frame":"pdf_crop_top_left_unrotated","candidates":[]}
-        from src.engine.extractors.pdf_base_stopped_dimensions import discover
+        from src.engine.extractors.pdf_base_stopped_dimensions import discover,compound_marker_pairs
         base_stopped=discover(projected)
+        compound=compound_marker_pairs(projected)
+        if compound:base["compound_marker_holds"]=compound
         valid=[]
         if allow_notched:
             g=discover_dimension_relationships(projected,wr)
             if g.get("status")!="SOURCE_RELATIONSHIPS_CAPTURED":return {**base,"status":"HOLD","reason":g.get("reason","GEOMETRY_HELD")}
             valid=[r for r in g["relationships"] if r.get("geometry_class")=="PAINTED_NOTCHED_ARROW_SHAFT"
                    and r.get("distinct_arrow_geometry_pairs")==1 and all(r["extension_candidates"])]
-        if not valid and not base_stopped:return {**base,"status":"NO_QUALIFIED_OUTLINED_SHAFT"}
+        if not valid and not base_stopped:return {**base,"status":"HOLD","reason":"COMPOUND_MARKER_SHAFT_AND_TEXT_REVIEW_REQUIRED"} if compound else {**base,"status":"NO_QUALIFIED_OUTLINED_SHAFT"}
         if not render_allowed:return {**base,"status":"HOLD","reason":"DOCUMENT_OUTLINED_REVIEW_BUDGET","geometry_shafts":len(valid)+len(base_stopped)}
         notched_count=len(valid)
         valid+=base_stopped
@@ -235,7 +237,7 @@ def from_capture(page,manifest,records,lang,allow_notched=True,render_allowed=Tr
             if actual!=d["derivative_sha256"]:return {"status":"HOLD","reason":"OUTLINED_RAW_CHUNK_DIGEST","authority":"OCR_REVIEW_ONLY"}
             chunks.append(raw);hashes.append(actual)
         if digest(hashes)!=manifest["chunk_set_sha256"]:return {"status":"HOLD","reason":"OUTLINED_RAW_MANIFEST_DIGEST","authority":"OCR_REVIEW_ONLY"}
-        if not allow_notched and not any(r.get("kind")=="path" and r.get("stroke") and r.get("fill_mode") and r.get("segment_count") in (3,4) for ch in chunks for r in ch["records"]):
+        if not allow_notched and not any(r.get("kind")=="path" and r.get("fill_mode") and ((r.get("stroke") and r.get("segment_count") in (3,4)) or (not r.get("stroke") and r.get("segment_count")==8)) for ch in chunks for r in ch["records"]):
             return {"status":"NO_QUALIFIED_OUTLINED_SHAFT","authority":"OCR_REVIEW_ONLY","can_govern_quantity":False}
         return review(page,project_verified_page({"status":"RAW_VECTOR_CAPTURED","manifest":manifest,"chunks":chunks}),lang,allow_notched,render_allowed)
     except (ValueError,KeyError,TypeError,AttributeError,RuntimeError) as exc:

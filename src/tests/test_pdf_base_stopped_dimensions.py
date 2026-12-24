@@ -42,3 +42,48 @@ def test_missing_source_glyph_does_not_promote_dimension_guess():
 def test_quote_typography_keeps_raw_ocr_and_review_authority():
     c=review._source_mark_candidate({"raw_text":"22”","words":[]})
     assert c["literal"]=='22"' and c["original_ocr"]=="22”" and c["authority"]=="OCR_REVIEW_ONLY"
+
+
+def test_external_opposed_arrows_centered_label_after_and_real_elbow_segment():
+    g,_=input_pair()
+    p=[path("0",[(40,32),(40,58)]),path("1",[(58,32),(58,58)]),
+       path("2",[(34,40),(27,40),(27,47)]),path("3",[(64,40),(71,40)]),
+       path("4",[(34,38.5),(40,40),(34,41.5),(34,38.5)],2),
+       path("5",[(64,38.5),(58,40),(64,41.5),(64,38.5)],2),
+       path("6",[(46,32),(49,38),(52,32)])]
+    for q in p:q.update(stroke=True,local_dash=[])
+    g["paths"]=p;r,=discover(g)
+    assert r["geometry_class"]=="BASE_STOPPED_TRIANGLE_EXTERNAL"
+    assert r["source_shaft_parts"][0]["source_segment"]==[0,1]
+    assert r["source_shaft_parts"][0]["points"]==[[34,40],[27,40]]
+    assert r["glyph_paths"][0]["source_occurrence"]=="6"
+    g["paths"][0]["visibility"]="EXPLICIT_CLIP_REVIEW_REQUIRED"
+    assert not discover(g)
+
+
+def test_source_digit_shape_only_matches_identical_topology():
+    from src.engine.extractors.pdf_stroke_fraction_review import _similar_digit_shape
+    a=[(2,0.,0.,False),(0,1.,0.,False),(0,1.,3.,False),(0,0.,3.,False)]
+    b=[(2,0.,0.,False),(0,2.,0.,False),(0,2.,6.,False),(0,0.,6.,False)]
+    assert _similar_digit_shape(a,b)
+    assert not _similar_digit_shape(a,b,source_mark=True)  # no rescaling a unit mark
+    c=list(b);c[2]=(0,3.,5.,False)
+    assert not _similar_digit_shape(a,c)
+    c=list(b);c[2]=(1,2.,6.,False)
+    assert not _similar_digit_shape(a,c)
+
+
+def test_compound_marker_preserves_actual_subpath_indices_and_holds():
+    from src.engine.extractors.pdf_base_stopped_dimensions import compound_marker_pairs
+    g,_=input_pair()
+    q=path("0",[(26,38.5),(20,40),(26,41.5),(26,38.5),
+                (74,38.5),(80,40),(74,41.5),(74,38.5)],2)
+    q["stroke"]=False;q["points"][4][1]=2
+    q["points"][3][4]=True;q["points"][7][4]=True;g["paths"]=[q]
+    r,=compound_marker_pairs(g)
+    assert r["source_occurrence"]=="0"
+    assert [v["source_segment"] for v in r["arrow_pair"]]==[[0,1,2,3],[4,5,6,7]]
+    hold=review.review(None,g,"eng",allow_notched=False)
+    assert hold["status"]=="HOLD" and hold["reason"]=="COMPOUND_MARKER_SHAFT_AND_TEXT_REVIEW_REQUIRED"
+    q["points"][7][4]=False
+    assert not compound_marker_pairs(g)

@@ -1,0 +1,1640 @@
+{
+  "schema": "serapeum.general_pdf_external_and_fraction.ev272",
+  "qualification": "OPEN",
+  "base_stopped_sources": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "oracle_scope": "Fresh independent publisher and non-curb engineering plan/section: all ten visually distinct finite dimension shafts in central manhole cross-section, including stacked fractions, frozen from 2000px independent Poppler render before app extraction. Source Poppler contains mixed selectable/outlined text but central dimensions absent as selectable literals; visual labels scored separately, no quantities/scaling (sheet explicitly NOT TO SCALE).",
+      "operation": {
+        "file": "Raleigh_S26.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 14,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 11
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 11,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.56
+      },
+      "geometry_expected": 10,
+      "geometry_correct": 10,
+      "geometry_all": 10,
+      "structured_correct": 10,
+      "structured_all": 10,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "checks": [
+        {
+          "id": 1,
+          "expected": "28 1/4\"",
+          "geometry_match": true,
+          "review_literal": "28 1/4\"",
+          "correct": true,
+          "raw_text": [
+            "28 ,”"
+          ],
+          "source_occurrences": [
+            [
+              "532",
+              "533",
+              "534",
+              "535",
+              "536",
+              "537",
+              "538"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "expected": "26 1/4\"",
+          "geometry_match": true,
+          "review_literal": "26 1/4\"",
+          "correct": true,
+          "raw_text": [
+            "26"
+          ],
+          "source_occurrences": [
+            [
+              "545",
+              "546",
+              "547",
+              "548",
+              "549",
+              "550",
+              "551"
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "expected": "26\"",
+          "geometry_match": true,
+          "review_literal": "26\"",
+          "correct": true,
+          "raw_text": [
+            "26”"
+          ],
+          "source_occurrences": [
+            [
+              "578",
+              "579",
+              "580",
+              "581"
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "expected": "1\"",
+          "geometry_match": true,
+          "review_literal": "1\"",
+          "correct": true,
+          "raw_text": [
+            "1”"
+          ],
+          "source_occurrences": [
+            [
+              "500",
+              "501",
+              "502"
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "expected": "7 1/2\"",
+          "geometry_match": true,
+          "review_literal": "7 1/2\"",
+          "correct": true,
+          "raw_text": [
+            "7"
+          ],
+          "source_occurrences": [
+            [
+              "511",
+              "512",
+              "513",
+              "514",
+              "515",
+              "516"
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "expected": "1\"",
+          "geometry_match": true,
+          "review_literal": "1\"",
+          "correct": true,
+          "raw_text": [
+            "1”"
+          ],
+          "source_occurrences": [
+            [
+              "521",
+              "522",
+              "523"
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "expected": "22\"",
+          "geometry_match": true,
+          "review_literal": "22\"",
+          "correct": true,
+          "raw_text": [
+            "22”"
+          ],
+          "source_occurrences": [
+            [
+              "558",
+              "559",
+              "560",
+              "561"
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "expected": "3\"",
+          "geometry_match": true,
+          "review_literal": "3\"",
+          "correct": true,
+          "raw_text": [
+            "3”"
+          ],
+          "source_occurrences": [
+            [
+              "588",
+              "589",
+              "590"
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "expected": "28\"",
+          "geometry_match": true,
+          "review_literal": "28\"",
+          "correct": true,
+          "raw_text": [
+            "28”"
+          ],
+          "source_occurrences": [
+            [
+              "597",
+              "598",
+              "599",
+              "600"
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "expected": "34\"",
+          "geometry_match": true,
+          "review_literal": "34\"",
+          "correct": true,
+          "raw_text": [
+            "34”"
+          ],
+          "source_occurrences": [
+            [
+              "568",
+              "569",
+              "570",
+              "571"
+            ]
+          ]
+        }
+      ],
+      "candidate_status": "OCR_CANDIDATES_UNVERIFIED",
+      "metadata_sha256": "edf97a82c46ff477f3bb57e8966ab1d3776f322770166b35263bd44e8342a63f"
+    },
+    {
+      "file": "Raleigh_S27.pdf",
+      "source_sha256": "96810216991b6029cf1f3b6a5ebbd6c8ef5d20c311ba84f7963723115e5632b0",
+      "oracle_scope": "Fresh independent file, same publisher and plot driver, all 19 finite paired-arrow printed dimensions on sheet, visually frozen before extraction. Includes mixed fractions, bare fractions, multi-digit denominators, and oblique marks. Not a different-publisher final holdout. All dimensions source review only; page NOT TO SCALE.",
+      "operation": {
+        "file": "Raleigh_S27.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "96810216991b6029cf1f3b6a5ebbd6c8ef5d20c311ba84f7963723115e5632b0",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 17,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 14
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 14,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.65
+      },
+      "geometry_expected": 19,
+      "geometry_correct": 19,
+      "geometry_all": 19,
+      "structured_correct": 19,
+      "structured_all": 19,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "checks": [
+        {
+          "id": 1,
+          "expected": "27 1/2\"",
+          "geometry_match": true,
+          "review_literal": "27 1/2\"",
+          "correct": true,
+          "raw_text": [
+            "27"
+          ],
+          "source_occurrences": [
+            [
+              "529",
+              "530",
+              "531",
+              "532",
+              "533",
+              "534",
+              "535"
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "expected": "26 1/4\"",
+          "geometry_match": true,
+          "review_literal": "26 1/4\"",
+          "correct": true,
+          "raw_text": [
+            "6"
+          ],
+          "source_occurrences": [
+            [
+              "542",
+              "543",
+              "544",
+              "545",
+              "546",
+              "547",
+              "548"
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "expected": "24 1/16\"",
+          "geometry_match": true,
+          "review_literal": "24 1/16\"",
+          "correct": true,
+          "raw_text": [
+            "24 Me”"
+          ],
+          "source_occurrences": [
+            [
+              "578",
+              "579",
+              "580",
+              "581",
+              "582",
+              "583",
+              "584",
+              "585"
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "expected": "24 1/2\"",
+          "geometry_match": true,
+          "review_literal": "24 1/2\"",
+          "correct": true,
+          "raw_text": [
+            ""
+          ],
+          "source_occurrences": [
+            [
+              "555",
+              "556",
+              "557",
+              "558",
+              "559",
+              "560",
+              "561"
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "expected": "1 3/8\"",
+          "geometry_match": true,
+          "review_literal": "1 3/8\"",
+          "correct": true,
+          "raw_text": [
+            "1 3”"
+          ],
+          "source_occurrences": [
+            [
+              "492",
+              "493",
+              "494",
+              "495",
+              "496",
+              "497"
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "expected": "7 1/2\"",
+          "geometry_match": true,
+          "review_literal": "7 1/2\"",
+          "correct": true,
+          "raw_text": [
+            "7"
+          ],
+          "source_occurrences": [
+            [
+              "506",
+              "507",
+              "508",
+              "509",
+              "510",
+              "511"
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "expected": "5/8\"",
+          "geometry_match": true,
+          "review_literal": "5/8\"",
+          "correct": true,
+          "raw_text": [
+            "%”"
+          ],
+          "source_occurrences": [
+            [
+              "518",
+              "519",
+              "520",
+              "521",
+              "522"
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "expected": "28 3/16\"",
+          "geometry_match": true,
+          "review_literal": "28 3/16\"",
+          "correct": true,
+          "raw_text": [
+            ""
+          ],
+          "source_occurrences": [
+            [
+              "592",
+              "593",
+              "594",
+              "595",
+              "596",
+              "597",
+              "598",
+              "599"
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "expected": "34\"",
+          "geometry_match": true,
+          "review_literal": "34\"",
+          "correct": true,
+          "raw_text": [
+            "34”"
+          ],
+          "source_occurrences": [
+            [
+              "568",
+              "569",
+              "570",
+              "571"
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "expected": "5/8\"",
+          "geometry_match": true,
+          "review_literal": "5/8\"",
+          "correct": true,
+          "raw_text": [
+            "Ye"
+          ],
+          "source_occurrences": [
+            [
+              "762",
+              "763",
+              "764",
+              "765",
+              "766"
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "expected": "3 7/8\"",
+          "geometry_match": true,
+          "review_literal": "3 7/8\"",
+          "correct": true,
+          "raw_text": [
+            "3"
+          ],
+          "source_occurrences": [
+            [
+              "606",
+              "607",
+              "608",
+              "609",
+              "610",
+              "611"
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "expected": "5/16\"",
+          "geometry_match": true,
+          "review_literal": "5/16\"",
+          "correct": true,
+          "raw_text": [
+            "Ae"
+          ],
+          "source_occurrences": [
+            [
+              "750",
+              "751",
+              "752",
+              "753",
+              "754",
+              "755"
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "expected": "3/4\"",
+          "geometry_match": true,
+          "review_literal": "3/4\"",
+          "correct": true,
+          "raw_text": [
+            "%”"
+          ],
+          "source_occurrences": [
+            [
+              "739",
+              "740",
+              "741",
+              "742",
+              "743"
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "expected": "9/16\"",
+          "geometry_match": true,
+          "review_literal": "9/16\"",
+          "correct": true,
+          "raw_text": [
+            "Ye”"
+          ],
+          "source_occurrences": [
+            [
+              "626",
+              "627",
+              "628",
+              "629",
+              "630",
+              "631"
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "expected": "1 5/8\"",
+          "geometry_match": true,
+          "review_literal": "1 5/8\"",
+          "correct": true,
+          "raw_text": [
+            "1"
+          ],
+          "source_occurrences": [
+            [
+              "618",
+              "619",
+              "620",
+              "621",
+              "622",
+              "623"
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "expected": "26\"",
+          "geometry_match": true,
+          "review_literal": "26\"",
+          "correct": true,
+          "raw_text": [
+            "26”"
+          ],
+          "source_occurrences": [
+            [
+              "652",
+              "653",
+              "654",
+              "655"
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "expected": "1 3/8\"",
+          "geometry_match": true,
+          "review_literal": "1 3/8\"",
+          "correct": true,
+          "raw_text": [
+            "1 3”"
+          ],
+          "source_occurrences": [
+            [
+              "640",
+              "641",
+              "642",
+              "643",
+              "644",
+              "645"
+            ]
+          ]
+        },
+        {
+          "id": 18,
+          "expected": "2 7/8\"",
+          "geometry_match": true,
+          "review_literal": "2 7/8\"",
+          "correct": true,
+          "raw_text": [
+            ""
+          ],
+          "source_occurrences": [
+            [
+              "662",
+              "663",
+              "664",
+              "665",
+              "666",
+              "667"
+            ]
+          ]
+        },
+        {
+          "id": 19,
+          "expected": "1 1/4\"",
+          "geometry_match": true,
+          "review_literal": "1 1/4\"",
+          "correct": true,
+          "raw_text": [
+            "1"
+          ],
+          "source_occurrences": [
+            [
+              "672",
+              "673",
+              "674",
+              "675",
+              "676",
+              "677"
+            ]
+          ]
+        }
+      ],
+      "candidate_status": "OCR_CANDIDATES_UNVERIFIED",
+      "metadata_sha256": "3de8412c1980f836327a5371b9fe5a517b786ebc47455877e407ddb6c7f8a010"
+    }
+  ],
+  "fresh_source_original_assessment": {
+    "file": "Edmonds_GU420.pdf",
+    "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+    "oracle_scope": "Fresh different municipal publisher and different plot driver. All ten finite paired-arrow dimension labels in cover/frame section, exact written numeric literal (diameter suffix retained visually but not part of numeric literal), frozen independently before Serapeum extraction. Leader labels not in scope; no inferred quantity or scale.",
+    "operation": {
+      "file": "Edmonds_GU420.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "SUCCESS",
+      "raw_record_count": 15,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 19,
+        "native_reader_records": 12
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 12,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": false,
+        "coverage_holds": [],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REQUIRED_DATA_PRESENT",
+      "seconds": 1.79
+    },
+    "geometry_expected": 10,
+    "geometry_correct": 0,
+    "geometry_all": 0,
+    "structured_correct": 0,
+    "structured_all": 0,
+    "recall_pct": 0.0,
+    "precision_pct": null,
+    "checks": [
+      {
+        "id": 1,
+        "expected": "25\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 2,
+        "expected": "1\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 3,
+        "expected": "26-1/2\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 4,
+        "expected": "25-1/4\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 5,
+        "expected": "1-1/16\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 6,
+        "expected": "6\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 7,
+        "expected": "5/8\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 8,
+        "expected": "23-3/8\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 9,
+        "expected": "27-5/16\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      },
+      {
+        "id": 10,
+        "expected": "34-1/8\"",
+        "geometry_match": false,
+        "review_literal": null,
+        "correct": false,
+        "raw_text": [],
+        "source_occurrences": []
+      }
+    ],
+    "candidate_status": null,
+    "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "fresh_source_primary_ocr": [
+    {
+      "id": 1,
+      "expected": "25\"",
+      "raw": "25”",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "25”",
+          "bbox_px": [
+            342,
+            728,
+            372,
+            745
+          ],
+          "confidence_raw": 55.243881,
+          "block": 29,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "expected": "1\"",
+      "raw": "3",
+      "typography_exact": false,
+      "words": [
+        {
+          "text": "3",
+          "bbox_px": [
+            522,
+            838,
+            539,
+            853
+          ],
+          "confidence_raw": 71.592911,
+          "block": 31,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "expected": "26-1/2\"",
+      "raw": "26-1/2”",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "26-1/2”",
+          "bbox_px": [
+            316,
+            972,
+            396,
+            992
+          ],
+          "confidence_raw": 87.74942,
+          "block": 32,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "expected": "25-1/4\"",
+      "raw": "25-1/4\"",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "25-1/4\"",
+          "bbox_px": [
+            316,
+            1015,
+            396,
+            1035
+          ],
+          "confidence_raw": 65.616692,
+          "block": 37,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "expected": "1-1/16\"",
+      "raw": "pivis",
+      "typography_exact": false,
+      "words": [
+        {
+          "text": "pivis",
+          "bbox_px": [
+            581,
+            1055,
+            682,
+            1093
+          ],
+          "confidence_raw": 0.0,
+          "block": 37,
+          "paragraph": 1,
+          "line": 2,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "expected": "6\"",
+      "raw": "6”",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "6”",
+          "bbox_px": [
+            636,
+            1117,
+            654,
+            1133
+          ],
+          "confidence_raw": 68.767303,
+          "block": 40,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "expected": "5/8\"",
+      "raw": "",
+      "typography_exact": false,
+      "words": []
+    },
+    {
+      "id": 8,
+      "expected": "23-3/8\"",
+      "raw": "23-3/8\"",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "23-3/8\"",
+          "bbox_px": [
+            270,
+            1180,
+            350,
+            1201
+          ],
+          "confidence_raw": 79.98597,
+          "block": 35,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "expected": "27-5/16\"",
+      "raw": "1 27-5/16\"",
+      "typography_exact": false,
+      "words": [
+        {
+          "text": "1",
+          "bbox_px": [
+            395,
+            1226,
+            402,
+            1232
+          ],
+          "confidence_raw": 84.708321,
+          "block": 35,
+          "paragraph": 1,
+          "line": 2,
+          "word": 1
+        },
+        {
+          "text": "27-5/16\"",
+          "bbox_px": [
+            310,
+            1226,
+            393,
+            1247
+          ],
+          "confidence_raw": 55.261101,
+          "block": 35,
+          "paragraph": 1,
+          "line": 3,
+          "word": 1
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "expected": "34-1/8\"",
+      "raw": "34-1/8”",
+      "typography_exact": true,
+      "words": [
+        {
+          "text": "34-1/8”",
+          "bbox_px": [
+            316,
+            1270,
+            396,
+            1291
+          ],
+          "confidence_raw": 80.830978,
+          "block": 36,
+          "paragraph": 1,
+          "line": 1,
+          "word": 1
+        }
+      ]
+    }
+  ],
+  "fresh_source_compound_marker_hold": {
+    "oracle": "GENERAL_PDF_EDMONDS_GU420_EV272_EXPECTED.json",
+    "operation": {
+      "file": "Edmonds_GU420.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 15,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 19,
+        "native_reader_records": 12
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 12,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": true,
+        "coverage_holds": [
+          "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+        ],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 1.89
+    },
+    "marker_pairs": 10,
+    "expected": 10,
+    "marker_matches": 10,
+    "checks": [
+      {
+        "id": 1,
+        "matches": [
+          {
+            "source_occurrence": "299",
+            "error_pt": 0.19718645367686385,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "matches": [
+          {
+            "source_occurrence": "301",
+            "error_pt": 0.06407295870324647,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "matches": [
+          {
+            "source_occurrence": "305",
+            "error_pt": 0.19614665057692526,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "matches": [
+          {
+            "source_occurrence": "303",
+            "error_pt": 0.28006596899494857,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "matches": [
+          {
+            "source_occurrence": "314",
+            "error_pt": 0.28339126108406504,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "matches": [
+          {
+            "source_occurrence": "316",
+            "error_pt": 0.21445840864588267,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "matches": [
+          {
+            "source_occurrence": "318",
+            "error_pt": 0.24328539871377639,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "matches": [
+          {
+            "source_occurrence": "307",
+            "error_pt": 0.34633988491230927,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "matches": [
+          {
+            "source_occurrence": "310",
+            "error_pt": 0.18973919589903612,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "matches": [
+          {
+            "source_occurrence": "312",
+            "error_pt": 0.28779317742278454,
+            "raw_source_segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6,
+                7
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "reason": "COMPOUND_MARKER_SHAFT_AND_TEXT_REVIEW_REQUIRED",
+    "authority": "OCR_REVIEW_ONLY"
+  },
+  "reference_receipts": {
+    "S26": "GENERAL_PDF_RALEIGH_S26_EV270_EXPECTED.json",
+    "S27": "GENERAL_PDF_RALEIGH_S27_EV271_EXPECTED.json",
+    "Edmonds": "GENERAL_PDF_EDMONDS_GU420_EV272_EXPECTED.json",
+    "Edmonds_oracle_sha256": "1b2ce4c40de46d03c1594a986cb29c4b0718dc0f5f81ced95bd2d3b252aec07c"
+  },
+  "regression": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "operation": {
+        "file": "Raleigh_S26.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 14,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 11
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 11,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.56
+      },
+      "native_correct": 0,
+      "native_expected": 10,
+      "outlined": null
+    },
+    {
+      "file": "WSDOT_F1012.pdf",
+      "operation": {
+        "file": "WSDOT_F1012.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "809c05ff59bc39d8d5d6d001a11d4d5003728343956bd3bd8a35103ea7e51dba",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 71,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 80,
+          "native_reader_records": 68
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 68,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 5.72
+      },
+      "native_correct": 0,
+      "native_expected": 26,
+      "outlined": {
+        "geometry_correct": 26,
+        "expected": 26,
+        "structured_review_correct": 25,
+        "structured_review_nonempty": 25
+      }
+    },
+    {
+      "file": "PBOT_P540.pdf",
+      "operation": {
+        "file": "PBOT_P540.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "613eca715b99e72ff06e21d80b67a0d60bf0a397c624c4824166eff5776f54fa",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 60,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 44,
+          "native_reader_records": 57
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 57,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: unsupported native annotation content (/Widget)"
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 2.94
+      },
+      "native_correct": 22,
+      "native_expected": 23,
+      "outlined": null
+    },
+    {
+      "file": "KYTC_RPM100.pdf",
+      "operation": {
+        "file": "KYTC_RPM100.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "b835c01130e7890e258d042f93d9076e19486014d44fd2d14264b84e3c75daf1",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 204,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 201
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 201,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 3.7
+      },
+      "native_correct": 18,
+      "native_expected": 18,
+      "outlined": null
+    },
+    {
+      "file": "ODOT_RD700.pdf",
+      "operation": {
+        "file": "ODOT_RD700.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "bde5960c928352c8b5b51c85901529ebb8736eedcf31a370a0aed920ccb33a2b",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 157,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 154
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 154,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 2.48
+      },
+      "native_correct": 25,
+      "native_expected": 26,
+      "outlined": null
+    },
+    {
+      "file": "ODOT_RD701.pdf",
+      "operation": {
+        "file": "ODOT_RD701.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "SUCCESS",
+        "raw_record_count": 51,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 48
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 48,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": false,
+          "coverage_holds": [],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REQUIRED_DATA_PRESENT",
+        "seconds": 0.97
+      },
+      "native_correct": 10,
+      "native_expected": 10,
+      "outlined": null
+    },
+    {
+      "file": "WSDOT_F1016.pdf",
+      "operation": {
+        "file": "WSDOT_F1016.pdf",
+        "extension": ".pdf",
+        "expected_sha256": "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
+        "benchmark_accuracy": null,
+        "extractor": "universal-pdf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 146,
+        "persisted_counts": {
+          "pdf_pages": 1,
+          "doc_blocks": 1,
+          "native_reader_records": 143
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 1,
+          "pdf_page_backend": "pdfium",
+          "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+          "raw_vector_pages_captured": 1,
+          "raw_vector_holds": [],
+          "native_vector_records": 143,
+          "embedded_3d_records": {},
+          "embedded_3d_receipts": [],
+          "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+          ],
+          "ocr_holds": []
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 3.49
+      },
+      "native_correct": 9,
+      "native_expected": 12,
+      "outlined": null
+    }
+  ],
+  "focused_tests": {
+    "passed": 36,
+    "skipped": 0
+  },
+  "fresh_source_root": "Genuinely different exporter AcroPlot. One source paint object (299) contains two closed triangular subpaths, preceding stroke object (298) combines extensions, continuous shaft from arrow base to base, and outlined numeral/diameter glyph subpaths; other external elbow numerals may appear in following stroke object (300/301/302). Source 10/10 marker pairs and exact subpath indices retained; 0/10 full dimension associations, unqualified primary OCR 6/10 typography equivalent labels and extra/missed tokens. Explicit PARTIAL replaces misleading SUCCESS; no native/quantity promotion."
+}
