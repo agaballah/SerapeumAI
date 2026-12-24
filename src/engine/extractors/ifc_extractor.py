@@ -172,6 +172,89 @@ def _native_rectangular_solid(product,projects):
             "opening_count":0,"scope":"SINGLE_DIRECT_RECTANGULAR_SOLID_NO_DECLARED_OPENINGS"}
 
 
+# Exact authored statements, not reader-specific numeric formatting.
+_STEP_TOKEN = re.compile(rb"''|'|\"|/\*|\*/|;|#([0-9]+)[ \t\r\n\f]*=")
+
+
+def _exact_step_statements(file_path, wanted):
+    """Return only requested STEP assignments, including their source delimiter.
+
+    Scan the read-only file mapping once, respecting quoted strings, doubled
+    apostrophes, binary literals and comments. The original archive remains
+    the authority; no numeric formatting or reconstruction is performed.
+    """
+    import mmap
+    if not wanted:
+        return {}
+    found = {}
+    active = None
+    point = None
+    quoted = binary = comment = False
+    with open(file_path, "rb") as stream:
+        with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as source:
+            for token in _STEP_TOKEN.finditer(source):
+                spelling = token.group(0)
+                if comment:
+                    if spelling == b"*/":
+                        comment = False
+                    continue
+                if quoted:
+                    if spelling == b"'":
+                        quoted = False
+                    continue
+                if binary:
+                    if spelling == b'"':
+                        binary = False
+                    continue
+                if spelling == b"/*":
+                    comment = True
+                elif spelling == b"'":
+                    quoted = True
+                elif spelling == b'"':
+                    binary = True
+                elif token.group(1) is not None:
+                    if active is not None:
+                        raise ValueError("Unterminated STEP source assignment")
+                    candidate = int(token.group(1))
+                    if candidate in wanted:
+                        active, point = candidate, token.start()
+                elif spelling == b";" and active is not None:
+                    if active in found or token.end() - point > 1024 * 1024:
+                        raise ValueError("Duplicate or oversized STEP source assignment")
+                    raw = source[point:token.end()]
+                    try:
+                        found[active] = raw.decode("utf-8")
+                    except UnicodeDecodeError:
+                        # Reversible representation for legacy source bytes.
+                        found[active] = raw.decode("latin-1")
+                    active, point = None, None
+    if active is not None or wanted != found.keys():
+        raise ValueError("Required exact STEP source assignment missing")
+    return found
+
+
+def _bind_exact_step_evidence(file_path, records):
+    bindings = []
+    def bind(obj, field, id_field):
+        if field in obj and obj[field] is not None:
+            step = obj.get(id_field)
+            if type(step) is not int or step <= 0:
+                raise ValueError("Invalid STEP source identity")
+            bindings.append((obj, field, step))
+    for record in records:
+        data = record["data"]
+        for quantity in data.get("NativeQuantityEvidence", {}).get("occurrence_quantities", []):
+            bind(quantity, "raw_quantity", "quantity_step")
+            bind(quantity, "unit_raw", "unit_step")
+        geometry = data.get("NativeGeometryEvidence", {})
+        bind(geometry, "profile_raw", "profile_step")
+        bind(geometry, "solid_raw", "solid_step")
+        bind(geometry, "unit_raw", "unit_step")
+    authored = _exact_step_statements(file_path, {step for _, _, step in bindings})
+    for obj, field, step in bindings:
+        obj[field] = authored[step]
+
+
 def _ifc_os_isolation_required():
     return os.name=="nt"
 
@@ -439,6 +522,7 @@ class IFCExtractor(BaseExtractor):
                     "provenance": {"entity": entity_type}
                 })
 
+            _bind_exact_step_evidence(file_path, records)
             diagnostics.append(f"Successfully parsed {len(records)} Engineering-Scale IFC entities.")
             return ExtractionResult(records=records, diagnostics=diagnostics, metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED"},success=True)
             

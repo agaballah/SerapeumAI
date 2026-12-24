@@ -10,6 +10,33 @@ import sys
 from check_ifc_sidecar_candidate import download, FIXTURE, FIXTURE_SHA, gold, run_sidecar, verify
 from check_ifc_full_schema_candidate import SCHEMAS, STEP, SOURCE_BLOB
 
+def verify_literal_evidence(records, source):
+    # Independent single-line publisher-file oracle, rather than calling
+    # the production STEP statement scanner to validate itself.
+    import re
+    authored = {}
+    for match in re.finditer(rb"(?m)^[ \t]*(#(\d+)[ \t]*=[^\r\n]*;)[ \t]*\r?$", source):
+        authored[int(match.group(2))] = match.group(1).decode("utf-8")
+    matches = 0
+    for record in records:
+        data = record["data"]
+        pairs = [(q, "raw_quantity", "quantity_step")
+                 for q in data.get("NativeQuantityEvidence", {}).get("occurrence_quantities", [])
+                 if q.get("raw_quantity") is not None]
+        pairs += [(q, "unit_raw", "unit_step")
+                  for q in data.get("NativeQuantityEvidence", {}).get("occurrence_quantities", [])
+                  if q.get("unit_raw") is not None]
+        g = data.get("NativeGeometryEvidence", {})
+        pairs += [(g, field, id_field) for field, id_field in
+                  (("profile_raw", "profile_step"), ("solid_raw", "solid_step"), ("unit_raw", "unit_step"))
+                  if g.get(field) is not None]
+        for obj, field, ident in pairs:
+            assert obj[field] == authored[obj[ident]], (field, obj[ident])
+            matches += 1
+    assert matches > 200, matches
+    return matches
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--baseline",type=Path,required=True)
@@ -50,12 +77,14 @@ print(json.dumps({'version':ifcopenshell.version,'schemas':schemas,'publisher_ex
     result=subprocess.check_output([sys.executable,"-I","-B","-c",code,str(candidate),str(work),*SCHEMAS],text=True)
     report=json.loads(result.strip().splitlines()[-1])
     actual=[]
+    literal_evidence=[]
     for target,version,label in ((baseline,"0.8.5","baseline"),(candidate,report["version"],"source-build")):
         records=run_sidecar(target,version,fixture,work/f"{label}.json")
         verify(records,oracle)
+        literal_evidence.append(verify_literal_evidence(records,fixture.read_bytes()))
         actual.append(Counter(json.dumps(x,sort_keys=True,ensure_ascii=False) for x in records))
     assert actual[0]==actual[1],{"baseline_only":sum((actual[0]-actual[1]).values()),"source_only":sum((actual[1]-actual[0]).values())}
-    report.update(status="PASS",records=2540,independent_ids=94,scope="source-built raw IFC parity only; not product installation or legal clearance",fixture_sha256=FIXTURE_SHA)
+    report.update(status="PASS",records=2540,independent_ids=94,literal_evidence_matches=literal_evidence,scope="source-built raw IFC parity only; not product installation or legal clearance",fixture_sha256=FIXTURE_SHA)
     (work/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report))
 if __name__=="__main__":
