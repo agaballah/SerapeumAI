@@ -349,6 +349,100 @@ def _v8_spline_source_observations(model):
     return {k:v for k,v in out.items() if k not in ambiguous}
 
 
+def _v8_level_entry(raw, decoded=None):
+    """Source V8 named level table, not computed visibility/appearance.
+
+    The pinned ezdgn 0.3.2 V8Level exposes id, user-visible number, name and
+    raw ByLevel symbology; cadkit 0.5.8 documents the 240-byte entry layout
+    and string linkage IDs 1/2 (name/description). Read literal source spans
+    and compare the existing parser instead of substituting a default level.
+    """
+    b=raw.primary_bytes
+    if raw.element_type!=95 or len(b)<16 or struct.unpack_from("<I",b,12)[0]!=1:
+        return None
+    out={"status":"SOURCE_LEVEL_ENTRY_HELD","can_govern_visibility":False,
+         "can_govern_measurement":False,"table_number_span":[12,16]}
+    # Preserve an identifiable source ID even when its layout is held;
+    # it must block a duplicate valid entry from becoming authoritative.
+    if len(b)>=0x24:out["level_id"]=struct.unpack_from("<I",b,0x20)[0]
+    try:
+        full=raw.raw_bytes
+        if len(b) not in (104,240) or len(full)<len(b) or struct.unpack_from("<I",full,8)[0]*2!=len(b):
+            raise ValueError("LEVEL_ENTRY_LAYOUT_UNQUALIFIED")
+        values={"level_id":struct.unpack_from("<I",b,0x20)[0],
+                "level_number":struct.unpack_from("<I",b,0x5c)[0],
+                "parent_id_raw":struct.unpack_from("<I",b,0x24)[0],
+                "flags_raw":struct.unpack_from("<I",b,0x28)[0]}
+        spans={"level_id":[0x20,0x24],"level_number":[0x5c,0x60],
+               "parent_id_raw":[0x24,0x28],"flags_raw":[0x28,0x2c]}
+        # The 104-byte layout has independently verified identity fields,
+        # but documented evidence does NOT locate its level symbology.
+        if len(b)==240:
+            values.update(line_style_raw=struct.unpack_from("<i",b,0x40)[0],
+                          line_weight_raw=struct.unpack_from("<I",b,0x44)[0],
+                          color_index_raw=struct.unpack_from("<I",b,0x48)[0])
+            spans.update(line_style_raw=[0x40,0x44],line_weight_raw=[0x44,0x48],color_index_raw=[0x48,0x4c])
+            out["symbology_status"]="SOURCE_LEVEL_SYMBOLOGY_RAW_REVIEW_ONLY"
+        else:out["symbology_status"]="SOURCE_LEVEL_SYMBOLOGY_LAYOUT_HELD"
+        out.update(values,field_spans=spans,level_primary_bytes=len(b))
+        pos=len(b);strings={}
+        while pos<len(full):
+            if len(full)-pos<4:raise ValueError("LEVEL_ATTRIBUTE_HEADER_TRUNCATED")
+            header,signature=struct.unpack_from("<HH",full,pos)
+            length=2*((header&255)+1)
+            if length<4 or pos+length>len(full):raise ValueError("LEVEL_ATTRIBUTE_FRAME_INVALID")
+            if signature==0x56d2:
+                if length<12:raise ValueError("LEVEL_STRING_HEADER_TRUNCATED")
+                field,n=struct.unpack_from("<II",full,pos+4)
+                if n>512 or 12+n>length or pos+12+n>len(full):
+                    raise ValueError("LEVEL_STRING_LENGTH_INVALID")
+                if field in (1,2):
+                    if field in strings:raise ValueError("LEVEL_STRING_AMBIGUOUS")
+                    payload=full[pos+12:pos+12+n]
+                    if payload.startswith(b"\xff\xfd"):
+                        text=payload[2:].decode("utf-16le","strict").rstrip("\0")
+                    elif payload.startswith(b"\xff\xfe\x01\x00"):
+                        text=payload[4:].decode("ascii","strict").rstrip("\0")
+                    elif payload.startswith(b"\xff\xfe"):
+                        raise ValueError("LEVEL_STRING_CODEPAGE_UNQUALIFIED")
+                    else:text=payload.decode("ascii","strict").rstrip("\0")
+                    if (field==1 and not text) or any(ord(c)<32 for c in text):
+                        raise ValueError("LEVEL_STRING_CONTROL_OR_EMPTY")
+                    strings[field]=(text,payload.hex(),[pos+12,pos+12+n])
+            pos+=length
+        if 1 not in strings:raise ValueError("LEVEL_NAME_LINKAGE_MISSING")
+        name,hex_name,span=strings[1];desc,hex_desc,desc_span=strings.get(2,(None,None,None))
+        out.update(level_name=name,name_payload_hex=hex_name,name_payload_span=span,
+                    description=desc,description_payload_hex=hex_desc,description_payload_span=desc_span)
+        checks=[("level_id",values["level_id"]),("number",values["level_number"]),("name",name)]
+        if len(b)==240:checks.extend((("line_style",values["line_style_raw"]),("line_weight",values["line_weight_raw"]),("color_index",values["color_index_raw"])))
+        if decoded is None or any(getattr(decoded,attr,None)!=val for attr,val in checks):
+            raise ValueError("LEVEL_READER_SOURCE_MISMATCH")
+        out["status"]="SOURCE_LEVEL_ENTRY_REVIEW_ONLY"
+        return out
+    except (ValueError,UnicodeError,struct.error) as exc:return {**out,"reason":str(exc)}
+
+
+def _v8_element_level_binding(entity,level_entries):
+    """Resolve only an exact unique source level ID; never infer inherited cell
+    or default-level semantics, effective ByLevel style, visibility or facts."""
+    b=entity.raw.primary_bytes
+    out={"status":"SOURCE_LEVEL_BINDING_HELD","can_govern_visibility":False,
+         "can_govern_measurement":False}
+    if len(b)<16:return {**out,"reason":"LEVEL_REFERENCE_HEADER_TRUNCATED"}
+    level_id=struct.unpack_from("<I",b,12)[0]
+    out.update(source_level_id=level_id,source_level_id_span=[12,16])
+    if level_id!=getattr(entity.common,"level",None) or level_id!=getattr(entity.raw,"level",None):
+        return {**out,"reason":"LEVEL_REFERENCE_READER_SOURCE_MISMATCH"}
+    choices=level_entries.get(level_id,[])
+    if len(choices)!=1:return {**out,"reason":"LEVEL_ENTRY_UNRESOLVED_OR_AMBIGUOUS"}
+    entry=choices[0]
+    if entry["status"]!="SOURCE_LEVEL_ENTRY_REVIEW_ONLY":
+        return {**out,"reason":"LEVEL_ENTRY_SOURCE_HELD"}
+    return {**out,"status":"SOURCE_LEVEL_BINDING_REVIEW_ONLY","level_record_id":entry["record_id"],
+            "level_number":entry["level_number"],"level_name":entry["level_name"]}
+
+
 def _v8_font_entry(raw):
     """Type-95 global font table entry, following cadkit 0.5.8 source
     table_entry(TABLE_FONTS), no inference of font family metrics or glyphs.
@@ -399,10 +493,20 @@ def _v8_native_inventory(drawing):
     raw_models={m.storage_path:m for m in drawing.raw.models}
     if drawing.raw.skipped_models or len(raw_models)!=len(drawing.models):raise ValueError("DGN source model coverage incomplete")
     structural=[];controls=[];named=[];aux=[];graph_count=0;dimensions=[];text_observations=[];pairs=[]
-    font_entries={};font_numbers={}
+    font_entries={};font_numbers={};level_entries={};level_ids={};level_binding_counts=Counter()
+    decoded_levels={_raw_locator(q.raw):q for q in getattr(drawing,"levels",())}
     for page in drawing.raw.named_pages:
         named.extend((None,None,q) for q in page.objects)
     for _,_,q in named:
+        level=_v8_level_entry(q,decoded_levels.get(_raw_locator(q)))
+        if level is not None:
+            key="dgn_raw_named:"+_raw_id(q)
+            level["record_id"]=key
+            level_entries[key]=level
+            # Keep held records in the ID bucket, so an invalid duplicate
+            # is not silently ignored as if the valid record were unique.
+            if "level_id" in level:
+                level_ids.setdefault(level["level_id"],[]).append(level)
         entry=_v8_font_entry(q)
         if entry is not None:
             key="dgn_raw_named:"+_raw_id(q)
@@ -423,6 +527,7 @@ def _v8_native_inventory(drawing):
         st=[e for e in model.elements if _raw_locator(e.raw) not in known|unknown]
         structural.extend((i,ref,e) for e in st)
         for e in model.elements:
+            level_binding_counts[_v8_element_level_binding(e,level_ids)["status"]]+=1
             if getattr(e.data,"text",None):
                 text_observations.append({"model_storage_path":ref,"model_index":i,"raw_index":e.raw.index,
                     "element_index":e.index,"element_id":e.common.element_id,"source_text":e.data.text,"native_record_id":f"{ref}:{e.raw.index}",
@@ -443,7 +548,7 @@ def _v8_native_inventory(drawing):
         raise ValueError("DGN raw graphical/control/named inventory count mismatch")
     if len({_raw_locator(q) for _,_,q in controls+named})!=len(controls)+len(named) or len({_raw_locator(q) for _,_,q in aux})!=len(aux):
         raise ValueError("DGN raw record locators not unique")
-    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries}
+    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries,"level_entries":level_entries,"level_ids":level_ids,"level_binding_counts":dict(level_binding_counts)}
 
 
 def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False, record_sink=None) -> dict[str, Any]:
@@ -527,6 +632,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         try:
             inventory=_v8_native_inventory(drawing)
             dims=inventory["dimensions"]
+            result.update({"source_level_entry_count":len(inventory["level_entries"]),
+                           "source_level_entry_status_counts":dict(Counter(x["status"] for x in inventory["level_entries"].values())),
+                           "source_element_level_binding_status_counts":inventory["level_binding_counts"],
+                           "source_level_symbology_status_counts":dict(Counter(x.get("symbology_status","SOURCE_LEVEL_SYMBOLOGY_LAYOUT_HELD") for x in inventory["level_entries"].values()))})
             result.update({"source_font_entry_count":len(inventory["font_entries"]),
                            "source_font_entry_status_counts":dict(Counter(x["status"] for x in inventory["font_entries"].values())),
                            "source_text_font_binding_status_counts":dict(Counter(x["source_font_binding"]["status"] for x in inventory["text_observations"]))})
@@ -574,6 +683,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                     for kind,objects in (("dgn_native_entity",model.all_entities),("dgn_native_unknown",model.unknown_elements),("dgn_native_structure",structural)):
                         for entity in objects:
                             data=_json_native(entity)
+                            data["source_level_binding"]=_v8_element_level_binding(entity,inventory["level_ids"])
                             text_observation=text_font_observations.get(f"{modelref}:{entity.raw.index}")
                             if text_observation:
                                 data["source_font_binding"]=text_observation["source_font_binding"]
@@ -597,6 +707,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                         code=getattr(obj,"element_type",None)
                         if code in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[code]
                         key=kind+":"+_raw_id(obj)
+                        if key in inventory["level_entries"]:
+                            data["level_entry_source_observation"]=inventory["level_entries"][key]
+                            if data["level_entry_source_observation"]["status"]=="SOURCE_LEVEL_ENTRY_REVIEW_ONLY":
+                                data["interpretation_status"]="SOURCE_LEVEL_ENTRY_REVIEW_ONLY"
                         if key in inventory["font_entries"]:
                             data["font_entry_source_observation"]=inventory["font_entries"][key]
                             if data["font_entry_source_observation"]["status"]=="SOURCE_FONT_ENTRY_REVIEW_ONLY":

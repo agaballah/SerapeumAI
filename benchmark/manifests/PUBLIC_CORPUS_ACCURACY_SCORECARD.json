@@ -4189,7 +4189,7 @@
     },
     "qualification_matrix_v2": {
       "schema": "serapeum.qualification.matrix/v2",
-      "as_of": "2026-12-24 19:53 KSA",
+      "as_of": "2026-12-24 21:02 KSA",
       "historical_scope": 31,
       "actual_production_suffixes": 32,
       "supplementary_existing_scope": [
@@ -4206,9 +4206,9 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 187,
-        "distinct_bytes": 185,
-        "historical_31_receipts": 185,
+        "distinct_restored_suffix_sha_receipts": 190,
+        "distinct_bytes": 188,
+        "historical_31_receipts": 188,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
           {
@@ -5855,6 +5855,30 @@
             "receipts": [
               "NEW_CORPUS_STRUCTURED_EV251_RESULT.json"
             ]
+          },
+          {
+            "extension": ".dgn",
+            "sha256": "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
+            "file": "ky-bdp002.dgn",
+            "receipts": [
+              "batch2_ev279_dgn_level_source"
+            ]
+          },
+          {
+            "extension": ".dgn",
+            "sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+            "file": "nj-oh_d-4.dgn",
+            "receipts": [
+              "batch2_ev279_dgn_level_source"
+            ]
+          },
+          {
+            "extension": ".dgn",
+            "sha256": "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
+            "file": "test_dgnv8.dgn",
+            "receipts": [
+              "batch2_ev279_dgn_level_source regression104"
+            ]
           }
         ],
         "prior_observed_source_sha_exclusion": [
@@ -5903,11 +5927,13 @@
           "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
           "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
           "2ea373fb97e40e2036f2222e1480b3de7b82d31bc9c9673b59cbbf53dc3709d2",
+          "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
           "2fc8d0e9517b36dd13db95740b37bc2f534005f16abc222faab036c3407d9e8d",
           "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
           "314215109766b6029b22ebf1d7b6c2baa1716af7f1b3aada31ca3e2aa8ed69c8",
           "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
           "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
+          "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
           "356fac62bf79f9527316d1c948d535e7a0d338d0cf22b678cd73e6e94c4060f5",
           "360a22c909a77149530746916f90493be1db3c08b320bdd9e682ac3efea93657",
           "3678bede876b3b3293c916b49ebadaf6397ae7fad1c73e9b68d9f088cbe1bb48",
@@ -5921,6 +5947,7 @@
           "3a336719444cdaa182927255bafc7efd16489250400672a76fb5efd6221e93d9",
           "3cc14ef2bcfbb77d7a9c311f3d8ecea71c39267202fd7cfb051c0ace9f944cf0",
           "3f6d975e948a13a5fe9414641e222e6fdd8d87d807681e3a62270f6d8a500d6f",
+          "3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e",
           "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
           "401eb1c3445f1bbbded0fc305a5751058f688df8d6407507808ff47461fcbfae",
           "41546ccec0c7064d2b9efea033a5567a63cd68f4084f2f1a392dda7aea9ea464",
@@ -5987,6 +6014,7 @@
           "79e1d218bfb2903e8dc8425a6b1997d9c1976f5a5f025bada85b0c47b5777969",
           "7aa8ae2d88a137cb5ac852233e0ada5943b004ce21ac4455609d4d21b06d207d",
           "7aa9601e7add926b36feccbaec2a9cd3371f5d105b67dae734befd577f70c335",
+          "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
           "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141",
           "7c42eac2e0c21b386273294b7937845ddda3da58f85c30fe130db229570f8015",
           "7d1301e1a924996ad56ace01ec30246cb8e26d355a38b2f70db526a01321ccca",
@@ -6000,9 +6028,11 @@
           "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
           "854e138facbe49028e8b4008d65a7e4ef9174aa5bba692799f858a7e1fdf6938",
           "854fea37a3c8f1c1b0698314a95ba1b46d5c694a32d4123e8bcfb2486b3dccb9",
+          "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
           "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
           "8c25816f5c665ea0428747ed4f059e78837d54ecc86f21ce3cb09f99b4ed7dc0",
           "8c7deaa00d25c279a39ffcd15957a7f95903de508eff6cfcbc62bf8aaeea82c6",
+          "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
           "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
           "8ffbdc713f5838cbbb1596a8422e2b607e5c9e79921e852cbb5abee4af76ea4e",
           "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
@@ -6014,6 +6044,8 @@
           "98b991a18dddaebeda8a3efd0951abeb2a4ce4b6065ed6a2f1c7aa13dbb526f8",
           "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
           "99fefeffab54def45e201cb7a3fc4e5149bc910844ca1f40d612627966a60347",
+          "9a1fc9faf0d360571d5d65deee85881ad302f6be233fc2a38fccc4dce437857f",
+          "9d9faddb67216f9d56fc9a1027adc1a927c8c13529dfd3416b771b4dc4e9a284",
           "9df4cc67da498cb32017c17b67afed4dd4b4dcebd835eed3146da39994a99951",
           "9e926ce8886f5b4a0704af6c75d1af123977a9a1d8840de28470e9726203793d",
           "9eb3a36bc3409255ef00b1c4e0a104d89fac6145415bed7f79995353666811eb",
@@ -6023,6 +6055,7 @@
           "a0a3326c568a1d5281aad4037e544fa477f08bacc65a8f9a7816fee4ab5a0ec7",
           "a4c8a379eee98ec8f33916720af2ae81a48b358bc43229d9a0c36415975990dc",
           "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+          "a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d",
           "a827880e1a28cf0454f2e6ad9f317d6a0dd6a23580a45e14468a15b2eb4aebb3",
           "a9a1d09a73d91bb4abde04bb99f9b38301ea9f5a87ea5929a4d0174dd112a621",
           "a9de8989617ea0fa20d6e76e382d2f511699dcbd123e9dad3d740179e39e279f",
@@ -6083,6 +6116,7 @@
           "d8aafbe6037b795ed020190c9370275c8fa4a7738c9a198a0a538712f984e779",
           "d8f49f78912d54c9adeb61607e8de86df3735f2313d322af7a7ba7e4b0c10952",
           "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
+          "d9d51738c48e5beb0850e8cbb819321f3040e2f79fcb9ee4149d6578020f5cc3",
           "d9db47617614cb72de29b3a72f5d354ee0404628b600992e2abceccc76db0076",
           "dbd442592f004c5c0640df9f46868427b286d4bf3befeb90110c2644066eb644",
           "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
@@ -6099,6 +6133,7 @@
           "ead516ba194e86c79d4794bbdb9abcaa75469eda543a8386f03bd27a0ade120f",
           "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
           "f25324de87847589d7771f67146a30e08345150403857704cb1d5123d0cca1e0",
+          "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
           "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
           "f523a2bc10d848e2f88feb46eba6f6c947d97a5f130edd7fdaef588436f77b2b",
           "f562741ebd24adf4de0bca55064afaace65367b10d017de66b74a269c288989d",
@@ -7368,6 +7403,54 @@
             "publisher": "WSDOT F10.64-03 Adobe Acrobat 10.19 Paper Capture source; distinct scanned drawing",
             "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.64-03_e.pdf",
             "receipt": "GENERAL_PDF_WSDOT_F1064_EV257_EXPECTED.json"
+          },
+          {
+            "sha256": "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
+            "publisher": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+            "source_url": "https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Bfad8af89-a8a5-4554-b1a1-60ae12217810%7D/%24file?Application=Archives",
+            "receipt": "batch2_ev279_dgn_level_source"
+          },
+          {
+            "sha256": "d9d51738c48e5beb0850e8cbb819321f3040e2f79fcb9ee4149d6578020f5cc3",
+            "publisher": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+            "source_url": "https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Ba31d0096-04ab-4b7c-b3b3-8358c11354d7%7D/%24file?Application=Archives",
+            "receipt": "batch2_ev279_dgn_level_source companion print"
+          },
+          {
+            "sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+            "publisher": "New Jersey DOT OH D-4 foundation details",
+            "source_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/dgns/oh_d-4.dgn",
+            "receipt": "batch2_ev279_dgn_level_source"
+          },
+          {
+            "sha256": "a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d",
+            "publisher": "New Jersey DOT OH D-4 foundation details",
+            "source_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/pdf/oh_d-4.pdf",
+            "receipt": "batch2_ev279_dgn_level_source companion print"
+          },
+          {
+            "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "publisher": "North Carolina DOT",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
+            "receipt": "EV279 acquired for EV280, previously inspected development, not holdout"
+          },
+          {
+            "sha256": "3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e",
+            "publisher": "North Carolina DOT",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.pdf",
+            "receipt": "EV279 acquired for EV280, previously inspected development, not holdout"
+          },
+          {
+            "sha256": "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
+            "publisher": "North Carolina DOT",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.dgn",
+            "receipt": "EV279 acquired for EV280, previously inspected development, not holdout"
+          },
+          {
+            "sha256": "9a1fc9faf0d360571d5d65deee85881ad302f6be233fc2a38fccc4dce437857f",
+            "publisher": "North Carolina DOT",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.pdf",
+            "receipt": "EV279 acquired for EV280, previously inspected development, not holdout"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -9526,7 +9609,7 @@
           "A14",
           "A16"
         ],
-        "action": "A10/A09 OCR literal substage explicit open deficiency register, no generic replacements; retain existing source-only reviewer with exact evidence from EV278. Continue A12 DGN native authored field/unknown type/font/rounding and V7/V8 source fidelity under independent new source publisher/version oracles; then A14 RVT/RFA and A16 MPP. No branch merge or release and no B01 shaft association during A native field qualification. Revisit unresolved OCR at final comprehensive disjoint source-family holdouts; no gate waiver."
+        "action": "Continue A12 source native dimension/extended fields using new inspected NCDOT bas1.dgn with 20 type33 records: prefreeze independent exact source/oracle before app output; no inference of displayed rounding or virtual geometry. Qualify V7 actual source classes and hold incomplete fields; then A14 and A16 sequentially. OCR A10/A09 retained holds remain. B mandatory later, no final holdout tuning."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -67454,6 +67537,2753 @@
           "actual_score_sha256": "34f40a122f82f0c4e4e2551c901d03ff9cbe06b31df1a4f34fbdaab8a6bdd88f"
         },
         "raw_observation_encoding": "Per-case compact JSON arrays, decode the words_rows_json, lines_rows_json and geometry_holds_rows_json fields using json.loads; columns declared in raw_observation_row_columns. All observation values preserved without pretty-print expansion."
+      },
+      "batch2_ev279_dgn_level_source": {
+        "status": "A12 DGN OPEN; exact source-level identity and raw metadata coverage materially improved. Not dimension or effective appearance qualification.",
+        "root_cause": "Pinned ezdgn already decoded table-level identifiers/numbers/names including user number distinct from native ID; application retained raw type95 records but discarded decoded level table/element binding. Existing pre-change code replay on new sources: KY 2,758 raw records and NJ 2,193, zero level-source observations and zero bindings. Integrate the existing reader and add independent exact source spans, description, raw parent/flags, only 240-byte raw symbology. 104-byte identity supported with explicit symbology layout hold. No visibility, ByLevel/ByCell, displayed dimensions or engineering authority inferred.",
+        "sources": [
+          {
+            "file": "ky-bdp002.dgn",
+            "publisher": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+            "listing": "https://transportation.ky.gov/Highway-Design/Pages/Standard-Drawings.aspx",
+            "source_url": "https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Bfad8af89-a8a5-4554-b1a1-60ae12217810%7D/%24file?Application=Archives",
+            "source_sha256": "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
+            "bytes": 410112,
+            "companion_pdf_url": "https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Ba31d0096-04ab-4b7c-b3b3-8358c11354d7%7D/%24file?Application=Archives",
+            "companion_pdf_sha256": "d9d51738c48e5beb0850e8cbb819321f3040e2f79fcb9ee4149d6578020f5cc3",
+            "companion_pdf_role": "Publisher print not a source level ID oracle; native level fields independently verified from original bytes. No dimension semantics claim.",
+            "levels": {
+              "dgn_raw_named:/Dgn^Nm/$2:58564:2652": {
+                "level_id": 1,
+                "level_number": 1,
+                "level_name": "01-Slab",
+                "line_style_raw": 0,
+                "line_weight_raw": 2,
+                "color_index_raw": 1,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030312d536c6162",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "9921c22e2af944ab7ff9fefe679615e3d1eb5655e1611cc0b16a7679878d0ee5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:58832:2653": {
+                "level_id": 2,
+                "level_number": 2,
+                "level_name": "02-Rebar",
+                "line_style_raw": -3,
+                "line_weight_raw": 0,
+                "color_index_raw": 2,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030322d5265626172",
+                "name_payload_span": [
+                  252,
+                  264
+                ],
+                "record_sha256": "d3b808ce7a291d1dbbe212b99c5ed9144cc680b98ba12cf7bd6c2a321fbc1ed4",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:59100:2654": {
+                "level_id": 3,
+                "level_number": 3,
+                "level_name": "03-Dimensions",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 4,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030332d44696d656e73696f6e73",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "829b1f6421caa3e345390ce568e44b17cf24c973d22cc41aaca0a7ff91d5c869",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:59376:2655": {
+                "level_id": 4,
+                "level_number": 4,
+                "level_name": "04-Hidden",
+                "line_style_raw": 3,
+                "line_weight_raw": 0,
+                "color_index_raw": 3,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030342d48696464656e",
+                "name_payload_span": [
+                  252,
+                  265
+                ],
+                "record_sha256": "0caa364bf5e7498d0f24e23a11a0f39960ad8176fd9953ee79e0334d878db9f4",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:59652:2656": {
+                "level_id": 5,
+                "level_number": 5,
+                "level_name": "05-Existing",
+                "line_style_raw": 4,
+                "line_weight_raw": 0,
+                "color_index_raw": 6,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030352d4578697374696e67",
+                "name_payload_span": [
+                  252,
+                  267
+                ],
+                "record_sha256": "0e25d61135c2d270d680a5710a596f3225f5a6224d0707dc4763399e48ce7c01",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:59928:2657": {
+                "level_id": 6,
+                "level_number": 6,
+                "level_name": "06-CenterLine",
+                "line_style_raw": -1,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010030362d43656e7465724c696e65",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "a0cce6cc7daa2d6b3b474f539c2038831863e822c626dd2d1fe8e17ee69a0c71",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:60204:2658": {
+                "level_id": 7,
+                "level_number": 1113,
+                "level_name": "S_PL_Dimens_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 4,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe0100535f504c5f44696d656e735f5052",
+                "name_payload_span": [
+                  252,
+                  270
+                ],
+                "record_sha256": "a290167520eb81786923651a2aeb40510c9782902e9d35637479b80b7f11b48c",
+                "description": "Existing Misc. Point",
+                "description_payload_hex": "fffe01004578697374696e67204d6973632e20506f696e74",
+                "description_payload_span": [
+                  284,
+                  308
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:60520:2659": {
+                "level_id": 8,
+                "level_number": 7,
+                "level_name": "ControlPoints",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe0100436f6e74726f6c506f696e7473",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "f41a03f40d4689da33eab1bc806b7df0d4d0e0ce976890091e1cb9e54dfd3bbb",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:60796:2660": {
+                "level_id": 9,
+                "level_number": 8,
+                "level_name": "Setups",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe0100536574757073",
+                "name_payload_span": [
+                  252,
+                  262
+                ],
+                "record_sha256": "bfeed4cb2b6cb3d804efb1e6dd27649cd24c937db328aafb3ebe744584e7fd28",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:61064:2661": {
+                "level_id": 10,
+                "level_number": 10,
+                "level_name": "10-Sheet Border",
+                "line_style_raw": 0,
+                "line_weight_raw": 4,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010031302d536865657420426f72646572",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "02296652149597041772ba968eb5eada525fcf1947c82b0f3bef8d8594dee276",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:61340:2662": {
+                "level_id": 11,
+                "level_number": 11,
+                "level_name": "11-Sheet Trim",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010031312d5368656574205472696d",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "dfff5591df2f9775943cfc7ecd03ad90c1694ab35343448054fd52e931c6b2f9",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:61616:2663": {
+                "level_id": 12,
+                "level_number": 9,
+                "level_name": "Observations",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004f62736572766174696f6e73",
+                "name_payload_span": [
+                  252,
+                  268
+                ],
+                "record_sha256": "0bc3c819982675866bd2b0c1bde7a54fb486c3b3c9dfdff935b27d243a4730fb",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:61892:2664": {
+                "level_id": 13,
+                "level_number": 60,
+                "level_name": "JM Yowell",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004a4d20596f77656c6c",
+                "name_payload_span": [
+                  252,
+                  265
+                ],
+                "record_sha256": "5b53283d74e4269c0c465e8f0b5282859bb46d21fda726b0ff42bcb410e61ac5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:62168:2665": {
+                "level_id": 14,
+                "level_number": 61,
+                "level_name": "John B Sachsteder",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004a6f686e20422053616368737465646572",
+                "name_payload_span": [
+                  252,
+                  273
+                ],
+                "record_sha256": "3a3cb403b98f2d499ef56730805d3740fdf7d7f329a83e4fab0d8bb92bb2798e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:62452:2666": {
+                "level_id": 15,
+                "level_number": 48,
+                "level_name": "12-2-11",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010031322d322d3131",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "1af902b7d7f2989c09df15619061e4fde92f5dadfdcbdf912dc12206f4d67081",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:62720:2667": {
+                "level_id": 16,
+                "level_number": 12,
+                "level_name": "SE Goodpaster",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe0100534520476f6f64706173746572",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "1b206d17896a126cdb9379ccd72a9734403f217f404c78e2544457ed2793f619",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:62996:2668": {
+                "level_id": 17,
+                "level_number": 50,
+                "level_name": "12-1-99",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010031322d312d3939",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "c46c957e1bb3e254492dde9c9f278ba2925cc16fc117d11fcf6e7225552266ed",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:63264:2669": {
+                "level_id": 18,
+                "level_number": 14,
+                "level_name": "Level 14",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004c6576656c203134",
+                "name_payload_span": [
+                  252,
+                  264
+                ],
+                "record_sha256": "db8722d93f5cce23bb2bc62863b89c2df6f818a3b8c6beaf7d0f3b3634b10c87",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:63532:2670": {
+                "level_id": 19,
+                "level_number": 13,
+                "level_name": "Level 1",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004c6576656c2031",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "5db60aebef3d64cba6855126f366f05b61ddd93c9a30ed9d98f0b5e0b67b4d37",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:63800:2671": {
+                "level_id": 20,
+                "level_number": 32,
+                "level_name": "Level 10",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004c6576656c203130",
+                "name_payload_span": [
+                  252,
+                  264
+                ],
+                "record_sha256": "4dda0590c3a6293af581c906b86dff366e158259bce15191c03b5c81997ceca1",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:64068:2672": {
+                "level_id": 21,
+                "level_number": 33,
+                "level_name": "Level 11",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe01004c6576656c203131",
+                "name_payload_span": [
+                  252,
+                  264
+                ],
+                "record_sha256": "a17a7a1de4e3ab04a55cc3372a7ed962d0b0eadb2c07e9b6ce6f6deb019daf2e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:64336:2673": {
+                "level_id": 22,
+                "level_number": 1125,
+                "level_name": "S_PL_SlabLn_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 2,
+                "color_index_raw": 1,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 45023238,
+                "name_payload_hex": "fffe0100535f504c5f536c61624c6e5f5052",
+                "name_payload_span": [
+                  252,
+                  270
+                ],
+                "record_sha256": "eeaf7ee33e7c8d2bdb2bd1a21633840f6afe90debf793db386fcaf24088a6dd9",
+                "description": "Existing Misc. Point",
+                "description_payload_hex": "fffe01004578697374696e67204d6973632e20506f696e74",
+                "description_payload_span": [
+                  284,
+                  308
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:64652:2674": {
+                "level_id": 23,
+                "level_number": 1135,
+                "level_name": "SB_PL_INFOSTD_PT",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 255,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 45023238,
+                "name_payload_hex": "fffe010053425f504c5f494e464f5354445f5054",
+                "name_payload_span": [
+                  252,
+                  272
+                ],
+                "record_sha256": "1bb87bc7f3598f8614eea78d7d6a40b0c3a55ac7daa056a766c7c0a891541a44",
+                "description": "CADD Standards Information Text",
+                "description_payload_hex": "fffe010043414444205374616e646172647320496e666f726d6174696f6e2054657874",
+                "description_payload_span": [
+                  284,
+                  319
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:64976:2675": {
+                "level_id": 24,
+                "level_number": 1133,
+                "level_name": "SB_PL_CUTLINE2_PR",
+                "line_style_raw": 1,
+                "line_weight_raw": 0,
+                "color_index_raw": 176,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f4355544c494e45325f5052",
+                "name_payload_span": [
+                  252,
+                  273
+                ],
+                "record_sha256": "c516c883d8d5047003efcfb7a4c0710bcac69163efe673454542ee879934b60a",
+                "description": "Sheet Border Cut Line for 11x17",
+                "description_payload_hex": "fffe0100536865657420426f7264657220437574204c696e6520666f72203131783137",
+                "description_payload_span": [
+                  292,
+                  327
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:65308:2676": {
+                "level_id": 25,
+                "level_number": 1112,
+                "level_name": "S_PL_CntrLn_PR",
+                "line_style_raw": -43,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 45023238,
+                "name_payload_hex": "fffe0100535f504c5f436e74724c6e5f5052",
+                "name_payload_span": [
+                  252,
+                  270
+                ],
+                "record_sha256": "538f221671615198099ff3c7f2ec023684e5562fc63e8e0d9128a8f528d2725e",
+                "description": "Existing Misc. Point",
+                "description_payload_hex": "fffe01004578697374696e67204d6973632e20506f696e74",
+                "description_payload_span": [
+                  284,
+                  308
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:65624:2677": {
+                "level_id": 26,
+                "level_number": 1132,
+                "level_name": "SB_PL_CUTLINE_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f4355544c494e455f5052",
+                "name_payload_span": [
+                  252,
+                  272
+                ],
+                "record_sha256": "eb2a44781772200bf819f7767809577ada23235950b716ff8f72148031e5bba4",
+                "description": "Sheet Border Cut Line",
+                "description_payload_hex": "fffe0100536865657420426f7264657220437574204c696e65",
+                "description_payload_span": [
+                  284,
+                  309
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:65940:2678": {
+                "level_id": 27,
+                "level_number": 1145,
+                "level_name": "SB_PL_SBTXT0_PT",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f5342545854305f5054",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "927a9580219b647dbfd8d310fc0ecf9289115d4d27482919e30f1718a2240fff",
+                "description": "Sheet Border Annotation WT 0",
+                "description_payload_hex": "fffe0100536865657420426f7264657220416e6e6f746174696f6e2057542030",
+                "description_payload_span": [
+                  284,
+                  316
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:66264:2679": {
+                "level_id": 28,
+                "level_number": 1144,
+                "level_name": "SB_PL_SBL4_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 4,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f53424c345f5052",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "8ab3ab053d4d2d3edd382841f10369356f1ff2818f112151879c480269dde1a8",
+                "description": "Sheet Border Line WT 4",
+                "description_payload_hex": "fffe0100536865657420426f72646572204c696e652057542034",
+                "description_payload_span": [
+                  284,
+                  310
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:66580:2680": {
+                "level_id": 29,
+                "level_number": 1136,
+                "level_name": "SB_PL_INFOTXT_PT",
+                "line_style_raw": 0,
+                "line_weight_raw": 2,
+                "color_index_raw": 1,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f494e464f5458545f5054",
+                "name_payload_span": [
+                  252,
+                  272
+                ],
+                "record_sha256": "5536debf66561fd58921cb0746a52f2e424c4c37d70b0c99ceb81cacae77733a",
+                "description": "Project Information Text",
+                "description_payload_hex": "fffe010050726f6a65637420496e666f726d6174696f6e2054657874",
+                "description_payload_span": [
+                  284,
+                  312
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:66896:2681": {
+                "level_id": 30,
+                "level_number": 30,
+                "level_name": "30-Program-Titles",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 11,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010033302d50726f6772616d2d5469746c6573",
+                "name_payload_span": [
+                  252,
+                  273
+                ],
+                "record_sha256": "bde9017fe2d41fc6f198f75de10a23c26d45618adecbef255b274fce20a6e0c5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:67180:2682": {
+                "level_id": 31,
+                "level_number": 31,
+                "level_name": "31-Program-Titles",
+                "line_style_raw": 0,
+                "line_weight_raw": 1,
+                "color_index_raw": 11,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010033312d50726f6772616d2d5469746c6573",
+                "name_payload_span": [
+                  252,
+                  273
+                ],
+                "record_sha256": "b316f39df7386da3dbc38f550f3ebc124d4f904eed01662e0b00eb44f5f939ee",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:67464:2683": {
+                "level_id": 32,
+                "level_number": 32,
+                "level_name": "32-Framing Plan",
+                "line_style_raw": 0,
+                "line_weight_raw": 2,
+                "color_index_raw": 11,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010033322d4672616d696e6720506c616e",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "72896f4c814066e42c0a2048b43d1c1dbee1cd8743ea398df361940bc7989812",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:67740:2684": {
+                "level_id": 33,
+                "level_number": 33,
+                "level_name": "33-Program-Charts",
+                "line_style_raw": 0,
+                "line_weight_raw": 3,
+                "color_index_raw": 11,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010033332d50726f6772616d2d436861727473",
+                "name_payload_span": [
+                  252,
+                  273
+                ],
+                "record_sha256": "63befd378bc5bff8df80527b564981fa1b22dd8ecdc885b6b074b22aa5b24f76",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:68024:2685": {
+                "level_id": 34,
+                "level_number": 218,
+                "level_name": "KY_State_Seal",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe01004b595f53746174655f5365616c",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "66b76e306192c539e146329ac3c2340d2c178ee3407c432db174cca8d2bbdb95",
+                "description": "KY State Seal",
+                "description_payload_hex": "fffe01004b59205374617465205365616c",
+                "description_payload_span": [
+                  284,
+                  301
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:68332:2686": {
+                "level_id": 35,
+                "level_number": 1206,
+                "level_name": "SB_PL_BORDER",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 255,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f424f52444552",
+                "name_payload_span": [
+                  252,
+                  268
+                ],
+                "record_sha256": "d1c4302feae4fc85ffeef942a8ff79e2aa5b025ec4e1ff344681eaa53dbbd7f5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:68608:2687": {
+                "level_id": 36,
+                "level_number": 1142,
+                "level_name": "SB_PL_SBL0_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe010053425f504c5f53424c305f5052",
+                "name_payload_span": [
+                  252,
+                  269
+                ],
+                "record_sha256": "044610bea18104728b6a8e15024e3a1a264869195eed5bc72fe36fcd426fae25",
+                "description": "Sheet Border Line WT 0",
+                "description_payload_hex": "fffe0100536865657420426f72646572204c696e652057542030",
+                "description_payload_span": [
+                  284,
+                  310
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:68924:2688": {
+                "level_id": 37,
+                "level_number": 1207,
+                "level_name": "Level 2",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40501254,
+                "name_payload_hex": "fffe01004c6576656c2032",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "d6671077b694fe2889727cbd91f4c28b5742d255bc06901f0dc870b2f093db17",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:69192:2689": {
+                "level_id": 38,
+                "level_number": 1208,
+                "level_name": "SB_STD_SEPIA",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010053425f5354445f5345504941",
+                "name_payload_span": [
+                  252,
+                  268
+                ],
+                "record_sha256": "62da50062a8dab21443f7e7d182da979498f1644f63e4096b41cc29dadeb8b2a",
+                "description": "Sheet Border info for Sepia",
+                "description_payload_hex": "fffe0100536865657420426f7264657220696e666f20666f72205365706961",
+                "description_payload_span": [
+                  284,
+                  315
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:69516:2690": {
+                "level_id": 39,
+                "level_number": 1111,
+                "level_name": "S_PL_BrgPad_PR",
+                "line_style_raw": 0,
+                "line_weight_raw": 1,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 49217542,
+                "name_payload_hex": "fffe0100535f504c5f4272675061645f5052",
+                "name_payload_span": [
+                  252,
+                  270
+                ],
+                "record_sha256": "9c3bf0974fa0699dfb74c753283d494d7531d7c1c771000afc473f97e2b0b158",
+                "description": "41-Bearing Pads; General Note and SubTitles Annotation",
+                "description_payload_hex": "fffe010034312d42656172696e6720506164733b2047656e6572616c204e6f746520616e64205375625469746c657320416e6e6f746174696f6e",
+                "description_payload_span": [
+                  284,
+                  342
+                ]
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:69864:2691": {
+                "level_id": 40,
+                "level_number": 40,
+                "level_name": "40-Pattern Areas",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 18,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034302d5061747465726e204172656173",
+                "name_payload_span": [
+                  252,
+                  272
+                ],
+                "record_sha256": "6f60a1ca1b73cac11ebbe4bda8b4209f511a1c9ad1f6544abf0ad102219d972f",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:70140:2692": {
+                "level_id": 41,
+                "level_number": 41,
+                "level_name": "41-Bearing Pads",
+                "line_style_raw": 0,
+                "line_weight_raw": 1,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034312d42656172696e672050616473",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "5c85fb2b28f167c60da0e1a0f3028632ec3b6e34617218c4eac235732b76ba42",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:70416:2693": {
+                "level_id": 42,
+                "level_number": 42,
+                "level_name": "42-Substructures",
+                "line_style_raw": 0,
+                "line_weight_raw": 2,
+                "color_index_raw": 18,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034322d53756273747275637475726573",
+                "name_payload_span": [
+                  252,
+                  272
+                ],
+                "record_sha256": "b45c80ca6f380e50213faedb1fd1735ca0844142ff06229233a95d28360b299a",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:70692:2694": {
+                "level_id": 43,
+                "level_number": 43,
+                "level_name": "43-General 3 weight",
+                "line_style_raw": 0,
+                "line_weight_raw": 3,
+                "color_index_raw": 18,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034332d47656e6572616c203320776569676874",
+                "name_payload_span": [
+                  252,
+                  275
+                ],
+                "record_sha256": "3a6dd306d5ff36216cbf8c206f623873f83c57e4c9fa18f312677bc65bde7f9d",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:70976:2695": {
+                "level_id": 44,
+                "level_number": 44,
+                "level_name": "44-General 4 weight",
+                "line_style_raw": 0,
+                "line_weight_raw": 4,
+                "color_index_raw": 18,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034342d47656e6572616c203420776569676874",
+                "name_payload_span": [
+                  252,
+                  275
+                ],
+                "record_sha256": "5ba49c8b2f97f98aa2aa6d98f396ba55304ef4e6c06891cc82090afcf07810f5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:71260:2696": {
+                "level_id": 45,
+                "level_number": 1108,
+                "level_name": "BR 2020 Reprint",
+                "line_style_raw": 0,
+                "line_weight_raw": 1,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe0100425220323032302052657072696e74",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "2107ff2566cccc2b50337f9dc849969ceaf3658e499b9063c08313a08ad926ee",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:71536:2697": {
+                "level_id": 46,
+                "level_number": 1109,
+                "level_name": "TR 2020 Reprint",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe0100545220323032302052657072696e74",
+                "name_payload_span": [
+                  252,
+                  271
+                ],
+                "record_sha256": "c83f92ae287718a82b983f7a6fb5c03091c43612f241a176f6cf029c2df01bd5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:71812:2698": {
+                "level_id": 49,
+                "level_number": 49,
+                "level_name": "49-Blank",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010034392d426c616e6b",
+                "name_payload_span": [
+                  252,
+                  264
+                ],
+                "record_sha256": "1482e33977fc0c79e7b0fdaf6e0d6bd6ff05d763e252f2af39e2cbee613f52df",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:72080:2699": {
+                "level_id": 62,
+                "level_number": 62,
+                "level_name": "62-Sheet IDs",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828934,
+                "name_payload_hex": "fffe010036322d536865657420494473",
+                "name_payload_span": [
+                  252,
+                  268
+                ],
+                "record_sha256": "87b0dce9f8c07ddb936bd1172770192abadbbfd8700d38cfec999ddbcf94cf0e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$2:72356:2700": {
+                "level_id": 64,
+                "level_number": 0,
+                "level_name": "Default",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 57606150,
+                "name_payload_hex": "fffe010044656661756c74",
+                "name_payload_span": [
+                  252,
+                  263
+                ],
+                "record_sha256": "7d4465e61c109add99d8025db300d5e36d41946940ac96810860f211d4844f80",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              }
+            },
+            "missing_or_ambiguous": 133,
+            "level_ID_number_distinct": 30,
+            "graphic_binding_oracle_count": 1667,
+            "graphical_oracle_sha256": "7dcccb14383f2163f3cd165c9d4e63366c12565560e91de05c20fe3b8b384603"
+          },
+          {
+            "file": "nj-oh_d-4.dgn",
+            "publisher": "New Jersey DOT OH D-4 foundation details",
+            "listing": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/",
+            "source_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/dgns/oh_d-4.dgn",
+            "source_sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+            "bytes": 82432,
+            "companion_pdf_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/pdf/oh_d-4.pdf",
+            "companion_pdf_sha256": "a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d",
+            "companion_pdf_role": "Publisher print not a source level ID oracle; native level fields independently verified from original bytes. No dimension semantics claim.",
+            "levels": {
+              "dgn_raw_named:/Dgn^Nm/$1:12564:2102": {
+                "level_id": 64,
+                "level_number": 0,
+                "level_name": "Default",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40828931,
+                "name_payload_hex": "44656661756c74",
+                "name_payload_span": [
+                  252,
+                  259
+                ],
+                "record_sha256": "de1fc65a3382a73c756466a7d69f890f0153fa1db012b6acf6592699c95d2617",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:12832:2103": {
+                "level_id": 1,
+                "level_number": 1,
+                "level_name": "1",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "31",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "ddf5033912e43d8af3035faf2ff8280e7ba2bc6918d99072cd44a15c5de1b39b",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:13092:2104": {
+                "level_id": 2,
+                "level_number": 2,
+                "level_name": "2",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "32",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "04539dd0ba492687d5258ff51f6d1b0f7ada49c3c7c659786e33abcb6c858efa",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:13352:2105": {
+                "level_id": 3,
+                "level_number": 3,
+                "level_name": "3",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "33",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "8067af7acf1d4f952342325696944199b1aaf4e802d23a776561deca5292e3a6",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:13612:2106": {
+                "level_id": 4,
+                "level_number": 4,
+                "level_name": "4",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "34",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "9f743b8e90d728b37cfd67154e6742a3649139f2d9741376bb43df0976781eea",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:13872:2107": {
+                "level_id": 5,
+                "level_number": 5,
+                "level_name": "5",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "35",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "d7e02039dad514f765ddddc26eccc78584e01b8ba83d466cb94ec57e647a78f8",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:14132:2108": {
+                "level_id": 6,
+                "level_number": 6,
+                "level_name": "6",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "36",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "96055babd039b5f9d354cce643a2a2ea8bad5affe7f0e4a2f9cf32381afef929",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:14392:2109": {
+                "level_id": 7,
+                "level_number": 7,
+                "level_name": "7",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "37",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "d0a221b44aa74e47668dd0e8a6ddf09ff1c1a35561bc67e48e9c50fc4cf94381",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:14652:2110": {
+                "level_id": 8,
+                "level_number": 8,
+                "level_name": "8",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "38",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "47d0430427b25fee20bd8482dab0bc691a242cbd620d2d1f3bbbfd8e7ab78df4",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:14912:2111": {
+                "level_id": 9,
+                "level_number": 9,
+                "level_name": "9",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "39",
+                "name_payload_span": [
+                  252,
+                  253
+                ],
+                "record_sha256": "ff1537cec6cd75f87ef123392f8e99a1b01546f37d62c538064a5f3b7e80a0ca",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:15172:2112": {
+                "level_id": 10,
+                "level_number": 10,
+                "level_name": "10",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3130",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "7192077a0e565fae6bab917da2d2a852671bc524d687afff80abf5ad13123402",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:15432:2113": {
+                "level_id": 11,
+                "level_number": 11,
+                "level_name": "11",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3131",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "9517292b1de801c0453ff687c698ad30beda166f3d94cb8491d1191d1f275d13",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:15692:2114": {
+                "level_id": 12,
+                "level_number": 12,
+                "level_name": "12",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3132",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "93d697089b732eb29ad5247b24f6ea96a47b8713c9a815c1228b1c4a8bcc0ef0",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:15952:2115": {
+                "level_id": 13,
+                "level_number": 13,
+                "level_name": "13",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3133",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0ddc98749c748bdf67d5aa02c1ae450f8b3867491aad8d086eaeb7410230c911",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:16212:2116": {
+                "level_id": 14,
+                "level_number": 14,
+                "level_name": "14",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3134",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "d793c5f13b91368db1838c5113c77510adedc6c8efd9dd20da0cd2d232347fe8",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:16472:2117": {
+                "level_id": 15,
+                "level_number": 15,
+                "level_name": "15",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3135",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "1b1f0bd84f6971c557d0256882e921f58c92e517098d19e968f74ec79d748f66",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:16732:2118": {
+                "level_id": 16,
+                "level_number": 16,
+                "level_name": "16",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3136",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "44b36161c6e3f20c48439926e47b83f0b7e37b199d6aefe560d155e95086a40c",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:16992:2119": {
+                "level_id": 17,
+                "level_number": 17,
+                "level_name": "17",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3137",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "59688436a521a263c517fe168ae8473d9e76a74ba5e937b87403aa13ff1cf48c",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:17252:2120": {
+                "level_id": 18,
+                "level_number": 18,
+                "level_name": "18",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3138",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "ac22d0961495adf6f4a1082f6a47666f7d00a8f3af817327a4f70a29acddfda6",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:17512:2121": {
+                "level_id": 19,
+                "level_number": 19,
+                "level_name": "19",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3139",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0d28cef939cef9e233658417ee0f8492c99b604bf8af57c95008ddeaf59b0313",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:17772:2122": {
+                "level_id": 20,
+                "level_number": 20,
+                "level_name": "20",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3230",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "98e883752783e79691fa5f3f532c761923e58696a18db48034199d35a90d55d9",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:18032:2123": {
+                "level_id": 21,
+                "level_number": 21,
+                "level_name": "21",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3231",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "eb79d79e72370f54b7b0795a0ebbb5afd0f91fafab7eb461ed91aad5f2378286",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:18292:2124": {
+                "level_id": 22,
+                "level_number": 22,
+                "level_name": "22",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3232",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "84e09d7440964e6796c946a4cc6ca667ee7396a458a3cb66b8ee0a9130f01407",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:18552:2125": {
+                "level_id": 23,
+                "level_number": 23,
+                "level_name": "23",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3233",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "41e9304ac21b51f126e5b9fc80635ba08ca607369fe348ad168c25f7e925b0c6",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:18812:2126": {
+                "level_id": 24,
+                "level_number": 24,
+                "level_name": "24",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3234",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "c127f9f55fc3c3c8414b9622072c59a93d04e61cba571a52485ce73f9b38ec2d",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:19072:2127": {
+                "level_id": 25,
+                "level_number": 25,
+                "level_name": "25",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3235",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "635fdd0b2c39cbd3d38572a6a3754bc0baae6142053069df1a6121fbd700dcd2",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:19332:2128": {
+                "level_id": 26,
+                "level_number": 26,
+                "level_name": "26",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3236",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "a17bfbec153096b6c7725f177a04d4255bdc981a39567141bf1a05ce39e466d8",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:19592:2129": {
+                "level_id": 27,
+                "level_number": 27,
+                "level_name": "27",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3237",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0154bf9694b4cd1c7809cb5a24315eb0e48ab98c41e2065f704aff185b2d7785",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:19852:2130": {
+                "level_id": 28,
+                "level_number": 28,
+                "level_name": "28",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3238",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "bd7386468533728f6fccfba871d838d4e7b8255fd19f321f682e6718c37294df",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:20112:2131": {
+                "level_id": 29,
+                "level_number": 29,
+                "level_name": "29",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3239",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "ea952c7086d42d8085f0c7c11c6db68a4d198542702ea88e4df17cdedbed93d5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:20372:2132": {
+                "level_id": 30,
+                "level_number": 30,
+                "level_name": "30",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3330",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "782c18de653a916d68e92ce5d8c80be26760f84866cc71263d5f066fe7c15040",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:20632:2133": {
+                "level_id": 31,
+                "level_number": 31,
+                "level_name": "31",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3331",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0a0b2401298beaaa3e29c98f86def411eb1527ff41c8e94105e673b8d161aaf5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:20892:2134": {
+                "level_id": 32,
+                "level_number": 32,
+                "level_name": "32",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3332",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "42124c76fa5a9131b2950497ba742c834287c912a75acfdb082d7563c2056251",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:21152:2135": {
+                "level_id": 33,
+                "level_number": 33,
+                "level_name": "33",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3333",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "4f1428b69bc088b46a39abe3d8438cd44e8b308f45bdac60278f18b0f89976a5",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:21412:2136": {
+                "level_id": 34,
+                "level_number": 34,
+                "level_name": "34",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3334",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "64145f98f5081d6ed8d718e80e8f7e5cd36b0af0cf51fcbee76ee79bc8337640",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:21672:2137": {
+                "level_id": 35,
+                "level_number": 35,
+                "level_name": "35",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3335",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "820e3b0184d4d95fdfe888256652a6553ca72043f772901065042fa945e1cfcb",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:21932:2138": {
+                "level_id": 36,
+                "level_number": 36,
+                "level_name": "36",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3336",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "e2face51f2de079f41adb3ab3592b92270362225ae6d44d2a9d03a053d455972",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:22192:2139": {
+                "level_id": 37,
+                "level_number": 37,
+                "level_name": "37",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3337",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "3e3b5baba2e19fea91721a095c277e94ad2ad40f28f2e84d33cafecc95040fd9",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:22452:2140": {
+                "level_id": 38,
+                "level_number": 38,
+                "level_name": "38",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3338",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "6e2afa7414e7aa04be3c1b3be1d5575c53570a11b68fc7ec7d684003b408f4b8",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:22712:2141": {
+                "level_id": 39,
+                "level_number": 39,
+                "level_name": "39",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3339",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "36cf7682a3055b5cd5e3f17625816263e8d960eff53522eaf6550c9dcf95c219",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:22972:2142": {
+                "level_id": 40,
+                "level_number": 40,
+                "level_name": "40",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3430",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0fa503817e5198f7836bb5914d91e818bb89ba4b96e694846b79bac037bd18f0",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:23232:2143": {
+                "level_id": 41,
+                "level_number": 41,
+                "level_name": "41",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3431",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "e52ff2dd40850ae519d5bc3137c7135747428a3f8a9508b7bfaeff30512da0cc",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:23492:2144": {
+                "level_id": 42,
+                "level_number": 42,
+                "level_name": "42",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3432",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "6195bb6ffa0a56868888d4027dc593547e493b4eedfb1912d743e160c6c5ec1e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:23752:2145": {
+                "level_id": 43,
+                "level_number": 43,
+                "level_name": "43",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3433",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "c26190eec0e9bda3e7ffe875be3a4de651ad689eb068ed74caae2efcf5fd5953",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:24012:2146": {
+                "level_id": 44,
+                "level_number": 44,
+                "level_name": "44",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3434",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "50c25c24782af7baf11bda5ac513051430dea966d47eee1e1e27f9aa84d2ff85",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:24272:2147": {
+                "level_id": 45,
+                "level_number": 45,
+                "level_name": "45",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3435",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0e1a566c3e038f6b85e65e9c4c0afadf19a742b74e91bf36853b4d630b46aa68",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:24532:2148": {
+                "level_id": 46,
+                "level_number": 46,
+                "level_name": "46",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3436",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "742fe320b8ee711faaadcdef80742e57525ff78e3ede3abc272332cda38ccaf9",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:24792:2149": {
+                "level_id": 47,
+                "level_number": 47,
+                "level_name": "47",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3437",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "809eb157cdf9a5138a02ba1fdf8a70b937428eefcf5dc1091b131bd176448934",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:25052:2150": {
+                "level_id": 48,
+                "level_number": 48,
+                "level_name": "48",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3438",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "41463c0eeea19d1d82e991581c8f6e3396d8e2914236449040fc446ac873ec8b",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:25312:2151": {
+                "level_id": 49,
+                "level_number": 49,
+                "level_name": "49",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3439",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "440d794fcadc49aa2e1ead124660c1eb122fdf658e0420a6a203400270e3abc8",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:25572:2152": {
+                "level_id": 50,
+                "level_number": 50,
+                "level_name": "50",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3530",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "6183056237e1a3837b85f56938639966a61fa95acfc3659bb89ff2a7cf96ae6a",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:25832:2153": {
+                "level_id": 51,
+                "level_number": 51,
+                "level_name": "51",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3531",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "96a23a9a791475a08bc9bb7a1710192050eeb0602a20c14b221a4e9b628c9c4e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:26092:2154": {
+                "level_id": 52,
+                "level_number": 52,
+                "level_name": "52",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3532",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "625da2700da15686c661c52910f413e3628058a38ca695162241af7a32d07a25",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:26352:2155": {
+                "level_id": 53,
+                "level_number": 53,
+                "level_name": "53",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3533",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "4bd95c80df7b6c3558663393e4a646acfa0609946981be98545983cdcad550f9",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:26612:2156": {
+                "level_id": 54,
+                "level_number": 54,
+                "level_name": "54",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3534",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "d51035522164bd7a2dd73275dc86294b072197c4a0e6abee3f17356451703135",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:26872:2157": {
+                "level_id": 55,
+                "level_number": 55,
+                "level_name": "55",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3535",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "8b81b648898b589791606b0888bce852b48a830229770e122d062ec2502bbecc",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:27132:2158": {
+                "level_id": 56,
+                "level_number": 56,
+                "level_name": "56",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3536",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "641e125ac20d1595ed8611569aaac0fa81319d9410392a61ccf26d83e2a09f2e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:27392:2159": {
+                "level_id": 57,
+                "level_number": 57,
+                "level_name": "57",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3537",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "c621c8e536af33093ffffb7ad298268f593f462e089cf0ab6aa492de726fcb67",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:27652:2160": {
+                "level_id": 58,
+                "level_number": 58,
+                "level_name": "58",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3538",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "8289a8aea1d32e7f168bceecd40c8d3ac2313fedb38f6c9a9770d4454ec661b6",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:27912:2161": {
+                "level_id": 59,
+                "level_number": 59,
+                "level_name": "59",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3539",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "468133cead96f8549c4f80c6eea6a1808ee0e5bcaee774e2e4f2f6344dffe4e3",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:28172:2162": {
+                "level_id": 60,
+                "level_number": 60,
+                "level_name": "60",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3630",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "b755da585a103e29582e52fed62388c478bed2743bec748e56fed3c88ecd914e",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:28432:2163": {
+                "level_id": 61,
+                "level_number": 61,
+                "level_name": "61",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3631",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "0d5ddceca22abfeb6ea0286b5012d78ac6ad90764066809875d8cf59b524ae32",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:28692:2164": {
+                "level_id": 62,
+                "level_number": 62,
+                "level_name": "62",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3632",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "472aef3ab7f2189eab769245e0b9853d0edaef430c29244a6e79c06c29e45d24",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              },
+              "dgn_raw_named:/Dgn^Nm/$1:28952:2165": {
+                "level_id": 63,
+                "level_number": 63,
+                "level_name": "63",
+                "line_style_raw": 0,
+                "line_weight_raw": 0,
+                "color_index_raw": 0,
+                "parent_id_raw": 4294967295,
+                "flags_raw": 40697859,
+                "name_payload_hex": "3633",
+                "name_payload_span": [
+                  252,
+                  254
+                ],
+                "record_sha256": "93454cb35f3f6dc55f93d52e52cc3f05158d597141ca685f819a8163e484a02a",
+                "description": null,
+                "description_payload_hex": null,
+                "description_payload_span": null
+              }
+            },
+            "missing_or_ambiguous": 313,
+            "level_ID_number_distinct": 1,
+            "graphic_binding_oracle_count": 2094,
+            "graphical_oracle_sha256": "62be048c5183e91540a40b1b3d4700f4877d634c176370e4889d3974ff58e64b"
+          }
+        ],
+        "source_batch": {
+          "schema": "serapeum.qualification.batch/v1",
+          "purpose": "development",
+          "frozen_at_utc": "2026-12-24T17:58:34.337797+00:00",
+          "inputs": [
+            {
+              "file": "ky-bdp002.dgn",
+              "sha256": "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
+              "bytes": 410112,
+              "source_url": "https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Bfad8af89-a8a5-4554-b1a1-60ae12217810%7D/%24file?Application=Archives",
+              "publisher": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+              "source_family": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+              "producer_version": "Document signature CFB V8, exact native publisher source; original revision from official index",
+              "language": "English",
+              "complexity": "Real transportation engineering detail native level definitions, graphical references and companion print",
+              "class_id": "A12",
+              "slot": 1,
+              "oracle_file": "ky-bdp002.dgn.oracle.json",
+              "oracle_sha256": "af433b0da95771916b5e49377bf5174ea11cc97f67eda3b2c3883a8fb07f6710",
+              "oracle_scope": "Frozen 2 genuine independent publisher V8 source native level entries; exact ID/number/name/raw symbology/parent/flag source fields and all graphic source level refs; not rendered visibility or effective ByLevel/ByCell appearance. Framing locator from ezdgn but independently original CFB byte read."
+            },
+            {
+              "file": "nj-oh_d-4.dgn",
+              "sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+              "bytes": 82432,
+              "source_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/dgns/oh_d-4.dgn",
+              "publisher": "New Jersey DOT OH D-4 foundation details",
+              "source_family": "New Jersey DOT OH D-4 foundation details",
+              "producer_version": "Document signature CFB V8, exact native publisher source; original revision from official index",
+              "language": "English",
+              "complexity": "Real transportation engineering detail native level definitions, graphical references and companion print",
+              "class_id": "A12",
+              "slot": 1,
+              "oracle_file": "nj-oh_d-4.dgn.oracle.json",
+              "oracle_sha256": "fb76b55b87aa83ee31854be2d0622fb059312e9728f2308d3a1a544ee649605f",
+              "oracle_scope": "Frozen 2 genuine independent publisher V8 source native level entries; exact ID/number/name/raw symbology/parent/flag source fields and all graphic source level refs; not rendered visibility or effective ByLevel/ByCell appearance. Framing locator from ezdgn but independently original CFB byte read."
+            }
+          ]
+        },
+        "source_oracle_sha256": "cce7a90396b327ddfb0d4cd25e90be07a7ed85571e55f544fe4855585ebbacd2",
+        "documentation": {
+          "pinned_cadkit_source": "https://raw.githubusercontent.com/TNYCL/cadkit/v0.5.8/crates/cadkit-dgn/src/native/decode_v8.rs",
+          "sha256": "d33266b3886d90f83b860c9fa95d3633e568d8c0788872dccd65a047f64c76b6",
+          "public_reference": "https://cadkit.org/docs/reference/formats/dgn/#level-entry-symbology",
+          "ezdgn": "0.3.2 MIT level_table and name_linkage; original CFB independently re-opened and source record bytes compared; no new production dependency. Existing notice amended."
+        },
+        "development_results": [
+          {
+            "file": "ky-bdp002.dgn",
+            "operation": {
+              "file": "ky-bdp002.dgn",
+              "extension": ".dgn",
+              "expected_sha256": "877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8",
+              "benchmark_accuracy": null,
+              "extractor": "dgn-extractor-v1",
+              "extraction_status": "PARTIAL",
+              "raw_record_count": 2758,
+              "persisted_counts": {
+                "native_reader_records": 2758
+              },
+              "required_data_presence": true,
+              "observations": {
+                "nonempty_source_text_records": 0,
+                "native_entity_count": 1297,
+                "units": [
+                  {
+                    "master": "'",
+                    "sub": "\""
+                  }
+                ],
+                "text_count": 280,
+                "coordinate_entity_count": 1211,
+                "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                "persisted_native_entity_records": 1588,
+                "all_decoded_entity_count": 1588,
+                "unknown_native_object_count": 0,
+                "persisted_native_unknown_records": 0,
+                "persisted_native_model_records": 1,
+                "native_v8_raw_inventory_expected": {
+                  "dgn_native_entity": 1588,
+                  "dgn_native_unknown": 0,
+                  "dgn_native_structure": 79,
+                  "dgn_raw_control": 2,
+                  "dgn_raw_named": 1070,
+                  "dgn_raw_auxiliary": 17,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "native_v8_raw_inventory_observed": {
+                  "dgn_native_entity": 1588,
+                  "dgn_native_unknown": 0,
+                  "dgn_native_structure": 79,
+                  "dgn_raw_control": 2,
+                  "dgn_raw_named": 1070,
+                  "dgn_raw_auxiliary": 17,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "all_native_text_observation_count": 282,
+                "dimension_source_count": 0,
+                "dimension_marker_observation_count": 0,
+                "raw_reference_attachment_record_count": 0,
+                "complete_raw_record_counts_match": true
+              },
+              "holds": {
+                "dgn_status": "read_only",
+                "partial": true,
+                "native_reader_status": "NATIVE_REVIEW_ONLY",
+                "coverage_holds": [
+                  "Decoded native geometry and properties are review-only; no certified takeoff.",
+                  "49 source level definitions retained; raw symbology is not effective rendering or visibility.",
+                  "133 graphical level references unresolved or ambiguous; do not assign inherited or default levels.",
+                  "274 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions.",
+                  "8 source font bindings unresolved.",
+                  "1 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+                ]
+              },
+              "failed_jobs": [],
+              "archive_exact": true,
+              "independent_restore_exact": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "seconds": 1.51,
+              "qualification_freeze": {
+                "batch_sha256": "6f82c1cc2d7c4dfa523ca0a039948d8fad05b7e168cb5ecdbda18959f06b3ac1",
+                "purpose": "development",
+                "class_id": "A12",
+                "slot": 1,
+                "source_family": "Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details",
+                "oracle_sha256": "af433b0da95771916b5e49377bf5174ea11cc97f67eda3b2c3883a8fb07f6710",
+                "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+              }
+            },
+            "expected_levels": 49,
+            "exact_levels": 49,
+            "level_ids_distinct_from_number": 30,
+            "exact_description_count": 13,
+            "expected_graphic_source_refs": 1667,
+            "exact_graphic_source_refs": 1667,
+            "resolved_exact": 1534,
+            "unresolved_or_ambiguous_source_IDs_held": {
+              "0": 133
+            },
+            "facts_created": 0,
+            "raw_level_and_graph_source_fingerprint": "c9a1602d4b4ead9334c4ebf2cd94a34c8923dffae7bf3fce618de37214bcd07f",
+            "level_defs_summary": {
+              "SOURCE_LEVEL_ENTRY_REVIEW_ONLY": 49
+            },
+            "level_refs_summary": {
+              "SOURCE_LEVEL_BINDING_REVIEW_ONLY": 1534,
+              "SOURCE_LEVEL_BINDING_HELD": 133
+            }
+          },
+          {
+            "file": "nj-oh_d-4.dgn",
+            "operation": {
+              "file": "nj-oh_d-4.dgn",
+              "extension": ".dgn",
+              "expected_sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+              "benchmark_accuracy": null,
+              "extractor": "dgn-extractor-v1",
+              "extraction_status": "PARTIAL",
+              "raw_record_count": 2193,
+              "persisted_counts": {
+                "native_reader_records": 2193
+              },
+              "required_data_presence": true,
+              "observations": {
+                "nonempty_source_text_records": 0,
+                "native_entity_count": 1532,
+                "units": [
+                  {
+                    "master": "'",
+                    "sub": "\""
+                  }
+                ],
+                "text_count": 269,
+                "coordinate_entity_count": 1393,
+                "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                "persisted_native_entity_records": 2056,
+                "all_decoded_entity_count": 2056,
+                "unknown_native_object_count": 0,
+                "persisted_native_unknown_records": 0,
+                "persisted_native_model_records": 1,
+                "native_v8_raw_inventory_expected": {
+                  "dgn_native_entity": 2056,
+                  "dgn_native_unknown": 0,
+                  "dgn_native_structure": 38,
+                  "dgn_raw_control": 1,
+                  "dgn_raw_named": 96,
+                  "dgn_raw_auxiliary": 0,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "native_v8_raw_inventory_observed": {
+                  "dgn_native_entity": 2056,
+                  "dgn_native_unknown": 0,
+                  "dgn_native_structure": 38,
+                  "dgn_raw_control": 1,
+                  "dgn_raw_named": 96,
+                  "dgn_raw_auxiliary": 0,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "all_native_text_observation_count": 272,
+                "dimension_source_count": 0,
+                "dimension_marker_observation_count": 0,
+                "raw_reference_attachment_record_count": 0,
+                "complete_raw_record_counts_match": true
+              },
+              "holds": {
+                "dgn_status": "read_only",
+                "partial": true,
+                "native_reader_status": "NATIVE_REVIEW_ONLY",
+                "coverage_holds": [
+                  "Decoded native geometry and properties are review-only; no certified takeoff.",
+                  "64 source level definitions retained; raw symbology is not effective rendering or visibility.",
+                  "313 graphical level references unresolved or ambiguous; do not assign inherited or default levels.",
+                  "0 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions.",
+                  "272 source font bindings unresolved.",
+                  "24 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+                ]
+              },
+              "failed_jobs": [],
+              "archive_exact": true,
+              "independent_restore_exact": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "seconds": 0.88,
+              "qualification_freeze": {
+                "batch_sha256": "6f82c1cc2d7c4dfa523ca0a039948d8fad05b7e168cb5ecdbda18959f06b3ac1",
+                "purpose": "development",
+                "class_id": "A12",
+                "slot": 1,
+                "source_family": "New Jersey DOT OH D-4 foundation details",
+                "oracle_sha256": "fb76b55b87aa83ee31854be2d0622fb059312e9728f2308d3a1a544ee649605f",
+                "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+              }
+            },
+            "expected_levels": 64,
+            "exact_levels": 64,
+            "level_ids_distinct_from_number": 1,
+            "exact_description_count": 0,
+            "expected_graphic_source_refs": 2094,
+            "exact_graphic_source_refs": 2094,
+            "resolved_exact": 1781,
+            "unresolved_or_ambiguous_source_IDs_held": {
+              "0": 313
+            },
+            "facts_created": 0,
+            "raw_level_and_graph_source_fingerprint": "7d159cda7a2ba8aeeeac4f28973489779e81cc7feb030a8250a2d348eb5e4448",
+            "level_defs_summary": {
+              "SOURCE_LEVEL_ENTRY_REVIEW_ONLY": 64
+            },
+            "level_refs_summary": {
+              "SOURCE_LEVEL_BINDING_HELD": 313,
+              "SOURCE_LEVEL_BINDING_REVIEW_ONLY": 1781
+            }
+          }
+        ],
+        "aggregate": {
+          "level_definitions_expected": 113,
+          "level_definitions_exact": 113,
+          "native_graphical_refs_expected": 3761,
+          "native_graphical_refs_exact": 3761,
+          "resolved_exact_bindings": 3315,
+          "explicit_level_zero_holds": 446,
+          "level_definitions_with_distinct_id_number": 31,
+          "exact_level_descriptions": 13,
+          "original_raw_counts_unchanged_total": 4951,
+          "facts_created": 0
+        },
+        "historical_104_layout_regression": {
+          "expected": {
+            "source_sha256": "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
+            "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/dgnv8/test_dgnv8.dgn",
+            "scope": "Pinned historical Teigha regression fixture, not fresh engineering publisher or final holdout. Independently verified CFB original level ID, number and UTF16 name. 104-byte symbology remains unlocated.",
+            "entries": [
+              {
+                "level_id": 64,
+                "level_number": 0,
+                "name": "Default",
+                "name_hex": "fffd440065006600610075006c007400",
+                "record_sha256": "d523248c1b7f5b135857efbf21d5c2ad226e0109b32575126db1b95de564ac76",
+                "primary_bytes": 104,
+                "symbology_status": "SOURCE_LEVEL_SYMBOLOGY_LAYOUT_HELD"
+              }
+            ]
+          },
+          "batch": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "regression",
+            "frozen_at_utc": "2026-12-24T18:01:19.081594+00:00",
+            "inputs": [
+              {
+                "file": "test_dgnv8.dgn",
+                "sha256": "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
+                "bytes": 27648,
+                "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/dgnv8/test_dgnv8.dgn",
+                "publisher": "OSGeo GDAL regression fixture",
+                "source_family": "Historical Teigha-generated V8 DGN public fixture",
+                "producer_version": "Teigha DGN 2017, CFB V8",
+                "language": "English",
+                "complexity": "Historical 104-byte level definition regression only",
+                "class_id": "A12",
+                "slot": 1,
+                "oracle_file": "test_dgnv8.dgn.oracle.json",
+                "oracle_sha256": "a2f3ab3e1f4e17d3aad97d9745119731d0f77dada8ee500ef9b52ddaf11c2d4e",
+                "oracle_scope": "Pinned historical Teigha regression fixture, not fresh engineering publisher or final holdout. Independently verified CFB original level ID, number and UTF16 name. 104-byte symbology remains unlocated."
+              }
+            ]
+          },
+          "actual": {
+            "operation": {
+              "file": "test_dgnv8.dgn",
+              "extension": ".dgn",
+              "expected_sha256": "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
+              "benchmark_accuracy": null,
+              "extractor": "dgn-extractor-v1",
+              "extraction_status": "PARTIAL",
+              "raw_record_count": 86,
+              "persisted_counts": {
+                "native_reader_records": 86
+              },
+              "required_data_presence": true,
+              "observations": {
+                "nonempty_source_text_records": 0,
+                "native_entity_count": 34,
+                "units": [
+                  {
+                    "master": "m",
+                    "sub": "mm"
+                  }
+                ],
+                "text_count": 4,
+                "coordinate_entity_count": 19,
+                "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                "persisted_native_entity_records": 53,
+                "all_decoded_entity_count": 53,
+                "unknown_native_object_count": 1,
+                "persisted_native_unknown_records": 1,
+                "persisted_native_model_records": 1,
+                "native_v8_raw_inventory_expected": {
+                  "dgn_native_entity": 53,
+                  "dgn_native_unknown": 1,
+                  "dgn_native_structure": 4,
+                  "dgn_raw_control": 0,
+                  "dgn_raw_named": 25,
+                  "dgn_raw_auxiliary": 1,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "native_v8_raw_inventory_observed": {
+                  "dgn_native_entity": 53,
+                  "dgn_native_unknown": 1,
+                  "dgn_native_structure": 4,
+                  "dgn_raw_control": 0,
+                  "dgn_raw_named": 25,
+                  "dgn_raw_auxiliary": 1,
+                  "dgn_native_model": 1,
+                  "dgn_native_container": 1
+                },
+                "all_native_text_observation_count": 4,
+                "dimension_source_count": 0,
+                "dimension_marker_observation_count": 0,
+                "raw_reference_attachment_record_count": 0,
+                "complete_raw_record_counts_match": true
+              },
+              "holds": {
+                "dgn_status": "read_only",
+                "partial": true,
+                "native_reader_status": "NATIVE_REVIEW_ONLY",
+                "coverage_holds": [
+                  "Decoded native geometry and properties are review-only; no certified takeoff.",
+                  "1 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                  "1 source level definitions retained; raw symbology is not effective rendering or visibility.",
+                  "1 source level symbology layouts held; names and IDs do not establish visual appearance.",
+                  "3 graphical level references unresolved or ambiguous; do not assign inherited or default levels.",
+                  "1 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions.",
+                  "3 source font bindings unresolved.",
+                  "1 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+                ]
+              },
+              "failed_jobs": [],
+              "archive_exact": true,
+              "independent_restore_exact": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "seconds": 0.25,
+              "qualification_freeze": {
+                "batch_sha256": "0538d3ff37d18c988c0186f0d34ffb8c408c5df68bef093b507f93b29bfc1083",
+                "purpose": "regression",
+                "class_id": "A12",
+                "slot": 1,
+                "source_family": "Historical Teigha-generated V8 DGN public fixture",
+                "oracle_sha256": "a2f3ab3e1f4e17d3aad97d9745119731d0f77dada8ee500ef9b52ddaf11c2d4e",
+                "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+              }
+            },
+            "entry": {
+              "status": "SOURCE_LEVEL_ENTRY_REVIEW_ONLY",
+              "can_govern_visibility": false,
+              "can_govern_measurement": false,
+              "table_number_span": [
+                12,
+                16
+              ],
+              "level_id": 64,
+              "symbology_status": "SOURCE_LEVEL_SYMBOLOGY_LAYOUT_HELD",
+              "level_number": 0,
+              "parent_id_raw": 4294967295,
+              "flags_raw": 39845890,
+              "field_spans": {
+                "level_id": [
+                  32,
+                  36
+                ],
+                "level_number": [
+                  92,
+                  96
+                ],
+                "parent_id_raw": [
+                  36,
+                  40
+                ],
+                "flags_raw": [
+                  40,
+                  44
+                ]
+              },
+              "level_primary_bytes": 104,
+              "level_name": "Default",
+              "name_payload_hex": "fffd440065006600610075006c007400",
+              "name_payload_span": [
+                116,
+                132
+              ],
+              "description": null,
+              "description_payload_hex": null,
+              "description_payload_span": null,
+              "record_id": "dgn_raw_named:/Dgn^Nm/$1:10420:60"
+            },
+            "expected_sha256": "a2f3ab3e1f4e17d3aad97d9745119731d0f77dada8ee500ef9b52ddaf11c2d4e",
+            "identity_match": true,
+            "symbology_explicit_hold": true
+          }
+        },
+        "focused_test_results": {
+          "passed": 29,
+          "skipped": 0,
+          "subtests_passed": 7,
+          "recovered_exact_historical_inputs": [
+            {
+              "file": "smalltest.dgn",
+              "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/dgn/smalltest.dgn",
+              "sha256": "9d9faddb67216f9d56fc9a1027adc1a927c8c13529dfd3416b771b4dc4e9a284"
+            },
+            {
+              "file": "test_dgnv8.dgn",
+              "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/dgnv8/test_dgnv8.dgn",
+              "sha256": "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0"
+            },
+            {
+              "file": "Std501-1.dgn",
+              "source_url": "https://highways.dot.gov/federal-lands/std-drawings/Std501-1.dgn",
+              "sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9"
+            }
+          ]
+        },
+        "acquisition_dispositions": [
+          {
+            "publisher": "Idaho Transportation Department",
+            "source_url": "https://apps.itd.idaho.gov/apps/StandardDrawings/609-2_0305.dgn",
+            "reason": "HTTP503 on source and companion, not used."
+          },
+          {
+            "publisher": "Connecticut DOT",
+            "source_url": "https://portal.ct.gov/dot/-/media/dot/environmental/environmentalcompliancestandarddrawings/ctdotenvcomplgds-101921.dgn?hash=50463D9F1E0F9770ADEFEB65FA0DEB5E&rev=964332b3497541e39464b9e7969c75bf",
+            "sha256": "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
+            "reason": "Server returns same PDF bytes as actual companion; not native DGN, explicitly excluded from native oracle."
+          },
+          {
+            "publisher": "Arizona DOT",
+            "source_url": "https://azdot.gov/business/engineering-and-construction/cadd",
+            "reason": "HTTP403 on official index, no file accepted."
+          }
+        ],
+        "next_candidate_inputs": [
+          {
+            "file": "bas1.dgn",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
+            "publisher": "North Carolina DOT",
+            "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "status": "Acquired and inspected only; not frozen or mounted for dimension test. bas1.dgn V8 27 models includes 20 native type33 and 15 type26; eb1_24.dgn V8 36 models includes 38 type26 and 0 type33."
+          },
+          {
+            "file": "bas1.pdf",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.pdf",
+            "publisher": "North Carolina DOT",
+            "sha256": "3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e",
+            "status": "Acquired and inspected only; not frozen or mounted for dimension test. bas1.dgn V8 27 models includes 20 native type33 and 15 type26; eb1_24.dgn V8 36 models includes 38 type26 and 0 type33."
+          },
+          {
+            "file": "eb1_24.dgn",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.dgn",
+            "publisher": "North Carolina DOT",
+            "sha256": "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
+            "status": "Acquired and inspected only; not frozen or mounted for dimension test. bas1.dgn V8 27 models includes 20 native type33 and 15 type26; eb1_24.dgn V8 36 models includes 38 type26 and 0 type33."
+          },
+          {
+            "file": "eb1_24.pdf",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.pdf",
+            "publisher": "North Carolina DOT",
+            "sha256": "9a1fc9faf0d360571d5d65deee85881ad302f6be233fc2a38fccc4dce437857f",
+            "status": "Acquired and inspected only; not frozen or mounted for dimension test. bas1.dgn V8 27 models includes 20 native type33 and 15 type26; eb1_24.dgn V8 36 models includes 38 type26 and 0 type33."
+          }
+        ],
+        "remaining": "A12 native authored dimension style/display, missing glyph maps, extended objects/attachment semantics, effective visual properties and separate V7 actual representative holdout remain open. Both new V8 publishers have zero actual type33 records (flattened drawing details), no author display override claim. Level ID 0 unresolved not assumed Default even when user-visible level number 0 maps to ID64. Duplicated native ID held, not guessed by model ID. 104-byte level symbology not located, held. Next targeted actual NCDOT bas1 native dimension/complex geometry oracle before changing source, then V7 independent public samples. No final holdout claims.",
+        "reproducibility": {
+          "oracle_script": "\"\"\"Independent byte read of actual publisher DGN native named levels + graphic refs.\nFraming locators only from pinned ezdgn; re-open original CFB/zlib streams.\n\"\"\"\nimport pathlib,json,hashlib,struct,collections,zlib,ezdgn,olefile\nroot=pathlib.Path('/tmp/ev279');repo=pathlib.Path('/tmp/serapeum-stage1-focus')\nmasters=json.load(open(repo/'benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json'))['general_qualification']['qualification_matrix_v2']['inventory']\nexcluded=set(masters['prior_observed_source_sha_exclusion'])|{x['sha256'] for x in masters['prior_receipt_index']}\nsources=[('ky-bdp002','Kentucky Transportation Cabinet, BDP002 Box Beam Bearing Details','https://transportation.ky.gov/Highway-Design/Pages/Standard-Drawings.aspx',\n'https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Bfad8af89-a8a5-4554-b1a1-60ae12217810%7D/%24file?Application=Archives',\n'https://projectwise.transportation.ky.gov/ws/v2.5/Repositories/Bentley.PW--KTC1VP-APPW001.kytc.ds.ky.gov~3AKYTC-Main/PW_WSG/Document/%7Ba31d0096-04ab-4b7c-b3b3-8358c11354d7%7D/%24file?Application=Archives',\n'877709127229bd993e86a9b2ffc6f492d5cb0bf0b5c96b95120b291835d8fdc8','d9d51738c48e5beb0850e8cbb819321f3040e2f79fcb9ee4149d6578020f5cc3'),\n('nj-oh_d-4','New Jersey DOT OH D-4 foundation details','https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/',\n'https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/dgns/oh_d-4.dgn','https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/pdf/oh_d-4.pdf',\n'349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8','a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d')]\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nu=lambda b,i:int.from_bytes(b[i:i+4],'little')\nout=[]\nfor stem,pub,listing,url,pdf_url,digest,pdf_digest in sources:\n p=root/'corpus'/f'{stem}.dgn';pdf=root/'corpus'/f'{stem}.pdf'\n assert sha(p)==digest and sha(pdf)==pdf_digest and digest not in excluded\n d=ezdgn.open_document(str(p));cache={};levels={};bindings={};ids=collections.defaultdict(list)\n with olefile.OleFileIO(str(p)) as o:\n  def original(r):\n   if r.stream_path not in cache:\n    packed=o.openstream(r.stream_path.strip('/').split('/')).read()\n    cache[r.stream_path]=zlib.decompress(packed[16:])\n   b=cache[r.stream_path][r.inflated_offset:r.inflated_offset+len(r.raw_bytes)]\n   assert b==r.raw_bytes\n   return b\n  # Enumerate table family from actual named record bytes, not d.levels.\n  for pg in d.raw.named_pages:\n   for r in pg.objects:\n    b=original(r)\n    if (u(b,0)&0xffff)!=95 or len(b)<16 or u(b,12)!=1:continue\n    off=u(b,8)*2\n    assert off==240 and off<=len(b)\n    i=off;names=[];descriptions=[]\n    while i+4<=len(b):\n     size=2*((int.from_bytes(b[i:i+2],'little')&255)+1)\n     assert size>=4 and i+size<=len(b)\n     if int.from_bytes(b[i+2:i+4],'little')==0x56d2:\n      assert size>=12\n      n=u(b,i+8);assert 12+n<=size\n      payload=b[i+12:i+12+n]\n      if payload.startswith(b'\\xff\\xfd'):name=payload[2:].decode('utf-16le','strict').rstrip('\\0')\n      elif payload.startswith(b'\\xff\\xfe\\x01\\x00'):name=payload[4:].decode('ascii','strict').rstrip('\\0')\n      else:name=payload.decode('ascii','strict').rstrip('\\0')\n      field=u(b,i+4)\n      if field==1:names.append((name,payload.hex(),[i+12,i+12+n]))\n      elif field==2:descriptions.append((name,payload.hex(),[i+12,i+12+n]))\n     i+=size\n    assert len(names)==1 and len(descriptions)<=1\n    name,h,span=names[0]\n    key=f'dgn_raw_named:{r.stream_path}:{r.inflated_offset}:{r.index}'\n    level={'level_id':u(b,0x20),'level_number':u(b,0x5c),'level_name':name,'line_style_raw':int.from_bytes(b[0x40:0x44],'little',signed=True),'line_weight_raw':u(b,0x44),'color_index_raw':u(b,0x48),'parent_id_raw':u(b,0x24),'flags_raw':u(b,0x28),'name_payload_hex':h,'name_payload_span':span,'record_sha256':hashlib.sha256(b).hexdigest()}\n    level[\"description\"]=descriptions[0][0] if descriptions else None\n    level[\"description_payload_hex\"]=descriptions[0][1] if descriptions else None\n    level[\"description_payload_span\"]=descriptions[0][2] if descriptions else None\n    levels[key]=level;ids[level['level_id']].append(key)\n  for m in d.models:\n   for r in m.elements:\n    b=original(r.raw);lid=u(b,12);choices=ids[lid]\n    key=f'{m.metadata.storage_path}:{r.raw.index}'\n    bindings[key]={'source_level_id':lid,'level_record_id':choices[0] if len(choices)==1 else None,'record_sha256':hashlib.sha256(b).hexdigest()}\n result={'file':p.name,'publisher':pub,'listing':listing,'source_url':url,'source_sha256':digest,'bytes':p.stat().st_size,'companion_pdf_url':pdf_url,'companion_pdf_sha256':pdf_digest,'companion_pdf_role':'Publisher print not a source level ID oracle; native level fields independently verified from original bytes. No dimension semantics claim.','levels':levels,'graphic_bindings':bindings,'missing_or_ambiguous':sum(q['level_record_id'] is None for q in bindings.values()),'level_ID_number_distinct':sum(q['level_id']!=q['level_number'] for q in levels.values())}\n out.append(result);print(stem,len(levels),len(bindings),result['missing_or_ambiguous'],result['level_ID_number_distinct'])\n(root/'level-expected.json').write_text(json.dumps({'scope':'Frozen 2 genuine independent publisher V8 source native level entries; exact ID/number/name/raw symbology/parent/flag source fields and all graphic source level refs; not rendered visibility or effective ByLevel/ByCell appearance. Framing locator from ezdgn but independently original CFB byte read.','pinned_layout_sha256':sha(root/'decode_v8.rs'),'sources':out},ensure_ascii=False,indent=2)+'\\n')\nprint('oracle sha',sha(root/'level-expected.json'))\n",
+          "oracle_script_sha256": "9c5a3ec648b9f0cd13cda3bc3a6bcafac1c586728b674bdc5c80c38186e47b58",
+          "scoring_script": "import json,pathlib,sqlite3,hashlib,collections\nroot=pathlib.Path('/tmp/ev279');work=root/'mounted-final';oracle=json.load(open(root/'level-expected.json'));expected={q['file']:q for q in oracle['sources']}\nout=[]\nfor op in json.load(open(work/'operation-results.json')):\n s=expected[op['file']];assert op['expected_sha256']==s['source_sha256'] and op['archive_exact'] and op['independent_restore_exact']\n project=next(p for p in work.glob('project_'+s['source_sha256'][:12]+'_*') if not p.name.endswith('__original'))\n c=sqlite3.connect(next(project.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True)\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n assert c.execute('select count(*) from facts').fetchone()[0]==0\n levels={};bindings={};held=collections.Counter();bad=[]\n for key,kind,value,digest in c.execute('select native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records'):\n  assert digest==s['source_sha256'];r=json.loads(value)\n  if r.get('level_entry_source_observation'):\n   row=r['level_entry_source_observation'];e=s['levels'][key];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n   assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n   assert row['status']=='SOURCE_LEVEL_ENTRY_REVIEW_ONLY' and not row['can_govern_visibility'] and not row['can_govern_measurement']\n   for k,v in e.items():\n    if k=='record_sha256':continue\n    assert row[k]==v,(key,k,row[k],v)\n   assert row['record_id']==key\n   for text,span in [('name_payload_hex','name_payload_span'),('description_payload_hex','description_payload_span')]:\n    if row[span] is not None:assert b[slice(*row[span])].hex()==row[text]\n   levels[key]=True\n  if r.get('source_level_binding'):\n   row=r['source_level_binding'];e=s['graphic_bindings'][key];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n   assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n   assert row['source_level_id']==e['source_level_id'] and not row['can_govern_visibility'] and not row['can_govern_measurement']\n   assert int.from_bytes(b[slice(*row['source_level_id_span'])],'little')==row['source_level_id']\n   if e['level_record_id']:\n    assert row['status']=='SOURCE_LEVEL_BINDING_REVIEW_ONLY' and row['level_record_id']==e['level_record_id']\n    L=s['levels'][e['level_record_id']]\n    assert row['level_name']==L['level_name'] and row['level_number']==L['level_number']\n   else:\n    assert row['status']=='SOURCE_LEVEL_BINDING_HELD' and 'level_record_id' not in row\n    held[str(row['source_level_id'])]+=1\n   bindings[key]=True\n assert set(levels)==set(s['levels']) and set(bindings)==set(s['graphic_bindings'])\n meta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])['native_ezdgn']\n assert meta['source_level_entry_count']==len(levels)\n assert meta['source_element_level_binding_status_counts']['SOURCE_LEVEL_BINDING_HELD']==sum(held.values())\n result={'file':op['file'],'operation':op,'expected_levels':len(s['levels']),'exact_levels':len(levels),'level_ids_distinct_from_number':s['level_ID_number_distinct'],'exact_description_count':sum(q['description'] is not None for q in s['levels'].values()),'expected_graphic_source_refs':len(s['graphic_bindings']),'exact_graphic_source_refs':len(bindings),'resolved_exact':len(bindings)-sum(held.values()),'unresolved_or_ambiguous_source_IDs_held':dict(held),'facts_created':0,'raw_level_and_graph_source_fingerprint':hashlib.sha256(json.dumps({'levels':s['levels'],'bindings':s['graphic_bindings']},ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'level_defs_summary':meta['source_level_entry_status_counts'],'level_refs_summary':meta['source_element_level_binding_status_counts']}\n out.append(result);c.close();print(op['file'],len(levels),len(bindings),result['resolved_exact'],held,flush=True)\n(root/'level-result-final.json').write_text(json.dumps({'oracle_sha256':hashlib.sha256((root/'level-expected.json').read_bytes()).hexdigest(),'results':out},ensure_ascii=False,indent=2)+'\\n')\n",
+          "scoring_sha256": "1c76ece1dafe264dd7ac29051f7570a90e267375b320225aa10d29cba9e904a8"
+        }
       }
     }
   }
