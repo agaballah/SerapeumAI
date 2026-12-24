@@ -651,6 +651,21 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     continue
                 raw.extend([f"--- {item['native_or_derivative_id']} | historical cache only ---",
                             json.dumps(record,indent=2,ensure_ascii=False),""])
+    if ext==".doc" and info.get("native_doc_header_story_status"):
+        summaries.append("Original DOC header/footer stories: "+str(info["native_doc_header_story_status"])+
+                         "; logical section slots only, no inferred printed page or dynamic field values.")
+        if archive is not None and run.get("run_id") and info["native_doc_header_story_status"]=="NATIVE_DOC_HEADER_STORY_REVIEW_ONLY":
+            total=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_header_story'",(vid,run["run_id"])).get("n",0)
+            counts["legacy_doc_header_story"]=total
+            entries=_query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_header_story' ORDER BY ordinal LIMIT 100",(vid,run["run_id"]))
+            raw.append("Original DOC header/footer source story boundaries and raw control fields:")
+            for item in entries:
+                record=_safe_json(item["raw_json"]) or {}
+                if item["derivative_sha256"]!=version["sha256"] or record.get("source_sha256")!=version["sha256"]:
+                    raw.append("HOLD: header story source identity mismatch.")
+                    continue
+                raw.extend([f"--- {item['native_or_derivative_id']} | section {record.get('section_ordinal')} / {record.get('slot')} ---",
+                            json.dumps(record,indent=2,ensure_ascii=False),""])
     if info.get("pdf_embedded_3d_receipts"):
         for rec in info["pdf_embedded_3d_receipts"]:
             summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))

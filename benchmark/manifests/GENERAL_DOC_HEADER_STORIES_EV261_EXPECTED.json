@@ -1,0 +1,439 @@
+{
+  "oracle": "Apache POI 5.5.1 independently decoded header range and original PLC slots; no printed-page assignment.",
+  "sources": [
+    {
+      "file": "POI-HeaderFooterUnicode.doc",
+      "source_sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+      "bytes": 28672,
+      "git_blob": "1b517f6a2e08e4584351708a950ea1234bed7b50",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/HeaderFooterUnicode.doc",
+      "oracle_tsv_sha256": "9cbfc58c5d06e0c7f152669352a48d09e9374102a792389a97eed8a84c219ef7",
+      "oracle_story_hold": false,
+      "source_stories": [
+        {
+          "story_index": 0,
+          "story_cp_start": 0,
+          "story_cp_end": 3,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 1,
+          "story_cp_start": 3,
+          "story_cp_end": 6,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 2,
+          "story_cp_start": 6,
+          "story_cp_end": 6,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 3,
+          "story_cp_start": 6,
+          "story_cp_end": 9,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 4,
+          "story_cp_start": 9,
+          "story_cp_end": 12,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 5,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 6,
+          "story_cp_start": 12,
+          "story_cp_end": 14,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 7,
+          "story_cp_start": 14,
+          "story_cp_end": 69,
+          "raw_with_guard": "This is a simple header, with a € euro symbol in it.\r\r\r"
+        },
+        {
+          "story_index": 8,
+          "story_cp_start": 69,
+          "story_cp_end": 71,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 9,
+          "story_cp_start": 71,
+          "story_cp_end": 117,
+          "raw_with_guard": "The footer, with Molière, has Unicode in it.\r\r"
+        },
+        {
+          "story_index": 10,
+          "story_cp_start": 117,
+          "story_cp_end": 119,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 11,
+          "story_cp_start": 119,
+          "story_cp_end": 121,
+          "raw_with_guard": "\r\r"
+        }
+      ],
+      "partial_oracle_rows_discarded": 0
+    },
+    {
+      "file": "POI-header_footer_replace.doc",
+      "source_sha256": "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40",
+      "bytes": 28160,
+      "git_blob": "029ccb56f29eba5236d63234edeb6370a5baf9cd",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/header_footer_replace.doc",
+      "oracle_tsv_sha256": "2fe84c70b8ee6186b155dc77a19facf0646c57f1753444b63f3ea9195d7823fa",
+      "oracle_story_hold": false,
+      "source_stories": [
+        {
+          "story_index": 0,
+          "story_cp_start": 0,
+          "story_cp_end": 3,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 1,
+          "story_cp_start": 3,
+          "story_cp_end": 6,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 2,
+          "story_cp_start": 6,
+          "story_cp_end": 6,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 3,
+          "story_cp_start": 6,
+          "story_cp_end": 9,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 4,
+          "story_cp_start": 9,
+          "story_cp_end": 12,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 5,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 6,
+          "story_cp_start": 12,
+          "story_cp_end": 14,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 7,
+          "story_cp_start": 14,
+          "story_cp_end": 45,
+          "raw_with_guard": "_TEST_\u0007_TEST_\u0007_TEST_\u0007_TEST_\u0007\u0007\r\r"
+        },
+        {
+          "story_index": 8,
+          "story_cp_start": 45,
+          "story_cp_end": 47,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 9,
+          "story_cp_start": 47,
+          "story_cp_end": 55,
+          "raw_with_guard": "_TEST_\r\r"
+        },
+        {
+          "story_index": 10,
+          "story_cp_start": 55,
+          "story_cp_end": 57,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 11,
+          "story_cp_start": 57,
+          "story_cp_end": 59,
+          "raw_with_guard": "\r\r"
+        }
+      ],
+      "partial_oracle_rows_discarded": 0
+    },
+    {
+      "file": "POI-HeaderFooterProblematic.doc",
+      "source_sha256": "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
+      "bytes": 61440,
+      "git_blob": "a4d9d303d2ae59d1b5bdd470f520956673abbd0c",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/HeaderFooterProblematic.doc",
+      "oracle_tsv_sha256": "05e0e886b3727d674d46ec15f6c135e70e4f1fbd3ccfb81a9f11780d25c6f534",
+      "oracle_story_hold": true,
+      "source_stories": [],
+      "partial_oracle_rows_discarded": 6
+    },
+    {
+      "file": "POI-Bug53453Section.doc",
+      "source_sha256": "a827880e1a28cf0454f2e6ad9f317d6a0dd6a23580a45e14468a15b2eb4aebb3",
+      "bytes": 26112,
+      "git_blob": "23275b6d878fac7d28f6fc631b2595778b240646",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/Bug53453Section.doc",
+      "oracle_tsv_sha256": "62a29b2a9e0c347aabf6542f0dd0317edd71f4f3eae76df720d4b093b6660b98",
+      "oracle_story_hold": false,
+      "source_stories": [],
+      "partial_oracle_rows_discarded": 0
+    },
+    {
+      "file": "POI-HeaderWithMacros.doc",
+      "source_sha256": "98b991a18dddaebeda8a3efd0951abeb2a4ce4b6065ed6a2f1c7aa13dbb526f8",
+      "bytes": 22528,
+      "git_blob": "934970f58b3d0d2de6caa560b182f2879acb4d3c",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/HeaderWithMacros.doc",
+      "oracle_tsv_sha256": "8615df1bb0c3b5b726d643d7e31760e93a2c7634d5b544d891a85c260b9bdff5",
+      "oracle_story_hold": false,
+      "source_stories": [
+        {
+          "story_index": 0,
+          "story_cp_start": 0,
+          "story_cp_end": 3,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 1,
+          "story_cp_start": 3,
+          "story_cp_end": 6,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 2,
+          "story_cp_start": 6,
+          "story_cp_end": 6,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 3,
+          "story_cp_start": 6,
+          "story_cp_end": 9,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 4,
+          "story_cp_start": 9,
+          "story_cp_end": 12,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 5,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 6,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 7,
+          "story_cp_start": 12,
+          "story_cp_end": 80,
+          "raw_with_guard": "HEADER GOES HERE. 8/12/2008 \u0013 AUTHOR   \\* MERGEFORMAT \u0014Eric Roch\u0015\r\r\r"
+        },
+        {
+          "story_index": 8,
+          "story_cp_start": 80,
+          "story_cp_end": 80,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 9,
+          "story_cp_start": 80,
+          "story_cp_end": 100,
+          "raw_with_guard": "FOOTER GOES HERE.\r\r\r"
+        },
+        {
+          "story_index": 10,
+          "story_cp_start": 100,
+          "story_cp_end": 100,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 11,
+          "story_cp_start": 100,
+          "story_cp_end": 100,
+          "raw_with_guard": ""
+        }
+      ],
+      "partial_oracle_rows_discarded": 0
+    },
+    {
+      "file": "InputOutputReference.doc",
+      "source_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+      "bytes": 192512,
+      "git_blob": null,
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio/5ef5f6027c087d0237874555255f0113b015d937/developer/doc/InputOutputReference.doc",
+      "oracle_tsv_sha256": "6f8781b90ebac5afa95073106899e9821a72892593b0f39be732e7fa328704c2",
+      "oracle_story_hold": false,
+      "source_stories": [
+        {
+          "story_index": 0,
+          "story_cp_start": 0,
+          "story_cp_end": 3,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 1,
+          "story_cp_start": 3,
+          "story_cp_end": 6,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 2,
+          "story_cp_start": 6,
+          "story_cp_end": 6,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 3,
+          "story_cp_start": 6,
+          "story_cp_end": 9,
+          "raw_with_guard": "\u0003\r\r"
+        },
+        {
+          "story_index": 4,
+          "story_cp_start": 9,
+          "story_cp_end": 12,
+          "raw_with_guard": "\u0004\r\r"
+        },
+        {
+          "story_index": 5,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 6,
+          "story_cp_start": 12,
+          "story_cp_end": 12,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 7,
+          "story_cp_start": 12,
+          "story_cp_end": 54,
+          "raw_with_guard": "OpenStudio Input Output Reference- DRAFT\r\r"
+        },
+        {
+          "story_index": 8,
+          "story_cp_start": 54,
+          "story_cp_end": 56,
+          "raw_with_guard": "\r\r"
+        },
+        {
+          "story_index": 9,
+          "story_cp_start": 56,
+          "story_cp_end": 59,
+          "raw_with_guard": "\r\r\r"
+        },
+        {
+          "story_index": 10,
+          "story_cp_start": 59,
+          "story_cp_end": 73,
+          "raw_with_guard": "[Type text]\r\r\r"
+        },
+        {
+          "story_index": 11,
+          "story_cp_start": 73,
+          "story_cp_end": 95,
+          "raw_with_guard": "COPYRIGHT ©  2010 \r\r\r\r"
+        },
+        {
+          "story_index": 12,
+          "story_cp_start": 95,
+          "story_cp_end": 95,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 13,
+          "story_cp_start": 95,
+          "story_cp_end": 114,
+          "raw_with_guard": "TABLE OF CONTENTS\r\r"
+        },
+        {
+          "story_index": 14,
+          "story_cp_start": 114,
+          "story_cp_end": 133,
+          "raw_with_guard": "\u0013PAGE  \u0014cccxcvi\u0015\r\r\r"
+        },
+        {
+          "story_index": 15,
+          "story_cp_start": 133,
+          "story_cp_end": 192,
+          "raw_with_guard": "\u0013 DATE \\@ \"M/d/yy\" \u00149/24/10\u0015\t\u0013 PAGE  \\* MERGEFORMAT \u0014ii\u0015 \r\r"
+        },
+        {
+          "story_index": 16,
+          "story_cp_start": 192,
+          "story_cp_end": 211,
+          "raw_with_guard": "Table of Contents\r\r"
+        },
+        {
+          "story_index": 17,
+          "story_cp_start": 211,
+          "story_cp_end": 214,
+          "raw_with_guard": " \r\r"
+        },
+        {
+          "story_index": 18,
+          "story_cp_start": 214,
+          "story_cp_end": 214,
+          "raw_with_guard": ""
+        },
+        {
+          "story_index": 19,
+          "story_cp_start": 214,
+          "story_cp_end": 257,
+          "raw_with_guard": "OpenStudio Input Output Reference- DRAFT\r\r\r"
+        },
+        {
+          "story_index": 20,
+          "story_cp_start": 257,
+          "story_cp_end": 270,
+          "raw_with_guard": "\u0013PAGE  \u00142\u0015\r\r\r"
+        },
+        {
+          "story_index": 21,
+          "story_cp_start": 270,
+          "story_cp_end": 330,
+          "raw_with_guard": "\u0013 DATE \\@ \"M/d/yy\" \u00149/24/10\u0015\t\u0013 PAGE  \\* MERGEFORMAT \u001414\u0015 \r\r\r"
+        },
+        {
+          "story_index": 22,
+          "story_cp_start": 330,
+          "story_cp_end": 488,
+          "raw_with_guard": "\u0013 STYLEREF \"heading 1\" \\* MERGEFORMAT \u0014Input-Output Reference\u0015\t\u0013 STYLEREF \"heading 2\" \\* MERGEFORMAT \u0014What’s different about EnergyPlus Input and Output?\u0015\r \r\r"
+        },
+        {
+          "story_index": 23,
+          "story_cp_start": 488,
+          "story_cp_end": 547,
+          "raw_with_guard": "\u0013 DATE \\@ \"M/d/yy\" \u00149/24/10\u0015\t\u0013 PAGE  \\* MERGEFORMAT \u00141\u0015 \r\r\r"
+        }
+      ],
+      "partial_oracle_rows_discarded": 0
+    }
+  ],
+  "primary_source_specifications": [
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/8f336b7e-66cb-4346-9fd4-88ede9a4a9db",
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/8465bee7-6c79-45a9-812e-58b0c5fd6cdc"
+  ]
+}

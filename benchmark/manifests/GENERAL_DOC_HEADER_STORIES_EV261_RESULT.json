@@ -1,0 +1,409 @@
+{
+  "oracle_sha256": "da3ffade48c65476e0400288c623ebc32b33da7a68951a72fecef070ad5bd34c",
+  "results": [
+    {
+      "file": "POI-HeaderFooterUnicode.doc",
+      "operation": {
+        "file": "POI-HeaderFooterUnicode.doc",
+        "extension": ".doc",
+        "expected_sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 25,
+        "persisted_counts": {
+          "pdf_pages": 13,
+          "doc_blocks": 13,
+          "native_reader_records": 12
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 13,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.36
+      },
+      "story_status": "NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+      "expected_story_slots": 12,
+      "matched_story_slots": 12,
+      "emitted_story_slots": 12,
+      "source_byte_spans_verified": 11,
+      "literal_header_footer_records": 2,
+      "control_field_story_holds": 0,
+      "original_date_field_cache_count": 0,
+      "original_ev255_text_recall": {
+        "expected": 13,
+        "matched": 13
+      }
+    },
+    {
+      "file": "POI-header_footer_replace.doc",
+      "operation": {
+        "file": "POI-header_footer_replace.doc",
+        "extension": ".doc",
+        "expected_sha256": "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 14,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 2,
+          "native_reader_records": 12
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC header/footer contains unresolved structure or control fields; raw story preserved where available.",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.06
+      },
+      "story_status": "NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+      "expected_story_slots": 12,
+      "matched_story_slots": 12,
+      "emitted_story_slots": 12,
+      "source_byte_spans_verified": 10,
+      "literal_header_footer_records": 1,
+      "control_field_story_holds": 1,
+      "original_date_field_cache_count": 0,
+      "original_ev255_text_recall": null
+    },
+    {
+      "file": "POI-HeaderFooterProblematic.doc",
+      "operation": {
+        "file": "POI-HeaderFooterProblematic.doc",
+        "extension": ".doc",
+        "expected_sha256": "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 116,
+        "persisted_counts": {
+          "pdf_pages": 116,
+          "doc_blocks": 116
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 116,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Table 1 row 1: repeated or covered cell requires review",
+            "Table 1 row 1: repeated or covered cell requires review",
+            "Table 1 row 2: repeated or covered cell requires review",
+            "Table 1 row 2: repeated or covered cell requires review",
+            "Table 1 row 3: repeated or covered cell requires review",
+            "Table 1 row 3: repeated or covered cell requires review",
+            "Table 1 row 4: repeated or covered cell requires review",
+            "Table 1 row 4: repeated or covered cell requires review",
+            "Table 1 row 5: repeated or covered cell requires review",
+            "Table 1 row 5: repeated or covered cell requires review",
+            "Table 1 row 6: repeated or covered cell requires review",
+            "Table 1 row 6: repeated or covered cell requires review",
+            "Table 1 row 7: repeated or covered cell requires review",
+            "Table 1 row 7: repeated or covered cell requires review",
+            "Table 1 row 8: repeated or covered cell requires review",
+            "Table 1 row 9: repeated or covered cell requires review",
+            "Table 1 row 10: repeated or covered cell requires review",
+            "Table 1 row 11: repeated or covered cell requires review",
+            "Table 1 row 12: repeated or covered cell requires review",
+            "Table 1 row 13: repeated or covered cell requires review",
+            "Table 1 row 14: repeated or covered cell requires review",
+            "Table 1 row 15: repeated or covered cell requires review",
+            "Table 1 row 16: repeated or covered cell requires review",
+            "Table 1 row 17: repeated or covered cell requires review",
+            "Table 1 row 18: repeated or covered cell requires review",
+            "Table 1 row 19: repeated or covered cell requires review",
+            "Table 1 row 20: repeated or covered cell requires review",
+            "Table 1 row 21: repeated or covered cell requires review",
+            "Table 1 row 22: repeated or covered cell requires review",
+            "Table 1 row 23: repeated or covered cell requires review",
+            "Table 1 row 24: repeated or covered cell requires review",
+            "Table 1 row 25: repeated or covered cell requires review",
+            "Table 1 row 26: repeated or covered cell requires review",
+            "Table 1 row 27: repeated or covered cell requires review",
+            "Table 1 row 28: repeated or covered cell requires review",
+            "Table 1 row 29: repeated or covered cell requires review",
+            "Table 1 row 30: repeated or covered cell requires review",
+            "Table 1 row 31: repeated or covered cell requires review",
+            "Table 1 row 32: repeated or covered cell requires review",
+            "Table 1 row 34: repeated or covered cell requires review",
+            "Table 1 row 36: repeated or covered cell requires review",
+            "Table 1 row 37: repeated or covered cell requires review",
+            "Table 1 row 38: repeated or covered cell requires review",
+            "Table 1 row 39: repeated or covered cell requires review",
+            "Table 1 row 40: repeated or covered cell requires review",
+            "Table 1 row 41: repeated or covered cell requires review",
+            "Table 1 row 42: repeated or covered cell requires review",
+            "Table 1 row 43: repeated or covered cell requires review",
+            "Table 1 row 44: repeated or covered cell requires review",
+            "Table 1 row 45: repeated or covered cell requires review",
+            "Table 1 row 46: repeated or covered cell requires review",
+            "Table 1 row 47: repeated or covered cell requires review",
+            "Table 1 row 48: repeated or covered cell requires review",
+            "Table 1 row 49: repeated or covered cell requires review",
+            "Table 1 row 50: repeated or covered cell requires review",
+            "Table 1 row 51: repeated or covered cell requires review",
+            "Table 1 row 52: repeated or covered cell requires review",
+            "Table 1 row 53: repeated or covered cell requires review",
+            "Table 1 row 54: repeated or covered cell requires review",
+            "Table 1 row 55: repeated or covered cell requires review",
+            "Table 1 row 56: repeated or covered cell requires review",
+            "Table 1 row 57: repeated or covered cell requires review",
+            "Table 1 row 58: repeated or covered cell requires review",
+            "Table 1 row 59: repeated or covered cell requires review",
+            "Table 1 row 60: repeated or covered cell requires review",
+            "Table 1 row 61: repeated or covered cell requires review",
+            "Table 1 row 62: repeated or covered cell requires review",
+            "Table 1 row 63: repeated or covered cell requires review",
+            "Table 1 row 64: repeated or covered cell requires review",
+            "Table 1 row 65: repeated or covered cell requires review",
+            "Table 1 row 66: repeated or covered cell requires review",
+            "Table 1 row 68: repeated or covered cell requires review",
+            "Table 1 row 69: repeated or covered cell requires review",
+            "Table 1 row 70: repeated or covered cell requires review",
+            "Table 1 row 71: repeated or covered cell requires review",
+            "Table 1 row 72: repeated or covered cell requires review",
+            "Table 1 row 73: repeated or covered cell requires review",
+            "Table 1 row 74: repeated or covered cell requires review",
+            "Table 1 row 75: repeated or covered cell requires review",
+            "Table 1 row 76: repeated or covered cell requires review",
+            "Table 1 row 78: repeated or covered cell requires review",
+            "Table 1 row 79: repeated or covered cell requires review",
+            "Table 1 row 80: repeated or covered cell requires review",
+            "Table 1 row 81: repeated or covered cell requires review",
+            "Table 1 row 82: repeated or covered cell requires review",
+            "Table 1 row 83: repeated or covered cell requires review",
+            "Table 1 row 84: repeated or covered cell requires review",
+            "Table 1 row 85: repeated or covered cell requires review",
+            "Table 1 row 86: repeated or covered cell requires review",
+            "Table 1 row 88: repeated or covered cell requires review",
+            "Table 1 row 89: repeated or covered cell requires review",
+            "Table 1 row 90: repeated or covered cell requires review",
+            "Table 1 row 91: repeated or covered cell requires review",
+            "Table 1 row 92: repeated or covered cell requires review",
+            "Table 1 row 95: repeated or covered cell requires review",
+            "Table 1 row 96: repeated or covered cell requires review",
+            "Table 1 row 97: repeated or covered cell requires review",
+            "Table 1 row 99: repeated or covered cell requires review",
+            "Table 1 row 100: repeated or covered cell requires review",
+            "Table 1 row 101: repeated or covered cell requires review",
+            "Table 1 row 102: repeated or covered cell requires review",
+            "Table 1 row 103: repeated or covered cell requires review",
+            "Table 1 row 104: repeated or covered cell requires review",
+            "Table 1 row 105: repeated or covered cell requires review",
+            "Table 1 row 106: repeated or covered cell requires review",
+            "Table 1 row 107: repeated or covered cell requires review",
+            "Table 1 row 108: repeated or covered cell requires review",
+            "Table 1 row 109: repeated or covered cell requires review",
+            "Table 1 row 110: repeated or covered cell requires review",
+            "Table 1 row 111: repeated or covered cell requires review",
+            "Table 1 row 112: repeated or covered cell requires review",
+            "Table 1 row 113: repeated or covered cell requires review",
+            "Table 1 row 114: repeated or covered cell requires review",
+            "Table 1 row 115: repeated or covered cell requires review",
+            "Table 1 row 116: repeated or covered cell requires review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC header/footer contains unresolved structure or control fields; raw story preserved where available.",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.16
+      },
+      "story_status": "HOLD",
+      "expected_story_slots": null,
+      "matched_story_slots": null,
+      "emitted_story_slots": 0,
+      "source_byte_spans_verified": 0,
+      "literal_header_footer_records": 0,
+      "control_field_story_holds": 0,
+      "original_date_field_cache_count": 0,
+      "original_ev255_text_recall": null
+    },
+    {
+      "file": "POI-Bug53453Section.doc",
+      "operation": {
+        "file": "POI-Bug53453Section.doc",
+        "extension": ".doc",
+        "expected_sha256": "a827880e1a28cf0454f2e6ad9f317d6a0dd6a23580a45e14468a15b2eb4aebb3",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 2,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 2
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.05
+      },
+      "story_status": "NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+      "expected_story_slots": 0,
+      "matched_story_slots": 0,
+      "emitted_story_slots": 0,
+      "source_byte_spans_verified": 0,
+      "literal_header_footer_records": 0,
+      "control_field_story_holds": 0,
+      "original_date_field_cache_count": 0,
+      "original_ev255_text_recall": null
+    },
+    {
+      "file": "POI-HeaderWithMacros.doc",
+      "operation": {
+        "file": "POI-HeaderWithMacros.doc",
+        "extension": ".doc",
+        "expected_sha256": "98b991a18dddaebeda8a3efd0951abeb2a4ce4b6065ed6a2f1c7aa13dbb526f8",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 14,
+        "persisted_counts": {
+          "pdf_pages": 2,
+          "doc_blocks": 2,
+          "native_reader_records": 12
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 2,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC header/footer contains unresolved structure or control fields; raw story preserved where available.",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.09
+      },
+      "story_status": "NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+      "expected_story_slots": 12,
+      "matched_story_slots": 12,
+      "emitted_story_slots": 12,
+      "source_byte_spans_verified": 6,
+      "literal_header_footer_records": 1,
+      "control_field_story_holds": 1,
+      "original_date_field_cache_count": 0,
+      "original_ev255_text_recall": null
+    },
+    {
+      "file": "InputOutputReference.doc",
+      "operation": {
+        "file": "InputOutputReference.doc",
+        "extension": ".doc",
+        "expected_sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+        "benchmark_accuracy": null,
+        "extractor": "word-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 653,
+        "persisted_counts": {
+          "pdf_pages": 625,
+          "doc_blocks": 625,
+          "native_reader_records": 28
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 625,
+          "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "Converted ODT non-paragraph/table content needs review",
+            "Converted ODT non-paragraph/table content needs review",
+            "Paragraph 29: 1 converted dynamic fields excluded from source text; review original",
+            "Converted contents index retained; page numbers may have changed",
+            "Converted content requires comparison with original; formulas/cache may change",
+            "Original DOC header/footer contains unresolved structure or control fields; raw story preserved where available.",
+            "Original DOC date/time field caches are historical saved display; regenerated values and surrounding conversion remain unverified."
+          ],
+          "legacy_conversion_pending": false
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.29
+      },
+      "story_status": "NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+      "expected_story_slots": 24,
+      "matched_story_slots": 24,
+      "emitted_story_slots": 24,
+      "source_byte_spans_verified": 19,
+      "literal_header_footer_records": 6,
+      "control_field_story_holds": 6,
+      "original_date_field_cache_count": 4,
+      "original_ev255_text_recall": null
+    }
+  ],
+  "primary_source_specifications": [
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/8f336b7e-66cb-4346-9fd4-88ede9a4a9db",
+    "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-doc/8465bee7-6c79-45a9-812e-58b0c5fd6cdc"
+  ],
+  "regressions": "8 passed, zero skips, original date-cache and header inspector tests on exact public sources.",
+  "scope": "Native DOC header slots and text bounds. Nonliteral field/control records preserved raw, not promoted. Malformed fixture held with no invented text. Actual source archive and restore exact for six sources. No macro execution."
+}

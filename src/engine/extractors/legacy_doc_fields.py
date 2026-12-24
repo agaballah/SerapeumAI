@@ -17,6 +17,8 @@ MAX_PIECES=20_000
 MAX_FIELD_MARKERS=100_000
 MAX_DATE_FIELDS=2_000
 MAX_FIELD_CP=4096
+MAX_HEADER_STORIES=6000
+MAX_HEADER_CP=250_000
 FIELD_NAMES={21:"CREATEDATE",22:"SAVEDATE",23:"PRINTDATE",31:"DATE",32:"TIME"}
 STORIES=(("main",3,16),("footnote",4,18),("header",5,17),
          ("comment",7,19),("endnote",8,48),("textbox",9,57),("header_textbox",10,59))
@@ -37,6 +39,44 @@ def _units(text):
     return "".join(chr(v[0]) for v in struct.iter_unpack("<H",raw))
 def _display(units):
     return "".join(units).encode("utf-16le",errors="surrogatepass").decode("utf-16le",errors="strict")
+
+# MS-DOC sections 2.3.3 and 2.8.22. PlcfHdd is indexed by story,
+# not physical page. Its final CP is undefined and is never dereferenced.
+HEADER_SLOTS=("even_header","odd_header","even_footer","odd_footer","first_header","first_footer")
+SEPARATOR_SLOTS=("footnote_separator","footnote_continuation_separator","footnote_continuation_notice",
+                 "endnote_separator","endnote_continuation_separator","endnote_continuation_notice")
+
+def _header_stories(text,base,count,fc,plc,spans):
+    if not count and not plc:
+        return []
+    if not count or count>MAX_HEADER_CP or len(plc)<32 or len(plc)%4:
+        raise ValueError("MS-DOC header story inventory unavailable or over budget")
+    pos=struct.unpack("<"+str(len(plc)//4)+"I",plc)[:-1]
+    if len(pos)-1>MAX_HEADER_STORIES or (len(pos)-1-6)%6 or pos[0]!=0 or pos[-1]!=count-1 or any(b<a for a,b in zip(pos,pos[1:])):
+        raise ValueError("MS-DOC invalid PlcfHdd story boundaries")
+    result=[]
+    for i,(a,b) in enumerate(zip(pos,pos[1:])):
+        raw=text[base+a:base+b]
+        if raw and raw[-1]!="\r":
+            raise ValueError("MS-DOC header story guard missing")
+        content=raw[:-1] if raw else ""
+        slot=SEPARATOR_SLOTS[i] if i<6 else HEADER_SLOTS[(i-6)%6]
+        # Keep raw field/control sequences as original evidence. Never expose
+        # field instructions, dynamic caches, table marks, or embedded objects
+        # as ordinary text. Simple literal paragraphs remain review-only.
+        plain=not any(ord(ch)<32 and ch not in "\r\n\t" for ch in content)
+        display=_display(content)
+        result.append({"status":"NATIVE_DOC_HEADER_STORY_REVIEW_ONLY","slot":slot,
+                       "section_ordinal":None if i<6 else (i-6)//6+1,"story_index":i,
+                       "story_cp_start":a,"story_cp_end":b,"global_cp_start":base+a,
+                       "global_cp_end":base+b,"plcfhdd_table_offset":fc+4*i,
+                       "plcfhdd_boundary_bytes_hex":plc[4*i:4*i+8].hex(),
+                       "source_spans":spans(base+a,base+b),"raw_content":display,
+                       "guard_paragraph_present":bool(raw),"simple_literal":plain,
+                       "text_review":display.replace("\r","\n") if plain else None,
+                       "physical_page_assignment":"NOT_INFERRED","can_govern_project_fact":False})
+    return result
+
 
 def source_fields(path,expected_sha):
     """Return source receipts or raise an explicit hold. No converter required."""
@@ -107,6 +147,14 @@ def source_fields(path,expected_sha):
         if sum(z["cp_end"]-z["cp_start"] for z in out)!=b-a:raise ValueError("MS-DOC source span gap")
         return out
     results=[];holds=[];markers=0
+    header_status="NATIVE_DOC_HEADER_STORY_REVIEW_ONLY";header_rows=[]
+    try:
+        _,hbase,hcount,_=next(story for story in stories if story[0]=="header")
+        hfc,hplc=fib_range(11)
+        header_rows=_header_stories(text,hbase,hcount,hfc,hplc,spans)
+    except (ValueError,UnicodeError,struct.error) as exc:
+        header_status="HOLD"
+        holds.append({"story":"header","reason":str(exc)})
     for story,base,count,idx in stories:
         pfc,plc=fib_range(idx)
         if not plc:continue
@@ -156,7 +204,8 @@ def source_fields(path,expected_sha):
         if stack:raise ValueError("Unclosed MS-DOC field stack")
     return {"status":"NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY","source_sha256":expected_sha,"fib_version":fib,
             "table_stream":table_name,"table_sha256":sha(t),"word_document_sha256":sha(w),
-            "field_marker_count":markers,"piece_count":np,"holds":holds,"fields":results}
+            "field_marker_count":markers,"piece_count":np,"holds":holds,"fields":results,
+            "header_story_status":header_status,"header_stories":header_rows}
 
 def append_source_fields(result,original_path,context):
     """Persist historical cache separately, and recover omitted main text only
@@ -172,7 +221,7 @@ def append_source_fields(result,original_path,context):
         result.metadata.setdefault("coverage_holds",[]).append("Original DOC field cache unavailable: "+type(exc).__name__)
         return
     norm=lambda s:" ".join(s.split())
-    summary={k:v for k,v in receipt.items() if k!="fields"}
+    summary={k:v for k,v in receipt.items() if k not in ("fields","header_stories")}
     substituted=0;used=set()
     for i,row in enumerate(receipt["fields"]):
         cache=row["cached_display"]
@@ -202,7 +251,33 @@ def append_source_fields(result,original_path,context):
         result.records.append({"type":"native_reader_record","data":{"run_id":context["run_id"],"ordinal":i,
             "native_or_derivative_id":identity,"record_type":"legacy_doc_field_cache","raw":row,
             "derivative_sha256":receipt["source_sha256"]}})
-    if substituted:
+    # Append literal source headers and footers even if the optional
+    # converter is unavailable. Preserve converter output and date caches.
+    header_rows=receipt.get("header_stories",[])
+    header_text_count=0
+    page_no=max((r["data"]["page_no"] for r in result.records if r["type"]=="pdf_page"),default=0)
+    for j,row in enumerate(header_rows):
+        identity="header_story:"+str(row["story_index"])
+        payload={**row,**{k:summary[k] for k in ("source_sha256","table_stream","table_sha256","word_document_sha256")},
+                 "native_identity":identity}
+        result.records.append({"type":"native_reader_record","data":{"run_id":context["run_id"],"ordinal":len(receipt["fields"])+j,
+            "native_or_derivative_id":identity,"record_type":"legacy_doc_header_story","raw":payload,
+            "derivative_sha256":receipt["source_sha256"]}})
+        value=row["text_review"]
+        if row["section_ordinal"] is not None and value and value.strip():
+            page_no+=1;header_text_count+=1
+            label=f"Original DOC section {row['section_ordinal']} {row['slot']} (source story {row['story_index']})"
+            result.records.append({"type":"pdf_page","data":{"page_no":page_no,"text_content":value,
+                "metadata":{"source_type":"legacy_office_unverified","location_kind":"native_doc_header_story",
+                    "location":label,"evidence_quality":"NATIVE_DOC_HEADER_STORY_REVIEW_ONLY",
+                    "source_sha256":receipt["source_sha256"],"native_header_story_identity":identity,
+                    "physical_page_assignment":"NOT_INFERRED","can_govern_project_fact":False}},
+                "provenance":{"source":"ms-doc-native-header-story","location":identity}})
+    result.metadata.update({"native_doc_header_story_status":receipt.get("header_story_status","NOT_MEASURED"),
+                            "native_doc_header_story_count":len(header_rows),"native_doc_header_text_count":header_text_count})
+    if receipt.get("header_story_status")=="HOLD" or any(not row["simple_literal"] for row in header_rows if row["section_ordinal"] is not None):
+        result.metadata.setdefault("coverage_holds",[]).append("Original DOC header/footer contains unresolved structure or control fields; raw story preserved where available.")
+    if substituted or header_text_count:
         result.metadata["logical_record_count"]=sum(r["type"]=="pdf_page" for r in result.records)
         result.metadata["char_count"]=sum(len(r["data"]["text_content"]) for r in result.records if r["type"]=="pdf_page")
     result.metadata.update({"native_doc_field_status":receipt["status"],"native_doc_field_count":len(receipt["fields"]),
