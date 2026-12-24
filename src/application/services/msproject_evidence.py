@@ -30,7 +30,7 @@ def schedule_inspector(db,file_version_id):
         raise ValueError("Schedule version is outside mounted project")
     run=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(file_version_id,)).fetchone()
     info=json.loads(run[1] or "{}") if run else {}
-    records={kind:[json.loads(r["raw_json"]) for r in query_msproject(db,file_version_id,kind,200)] for kind in ("project","task","relation","calendar","mpp_cached_field","mpp_native_fixed_field","mpp_native_manual_field")}
+    records={kind:[json.loads(r["raw_json"]) for r in query_msproject(db,file_version_id,kind,200)] for kind in ("project","task","relation","calendar","mpp_cached_field","mpp_native_fixed_field","mpp_native_manual_field","mpp_native_assignment_field")}
     from pathlib import Path
     title=Path(row["source_path"]).name
     report="\n".join(["Microsoft Project schedule - review only","Source: "+row["source_path"],"Version: "+file_version_id,
@@ -41,6 +41,7 @@ def schedule_inspector(db,file_version_id):
         "Native fixed fields: "+str(info.get("mpp_native_fixed_status","not applicable"))+"; "+str((info.get("mpp_native_fixed_summary") or {}).get("total_slack_map_status","not applicable"))+"; original field codes and offsets are review-only.",
         "Total slack source: "+str(((info.get("mpp_native_fixed_summary") or {}).get("total_slack_source_disposition") or {}).get("status","not qualified"))+"; no calculated or converted total is native evidence.",
         "Native manual fields: "+str(info.get("mpp_native_manual_status","not applicable"))+"; raw displayed dates, duration, flags and source text kept separately.",
+        "Native assignments: "+str(info.get("mpp_native_assignments_status","not applicable"))+"; source fields are review-only, not calculated totals.",
         "Coverage: "+"; ".join(info.get("coverage_holds",[]))])
     return {"title":title,"consolidated_review":report,"full_metadata":json.dumps(info,indent=2),
             "raw_deterministic_extraction":"First 200 records per kind; full retained raw records in local DB. No certified CPM.\n"+json.dumps(records,indent=2),

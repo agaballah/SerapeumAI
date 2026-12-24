@@ -1,0 +1,1746 @@
+{
+  "checkpoint": "EV266",
+  "status": "OPEN_EXTRACTION_GATE",
+  "scope": "Recovered native MPP14 assignment fixed fields inside existing isolated helper. MPXJ writer previously omitted explicit actual-work/cost zeros (and emitted two synthetic assignment IDs across two files); native records remain separate. Seven original source files mounted and independently restored: 56 actual assignment identities, 728/728 selected original byte fields match same-version Microsoft Project XML, versus 508/728 writer-derived fields; no native missing or extra UIDs. Includes 2016 fresh assignment/flag sources, 2019 assignment/text, and three no-assignment negative controls. Cost fields were zero in these sources; nonzero cost, variable/custom/timephased assignments, resource and calendar native completeness and MPP9/12 remain open. 17 focused tests pass with zero skips in that selection; other historical fixture-driven tests were not staged in this run. No schedule calculations, new dependencies in production, EXE, CI, model changes or gate closure. Counts unchanged 49/69 dev,47/57 MVP.",
+  "source_dependencies": {
+    "mpxj": "16.11.0",
+    "jar_sha1": "39f2b2f6d71a7ff061ba043f97b84c2442144074",
+    "source_jar_sha256": "08a5378dffd6b4df44bc890acfd3042cdb8f836b90b6438ad55861a4deb113e7",
+    "source_url": "https://repo.maven.apache.org/maven2/net/sf/mpxj/mpxj/16.11.0/mpxj-16.11.0-sources.jar",
+    "source_paths": [
+      "org/mpxj/mpp/ResourceAssignmentFactory.java",
+      "org/mpxj/mpp/FieldMap.java",
+      "org/mpxj/common/MPPAssignmentField.java",
+      "org/mpxj/mpp/VarMeta12.java"
+    ],
+    "test_toolchain": "Linux Java 21 runtime, ECJ 3.42.0, test-only MPXJ dependencies matching pinned POM from 16.12 wheel; no production dependency upgrade"
+  },
+  "source_files": [
+    {
+      "file": "assignment-assignments.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-assignments/assignment-assignments-project2019-mpp14.mpp",
+      "sha256": "d5bbda5704838afcc171493425197167671ee57d3bb051cdfdf55613d240c953",
+      "git_blob": "4f776b00763c7f7f7b8f6e899fccbfc14b4816db",
+      "bytes": 243712
+    },
+    {
+      "file": "assignment-assignments.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-assignments/assignment-assignments-project2019-mspdi.xml",
+      "sha256": "7dd6168f9207c2fb208f67d558c28e781bce67c829035f58dc3b189f2b8ffa3f",
+      "git_blob": "229c381968ee1b23d2027a20eff0983dab3e855b",
+      "bytes": 38478
+    },
+    {
+      "file": "assignment-text.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-text/assignment-text-project2019-mpp14.mpp",
+      "sha256": "454e64f9be22b0f0648d6f80928f89e320eaae36db8ff99ec6ed7466b542b5c5",
+      "git_blob": "702d1425cb4ed46d64c1e56c6c5df328914b1bba",
+      "bytes": 307200
+    },
+    {
+      "file": "assignment-text.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-text/assignment-text-project2019-mspdi.xml",
+      "sha256": "08d48e1e527998fcb5e081064769c982ec982b6741946abd08180e7b322ebe9e",
+      "git_blob": "461bc9f230556d8d2538ae0d3ade662329a62082",
+      "bytes": 282111
+    },
+    {
+      "file": "calendar-calendars.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/calendar-calendars/calendar-calendars-project2019-mpp14.mpp",
+      "sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+      "git_blob": "a7dfc8a3c8b8f0e4814f36c6dd249106997e2abd",
+      "bytes": 239104
+    },
+    {
+      "file": "calendar-calendars.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/calendar-calendars/calendar-calendars-project2019-mspdi.xml",
+      "sha256": "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
+      "git_blob": "c176962faec4667697541205270ae55af431fb5b",
+      "bytes": 18239
+    },
+    {
+      "file": "resource-misc.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/resource-misc/resource-misc-project2019-mpp14.mpp",
+      "sha256": "62016da86f1bfd7758cb6908c8d0d93b1bade8816e01e5db62224c51eb920ab2",
+      "git_blob": "a7b58bd7b2d37f711af14551645a2bcb64a5ddb2",
+      "bytes": 241152
+    },
+    {
+      "file": "resource-misc.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/resource-misc/resource-misc-project2019-mspdi.xml",
+      "sha256": "1287a0b11a1f5a17eda35e86a262dc9de65c510ae578383245351d5fe755b8d9",
+      "git_blob": "0142375fd1d36eafae52e6fc3d54d2975a7983f2",
+      "bytes": 18881
+    },
+    {
+      "file": "resource-numbers.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/resource-numbers/resource-numbers-project2019-mpp14.mpp",
+      "sha256": "c3d2a5bcd4f4667ee4a4c5e8bb332ec774333b6647d7d9904e6a8ca0438edc1c",
+      "git_blob": "72c24882a70015210109f5faee5883789cc7aa31",
+      "bytes": 257536
+    },
+    {
+      "file": "resource-numbers.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/resource-numbers/resource-numbers-project2019-mspdi.xml",
+      "sha256": "b0757a6120c85a5866d68d7378bbb058efd4191e88c55aa603324da41166cb97",
+      "git_blob": "a69aba6edd1269b743d66752a3bf856cb160f0f6",
+      "bytes": 57113
+    },
+    {
+      "file": "assignment-assignments-2016.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-assignments/assignment-assignments-project2016-mpp14.mpp",
+      "sha256": "a06cc337fb5b6796cb27fb3108f706ea06836660509e9ee24697b6d89cc53fab",
+      "git_blob": "5eda89b627a77c1784df5466173d4f424c2220e9",
+      "bytes": 242176
+    },
+    {
+      "file": "assignment-assignments-2016.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-assignments/assignment-assignments-project2016-mspdi.xml",
+      "sha256": "122b0e0b699e6f0e3fbb1128d089f93435bd131da6c235e30a0b39295870003c",
+      "git_blob": "beef76d949830e7dc2ce3cab121feb7c4b46b5fd",
+      "bytes": 37131
+    },
+    {
+      "file": "assignment-flags-2016.mpp",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-flags/assignment-flags-project2016-mpp14.mpp",
+      "sha256": "4db6e26e4f69d7bc18a03fe850064fbf4102fa87d0c5332af0944d30829ff156",
+      "git_blob": "36b8cf9a27f0bb3642bd297c541562070ce4c48a",
+      "bytes": 290304
+    },
+    {
+      "file": "assignment-flags-2016.xml",
+      "url": "https://raw.githubusercontent.com/joniles/mpxj/f94c3de33bcbb7cb69bc3c18b7e93d418cc85c53/junit/data/generated/assignment-flags/assignment-flags-project2016-mspdi.xml",
+      "sha256": "360a22c909a77149530746916f90493be1db3c08b320bdd9e682ac3efea93657",
+      "git_blob": "6c56afc1f8f63e9f052e3bec0d311564b929e93b",
+      "bytes": 191178
+    }
+  ],
+  "native_fields": 728,
+  "derivative_matching": 508,
+  "native_assignments": 56,
+  "tests": {
+    "focused_passed": 17,
+    "focused_skipped": 0,
+    "other_historical_fixtures_not_staged": true
+  },
+  "results": [
+    {
+      "file": "assignment-assignments.mpp",
+      "source_sha256": "d5bbda5704838afcc171493425197167671ee57d3bb051cdfdf55613d240c953",
+      "reference_sha256": "7dd6168f9207c2fb208f67d558c28e781bce67c829035f58dc3b189f2b8ffa3f",
+      "native_byte_fields": 39,
+      "native_assignments": 3,
+      "reference_assignments": 3,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [
+        "7"
+      ],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 6,
+        "inactive_count": 3,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 2,
+            "emitted_in_reference_scope": 2
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "assignment-assignments.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "d5bbda5704838afcc171493425197167671ee57d3bb051cdfdf55613d240c953",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 87,
+        "persisted_counts": {
+          "mspdi_records": 87
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 5,
+            "mpp_cached_field": 4,
+            "mpp_native_assignment_field": 3,
+            "mpp_native_fixed_field": 4,
+            "mpp_native_manual_field": 4,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 4
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.36
+      }
+    },
+    {
+      "file": "assignment-text.mpp",
+      "source_sha256": "454e64f9be22b0f0648d6f80928f89e320eaae36db8ff99ec6ed7466b542b5c5",
+      "reference_sha256": "08d48e1e527998fcb5e081064769c982ec982b6741946abd08180e7b322ebe9e",
+      "native_byte_fields": 390,
+      "native_assignments": 30,
+      "reference_assignments": 30,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 60,
+        "inactive_count": 30,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 30,
+            "correct": 30,
+            "emitted_in_reference_scope": 30
+          },
+          "derivative": {
+            "expected": 30,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "assignment-text.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "454e64f9be22b0f0648d6f80928f89e320eaae36db8ff99ec6ed7466b542b5c5",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 249,
+        "persisted_counts": {
+          "mspdi_records": 249
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 32,
+            "mpp_cached_field": 31,
+            "mpp_native_assignment_field": 30,
+            "mpp_native_fixed_field": 31,
+            "mpp_native_manual_field": 31,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 31
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.17
+      }
+    },
+    {
+      "file": "calendar-calendars.mpp",
+      "source_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+      "reference_sha256": "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
+      "native_byte_fields": 0,
+      "native_assignments": 0,
+      "reference_assignments": 0,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 0,
+        "inactive_count": 0,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "calendar-calendars.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "dbe235069c9fbc91deb286ad6f5aba6b2d68120d6b0a2fcf62be4b588ba227c6",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 73,
+        "persisted_counts": {
+          "mspdi_records": 73
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 6,
+            "mpp_cached_field": 1,
+            "mpp_native_fixed_field": 1,
+            "mpp_native_manual_field": 1,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 1
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.95
+      }
+    },
+    {
+      "file": "resource-misc.mpp",
+      "source_sha256": "62016da86f1bfd7758cb6908c8d0d93b1bade8816e01e5db62224c51eb920ab2",
+      "reference_sha256": "1287a0b11a1f5a17eda35e86a262dc9de65c510ae578383245351d5fe755b8d9",
+      "native_byte_fields": 0,
+      "native_assignments": 0,
+      "reference_assignments": 0,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 0,
+        "inactive_count": 0,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "resource-misc.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "62016da86f1bfd7758cb6908c8d0d93b1bade8816e01e5db62224c51eb920ab2",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 74,
+        "persisted_counts": {
+          "mspdi_records": 74
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 7,
+            "mpp_cached_field": 1,
+            "mpp_native_fixed_field": 1,
+            "mpp_native_manual_field": 1,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 1
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.95
+      }
+    },
+    {
+      "file": "resource-numbers.mpp",
+      "source_sha256": "c3d2a5bcd4f4667ee4a4c5e8bb332ec774333b6647d7d9904e6a8ca0438edc1c",
+      "reference_sha256": "b0757a6120c85a5866d68d7378bbb058efd4191e88c55aa603324da41166cb97",
+      "native_byte_fields": 0,
+      "native_assignments": 0,
+      "reference_assignments": 0,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 0,
+        "inactive_count": 0,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "derivative": {
+            "expected": 0,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "resource-numbers.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "c3d2a5bcd4f4667ee4a4c5e8bb332ec774333b6647d7d9904e6a8ca0438edc1c",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 89,
+        "persisted_counts": {
+          "mspdi_records": 89
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 22,
+            "mpp_cached_field": 1,
+            "mpp_native_fixed_field": 1,
+            "mpp_native_manual_field": 1,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 1
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.06
+      }
+    },
+    {
+      "file": "assignment-assignments-2016.mpp",
+      "source_sha256": "a06cc337fb5b6796cb27fb3108f706ea06836660509e9ee24697b6d89cc53fab",
+      "reference_sha256": "122b0e0b699e6f0e3fbb1128d089f93435bd131da6c235e30a0b39295870003c",
+      "native_byte_fields": 39,
+      "native_assignments": 3,
+      "reference_assignments": 3,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [
+        "7"
+      ],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 6,
+        "inactive_count": 3,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 2,
+            "emitted_in_reference_scope": 2
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 3,
+            "correct": 3,
+            "emitted_in_reference_scope": 3
+          },
+          "derivative": {
+            "expected": 3,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "assignment-assignments-2016.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "a06cc337fb5b6796cb27fb3108f706ea06836660509e9ee24697b6d89cc53fab",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 87,
+        "persisted_counts": {
+          "mspdi_records": 87
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 5,
+            "mpp_cached_field": 4,
+            "mpp_native_assignment_field": 3,
+            "mpp_native_fixed_field": 4,
+            "mpp_native_manual_field": 4,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 4
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.33
+      }
+    },
+    {
+      "file": "assignment-flags-2016.mpp",
+      "source_sha256": "4db6e26e4f69d7bc18a03fe850064fbf4102fa87d0c5332af0944d30829ff156",
+      "reference_sha256": "360a22c909a77149530746916f90493be1db3c08b320bdd9e682ac3efea93657",
+      "native_byte_fields": 260,
+      "native_assignments": 20,
+      "reference_assignments": 20,
+      "native_extra_uids": [],
+      "native_missing_uids": [],
+      "derivative_extra_uids": [],
+      "derivative_missing_uids": [],
+      "source_row_accounting": {
+        "row_count": 40,
+        "inactive_count": 20,
+        "held_count": 0
+      },
+      "fields": {
+        "uid": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "task_uid": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "resource_uid": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "units": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "work": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "actual_work": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "regular_work": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "remaining_work": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "start": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "finish": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "native_mismatch": []
+        },
+        "cost": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "actual_cost": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        },
+        "remaining_cost": {
+          "native": {
+            "expected": 20,
+            "correct": 20,
+            "emitted_in_reference_scope": 20
+          },
+          "derivative": {
+            "expected": 20,
+            "correct": 0,
+            "emitted_in_reference_scope": 0
+          },
+          "native_mismatch": []
+        }
+      },
+      "operation": {
+        "file": "assignment-flags-2016.mpp",
+        "extension": ".mpp",
+        "expected_sha256": "4db6e26e4f69d7bc18a03fe850064fbf4102fa87d0c5332af0944d30829ff156",
+        "benchmark_accuracy": null,
+        "extractor": "mpp-mpxj-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 189,
+        "persisted_counts": {
+          "mspdi_records": 189
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "process_isolation": "MINIMAL_ENVIRONMENT_ONLY",
+          "record_kinds": {
+            "calendar": 22,
+            "mpp_cached_field": 21,
+            "mpp_native_assignment_field": 20,
+            "mpp_native_fixed_field": 21,
+            "mpp_native_manual_field": 21,
+            "project": 1,
+            "raw_xml_root": 1,
+            "raw_xml_section": 61,
+            "task": 21
+          },
+          "required_information": "Review-only schedule project/task/dependency/calendar records where present."
+        },
+        "holds": {
+          "partial": true,
+          "schedule_format": "MPP",
+          "coverage_holds": [
+            "Recorded schedule values only; no independently computed critical path.",
+            "Converted MPP fields, slack and calendars remain review-only; converter may emit additional resource calendars not independently present in source XML.",
+            "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.17
+      }
+    }
+  ]
+}

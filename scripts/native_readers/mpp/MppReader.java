@@ -293,6 +293,89 @@ public class MppReader {
         out.put("fixed2_meta_width",width);out.put("primary_row_count",count);out.put("held_uids",held);out.put("tasks",rows);return out;
     }
 
+    // Native assignment fixed records, independently bounded inside the existing isolated reader.
+    // The MSPDI writer may omit zero-valued fields or emit synthetic assignments.
+    static final Map<String,int[]> ASSIGNMENT_FIELDS=Map.ofEntries(
+        Map.entry("uid",new int[]{0,4,3}),Map.entry("task_uid",new int[]{1,4,3}),
+        Map.entry("resource_uid",new int[]{2,4,3}),Map.entry("units",new int[]{7,8,102}),
+        Map.entry("work",new int[]{8,8,101}),Map.entry("actual_work",new int[]{10,8,101}),
+        Map.entry("regular_work",new int[]{11,8,101}),Map.entry("remaining_work",new int[]{12,8,101}),
+        Map.entry("start",new int[]{20,4,19}),Map.entry("finish",new int[]{21,4,19}),
+        Map.entry("cost",new int[]{26,8,101}),Map.entry("actual_cost",new int[]{28,8,101}),
+        Map.entry("remaining_cost",new int[]{29,8,101}));
+    static Map<Integer,Map<String,Object>> assignmentMap(byte[] m) {
+        if(m.length%28!=0)throw new IllegalArgumentException("Malformed assignment field map");
+        Map<Integer,Map<String,Object>> result=new HashMap<>();int prior=0,block=0;
+        Set<Integer> ids=new HashSet<>();for(int[] v:ASSIGNMENT_FIELDS.values())ids.add(v[0]);
+        for(int i=0;i<m.length;i+=28) {
+            int off=u16(m,i+4),cat=u16(m,i+20),id=i32(m,i+12)-255852544;
+            if(cat!=11 && cat!=100 && off!=65535) {if(off<prior)block++;prior=off;}
+            if(ids.contains(id)&&result.put(id,declared(m,i,block))!=null)throw new IllegalArgumentException("Duplicate assignment map field");
+        }
+        return result;
+    }
+    static Map<String,Object> nativeAssignments(Path src) throws Exception {
+        try(POIFSFileSystem fs=new POIFSFileSystem(src.toFile(),true)) {
+            DirectoryEntry root=fs.getRoot();if(!root.hasEntry("   114"))throw new IllegalArgumentException("MPP14 assignment layout required");
+            DirectoryEntry pd=(DirectoryEntry)root.getEntry("   114");
+            byte[] props=stream(pd,"Props");if(props.length<16)throw new IllegalArgumentException("Props header");
+            Map<Integer,byte[]> maps=new HashMap<>();Map<Integer,Integer> offsets=new HashMap<>();
+            int at=16;
+            for(int i=0;i<u16(props,12);i++) {
+                if(at+12>props.length)throw new IllegalArgumentException("Props bounds");
+                int size=i32(props,at),key=i32(props,at+4);at+=12;
+                if(size<=0 || size>props.length-at)throw new IllegalArgumentException("Props size");
+                if(key==131095 || key==50331671) {
+                    if(maps.put(key,Arrays.copyOfRange(props,at,at+size))!=null)throw new IllegalArgumentException("Duplicate assignment map");
+                    offsets.put(key,at);
+                }
+                at+=size+(size&1);
+            }
+            if(maps.size()!=2)throw new IllegalArgumentException("Both explicit assignment maps required");
+            var map=assignmentMap(maps.get(131095));var secondary=assignmentMap(maps.get(50331671));
+            for(int[] v:ASSIGNMENT_FIELDS.values()) {
+                var a=map.get(v[0]);var b=secondary.get(v[0]);
+                if(!fixed(a,v[1],v[2])||!fixed(b,v[1],v[2])||!a.get("data_offset").equals(b.get("data_offset")))
+                    throw new IllegalArgumentException("Assignment field map unresolved: "+v[0]);
+            }
+            DirectoryEntry ad=(DirectoryEntry)pd.getEntry("TBkndAssn");
+            byte[] meta=stream(ad,"FixedMeta"),data=stream(ad,"FixedData"),vm=stream(ad,"VarMeta");
+            if(meta.length<16||i32(meta,0)!=0xFADFADBA||(meta.length-16)%34!=0||i32(meta,8)!=(meta.length-16)/34||
+                data.length%110!=0||data.length/110!=(meta.length-16)/34||vm.length<24||i32(vm,0)!=0xFADFADBA||
+                (vm.length-24)%12!=0||i32(vm,8)!=(vm.length-24)/12)throw new IllegalArgumentException("Assignment stream layout unresolved");
+            int count=(meta.length-16)/34;if(count>100000)throw new IllegalArgumentException("Assignment budget");
+            Map<Integer,Integer> var=new HashMap<>();
+            for(int i=24;i<vm.length;i+=12)var.putIfAbsent(i32(vm,i),i);
+            List<Map<String,Object>> rows=new ArrayList<>();Set<Integer> seen=new HashSet<>(),positions=new HashSet<>();
+            int inactive=0,held=0;
+            for(int i=0;i<count;i++) {
+                int mp=16+i*34,st=i32(meta,mp+4);
+                if(st<0||st%110!=0||st>data.length-110||!positions.add(st))throw new IllegalArgumentException("Assignment row offsets");
+                if(meta[mp]!=0){inactive++;continue;}
+                Map<String,Object> fields=new LinkedHashMap<>();
+                for(var entry:ASSIGNMENT_FIELDS.entrySet()) {
+                    int[] v=entry.getValue();var f=map.get(v[0]);int pos=st+(int)f.get("data_offset");
+                    if(pos<st||pos+v[1]>st+110)throw new IllegalArgumentException("Assignment field outside record");
+                    fields.put(entry.getKey(),Map.of("offset",pos,"bytes_hex",HexFormat.of().formatHex(data,pos,pos+v[1]),
+                        "field_map",f,"secondary_field_map",secondary.get(v[0])));
+                }
+                int uid=i32(data,st+(int)map.get(0).get("data_offset"));
+                if(!var.containsKey(uid)){held++;continue;}
+                if(!seen.add(uid))throw new IllegalArgumentException("Duplicate active assignment identity");
+                int vp=var.get(uid);
+                rows.add(Map.of("uid",String.valueOf(uid),"fixed_meta_offset",mp,"fixed_meta_hex",HexFormat.of().formatHex(meta,mp,mp+34),
+                    "fixed_data_start",st,"var_meta_offset",vp,"var_meta_hex",HexFormat.of().formatHex(vm,vp,vp+12),"fields",fields));
+            }
+            Map<String,Object> result=new LinkedHashMap<>();
+            result.put("status","MPP14_NATIVE_ASSIGNMENTS_REVIEW_ONLY");result.put("project_storage","   114");
+            result.put("props_sha256",sha(props));result.put("fixed_meta_sha256",sha(meta));result.put("fixed_data_sha256",sha(data));result.put("var_meta_sha256",sha(vm));
+            result.put("map_sha256",sha(maps.get(131095)));result.put("secondary_map_sha256",sha(maps.get(50331671)));
+            result.put("map_props_offset",offsets.get(131095));result.put("secondary_map_props_offset",offsets.get(50331671));
+            result.put("row_count",count);result.put("inactive_count",inactive);result.put("held_count",held);result.put("assignments",rows);
+            return result;
+        }
+    }
+
     static void cacheObservations(ProjectFile project, Path src, Path output) throws Exception {
         List<Map<String,Object>> rows=new ArrayList<>();
         Map<String,TaskField> fields=new LinkedHashMap<>();
@@ -327,6 +410,8 @@ public class MppReader {
             receipt.put("native_fixed",fixed);
         }
         catch(Exception ex) { receipt.put("native_fixed_hold",ex.getClass().getSimpleName()+": "+ex.getMessage()); }
+        try {receipt.put("native_assignments",nativeAssignments(src));}
+        catch(Exception ex) {receipt.put("native_assignments_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
         byte[] encoded=new ObjectMapper().writeValueAsBytes(receipt);
         if(encoded.length>64L*1024*1024)throw new IllegalArgumentException("Cached-field byte budget exceeded");
         Files.write(output,encoded,StandardOpenOption.CREATE_NEW);

@@ -1382,6 +1382,10 @@
       "new_corpus_ev255": {
         "scope": "Fresh publisher pairing: 15/15 task IDs, names, dates, duration, outline/summary; 9/9 links. 448 source byte observations verified; native free/start/finish slack and DurationFormat each 15/15; total slack absent in captured map, calculated not native. Writer defaults and float omission separately measured; companion GUID/time differ, not exact revision proof.",
         "result": "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+      },
+      "ev266_native_assignments": {
+        "result": "GENERAL_MPP_NATIVE_ASSIGNMENTS_EV266_RESULT.json",
+        "scope": "Recovered native MPP14 assignment fixed fields inside existing isolated helper. MPXJ writer previously omitted explicit actual-work/cost zeros (and emitted two synthetic assignment IDs across two files); native records remain separate. Seven original source files mounted and independently restored: 56 actual assignment identities, 728/728 selected original byte fields match same-version Microsoft Project XML, versus 508/728 writer-derived fields; no native missing or extra UIDs. Includes 2016 fresh assignment/flag sources, 2019 assignment/text, and three no-assignment negative controls. Cost fields were zero in these sources; nonzero cost, variable/custom/timephased assignments, resource and calendar native completeness and MPP9/12 remain open. 17 focused tests pass with zero skips in that selection; other historical fixture-driven tests were not staged in this run. No schedule calculations, new dependencies in production, EXE, CI, model changes or gate closure. Counts unchanged 49/69 dev,47/57 MVP."
       }
     },
     {
@@ -4112,6 +4116,10 @@
     "ev265_rvt_cross_release_site": {
       "result": "GENERAL_RVT_SITE_CROSS_RELEASE_EV265_RESULT.json",
       "summary": "Extended exact native RVT active-site source read from qualified 2024 to explicit measured 2025–2027 segment/checkback and class IDs, matrix and angle markers plus 2027 optional-object prefix variants; preserve unparsed prefix and fail closed unknown variant, no numeric plausibility selection. Seven actual original projects independently mounted/restored, 35 source site records and 63 original byte spans exact; **7/7 site frames match pinned rvt-info source diagnostics, 7/7 latitudes/longitudes independently match author IFC**, including distinct publisher roof model with different geolocation. Six house/office versions share identity active frame; no absolute survey authority, no claim general nonzero placement for these releases. 21 focused tests pass, no skips, synthetic nonzero rotation/translation preserved. Upstream latest 0.31.0 remains limited for older joined wall bodies; source axis/box preserves original evidence but no fabricated joined geometry, and broad RVT geometry/material accuracy remains OPEN. No production runtime upgrade, EXE, CI, or model changes. Counts unchanged 49/69 dev,47/57 MVP. Next focus remaining MPP source schedule field qualification, PDF drawing dimension and OCR gaps."
+    },
+    "ev266_mpp_native_assignments": {
+      "result": "GENERAL_MPP_NATIVE_ASSIGNMENTS_EV266_RESULT.json",
+      "scope": "Recovered native MPP14 assignment fixed fields inside existing isolated helper. MPXJ writer previously omitted explicit actual-work/cost zeros (and emitted two synthetic assignment IDs across two files); native records remain separate. Seven original source files mounted and independently restored: 56 actual assignment identities, 728/728 selected original byte fields match same-version Microsoft Project XML, versus 508/728 writer-derived fields; no native missing or extra UIDs. Includes 2016 fresh assignment/flag sources, 2019 assignment/text, and three no-assignment negative controls. Cost fields were zero in these sources; nonzero cost, variable/custom/timephased assignments, resource and calendar native completeness and MPP9/12 remain open. 17 focused tests pass with zero skips in that selection; other historical fixture-driven tests were not staged in this run. No schedule calculations, new dependencies in production, EXE, CI, model changes or gate closure. Counts unchanged 49/69 dev,47/57 MVP."
     }
   }
 }

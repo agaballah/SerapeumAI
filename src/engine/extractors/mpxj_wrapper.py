@@ -343,6 +343,27 @@ class MPXJWrapper(BaseExtractor):
                                                 "mpp_native_manual_summary":{k:v for k,v in manual.items() if k!="tasks"}})
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError,UnicodeError) as exc:
                         result.metadata["coverage_holds"].append("Native manual fields unavailable: "+str(exc)[:200])
+                result.metadata["mpp_native_assignments_status"]="UNAVAILABLE"
+                if result.metadata["mpp_cached_observations_status"]=="REVIEW_ONLY":
+                    try:
+                        from src.engine.extractors.mpp_native_assignments import validate_assignments
+                        assignments=receipt.get("native_assignments")
+                        if assignments is None:
+                            raise ValueError(receipt.get("native_assignments_hold","Installed helper did not capture native assignments"))
+                        assignment_rows=validate_assignments(assignments)
+                        if len(result.records)+len(assignment_rows)>MAX_RECORDS:raise ValueError("Native assignment record budget")
+                        offset=len(result.records)
+                        for i,row in enumerate(assignment_rows):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_assignment_field",
+                                "source_uid":row["uid"],"source_kind":"MPP_NATIVE_ASSIGNMENT",
+                                "raw":{"status":assignments["status"],"cache_sha256":cached_sha,**row}}})
+                        result.metadata.update({"mpp_native_assignments_status":"REVIEW_ONLY","mpp_native_assignments_count":len(assignment_rows),
+                           "mpp_native_assignments_summary":{k:v for k,v in assignments.items() if k!="assignments"}})
+                        if assignments["held_count"]:
+                            result.metadata["coverage_holds"].append("Some active native assignment rows lack validated variable identity.")
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
+                        result.metadata["coverage_holds"].append("Native assignment fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 return result
