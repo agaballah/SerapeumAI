@@ -2857,5 +2857,10 @@
     "scan_holdout": "GENERAL_PDF_WSDOT_F1064_EV257_EXPECTED.json",
     "raster_retest": "NEW_CORPUS_RASTER_EV257_RETEST.json",
     "status": "DRAWING_LABEL_AND_GEOMETRY_IMPROVED; OCR_GENERAL_GATE_OPEN"
+  },
+  "ev258_localized_ocr_retest": {
+    "result": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+    "frozen_fresh_oracles": "GENERAL_OCR_EV258_HOLDOUT_EXPECTED.json",
+    "summary": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
   }
 }

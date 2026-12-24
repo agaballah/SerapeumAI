@@ -76,6 +76,20 @@ def _dominant_scan_dpi(page):
         return None
 
 
+def _dominant_raster_page(page):
+    """Area check, separate from high-resolution scan density qualification."""
+    try:
+        rect=list(page.rect);area=(rect[2]-rect[0])*(rect[3]-rect[1])
+        if not math.isfinite(area) or area<=0:return False
+        for info in page.get_image_info():
+            box=info.get("bbox") if isinstance(info,dict) else info.get_bounds()
+            x,y,X,Y=box
+            if (X-x)*(Y-y)>=.7*area:return True
+        return False
+    except (AttributeError,KeyError,TypeError,ValueError,RuntimeError,OverflowError):
+        return False
+
+
 def _sparse_pdf_review(page,lang,base_size):
     dpi=_dominant_scan_dpi(page)
     if dpi is None:return None
@@ -98,6 +112,18 @@ def _sparse_pdf_review(page,lang,base_size):
                       "rgb_pixel_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),
                       "coordinate_space":"supplementary_rendered_page_pixels_top_left",
                       "primary_canvas_mapping":"Presentation only; proportional raster coordinates, not drawing units."})
+        # Reuse exactly the same high-density source render, with localized
+        # OCR review in the configured languages rather than forcing English.
+        from src.engine.extractors.localized_ocr import needs_review,review
+        if needs_review(rgb,{"words":words}):
+            localized=review(rgb,lang,budget_seconds=25)
+            for word in localized.get("words",[]):
+                box=word["bbox_px"]
+                word["source_render_bbox_px"]=box
+                word["bbox_px"]=[round(v*base_size[i%2]/rgb.size[i%2],3) for i,v in enumerate(box)]
+            localized["selected_word_coordinate_space"]="primary_rendered_page_pixels_top_left"
+            localized["native_render_source_coordinate_space"]="supplementary_rendered_page_pixels_top_left"
+            result["localized_line_review"]=localized
         from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
         numeric=source_numeric_glyph_candidate(rgb)
         if numeric is not None:result["numeric_glyph_table_review"]=numeric
@@ -288,6 +314,7 @@ class UniversalPdfExtractor(BaseExtractor):
                         candidate = ocr_regions.pop("_independent_candidate", None)
                         sparse = ocr_regions.pop("_sparse_candidate", None)
                         numeric = ocr_regions.pop("_numeric_glyph_candidate", None)
+                        localized = ocr_regions.pop("_localized_scan_candidate", None)
                         render = ocr_regions.pop("_independent_render", None)
                         if candidate is not None and render is not None:
                             independent_render = {**render,"source_sha256":source_sha,"physical_page_no":i+1,"pdf_page_backend":self._page_backend}
@@ -300,6 +327,13 @@ class UniversalPdfExtractor(BaseExtractor):
                             sparse["source_sha256"]=source_sha
                             sparse["physical_page_no"]=i+1
                             independent_page["passes"].append(sparse)
+                        if localized is not None:
+                            if independent_page is None:
+                                independent_page={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
+                                    "width":ocr_regions["width"],"height":ocr_regions["height"],"baseline_unchanged":True,"passes":[]}
+                            localized["source_sha256"]=source_sha
+                            localized["physical_page_no"]=i+1
+                            independent_page["passes"].append(localized)
                         if numeric is not None:
                             if independent_page is None:
                                 independent_page={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left","width":ocr_regions["width"],"height":ocr_regions["height"],"baseline_unchanged":True,"passes":[]}
@@ -593,6 +627,14 @@ class UniversalPdfExtractor(BaseExtractor):
             if sparse is not None:
                 coverage["_sparse_candidate"]=sparse
                 coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
+            if (sparse is None or not sparse.get("localized_line_review")) and _dominant_raster_page(fitz_page):
+                # A low-density scan, or a held sparse pass, can still expose
+                # localized labels on the existing exact primary render.
+                from src.engine.extractors.localized_ocr import needs_review,review
+                rgb=img.convert("RGB")
+                if needs_review(rgb,coverage):
+                    coverage["_localized_scan_candidate"]=review(rgb,lang,budget_seconds=25)
+                    coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
             if sparse is None:
                 from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
                 numeric=source_numeric_glyph_candidate(img.convert("RGB"))

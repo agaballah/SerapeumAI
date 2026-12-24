@@ -192,6 +192,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -679,6 +684,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -790,6 +800,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -1402,6 +1417,11 @@
       "ev257_generalized_fix": {
         "result": "GENERAL_PDF_OUTLINED_EV257_RESULT.json",
         "scope": "WSDOT outlined 26/26 shaft endpoints, 18/26 raw primary OCR labels, 25/26 unique structured source-assisted review labels (25/25 scoped precision). Native ODOT RD701 10/10 from 8/10; RD700 unchanged 21/26. Unseen F1016 native 9/12, geometry 10/12. Unseen F1064 scanned 5/18 primary and 3/18 sparse; OCR remains open. No quantity authority."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -1520,6 +1540,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -1846,6 +1871,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -1949,6 +1979,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -2201,6 +2236,11 @@
       "ev257_shared_ocr_parser_retest": {
         "result": "NEW_CORPUS_RASTER_EV257_RETEST.json",
         "scope": "Literal TSV parsing corrected; selected primary visual region recall unchanged from EV253. General OCR and large TIFF held."
+      },
+      "ev258_localized_ocr_review": {
+        "receipt": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+        "status": "OPEN_MIXED_REVIEW_ONLY",
+        "scope": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
       }
     },
     {
@@ -3988,6 +4028,10 @@
       "fresh_native": "9/12 native associations",
       "fresh_scanned": "5/18 primary, 3/18 sparse",
       "remaining": "Need distinct outlined holdout; new OCR improvement not established; native residual ODOT and new F1016; image OCR, large image budget, DOC, XLSM, DXF table layer, DGN dimension meaning, RVT/MPP scoped holds, DWG native measurement."
+    },
+    "ev258_localized_ocr_retest": {
+      "result": "GENERAL_OCR_LOCALIZED_EV258_RESULT.json",
+      "summary": "Localized source-pixel, configured-language OCR review: independent actual mounts and restored source/crop hashes, separate deterministic selection; Arabic plan 0/9→9/9; chart 5/13→8/13 (8/9 scoped precision); Sudan plan 3/12→6/12; Smithsonian 0/6 unchanged. Fresh scans F1062 9/16 primary vs 13/16 localized (13/14 scoped precision); F1064 5/18 vs 4/18, rope 1/7 unchanged with more wrong regions, control diagram 5/6 unchanged, transparent diagram 1/11 vs 0/11. Six checked text-free regions no false positives after contrast guard (initial 2/6). BMP/WebP/TIF/TIFF exact lossless pixel variants each 8/13, not independent content. Primary unchanged, no candidate union or truth promotion; no generalized 95%. Large original TIFF held by decode safety limit: valid 239.36M pixel uncompressed bilevel image, next bounded source tile decode. 18 focused tests passed. No EXE, CI or model changes. Counts remain 49/69 development and 47/57 MVP."
     }
   }
 }

@@ -1,0 +1,771 @@
+{
+  "npl-ar-expected.json": {
+    "file": "npl-ar.png",
+    "source_url": "https://commons.wikimedia.org/wiki/File:NPL_network_-_ar.png",
+    "sha256": "a0a3326c568a1d5281aad4037e544fa477f08bacc65a8f9a7816fee4ab5a0ec7",
+    "bytes": 17622,
+    "reference_dimensions": [
+      600,
+      440
+    ],
+    "scope": "Fresh transparent source raster; independent white-canvas rendering frozen for visual words, exact original alpha kept. ASCII digit/string mixed with Arabic as visual labels.",
+    "anchors": [
+      {
+        "id": 1,
+        "literal": "جهاز مستخدم",
+        "bbox_px": [
+          41,
+          72,
+          92,
+          113
+        ]
+      },
+      {
+        "id": 2,
+        "literal": "جهاز مستخدم",
+        "bbox_px": [
+          275,
+          40,
+          325,
+          82
+        ]
+      },
+      {
+        "id": 3,
+        "literal": "جهاز مستخدم",
+        "bbox_px": [
+          98,
+          295,
+          148,
+          336
+        ]
+      },
+      {
+        "id": 4,
+        "literal": "مبادل رزم",
+        "bbox_px": [
+          198,
+          153,
+          242,
+          204
+        ]
+      },
+      {
+        "id": 5,
+        "literal": "معالج الطرفية",
+        "bbox_px": [
+          340,
+          241,
+          392,
+          288
+        ]
+      },
+      {
+        "id": 6,
+        "literal": "حاسوب هانيويل",
+        "bbox_px": [
+          402,
+          108,
+          501,
+          131
+        ]
+      },
+      {
+        "id": 7,
+        "literal": "دي دي بي 516",
+        "bbox_px": [
+          400,
+          132,
+          499,
+          154
+        ]
+      },
+      {
+        "id": 8,
+        "literal": "طرفية",
+        "bbox_px": [
+          519,
+          267,
+          565,
+          292
+        ]
+      },
+      {
+        "id": 9,
+        "literal": "طرفية",
+        "bbox_px": [
+          475,
+          367,
+          521,
+          391
+        ]
+      },
+      {
+        "id": 10,
+        "literal": "طرفية",
+        "bbox_px": [
+          376,
+          396,
+          422,
+          423
+        ]
+      },
+      {
+        "id": 11,
+        "literal": "طرفية",
+        "bbox_px": [
+          315,
+          397,
+          360,
+          423
+        ]
+      }
+    ]
+  },
+  "block-ar-expected.json": {
+    "file": "block-ar.png",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Block_Diagram_in_Arabic.png",
+    "sha256": "9fea81f52f2fa38d702a36862ad361b4fe75f38cc482d4261b2f8ba7c2bc5b15",
+    "bytes": 9912,
+    "reference_dimensions": [
+      667,
+      211
+    ],
+    "scope": "Fresh original low-resolution 667×211 controls engineering block diagram, two Arabic labels and four explicit symbolic strings.",
+    "anchors": [
+      {
+        "id": 1,
+        "literal": "ذراع التشغيل",
+        "bbox_px": [
+          150,
+          51,
+          219,
+          100
+        ]
+      },
+      {
+        "id": 2,
+        "literal": "المتحكم",
+        "bbox_px": [
+          308,
+          65,
+          377,
+          89
+        ]
+      },
+      {
+        "id": 3,
+        "literal": "y(t)",
+        "bbox_px": [
+          54,
+          51,
+          99,
+          75
+        ]
+      },
+      {
+        "id": 4,
+        "literal": "c(t)",
+        "bbox_px": [
+          246,
+          51,
+          290,
+          75
+        ]
+      },
+      {
+        "id": 5,
+        "literal": "e(t)",
+        "bbox_px": [
+          426,
+          55,
+          469,
+          78
+        ]
+      },
+      {
+        "id": 6,
+        "literal": "x(t)",
+        "bbox_px": [
+          580,
+          53,
+          625,
+          76
+        ]
+      }
+    ]
+  },
+  "F1062-expected.json": {
+    "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.62-02_e.pdf",
+    "source_sha256": "6f7070a82d18b14b5fc370a4d860dab877e73f7ead76c71fc1cf0e76cad46a56",
+    "publisher": "Washington DOT F-10.62-02; distinct scanned source, sheet 1 of 2",
+    "reference_dimensions": [
+      1600,
+      1035
+    ],
+    "page": 1,
+    "independent_render_sha256": "4a28002c1bd9ff47c01cca94c4f9030c99908637a98a7541878409cd142f3455",
+    "scope": "Unseen selected positive source regions of numeric dimensions/angles and separate titles on page 1. Both original sheets imported; page 2 remains unscored. Source-derived visual label transcript; no geometry or magnitude acceptance.",
+    "anchors": [
+      {
+        "id": 1,
+        "label": "inside corner block width",
+        "family": "numeric",
+        "literal": "12\"",
+        "bbox_px": [
+          97,
+          130,
+          109,
+          155
+        ]
+      },
+      {
+        "id": 2,
+        "label": "outside corner block width",
+        "family": "numeric",
+        "literal": "12\"",
+        "bbox_px": [
+          97,
+          446,
+          110,
+          471
+        ]
+      },
+      {
+        "id": 3,
+        "label": "end view height",
+        "family": "numeric",
+        "literal": "6\"",
+        "bbox_px": [
+          496,
+          285,
+          510,
+          305
+        ]
+      },
+      {
+        "id": 4,
+        "label": "end view top offset",
+        "family": "numeric",
+        "literal": "2\"",
+        "bbox_px": [
+          558,
+          291,
+          574,
+          304
+        ]
+      },
+      {
+        "id": 5,
+        "label": "end view lower length",
+        "family": "numeric",
+        "literal": "5\"",
+        "bbox_px": [
+          594,
+          394,
+          612,
+          407
+        ]
+      },
+      {
+        "id": 6,
+        "label": "end view slot width",
+        "family": "numeric",
+        "literal": "2\" ± 1/4\"",
+        "bbox_px": [
+          661,
+          393,
+          707,
+          407
+        ]
+      },
+      {
+        "id": 7,
+        "label": "end view overall width",
+        "family": "numeric",
+        "literal": "12\"",
+        "bbox_px": [
+          674,
+          417,
+          695,
+          432
+        ]
+      },
+      {
+        "id": 8,
+        "label": "end view right height",
+        "family": "numeric",
+        "literal": "3\"",
+        "bbox_px": [
+          890,
+          321,
+          906,
+          338
+        ]
+      },
+      {
+        "id": 9,
+        "label": "first radius block outer length",
+        "family": "numeric",
+        "literal": "14\"",
+        "bbox_px": [
+          342,
+          808,
+          365,
+          823
+        ]
+      },
+      {
+        "id": 10,
+        "label": "second radius block outer length",
+        "family": "numeric",
+        "literal": "23\"",
+        "bbox_px": [
+          810,
+          755,
+          835,
+          773
+        ]
+      },
+      {
+        "id": 11,
+        "label": "first angle",
+        "family": "numeric",
+        "literal": "45°",
+        "bbox_px": [
+          112,
+          898,
+          137,
+          915
+        ]
+      },
+      {
+        "id": 12,
+        "label": "second angle",
+        "family": "numeric",
+        "literal": "45°",
+        "bbox_px": [
+          563,
+          856,
+          586,
+          873
+        ]
+      },
+      {
+        "id": 13,
+        "label": "inside corner title",
+        "family": "title",
+        "literal": "INSIDE CORNER BLOCK",
+        "bbox_px": [
+          125,
+          248,
+          315,
+          269
+        ]
+      },
+      {
+        "id": 14,
+        "label": "outside corner title",
+        "family": "title",
+        "literal": "OUTSIDE CORNER BLOCK",
+        "bbox_px": [
+          115,
+          566,
+          324,
+          587
+        ]
+      },
+      {
+        "id": 15,
+        "label": "inside tangent title",
+        "family": "title",
+        "literal": "TANGENT BLOCK",
+        "bbox_px": [
+          1280,
+          437,
+          1430,
+          461
+        ]
+      },
+      {
+        "id": 16,
+        "label": "radius view title",
+        "family": "title",
+        "literal": "30\" RADIUS BLOCK",
+        "bbox_px": [
+          624,
+          959,
+          781,
+          982
+        ]
+      }
+    ]
+  },
+  "F1064-expected.json": {
+    "source_url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.64-03_e.pdf",
+    "source_sha256": "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
+    "publisher": "WSDOT F10.64-03 Adobe Acrobat 10.19 Paper Capture source; distinct scanned drawing",
+    "display_size_px": [
+      1600,
+      1035
+    ],
+    "independent_render_sha256": "3bf99a3a2f85152bc989b21e56b18f7b5e26fc9a8bdf11b4f859d0f36fee3027",
+    "scope": "Frozen 18 selected recognizable source labels across drawing before actual application extraction; no measurement or complete OCR truth claim. Closed regions include vertical and horizontal labels.",
+    "anchors": [
+      {
+        "id": 1,
+        "detail": "top left taper width",
+        "literal": "24\"",
+        "bbox_px": [
+          251,
+          79,
+          266,
+          105
+        ]
+      },
+      {
+        "id": 2,
+        "detail": "top right taper width",
+        "literal": "20\"",
+        "bbox_px": [
+          638,
+          81,
+          653,
+          104
+        ]
+      },
+      {
+        "id": 3,
+        "detail": "top left reinforcement clearance",
+        "literal": "1 1/2\"",
+        "bbox_px": [
+          305,
+          160,
+          342,
+          176
+        ]
+      },
+      {
+        "id": 4,
+        "detail": "top right reinforcement clearance",
+        "literal": "1 1/2\"",
+        "bbox_px": [
+          570,
+          150,
+          609,
+          165
+        ]
+      },
+      {
+        "id": 5,
+        "detail": "top taper length",
+        "literal": "5' - 0\"",
+        "bbox_px": [
+          434,
+          196,
+          479,
+          210
+        ]
+      },
+      {
+        "id": 6,
+        "detail": "top side thickness",
+        "literal": "6\"",
+        "bbox_px": [
+          257,
+          251,
+          271,
+          272
+        ]
+      },
+      {
+        "id": 7,
+        "detail": "top side right thickness",
+        "literal": "5 1/2\"",
+        "bbox_px": [
+          640,
+          211,
+          654,
+          245
+        ]
+      },
+      {
+        "id": 8,
+        "detail": "top front block width",
+        "literal": "24\"",
+        "bbox_px": [
+          109,
+          312,
+          138,
+          325
+        ]
+      },
+      {
+        "id": 9,
+        "detail": "second left taper width",
+        "literal": "20\"",
+        "bbox_px": [
+          251,
+          426,
+          266,
+          453
+        ]
+      },
+      {
+        "id": 10,
+        "detail": "second right taper width",
+        "literal": "16\"",
+        "bbox_px": [
+          638,
+          428,
+          653,
+          451
+        ]
+      },
+      {
+        "id": 11,
+        "detail": "second taper length",
+        "literal": "5' - 0\"",
+        "bbox_px": [
+          435,
+          537,
+          478,
+          552
+        ]
+      },
+      {
+        "id": 12,
+        "detail": "second front block width",
+        "literal": "20\"",
+        "bbox_px": [
+          119,
+          646,
+          145,
+          660
+        ]
+      },
+      {
+        "id": 13,
+        "detail": "third left taper width",
+        "literal": "16\"",
+        "bbox_px": [
+          251,
+          750,
+          267,
+          777
+        ]
+      },
+      {
+        "id": 14,
+        "detail": "third right taper width",
+        "literal": "12\"",
+        "bbox_px": [
+          638,
+          756,
+          653,
+          778
+        ]
+      },
+      {
+        "id": 15,
+        "detail": "third taper length",
+        "literal": "5' - 0\"",
+        "bbox_px": [
+          435,
+          853,
+          478,
+          867
+        ]
+      },
+      {
+        "id": 16,
+        "detail": "third front block width",
+        "literal": "16\"",
+        "bbox_px": [
+          132,
+          964,
+          156,
+          980
+        ]
+      },
+      {
+        "id": 17,
+        "detail": "dual block top width",
+        "literal": "12\"",
+        "bbox_px": [
+          1246,
+          58,
+          1260,
+          82
+        ]
+      },
+      {
+        "id": 18,
+        "detail": "nosing block top width",
+        "literal": "12\"",
+        "bbox_px": [
+          1247,
+          322,
+          1260,
+          342
+        ]
+      }
+    ]
+  },
+  "rifai-expected.json": {
+    "file": "rifai.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Al-Rifa%27i_Mosque_floor_plan.JPG",
+    "sha256": "09bccdd08a69abe6927a043b706c295177f66814a569833c2c0f73b839c5d395",
+    "bytes": 440380,
+    "reference_dimensions": [
+      1554,
+      1152
+    ],
+    "scope": "Fresh architectural plan photograph; six predeclared visibly text-free source zones. Negative-control only; no assertion about the entire image.",
+    "anchors": [
+      {
+        "id": 1,
+        "literal": "",
+        "bbox_px": [
+          290,
+          290,
+          650,
+          430
+        ]
+      },
+      {
+        "id": 2,
+        "literal": "",
+        "bbox_px": [
+          720,
+          285,
+          1140,
+          420
+        ]
+      },
+      {
+        "id": 3,
+        "literal": "",
+        "bbox_px": [
+          280,
+          710,
+          415,
+          825
+        ]
+      },
+      {
+        "id": 4,
+        "literal": "",
+        "bbox_px": [
+          720,
+          740,
+          1150,
+          840
+        ]
+      },
+      {
+        "id": 5,
+        "literal": "",
+        "bbox_px": [
+          470,
+          552,
+          508,
+          638
+        ]
+      },
+      {
+        "id": 6,
+        "literal": "",
+        "bbox_px": [
+          965,
+          552,
+          1110,
+          620
+        ]
+      }
+    ]
+  },
+  "rope-ar-expected.json": {
+    "file": "rope-ar.png",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rope_and_Lever-ar.png",
+    "sha256": "f523a2bc10d848e2f88feb46eba6f6c947d97a5f130edd7fdaef588436f77b2b",
+    "bytes": 63455,
+    "reference_dimensions": [
+      1603,
+      841
+    ],
+    "scope": "Fresh publisher engineering diagram, Arabic lexical text scope (Arabic tashkeel and bidi formatting scored separately from base letters), not a design verification.",
+    "anchors": [
+      {
+        "id": 1,
+        "literal": "القوة المطبقة أفقياً",
+        "bbox_px": [
+          782,
+          26,
+          942,
+          68
+        ]
+      },
+      {
+        "id": 2,
+        "literal": "عامود",
+        "bbox_px": [
+          560,
+          95,
+          620,
+          130
+        ]
+      },
+      {
+        "id": 3,
+        "literal": "حبل",
+        "bbox_px": [
+          742,
+          193,
+          799,
+          230
+        ]
+      },
+      {
+        "id": 4,
+        "literal": "الطول يساوي س",
+        "bbox_px": [
+          330,
+          383,
+          499,
+          424
+        ]
+      },
+      {
+        "id": 5,
+        "literal": "قوة الرفع 6 أضعاف القوة الأفقية",
+        "bbox_px": [
+          750,
+          436,
+          1035,
+          485
+        ]
+      },
+      {
+        "id": 6,
+        "literal": "1/6 س",
+        "bbox_px": [
+          387,
+          803,
+          466,
+          837
+        ]
+      },
+      {
+        "id": 7,
+        "literal": "نقطة إرتكاز",
+        "bbox_px": [
+          582,
+          802,
+          694,
+          840
+        ]
+      }
+    ]
+  }
+}
