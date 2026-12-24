@@ -753,6 +753,11 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     captured=sum(w.get("evidence_status")=="FORM_FIELD_REVIEW_ONLY" for w in widget_fields)
                     raw.append(f"Native PDF fields: {captured}/{len(widget_fields)} captured; {filled} explicit source values. "
                                "Missing values remain unknown. Appearance and actions are not evaluated.")
+                font_mapping=meta.get("native_font_mapping_evidence")
+                if isinstance(font_mapping,dict):
+                    candidates=font_mapping.get("rows",[])
+                    raw.append(f"Native PDF text HOLD: {font_mapping.get('numeric_conflict_count','unresolved')} numeric glyph conflicts between declared Unicode and the embedded font. Original text retained; inspect the visible page. No automatic fact or dimension approval.")
+                    meta={**meta,"native_font_mapping_evidence":{**font_mapping,"rows":candidates[:12],"inspector_preview_only":len(candidates)>12,"stored_operand_count":len(candidates)}}
                 ocr_candidates=meta.get("ocr_candidates")
                 if isinstance(ocr_candidates,dict):
                     passes=ocr_candidates.get("passes",[])

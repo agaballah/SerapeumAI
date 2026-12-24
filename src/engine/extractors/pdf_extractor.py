@@ -162,6 +162,7 @@ class UniversalPdfExtractor(BaseExtractor):
             ocr_holds = []
             vector_holds = []
             annotation_holds = []
+            font_mapping_holds = []
             widget_total=0
             widget_captured=0
             embedded_3d_receipts = []
@@ -309,6 +310,11 @@ class UniversalPdfExtractor(BaseExtractor):
                 if i not in page_quality:
                     page_quality[i] = "NATIVE" if composition == "vector" else "EMPTY"
                 
+                from src.engine.extractors.pdf_font_mapping_evidence import capture_font_mapping
+                font_mapping = capture_font_mapping(p_pypdf) if native else None
+                if font_mapping:
+                    font_mapping_holds.append({"page":i+1,"numeric_conflict_count":font_mapping.get("numeric_conflict_count"),"reason":font_mapping.get("reason","Embedded font and declared PDF Unicode disagree on numeric glyphs")})
+                    page_quality[i] = "NATIVE_FONT_MAPPING_UNVERIFIED"
                 full_text += text + "\n"
                 page_texts[i] = text
                 
@@ -349,6 +355,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             **({"ocr_candidates":independent_page} if independent_page is not None else {}),
                             **({"pdf_independent_ocr_render":independent_render} if independent_render is not None else {}),
                             "text_layer_evidence":_text_layer_evidence(text,native,method),
+                            **({"native_font_mapping_evidence":font_mapping} if font_mapping is not None else {}),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
@@ -392,6 +399,8 @@ class UniversalPdfExtractor(BaseExtractor):
                 quality = page_quality[block["page_index"]]
                 if quality in ("OCR_REQUIRED", "OCR_UNVERIFIED"):
                     block["source_type"] = "pdf_ocr_pending" if quality == "OCR_REQUIRED" else "pdf_ocr_unverified"
+                elif quality == "NATIVE_FONT_MAPPING_UNVERIFIED":
+                    block["source_type"] = "pdf_native_mapping_unverified"
             records.append({
                 "type": "doc_blocks",
                 "data": {"doc_id": doc_id, "blocks": blocks},
@@ -407,9 +416,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds or annotation_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds),
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
-                                   for h in annotation_holds],
+                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds],
+                "pdf_native_font_mapping_holds":font_mapping_holds,
                 "pdf_annotation_holds": annotation_holds,
                 "pdf_widget_source_fields_observed":widget_total,
                 "pdf_widget_source_fields_captured":widget_captured,

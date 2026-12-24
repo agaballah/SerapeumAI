@@ -97,8 +97,15 @@ class DocumentBuilder:
         text_chars = sum(len((r.get("text_content") or "").strip()) for r in pdf_pages)
         has_text = text_chars > 0
 
+        # Native font corruption is a source-quality hold, not a missing document.
+        def font_mapping_held(page):
+            try:return (json.loads(page.get("metadata_json") or "{}") or {}).get("evidence_quality")=="NATIVE_FONT_MAPPING_UNVERIFIED"
+            except (TypeError,ValueError):return True
+        clean_pages=[p for p in pdf_pages if not font_mapping_held(p)]
+        held_indices={int(p["page_no"])-1 for p in pdf_pages if font_mapping_held(p)}
+        clean_blocks=[b for b in blocks if b.get("page_index") not in held_indices]
         headings = []
-        for b in blocks:
+        for b in clean_blocks:
             title = (b.get("heading_title") or "").strip()
             if title:
                 headings.append({
@@ -116,7 +123,7 @@ class DocumentBuilder:
                 seen.add(val)
                 entities.append(val)
 
-        abstract = self._build_abstract(doc, pdf_pages, blocks)
+        abstract = self._build_abstract(doc, clean_pages, clean_blocks) if clean_pages else None
 
         facts: List[Fact] = []
 
@@ -187,7 +194,7 @@ class DocumentBuilder:
                 meta = json.loads(page.get("metadata_json") or "{}") or {}
             except (TypeError, ValueError):
                 return False
-            return (meta.get("evidence_quality") not in ("OCR_REQUIRED", "OCR_UNVERIFIED")
+            return (meta.get("evidence_quality") not in ("OCR_REQUIRED", "OCR_UNVERIFIED", "NATIVE_FONT_MAPPING_UNVERIFIED")
                     and meta.get("composition") not in ("scanned", "combined")
                     and meta.get("method") not in ("pytesseract_ocr", "hybrid_mixed", "ocr_unavailable"))
         native_pages = [p for p in pdf_pages if native_only(p)]

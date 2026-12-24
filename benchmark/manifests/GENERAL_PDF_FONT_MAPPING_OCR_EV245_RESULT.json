@@ -1,0 +1,613 @@
+{
+  "checkpoint": "EV245",
+  "status": "OPEN",
+  "source_url": "https://i.momah.gov.sa/sites/default/files/2025-07/dlyl-tsmym-mwaqf-alsyarat.pdf",
+  "source_sha256": "5ca68ce89a4b38af460fc437e20608c5e86eb35791ad1a8e19ac5d99a9356d8f",
+  "source_physical_page": 10,
+  "native_page_render_parity_sha256": "29dfa3e911fe286832756234ad0ae1daeb8e62a72e969d859adc4b7eb6738843",
+  "native_source_content_sha256": "29d41a42405a90f124fbca2164cc8edc156c05e0357d2c793c534bb14f6ec26f",
+  "scope": "Official native Page 10 copied with exact content/render and separate explicitly rasterized 300dpi control. Independent fontTools and source glyph operands, not a claim of general OCR quality.",
+  "raster": {
+    "operation": {
+      "file": "parking-page10-raster.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "1c47f63f42205f5d1c8f78b632a993ab81058fdffb13a43d1ac8b4e8412331ee",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "SUCCESS",
+      "raw_record_count": 4,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 6,
+        "native_reader_records": 1
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 1,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": false,
+        "coverage_holds": [],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REQUIRED_DATA_PRESENT",
+      "seconds": 3.59
+    },
+    "primary": {
+      "expected": 13,
+      "matched": 0,
+      "checks": [
+        {
+          "id": "parallel-2way",
+          "box": [
+            360,
+            2305,
+            790,
+            2462
+          ],
+          "expected": "7",
+          "observed": "ا",
+          "exact": false
+        },
+        {
+          "id": "parallel-1way",
+          "box": [
+            798,
+            2305,
+            1228,
+            2462
+          ],
+          "expected": "4",
+          "observed": "3",
+          "exact": false
+        },
+        {
+          "id": "parallel-size",
+          "box": [
+            1235,
+            2305,
+            1668,
+            2462
+          ],
+          "expected": "2.5x6.5",
+          "observed": "P.0x 1,0",
+          "exact": false
+        },
+        {
+          "id": "angled-2way",
+          "box": [
+            360,
+            2475,
+            790,
+            2698
+          ],
+          "expected": "7.2",
+          "observed": "VP",
+          "exact": false
+        },
+        {
+          "id": "angled-1way",
+          "box": [
+            798,
+            2475,
+            1228,
+            2698
+          ],
+          "expected": "5",
+          "observed": "0",
+          "exact": false
+        },
+        {
+          "id": "angled-size",
+          "box": [
+            1235,
+            2475,
+            1668,
+            2698
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0x P.A",
+          "exact": false
+        },
+        {
+          "id": "angle-30",
+          "box": [
+            1680,
+            2475,
+            1850,
+            2544
+          ],
+          "expected": "30",
+          "observed": "59",
+          "exact": false
+        },
+        {
+          "id": "angle-45",
+          "box": [
+            1680,
+            2550,
+            1850,
+            2620
+          ],
+          "expected": "45",
+          "observed": "£0",
+          "exact": false
+        },
+        {
+          "id": "angle-60",
+          "box": [
+            1680,
+            2630,
+            1850,
+            2698
+          ],
+          "expected": "60",
+          "observed": "1",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-2way",
+          "box": [
+            360,
+            2710,
+            790,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "V.0-",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-1way",
+          "box": [
+            798,
+            2710,
+            1228,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "V,0-",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-size",
+          "box": [
+            1235,
+            2710,
+            1668,
+            2890
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0 x P.A‏",
+          "exact": false
+        },
+        {
+          "id": "angle-90",
+          "box": [
+            1710,
+            2740,
+            1790,
+            2840
+          ],
+          "expected": "(90)",
+          "observed": ")-9(",
+          "exact": false
+        }
+      ]
+    },
+    "sparse": {
+      "expected": 13,
+      "matched": 0,
+      "checks": [
+        {
+          "id": "parallel-2way",
+          "box": [
+            360,
+            2305,
+            790,
+            2462
+          ],
+          "expected": "7",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "parallel-1way",
+          "box": [
+            798,
+            2305,
+            1228,
+            2462
+          ],
+          "expected": "4",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "parallel-size",
+          "box": [
+            1235,
+            2305,
+            1668,
+            2462
+          ],
+          "expected": "2.5x6.5",
+          "observed": "P.Ox 1,0",
+          "exact": false
+        },
+        {
+          "id": "angled-2way",
+          "box": [
+            360,
+            2475,
+            790,
+            2698
+          ],
+          "expected": "7.2",
+          "observed": "V.P",
+          "exact": false
+        },
+        {
+          "id": "angled-1way",
+          "box": [
+            798,
+            2475,
+            1228,
+            2698
+          ],
+          "expected": "5",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "angled-size",
+          "box": [
+            1235,
+            2475,
+            1668,
+            2698
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0 X P.A",
+          "exact": false
+        },
+        {
+          "id": "angle-30",
+          "box": [
+            1680,
+            2475,
+            1850,
+            2544
+          ],
+          "expected": "30",
+          "observed": "P",
+          "exact": false
+        },
+        {
+          "id": "angle-45",
+          "box": [
+            1680,
+            2550,
+            1850,
+            2620
+          ],
+          "expected": "45",
+          "observed": "£0",
+          "exact": false
+        },
+        {
+          "id": "angle-60",
+          "box": [
+            1680,
+            2630,
+            1850,
+            2698
+          ],
+          "expected": "60",
+          "observed": "1",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-2way",
+          "box": [
+            360,
+            2710,
+            790,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "V.0",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-1way",
+          "box": [
+            798,
+            2710,
+            1228,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "V,0",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-size",
+          "box": [
+            1235,
+            2710,
+            1668,
+            2890
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0 X P.A",
+          "exact": false
+        },
+        {
+          "id": "angle-90",
+          "box": [
+            1710,
+            2740,
+            1790,
+            2840
+          ],
+          "expected": "(90)",
+          "observed": "",
+          "exact": false
+        }
+      ]
+    },
+    "arabic_only_probe": {
+      "expected": 13,
+      "matched": 0,
+      "checks": [
+        {
+          "id": "parallel-2way",
+          "box": [
+            360,
+            2305,
+            790,
+            2462
+          ],
+          "expected": "7",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "parallel-1way",
+          "box": [
+            798,
+            2305,
+            1228,
+            2462
+          ],
+          "expected": "4",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "parallel-size",
+          "box": [
+            1235,
+            2305,
+            1668,
+            2462
+          ],
+          "expected": "2.5x6.5",
+          "observed": "0.0010",
+          "exact": false
+        },
+        {
+          "id": "angled-2way",
+          "box": [
+            360,
+            2475,
+            790,
+            2698
+          ],
+          "expected": "7.2",
+          "observed": ".ا",
+          "exact": false
+        },
+        {
+          "id": "angled-1way",
+          "box": [
+            798,
+            2475,
+            1228,
+            2698
+          ],
+          "expected": "5",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "angled-size",
+          "box": [
+            1235,
+            2475,
+            1668,
+            2698
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0 .اغا",
+          "exact": false
+        },
+        {
+          "id": "angle-30",
+          "box": [
+            1680,
+            2475,
+            1850,
+            2544
+          ],
+          "expected": "30",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "angle-45",
+          "box": [
+            1680,
+            2550,
+            1850,
+            2620
+          ],
+          "expected": "45",
+          "observed": "0",
+          "exact": false
+        },
+        {
+          "id": "angle-60",
+          "box": [
+            1680,
+            2630,
+            1850,
+            2698
+          ],
+          "expected": "60",
+          "observed": "",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-2way",
+          "box": [
+            360,
+            2710,
+            790,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "2/0",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-1way",
+          "box": [
+            798,
+            2710,
+            1228,
+            2890
+          ],
+          "expected": "7.50",
+          "observed": "00",
+          "exact": false
+        },
+        {
+          "id": "perpendicular-size",
+          "box": [
+            1235,
+            2710,
+            1668,
+            2890
+          ],
+          "expected": "5.5x2.8",
+          "observed": "0.0 .اغا",
+          "exact": false
+        },
+        {
+          "id": "angle-90",
+          "box": [
+            1710,
+            2740,
+            1790,
+            2840
+          ],
+          "expected": "(90)",
+          "observed": "",
+          "exact": false
+        }
+      ]
+    }
+  },
+  "native": {
+    "operation": {
+      "file": "parking-page10.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "314215109766b6029b22ebf1d7b6c2baa1716af7f1b3aada31ca3e2aa8ed69c8",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 6,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 7,
+        "native_reader_records": 3
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 3,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": true,
+        "coverage_holds": [
+          "PDF page 1: native font mapping conflict; verify visible source before use"
+        ],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 1.16
+    },
+    "source_operands_verified": 41,
+    "source_glyphs_verified": 50,
+    "numeric_conflicts_verified": 19,
+    "fact_types": [
+      [
+        "document.page_count",
+        "VALIDATED"
+      ],
+      [
+        "document.block_count",
+        "CANDIDATE"
+      ],
+      [
+        "document.has_text",
+        "VALIDATED"
+      ],
+      [
+        "document.profile",
+        "VALIDATED"
+      ]
+    ],
+    "status": "FONT_CONFLICT_REVIEW_ONLY",
+    "source_text_unchanged": true
+  },
+  "primary_references": [
+    "https://learn.microsoft.com/en-us/typography/opentype/spec/cmap",
+    "https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdfreference1.6.pdf#page=430"
+  ],
+  "tesseract_pins": {
+    "version": "5.5.0",
+    "tessdata_fast_commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "eng_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "ara_sha256": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729"
+  },
+  "tests": {
+    "passed": 11,
+    "conditional_skips": 1,
+    "reason": "Exact public UFC/UFS native pair not staged in reset environment; earlier verification retained. New official parking native and raster page independently mounted and restored."
+  },
+  "remaining": "Arabic raster 0/13 on full-page primary, sparse and Arabic-only probe. No language/model substitution adopted. Native font-map source correction is review evidence only; no blanket textual reconstruction. Need actual OCR numeric region/Glyph separation benchmark on genuinely raster source and fresh holdouts."
+}

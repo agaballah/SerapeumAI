@@ -947,7 +947,7 @@ class DatabaseManager:
             sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS'"
         # Restrict the authority lane to known parser/OCR types.  A version
         # identifier on an AI/vision/legacy-summary block is not sufficient.
-        sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','legacy_office_unverified')"
+        sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','pdf_native_mapping_unverified','legacy_office_unverified')"
         sql+=(" ORDER BY b.page_index,b.block_id LIMIT ?" if scope_documents else " ORDER BY bm25(doc_blocks_fts) LIMIT ?")
         params.append(max(0,min(int(limit)*4,200)))
         try:
