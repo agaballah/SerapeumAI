@@ -4189,7 +4189,7 @@
     },
     "qualification_matrix_v2": {
       "schema": "serapeum.qualification.matrix/v2",
-      "as_of": "2026-12-24 21:02 KSA",
+      "as_of": "2026-12-24 21:13 KSA",
       "historical_scope": 31,
       "actual_production_suffixes": 32,
       "supplementary_existing_scope": [
@@ -4206,9 +4206,9 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 190,
-        "distinct_bytes": 188,
-        "historical_31_receipts": 188,
+        "distinct_restored_suffix_sha_receipts": 191,
+        "distinct_bytes": 189,
+        "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
           {
@@ -5879,6 +5879,14 @@
             "receipts": [
               "batch2_ev279_dgn_level_source regression104"
             ]
+          },
+          {
+            "extension": ".dgn",
+            "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "file": "bas1.dgn",
+            "receipts": [
+              "batch2_ev280_dgn_3d_dimension_source"
+            ]
           }
         ],
         "prior_observed_source_sha_exclusion": [
@@ -7451,6 +7459,12 @@
             "publisher": "North Carolina DOT",
             "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.pdf",
             "receipt": "EV279 acquired for EV280, previously inspected development, not holdout"
+          },
+          {
+            "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "publisher": "North Carolina DOT",
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
+            "receipt": "batch2_ev280_dgn_3d_dimension_source"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -9609,7 +9623,7 @@
           "A14",
           "A16"
         ],
-        "action": "Continue A12 source native dimension/extended fields using new inspected NCDOT bas1.dgn with 20 type33 records: prefreeze independent exact source/oracle before app output; no inference of displayed rounding or virtual geometry. Qualify V7 actual source classes and hold incomplete fields; then A14 and A16 sequentially. OCR A10/A09 retained holds remain. B mandatory later, no final holdout tuning."
+        "action": "Continue A14 RVT/RFA with genuinely different publisher/version originals, independently established geometry/source expected values, targeted shared root defects only. A12 DGN retained explicit incomplete author dimension/glyph/unsupported/attachment/V7 holds (EV279 level identity and EV280 exact raw 3D frame observations only). A09/A10 OCR retained holds; A16 MPP and remaining planned source suites and B/C still mandatory. No final holdout tuning."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -70283,6 +70297,1060 @@
           "oracle_script_sha256": "9c5a3ec648b9f0cd13cda3bc3a6bcafac1c586728b674bdc5c80c38186e47b58",
           "scoring_script": "import json,pathlib,sqlite3,hashlib,collections\nroot=pathlib.Path('/tmp/ev279');work=root/'mounted-final';oracle=json.load(open(root/'level-expected.json'));expected={q['file']:q for q in oracle['sources']}\nout=[]\nfor op in json.load(open(work/'operation-results.json')):\n s=expected[op['file']];assert op['expected_sha256']==s['source_sha256'] and op['archive_exact'] and op['independent_restore_exact']\n project=next(p for p in work.glob('project_'+s['source_sha256'][:12]+'_*') if not p.name.endswith('__original'))\n c=sqlite3.connect(next(project.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True)\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n assert c.execute('select count(*) from facts').fetchone()[0]==0\n levels={};bindings={};held=collections.Counter();bad=[]\n for key,kind,value,digest in c.execute('select native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records'):\n  assert digest==s['source_sha256'];r=json.loads(value)\n  if r.get('level_entry_source_observation'):\n   row=r['level_entry_source_observation'];e=s['levels'][key];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n   assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n   assert row['status']=='SOURCE_LEVEL_ENTRY_REVIEW_ONLY' and not row['can_govern_visibility'] and not row['can_govern_measurement']\n   for k,v in e.items():\n    if k=='record_sha256':continue\n    assert row[k]==v,(key,k,row[k],v)\n   assert row['record_id']==key\n   for text,span in [('name_payload_hex','name_payload_span'),('description_payload_hex','description_payload_span')]:\n    if row[span] is not None:assert b[slice(*row[span])].hex()==row[text]\n   levels[key]=True\n  if r.get('source_level_binding'):\n   row=r['source_level_binding'];e=s['graphic_bindings'][key];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n   assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n   assert row['source_level_id']==e['source_level_id'] and not row['can_govern_visibility'] and not row['can_govern_measurement']\n   assert int.from_bytes(b[slice(*row['source_level_id_span'])],'little')==row['source_level_id']\n   if e['level_record_id']:\n    assert row['status']=='SOURCE_LEVEL_BINDING_REVIEW_ONLY' and row['level_record_id']==e['level_record_id']\n    L=s['levels'][e['level_record_id']]\n    assert row['level_name']==L['level_name'] and row['level_number']==L['level_number']\n   else:\n    assert row['status']=='SOURCE_LEVEL_BINDING_HELD' and 'level_record_id' not in row\n    held[str(row['source_level_id'])]+=1\n   bindings[key]=True\n assert set(levels)==set(s['levels']) and set(bindings)==set(s['graphic_bindings'])\n meta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])['native_ezdgn']\n assert meta['source_level_entry_count']==len(levels)\n assert meta['source_element_level_binding_status_counts']['SOURCE_LEVEL_BINDING_HELD']==sum(held.values())\n result={'file':op['file'],'operation':op,'expected_levels':len(s['levels']),'exact_levels':len(levels),'level_ids_distinct_from_number':s['level_ID_number_distinct'],'exact_description_count':sum(q['description'] is not None for q in s['levels'].values()),'expected_graphic_source_refs':len(s['graphic_bindings']),'exact_graphic_source_refs':len(bindings),'resolved_exact':len(bindings)-sum(held.values()),'unresolved_or_ambiguous_source_IDs_held':dict(held),'facts_created':0,'raw_level_and_graph_source_fingerprint':hashlib.sha256(json.dumps({'levels':s['levels'],'bindings':s['graphic_bindings']},ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'level_defs_summary':meta['source_level_entry_status_counts'],'level_refs_summary':meta['source_element_level_binding_status_counts']}\n out.append(result);c.close();print(op['file'],len(levels),len(bindings),result['resolved_exact'],held,flush=True)\n(root/'level-result-final.json').write_text(json.dumps({'oracle_sha256':hashlib.sha256((root/'level-expected.json').read_bytes()).hexdigest(),'results':out},ensure_ascii=False,indent=2)+'\\n')\n",
           "scoring_sha256": "1c76ece1dafe264dd7ac29051f7570a90e267375b320225aa10d29cba9e904a8"
+        }
+      },
+      "batch2_ev280_dgn_3d_dimension_source": {
+        "status": "A12 OPEN; independently source-verified bounded 3D type1 raw frames, not authored dimension values or geometry semantics.",
+        "root_cause": "The existing 2D linear candidate intentionally refuses 3D model dimensions and its orthonormal 2D matrix check cannot be applied to the four 3D frame values. Raw records and escaped literals were preserved but the bounded source triples and frame were not structured for review. Add only raw byte spans, exact numeric observations, strict type/model/point count/framing/range/finiteness guards; explicitly hold point roles, frame and factor interpretation, displayed value and overrides. Do not compute projected/absolute measurement. 3D and 2D paths remain separate.",
+        "source_listing": "https://connect.ncdot.gov/resources/Structures/Pages/Structure-Standards.aspx",
+        "source_oracle": [
+          {
+            "file": "bas1.dgn",
+            "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "bytes": 2330624,
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
+            "publisher": "North Carolina DOT",
+            "source_family": "NCDOT Structures standard drawings",
+            "companion_pdf_sha256": "3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e",
+            "source_dimension_records": {
+              "/Dgn-Md/#000020:6312": {
+                "record_sha256": "d4475f4fca68624dd4e0c267e41c20317270c9db2f33fb379bc7ef7c3e8ba99e",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "2072e022640477c120bb5a2745904e410000000000000000",
+                  "2ab48a101bf376c1506c29409ad14e410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -24135234.179796338,
+                    4006026.307456389,
+                    0.0
+                  ],
+                  [
+                    -24064433.033863224,
+                    4039476.5012641326,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:6320": {
+                "record_sha256": "0a9398f9f27adaf932db0fb964e925d51e08d58d12f13846af54215134d695f7",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "5a9d92bff3da76c162a1dad28e7b4e410000000000000000",
+                  "64ed16c135a176c1447b1e8f30874e410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -23965499.973294593,
+                    3995421.6472970704,
+                    0.0
+                  ],
+                  [
+                    -23728988.068097487,
+                    4001377.1181177218,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:6885": {
+                "record_sha256": "4169b6610ccbc8a73b93207d2b01902244f99a2614cf629530ba8d6e2fa4d582",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "e0540ed7ebb173c100c4695f3bc34d41b296195493f3313e",
+                  "60638582af9673c1002af808ad034e4100000000000000bb"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -20651709.44099891,
+                    3901046.7454152107,
+                    4.1796515706787285e-09
+                  ],
+                  [
+                    -20540152.157565475,
+                    3934042.070073366,
+                    -1.6543612251060553e-24
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:6897": {
+                "record_sha256": "484d6cceb3ec1be5e52d772dc723404c8069c4f191cfd8e4a9635c4abc645ece",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "000000000000f0bf000000000000000000000000000000000000000000000000",
+                  "6083a1d2b04e73c100762740d5b04d41b296195493f3313e",
+                  "e0a70a733f1573c100ee59a765b34d41b296195493f3313e"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -20245261.16443193,
+                    3891626.5012042522,
+                    4.1796515706787285e-09
+                  ],
+                  [
+                    -20009975.190101504,
+                    3892939.3074319363,
+                    4.1796515706787285e-09
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:8318": {
+                "record_sha256": "32a364d7a9c4579df21e56b281882603b6f8afbb3f56ab8104729b7b8dd471e8",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "60bd185f68ea76c1001823671fa030412899c348c4aaf5bd",
+                  "60ffc24c1fd976c1007cc098c92231412899c348c4aaf5bd"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -24028805.943539977,
+                    1089567.4028792381,
+                    -3.152971848573644e-10
+                  ],
+                  [
+                    -23958004.797606826,
+                    1123017.5966870785,
+                    -3.152971848573644e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:8324": {
+                "record_sha256": "4cf41a98452c70a74fd2f002a2a420305d68a44a5dec7ec92d61450bea6ff4a2",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "180ec85353c176c10060e5def98130412899c348c4aaf5bd",
+                  "ea1a838a8b8676c10064ac54ae8b30412899c348c4aaf5bd"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -23860533.236341566,
+                    1081849.8706874847,
+                    -3.152971848573644e-10
+                  ],
+                  [
+                    -23619768.65700809,
+                    1084334.3307554722,
+                    -3.152971848573644e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:9257": {
+                "record_sha256": "1c56bd231879c4a5f7531ad187811fc027e567d07242d6f5deccdc16df9eec7b",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "a09e350d2b8273c100a0e64d418a2f410000000000000000",
+                  "a0e0dffae17073c100b490d8ca4730410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -20456112.82559073,
+                    1033504.6521501541,
+                    0.0
+                  ],
+                  [
+                    -20385311.67965758,
+                    1066954.8459579945,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:9262": {
+                "record_sha256": "7f08ac4b4b205628f7574c2629a0f05791cd19204783caeae85f718abe8861fd",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "f4efc0249b2e73c100306b3df64d2f410000000000000000",
+                  "f4157fcf65f572c10038f9285f612f410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -20113842.297103837,
+                    1025787.1199584007,
+                    0.0
+                  ],
+                  [
+                    -19879516.968526796,
+                    1028271.5800263882,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:10331": {
+                "record_sha256": "67a5cf3b7caced8401fd069c89f78677c0e7b43b9d59b7ccbaa61218b9100704",
+                "model_name": "Cell 1",
+                "primary_bytes": 522,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080cd3b7f669ea0e63fcd3b7f669ea0e6bf0000000000000000",
+                  "c145e227932a70c1007848d4a04d30410000000000000000",
+                  "0d47c3c3a82a70c180ec6e253a8a2f410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  0.7071067811865476,
+                  -0.7071067811865476,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -16951602.492742304,
+                    1068448.8292307854,
+                    0.0
+                  ],
+                  [
+                    -16951948.23517518,
+                    1033501.0731119066,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 520,
+                    "literal_hex": "3622",
+                    "literal_ascii": "6\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:10806": {
+                "record_sha256": "e3670ba2b5fcb3acb8ed7db55c8a84c631c9218f42906a362b85b8652b78711e",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "5a0525d1134262c1ef1bebce06de4f41fa4d11231a0f00be",
+                  "6e8979ac811f62c190e6dcf3ad0f5041fa4d11231a0f00be"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -9572510.535769153,
+                    4176909.616549961,
+                    -4.673781970256018e-10
+                  ],
+                  [
+                    -9501709.38983604,
+                    4210359.810357705,
+                    -4.673781970256018e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:10811": {
+                "record_sha256": "2c5d90fd07b2b8570f71ca45ac0ea85c4761dbaa09009099bb9627e264236dce",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "2964804c4e9061c12740cc0af4ce4f410000000000000000",
+                  "30b0fca1e31d61c147c2af45ced34f410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -9208434.39067276,
+                    4169192.0843582335,
+                    0.0
+                  ],
+                  [
+                    -8974109.062095731,
+                    4171676.544426236,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:11673": {
+                "record_sha256": "9df077efa3df0687d9f8494d18c2d532e98f609c4374175be6a7fa18fcc10a0d",
+                "model_name": "Cell 1",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "16bf2f58325862c1d8d6ec4a641831410000000000000000",
+                  "16438433a03562c1d83a8a7c0e9b31410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -9617810.755828422,
+                    1120356.29267638,
+                    0.0
+                  ],
+                  [
+                    -9547009.60989527,
+                    1153806.4864842203,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:11678": {
+                "record_sha256": "d9ebc4d2bd12ba8a6dd7449f170ecb8d7262b72db8360c1a5f9316a1514115f1",
+                "model_name": "Cell 1",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "c061468712b161c1d81eafc23efa30410000000000000000",
+                  "c0adc2dca73e61c1d8227638f30331410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -9275540.227341533,
+                    1112638.7604846265,
+                    0.0
+                  ],
+                  [
+                    -9041214.898764491,
+                    1115123.220552614,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000020:13235": {
+                "record_sha256": "9a30e22febb0603089086a8b45f64d307fe9f6d82f4ec18cee24e51931cf27d7",
+                "model_name": "Cell 1",
+                "primary_bytes": 522,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080cd3b7f669ea0e63fcd3b7f669ea0e6bf0000000000000000",
+                  "04726857424756c1027848d4a04d30410000000000000000",
+                  "3477ecc6984756c184ec6e253a8a2f410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  0.7071067811865476,
+                  -0.7071067811865476,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -5840137.36574984,
+                    1068448.8292307858,
+                    0.0
+                  ],
+                  [
+                    -5840483.108182717,
+                    1033501.0731119071,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 520,
+                    "literal_hex": "3622",
+                    "literal_ascii": "6\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000022:17532": {
+                "record_sha256": "f9957f64f31be88816bf689a67b2407dfafb90bdc27bf9e198e205e0f7a912cf",
+                "model_name": "Cell 2",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "104b7954168140c1deffc097282d2641fa4d11231a0f003e",
+                  "c8b696839bed3fc19ec4fbfa7c322741fa4d11231a0f003e"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -2163244.659951575,
+                    726676.2963943442,
+                    4.673781970256018e-10
+                  ],
+                  [
+                    -2092443.514018463,
+                    760126.4902020877,
+                    4.673781970256018e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000022:17537": {
+                "record_sha256": "235ecbc05452da1c82241a48e75c66255a40bf6139a7eab0d2ac10eabfb32e5f",
+                "model_name": "Cell 2",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "c20f840790be3ac11b891a6321e02541fa4d11231a0f003e",
+                  "4c4021dfc73237c14de4690330ed2541fa4d11231a0f003e"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -1752720.0293588494,
+                    716816.6935618253,
+                    4.673781970256018e-10
+                  ],
+                  [
+                    -1520327.8716011224,
+                    718488.0066672653,
+                    4.673781970256018e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000023:18887": {
+                "record_sha256": "0e27cfd4ac79b33fd3588a21e83118852e5dcb401484541d7f7c1a34813a2ff7",
+                "model_name": "Cell 3",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "041c0939c4574dc120490f5eb64024410000000000000000",
+                  "542c5ba67bcd4cc1e00d4ac10a4625410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -3846024.445590498,
+                    663643.1837103702,
+                    0.0
+                  ],
+                  [
+                    -3775223.299657384,
+                    697093.3775181137,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000023:18892": {
+                "record_sha256": "c6b608af6f8b636d2b86c59bb3646478275d0c56d99e7bfe39890acabb8e92ec",
+                "model_name": "Cell 3",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "40977626ae904ac100da934d6b042441fa4d11231a0f003e",
+                  "5cc7677c03c748c180e22139d4172441fa4d11231a0f003e"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -3481948.3004941046,
+                    655925.6515186429,
+                    4.673781970256018e-10
+                  ],
+                  [
+                    -3247622.971917076,
+                    658410.1115866452,
+                    4.673781970256018e-10
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              },
+              "/Dgn-Md/#000024:21041": {
+                "record_sha256": "0a2062af09e228a56c1773f0d473a7a3d60540793f5b3eecbd361edb70b078d9",
+                "model_name": "Cell 4",
+                "primary_bytes": 530,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "840a3d78bbda43c10028d94405f726410000000000000000",
+                  "841a8fe5725043c100f013a859fc27410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -2602358.939362826,
+                    752514.6344692707,
+                    0.0
+                  ],
+                  [
+                    -2531557.7934296746,
+                    785964.828277111,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 528,
+                    "literal_hex": "31272d3622204d494e2e",
+                    "literal_ascii": "1'-6\" MIN."
+                  }
+                ]
+              },
+              "/Dgn-Md/#000024:21047": {
+                "record_sha256": "5a134f672ace50ccd4f7b12ef7f3c5e4bbc88e1da083a678c7ef8f441d120fa0",
+                "model_name": "Cell 4",
+                "primary_bytes": 524,
+                "span_hex": [
+                  "000000000000f03f",
+                  "0000000000000080000000000000f03f00000000000000000000000000000000",
+                  "4090b71d139242c100b85d34baba26410000000000000000",
+                  "d4f68fd3d4bb40c100c0eb1f23ce26410000000000000000"
+                ],
+                "factor_at_0x78": 1.0,
+                "four_values_at_0x110": [
+                  -0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "triples_at_0x130_0x160": [
+                  [
+                    -2434086.2321644127,
+                    744797.1022775173,
+                    0.0
+                  ],
+                  [
+                    -2193321.652830938,
+                    747281.5623455048,
+                    0.0
+                  ]
+                ],
+                "marker_observations": [
+                  {
+                    "marker_offset_bytes": 514,
+                    "literal_offset_bytes": 518,
+                    "literal_end_exclusive_bytes": 523,
+                    "literal_hex": "33272d3022",
+                    "literal_ascii": "3'-0\""
+                  }
+                ]
+              }
+            },
+            "model_count": 27,
+            "graphical_count": 20232,
+            "scope": "Exact raw original type33 record byte spans, empirical 3D subtype1 two-point layout; not a display, override, rotation, quantity, or engineering-value oracle. Companion PDF revision not assumed identical."
+          },
+          {
+            "file": "eb1_24.dgn",
+            "sha256": "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
+            "bytes": 1769472,
+            "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/eb1_24.dgn",
+            "publisher": "North Carolina DOT",
+            "source_family": "NCDOT Structures standard drawings",
+            "companion_pdf_sha256": "9a1fc9faf0d360571d5d65deee85881ad302f6be233fc2a38fccc4dce437857f",
+            "source_dimension_records": {},
+            "model_count": 36,
+            "graphical_count": 11458,
+            "scope": "Exact raw original type33 record byte spans, empirical 3D subtype1 two-point layout; not a display, override, rotation, quantity, or engineering-value oracle. Companion PDF revision not assumed identical."
+          }
+        ],
+        "source_oracle_sha256": "35e034d1fcde134d89eb5ab7b86c9bd54beda822dba896b544c9d3742648636f",
+        "batch": {
+          "schema": "serapeum.qualification.batch/v1",
+          "purpose": "development",
+          "frozen_at_utc": "2026-12-24T18:10:02.561296+00:00",
+          "inputs": [
+            {
+              "file": "bas1.dgn",
+              "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+              "bytes": 2330624,
+              "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn",
+              "publisher": "North Carolina DOT",
+              "source_family": "NCDOT Structures standard drawings",
+              "producer_version": "MicroStation V8 CFB 3D cells",
+              "language": "English",
+              "complexity": "Official multi-model engineering cell library with native type33 dimensions",
+              "class_id": "A12",
+              "slot": 1,
+              "oracle_file": "bas1.dgn.oracle.json",
+              "oracle_sha256": "c51b8e1c03a9f9dbd51e0f35cfd7ce0bce8b88ab4eb893200984da7cd2250255",
+              "oracle_scope": "Exact raw original type33 record byte spans, empirical 3D subtype1 two-point layout; not a display, override, rotation, quantity, or engineering-value oracle. Companion PDF revision not assumed identical."
+            }
+          ]
+        },
+        "result": {
+          "source": "bas1.dgn",
+          "operation": {
+            "file": "bas1.dgn",
+            "extension": ".dgn",
+            "expected_sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+            "benchmark_accuracy": null,
+            "extractor": "dgn-extractor-v1",
+            "extraction_status": "PARTIAL",
+            "raw_record_count": 41480,
+            "persisted_counts": {
+              "native_reader_records": 41480
+            },
+            "required_data_presence": true,
+            "observations": {
+              "nonempty_source_text_records": 0,
+              "native_entity_count": 15619,
+              "units": [
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                },
+                {
+                  "master": "'",
+                  "sub": "\""
+                }
+              ],
+              "text_count": 2217,
+              "coordinate_entity_count": 13818,
+              "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+              "persisted_native_entity_records": 19835,
+              "all_decoded_entity_count": 19835,
+              "unknown_native_object_count": 35,
+              "persisted_native_unknown_records": 35,
+              "persisted_native_model_records": 27,
+              "native_v8_raw_inventory_expected": {
+                "dgn_native_entity": 19835,
+                "dgn_native_unknown": 35,
+                "dgn_native_structure": 362,
+                "dgn_raw_control": 5359,
+                "dgn_raw_named": 4685,
+                "dgn_raw_auxiliary": 11176,
+                "dgn_native_model": 27,
+                "dgn_native_container": 1
+              },
+              "native_v8_raw_inventory_observed": {
+                "dgn_native_entity": 19835,
+                "dgn_native_unknown": 35,
+                "dgn_native_structure": 362,
+                "dgn_raw_control": 5359,
+                "dgn_raw_named": 4685,
+                "dgn_raw_auxiliary": 11176,
+                "dgn_native_model": 27,
+                "dgn_native_container": 1
+              },
+              "all_native_text_observation_count": 2250,
+              "dimension_source_count": 20,
+              "dimension_marker_observation_count": 20,
+              "raw_reference_attachment_record_count": 47,
+              "complete_raw_record_counts_match": true
+            },
+            "holds": {
+              "dgn_status": "read_only",
+              "partial": true,
+              "native_reader_status": "NATIVE_REVIEW_ONLY",
+              "coverage_holds": [
+                "Decoded native geometry and properties are review-only; no certified takeoff.",
+                "35 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                "15 native B-spline knot/weight arrays retained with exact parent links; no reconstructed curve or quantity authority.",
+                "20 type-33 dimension records retained; displayed dimension values not decoded.",
+                "Native attachment/override records retained; external reference paths and transforms not qualified.",
+                "20 bounded 3D linear dimension raw frames retained; point roles, rotation, displayed value and overrides remain unqualified.",
+                "3200 source level definitions retained; raw symbology is not effective rendering or visibility.",
+                "20232 graphical level references unresolved or ambiguous; do not assign inherited or default levels.",
+                "2132 native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions.",
+                "118 source font bindings unresolved.",
+                "11 legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."
+              ]
+            },
+            "failed_jobs": [],
+            "archive_exact": true,
+            "independent_restore_exact": true,
+            "operation": "READ_REVIEW_OR_PARTIAL",
+            "seconds": 15.36,
+            "qualification_freeze": {
+              "batch_sha256": "8197d9086f4a5c94647f8965301366e168884d73c64041db6a60eeb1844ebb8b",
+              "purpose": "development",
+              "class_id": "A12",
+              "slot": 1,
+              "source_family": "NCDOT Structures standard drawings",
+              "oracle_sha256": "c51b8e1c03a9f9dbd51e0f35cfd7ce0bce8b88ab4eb893200984da7cd2250255",
+              "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+            }
+          },
+          "raw_records": 41480,
+          "raw_frames_expected": 20,
+          "raw_frames_exact": 20,
+          "exact_point_triples": 40,
+          "exact_markers": 20,
+          "facts_created": 0,
+          "display_dimension_values_qualified": 0,
+          "scope": "Exact raw original type33 record byte spans, empirical 3D subtype1 two-point layout; not a display, override, rotation, quantity, or engineering-value oracle. Companion PDF revision not assumed identical.",
+          "source_oracle_sha256": "35e034d1fcde134d89eb5ab7b86c9bd54beda822dba896b544c9d3742648636f"
+        },
+        "tests": {
+          "passed": 17,
+          "skipped": 0,
+          "subtests_passed": 7
+        },
+        "limits": "NCDOT bas1 native cell geometry and literal markers are not equivalent; actual source point delta does not match candidate authored string. The companion print is not demonstrated to share the same revision/model; display interpretation not accepted. The second genuine original eb1_24 contains no type33 and was independently scanned as a negative source, not mounted or scored. No facts, no engineering quantity authority. No additional dependency. The general A12 list still holds native authored dimensions, glyph mapping, unresolved objects, attachments, effective visual semantics and genuine legacy V7 representative acceptance. Do not keep researching DGN indefinitely at expense of other required formats; proceed A14 RVT/RFA and A16 MPP source breadth, then remaining suites before final independent holdout.",
+        "reproducibility": {
+          "oracle_script": "\"\"\"Independent CFB source-byte re-read for native V8 dimension observations only.\"\"\"\nimport pathlib,hashlib,json,struct,zlib,olefile,ezdgn,datetime\nroot=pathlib.Path('/tmp/ev280')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nsources=[]\nfor name,digest,pdf_digest in [('bas1','7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df','3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e'),('eb1_24','2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f','9a1fc9faf0d360571d5d65deee85881ad302f6be233fc2a38fccc4dce437857f')]:\n p=root/'corpus'/f'{name}.dgn';pdf=p.with_suffix('.pdf');assert sha(p)==digest and sha(pdf)==pdf_digest\n d=ezdgn.open_document(str(p));cache={};rows={}\n with olefile.OleFileIO(str(p)) as o:\n  for m in d.models:\n   for e in m.elements:\n    r=e.raw\n    if r.stream_path not in cache:cache[r.stream_path]=zlib.decompress(o.openstream(r.stream_path.strip('/').split('/')).read()[16:])\n    b=cache[r.stream_path][r.inflated_offset:r.inflated_offset+len(r.raw_bytes)]\n    assert b==r.raw_bytes\n    if int.from_bytes(b[:2],'little')&0xff != 33:continue\n    n=2*int.from_bytes(b[8:12],'little');assert n==len(r.primary_bytes)\n    assert m.metadata.dimension==3 and b[0x85]==1 and b[0x87]==2\n    # The same 48-byte point-frame pattern is documented for the note subtype;\n    # its 3D type-1 interpretation remains empirical. Freeze exact bytes only.\n    spans=[(0x78,0x80),(0x110,0x130),(0x130,0x148),(0x160,0x178)]\n    marks=[];i=0\n    while True:\n     i=b.find(bytes.fromhex('fffe0100'),i,n)\n     if i<0:break\n     start=i+4;end=b.find(b'\\0',start,min(n,start+256))\n     if end>=0 and end>start and all(32<=v<127 for v in b[start:end]):marks.append({'marker_offset_bytes':i,'literal_offset_bytes':start,'literal_end_exclusive_bytes':end,'literal_hex':b[start:end].hex(),'literal_ascii':b[start:end].decode('ascii')})\n     i=start\n    key=f'{m.metadata.storage_path}:{r.index}'\n    rows[key]={'record_sha256':hashlib.sha256(b).hexdigest(),'model_name':m.metadata.name,'primary_bytes':n,'span_hex':[b[a:c].hex() for a,c in spans],'factor_at_0x78':struct.unpack('<d',b[0x78:0x80])[0],'four_values_at_0x110':list(struct.unpack('<4d',b[0x110:0x130])),'triples_at_0x130_0x160':[list(struct.unpack('<3d',b[a:c])) for a,c in spans[2:]],'marker_observations':marks}\n assert len(rows)==(20 if name=='bas1' else 0),len(rows)\n src={'file':p.name,'sha256':digest,'bytes':p.stat().st_size,'source_url':'https://connect.ncdot.gov/resources/Structures/Structure%20Specs/'+p.name,'publisher':'North Carolina DOT','source_family':'NCDOT Structures standard drawings','companion_pdf_sha256':pdf_digest,'source_dimension_records':rows,'model_count':len(d.models),'graphical_count':sum(len(m.elements) for m in d.models),'scope':'Exact raw original type33 record byte spans, empirical 3D subtype1 two-point layout; not a display, override, rotation, quantity, or engineering-value oracle. Companion PDF revision not assumed identical.'}\n sources.append(src)\n print(name,len(rows),sum(len(x['marker_observations']) for x in rows.values()))\n # only bas1 mounted, eb comparison is negative native record enumeration\n if name=='bas1':\n  f=p.with_suffix('.dgn.oracle.json');f.write_text(json.dumps(src,indent=2)+'\\n')\n  batch={'schema':'serapeum.qualification.batch/v1','purpose':'development','frozen_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inputs':[dict(file=p.name,sha256=digest,bytes=p.stat().st_size,source_url=src['source_url'],publisher=src['publisher'],source_family=src['source_family'],producer_version='MicroStation V8 CFB 3D cells',language='English',complexity='Official multi-model engineering cell library with native type33 dimensions',class_id='A12',slot=1,oracle_file=f.name,oracle_sha256=sha(f),oracle_scope=src['scope'])]}\n  (root/'dev-batch.json').write_text(json.dumps(batch,indent=2)+'\\n')\n(root/'dimension-expected.json').write_text(json.dumps(sources,indent=2)+'\\n')\n",
+          "oracle_script_sha256": "2991a73db0e720b2ee58def3eed2f8d02005dd76394ff800d897826c1b02f007",
+          "scoring_script": "import json,pathlib,sqlite3,hashlib\nroot=pathlib.Path('/tmp/ev280');work=root/'mounted';source=json.load(open(root/'dimension-expected.json'))[0]\nop=json.load(open(work/'operation-results.json'))[0]\nassert op['expected_sha256']==source['sha256'] and op['archive_exact'] and op['independent_restore_exact']\nproject=next(p for p in work.glob('project_'+source['sha256'][:12]+'_*') if not p.name.endswith('__original'))\nc=sqlite3.connect(next(project.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True)\nassert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\nassert c.execute('select count(*) from facts').fetchone()[0]==0\nexpected=source['source_dimension_records'];seen={};count=0\nfor key,kind,value,digest in c.execute('select native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records'):\n count+=1\n assert digest==source['sha256']\n r=json.loads(value);q=r.get('dimension_source_observation')\n if not q:continue\n e=expected[key];a=q['linear_3d_source_observation'];b=bytes.fromhex(r['raw']['raw_bytes']['data'])\n assert hashlib.sha256(b).hexdigest()==e['record_sha256']\n assert a['status']=='LINEAR_3D_RAW_FRAME_REVIEW_ONLY' and not a['can_govern_measurement']\n assert a['display_value_status']=='NOT_DECODED_REVIEW_ONLY' and a['frame_interpretation_status']=='UNQUALIFIED'\n assert a['raw_factor']==e['factor_at_0x78'] and a['raw_frame_values']==e['four_values_at_0x110'] and a['raw_point_triples']==e['triples_at_0x130_0x160']\n assert [x['hex'] for x in a['source_byte_spans']]==e['span_hex']\n assert all(b[x['start']:x['end_exclusive']].hex()==x['hex'] for x in a['source_byte_spans'])\n assert [{k:v for k,v in m.items() if k!='status'} for m in q['escaped_marker_observations']]==e['marker_observations']\n assert 'scaled_projected_master_candidate' not in a and 'points_master' not in a\n seen[key]=True\nassert set(seen)==set(expected)\nmeta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])['native_ezdgn']\nassert meta['dimension_source_count']==len(expected) and meta['dimension_linear_3d_raw_frame_count']==len(expected)\nres={'source':source['file'],'operation':op,'raw_records':count,'raw_frames_expected':len(expected),'raw_frames_exact':len(seen),'exact_point_triples':2*len(seen),'exact_markers':sum(len(e['marker_observations']) for e in expected.values()),'facts_created':0,'display_dimension_values_qualified':0,'scope':source['scope'],'source_oracle_sha256':hashlib.sha256((root/'dimension-expected.json').read_bytes()).hexdigest()}\n(root/'result.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint({k:v for k,v in res.items() if k!='operation'})\n",
+          "scoring_script_sha256": "8d39056d3de91fe3970211f8ac1c87cc45956338ce386316015d65dce78404e8"
         }
       }
     }

@@ -114,6 +114,41 @@ def _linear_dimension_source_observation(entity, metadata):
             "warning":"Empirical type-1 geometry/scale candidate; text override, working units, style and printed rounding may differ. Never treat as authored dimension."}
 
 
+def _linear_3d_dimension_source_observation(entity, metadata):
+    """Exact byte-span observations for a bounded empirical V8 type-1 layout.
+
+    Native 3D NCDOT source records exhibit the same two 48-byte point frames
+    observed in 2D, but not the verified 2D axis matrix. Retain their raw
+    triples and frame bytes only; neither the points' roles nor 3D rotation,
+    units of the factor, displayed dimension or override semantics are proven.
+    """
+    hold={"status":"LINEAR_3D_LAYOUT_UNQUALIFIED_REVIEW_ONLY","can_govern_measurement":False}
+    raw=entity.raw
+    b=raw.primary_bytes
+    if raw.element_type!=33 or metadata.dimension!=3 or len(b)<0x178 or b[0x85]!=1 or b[0x87]!=2:return hold
+    if len(raw.raw_bytes)<12:return hold
+    attr=struct.unpack_from("<I",raw.raw_bytes,8)[0]*2
+    if attr!=len(b) or attr>len(raw.raw_bytes):return hold
+    factor=struct.unpack_from("<d",b,0x78)[0]
+    frame=struct.unpack_from("<4d",b,0x110)
+    offsets=[0x130,0x160]
+    points=[struct.unpack_from("<3d",b,i) for i in offsets]
+    lo,hi=entity.common.range_uor
+    if not (math.isfinite(factor) and 0<factor<=1e9 and all(math.isfinite(v) for v in frame)
+            and math.isclose(sum(v*v for v in frame),1,abs_tol=1e-8)
+            and all(math.isfinite(v) and lo[j]-2<=v<=hi[j]+2 for point in points for j,v in enumerate(point))
+            and points[0]!=points[1]):return hold
+    spans=[(0x78,0x80),(0x110,0x130),(0x130,0x148),(0x160,0x178)]
+    return {"status":"LINEAR_3D_RAW_FRAME_REVIEW_ONLY","can_govern_measurement":False,
+            "display_value_status":"NOT_DECODED_REVIEW_ONLY","point_roles_status":"UNQUALIFIED",
+            "frame_interpretation_status":"UNQUALIFIED","factor_interpretation_status":"UNQUALIFIED",
+            "source_byte_spans":[{"start":i,"end_exclusive":j,"hex":b[i:j].hex()} for i,j in spans],
+            "raw_factor":factor,"raw_frame_values":frame,"raw_point_triples":points,
+            "model_master_unit":metadata.master_unit,"model_scale":metadata.scale,
+            "model_origin_uor":metadata.global_origin_uor,
+            "warning":"Exact raw 3D subtype-1 candidate fields only. No projected, displayed or engineering dimension is established."}
+
+
 def _angular_dimension_source_observation(entity, metadata):
     """Native type-5 2D angular geometry; empirical, not displayed text.
 
@@ -174,7 +209,10 @@ def _dimension_source_observation(entity, metadata):
     if len(b)<=0x87:return out
     out["dimension_subtype_byte"]=b[0x85]
     if b[0x85]==1:
-        out["linear_geometry_observation"]=_linear_dimension_source_observation(entity,metadata)
+        if metadata.dimension==3:
+            out["linear_3d_source_observation"]=_linear_3d_dimension_source_observation(entity,metadata)
+        else:
+            out["linear_geometry_observation"]=_linear_dimension_source_observation(entity,metadata)
         return out
     if b[0x85]==5:
         out["angular_geometry_observation"]=_angular_dimension_source_observation(entity,metadata)
@@ -645,7 +683,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                            "structural_type_counts":dict(Counter(q.data.kind for _,_,q in inventory["structural"])),
                            "documented_unknown_families":{str(k):v for k,v in _DOCUMENTED_V8_FAMILY.items() if str(k) in result["unknown_type_counts"]},
                            "dimension_source_count":len(dims),"dimension_marker_observation_count":sum(len(x["escaped_marker_observations"]) for x in dims),
-                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"dimension_linear_candidate_count":sum(d.get("linear_geometry_observation",{}).get("status")=="LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"dimension_angular_candidate_count":sum(d.get("angular_geometry_observation",{}).get("status")=="ANGULAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
+                           "dimension_source_observations":dims,"legacy_glyph_mapping_hold_count":sum(t["glyph_mapping_status"]=="LEGACY_NON_ASCII_FONT_MAPPING_UNVERIFIED" for t in inventory["text_observations"]),"dimension_note_leader_count":sum(d.get("note_point_status")=="SOURCE_NOTE_POINTS_REVIEW_ONLY" for d in dims),"dimension_linear_candidate_count":sum(d.get("linear_geometry_observation",{}).get("status")=="LINEAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"dimension_linear_3d_raw_frame_count":sum(d.get("linear_3d_source_observation",{}).get("status")=="LINEAR_3D_RAW_FRAME_REVIEW_ONLY" for d in dims),"dimension_angular_candidate_count":sum(d.get("angular_geometry_observation",{}).get("status")=="ANGULAR_GEOMETRY_CANDIDATE_REVIEW_ONLY" for d in dims),"all_native_text_observations":inventory["text_observations"],
                            "raw_reference_attachment_record_count":sum(q.element_type==100 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_reference_override_record_count":sum(q.element_type==108 for _,_,q in inventory["controls"]+inventory["named"]),
                            "raw_inventory_scope":"PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY"})
