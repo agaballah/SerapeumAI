@@ -1,0 +1,8088 @@
+{
+  "scope": "Four distinct public source images; selected pre-existing label oracle only, no authority or full precision. Network access denied in Python during engine construction and calls. Local CPU only; no installed Windows or Arabic qualification.",
+  "rapidocr": "3.10.1",
+  "onnxruntime": "1.32.0",
+  "model_sha256": {
+    "PP-OCRv6_det_small.onnx": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+    "PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "ch_ppocr_mobile_v2.0_cls_mobile.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "results": [
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "word_correct": 7,
+      "line_correct": 7,
+      "expected": 8,
+      "seconds": 2.911,
+      "word_anchors": [
+        {
+          "key": "plot_title",
+          "expected": "Normal Probability Plot",
+          "observed": "Normal Probability Plot",
+          "match": true
+        },
+        {
+          "key": "legend_standard",
+          "expected": "Standard",
+          "observed": "Standard",
+          "match": true
+        },
+        {
+          "key": "legend_symmetry",
+          "expected": "symmetry",
+          "observed": "symmetry",
+          "match": true
+        },
+        {
+          "key": "legend_error",
+          "expected": "10% error",
+          "observed": "10% error",
+          "match": true
+        },
+        {
+          "key": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "observed": "R2=0.802",
+          "match": true
+        },
+        {
+          "key": "right_y",
+          "expected": "Frequency",
+          "observed": "Frequency",
+          "match": true
+        },
+        {
+          "key": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "observed": "q Simulated [W m\u2212{2]",
+          "match": false
+        },
+        {
+          "key": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "observed": "measured - simulated difference [ % ]",
+          "match": true
+        }
+      ],
+      "line_anchors": [
+        {
+          "key": "plot_title",
+          "expected": "Normal Probability Plot",
+          "observed": "Normal Probability Plot",
+          "match": true
+        },
+        {
+          "key": "legend_standard",
+          "expected": "Standard",
+          "observed": "Standard",
+          "match": true
+        },
+        {
+          "key": "legend_symmetry",
+          "expected": "symmetry",
+          "observed": "symmetry",
+          "match": true
+        },
+        {
+          "key": "legend_error",
+          "expected": "10% error",
+          "observed": "10% error",
+          "match": true
+        },
+        {
+          "key": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "observed": "R2=0.802",
+          "match": true
+        },
+        {
+          "key": "right_y",
+          "expected": "Frequency",
+          "observed": "Frequency",
+          "match": true
+        },
+        {
+          "key": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "observed": "q Simulated [W m\u2212{2]",
+          "match": false
+        },
+        {
+          "key": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "observed": "measured - simulated difference [ % ]",
+          "match": true
+        }
+      ],
+      "words": [
+        {
+          "text": "Normal",
+          "bbox_px": [
+            568.0,
+            0.0,
+            603.0,
+            12.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "Probability",
+          "bbox_px": [
+            606.0,
+            0.0,
+            656.0,
+            12.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "Plot",
+          "bbox_px": [
+            661.0,
+            0.0,
+            678.0,
+            12.0
+          ],
+          "score": 0.99983
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            20.0,
+            27.0,
+            37.0,
+            44.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.99",
+          "bbox_px": [
+            425.0,
+            27.0,
+            447.0,
+            44.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.98",
+          "bbox_px": [
+            424.0,
+            41.0,
+            449.0,
+            57.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "70",
+          "bbox_px": [
+            23.0,
+            62.0,
+            34.0,
+            79.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "0.95",
+          "bbox_px": [
+            425.0,
+            60.0,
+            449.0,
+            78.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.90",
+          "bbox_px": [
+            424.0,
+            79.0,
+            449.0,
+            95.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "q",
+          "bbox_px": [
+            -1.0,
+            200.0,
+            18.0,
+            207.0
+          ],
+          "score": 0.99417
+        },
+        {
+          "text": "Measured",
+          "bbox_px": [
+            -1.0,
+            138.0,
+            18.0,
+            194.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "[W",
+          "bbox_px": [
+            -1.0,
+            123.0,
+            18.0,
+            136.0
+          ],
+          "score": 0.98375
+        },
+        {
+          "text": "m",
+          "bbox_px": [
+            -1.0,
+            108.0,
+            18.0,
+            114.0
+          ],
+          "score": 0.99712
+        },
+        {
+          "text": "60",
+          "bbox_px": [
+            22.0,
+            96.0,
+            35.0,
+            115.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            287.0,
+            115.0,
+            304.0,
+            133.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "Frequency",
+          "bbox_px": [
+            402.0,
+            117.0,
+            422.0,
+            179.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "0.75",
+          "bbox_px": [
+            425.0,
+            109.0,
+            449.0,
+            124.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            21.0,
+            133.0,
+            37.0,
+            149.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            232.0,
+            141.0,
+            242.0,
+            153.0
+          ],
+          "score": 0.70291
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            260.0,
+            146.0,
+            273.0,
+            162.0
+          ],
+          "score": 0.77617
+        },
+        {
+          "text": "00",
+          "bbox_px": [
+            280.0,
+            128.0,
+            298.0,
+            146.0
+          ],
+          "score": 0.58474
+        },
+        {
+          "text": "0.50",
+          "bbox_px": [
+            423.0,
+            141.0,
+            450.0,
+            158.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "\u2461",
+          "bbox_px": [
+            237.0,
+            156.0,
+            249.0,
+            170.0
+          ],
+          "score": 0.6083
+        },
+        {
+          "text": "40",
+          "bbox_px": [
+            21.0,
+            168.0,
+            37.0,
+            184.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "0.25",
+          "bbox_px": [
+            423.0,
+            174.0,
+            450.0,
+            191.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            23.0,
+            201.0,
+            35.0,
+            219.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "Po",
+          "bbox_px": [
+            172.0,
+            184.0,
+            185.0,
+            200.0
+          ],
+          "score": 0.555
+        },
+        {
+          "text": "R2=0.802",
+          "bbox_px": [
+            270.0,
+            201.0,
+            322.0,
+            219.0
+          ],
+          "score": 0.96541
+        },
+        {
+          "text": "0.10",
+          "bbox_px": [
+            424.0,
+            204.0,
+            449.0,
+            220.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            533.0,
+            181.0,
+            559.0,
+            207.0
+          ],
+          "score": 0.70293
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            21.0,
+            238.0,
+            37.0,
+            254.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "O",
+          "bbox_px": [
+            289.0,
+            229.0,
+            300.0,
+            240.0
+          ],
+          "score": 0.75145
+        },
+        {
+          "text": "Standard",
+          "bbox_px": [
+            313.0,
+            226.0,
+            365.0,
+            242.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "symmetry",
+          "bbox_px": [
+            313.0,
+            243.0,
+            372.0,
+            261.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0.05",
+          "bbox_px": [
+            424.0,
+            221.0,
+            449.0,
+            237.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.02",
+          "bbox_px": [
+            424.0,
+            241.0,
+            449.0,
+            257.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "O",
+          "bbox_px": [
+            472.0,
+            243.0,
+            484.0,
+            254.0
+          ],
+          "score": 0.59337
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            480.0,
+            223.0,
+            494.0,
+            244.0
+          ],
+          "score": 0.85058
+        },
+        {
+          "text": "10%",
+          "bbox_px": [
+            313.0,
+            258.0,
+            336.0,
+            274.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "error",
+          "bbox_px": [
+            342.0,
+            258.0,
+            371.0,
+            274.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "0.01",
+          "bbox_px": [
+            423.0,
+            255.0,
+            450.0,
+            270.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0,",
+          "bbox_px": [
+            466.0,
+            261.0,
+            477.0,
+            278.0
+          ],
+          "score": 0.51216
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            21.0,
+            273.0,
+            37.0,
+            289.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            33.0,
+            283.0,
+            44.0,
+            299.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            76.0,
+            283.0,
+            92.0,
+            299.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            125.0,
+            283.0,
+            136.0,
+            299.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "40",
+          "bbox_px": [
+            171.0,
+            283.0,
+            182.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            213.0,
+            283.0,
+            229.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "60",
+          "bbox_px": [
+            258.0,
+            283.0,
+            274.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "70",
+          "bbox_px": [
+            304.0,
+            283.0,
+            320.0,
+            299.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            349.0,
+            283.0,
+            365.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "-40",
+          "bbox_px": [
+            437.0,
+            281.0,
+            461.0,
+            299.0
+          ],
+          "score": 0.99977
+        },
+        {
+          "text": "-30",
+          "bbox_px": [
+            505.0,
+            283.0,
+            529.0,
+            299.0
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "-20",
+          "bbox_px": [
+            575.0,
+            283.0,
+            595.0,
+            299.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "-10",
+          "bbox_px": [
+            643.0,
+            283.0,
+            663.0,
+            299.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            719.0,
+            284.0,
+            731.0,
+            298.0
+          ],
+          "score": 0.99888
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            787.0,
+            283.0,
+            798.0,
+            299.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "q",
+          "bbox_px": [
+            152.0,
+            298.0,
+            159.0,
+            316.0
+          ],
+          "score": 0.75785
+        },
+        {
+          "text": "Simulated",
+          "bbox_px": [
+            164.0,
+            298.0,
+            220.0,
+            317.0
+          ],
+          "score": 0.99957
+        },
+        {
+          "text": "[W",
+          "bbox_px": [
+            224.0,
+            298.0,
+            236.0,
+            317.0
+          ],
+          "score": 0.99794
+        },
+        {
+          "text": "m\u2212{2]",
+          "bbox_px": [
+            245.0,
+            298.0,
+            271.0,
+            317.0
+          ],
+          "score": 0.73397
+        },
+        {
+          "text": "measured",
+          "bbox_px": [
+            514.0,
+            297.0,
+            572.0,
+            314.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "-",
+          "bbox_px": [
+            577.0,
+            297.0,
+            583.0,
+            314.0
+          ],
+          "score": 0.4868
+        },
+        {
+          "text": "simulated",
+          "bbox_px": [
+            586.0,
+            297.0,
+            640.0,
+            314.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "difference",
+          "bbox_px": [
+            645.0,
+            297.0,
+            703.0,
+            314.0
+          ],
+          "score": 0.9711
+        },
+        {
+          "text": "[",
+          "bbox_px": [
+            705.0,
+            297.0,
+            711.0,
+            314.0
+          ],
+          "score": 0.999
+        },
+        {
+          "text": "%",
+          "bbox_px": [
+            714.0,
+            297.0,
+            720.0,
+            314.0
+          ],
+          "score": 0.99947
+        },
+        {
+          "text": "]",
+          "bbox_px": [
+            728.0,
+            297.0,
+            733.0,
+            314.0
+          ],
+          "score": 0.99897
+        }
+      ],
+      "lines": [
+        {
+          "text": "Normal Probability Plot",
+          "bbox_px": [
+            566.0,
+            0.0,
+            679.0,
+            12.0
+          ],
+          "score": 0.99949
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            18.0,
+            27.0,
+            38.0,
+            44.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.99",
+          "bbox_px": [
+            421.0,
+            27.0,
+            451.0,
+            44.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.98",
+          "bbox_px": [
+            421.0,
+            41.0,
+            451.0,
+            57.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "70",
+          "bbox_px": [
+            19.0,
+            62.0,
+            38.0,
+            79.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "0.95",
+          "bbox_px": [
+            421.0,
+            60.0,
+            451.0,
+            78.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.90",
+          "bbox_px": [
+            421.0,
+            79.0,
+            451.0,
+            95.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "q Measured [W m",
+          "bbox_px": [
+            0.0,
+            99.0,
+            19.0,
+            212.0
+          ],
+          "score": 0.99624
+        },
+        {
+          "text": "60",
+          "bbox_px": [
+            18.0,
+            96.0,
+            38.0,
+            115.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            287.0,
+            115.0,
+            305.0,
+            134.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "Frequency",
+          "bbox_px": [
+            402.0,
+            114.0,
+            423.0,
+            183.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "0.75",
+          "bbox_px": [
+            420.0,
+            109.0,
+            451.0,
+            124.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            19.0,
+            133.0,
+            38.0,
+            149.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            232.0,
+            141.0,
+            243.0,
+            153.0
+          ],
+          "score": 0.70291
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            260.0,
+            146.0,
+            273.0,
+            162.0
+          ],
+          "score": 0.77617
+        },
+        {
+          "text": "00",
+          "bbox_px": [
+            264.0,
+            128.0,
+            302.0,
+            149.0
+          ],
+          "score": 0.58474
+        },
+        {
+          "text": "0.50",
+          "bbox_px": [
+            420.0,
+            141.0,
+            451.0,
+            158.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "\u2461",
+          "bbox_px": [
+            236.0,
+            156.0,
+            249.0,
+            170.0
+          ],
+          "score": 0.6083
+        },
+        {
+          "text": "40",
+          "bbox_px": [
+            19.0,
+            168.0,
+            38.0,
+            184.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "0.25",
+          "bbox_px": [
+            420.0,
+            174.0,
+            451.0,
+            191.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            17.0,
+            201.0,
+            39.0,
+            220.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "Po",
+          "bbox_px": [
+            170.0,
+            183.0,
+            189.0,
+            202.0
+          ],
+          "score": 0.555
+        },
+        {
+          "text": "R2=0.802",
+          "bbox_px": [
+            269.0,
+            201.0,
+            325.0,
+            220.0
+          ],
+          "score": 0.96541
+        },
+        {
+          "text": "0.10",
+          "bbox_px": [
+            421.0,
+            204.0,
+            451.0,
+            220.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            526.0,
+            182.0,
+            559.0,
+            212.0
+          ],
+          "score": 0.70293
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            19.0,
+            238.0,
+            38.0,
+            254.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "O",
+          "bbox_px": [
+            289.0,
+            229.0,
+            300.0,
+            240.0
+          ],
+          "score": 0.75145
+        },
+        {
+          "text": "Standard",
+          "bbox_px": [
+            310.0,
+            226.0,
+            368.0,
+            242.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "symmetry",
+          "bbox_px": [
+            310.0,
+            243.0,
+            372.0,
+            261.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0.05",
+          "bbox_px": [
+            421.0,
+            221.0,
+            451.0,
+            237.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "0.02",
+          "bbox_px": [
+            421.0,
+            241.0,
+            451.0,
+            257.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "O",
+          "bbox_px": [
+            472.0,
+            243.0,
+            484.0,
+            254.0
+          ],
+          "score": 0.59337
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            479.0,
+            223.0,
+            494.0,
+            244.0
+          ],
+          "score": 0.85058
+        },
+        {
+          "text": "10% error",
+          "bbox_px": [
+            310.0,
+            258.0,
+            373.0,
+            274.0
+          ],
+          "score": 0.99713
+        },
+        {
+          "text": "0.01",
+          "bbox_px": [
+            421.0,
+            255.0,
+            450.0,
+            270.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "0,",
+          "bbox_px": [
+            462.0,
+            261.0,
+            479.0,
+            278.0
+          ],
+          "score": 0.51216
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            19.0,
+            273.0,
+            39.0,
+            289.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            30.0,
+            283.0,
+            49.0,
+            299.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            74.0,
+            283.0,
+            94.0,
+            299.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            119.0,
+            283.0,
+            139.0,
+            299.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "40",
+          "bbox_px": [
+            165.0,
+            283.0,
+            185.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            211.0,
+            283.0,
+            230.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "60",
+          "bbox_px": [
+            256.0,
+            283.0,
+            276.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "70",
+          "bbox_px": [
+            302.0,
+            283.0,
+            322.0,
+            299.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            347.0,
+            283.0,
+            367.0,
+            299.0
+          ],
+          "score": 1.0
+        },
+        {
+          "text": "-40",
+          "bbox_px": [
+            434.0,
+            281.0,
+            463.0,
+            300.0
+          ],
+          "score": 0.99977
+        },
+        {
+          "text": "-30",
+          "bbox_px": [
+            503.0,
+            283.0,
+            530.0,
+            299.0
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "-20",
+          "bbox_px": [
+            572.0,
+            283.0,
+            598.0,
+            299.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "-10",
+          "bbox_px": [
+            640.0,
+            283.0,
+            667.0,
+            299.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            718.0,
+            284.0,
+            731.0,
+            298.0
+          ],
+          "score": 0.99888
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            784.0,
+            283.0,
+            799.0,
+            299.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "q Simulated [W m\u2212{2]",
+          "bbox_px": [
+            146.0,
+            298.0,
+            271.0,
+            316.0
+          ],
+          "score": 0.91349
+        },
+        {
+          "text": "measured - simulated difference [ % ]",
+          "bbox_px": [
+            511.0,
+            297.0,
+            733.0,
+            314.0
+          ],
+          "score": 0.95085
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "word_correct": 28,
+      "line_correct": 28,
+      "expected": 28,
+      "seconds": 2.115,
+      "word_anchors": [
+        {
+          "key": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "key": "legend_eplus",
+          "expected": "E+",
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "key": "legend_openbse",
+          "expected": "OpenBSE",
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "key": "axis",
+          "expected": "Energy [kWh]",
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "key": "140000",
+          "expected": "140000",
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "key": "120000",
+          "expected": "120000",
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "key": "100000",
+          "expected": "100000",
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "key": "80000",
+          "expected": "80000",
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "key": "60000",
+          "expected": "60000",
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "key": "40000",
+          "expected": "40000",
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "key": "20000",
+          "expected": "20000",
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "key": "0",
+          "expected": "0",
+          "observed": "0",
+          "match": true
+        },
+        {
+          "key": "+200.5%",
+          "expected": "+200.5%",
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "key": "+15.2%",
+          "expected": "+15.2%",
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "key": "-0.3%",
+          "expected": "-0.3%",
+          "observed": "-0.3%",
+          "match": true
+        },
+        {
+          "key": "-0.6%",
+          "expected": "-0.6%",
+          "observed": "-0.6%",
+          "match": true
+        },
+        {
+          "key": "-1.0%",
+          "expected": "-1.0%",
+          "observed": "-1.0%",
+          "match": true
+        },
+        {
+          "key": "+12.6%",
+          "expected": "+12.6%",
+          "observed": "+12.6%",
+          "match": true
+        },
+        {
+          "key": "+46.2%",
+          "expected": "+46.2%",
+          "observed": "+46.2%",
+          "match": true
+        },
+        {
+          "key": "+198.5%",
+          "expected": "+198.5%",
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "key": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "observed": "Heating (Gas)",
+          "match": true
+        },
+        {
+          "key": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "observed": "Cooling (Elec)",
+          "match": true
+        },
+        {
+          "key": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "observed": "Int. Lighting",
+          "match": true
+        },
+        {
+          "key": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "observed": "Ext. Lighting",
+          "match": true
+        },
+        {
+          "key": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "observed": "Int. Equipment",
+          "match": true
+        },
+        {
+          "key": "Fans",
+          "expected": "Fans",
+          "observed": "Fans",
+          "match": true
+        },
+        {
+          "key": "Pumps",
+          "expected": "Pumps",
+          "observed": "pumps",
+          "match": true
+        },
+        {
+          "key": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "observed": "DHW (Gas)",
+          "match": true
+        }
+      ],
+      "line_anchors": [
+        {
+          "key": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "key": "legend_eplus",
+          "expected": "E+",
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "key": "legend_openbse",
+          "expected": "OpenBSE",
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "key": "axis",
+          "expected": "Energy [kWh]",
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "key": "140000",
+          "expected": "140000",
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "key": "120000",
+          "expected": "120000",
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "key": "100000",
+          "expected": "100000",
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "key": "80000",
+          "expected": "80000",
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "key": "60000",
+          "expected": "60000",
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "key": "40000",
+          "expected": "40000",
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "key": "20000",
+          "expected": "20000",
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "key": "0",
+          "expected": "0",
+          "observed": "0",
+          "match": true
+        },
+        {
+          "key": "+200.5%",
+          "expected": "+200.5%",
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "key": "+15.2%",
+          "expected": "+15.2%",
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "key": "-0.3%",
+          "expected": "-0.3%",
+          "observed": "-0.3%",
+          "match": true
+        },
+        {
+          "key": "-0.6%",
+          "expected": "-0.6%",
+          "observed": "-0.6%",
+          "match": true
+        },
+        {
+          "key": "-1.0%",
+          "expected": "-1.0%",
+          "observed": "-1.0%",
+          "match": true
+        },
+        {
+          "key": "+12.6%",
+          "expected": "+12.6%",
+          "observed": "+12.6%",
+          "match": true
+        },
+        {
+          "key": "+46.2%",
+          "expected": "+46.2%",
+          "observed": "+46.2%",
+          "match": true
+        },
+        {
+          "key": "+198.5%",
+          "expected": "+198.5%",
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "key": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "observed": "Heating (Gas)",
+          "match": true
+        },
+        {
+          "key": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "observed": "Cooling (Elec)",
+          "match": true
+        },
+        {
+          "key": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "observed": "Int. Lighting",
+          "match": true
+        },
+        {
+          "key": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "observed": "Ext. Lighting",
+          "match": true
+        },
+        {
+          "key": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "observed": "Int. Equipment",
+          "match": true
+        },
+        {
+          "key": "Fans",
+          "expected": "Fans",
+          "observed": "Fans",
+          "match": true
+        },
+        {
+          "key": "Pumps",
+          "expected": "Pumps",
+          "observed": "pumps",
+          "match": true
+        },
+        {
+          "key": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "observed": "DHW (Gas)",
+          "match": true
+        }
+      ],
+      "words": [
+        {
+          "text": "Annual",
+          "bbox_px": [
+            486.0,
+            13.0,
+            579.0,
+            49.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "End-Use",
+          "bbox_px": [
+            583.0,
+            13.0,
+            687.0,
+            49.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "Comparison:",
+          "bbox_px": [
+            697.0,
+            13.0,
+            856.0,
+            49.0
+          ],
+          "score": 0.99346
+        },
+        {
+          "text": "E+",
+          "bbox_px": [
+            866.0,
+            13.0,
+            892.0,
+            49.0
+          ],
+          "score": 0.99947
+        },
+        {
+          "text": "vs",
+          "bbox_px": [
+            908.0,
+            13.0,
+            934.0,
+            49.0
+          ],
+          "score": 0.99956
+        },
+        {
+          "text": "OpenBSE",
+          "bbox_px": [
+            944.0,
+            13.0,
+            1054.0,
+            49.0
+          ],
+          "score": 0.99967
+        },
+        {
+          "text": "(Mid-Rise",
+          "bbox_px": [
+            1064.0,
+            13.0,
+            1181.0,
+            49.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "Apartment,",
+          "bbox_px": [
+            1191.0,
+            13.0,
+            1337.0,
+            49.0
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "Denver)",
+          "bbox_px": [
+            1341.0,
+            13.0,
+            1442.0,
+            50.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "E+",
+          "bbox_px": [
+            219.0,
+            62.0,
+            254.0,
+            98.0
+          ],
+          "score": 0.99666
+        },
+        {
+          "text": "OpenBSE",
+          "bbox_px": [
+            221.0,
+            89.0,
+            319.0,
+            129.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "140000",
+          "bbox_px": [
+            54.0,
+            108.0,
+            133.0,
+            141.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "+198.5%",
+          "bbox_px": [
+            1589.0,
+            106.0,
+            1677.0,
+            136.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "-1.0%",
+          "bbox_px": [
+            1028.0,
+            140.0,
+            1080.0,
+            168.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "120000",
+          "bbox_px": [
+            53.0,
+            200.0,
+            136.0,
+            232.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100000",
+          "bbox_px": [
+            53.0,
+            290.0,
+            137.0,
+            325.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "Energy",
+          "bbox_px": [
+            17.0,
+            408.0,
+            47.0,
+            481.0
+          ],
+          "score": 0.99974
+        },
+        {
+          "text": "[kWh]",
+          "bbox_px": [
+            17.0,
+            335.0,
+            47.0,
+            401.0
+          ],
+          "score": 0.99948
+        },
+        {
+          "text": "+200.5%",
+          "bbox_px": [
+            247.0,
+            339.0,
+            332.0,
+            372.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "+12.6%",
+          "bbox_px": [
+            1216.0,
+            348.0,
+            1289.0,
+            376.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "80000",
+          "bbox_px": [
+            66.0,
+            382.0,
+            131.0,
+            417.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "60000",
+          "bbox_px": [
+            66.0,
+            473.0,
+            133.0,
+            509.0
+          ],
+          "score": 0.99849
+        },
+        {
+          "text": "+15.2%",
+          "bbox_px": [
+            446.0,
+            548.0,
+            515.0,
+            577.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "40000",
+          "bbox_px": [
+            64.0,
+            564.0,
+            138.0,
+            603.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "-0.3%",
+          "bbox_px": [
+            645.0,
+            576.0,
+            697.0,
+            601.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "-0.6%",
+          "bbox_px": [
+            837.0,
+            632.0,
+            892.0,
+            661.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "20000",
+          "bbox_px": [
+            66.0,
+            657.0,
+            133.0,
+            693.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "+46.2%",
+          "bbox_px": [
+            1407.0,
+            741.0,
+            1478.0,
+            768.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            116.0,
+            754.0,
+            134.0,
+            780.0
+          ],
+          "score": 0.99984
+        },
+        {
+          "text": "Fans",
+          "bbox_px": [
+            1200.0,
+            778.0,
+            1253.0,
+            824.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "pumps",
+          "bbox_px": [
+            1367.0,
+            777.0,
+            1448.0,
+            842.0
+          ],
+          "score": 0.64337
+        },
+        {
+          "text": "Heating",
+          "bbox_px": [
+            147.0,
+            804.0,
+            237.0,
+            876.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "(Gas)",
+          "bbox_px": [
+            224.0,
+            773.0,
+            293.0,
+            832.0
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "Cooling",
+          "bbox_px": [
+            342.0,
+            807.0,
+            426.0,
+            877.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "(Elec)",
+          "bbox_px": [
+            414.0,
+            772.0,
+            486.0,
+            834.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "Int.",
+          "bbox_px": [
+            549.0,
+            816.0,
+            600.0,
+            865.0
+          ],
+          "score": 0.99987
+        },
+        {
+          "text": "Lighting",
+          "bbox_px": [
+            585.0,
+            773.0,
+            678.0,
+            846.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "Ext.",
+          "bbox_px": [
+            738.0,
+            817.0,
+            790.0,
+            867.0
+          ],
+          "score": 0.99995
+        },
+        {
+          "text": "Lighting",
+          "bbox_px": [
+            780.0,
+            775.0,
+            867.0,
+            844.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "Int.",
+          "bbox_px": [
+            907.0,
+            833.0,
+            957.0,
+            880.0
+          ],
+          "score": 0.99924
+        },
+        {
+          "text": "Equipment",
+          "bbox_px": [
+            946.0,
+            772.0,
+            1063.0,
+            858.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "DHW",
+          "bbox_px": [
+            1521.0,
+            806.0,
+            1582.0,
+            861.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "(Gas)",
+          "bbox_px": [
+            1571.0,
+            771.0,
+            1643.0,
+            832.0
+          ],
+          "score": 0.99997
+        }
+      ],
+      "lines": [
+        {
+          "text": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "bbox_px": [
+            479.0,
+            13.0,
+            1442.0,
+            50.0
+          ],
+          "score": 0.99111
+        },
+        {
+          "text": "E+",
+          "bbox_px": [
+            215.0,
+            62.0,
+            261.0,
+            98.0
+          ],
+          "score": 0.99666
+        },
+        {
+          "text": "OpenBSE",
+          "bbox_px": [
+            213.0,
+            89.0,
+            326.0,
+            130.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "140000",
+          "bbox_px": [
+            47.0,
+            108.0,
+            139.0,
+            141.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "+198.5%",
+          "bbox_px": [
+            1585.0,
+            106.0,
+            1688.0,
+            137.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "-1.0%",
+          "bbox_px": [
+            1022.0,
+            140.0,
+            1094.0,
+            168.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "120000",
+          "bbox_px": [
+            47.0,
+            200.0,
+            140.0,
+            232.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100000",
+          "bbox_px": [
+            46.0,
+            290.0,
+            141.0,
+            325.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "Energy [kWh]",
+          "bbox_px": [
+            17.0,
+            335.0,
+            47.0,
+            487.0
+          ],
+          "score": 0.98418
+        },
+        {
+          "text": "+200.5%",
+          "bbox_px": [
+            235.0,
+            339.0,
+            341.0,
+            373.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "+12.6%",
+          "bbox_px": [
+            1206.0,
+            348.0,
+            1297.0,
+            376.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "80000",
+          "bbox_px": [
+            58.0,
+            382.0,
+            140.0,
+            417.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "60000",
+          "bbox_px": [
+            58.0,
+            473.0,
+            141.0,
+            509.0
+          ],
+          "score": 0.99849
+        },
+        {
+          "text": "+15.2%",
+          "bbox_px": [
+            435.0,
+            548.0,
+            526.0,
+            577.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "40000",
+          "bbox_px": [
+            56.0,
+            564.0,
+            142.0,
+            603.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "-0.3%",
+          "bbox_px": [
+            640.0,
+            576.0,
+            706.0,
+            601.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "-0.6%",
+          "bbox_px": [
+            831.0,
+            632.0,
+            901.0,
+            661.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "20000",
+          "bbox_px": [
+            58.0,
+            657.0,
+            141.0,
+            693.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "+46.2%",
+          "bbox_px": [
+            1398.0,
+            741.0,
+            1489.0,
+            768.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            116.0,
+            754.0,
+            138.0,
+            780.0
+          ],
+          "score": 0.99984
+        },
+        {
+          "text": "Fans",
+          "bbox_px": [
+            1190.0,
+            776.0,
+            1258.0,
+            829.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "pumps",
+          "bbox_px": [
+            1364.0,
+            776.0,
+            1452.0,
+            843.0
+          ],
+          "score": 0.64337
+        },
+        {
+          "text": "Heating (Gas)",
+          "bbox_px": [
+            141.0,
+            772.0,
+            296.0,
+            880.0
+          ],
+          "score": 0.99429
+        },
+        {
+          "text": "Cooling (Elec)",
+          "bbox_px": [
+            335.0,
+            771.0,
+            489.0,
+            882.0
+          ],
+          "score": 0.99755
+        },
+        {
+          "text": "Int. Lighting",
+          "bbox_px": [
+            542.0,
+            772.0,
+            681.0,
+            869.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "Ext. Lighting",
+          "bbox_px": [
+            731.0,
+            772.0,
+            874.0,
+            872.0
+          ],
+          "score": 0.99519
+        },
+        {
+          "text": "Int. Equipment",
+          "bbox_px": [
+            906.0,
+            772.0,
+            1065.0,
+            882.0
+          ],
+          "score": 0.96735
+        },
+        {
+          "text": "DHW (Gas)",
+          "bbox_px": [
+            1515.0,
+            770.0,
+            1645.0,
+            865.0
+          ],
+          "score": 0.99391
+        }
+      ]
+    },
+    {
+      "file": "00007v.jpg",
+      "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "word_correct": 9,
+      "line_correct": 9,
+      "expected": 10,
+      "seconds": 2.691,
+      "word_anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "",
+          "match": false
+        }
+      ],
+      "line_anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "",
+          "match": false
+        }
+      ],
+      "words": [
+        {
+          "text": "ELI",
+          "bbox_px": [
+            330.0,
+            17.0,
+            346.0,
+            38.0
+          ],
+          "score": 0.72959
+        },
+        {
+          "text": "125",
+          "bbox_px": [
+            180.0,
+            58.0,
+            194.0,
+            72.0
+          ],
+          "score": 0.76906
+        },
+        {
+          "text": "T0P",
+          "bbox_px": [
+            331.0,
+            65.0,
+            344.0,
+            78.0
+          ],
+          "score": 0.59881
+        },
+        {
+          "text": "CK",
+          "bbox_px": [
+            344.0,
+            65.0,
+            351.0,
+            78.0
+          ],
+          "score": 0.47801
+        },
+        {
+          "text": "HARDEDGE",
+          "bbox_px": [
+            353.0,
+            65.0,
+            383.0,
+            80.0
+          ],
+          "score": 0.75169
+        },
+        {
+          "text": "3-873",
+          "bbox_px": [
+            332.0,
+            75.0,
+            348.0,
+            84.0
+          ],
+          "score": 0.81171
+        },
+        {
+          "text": "3AWS",
+          "bbox_px": [
+            508.0,
+            94.0,
+            527.0,
+            106.0
+          ],
+          "score": 0.49962
+        },
+        {
+          "text": "ONIONMH",
+          "bbox_px": [
+            482.0,
+            94.0,
+            508.0,
+            106.0
+          ],
+          "score": 0.75485
+        },
+        {
+          "text": "SHELVES/DRAWERS",
+          "bbox_px": [
+            596.0,
+            94.0,
+            643.0,
+            106.0
+          ],
+          "score": 0.87573
+        },
+        {
+          "text": "STEREO",
+          "bbox_px": [
+            759.0,
+            106.0,
+            778.0,
+            118.0
+          ],
+          "score": 0.82567
+        },
+        {
+          "text": "CARNET",
+          "bbox_px": [
+            779.0,
+            106.0,
+            802.0,
+            118.0
+          ],
+          "score": 0.9477
+        },
+        {
+          "text": "ONASASNSO",
+          "bbox_px": [
+            979.0,
+            138.0,
+            992.0,
+            167.0
+          ],
+          "score": 0.50948
+        },
+        {
+          "text": "90L1-1",
+          "bbox_px": [
+            991.0,
+            144.0,
+            1004.0,
+            163.0
+          ],
+          "score": 0.5398
+        },
+        {
+          "text": "FLAN",
+          "bbox_px": [
+            176.0,
+            165.0,
+            197.0,
+            178.0
+          ],
+          "score": 0.998
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            380.0,
+            165.0,
+            405.0,
+            177.0
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            407.0,
+            165.0,
+            446.0,
+            177.0
+          ],
+          "score": 0.99927
+        },
+        {
+          "text": "(SOUTH",
+          "bbox_px": [
+            382.0,
+            174.0,
+            410.0,
+            187.0
+          ],
+          "score": 0.9961
+        },
+        {
+          "text": "SIMILAR)",
+          "bbox_px": [
+            412.0,
+            174.0,
+            442.0,
+            187.0
+          ],
+          "score": 0.99668
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            533.0,
+            164.0,
+            550.0,
+            177.0
+          ],
+          "score": 0.9992
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            552.0,
+            164.0,
+            589.0,
+            177.0
+          ],
+          "score": 0.99879
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            752.0,
+            165.0,
+            771.0,
+            177.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            772.0,
+            165.0,
+            809.0,
+            177.0
+          ],
+          "score": 0.99748
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            913.0,
+            163.0,
+            944.0,
+            179.0
+          ],
+          "score": 0.99348
+        },
+        {
+          "text": "WARDROBE",
+          "bbox_px": [
+            154.0,
+            192.0,
+            211.0,
+            205.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "PLAN",
+          "bbox_px": [
+            211.0,
+            192.0,
+            238.0,
+            205.0
+          ],
+          "score": 0.99995
+        },
+        {
+          "text": "WARDROBE",
+          "bbox_px": [
+            756.0,
+            191.0,
+            813.0,
+            206.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "DETAILS",
+          "bbox_px": [
+            814.0,
+            191.0,
+            850.0,
+            206.0
+          ],
+          "score": 0.99951
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            885.0,
+            195.0,
+            891.0,
+            205.0
+          ],
+          "score": 0.98226
+        },
+        {
+          "text": "130",
+          "bbox_px": [
+            908.0,
+            195.0,
+            918.0,
+            205.0
+          ],
+          "score": 0.88411
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            954.0,
+            195.0,
+            962.0,
+            207.0
+          ],
+          "score": 0.9525
+        },
+        {
+          "text": "SCALEINPEST",
+          "bbox_px": [
+            64.0,
+            208.0,
+            98.0,
+            220.0
+          ],
+          "score": 0.91454
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            101.0,
+            208.0,
+            118.0,
+            220.0
+          ],
+          "score": 0.9463
+        },
+        {
+          "text": "1/2=1-0",
+          "bbox_px": [
+            119.0,
+            208.0,
+            140.0,
+            220.0
+          ],
+          "score": 0.85236
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            864.0,
+            208.0,
+            879.0,
+            220.0
+          ],
+          "score": 0.99212
+        },
+        {
+          "text": "N",
+          "bbox_px": [
+            882.0,
+            208.0,
+            885.0,
+            220.0
+          ],
+          "score": 0.88262
+        },
+        {
+          "text": "CENIMETERS",
+          "bbox_px": [
+            888.0,
+            208.0,
+            919.0,
+            220.0
+          ],
+          "score": 0.94335
+        },
+        {
+          "text": "SCALE:124",
+          "bbox_px": [
+            934.0,
+            207.0,
+            964.0,
+            220.0
+          ],
+          "score": 0.97267
+        },
+        {
+          "text": "TRAVERTNE",
+          "bbox_px": [
+            555.0,
+            286.0,
+            585.0,
+            296.0
+          ],
+          "score": 0.94663
+        },
+        {
+          "text": "MNROR",
+          "bbox_px": [
+            780.0,
+            279.0,
+            798.0,
+            290.0
+          ],
+          "score": 0.79283
+        },
+        {
+          "text": "DOORTO",
+          "bbox_px": [
+            896.0,
+            275.0,
+            922.0,
+            288.0
+          ],
+          "score": 0.89779
+        },
+        {
+          "text": "A",
+          "bbox_px": [
+            897.0,
+            281.0,
+            909.0,
+            301.0
+          ],
+          "score": 0.62702
+        },
+        {
+          "text": "O",
+          "bbox_px": [
+            920.0,
+            281.0,
+            1017.0,
+            301.0
+          ],
+          "score": 0.40753
+        },
+        {
+          "text": "CORE",
+          "bbox_px": [
+            662.0,
+            299.0,
+            679.0,
+            310.0
+          ],
+          "score": 0.88514
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            822.0,
+            308.0,
+            829.0,
+            317.0
+          ],
+          "score": 0.94617
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            773.0,
+            334.0,
+            804.0,
+            347.0
+          ],
+          "score": 0.90906
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            500.0,
+            369.0,
+            524.0,
+            382.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            528.0,
+            369.0,
+            565.0,
+            382.0
+          ],
+          "score": 0.99938
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            632.0,
+            369.0,
+            649.0,
+            382.0
+          ],
+          "score": 0.99961
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            651.0,
+            369.0,
+            688.0,
+            382.0
+          ],
+          "score": 0.99936
+        },
+        {
+          "text": "SOUTH",
+          "bbox_px": [
+            757.0,
+            369.0,
+            781.0,
+            382.0
+          ],
+          "score": 0.9988
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            783.0,
+            369.0,
+            822.0,
+            382.0
+          ],
+          "score": 0.99959
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            888.0,
+            369.0,
+            905.0,
+            382.0
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            907.0,
+            369.0,
+            946.0,
+            382.0
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "DISTING",
+          "bbox_px": [
+            326.0,
+            395.0,
+            346.0,
+            405.0
+          ],
+          "score": 0.93708
+        },
+        {
+          "text": "TDRRACE",
+          "bbox_px": [
+            348.0,
+            395.0,
+            370.0,
+            405.0
+          ],
+          "score": 0.87582
+        },
+        {
+          "text": "DRAIN",
+          "bbox_px": [
+            372.0,
+            395.0,
+            387.0,
+            405.0
+          ],
+          "score": 0.96279
+        },
+        {
+          "text": "EXSING",
+          "bbox_px": [
+            327.0,
+            408.0,
+            346.0,
+            420.0
+          ],
+          "score": 0.83807
+        },
+        {
+          "text": "TRAVERINE",
+          "bbox_px": [
+            349.0,
+            408.0,
+            376.0,
+            420.0
+          ],
+          "score": 0.81433
+        },
+        {
+          "text": "STAR",
+          "bbox_px": [
+            377.0,
+            408.0,
+            388.0,
+            420.0
+          ],
+          "score": 0.83258
+        },
+        {
+          "text": "ANOSIRINGER",
+          "bbox_px": [
+            327.0,
+            414.0,
+            362.0,
+            426.0
+          ],
+          "score": 0.76319
+        },
+        {
+          "text": "HAR",
+          "bbox_px": [
+            363.0,
+            414.0,
+            374.0,
+            426.0
+          ],
+          "score": 0.79289
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            462.0,
+            392.0,
+            481.0,
+            406.0
+          ],
+          "score": 0.72406
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            466.0,
+            405.0,
+            476.0,
+            416.0
+          ],
+          "score": 0.91072
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            501.0,
+            405.0,
+            516.0,
+            417.0
+          ],
+          "score": 0.86373
+        },
+        {
+          "text": "V2=T0",
+          "bbox_px": [
+            519.0,
+            405.0,
+            538.0,
+            417.0
+          ],
+          "score": 0.58204
+        },
+        {
+          "text": "GUEST",
+          "bbox_px": [
+            637.0,
+            388.0,
+            666.0,
+            403.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "BATHROOM",
+          "bbox_px": [
+            667.0,
+            388.0,
+            721.0,
+            403.0
+          ],
+          "score": 0.99813
+        },
+        {
+          "text": "ELEVATIONS",
+          "bbox_px": [
+            728.0,
+            388.0,
+            784.0,
+            403.0
+          ],
+          "score": 0.98676
+        },
+        {
+          "text": "CENTMEERS",
+          "bbox_px": [
+            864.0,
+            404.0,
+            898.0,
+            417.0
+          ],
+          "score": 0.8709
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            886.0,
+            393.0,
+            891.0,
+            401.0
+          ],
+          "score": 0.85702
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            906.0,
+            391.0,
+            917.0,
+            402.0
+          ],
+          "score": 0.99591
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            930.0,
+            404.0,
+            947.0,
+            417.0
+          ],
+          "score": 0.9726
+        },
+        {
+          "text": "124",
+          "bbox_px": [
+            950.0,
+            404.0,
+            960.0,
+            417.0
+          ],
+          "score": 0.79425
+        },
+        {
+          "text": "206",
+          "bbox_px": [
+            954.0,
+            391.0,
+            964.0,
+            404.0
+          ],
+          "score": 0.83341
+        },
+        {
+          "text": "NEW",
+          "bbox_px": [
+            327.0,
+            480.0,
+            336.0,
+            492.0
+          ],
+          "score": 0.98846
+        },
+        {
+          "text": "CONCRETE",
+          "bbox_px": [
+            339.0,
+            480.0,
+            366.0,
+            492.0
+          ],
+          "score": 0.9887
+        },
+        {
+          "text": "MRROR",
+          "bbox_px": [
+            759.0,
+            473.0,
+            780.0,
+            487.0
+          ],
+          "score": 0.94245
+        },
+        {
+          "text": "14520",
+          "bbox_px": [
+            992.0,
+            498.0,
+            1004.0,
+            513.0
+          ],
+          "score": 0.98103
+        },
+        {
+          "text": "REVER",
+          "bbox_px": [
+            992.0,
+            482.0,
+            1004.0,
+            497.0
+          ],
+          "score": 0.73181
+        },
+        {
+          "text": "ROAD",
+          "bbox_px": [
+            992.0,
+            468.0,
+            1004.0,
+            481.0
+          ],
+          "score": 0.94732
+        },
+        {
+          "text": "\u53e3",
+          "bbox_px": [
+            724.0,
+            502.0,
+            734.0,
+            514.0
+          ],
+          "score": 0.86647
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            749.0,
+            532.0,
+            777.0,
+            542.0
+          ],
+          "score": 0.98997
+        },
+        {
+          "text": "L",
+          "bbox_px": [
+            883.0,
+            542.0,
+            887.0,
+            555.0
+          ],
+          "score": 0.54619
+        },
+        {
+          "text": "HIVA",
+          "bbox_px": [
+            868.0,
+            542.0,
+            882.0,
+            555.0
+          ],
+          "score": 0.54187
+        },
+        {
+          "text": "LDSTONE",
+          "bbox_px": [
+            978.0,
+            541.0,
+            994.0,
+            566.0
+          ],
+          "score": 0.45526
+        },
+        {
+          "text": "OHO",
+          "bbox_px": [
+            977.0,
+            567.0,
+            993.0,
+            578.0
+          ],
+          "score": 0.57448
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            490.0,
+            561.0,
+            515.0,
+            573.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            519.0,
+            561.0,
+            556.0,
+            573.0
+          ],
+          "score": 0.99935
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            615.0,
+            560.0,
+            630.0,
+            573.0
+          ],
+          "score": 0.99934
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            632.0,
+            560.0,
+            671.0,
+            573.0
+          ],
+          "score": 0.99915
+        },
+        {
+          "text": "SOUTH",
+          "bbox_px": [
+            730.0,
+            561.0,
+            753.0,
+            573.0
+          ],
+          "score": 0.99346
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            756.0,
+            561.0,
+            795.0,
+            573.0
+          ],
+          "score": 0.99856
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            854.0,
+            560.0,
+            871.0,
+            573.0
+          ],
+          "score": 0.99982
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            871.0,
+            560.0,
+            910.0,
+            573.0
+          ],
+          "score": 0.99928
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            68.0,
+            594.0,
+            80.0,
+            605.0
+          ],
+          "score": 0.88904
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            119.0,
+            591.0,
+            138.0,
+            606.0
+          ],
+          "score": 0.84375
+        },
+        {
+          "text": "TWI0\u00b0",
+          "bbox_px": [
+            138.0,
+            592.0,
+            159.0,
+            607.0
+          ],
+          "score": 0.56044
+        },
+        {
+          "text": "STAIR",
+          "bbox_px": [
+            178.0,
+            577.0,
+            200.0,
+            592.0
+          ],
+          "score": 0.99969
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            205.0,
+            577.0,
+            243.0,
+            592.0
+          ],
+          "score": 0.99928
+        },
+        {
+          "text": "DETAIL",
+          "bbox_px": [
+            248.0,
+            577.0,
+            281.0,
+            592.0
+          ],
+          "score": 0.99965
+        },
+        {
+          "text": "CENTMETERS",
+          "bbox_px": [
+            299.0,
+            593.0,
+            333.0,
+            606.0
+          ],
+          "score": 0.98777
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            365.0,
+            593.0,
+            384.0,
+            606.0
+          ],
+          "score": 0.70906
+        },
+        {
+          "text": "1:12",
+          "bbox_px": [
+            385.0,
+            593.0,
+            397.0,
+            606.0
+          ],
+          "score": 0.70009
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            389.0,
+            580.0,
+            399.0,
+            591.0
+          ],
+          "score": 0.98437
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            460.0,
+            580.0,
+            479.0,
+            594.0
+          ],
+          "score": 0.53105
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            464.0,
+            594.0,
+            476.0,
+            605.0
+          ],
+          "score": 0.85225
+        },
+        {
+          "text": "SCALR",
+          "bbox_px": [
+            498.0,
+            593.0,
+            515.0,
+            605.0
+          ],
+          "score": 0.87117
+        },
+        {
+          "text": "1/2=7-0",
+          "bbox_px": [
+            516.0,
+            593.0,
+            537.0,
+            605.0
+          ],
+          "score": 0.77817
+        },
+        {
+          "text": "MASTER",
+          "bbox_px": [
+            632.0,
+            577.0,
+            668.0,
+            592.0
+          ],
+          "score": 0.99967
+        },
+        {
+          "text": "BATHROOM",
+          "bbox_px": [
+            672.0,
+            577.0,
+            726.0,
+            592.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "ELEVATIONS",
+          "bbox_px": [
+            730.0,
+            577.0,
+            789.0,
+            592.0
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "CINTMEERS",
+          "bbox_px": [
+            864.0,
+            593.0,
+            896.0,
+            606.0
+          ],
+          "score": 0.77253
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            885.0,
+            580.0,
+            893.0,
+            591.0
+          ],
+          "score": 0.75376
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            909.0,
+            580.0,
+            917.0,
+            591.0
+          ],
+          "score": 0.84256
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            931.0,
+            591.0,
+            947.0,
+            606.0
+          ],
+          "score": 0.8806
+        },
+        {
+          "text": "124",
+          "bbox_px": [
+            949.0,
+            592.0,
+            961.0,
+            606.0
+          ],
+          "score": 0.95516
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            955.0,
+            582.0,
+            963.0,
+            590.0
+          ],
+          "score": 0.96886
+        },
+        {
+          "text": "HOUSE",
+          "bbox_px": [
+            823.0,
+            613.0,
+            888.0,
+            637.0
+          ],
+          "score": 0.99993
+        }
+      ],
+      "lines": [
+        {
+          "text": "ELI",
+          "bbox_px": [
+            328.0,
+            17.0,
+            358.0,
+            38.0
+          ],
+          "score": 0.72959
+        },
+        {
+          "text": "125",
+          "bbox_px": [
+            177.0,
+            58.0,
+            197.0,
+            72.0
+          ],
+          "score": 0.76906
+        },
+        {
+          "text": "T0P CK HARDEDGE",
+          "bbox_px": [
+            328.0,
+            65.0,
+            383.0,
+            80.0
+          ],
+          "score": 0.70446
+        },
+        {
+          "text": "3-873",
+          "bbox_px": [
+            330.0,
+            75.0,
+            350.0,
+            84.0
+          ],
+          "score": 0.81171
+        },
+        {
+          "text": "3AWS ONIONMH",
+          "bbox_px": [
+            481.0,
+            94.0,
+            529.0,
+            106.0
+          ],
+          "score": 0.68595
+        },
+        {
+          "text": "SHELVES/DRAWERS",
+          "bbox_px": [
+            593.0,
+            94.0,
+            644.0,
+            106.0
+          ],
+          "score": 0.87573
+        },
+        {
+          "text": "STEREO CARNET",
+          "bbox_px": [
+            758.0,
+            106.0,
+            802.0,
+            118.0
+          ],
+          "score": 0.88243
+        },
+        {
+          "text": "ONASASNSO",
+          "bbox_px": [
+            979.0,
+            135.0,
+            992.0,
+            167.0
+          ],
+          "score": 0.50948
+        },
+        {
+          "text": "90L1-1",
+          "bbox_px": [
+            991.0,
+            141.0,
+            1004.0,
+            165.0
+          ],
+          "score": 0.5398
+        },
+        {
+          "text": "FLAN",
+          "bbox_px": [
+            174.0,
+            165.0,
+            200.0,
+            178.0
+          ],
+          "score": 0.998
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            376.0,
+            165.0,
+            448.0,
+            177.0
+          ],
+          "score": 0.98358
+        },
+        {
+          "text": "(SOUTH SIMILAR)",
+          "bbox_px": [
+            381.0,
+            174.0,
+            444.0,
+            187.0
+          ],
+          "score": 0.99499
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            530.0,
+            164.0,
+            593.0,
+            177.0
+          ],
+          "score": 0.99893
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            748.0,
+            165.0,
+            812.0,
+            177.0
+          ],
+          "score": 0.99579
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            909.0,
+            163.0,
+            949.0,
+            179.0
+          ],
+          "score": 0.99348
+        },
+        {
+          "text": "WARDROBE PLAN",
+          "bbox_px": [
+            150.0,
+            192.0,
+            238.0,
+            205.0
+          ],
+          "score": 0.98438
+        },
+        {
+          "text": "WARDROBE DETAILS",
+          "bbox_px": [
+            751.0,
+            191.0,
+            856.0,
+            206.0
+          ],
+          "score": 0.99902
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            881.0,
+            195.0,
+            895.0,
+            205.0
+          ],
+          "score": 0.98226
+        },
+        {
+          "text": "130",
+          "bbox_px": [
+            904.0,
+            195.0,
+            919.0,
+            205.0
+          ],
+          "score": 0.88411
+        },
+        {
+          "text": "20",
+          "bbox_px": [
+            951.0,
+            195.0,
+            965.0,
+            207.0
+          ],
+          "score": 0.9525
+        },
+        {
+          "text": "SCALEINPEST SCALE: 1/2=1-0",
+          "bbox_px": [
+            61.0,
+            208.0,
+            142.0,
+            220.0
+          ],
+          "score": 0.90029
+        },
+        {
+          "text": "SCALE N CENIMETERS",
+          "bbox_px": [
+            861.0,
+            208.0,
+            921.0,
+            220.0
+          ],
+          "score": 0.94802
+        },
+        {
+          "text": "SCALE:124",
+          "bbox_px": [
+            931.0,
+            207.0,
+            965.0,
+            220.0
+          ],
+          "score": 0.97267
+        },
+        {
+          "text": "TRAVERTNE",
+          "bbox_px": [
+            553.0,
+            286.0,
+            585.0,
+            296.0
+          ],
+          "score": 0.94663
+        },
+        {
+          "text": "MNROR",
+          "bbox_px": [
+            776.0,
+            279.0,
+            801.0,
+            290.0
+          ],
+          "score": 0.79283
+        },
+        {
+          "text": "DOORTO",
+          "bbox_px": [
+            893.0,
+            275.0,
+            923.0,
+            288.0
+          ],
+          "score": 0.89779
+        },
+        {
+          "text": "AO",
+          "bbox_px": [
+            895.0,
+            281.0,
+            920.0,
+            301.0
+          ],
+          "score": 0.51728
+        },
+        {
+          "text": "CORE",
+          "bbox_px": [
+            660.0,
+            299.0,
+            680.0,
+            310.0
+          ],
+          "score": 0.88514
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            822.0,
+            308.0,
+            830.0,
+            317.0
+          ],
+          "score": 0.94617
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            772.0,
+            334.0,
+            806.0,
+            347.0
+          ],
+          "score": 0.90906
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            497.0,
+            369.0,
+            568.0,
+            382.0
+          ],
+          "score": 0.99943
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            629.0,
+            369.0,
+            691.0,
+            382.0
+          ],
+          "score": 0.99866
+        },
+        {
+          "text": "SOUTH ELEVATION",
+          "bbox_px": [
+            754.0,
+            369.0,
+            824.0,
+            382.0
+          ],
+          "score": 0.99516
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            885.0,
+            369.0,
+            950.0,
+            382.0
+          ],
+          "score": 0.99952
+        },
+        {
+          "text": "DISTING TDRRACE DRAIN",
+          "bbox_px": [
+            324.0,
+            395.0,
+            387.0,
+            405.0
+          ],
+          "score": 0.90243
+        },
+        {
+          "text": "EXSING TRAVERINE STAR",
+          "bbox_px": [
+            324.0,
+            408.0,
+            392.0,
+            420.0
+          ],
+          "score": 0.82361
+        },
+        {
+          "text": "ANOSIRINGER HAR",
+          "bbox_px": [
+            324.0,
+            414.0,
+            375.0,
+            426.0
+          ],
+          "score": 0.75879
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            462.0,
+            392.0,
+            485.0,
+            406.0
+          ],
+          "score": 0.72406
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            463.0,
+            405.0,
+            478.0,
+            416.0
+          ],
+          "score": 0.91072
+        },
+        {
+          "text": "SCALE V2=T0",
+          "bbox_px": [
+            496.0,
+            405.0,
+            542.0,
+            417.0
+          ],
+          "score": 0.73502
+        },
+        {
+          "text": "GUEST BATHROOM ELEVATIONS",
+          "bbox_px": [
+            632.0,
+            388.0,
+            786.0,
+            403.0
+          ],
+          "score": 0.99341
+        },
+        {
+          "text": "CENTMEERS",
+          "bbox_px": [
+            861.0,
+            404.0,
+            898.0,
+            417.0
+          ],
+          "score": 0.8709
+        },
+        {
+          "text": "80",
+          "bbox_px": [
+            883.0,
+            393.0,
+            894.0,
+            401.0
+          ],
+          "score": 0.85702
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            904.0,
+            391.0,
+            919.0,
+            402.0
+          ],
+          "score": 0.99591
+        },
+        {
+          "text": "SCALE 124",
+          "bbox_px": [
+            927.0,
+            404.0,
+            962.0,
+            417.0
+          ],
+          "score": 0.88102
+        },
+        {
+          "text": "206",
+          "bbox_px": [
+            951.0,
+            391.0,
+            965.0,
+            404.0
+          ],
+          "score": 0.83341
+        },
+        {
+          "text": "NEW CONCRETE",
+          "bbox_px": [
+            324.0,
+            480.0,
+            369.0,
+            492.0
+          ],
+          "score": 0.98405
+        },
+        {
+          "text": "MRROR",
+          "bbox_px": [
+            756.0,
+            473.0,
+            782.0,
+            487.0
+          ],
+          "score": 0.94245
+        },
+        {
+          "text": "14520 REVER ROAD",
+          "bbox_px": [
+            992.0,
+            465.0,
+            1004.0,
+            514.0
+          ],
+          "score": 0.88662
+        },
+        {
+          "text": "\u53e3",
+          "bbox_px": [
+            723.0,
+            502.0,
+            734.0,
+            514.0
+          ],
+          "score": 0.86647
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            747.0,
+            532.0,
+            779.0,
+            542.0
+          ],
+          "score": 0.98997
+        },
+        {
+          "text": "L HIVA",
+          "bbox_px": [
+            866.0,
+            542.0,
+            894.0,
+            555.0
+          ],
+          "score": 0.53681
+        },
+        {
+          "text": "LDSTONE OHO",
+          "bbox_px": [
+            979.0,
+            541.0,
+            995.0,
+            578.0
+          ],
+          "score": 0.52362
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            488.0,
+            561.0,
+            559.0,
+            573.0
+          ],
+          "score": 0.99882
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            612.0,
+            560.0,
+            674.0,
+            573.0
+          ],
+          "score": 0.99925
+        },
+        {
+          "text": "SOUTH ELEVATION",
+          "bbox_px": [
+            728.0,
+            561.0,
+            797.0,
+            573.0
+          ],
+          "score": 0.99588
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            849.0,
+            560.0,
+            913.0,
+            573.0
+          ],
+          "score": 0.99658
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            67.0,
+            594.0,
+            82.0,
+            605.0
+          ],
+          "score": 0.88904
+        },
+        {
+          "text": "SCALE TWI0\u00b0",
+          "bbox_px": [
+            116.0,
+            591.0,
+            158.0,
+            607.0
+          ],
+          "score": 0.71136
+        },
+        {
+          "text": "STAIR SECTION DETAIL",
+          "bbox_px": [
+            172.0,
+            577.0,
+            281.0,
+            592.0
+          ],
+          "score": 0.99491
+        },
+        {
+          "text": "CENTMETERS",
+          "bbox_px": [
+            296.0,
+            593.0,
+            333.0,
+            606.0
+          ],
+          "score": 0.98777
+        },
+        {
+          "text": "SCALE: 1:12",
+          "bbox_px": [
+            362.0,
+            593.0,
+            397.0,
+            606.0
+          ],
+          "score": 0.70856
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            387.0,
+            580.0,
+            399.0,
+            591.0
+          ],
+          "score": 0.98437
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            460.0,
+            580.0,
+            482.0,
+            594.0
+          ],
+          "score": 0.53105
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            461.0,
+            594.0,
+            477.0,
+            605.0
+          ],
+          "score": 0.85225
+        },
+        {
+          "text": "SCALR 1/2=7-0",
+          "bbox_px": [
+            495.0,
+            593.0,
+            541.0,
+            605.0
+          ],
+          "score": 0.81183
+        },
+        {
+          "text": "MASTER BATHROOM ELEVATIONS",
+          "bbox_px": [
+            629.0,
+            577.0,
+            790.0,
+            592.0
+          ],
+          "score": 0.98472
+        },
+        {
+          "text": "CINTMEERS",
+          "bbox_px": [
+            861.0,
+            593.0,
+            898.0,
+            606.0
+          ],
+          "score": 0.77253
+        },
+        {
+          "text": "30",
+          "bbox_px": [
+            883.0,
+            580.0,
+            895.0,
+            591.0
+          ],
+          "score": 0.75376
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            904.0,
+            580.0,
+            919.0,
+            591.0
+          ],
+          "score": 0.84256
+        },
+        {
+          "text": "SCALE 124",
+          "bbox_px": [
+            927.0,
+            591.0,
+            962.0,
+            607.0
+          ],
+          "score": 0.90442
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            952.0,
+            582.0,
+            964.0,
+            590.0
+          ],
+          "score": 0.96886
+        },
+        {
+          "text": "HOUSE",
+          "bbox_px": [
+            820.0,
+            613.0,
+            892.0,
+            637.0
+          ],
+          "score": 0.99993
+        }
+      ]
+    },
+    {
+      "file": "00007a.tif",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "word_correct": 10,
+      "line_correct": 10,
+      "expected": 10,
+      "seconds": 6.395,
+      "word_anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "COUNNTY EDITH FARNSWORTH HOUSE KENDALL PLANO",
+          "match": true
+        }
+      ],
+      "line_anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "COUNNTY EDITH FARNSWORTH HOUSE KENDALL PLANO",
+          "match": true
+        }
+      ],
+      "words": [
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2353.0,
+            139.0,
+            2473.0,
+            201.0
+          ],
+          "score": 0.99079
+        },
+        {
+          "text": "6-.111",
+          "bbox_px": [
+            2366.0,
+            189.0,
+            2469.0,
+            239.0
+          ],
+          "score": 0.69173
+        },
+        {
+          "text": "12-\u03c3",
+          "bbox_px": [
+            1277.0,
+            432.0,
+            1350.0,
+            496.0
+          ],
+          "score": 0.91258
+        },
+        {
+          "text": "TOP",
+          "bbox_px": [
+            2339.0,
+            489.0,
+            2403.0,
+            539.0
+          ],
+          "score": 0.99987
+        },
+        {
+          "text": "OF",
+          "bbox_px": [
+            2424.0,
+            489.0,
+            2462.0,
+            539.0
+          ],
+          "score": 0.99948
+        },
+        {
+          "text": "WARDROBE",
+          "bbox_px": [
+            2475.0,
+            489.0,
+            2674.0,
+            539.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "HISTORIC",
+          "bbox_px": [
+            6895.0,
+            704.0,
+            6956.0,
+            849.0
+          ],
+          "score": 0.99843
+        },
+        {
+          "text": "AMERICAN",
+          "bbox_px": [
+            6895.0,
+            498.0,
+            6956.0,
+            683.0
+          ],
+          "score": 0.95147
+        },
+        {
+          "text": "BUILIS",
+          "bbox_px": [
+            6929.0,
+            519.0,
+            7003.0,
+            639.0
+          ],
+          "score": 0.61164
+        },
+        {
+          "text": "ODRVEY",
+          "bbox_px": [
+            6932.0,
+            689.0,
+            7007.0,
+            845.0
+          ],
+          "score": 0.57738
+        },
+        {
+          "text": "SHEET",
+          "bbox_px": [
+            6972.0,
+            774.0,
+            7045.0,
+            880.0
+          ],
+          "score": 0.9997
+        },
+        {
+          "text": "7",
+          "bbox_px": [
+            6974.0,
+            738.0,
+            7046.0,
+            759.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "OF",
+          "bbox_px": [
+            6975.0,
+            665.0,
+            7047.0,
+            711.0
+          ],
+          "score": 0.99856
+        },
+        {
+          "text": "8",
+          "bbox_px": [
+            6976.0,
+            617.0,
+            7048.0,
+            638.0
+          ],
+          "score": 0.99477
+        },
+        {
+          "text": "SHEETS",
+          "bbox_px": [
+            6977.0,
+            484.0,
+            7050.0,
+            602.0
+          ],
+          "score": 0.99683
+        },
+        {
+          "text": "EL.",
+          "bbox_px": [
+            2341.0,
+            532.0,
+            2393.0,
+            582.0
+          ],
+          "score": 0.95605
+        },
+        {
+          "text": "8-4\u00b0",
+          "bbox_px": [
+            2393.0,
+            532.0,
+            2470.0,
+            582.0
+          ],
+          "score": 0.84798
+        },
+        {
+          "text": "HANGING",
+          "bbox_px": [
+            3408.0,
+            682.0,
+            3574.0,
+            728.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "SPACE",
+          "bbox_px": [
+            3582.0,
+            682.0,
+            3701.0,
+            728.0
+          ],
+          "score": 0.99987
+        },
+        {
+          "text": "SHELVES/DRAWERS",
+          "bbox_px": [
+            4197.0,
+            682.0,
+            4508.0,
+            728.0
+          ],
+          "score": 0.99917
+        },
+        {
+          "text": "STEREO",
+          "bbox_px": [
+            5352.0,
+            764.0,
+            5466.0,
+            814.0
+          ],
+          "score": 0.99775
+        },
+        {
+          "text": "CABINET",
+          "bbox_px": [
+            5489.0,
+            764.0,
+            5627.0,
+            814.0
+          ],
+          "score": 0.99944
+        },
+        {
+          "text": "SURVEY",
+          "bbox_px": [
+            6898.0,
+            1042.0,
+            6960.0,
+            1168.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "NO.",
+          "bbox_px": [
+            6898.0,
+            953.0,
+            6960.0,
+            1024.0
+          ],
+          "score": 0.99937
+        },
+        {
+          "text": "IL-1105",
+          "bbox_px": [
+            6983.0,
+            1014.0,
+            7047.0,
+            1142.0
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "MAIN",
+          "bbox_px": [
+            2347.0,
+            1089.0,
+            2429.0,
+            1139.0
+          ],
+          "score": 0.99941
+        },
+        {
+          "text": "FLOOR",
+          "bbox_px": [
+            2442.0,
+            1089.0,
+            2556.0,
+            1139.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "EL.",
+          "bbox_px": [
+            2341.0,
+            1132.0,
+            2393.0,
+            1182.0
+          ],
+          "score": 0.86333
+        },
+        {
+          "text": "2-4",
+          "bbox_px": [
+            2402.0,
+            1132.0,
+            2453.0,
+            1182.0
+          ],
+          "score": 0.931
+        },
+        {
+          "text": "PLAN",
+          "bbox_px": [
+            1244.0,
+            1167.0,
+            1380.0,
+            1242.0
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            2680.0,
+            1175.0,
+            2846.0,
+            1236.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            2855.0,
+            1175.0,
+            3124.0,
+            1236.0
+          ],
+          "score": 0.99971
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            3755.0,
+            1175.0,
+            3866.0,
+            1236.0
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            3879.0,
+            1175.0,
+            4145.0,
+            1236.0
+          ],
+          "score": 0.99967
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            5292.0,
+            1175.0,
+            5416.0,
+            1236.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            5427.0,
+            1175.0,
+            5694.0,
+            1236.0
+          ],
+          "score": 0.99975
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            6422.0,
+            1175.0,
+            6639.0,
+            1236.0
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "(SOUTH",
+          "bbox_px": [
+            2701.0,
+            1228.0,
+            2874.0,
+            1300.0
+          ],
+          "score": 0.99948
+        },
+        {
+          "text": "SIMILAR)",
+          "bbox_px": [
+            2895.0,
+            1228.0,
+            3105.0,
+            1300.0
+          ],
+          "score": 0.99905
+        },
+        {
+          "text": "SIONIT1I",
+          "bbox_px": [
+            6989.0,
+            1244.0,
+            7051.0,
+            1385.0
+          ],
+          "score": 0.81392
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            649.0,
+            1382.0,
+            686.0,
+            1432.0
+          ],
+          "score": 0.99865
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            752.0,
+            1382.0,
+            792.0,
+            1428.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "4",
+          "bbox_px": [
+            856.0,
+            1389.0,
+            882.0,
+            1428.0
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "5",
+          "bbox_px": [
+            956.0,
+            1389.0,
+            983.0,
+            1428.0
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "WARDROBE",
+          "bbox_px": [
+            1094.0,
+            1360.0,
+            1475.0,
+            1432.0
+          ],
+          "score": 0.99987
+        },
+        {
+          "text": "PLAN",
+          "bbox_px": [
+            1491.0,
+            1360.0,
+            1656.0,
+            1432.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "WARDROBE",
+          "bbox_px": [
+            5318.0,
+            1350.0,
+            5707.0,
+            1436.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "DETAILS",
+          "bbox_px": [
+            5720.0,
+            1354.0,
+            5971.0,
+            1439.0
+          ],
+          "score": 0.99979
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            6060.0,
+            1382.0,
+            6102.0,
+            1428.0
+          ],
+          "score": 0.99974
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6228.0,
+            1378.0,
+            6262.0,
+            1428.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6386.0,
+            1375.0,
+            6444.0,
+            1432.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6709.0,
+            1375.0,
+            6767.0,
+            1432.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            450.0,
+            1475.0,
+            556.0,
+            1532.0
+          ],
+          "score": 0.99919
+        },
+        {
+          "text": "IN",
+          "bbox_px": [
+            568.0,
+            1475.0,
+            595.0,
+            1532.0
+          ],
+          "score": 0.99872
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            617.0,
+            1475.0,
+            683.0,
+            1532.0
+          ],
+          "score": 0.9911
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            714.0,
+            1475.0,
+            831.0,
+            1532.0
+          ],
+          "score": 0.99053
+        },
+        {
+          "text": "1/2=1-0*",
+          "bbox_px": [
+            843.0,
+            1475.0,
+            995.0,
+            1532.0
+          ],
+          "score": 0.92234
+        },
+        {
+          "text": "SCALE",
+          "bbox_px": [
+            6077.0,
+            1478.0,
+            6183.0,
+            1525.0
+          ],
+          "score": 0.99971
+        },
+        {
+          "text": "IN",
+          "bbox_px": [
+            6188.0,
+            1478.0,
+            6222.0,
+            1525.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            6242.0,
+            1478.0,
+            6449.0,
+            1525.0
+          ],
+          "score": 0.99977
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            6571.0,
+            1471.0,
+            6690.0,
+            1533.0
+          ],
+          "score": 0.99904
+        },
+        {
+          "text": "1:24",
+          "bbox_px": [
+            6704.0,
+            1471.0,
+            6762.0,
+            1533.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "N",
+          "bbox_px": [
+            1161.0,
+            1617.0,
+            1251.0,
+            1722.0
+          ],
+          "score": 0.99902
+        },
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2878.0,
+            1707.0,
+            3007.0,
+            1757.0
+          ],
+          "score": 0.95824
+        },
+        {
+          "text": "E.",
+          "bbox_px": [
+            3045.0,
+            1746.0,
+            3091.0,
+            1808.0
+          ],
+          "score": 0.57386
+        },
+        {
+          "text": "1-",
+          "bbox_px": [
+            2963.0,
+            1746.0,
+            2994.0,
+            1808.0
+          ],
+          "score": 0.4883
+        },
+        {
+          "text": "COUNNTY",
+          "bbox_px": [
+            6989.0,
+            1829.0,
+            7051.0,
+            1973.0
+          ],
+          "score": 0.82408
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            3908.0,
+            2021.0,
+            4105.0,
+            2072.0
+          ],
+          "score": 0.99926
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            3977.0,
+            1925.0,
+            4031.0,
+            1979.0
+          ],
+          "score": 0.51658
+        },
+        {
+          "text": "MECHANICAL",
+          "bbox_px": [
+            4591.0,
+            2064.0,
+            4831.0,
+            2114.0
+          ],
+          "score": 0.99929
+        },
+        {
+          "text": "DOOR",
+          "bbox_px": [
+            4624.0,
+            2017.0,
+            4736.0,
+            2067.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "TO",
+          "bbox_px": [
+            4743.0,
+            2017.0,
+            4795.0,
+            2067.0
+          ],
+          "score": 0.99933
+        },
+        {
+          "text": "MIRROR",
+          "bbox_px": [
+            5482.0,
+            1982.0,
+            5613.0,
+            2026.0
+          ],
+          "score": 0.99953
+        },
+        {
+          "text": "DOOR",
+          "bbox_px": [
+            6308.0,
+            1953.0,
+            6417.0,
+            2000.0
+          ],
+          "score": 0.99974
+        },
+        {
+          "text": "TO",
+          "bbox_px": [
+            6426.0,
+            1953.0,
+            6464.0,
+            2000.0
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "UVING",
+          "bbox_px": [
+            6324.0,
+            1992.0,
+            6440.0,
+            2054.0
+          ],
+          "score": 0.96832
+        },
+        {
+          "text": "AREA",
+          "bbox_px": [
+            6343.0,
+            2039.0,
+            6434.0,
+            2089.0
+          ],
+          "score": 0.99963
+        },
+        {
+          "text": "EDITH",
+          "bbox_px": [
+            6910.0,
+            2767.0,
+            7007.0,
+            2959.0
+          ],
+          "score": 0.99995
+        },
+        {
+          "text": "FARNSWORTH",
+          "bbox_px": [
+            6908.0,
+            2227.0,
+            7006.0,
+            2730.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "HOUSE",
+          "bbox_px": [
+            6907.0,
+            1949.0,
+            7004.0,
+            2190.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "KENDALL",
+          "bbox_px": [
+            6993.0,
+            1978.0,
+            7043.0,
+            2130.0
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "(\u00a9)",
+          "bbox_px": [
+            3981.0,
+            2110.0,
+            4030.0,
+            2175.0
+          ],
+          "score": 0.70614
+        },
+        {
+          "text": "CORE",
+          "bbox_px": [
+            4667.0,
+            2107.0,
+            4764.0,
+            2161.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "L",
+          "bbox_px": [
+            5254.0,
+            2167.0,
+            5311.0,
+            2236.0
+          ],
+          "score": 0.96129
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            5449.0,
+            2375.0,
+            5642.0,
+            2421.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "MAIN",
+          "bbox_px": [
+            2881.0,
+            2489.0,
+            2962.0,
+            2539.0
+          ],
+          "score": 0.99947
+        },
+        {
+          "text": "FLOOR",
+          "bbox_px": [
+            2975.0,
+            2489.0,
+            3090.0,
+            2539.0
+          ],
+          "score": 0.99975
+        },
+        {
+          "text": "-.2",
+          "bbox_px": [
+            2904.0,
+            2528.0,
+            2965.0,
+            2590.0
+          ],
+          "score": 0.56806
+        },
+        {
+          "text": "STRUCTURAL",
+          "bbox_px": [
+            2300.0,
+            2628.0,
+            2510.0,
+            2675.0
+          ],
+          "score": 0.99538
+        },
+        {
+          "text": "STEEL",
+          "bbox_px": [
+            2514.0,
+            2628.0,
+            2606.0,
+            2675.0
+          ],
+          "score": 0.99501
+        },
+        {
+          "text": "GIRDER",
+          "bbox_px": [
+            2619.0,
+            2628.0,
+            2734.0,
+            2675.0
+          ],
+          "score": 0.99405
+        },
+        {
+          "text": "EXISTING",
+          "bbox_px": [
+            2297.0,
+            2589.0,
+            2433.0,
+            2635.0
+          ],
+          "score": 0.99752
+        },
+        {
+          "text": "15\u00b0",
+          "bbox_px": [
+            2455.0,
+            2589.0,
+            2504.0,
+            2635.0
+          ],
+          "score": 0.78592
+        },
+        {
+          "text": "X",
+          "bbox_px": [
+            2510.0,
+            2589.0,
+            2528.0,
+            2635.0
+          ],
+          "score": 0.9929
+        },
+        {
+          "text": "15'",
+          "bbox_px": [
+            2542.0,
+            2589.0,
+            2598.0,
+            2635.0
+          ],
+          "score": 0.81818
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            3519.0,
+            2614.0,
+            3684.0,
+            2676.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            3704.0,
+            2614.0,
+            3973.0,
+            2676.0
+          ],
+          "score": 0.99982
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            4449.0,
+            2614.0,
+            4559.0,
+            2676.0
+          ],
+          "score": 0.99984
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            4583.0,
+            2614.0,
+            4837.0,
+            2676.0
+          ],
+          "score": 0.99979
+        },
+        {
+          "text": "SOUTH",
+          "bbox_px": [
+            5322.0,
+            2614.0,
+            5487.0,
+            2676.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            5507.0,
+            2614.0,
+            5778.0,
+            2676.0
+          ],
+          "score": 0.99974
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            6251.0,
+            2614.0,
+            6375.0,
+            2676.0
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            6386.0,
+            2614.0,
+            6654.0,
+            2676.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "EXISTING",
+          "bbox_px": [
+            2296.0,
+            2789.0,
+            2434.0,
+            2835.0
+          ],
+          "score": 0.99971
+        },
+        {
+          "text": "TERRACE",
+          "bbox_px": [
+            2454.0,
+            2789.0,
+            2601.0,
+            2835.0
+          ],
+          "score": 0.99968
+        },
+        {
+          "text": "DRAIN",
+          "bbox_px": [
+            2613.0,
+            2789.0,
+            2712.0,
+            2835.0
+          ],
+          "score": 0.99975
+        },
+        {
+          "text": "6\"",
+          "bbox_px": [
+            3317.0,
+            2764.0,
+            3346.0,
+            2808.0
+          ],
+          "score": 0.95009
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            3557.0,
+            2764.0,
+            3597.0,
+            2810.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "GUEST",
+          "bbox_px": [
+            4484.0,
+            2742.0,
+            4684.0,
+            2814.0
+          ],
+          "score": 0.99975
+        },
+        {
+          "text": "BATHROOM",
+          "bbox_px": [
+            4690.0,
+            2742.0,
+            5072.0,
+            2814.0
+          ],
+          "score": 0.99971
+        },
+        {
+          "text": "ELEVATIONS",
+          "bbox_px": [
+            5114.0,
+            2742.0,
+            5508.0,
+            2814.0
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6228.0,
+            2764.0,
+            6262.0,
+            2814.0
+          ],
+          "score": 0.88814
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6385.0,
+            2760.0,
+            6439.0,
+            2815.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6712.0,
+            2753.0,
+            6779.0,
+            2816.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "PLANO",
+          "bbox_px": [
+            6989.0,
+            2805.0,
+            7040.0,
+            2922.0
+          ],
+          "score": 0.99793
+        },
+        {
+          "text": "EXISTING",
+          "bbox_px": [
+            2296.0,
+            2889.0,
+            2434.0,
+            2935.0
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            2455.0,
+            2889.0,
+            2648.0,
+            2935.0
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "STAIR",
+          "bbox_px": [
+            2655.0,
+            2889.0,
+            2745.0,
+            2935.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            3272.0,
+            2857.0,
+            3350.0,
+            2914.0
+          ],
+          "score": 0.99539
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            3516.0,
+            2860.0,
+            3638.0,
+            2910.0
+          ],
+          "score": 0.99527
+        },
+        {
+          "text": "1/2=1'-0\u00b0",
+          "bbox_px": [
+            3644.0,
+            2860.0,
+            3799.0,
+            2910.0
+          ],
+          "score": 0.8293
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            6087.0,
+            2860.0,
+            6293.0,
+            2910.0
+          ],
+          "score": 0.99973
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            6548.0,
+            2853.0,
+            6669.0,
+            2915.0
+          ],
+          "score": 0.99966
+        },
+        {
+          "text": "1:24",
+          "bbox_px": [
+            6671.0,
+            2853.0,
+            6741.0,
+            2915.0
+          ],
+          "score": 0.89533
+        },
+        {
+          "text": "AND",
+          "bbox_px": [
+            2303.0,
+            2932.0,
+            2371.0,
+            2978.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "STRINGER",
+          "bbox_px": [
+            2382.0,
+            2932.0,
+            2545.0,
+            2978.0
+          ],
+          "score": 0.99947
+        },
+        {
+          "text": "BAR",
+          "bbox_px": [
+            2556.0,
+            2932.0,
+            2617.0,
+            2978.0
+          ],
+          "score": 0.99982
+        },
+        {
+          "text": "NEW",
+          "bbox_px": [
+            2303.0,
+            3089.0,
+            2363.0,
+            3135.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "SUPPORT",
+          "bbox_px": [
+            2383.0,
+            3089.0,
+            2538.0,
+            3135.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "PIN",
+          "bbox_px": [
+            2542.0,
+            3089.0,
+            2594.0,
+            3135.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "AND",
+          "bbox_px": [
+            2613.0,
+            3089.0,
+            2682.0,
+            3135.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2885.0,
+            3082.0,
+            3014.0,
+            3132.0
+          ],
+          "score": 0.95097
+        },
+        {
+          "text": "58-0",
+          "bbox_px": [
+            453.0,
+            3151.0,
+            533.0,
+            3258.0
+          ],
+          "score": 0.79362
+        },
+        {
+          "text": "SUPPORT",
+          "bbox_px": [
+            2295.0,
+            3167.0,
+            2451.0,
+            3225.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "HEAVIER",
+          "bbox_px": [
+            2459.0,
+            3167.0,
+            2596.0,
+            3225.0
+          ],
+          "score": 0.99908
+        },
+        {
+          "text": "MUSEUM",
+          "bbox_px": [
+            2603.0,
+            3167.0,
+            2742.0,
+            3225.0
+          ],
+          "score": 0.99951
+        },
+        {
+          "text": "THREADED",
+          "bbox_px": [
+            2298.0,
+            3132.0,
+            2470.0,
+            3178.0
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "ROD",
+          "bbox_px": [
+            2488.0,
+            3132.0,
+            2556.0,
+            3178.0
+          ],
+          "score": 0.96782
+        },
+        {
+          "text": "ADDED",
+          "bbox_px": [
+            2575.0,
+            3132.0,
+            2690.0,
+            3178.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "TO",
+          "bbox_px": [
+            2701.0,
+            3132.0,
+            2738.0,
+            3178.0
+          ],
+          "score": 0.95162
+        },
+        {
+          "text": "EL,",
+          "bbox_px": [
+            2887.0,
+            3125.0,
+            2936.0,
+            3175.0
+          ],
+          "score": 0.7536
+        },
+        {
+          "text": "10'-1",
+          "bbox_px": [
+            2938.0,
+            3125.0,
+            3013.0,
+            3175.0
+          ],
+          "score": 0.99356
+        },
+        {
+          "text": "7/8\"",
+          "bbox_px": [
+            3031.0,
+            3125.0,
+            3089.0,
+            3175.0
+          ],
+          "score": 0.85782
+        },
+        {
+          "text": "TRAFFIC",
+          "bbox_px": [
+            2300.0,
+            3214.0,
+            2430.0,
+            3264.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "RIVER",
+          "bbox_px": [
+            6993.0,
+            3395.0,
+            7043.0,
+            3493.0
+          ],
+          "score": 0.99945
+        },
+        {
+          "text": "ROAD",
+          "bbox_px": [
+            6993.0,
+            3285.0,
+            7043.0,
+            3383.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "MIRROR",
+          "bbox_px": [
+            5345.0,
+            3350.0,
+            5477.0,
+            3400.0
+          ],
+          "score": 0.99519
+        },
+        {
+          "text": "DRAWN",
+          "bbox_px": [
+            6827.0,
+            4530.0,
+            6884.0,
+            4659.0
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "BY:",
+          "bbox_px": [
+            6827.0,
+            4462.0,
+            6884.0,
+            4522.0
+          ],
+          "score": 0.99285
+        },
+        {
+          "text": "JENNA",
+          "bbox_px": [
+            6827.0,
+            4346.0,
+            6884.0,
+            4454.0
+          ],
+          "score": 0.99992
+        },
+        {
+          "text": "CELLINI,",
+          "bbox_px": [
+            6827.0,
+            4191.0,
+            6884.0,
+            4328.0
+          ],
+          "score": 0.95883
+        },
+        {
+          "text": "ELIZABETH",
+          "bbox_px": [
+            6827.0,
+            4025.0,
+            6884.0,
+            4191.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "MILNARIK,",
+          "bbox_px": [
+            6827.0,
+            3841.0,
+            6884.0,
+            4017.0
+          ],
+          "score": 0.9419
+        },
+        {
+          "text": "BRAD",
+          "bbox_px": [
+            6827.0,
+            3744.0,
+            6884.0,
+            3833.0
+          ],
+          "score": 0.99997
+        },
+        {
+          "text": "ROEDER,",
+          "bbox_px": [
+            6827.0,
+            3580.0,
+            6884.0,
+            3736.0
+          ],
+          "score": 0.93504
+        },
+        {
+          "text": "SUMMER",
+          "bbox_px": [
+            6827.0,
+            3433.0,
+            6884.0,
+            3580.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "2009",
+          "bbox_px": [
+            6827.0,
+            3336.0,
+            6884.0,
+            3416.0
+          ],
+          "score": 0.9169
+        },
+        {
+          "text": "NEW",
+          "bbox_px": [
+            2303.0,
+            3389.0,
+            2363.0,
+            3435.0
+          ],
+          "score": 0.99982
+        },
+        {
+          "text": "CONCRETE",
+          "bbox_px": [
+            2390.0,
+            3389.0,
+            2570.0,
+            3435.0
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "FOUNDATION",
+          "bbox_px": [
+            2299.0,
+            3432.0,
+            2519.0,
+            3478.0
+          ],
+          "score": 0.94729
+        },
+        {
+          "text": "CENTERED",
+          "bbox_px": [
+            2538.0,
+            3432.0,
+            2703.0,
+            3478.0
+          ],
+          "score": 0.99956
+        },
+        {
+          "text": "ON",
+          "bbox_px": [
+            2300.0,
+            3467.0,
+            2349.0,
+            3525.0
+          ],
+          "score": 0.99942
+        },
+        {
+          "text": "EXISTING",
+          "bbox_px": [
+            2368.0,
+            3467.0,
+            2505.0,
+            3525.0
+          ],
+          "score": 0.99872
+        },
+        {
+          "text": "STAIR",
+          "bbox_px": [
+            2514.0,
+            3467.0,
+            2602.0,
+            3525.0
+          ],
+          "score": 0.98941
+        },
+        {
+          "text": "WIDTH",
+          "bbox_px": [
+            2621.0,
+            3467.0,
+            2720.0,
+            3525.0
+          ],
+          "score": 0.99948
+        },
+        {
+          "text": "U",
+          "bbox_px": [
+            4758.0,
+            3489.0,
+            4820.0,
+            3553.0
+          ],
+          "score": 0.982
+        },
+        {
+          "text": "\u016b",
+          "bbox_px": [
+            5634.0,
+            3542.0,
+            5679.0,
+            3604.0
+          ],
+          "score": 0.74116
+        },
+        {
+          "text": "4520",
+          "bbox_px": [
+            6996.0,
+            3502.0,
+            7036.0,
+            3573.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "EXISTING",
+          "bbox_px": [
+            2300.0,
+            3685.0,
+            2437.0,
+            3742.0
+          ],
+          "score": 0.99973
+        },
+        {
+          "text": "CONCRETE",
+          "bbox_px": [
+            2456.0,
+            3685.0,
+            2642.0,
+            3742.0
+          ],
+          "score": 0.99944
+        },
+        {
+          "text": "FOUNDATION",
+          "bbox_px": [
+            2303.0,
+            3732.0,
+            2517.0,
+            3778.0
+          ],
+          "score": 0.9996
+        },
+        {
+          "text": "AT",
+          "bbox_px": [
+            2538.0,
+            3732.0,
+            2572.0,
+            3778.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "PIERS",
+          "bbox_px": [
+            2585.0,
+            3732.0,
+            2666.0,
+            3778.0
+          ],
+          "score": 0.99981
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            5272.0,
+            3750.0,
+            5464.0,
+            3796.0
+          ],
+          "score": 0.99924
+        },
+        {
+          "text": "C",
+          "bbox_px": [
+            3350.0,
+            3800.0,
+            3396.0,
+            3843.0
+          ],
+          "score": 0.96095
+        },
+        {
+          "text": "BATH",
+          "bbox_px": [
+            6119.0,
+            3828.0,
+            6196.0,
+            3878.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "TUB",
+          "bbox_px": [
+            6213.0,
+            3828.0,
+            6265.0,
+            3878.0
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "FARN",
+          "bbox_px": [
+            6928.0,
+            3820.0,
+            6985.0,
+            3881.0
+          ],
+          "score": 0.74345
+        },
+        {
+          "text": "R",
+          "bbox_px": [
+            6928.0,
+            3928.0,
+            6985.0,
+            3949.0
+          ],
+          "score": 0.61189
+        },
+        {
+          "text": "FRI",
+          "bbox_px": [
+            6928.0,
+            3986.0,
+            6985.0,
+            4066.0
+          ],
+          "score": 0.35716
+        },
+        {
+          "text": "E",
+          "bbox_px": [
+            6928.0,
+            4161.0,
+            6985.0,
+            4182.0
+          ],
+          "score": 0.30331
+        },
+        {
+          "text": "H",
+          "bbox_px": [
+            6928.0,
+            4277.0,
+            6985.0,
+            4298.0
+          ],
+          "score": 0.75272
+        },
+        {
+          "text": "HRR",
+          "bbox_px": [
+            6928.0,
+            4306.0,
+            6985.0,
+            4357.0
+          ],
+          "score": 0.43188
+        },
+        {
+          "text": "ECT",
+          "bbox_px": [
+            6928.0,
+            4451.0,
+            6985.0,
+            4529.0
+          ],
+          "score": 0.75688
+        },
+        {
+          "text": "8-0",
+          "bbox_px": [
+            468.0,
+            3916.0,
+            522.0,
+            3972.0
+          ],
+          "score": 0.96573
+        },
+        {
+          "text": "MAIN",
+          "bbox_px": [
+            2888.0,
+            3864.0,
+            2969.0,
+            3914.0
+          ],
+          "score": 0.99926
+        },
+        {
+          "text": "FLOOR",
+          "bbox_px": [
+            2982.0,
+            3864.0,
+            3097.0,
+            3914.0
+          ],
+          "score": 0.99853
+        },
+        {
+          "text": "EL.",
+          "bbox_px": [
+            2886.0,
+            3903.0,
+            2935.0,
+            3965.0
+          ],
+          "score": 0.8554
+        },
+        {
+          "text": "2-4\"",
+          "bbox_px": [
+            2937.0,
+            3903.0,
+            3017.0,
+            3965.0
+          ],
+          "score": 0.68684
+        },
+        {
+          "text": "NORTH",
+          "bbox_px": [
+            3456.0,
+            3946.0,
+            3620.0,
+            4008.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            3640.0,
+            3946.0,
+            3907.0,
+            4008.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "EAST",
+          "bbox_px": [
+            4322.0,
+            3950.0,
+            4434.0,
+            4011.0
+          ],
+          "score": 0.99985
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            4446.0,
+            3950.0,
+            4713.0,
+            4011.0
+          ],
+          "score": 0.99945
+        },
+        {
+          "text": "SOUTH",
+          "bbox_px": [
+            5138.0,
+            3946.0,
+            5303.0,
+            4017.0
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            5321.0,
+            3946.0,
+            5583.0,
+            4017.0
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "WEST",
+          "bbox_px": [
+            6000.0,
+            3950.0,
+            6123.0,
+            4011.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "ELEVATION",
+          "bbox_px": [
+            6134.0,
+            3950.0,
+            6401.0,
+            4011.0
+          ],
+          "score": 0.99977
+        },
+        {
+          "text": "6'",
+          "bbox_px": [
+            585.0,
+            4089.0,
+            619.0,
+            4139.0
+          ],
+          "score": 0.80912
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            876.0,
+            4089.0,
+            915.0,
+            4143.0
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            1077.0,
+            4092.0,
+            1121.0,
+            4122.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "STAIR",
+          "bbox_px": [
+            1241.0,
+            4067.0,
+            1411.0,
+            4139.0
+          ],
+          "score": 0.99982
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            1435.0,
+            4067.0,
+            1714.0,
+            4139.0
+          ],
+          "score": 0.99946
+        },
+        {
+          "text": "DETAIL",
+          "bbox_px": [
+            1750.0,
+            4067.0,
+            1959.0,
+            4139.0
+          ],
+          "score": 0.99966
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            2421.0,
+            4089.0,
+            2456.0,
+            4139.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            2731.0,
+            4085.0,
+            2802.0,
+            4142.0
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            3453.0,
+            4092.0,
+            3480.0,
+            4132.0
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "MASTER",
+          "bbox_px": [
+            4454.0,
+            4071.0,
+            4704.0,
+            4142.0
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "BATHROOM",
+          "bbox_px": [
+            4721.0,
+            4071.0,
+            5104.0,
+            4142.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "ELEVATIONS",
+          "bbox_px": [
+            5133.0,
+            4071.0,
+            5537.0,
+            4142.0
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            6087.0,
+            4089.0,
+            6126.0,
+            4135.0
+          ],
+          "score": 0.98926
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6239.0,
+            4089.0,
+            6270.0,
+            4135.0
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6385.0,
+            4085.0,
+            6441.0,
+            4140.0
+          ],
+          "score": 0.99968
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6717.0,
+            4085.0,
+            6771.0,
+            4140.0
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            488.0,
+            4185.0,
+            560.0,
+            4240.0
+          ],
+          "score": 0.79664
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            852.0,
+            4182.0,
+            973.0,
+            4232.0
+          ],
+          "score": 0.99857
+        },
+        {
+          "text": "1\"=1-0\u00b0",
+          "bbox_px": [
+            980.0,
+            4182.0,
+            1100.0,
+            4232.0
+          ],
+          "score": 0.8012
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            2109.0,
+            4182.0,
+            2325.0,
+            4232.0
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            2573.0,
+            4185.0,
+            2694.0,
+            4235.0
+          ],
+          "score": 0.99946
+        },
+        {
+          "text": "1:12",
+          "bbox_px": [
+            2700.0,
+            4185.0,
+            2770.0,
+            4235.0
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            3264.0,
+            4185.0,
+            3338.0,
+            4240.0
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            3506.0,
+            4184.0,
+            3627.0,
+            4235.0
+          ],
+          "score": 0.99836
+        },
+        {
+          "text": "1/2\u00b0=1'-0",
+          "bbox_px": [
+            3634.0,
+            4182.0,
+            3779.0,
+            4234.0
+          ],
+          "score": 0.86689
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            6085.0,
+            4185.0,
+            6293.0,
+            4232.0
+          ],
+          "score": 0.99967
+        },
+        {
+          "text": "SCALE:",
+          "bbox_px": [
+            6546.0,
+            4185.0,
+            6667.0,
+            4235.0
+          ],
+          "score": 0.99944
+        },
+        {
+          "text": "1:24",
+          "bbox_px": [
+            6673.0,
+            4185.0,
+            6743.0,
+            4235.0
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "HOUSE",
+          "bbox_px": [
+            5785.0,
+            4314.0,
+            6262.0,
+            4464.0
+          ],
+          "score": 0.99992
+        }
+      ],
+      "lines": [
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2326.209716796875,
+            139.28570556640625,
+            2485.88720703125,
+            200.0
+          ],
+          "score": 0.99079
+        },
+        {
+          "text": "6-.111",
+          "bbox_px": [
+            2329.8388671875,
+            189.28570556640625,
+            2489.51611328125,
+            239.28570556640625
+          ],
+          "score": 0.69173
+        },
+        {
+          "text": "12-\u03c3",
+          "bbox_px": [
+            1259.2742919921875,
+            432.1428527832031,
+            1368.145263671875,
+            496.4285583496094
+          ],
+          "score": 0.91258
+        },
+        {
+          "text": "TOP OF WARDROBE",
+          "bbox_px": [
+            2329.8388671875,
+            489.28570556640625,
+            2678.225830078125,
+            539.2857055664062
+          ],
+          "score": 0.99951
+        },
+        {
+          "text": "HISTORIC AMERICAN",
+          "bbox_px": [
+            6895.16162109375,
+            489.28570556640625,
+            6956.85498046875,
+            857.142822265625
+          ],
+          "score": 0.97526
+        },
+        {
+          "text": "BUILISODRVEY",
+          "bbox_px": [
+            6927.82275390625,
+            489.28570556640625,
+            7007.66162109375,
+            846.4285888671875
+          ],
+          "score": 0.59451
+        },
+        {
+          "text": "SHEET 7 OF 8 SHEETS",
+          "bbox_px": [
+            6971.37109375,
+            471.4285583496094,
+            7051.2099609375,
+            892.8571166992188
+          ],
+          "score": 0.9921
+        },
+        {
+          "text": "EL. 8-4\u00b0",
+          "bbox_px": [
+            2329.8388671875,
+            532.142822265625,
+            2471.37109375,
+            582.142822265625
+          ],
+          "score": 0.89434
+        },
+        {
+          "text": "HANGING SPACE",
+          "bbox_px": [
+            3393.145263671875,
+            682.142822265625,
+            3705.241943359375,
+            728.5714111328125
+          ],
+          "score": 0.99957
+        },
+        {
+          "text": "SHELVES/DRAWERS",
+          "bbox_px": [
+            4180.6455078125,
+            682.142822265625,
+            4510.88720703125,
+            728.5714111328125
+          ],
+          "score": 0.99917
+        },
+        {
+          "text": "STEREO CABINET",
+          "bbox_px": [
+            5341.935546875,
+            764.2857055664062,
+            5628.62939453125,
+            814.2857055664062
+          ],
+          "score": 0.99801
+        },
+        {
+          "text": "SURVEY NO.",
+          "bbox_px": [
+            6898.79052734375,
+            953.5714111328125,
+            6960.48388671875,
+            1178.5714111328125
+          ],
+          "score": 0.9997
+        },
+        {
+          "text": "IL-1105",
+          "bbox_px": [
+            6982.25830078125,
+            1003.5714111328125,
+            7047.5810546875,
+            1146.4285888671875
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "MAIN FLOOR",
+          "bbox_px": [
+            2329.8388671875,
+            1089.28564453125,
+            2565.725830078125,
+            1139.28564453125
+          ],
+          "score": 0.99945
+        },
+        {
+          "text": "EL. 2-4",
+          "bbox_px": [
+            2329.8388671875,
+            1132.142822265625,
+            2471.37109375,
+            1182.142822265625
+          ],
+          "score": 0.86402
+        },
+        {
+          "text": "PLAN",
+          "bbox_px": [
+            1230.241943359375,
+            1167.857177734375,
+            1393.5484619140625,
+            1242.857177734375
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            2660.080810546875,
+            1175.0,
+            3135.48388671875,
+            1235.7142333984375
+          ],
+          "score": 0.99977
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            3734.2744140625,
+            1175.0,
+            4155.2421875,
+            1235.7142333984375
+          ],
+          "score": 0.99968
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            5272.98388671875,
+            1175.0,
+            5701.2099609375,
+            1235.7142333984375
+          ],
+          "score": 0.9997
+        },
+        {
+          "text": "SECTION",
+          "bbox_px": [
+            6412.5,
+            1175.0,
+            6648.38720703125,
+            1235.7142333984375
+          ],
+          "score": 0.99962
+        },
+        {
+          "text": "(SOUTH SIMILAR)",
+          "bbox_px": [
+            2685.48388671875,
+            1228.5714111328125,
+            3110.080810546875,
+            1300.0
+          ],
+          "score": 0.99928
+        },
+        {
+          "text": "SIONIT1I",
+          "bbox_px": [
+            6989.51611328125,
+            1228.5714111328125,
+            7051.2099609375,
+            1382.142822265625
+          ],
+          "score": 0.81392
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            642.3387451171875,
+            1382.142822265625,
+            685.8871459960938,
+            1432.142822265625
+          ],
+          "score": 0.99865
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            747.5806884765625,
+            1382.142822265625,
+            791.1290283203125,
+            1428.5714111328125
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "4",
+          "bbox_px": [
+            849.193603515625,
+            1389.28564453125,
+            881.8548583984375,
+            1428.5714111328125
+          ],
+          "score": 0.99991
+        },
+        {
+          "text": "5",
+          "bbox_px": [
+            954.4354858398438,
+            1389.28564453125,
+            983.4677734375,
+            1428.5714111328125
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "WARDROBE PLAN",
+          "bbox_px": [
+            1074.193603515625,
+            1360.7142333984375,
+            1669.3548583984375,
+            1432.142822265625
+          ],
+          "score": 0.99847
+        },
+        {
+          "text": "WARDROBE DETAILS",
+          "bbox_px": [
+            5291.12939453125,
+            1350.0,
+            5977.01611328125,
+            1439.28564453125
+          ],
+          "score": 0.99973
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            6060.48388671875,
+            1382.142822265625,
+            6104.0322265625,
+            1428.5714111328125
+          ],
+          "score": 0.99974
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6216.5322265625,
+            1378.5714111328125,
+            6270.9677734375,
+            1428.5714111328125
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6372.5810546875,
+            1375.0,
+            6456.048828125,
+            1432.142822265625
+          ],
+          "score": 0.99994
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6695.56494140625,
+            1375.0,
+            6779.03271484375,
+            1432.142822265625
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "SCALE IN FEET SCALE: 1/2=1-0*",
+          "bbox_px": [
+            435.48388671875,
+            1475.0,
+            994.3548583984375,
+            1532.142822265625
+          ],
+          "score": 0.96727
+        },
+        {
+          "text": "SCALE IN CENTIMETERS",
+          "bbox_px": [
+            6067.7421875,
+            1478.5714111328125,
+            6459.677734375,
+            1525.0
+          ],
+          "score": 0.99381
+        },
+        {
+          "text": "SCALE: 1:24",
+          "bbox_px": [
+            6554.0322265625,
+            1471.4285888671875,
+            6775.4033203125,
+            1532.142822265625
+          ],
+          "score": 0.99161
+        },
+        {
+          "text": "N",
+          "bbox_px": [
+            1161.2904052734375,
+            1617.857177734375,
+            1255.6451416015625,
+            1721.4285888671875
+          ],
+          "score": 0.99902
+        },
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2866.935546875,
+            1707.142822265625,
+            3015.725830078125,
+            1757.142822265625
+          ],
+          "score": 0.95824
+        },
+        {
+          "text": "E.1-",
+          "bbox_px": [
+            2859.677490234375,
+            1746.4285888671875,
+            3091.935546875,
+            1807.142822265625
+          ],
+          "score": 0.53108
+        },
+        {
+          "text": "COUNNTY",
+          "bbox_px": [
+            6989.51611328125,
+            1814.28564453125,
+            7051.2099609375,
+            1989.28564453125
+          ],
+          "score": 0.82408
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            3897.580810546875,
+            2021.4285888671875,
+            4118.95166015625,
+            2071.428466796875
+          ],
+          "score": 0.99926
+        },
+        {
+          "text": "10",
+          "bbox_px": [
+            3977.41943359375,
+            1907.142822265625,
+            4031.85498046875,
+            1989.28564453125
+          ],
+          "score": 0.51658
+        },
+        {
+          "text": "MECHANICAL",
+          "bbox_px": [
+            4583.4677734375,
+            2064.28564453125,
+            4830.2421875,
+            2114.28564453125
+          ],
+          "score": 0.99929
+        },
+        {
+          "text": "DOOR TO",
+          "bbox_px": [
+            4608.87109375,
+            2017.857177734375,
+            4801.2099609375,
+            2067.857177734375
+          ],
+          "score": 0.93051
+        },
+        {
+          "text": "MIRROR",
+          "bbox_px": [
+            5468.95166015625,
+            1982.142822265625,
+            5621.37109375,
+            2025.0
+          ],
+          "score": 0.99953
+        },
+        {
+          "text": "DOOR TO",
+          "bbox_px": [
+            6292.7421875,
+            1953.5714111328125,
+            6474.19384765625,
+            2000.0
+          ],
+          "score": 0.96273
+        },
+        {
+          "text": "UVING",
+          "bbox_px": [
+            6310.88720703125,
+            1992.857177734375,
+            6456.048828125,
+            2053.5712890625
+          ],
+          "score": 0.96832
+        },
+        {
+          "text": "AREA",
+          "bbox_px": [
+            6325.4033203125,
+            2039.28564453125,
+            6445.16162109375,
+            2089.28564453125
+          ],
+          "score": 0.99963
+        },
+        {
+          "text": "EDITH FARNSWORTH HOUSE",
+          "bbox_px": [
+            6906.048828125,
+            1925.0,
+            7007.66162109375,
+            2960.71435546875
+          ],
+          "score": 0.98706
+        },
+        {
+          "text": "KENDALL",
+          "bbox_px": [
+            6993.1455078125,
+            1978.5714111328125,
+            7043.95166015625,
+            2128.5712890625
+          ],
+          "score": 0.99972
+        },
+        {
+          "text": "(\u00a9)",
+          "bbox_px": [
+            3973.79052734375,
+            2110.71435546875,
+            4039.113037109375,
+            2175.0
+          ],
+          "score": 0.70614
+        },
+        {
+          "text": "CORE",
+          "bbox_px": [
+            4648.79052734375,
+            2107.142822265625,
+            4775.806640625,
+            2160.71435546875
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "L",
+          "bbox_px": [
+            5254.8388671875,
+            2167.857177734375,
+            5312.9033203125,
+            2235.71435546875
+          ],
+          "score": 0.96129
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            5439.91943359375,
+            2375.0,
+            5654.0322265625,
+            2421.428466796875
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "MAIN FLOOR",
+          "bbox_px": [
+            2863.306640625,
+            2489.28564453125,
+            3099.193603515625,
+            2539.28564453125
+          ],
+          "score": 0.99627
+        },
+        {
+          "text": "-.2",
+          "bbox_px": [
+            2859.677490234375,
+            2528.5712890625,
+            3012.096923828125,
+            2589.28564453125
+          ],
+          "score": 0.56806
+        },
+        {
+          "text": "STRUCTURAL STEEL GIRDER",
+          "bbox_px": [
+            2282.661376953125,
+            2628.5712890625,
+            2736.29052734375,
+            2675.0
+          ],
+          "score": 0.97948
+        },
+        {
+          "text": "EXISTING 15\u00b0 X 15'",
+          "bbox_px": [
+            2286.290283203125,
+            2589.28564453125,
+            2598.38720703125,
+            2635.71435546875
+          ],
+          "score": 0.92596
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            3509.2744140625,
+            2614.28564453125,
+            3984.677490234375,
+            2675.0
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            4438.306640625,
+            2614.28564453125,
+            4855.6455078125,
+            2675.0
+          ],
+          "score": 0.99943
+        },
+        {
+          "text": "SOUTH ELEVATION",
+          "bbox_px": [
+            5312.9033203125,
+            2614.28564453125,
+            5781.04833984375,
+            2675.0
+          ],
+          "score": 0.99968
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            6231.048828125,
+            2614.28564453125,
+            6662.9033203125,
+            2675.0
+          ],
+          "score": 0.9995
+        },
+        {
+          "text": "EXISTING TERRACE DRAIN",
+          "bbox_px": [
+            2286.290283203125,
+            2789.28564453125,
+            2721.774169921875,
+            2835.71435546875
+          ],
+          "score": 0.99971
+        },
+        {
+          "text": "6\"",
+          "bbox_px": [
+            3298.79052734375,
+            2764.28564453125,
+            3349.596923828125,
+            2807.142822265625
+          ],
+          "score": 0.95009
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            3552.82275390625,
+            2764.28564453125,
+            3596.37109375,
+            2810.71435546875
+          ],
+          "score": 0.99989
+        },
+        {
+          "text": "GUEST BATHROOM ELEVATIONS",
+          "bbox_px": [
+            4463.7099609375,
+            2742.857177734375,
+            5508.87109375,
+            2814.28564453125
+          ],
+          "score": 0.99935
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6220.16162109375,
+            2764.28564453125,
+            6274.59716796875,
+            2814.28564453125
+          ],
+          "score": 0.88814
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6372.5810546875,
+            2760.71435546875,
+            6448.79052734375,
+            2814.28564453125
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6688.306640625,
+            2750.0,
+            6782.66162109375,
+            2817.857177734375
+          ],
+          "score": 0.99993
+        },
+        {
+          "text": "PLANO",
+          "bbox_px": [
+            6989.51611328125,
+            2789.28564453125,
+            7040.32275390625,
+            2928.5712890625
+          ],
+          "score": 0.99793
+        },
+        {
+          "text": "EXISTING TRAVERTINE STAIR",
+          "bbox_px": [
+            2286.290283203125,
+            2889.28564453125,
+            2747.177490234375,
+            2935.71435546875
+          ],
+          "score": 0.99956
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            3258.87109375,
+            2857.142822265625,
+            3353.225830078125,
+            2914.28564453125
+          ],
+          "score": 0.99539
+        },
+        {
+          "text": "SCALE: 1/2=1'-0\u00b0",
+          "bbox_px": [
+            3505.645263671875,
+            2860.71435546875,
+            3799.596923828125,
+            2910.71435546875
+          ],
+          "score": 0.89902
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            6067.7421875,
+            2860.71435546875,
+            6303.62939453125,
+            2910.71435546875
+          ],
+          "score": 0.99973
+        },
+        {
+          "text": "SCALE: 1:24",
+          "bbox_px": [
+            6532.25830078125,
+            2853.5712890625,
+            6753.62939453125,
+            2914.28564453125
+          ],
+          "score": 0.95988
+        },
+        {
+          "text": "AND STRINGER BAR",
+          "bbox_px": [
+            2286.290283203125,
+            2932.142822265625,
+            2623.79052734375,
+            2978.5712890625
+          ],
+          "score": 0.99916
+        },
+        {
+          "text": "NEW SUPPORT PIN AND",
+          "bbox_px": [
+            2286.290283203125,
+            3089.28564453125,
+            2689.113037109375,
+            3135.71435546875
+          ],
+          "score": 0.99785
+        },
+        {
+          "text": "CEILING",
+          "bbox_px": [
+            2874.193603515625,
+            3082.142822265625,
+            3026.613037109375,
+            3132.142822265625
+          ],
+          "score": 0.95097
+        },
+        {
+          "text": "58-0",
+          "bbox_px": [
+            453.6290588378906,
+            3132.142822265625,
+            533.4677734375,
+            3267.857177734375
+          ],
+          "score": 0.79362
+        },
+        {
+          "text": "SUPPORT HEAVIER MUSEUM",
+          "bbox_px": [
+            2282.661376953125,
+            3167.857177734375,
+            2758.064697265625,
+            3225.0
+          ],
+          "score": 0.99749
+        },
+        {
+          "text": "THREADED ROD ADDED TO",
+          "bbox_px": [
+            2289.91943359375,
+            3132.142822265625,
+            2750.806640625,
+            3178.5712890625
+          ],
+          "score": 0.9712
+        },
+        {
+          "text": "EL, 10'-1 7/8\"",
+          "bbox_px": [
+            2874.193603515625,
+            3125.0,
+            3091.935546875,
+            3175.0
+          ],
+          "score": 0.87164
+        },
+        {
+          "text": "TRAFFIC",
+          "bbox_px": [
+            2289.91943359375,
+            3214.28564453125,
+            2442.3388671875,
+            3264.28564453125
+          ],
+          "score": 0.99986
+        },
+        {
+          "text": "RIVER ROAD",
+          "bbox_px": [
+            6993.1455078125,
+            3278.5712890625,
+            7043.95166015625,
+            3500.0
+          ],
+          "score": 0.99846
+        },
+        {
+          "text": "MIRROR",
+          "bbox_px": [
+            5327.41943359375,
+            3350.0,
+            5483.4677734375,
+            3400.0
+          ],
+          "score": 0.99519
+        },
+        {
+          "text": "DRAWN BY: JENNA CELLINI, ELIZABETH MILNARIK, BRAD ROEDER, SUMMER 2009",
+          "bbox_px": [
+            6826.2099609375,
+            3332.142822265625,
+            6884.2744140625,
+            4650.0
+          ],
+          "score": 0.96848
+        },
+        {
+          "text": "NEW CONCRETE",
+          "bbox_px": [
+            2286.290283203125,
+            3389.28564453125,
+            2580.241943359375,
+            3435.71435546875
+          ],
+          "score": 0.98998
+        },
+        {
+          "text": "FOUNDATION CENTERED",
+          "bbox_px": [
+            2282.661376953125,
+            3432.142822265625,
+            2707.258056640625,
+            3478.5712890625
+          ],
+          "score": 0.97204
+        },
+        {
+          "text": "ON EXISTING STAIR WIDTH",
+          "bbox_px": [
+            2286.290283203125,
+            3467.857177734375,
+            2729.0322265625,
+            3525.0
+          ],
+          "score": 0.997
+        },
+        {
+          "text": "U",
+          "bbox_px": [
+            4746.7744140625,
+            3489.28564453125,
+            4819.35498046875,
+            3553.5712890625
+          ],
+          "score": 0.982
+        },
+        {
+          "text": "\u016b",
+          "bbox_px": [
+            5632.25830078125,
+            3542.857177734375,
+            5679.435546875,
+            3603.5712890625
+          ],
+          "score": 0.74116
+        },
+        {
+          "text": "4520",
+          "bbox_px": [
+            6996.7744140625,
+            3489.28564453125,
+            7036.69384765625,
+            3585.71435546875
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "EXISTING CONCRETE",
+          "bbox_px": [
+            2286.290283203125,
+            3685.71435546875,
+            2652.82275390625,
+            3742.857177734375
+          ],
+          "score": 0.99957
+        },
+        {
+          "text": "FOUNDATION AT PIERS",
+          "bbox_px": [
+            2293.54833984375,
+            3732.142822265625,
+            2674.596923828125,
+            3778.5712890625
+          ],
+          "score": 0.99966
+        },
+        {
+          "text": "TRAVERTINE",
+          "bbox_px": [
+            5262.09716796875,
+            3750.0,
+            5476.2099609375,
+            3796.428466796875
+          ],
+          "score": 0.99924
+        },
+        {
+          "text": "C",
+          "bbox_px": [
+            3349.596923828125,
+            3800.0,
+            3396.7744140625,
+            3842.857177734375
+          ],
+          "score": 0.96095
+        },
+        {
+          "text": "BATH TUB",
+          "bbox_px": [
+            6107.66162109375,
+            3828.5712890625,
+            6278.22607421875,
+            3878.5712890625
+          ],
+          "score": 0.99954
+        },
+        {
+          "text": "FARNR FRIE H HRRECT",
+          "bbox_px": [
+            6927.82275390625,
+            3817.857177734375,
+            6985.88720703125,
+            4517.85693359375
+          ],
+          "score": 0.5787
+        },
+        {
+          "text": "8-0",
+          "bbox_px": [
+            468.1451721191406,
+            3885.71435546875,
+            522.5806884765625,
+            3982.142822265625
+          ],
+          "score": 0.96573
+        },
+        {
+          "text": "MAIN FLOOR",
+          "bbox_px": [
+            2870.564697265625,
+            3864.28564453125,
+            3106.45166015625,
+            3914.28564453125
+          ],
+          "score": 0.95583
+        },
+        {
+          "text": "EL. 2-4\"",
+          "bbox_px": [
+            2870.564697265625,
+            3903.5712890625,
+            3022.98388671875,
+            3964.28564453125
+          ],
+          "score": 0.75141
+        },
+        {
+          "text": "NORTH ELEVATION",
+          "bbox_px": [
+            3436.693603515625,
+            3946.428466796875,
+            3915.725830078125,
+            4007.142822265625
+          ],
+          "score": 0.99935
+        },
+        {
+          "text": "EAST ELEVATION",
+          "bbox_px": [
+            4311.29052734375,
+            3950.0,
+            4725.0,
+            4010.71435546875
+          ],
+          "score": 0.99933
+        },
+        {
+          "text": "SOUTH ELEVATION",
+          "bbox_px": [
+            5124.19384765625,
+            3946.428466796875,
+            5595.9677734375,
+            4017.857177734375
+          ],
+          "score": 0.99973
+        },
+        {
+          "text": "WEST ELEVATION",
+          "bbox_px": [
+            5980.6455078125,
+            3950.0,
+            6408.87109375,
+            4010.71435546875
+          ],
+          "score": 0.9997
+        },
+        {
+          "text": "6'",
+          "bbox_px": [
+            573.3870849609375,
+            4089.28564453125,
+            620.5645141601562,
+            4139.28564453125
+          ],
+          "score": 0.80912
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            874.5968017578125,
+            4089.28564453125,
+            914.5161743164062,
+            4142.85693359375
+          ],
+          "score": 0.9999
+        },
+        {
+          "text": "3",
+          "bbox_px": [
+            1077.8226318359375,
+            4092.857177734375,
+            1106.8548583984375,
+            4135.71435546875
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "STAIR SECTION DETAIL",
+          "bbox_px": [
+            1230.241943359375,
+            4067.857177734375,
+            1959.677490234375,
+            4139.28564453125
+          ],
+          "score": 0.99948
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            2409.677490234375,
+            4089.28564453125,
+            2464.113037109375,
+            4139.28564453125
+          ],
+          "score": 0.99998
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            2729.0322265625,
+            4085.71435546875,
+            2801.613037109375,
+            4142.85693359375
+          ],
+          "score": 0.9998
+        },
+        {
+          "text": "2",
+          "bbox_px": [
+            3451.209716796875,
+            4092.857177734375,
+            3480.241943359375,
+            4132.142578125
+          ],
+          "score": 0.99999
+        },
+        {
+          "text": "MASTER BATHROOM ELEVATIONS",
+          "bbox_px": [
+            4434.677734375,
+            4071.428466796875,
+            5537.9033203125,
+            4142.85693359375
+          ],
+          "score": 0.99659
+        },
+        {
+          "text": "0",
+          "bbox_px": [
+            6082.25830078125,
+            4089.28564453125,
+            6125.806640625,
+            4135.71435546875
+          ],
+          "score": 0.98926
+        },
+        {
+          "text": "50",
+          "bbox_px": [
+            6220.16162109375,
+            4089.28564453125,
+            6274.59716796875,
+            4135.71435546875
+          ],
+          "score": 0.99996
+        },
+        {
+          "text": "100",
+          "bbox_px": [
+            6372.5810546875,
+            4085.71435546875,
+            6452.41943359375,
+            4139.28564453125
+          ],
+          "score": 0.99968
+        },
+        {
+          "text": "200",
+          "bbox_px": [
+            6695.56494140625,
+            4085.71435546875,
+            6779.03271484375,
+            4139.28564453125
+          ],
+          "score": 0.99978
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            475.4032287597656,
+            4185.71435546875,
+            569.758056640625,
+            4239.28564453125
+          ],
+          "score": 0.79664
+        },
+        {
+          "text": "SCALE: 1\"=1-0\u00b0",
+          "bbox_px": [
+            841.9354858398438,
+            4182.142578125,
+            1103.225830078125,
+            4232.142578125
+          ],
+          "score": 0.89352
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            2090.32275390625,
+            4182.142578125,
+            2326.209716796875,
+            4232.142578125
+          ],
+          "score": 0.99976
+        },
+        {
+          "text": "SCALE: 1:12",
+          "bbox_px": [
+            2562.096923828125,
+            4185.71435546875,
+            2776.209716796875,
+            4235.71435546875
+          ],
+          "score": 0.98902
+        },
+        {
+          "text": "FEET",
+          "bbox_px": [
+            3251.613037109375,
+            4185.71435546875,
+            3342.3388671875,
+            4239.28564453125
+          ],
+          "score": 0.99988
+        },
+        {
+          "text": "SCALE: 1/2\u00b0=1'-0",
+          "bbox_px": [
+            3494.758056640625,
+            4182.142578125,
+            3792.3388671875,
+            4235.71435546875
+          ],
+          "score": 0.92148
+        },
+        {
+          "text": "CENTIMETERS",
+          "bbox_px": [
+            6067.7421875,
+            4185.71435546875,
+            6303.62939453125,
+            4232.142578125
+          ],
+          "score": 0.99967
+        },
+        {
+          "text": "SCALE: 1:24",
+          "bbox_px": [
+            6535.88720703125,
+            4185.71435546875,
+            6750.0,
+            4235.71435546875
+          ],
+          "score": 0.98937
+        },
+        {
+          "text": "HOUSE",
+          "bbox_px": [
+            5770.16162109375,
+            4314.28564453125,
+            6263.7099609375,
+            4464.28564453125
+          ],
+          "score": 0.99992
+        }
+      ]
+    }
+  ]
+}

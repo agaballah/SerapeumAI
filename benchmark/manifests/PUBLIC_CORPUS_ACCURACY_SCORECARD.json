@@ -45,6 +45,13 @@
       "artifact_id": 17695148215,
       "conclusion": "success",
       "note": "EV177, seven real public raster inputs; originals and restoration verified, candidate union only, not precision."
+    },
+    "local_raster_ocr_candidate": {
+      "checkpoint": "EV212",
+      "tesseract": "5.5.0",
+      "language_data_comparison": "benchmark/manifests/PUBLIC_CORPUS_RASTER_OCR_LANGUAGE_COMPARISON.json",
+      "rapidocr_candidate": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_CANDIDATE.json",
+      "scope": "Four distinct actual public source images, exact old independent anchors, no automated approval or complete precision. RapidOCR 54/56; Tesseract fast 33/56; best 32/56. No production adoption or installed Windows/Arabic qualification."
     }
   },
   "operational_extension_routes": 31,
@@ -90,6 +97,18 @@
         "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 123,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "annual_end_use_comparison.png",
+        "alias_not_independently_rerun": true,
+        "expected": 28,
+        "tesseract_fast_correct": 14,
+        "tesseract_best_correct": 14,
+        "rapidocr_correct": 28,
+        "rapidocr_selected_label_recall_pct": 100,
+        "remaining_holds": [],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -304,6 +323,20 @@
         "candidate_union_recall_pct": 75,
         "nonmatching_alternatives": 42,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "Comparison_of_Simlated_and_Measured.jpeg",
+        "alias_not_independently_rerun": false,
+        "expected": 8,
+        "tesseract_fast_correct": 3,
+        "tesseract_best_correct": 4,
+        "rapidocr_correct": 7,
+        "rapidocr_selected_label_recall_pct": 87.5,
+        "remaining_holds": [
+          "left_x"
+        ],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -344,6 +377,20 @@
         "candidate_union_recall_pct": 90,
         "nonmatching_alternatives": 37,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "00007v.jpg",
+        "alias_not_independently_rerun": false,
+        "expected": 10,
+        "tesseract_fast_correct": 7,
+        "tesseract_best_correct": 5,
+        "rapidocr_correct": 9,
+        "rapidocr_selected_label_recall_pct": 90,
+        "remaining_holds": [
+          "title"
+        ],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -816,6 +863,18 @@
         "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 123,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "annual_end_use_comparison.png",
+        "alias_not_independently_rerun": false,
+        "expected": 28,
+        "tesseract_fast_correct": 14,
+        "tesseract_best_correct": 14,
+        "rapidocr_correct": 28,
+        "rapidocr_selected_label_recall_pct": 100,
+        "remaining_holds": [],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -950,6 +1009,18 @@
         "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 22,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "00007a.tif",
+        "alias_not_independently_rerun": false,
+        "expected": 10,
+        "tesseract_fast_correct": 9,
+        "tesseract_best_correct": 9,
+        "rapidocr_correct": 10,
+        "rapidocr_selected_label_recall_pct": 100,
+        "remaining_holds": [],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -990,6 +1061,18 @@
         "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 22,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "00007a.tif",
+        "alias_not_independently_rerun": true,
+        "expected": 10,
+        "tesseract_fast_correct": 9,
+        "tesseract_best_correct": 9,
+        "rapidocr_correct": 10,
+        "rapidocr_selected_label_recall_pct": 100,
+        "remaining_holds": [],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {
@@ -1090,6 +1173,18 @@
         "candidate_union_recall_pct": 100,
         "nonmatching_alternatives": 123,
         "scope": "Selected labels only; candidate union cannot be promoted automatically or treated as precision."
+      },
+      "local_independent_ocr_candidate": {
+        "checkpoint": "EV212",
+        "source_image": "annual_end_use_comparison.png",
+        "alias_not_independently_rerun": true,
+        "expected": 28,
+        "tesseract_fast_correct": 14,
+        "tesseract_best_correct": 14,
+        "rapidocr_correct": 28,
+        "rapidocr_selected_label_recall_pct": 100,
+        "remaining_holds": [],
+        "scope": "Standalone local candidate, not application acceptance; exact selected-label recall, not general precision, no truth promotion."
       }
     },
     {

@@ -1,0 +1,771 @@
+{
+  "scope": "Four distinct public source images; seven extensions represented via already-qualified lossless aliases. Tesseract local 5.5.0; same eng+ara, original pixels, primary OCR only, no model output approval; selected-anchor recall, not general precision.",
+  "data": {
+    "fast": {
+      "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "ara.traineddata": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729",
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "best": {
+      "commit": "e2aad9b983032bb1beff9133104a67cdbb87ca4d",
+      "eng.traineddata": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "ara.traineddata": "ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896",
+      "LICENSE": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    }
+  },
+  "results": [
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "dataset": "fast",
+      "correct": 3,
+      "expected": 8,
+      "seconds": 1.312,
+      "anchors": [
+        {
+          "key": "plot_title",
+          "expected": "Normal Probability Plot",
+          "observed": "ONT FTOURERY FS",
+          "match": false
+        },
+        {
+          "key": "legend_standard",
+          "expected": "Standard",
+          "observed": "Standard",
+          "match": true
+        },
+        {
+          "key": "legend_symmetry",
+          "expected": "symmetry",
+          "observed": "symmetry",
+          "match": true
+        },
+        {
+          "key": "legend_error",
+          "expected": "10% error",
+          "observed": "109",
+          "match": false
+        },
+        {
+          "key": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "observed": "FP \u0645\u0645\u0645\u200e",
+          "match": false
+        },
+        {
+          "key": "right_y",
+          "expected": "Frequency",
+          "observed": "8 5 3 2 \u00a9",
+          "match": false
+        },
+        {
+          "key": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "observed": "Simulated [W m7?)\u200f \u0648\u0646",
+          "match": false
+        },
+        {
+          "key": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "observed": "measured - simulated difference [ % ]",
+          "match": true
+        }
+      ]
+    },
+    {
+      "file": "Comparison_of_Simlated_and_Measured.jpeg",
+      "source_sha256": "471373801fa15f45eec18f91beaca58400288ba627c0ed8bb700af53013808d8",
+      "dataset": "best",
+      "correct": 4,
+      "expected": 8,
+      "seconds": 1.339,
+      "anchors": [
+        {
+          "key": "plot_title",
+          "expected": "Normal Probability Plot",
+          "observed": "Normal Probability Plot",
+          "match": true
+        },
+        {
+          "key": "legend_standard",
+          "expected": "Standard",
+          "observed": "Standard",
+          "match": true
+        },
+        {
+          "key": "legend_symmetry",
+          "expected": "symmetry",
+          "observed": "symmetry",
+          "match": true
+        },
+        {
+          "key": "legend_error",
+          "expected": "10% error",
+          "observed": "10% error",
+          "match": true
+        },
+        {
+          "key": "r_squared",
+          "expected": "R\u00b2 =0.802",
+          "observed": "\u0639\u062f\u0645\u200e",
+          "match": false
+        },
+        {
+          "key": "right_y",
+          "expected": "Frequency",
+          "observed": "z 5 32 2",
+          "match": false
+        },
+        {
+          "key": "left_x",
+          "expected": "q Simulated [W m\u207b\u00b2]",
+          "observed": "a Simulated [W 12",
+          "match": false
+        },
+        {
+          "key": "right_x",
+          "expected": "measured - simulated difference [ % ]",
+          "observed": "measured - simulated difference [ % |",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "dataset": "fast",
+      "correct": 14,
+      "expected": 28,
+      "seconds": 0.799,
+      "anchors": [
+        {
+          "key": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "key": "legend_eplus",
+          "expected": "E+",
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "key": "legend_openbse",
+          "expected": "OpenBSE",
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "key": "axis",
+          "expected": "Energy [kWh]",
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "key": "140000",
+          "expected": "140000",
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "key": "120000",
+          "expected": "120000",
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "key": "100000",
+          "expected": "100000",
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "key": "80000",
+          "expected": "80000",
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "key": "60000",
+          "expected": "60000",
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "key": "40000",
+          "expected": "40000",
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "key": "20000",
+          "expected": "20000",
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "key": "0",
+          "expected": "0",
+          "observed": "\u0644\u0645",
+          "match": false
+        },
+        {
+          "key": "+200.5%",
+          "expected": "+200.5%",
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "key": "+15.2%",
+          "expected": "+15.2%",
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "key": "-0.3%",
+          "expected": "-0.3%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "-0.6%",
+          "expected": "-0.6%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "-1.0%",
+          "expected": "-1.0%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+12.6%",
+          "expected": "+12.6%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+46.2%",
+          "expected": "+46.2%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+198.5%",
+          "expected": "+198.5%",
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "key": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "observed": ">) 3 at",
+          "match": false
+        },
+        {
+          "key": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "observed": "\u064a\u0645",
+          "match": false
+        },
+        {
+          "key": "Fans",
+          "expected": "Fans",
+          "observed": "\u062a\u0645",
+          "match": false
+        },
+        {
+          "key": "Pumps",
+          "expected": "Pumps",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "observed": "",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "annual_end_use_comparison.png",
+      "source_sha256": "845842b8e04658e3e0d3303c13ef0f8b4db8cb5a048b2fd0cb0b2fa4184f1b3b",
+      "dataset": "best",
+      "correct": 14,
+      "expected": 28,
+      "seconds": 0.896,
+      "anchors": [
+        {
+          "key": "title",
+          "expected": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "observed": "Annual End-Use Comparison: E+ vs OpenBSE (Mid-Rise Apartment, Denver)",
+          "match": true
+        },
+        {
+          "key": "legend_eplus",
+          "expected": "E+",
+          "observed": "E+",
+          "match": true
+        },
+        {
+          "key": "legend_openbse",
+          "expected": "OpenBSE",
+          "observed": "OpenBSE",
+          "match": true
+        },
+        {
+          "key": "axis",
+          "expected": "Energy [kWh]",
+          "observed": "Energy [kWh]",
+          "match": true
+        },
+        {
+          "key": "140000",
+          "expected": "140000",
+          "observed": "140000",
+          "match": true
+        },
+        {
+          "key": "120000",
+          "expected": "120000",
+          "observed": "120000",
+          "match": true
+        },
+        {
+          "key": "100000",
+          "expected": "100000",
+          "observed": "100000",
+          "match": true
+        },
+        {
+          "key": "80000",
+          "expected": "80000",
+          "observed": "80000",
+          "match": true
+        },
+        {
+          "key": "60000",
+          "expected": "60000",
+          "observed": "60000",
+          "match": true
+        },
+        {
+          "key": "40000",
+          "expected": "40000",
+          "observed": "40000",
+          "match": true
+        },
+        {
+          "key": "20000",
+          "expected": "20000",
+          "observed": "20000",
+          "match": true
+        },
+        {
+          "key": "0",
+          "expected": "0",
+          "observed": "04",
+          "match": false
+        },
+        {
+          "key": "+200.5%",
+          "expected": "+200.5%",
+          "observed": "+200.5%",
+          "match": true
+        },
+        {
+          "key": "+15.2%",
+          "expected": "+15.2%",
+          "observed": "+15.2%",
+          "match": true
+        },
+        {
+          "key": "-0.3%",
+          "expected": "-0.3%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "-0.6%",
+          "expected": "-0.6%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "-1.0%",
+          "expected": "-1.0%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+12.6%",
+          "expected": "+12.6%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+46.2%",
+          "expected": "+46.2%",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "+198.5%",
+          "expected": "+198.5%",
+          "observed": "+198.5%",
+          "match": true
+        },
+        {
+          "key": "Heating (Gas)",
+          "expected": "Heating (Gas)",
+          "observed": "A} 0 oo",
+          "match": false
+        },
+        {
+          "key": "Cooling (Elec)",
+          "expected": "Cooling (Elec)",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Int. Lighting",
+          "expected": "Int. Lighting",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Ext. Lighting",
+          "expected": "Ext. Lighting",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "Int. Equipment",
+          "expected": "Int. Equipment",
+          "observed": "we",
+          "match": false
+        },
+        {
+          "key": "Fans",
+          "expected": "Fans",
+          "observed": "\u064a\u064a\u200e",
+          "match": false
+        },
+        {
+          "key": "Pumps",
+          "expected": "Pumps",
+          "observed": "",
+          "match": false
+        },
+        {
+          "key": "DHW (Gas)",
+          "expected": "DHW (Gas)",
+          "observed": "",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007v.jpg",
+      "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "dataset": "fast",
+      "correct": 7,
+      "expected": 10,
+      "seconds": 0.9,
+      "anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "[NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION,",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST REVADON",
+          "match": false
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "(GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": ")SIARSECHONDEAL",
+          "match": false
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "Fa 5 2 |& 2",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007v.jpg",
+      "source_sha256": "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+      "dataset": "best",
+      "correct": 5,
+      "expected": 10,
+      "seconds": 1.717,
+      "anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBEPLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETALS",
+          "match": false
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION.",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SeCton",
+          "match": false
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "usr BATHROOM BEvaTIONS",
+          "match": false
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS\u200f",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "\u0645\u0647 \u0627\u0639\u062f",
+          "match": false
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "3 5 H\u200f B\u200f",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007a.tif",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "dataset": "fast",
+      "correct": 9,
+      "expected": 10,
+      "seconds": 14.252,
+      "anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS eee",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS |",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL ne",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "z 2 \u0645\u200e 2 = ya 0 GH O a \u0644\u200e \u062d\u0645\u200e \u0639\u0645\u200e 0 \u0627\u0643\u200e oY > \u0643\u062f + 2 03 tu =",
+          "match": false
+        }
+      ]
+    },
+    {
+      "file": "00007a.tif",
+      "source_sha256": "49444f4317dadc8737292bed67f48b17440991090f38ac27a78a78f3a3495d3f",
+      "dataset": "best",
+      "correct": 9,
+      "expected": 10,
+      "seconds": 24.74,
+      "anchors": [
+        {
+          "key": "wardrobe_plan",
+          "expected": "WARDROBE PLAN",
+          "observed": "WARDROBE PLAN \u0644 \u0633\u0627\u0633 \u0627\u0644\u0643\u062a \u0627\u0644\u0627\u0643 \u0627",
+          "match": true
+        },
+        {
+          "key": "wardrobe_details",
+          "expected": "WARDROBE DETAILS",
+          "observed": "WARDROBE DETAILS \u062a\u0639\u0628",
+          "match": true
+        },
+        {
+          "key": "north",
+          "expected": "NORTH ELEVATION",
+          "observed": "NORTH ELEVATION",
+          "match": true
+        },
+        {
+          "key": "east",
+          "expected": "EAST ELEVATION",
+          "observed": "EAST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "west",
+          "expected": "WEST ELEVATION",
+          "observed": "WEST ELEVATION",
+          "match": true
+        },
+        {
+          "key": "section",
+          "expected": "SECTION",
+          "observed": "SECTION",
+          "match": true
+        },
+        {
+          "key": "guest",
+          "expected": "GUEST BATHROOM ELEVATIONS",
+          "observed": "GUEST BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "master",
+          "expected": "MASTER BATHROOM ELEVATIONS",
+          "observed": "MASTER BATHROOM ELEVATIONS",
+          "match": true
+        },
+        {
+          "key": "stair",
+          "expected": "STAIR SECTION DETAIL",
+          "observed": "STAIR SECTION DETAIL EE",
+          "match": true
+        },
+        {
+          "key": "title",
+          "expected": "EDITH FARNSWORTH HOUSE",
+          "observed": "\u0648\u200e jn} \u0645\u200e = Ta) 0 & Q od I | \u2014 xx 0 \u0632\u0647\u200e Z \u0639\u200e < |, \u2014 Zz AS x",
+          "match": false
+        }
+      ]
+    }
+  ]
+}
