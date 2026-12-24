@@ -14,6 +14,9 @@ MAX_SOURCE_BYTES=256*1024*1024
 MAX_OUTPUT_BYTES=256*1024*1024
 MAX_RECORDS=50_000
 TIMEOUT_SECONDS=120
+# Reviewed exact reader releases only. The production package remains pinned
+# to its own approved distribution receipt; never auto-update an installer.
+SUPPORTED_RVT_REVISIONS=frozenset(("0.29.0","0.30.0"))
 
 def helper_for(extension):
     root=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
@@ -180,8 +183,8 @@ class NativeReaderExtractor(BaseExtractor):
                         diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'
                         diagnostics["record_cap_reached"]=len(elements)>MAX_RECORDS or bool(decoded.get("record_cap_reached"))
                         reader="rvt-rs"
-                        revision="0.29.0"
-                        if str(decoded.get("reader_version"))!=revision:
+                        revision=str(decoded.get("reader_version"))
+                        if revision not in SUPPORTED_RVT_REVISIONS:
                             return _hold(ext,"Unexpected native reader version")
                         # The archived scaffold already contains material relations
                         # not included in decoded_elements (e.g. wall layer sets).
@@ -206,6 +209,7 @@ class NativeReaderExtractor(BaseExtractor):
                     holds=["Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."]
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
+                        holds.append("RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.")
                         if diagnostics.get("derivative_material_association_status")=="HOLD":
                             holds.append("RVT derivative material association unavailable: "+diagnostics.get("derivative_material_association_hold","unknown"))
                     return ExtractionResult(records=results,metadata={"partial":True,"native_reader_pending":False,

@@ -219,3 +219,26 @@ def test_independent_autocad_properties_and_revit_variants(tmp_path):
         assert not db.execute("SELECT 1 FROM cad_entities").fetchone()
     finally:
         db.close_all_connections()
+
+
+@pytest.mark.parametrize("version,accepted",[("0.29.0",True),("0.30.0",True),("0.31.0",False)])
+def test_rvt_release_admission_records_exact_version_without_quantity_authority(tmp_path,version,accepted):
+    import ifcopenshell
+    source=tmp_path/"source.rvt";source.write_bytes(b"source")
+    helper=tmp_path/"reader";helper.write_bytes(b"approved test helper")
+    def run(argv,**kwargs):
+        ifcopenshell.file(schema="IFC4").write(argv[2])
+        Path(argv[3]).write_text(json.dumps({"reader_version":version,"elements":[{"id":1,"class_name":"Wall"}]}))
+    with patch("src.engine.extractors.native_reader.helper_for",return_value=helper), \
+         patch("src.engine.extractors.native_reader._rvt_isolation_required",return_value=False), \
+         patch("subprocess.run",side_effect=run):
+        result=NativeRvtExtractor().extract(str(source),{"db_root":str(tmp_path),"run_id":"test"})
+    if accepted:
+        assert result.metadata["reader_revision"]==version
+        assert result.metadata["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY"
+        assert result.metadata["quantity_status"]=="NO_CERTIFIED_TAKEOFF"
+        assert any("coordinate frame is unverified" in h for h in result.metadata["coverage_holds"])
+    else:
+        assert not result.records
+        assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY"
+        assert "Unexpected native reader version" in result.metadata["coverage_holds"][0]
