@@ -203,6 +203,32 @@ def split_bare_native_token(start,end,boxes):
     return groups
 
 
+def positioned_newline_digit_groups(chars,boxes):
+    """Recover a digit sequence only when source glyph positions corroborate it.
+
+    Some rotated CAD labels have a generated CR/LF after every individual
+    digit. Preserve raw indices/separators, and split on spatial discontinuity
+    or change of direction rather than joining unrelated labels.
+    """
+    import math
+    pattern=re.compile(r"(?<![0-9])(?:[0-9](?:\r\n|\n|\r))+[0-9](?![0-9])")
+    for match in pattern.finditer(chars):
+        ids=[i for i in range(match.start(),match.end()) if chars[i].isdigit()]
+        group=[];last=None;axis=None
+        for i in ids:
+            b=boxes(i);c=((b[0]+b[2])/2,(b[1]+b[3])/2);size=math.hypot(b[2]-b[0],b[3]-b[1])
+            if last is not None:
+                prev,prior_size=last;dx,dy=c[0]-prev[0],c[1]-prev[1];length=math.hypot(dx,dy)
+                d=(dx/length,dy/length) if length else None
+                aligned=d is not None and (axis is None or d[0]*axis[0]+d[1]*axis[1]>=.97)
+                if not aligned or not .5<=length<=1.15*max(prior_size,size):
+                    if len(group)>=2:yield group
+                    group=[];axis=None
+                elif axis is None:axis=d
+            group.append(i);last=(c,size)
+        if len(group)>=2:yield group
+
+
 def read_pdfium_written_page(archive, digest, page_no):
     """Exact PDFium native characters and boxes; no OCR, no geometry scaling.
 
@@ -269,10 +295,13 @@ def read_pdfium_written_page(archive, digest, page_no):
                          max(x[2] for x in boxes),max(x[3] for x in boxes))
                     return list(box) if all(_contains((0,0,w,h),p) for p in (box[:2],box[2:])) else None
                 def bounds(match):return bounds_span(match.start(),match.end())
+                def native_glyphs(start,end):
+                    return [{"source_char_index":i,"literal":chars[i],"bbox":list(glyph_box(i))}
+                            for i in range(start,end) if not chars[i].isspace()]
                 def row(match,value,unit,kind):
                     box=bounds(match)
                     return {"literal":match[0],"bbox":box,"value":value,"unit":unit,
-                            "source_char_range":[match.start(),match.end()],"kind":kind} if box else None
+                            "source_char_range":[match.start(),match.end()],"kind":kind,"source_glyph_boxes":native_glyphs(match.start(),match.end())} if box else None
                 # A ratio is not a dimension. Preserve the exact source scale
                 # expression separately and never return either operand as a
                 # standalone engineering written dimension.
@@ -296,7 +325,7 @@ def read_pdfium_written_page(archive, digest, page_no):
                     if box:
                         conditional_observations.append({"literal":match[0],"bbox":box,"source_char_range":[match.start(),match.end()],
                            "kind":"PRINTED_VARIABLE_DIMENSION_EXPRESSION","variable":match["variable"],"operator":match["operator"],
-                           "printed_offset":match["offset"],"can_govern_quantity":False})
+                           "printed_offset":match["offset"],"source_glyph_boxes":native_glyphs(match.start(),match.end()),"can_govern_quantity":False})
                 for match in DIMENSION_CHAIN.finditer(chars):
                     if any(a<match.end() and b>match.start() for a,b in occupied):continue
                     # Retain count, spacing and total as actually written;
@@ -328,6 +357,21 @@ def read_pdfium_written_page(archive, digest, page_no):
                         if record:
                             candidates.append(record)
                             occupied.append(match.span())
+                # Native layout may insert CR/LF between the digits of a
+                # rotated written size. Preserve literal character indices
+                # and require contiguous, collinear source glyph positions.
+                for ids in positioned_newline_digit_groups(chars,glyph_box):
+                    start,end=ids[0],ids[-1]+1
+                    if any(a<end and b>start for a,b in occupied):continue
+                    literal="".join(chars[i] for i in ids)
+                    if not BARE.fullmatch(literal) or float(literal)<=0:continue
+                    box=bounds_span(start,end)
+                    if not box:continue
+                    candidates.append({"literal":literal,"bbox":box,"value":literal,"unit":None,"source_char_range":[start,end],
+                                       "kind":"BARE_NATIVE_NUMBER","source_char_indices":ids,
+                                       "source_unsplit_literal":chars[start:end],"source_glyph_boxes":native_glyphs(start,end),
+                                       "split_reason":"CONTIGUOUS_POSITIONED_DIGITS_WITH_NATIVE_NEWLINES"})
+                    occupied.append((start,end))
                 for match in bare_token.finditer(chars):
                     if float(match[1])<=0 or any(a<match.end() and b>match.start() for a,b in occupied):
                         continue
@@ -338,7 +382,7 @@ def read_pdfium_written_page(archive, digest, page_no):
                         box=bounds_span(start,end)
                         if not box:continue
                         record={"literal":literal,"bbox":box,"value":literal,"unit":None,
-                                "source_char_range":[start,end],"kind":"BARE_NATIVE_NUMBER"}
+                                "source_char_range":[start,end],"kind":"BARE_NATIVE_NUMBER","source_glyph_boxes":native_glyphs(start,end)}
                         if len(groups)>1:
                             record.update(source_unsplit_literal=match[0],source_unsplit_char_range=list(match.span()),
                                           split_reason="DISCONTIGUOUS_NATIVE_GLYPH_POSITIONS")

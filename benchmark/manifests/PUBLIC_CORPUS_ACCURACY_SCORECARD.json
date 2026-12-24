@@ -1659,6 +1659,12 @@
       "checkpoint": "EV225",
       "receipt": "benchmark/manifests/GENERAL_PDF_DIMENSION_RELATIONSHIPS_RESULT.json",
       "summary": "Three actual source-equivalent FHWA Std604 pages mounted/restored; source line/filled triangular arrows/perpendicular extension marks + located native label, no measurement. Development p12 13/13, p14 initial fresh 12/17 then 17/17 after strict identical-geometry arrow grouping, spatial split of native merged tokens 2264/3232, conditional expression hold. Fresh p16 11/12 axis-aligned (91.67% recall, 100% emitted precision), 0/3 diagonal scope, 11/15 overall predeclared. All 64 emitted local relationship parts visually correct including 23 extra post-discovery not recall denominator; qualifier applicability unqualified. Three real selected written values returned with mm source note; measurement prohibited NO SCALE. 9 targeted tests pass/1 existing external fixture skipped. General vector accuracy OPEN."
+    },
+    "native_vector_pdf_dimension_relationships_followup": {
+      "checkpoint": "EV226",
+      "receipt": "benchmark/manifests/GENERAL_PDF_DIMENSION_RELATIONSHIPS_EV226_RESULT.json",
+      "summary": "FHWA development 45/45 restored across three pages after diagonal and outward-tail association, one independently corrected source oracle anchor; Cook Shire architecture 0/12 fresh to 12/12 after thin filled bar/tick/circle and spatially joined native digit correction; direct/restored exact parity. Scoped precision 100% on these 57 selected regions, other emitted relationships and holds retained. Fresh Farmhouse native gapped shaft case 0/18; Caltrans B1 0/17 actual raster-backed, native association held. General PDF remains open; no engineering quantity authority.",
+      "next": "RVT material and geometry field challenge; keep independent native vector and raster holds open."
     }
   }
 }

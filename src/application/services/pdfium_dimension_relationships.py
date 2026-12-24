@@ -1,7 +1,7 @@
 """Source-local relationship candidates, never scale or measurement authority.
 
 A printed number is linked only to an observed shaft with opposed filled
-triangular arrowheads at both ends and perpendicular extension-line evidence.
+triangular arrowheads at both ends and observed nonparallel extension-line evidence.
 Every referenced path occurrence and segment index survives. Source visibility
 is not certified; missing or ambiguous context is held rather than guessed.
 """
@@ -10,6 +10,7 @@ import math
 from collections import defaultdict
 
 TOL=.65
+ALIGN=.995
 MAX_PATHS=25000
 MAX_STROKES=100000
 MAX_RELATIONSHIPS=1000
@@ -20,6 +21,17 @@ def _axis(a,b):
     if abs(dy)<=TOL and abs(dx)>2:return 0
     if abs(dx)<=TOL and abs(dy)>2:return 1
     return None
+
+
+def _dot(a,b):return a[0]*b[0]+a[1]*b[1]
+
+
+def _sub(a,b):return [a[0]-b[0],a[1]-b[1]]
+
+
+def _unit(a):
+    n=math.hypot(*a)
+    return [v/n for v in a] if n else None
 
 
 def _triangle(points):
@@ -33,10 +45,62 @@ def _triangle(points):
     length=math.hypot(dx,dy)
     if not (1.2<=length<=12 and 1.25<=length/base<=6):return None
     axis=0 if abs(dy)<=TOL and abs(dx)>=1.2 else 1 if abs(dx)<=TOL and abs(dy)>=1.2 else None
+    # The base must be perpendicular to the tip direction, including diagonal
+    # strokes. Only the exact source vertices determine the direction.
+    u=_unit([dx,dy])
+    if abs(_dot(_sub(points[i],points[j]),u))>TOL:return None
+    return {"tip":tip,"base_midpoint":mid,"vertices":sorted(points),"axis":axis,
+            "direction":(1 if tip[axis]>mid[axis] else -1) if axis is not None else None,"direction_vector":u}
+
+
+
+
+def _thin_axis_bar(path,point):
+    """A narrow, filled polygon may be the CAD exporter’s painted line.
+    Preserve its vertices; its center axis is a review-only geometric candidate.
+    """
+    seq=path["points"]
+    if not path.get("fill_mode") or path.get("stroke") or not 4<=len(seq)<=8 or seq[0][1]!=2 or any(q[1]!=0 for q in seq[1:]):return None
+    pts=[point(q) for q in seq]
+    x,y=min(q[0] for q in pts),min(q[1] for q in pts)
+    X,Y=max(q[0] for q in pts),max(q[1] for q in pts)
+    dx,dy=X-x,Y-y
+    axis=0 if dx>=3 and .04<=dy<=.8 and dx>=8*dy else 1 if dy>=3 and .04<=dx<=.8 and dy>=8*dx else None
     if axis is None:return None
-    # Base must actually be perpendicular; do not infer triangles from text.
-    if abs(points[i][axis]-points[j][axis])>TOL:return None
-    return {"tip":tip,"base_midpoint":mid,"vertices":sorted(points),"axis":axis,"direction":1 if tip[axis]>mid[axis] else -1}
+    # At least two long edges must be directly painted along opposite sides
+    # of the narrow envelope; a text-glyph fragment is not a bar by default.
+    p=axis;q=1-axis;lo=min(v[q] for v in pts);hi=max(v[q] for v in pts);span=(dx,dy)[axis]
+    edges=list(zip(pts,pts[1:]+pts[:1]))
+    if not all(any(abs(a[q]-side)<=.03 and abs(b[q]-side)<=.03 and abs(a[p]-b[p])>=.8*span for a,b in edges) for side in (lo,hi)):return None
+    center=(lo+hi)/2
+    a=[x,center] if axis==0 else [center,y];b=[X,center] if axis==0 else [center,Y]
+    return {"source_occurrence":path["source_occurrence"],"representation":"FILLED_THIN_BAR_SOURCE_CENTERLINE",
+            "source_vertices":pts,"points":[a,b],"axis":axis,"centerline_is_derived":True}
+
+
+
+def _circular_endpoint(path,point):
+    """Strict observed four-cubic circle with optional degenerate closing curve."""
+    seq=path["points"]
+    if not path.get("stroke") or path.get("fill_mode") or len(seq) not in (13,16) or seq[0][1]!=2 or any(v[1]!=1 for v in seq[1:]):return None
+    pts=[point(q) for q in seq]
+    if math.dist(pts[0],pts[12])>.03 or any(math.dist(v,pts[0])>.03 for v in pts[13:]):return None
+    card=[pts[i] for i in (0,3,6,9)]
+    x,y=min(v[0] for v in card),min(v[1] for v in card)
+    X,Y=max(v[0] for v in card),max(v[1] for v in card)
+    diam=(X-x+Y-y)/2
+    if not 2<=diam<=8 or abs((X-x)-(Y-y))>.06*diam:return None
+    center=[(x+X)/2,(y+Y)/2];rad=diam/2
+    v=[_sub(t,center) for t in card]
+    if any(abs(math.hypot(*t)-rad)>.06*rad for t in v):return None
+    if any(abs(_dot(v[i],v[(i+1)%4]))>.08*rad*rad for i in range(4)):return None
+    # Retain actual source Bezier controls; this is not a generated circle.
+    for i in range(4):
+        p0,p1,p2,p3=pts[3*i:3*i+4]
+        if abs(_dot(_sub(p1,p0),v[i]))>.10*rad*rad or abs(_dot(_sub(p2,p3),v[(i+1)%4]))>.10*rad*rad:return None
+        if any(not .45*rad<=math.dist(q,z)<=.65*rad for q,z in ((p0,p1),(p2,p3))):return None
+    return {"crossing":center,"marker_type":"OBSERVED_CIRCULAR_ENDPOINT","source_occurrence":path["source_occurrence"],"source_curve_points":pts}
+
 
 
 def discover_dimension_relationships(projected,written):
@@ -53,21 +117,33 @@ def discover_dimension_relationships(projected,written):
         if len(paths)>MAX_PATHS:return {**base,"status":"HOLD","reason":"PATH_BUDGET"}
         def point(q):return [q[2]-box[0],box[3]-q[3]]
         def grid(v):return math.floor(v/TOL)
-        arrows=defaultdict(list);strokes=[];by_axis=defaultdict(list)
+        arrows=defaultdict(list);diagonal_arrows=defaultdict(list);strokes=[];diagonal_strokes=[];by_axis=defaultdict(list);bars=[];bar_axes=defaultdict(list);circle_ends=[]
         for p in paths:
             # Existing source scope only. An exposed clip is held, not a
             # declaration of visible ink. Form geometry remains review-only.
             if p.get("visibility")=="EXPLICIT_CLIP_REVIEW_REQUIRED":continue
             loc=p["source_occurrence"];seq=p["points"]
+            circle=_circular_endpoint(p,point)
+            if circle:circle_ends.append(circle)
+            bar=_thin_axis_bar(p,point)
+            if bar:
+                bars.append(bar);a,b=bar["points"];axis=bar["axis"];bar_axes[(axis,grid((a[1-axis]+b[1-axis])/2))].append(bar)
             if p.get("fill_mode") and len(seq) in (3,4) and seq[0][1]==2 and all(q[1]==0 for q in seq[1:]):
                 a=_triangle([point(q) for q in seq])
                 if a:
-                    t=a["tip"];arrows[(a["axis"],grid(t[0]),grid(t[1]))].append({**a,"source_occurrence":loc})
+                    t=a["tip"];entry={**a,"source_occurrence":loc}
+                    if a["axis"] is None:diagonal_arrows[(grid(t[0]),grid(t[1]))].append(entry)
+                    else:arrows[(a["axis"],grid(t[0]),grid(t[1]))].append(entry)
             if not p.get("stroke") or p.get("fill_mode"):continue
             for q,s in zip(seq,seq[1:]):
                 if s[1]!=0:continue
                 a,b=point(q),point(s);axis=_axis(a,b)
-                if axis is None:continue
+                if axis is None:
+                    if math.dist(a,b)>2:
+                        if tuple(a)>tuple(b):a,b=b,a
+                        diagonal_strokes.append({"source_occurrence":loc,"source_segment":[q[0],s[0]],"points":[a,b],"axis":None,"direction_vector":_unit(_sub(b,a))})
+                    if len(diagonal_strokes)+len(strokes)>MAX_STROKES:return {**base,"status":"HOLD","reason":"STROKE_BUDGET"}
+                    continue
                 if a[axis]>b[axis]:a,b=b,a
                 row={"source_occurrence":loc,"source_segment":[q[0],s[0]],"points":[a,b],"axis":axis}
                 strokes.append(row);by_axis[(axis,grid((a[1-axis]+b[1-axis])/2))].append(row)
@@ -126,6 +202,188 @@ def discover_dimension_relationships(projected,written):
                 status="CONTEXT_HELD_CHAIN_CONTRADICTION"
             relationships.append({"shaft":shaft,"arrow_pairs":[list(p) for p in pairs],"other_opposed_pairs":[list(p) for p in other],"distinct_arrow_geometry_pairs":len(geometry_groups),"extension_candidates":ends,
                                   "label_candidates":labels,"status":status,"can_govern_quantity":False})
+        # Diagonal shafts use actual two-dimensional source geometry.
+        # Extensions are supported where the source has nonparallel axis
+        # strokes crossing each tip; arbitrary diagonal extensions remain held.
+        def diagonal_hits(t,u):
+            return [v for i in range(grid(t[0])-1,grid(t[0])+2) for j in range(grid(t[1])-1,grid(t[1])+2)
+                    for v in diagonal_arrows.get((i,j),[]) if math.dist(v["tip"],t)<=TOL and abs(_dot(v["direction_vector"],u))>=ALIGN]
+        def diagonal_extensions(t,u):
+            found=[]
+            for axis in (0,1):
+                if abs(u[1-axis])<.3:continue
+                for i in range(grid(t[1-axis])-1,grid(t[1-axis])+2):
+                    for q in by_axis.get((axis,i),[]):
+                        a,b=q["points"]
+                        if abs((a[1-axis]+b[1-axis])/2-t[1-axis])<=TOL and a[axis]-TOL<=t[axis]<=b[axis]+TOL:
+                            found.append(q)
+                            if len(found)>32:raise ValueError("AMBIGUOUS_EXTENSION_BUDGET")
+            return found
+        for shaft in diagonal_strokes:
+            a,b=shaft["points"];u=shaft["direction_vector"];n=[-u[1],u[0]];span=math.dist(a,b)
+            left,right=diagonal_hits(a,u),diagonal_hits(b,u)
+            opposed=[(l,r) for l in left for r in right if _dot(l["direction_vector"],r["direction_vector"])<=-ALIGN and l["source_occurrence"]!=r["source_occurrence"]]
+            if not opposed:continue
+            pairs=[(l,r) for l,r in opposed if _dot(l["direction_vector"],u)<=-ALIGN and _dot(r["direction_vector"],u)>=ALIGN
+                   and 0<_dot(_sub(l["base_midpoint"],a),u)<=span and 0<=_dot(_sub(r["base_midpoint"],a),u)<span]
+            groups=defaultdict(list)
+            for l,r in pairs:groups[(tuple(tuple(t) for t in l["vertices"]),tuple(tuple(t) for t in r["vertices"]))].append([l,r])
+            labels=[]
+            for label in candidates:
+                glyphs=label.get("source_glyph_boxes",[])
+                if len(glyphs)<2:continue
+                centers=[[(g["bbox"][0]+g["bbox"][2])/2,(g["bbox"][1]+g["bbox"][3])/2] for g in glyphs]
+                d=_unit(_sub(centers[-1],centers[0]))
+                if d is None or abs(_dot(d,u))<.97:continue
+                along=[_dot(_sub(c,a),u) for c in centers]
+                cross=[_dot(_sub(c,a),n) for c in centers]
+                if max(cross)-min(cross)>2.:continue
+                mid=(min(along)+max(along))/2
+                if not -2<=mid<=span+2 or abs(mid-span/2)>max(3.,min(12.,span*.2)):continue
+                # Glyph-box extents are source evidence; do not use the
+                # union rectangle (which is inflated by diagonal text).
+                halfwidths=[((g["bbox"][2]-g["bbox"][0])*abs(n[0])+(g["bbox"][3]-g["bbox"][1])*abs(n[1]))/2 for g in glyphs]
+                lower=min(c-h for c,h in zip(cross,halfwidths));upper=max(c+h for c,h in zip(cross,halfwidths))
+                distance=max(lower,-upper,0.)
+                if not .0<=distance<=min(9.,max(3.5,2.8*max(halfwidths))):continue
+                if abs(sum(cross)/len(cross))<1.:continue
+                labels.append(label)
+            ends=[diagonal_extensions(a,u),diagonal_extensions(b,u)]
+            status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(groups)==1 and len(labels)==1 and all(ends) else "CONTEXT_HELD"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_DIMENSION_CHAIN" and not labels[0].get("printed_arithmetic_consistent"):status="CONTEXT_HELD_CHAIN_CONTRADICTION"
+            if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+            relationships.append({"shaft":shaft,"arrow_pairs":[list(p) for p in pairs],"other_opposed_pairs":[list(p) for p in opposed if p not in pairs],
+                "distinct_arrow_geometry_pairs":len(groups),"extension_candidates":ends,"label_candidates":labels,"status":status,"can_govern_quantity":False})
+        # Short dimensions may use inward-facing tips and separate outward
+        # tail strokes. The unpainted tip interval is explicitly NOT a shaft.
+        # Do not join nearly coincident arrows from adjacent dimensions.
+        painted_label_spans={tuple(row["label_candidates"][0]["source_char_range"]) for row in relationships
+                             if row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"}
+        tail_index=defaultdict(list);arrow_lines=defaultdict(list)
+        for shaft in strokes:
+            for k,t in enumerate(shaft["points"]):tail_index[(shaft["axis"],grid(t[0]),grid(t[1]))].append((shaft,k))
+        for arr in arrows.values():
+            for q in arr:arrow_lines[(q["axis"],grid(q["tip"][1-q["axis"]]))].append(q)
+        def tails(q,side):
+            t=q["tip"];axis=q["axis"];found=[]
+            for i in range(grid(t[0])-1,grid(t[0])+2):
+                for j in range(grid(t[1])-1,grid(t[1])+2):
+                    for shaft,k in tail_index.get((axis,i,j),[]):
+                        a,b=shaft["points"][k],shaft["points"][1-k]
+                        if math.dist(a,t)<=.05 and side*(b[axis]-t[axis])>=abs(q["base_midpoint"][axis]-t[axis])-.05:found.append(shaft)
+            return found
+        external_groups=defaultdict(list)
+        for arr in arrow_lines.values():
+            for l in arr:
+                if l["direction"]!=1:continue
+                axis=l["axis"];a=l["tip"]
+                for j in range(grid(a[1-axis])-1,grid(a[1-axis])+2):
+                    for r in arrow_lines.get((axis,j),[]):
+                        b=r["tip"];span=b[axis]-a[axis]
+                        if r["direction"]!=-1 or abs(a[1-axis]-b[1-axis])>.05 or not 2<=span<=30:continue
+                        left,right=tails(l,-1),tails(r,1)
+                        if not left or not right:continue
+                        ends=[extensions(axis,a),extensions(axis,b)]
+                        if not all(ends):continue
+                        # A nearby label must be visibly on one of the tails;
+                        # never invent an interval using the printed number.
+                        labels=[];adjacent=[]
+                        for label in candidates:
+                            bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                            along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
+                            if along<.8*cross:continue
+                            perp=(a[1-axis]+b[1-axis])/2
+                            if not .15<=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)<=min(9.,max(3.5,1.4*cross)):continue
+                            if not any(x["points"][0][axis]-.05<=c[axis]<=x["points"][1][axis]+.05 for x in left+right):continue
+                            if a[axis]<=c[axis]<=b[axis]:continue
+                            if min(abs(c[axis]-a[axis]),abs(c[axis]-b[axis]))>25:continue
+                            if tuple(label["source_char_range"]) in painted_label_spans:
+                                adjacent.append(label)
+                            else:labels.append(label)
+                        if not labels and not adjacent:continue
+                        key=(tuple(a),tuple(b),tuple(tuple(x) for x in l["vertices"]),tuple(tuple(x) for x in r["vertices"]))
+                        external_groups[key].append({"arrows":[l,r],"tails":[left,right],"ends":ends,"labels":labels,"adjacent_painted_labels":adjacent})
+        for key,variants in external_groups.items():
+            first=variants[0];a,b=key[:2];labels=first["labels"]
+            if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+            status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(labels)==1 else "CONTEXT_HELD"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_DIMENSION_CHAIN" and not labels[0].get("printed_arithmetic_consistent"):status="CONTEXT_HELD_CHAIN_CONTRADICTION"
+            relationships.append({"geometry_class":"EXTERNAL_ARROW_TAILS","shaft":None,
+                "arrow_tip_interval":[list(a),list(b)],"interval_is_painted_shaft":False,
+                "arrow_pairs":[v["arrows"] for v in variants],"other_opposed_pairs":[],"distinct_arrow_geometry_pairs":1,
+                "tail_stroke_candidates":first["tails"],"extension_candidates":first["ends"],
+                "label_candidates":labels,"adjacent_painted_label_candidates":first["adjacent_painted_labels"],"status":status,"can_govern_quantity":False})
+        # Architectural sheets may use oblique ticks instead of filled
+        # arrows, and narrow filled polygons in place of actual line strokes.
+        # Require two observed crossing ticks AND perpendicular extension
+        # marks. Never infer the missing end from a numerical dimension.
+        tick_halves=defaultdict(list)
+        for s in diagonal_strokes:
+            a,b=s["points"];span=math.dist(a,b);u=s["direction_vector"]
+            if not 2<=span<=10 or not .4<=abs(u[0])<=.92 or not .4<=abs(u[1])<=.92:continue
+            for k,t in enumerate((a,b)):
+                other=(b,a)[k];tick_halves[(grid(t[0]),grid(t[1]))].append((s,t,_unit(_sub(other,t))))
+        ticks=defaultdict(list);seen_ticks=set()
+        for group in tick_halves.values():
+            for s,t,u in group:
+                for i in range(grid(t[0])-1,grid(t[0])+2):
+                    for j in range(grid(t[1])-1,grid(t[1])+2):
+                        for q,v,z in tick_halves.get((i,j),[]):
+                            if s["source_occurrence"]==q["source_occurrence"] and s["source_segment"]==q["source_segment"]:continue
+                            if math.dist(t,v)>.12 or _dot(u,z)>-.97:continue
+                            key=tuple(sorted(((s["source_occurrence"],tuple(s["source_segment"])),(q["source_occurrence"],tuple(q["source_segment"])))))
+                            if key in seen_ticks:continue
+                            seen_ticks.add(key);center=[(t[k]+v[k])/2 for k in (0,1)]
+                            record={"crossing":center,"marker_type":"OBSERVED_OBLIQUE_TICK","source_tick_strokes":[s,q]}
+                            for axis in (0,1):ticks[(axis,grid(center[1-axis]))].append(record)
+        for circle in circle_ends:
+            for axis in (0,1):ticks[(axis,grid(circle["crossing"][1-axis]))].append(circle)
+        def tick_extensions(axis,t):
+            found=extensions(axis,t);other=1-axis
+            for i in range(grid(t[axis])-1,grid(t[axis])+2):
+                for row in bar_axes.get((other,i),[]):
+                    a,b=row["points"]
+                    if abs((a[axis]+b[axis])/2-t[axis])<=TOL and a[other]-TOL<=t[other]<=b[other]+TOL:found.append(row)
+                    if len(found)>32:raise ValueError("AMBIGUOUS_EXTENSION_BUDGET")
+            return found
+        linked_spans={tuple(r["label_candidates"][0]["source_char_range"]) for r in relationships if r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"}
+        for bar in bars:
+            axis=bar["axis"];a,b=bar["points"];perp=(a[1-axis]+b[1-axis])/2
+            crossings=[]
+            for i in range(grid(perp)-1,grid(perp)+2):
+                for t in ticks.get((axis,i),[]):
+                    pt=t["crossing"]
+                    if abs(pt[1-axis]-perp)<=.25 and a[axis]-.25<=pt[axis]<=b[axis]+.25:crossings.append(t)
+            groups=defaultdict(list)
+            for t in crossings:groups[tuple(t["crossing"])].append(t)
+            if len(groups)!=2:continue
+            left,right=sorted(groups.values(),key=lambda rows:rows[0]["crossing"][axis])
+            l,r=left[0]["crossing"],right[0]["crossing"];span=r[axis]-l[axis]
+            if not any(t.get("marker_type")=="OBSERVED_OBLIQUE_TICK" for t in left+right):continue
+            if len({t.get("marker_type") for t in left})!=1 or len({t.get("marker_type") for t in right})!=1:continue
+            # Only bars painted between or just beyond both ticks qualify.
+            if span<3 or l[axis]-a[axis]>10 or b[axis]-r[axis]>10:continue
+            ends=[tick_extensions(axis,l),tick_extensions(axis,r)]
+            labels=[];adjacent=[]
+            for label in candidates:
+                bbox=label["bbox"];c=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2]
+                along=bbox[axis+2]-bbox[axis];cross=bbox[3-axis]-bbox[1-axis]
+                if along<.8*cross:continue
+                if not l[axis]-2<=c[axis]<=r[axis]+2 or abs(c[axis]-(l[axis]+r[axis])/2)>max(3.,min(12.,span*.2)):continue
+                if not .15<=max(bbox[1-axis]-perp,perp-bbox[3-axis],0.)<=min(14.,max(4.,1.8*cross)):continue
+                if tuple(label["source_char_range"]) in linked_spans:adjacent.append(label)
+                else:labels.append(label)
+            if not labels and not adjacent:continue
+            status="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" if len(labels)==1 and all(ends) else "CONTEXT_HELD"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_VARIABLE_DIMENSION_EXPRESSION":status="CONTEXT_HELD_CONDITIONAL_DIMENSION"
+            if len(labels)==1 and labels[0].get("kind")=="PRINTED_DIMENSION_CHAIN" and not labels[0].get("printed_arithmetic_consistent"):status="CONTEXT_HELD_CHAIN_CONTRADICTION"
+            if len(relationships)>=MAX_RELATIONSHIPS:return {**base,"status":"HOLD","reason":"RELATIONSHIP_BUDGET"}
+            relationships.append({"geometry_class":"FILLED_BAR_TICK_MARKS","shaft":None,
+                "arrow_tip_interval":[l,r],"interval_is_painted_shaft":False,"source_painted_bar":bar,
+                "tick_crossings":[left,right],"endpoint_marker_types":[left[0]["marker_type"],right[0]["marker_type"]],"arrow_pairs":[],"other_opposed_pairs":[],"extension_candidates":ends,
+                "label_candidates":labels,"adjacent_painted_label_candidates":adjacent,"status":status,"can_govern_quantity":False})
         counts=defaultdict(int)
         for r in relationships:
             if r["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY":

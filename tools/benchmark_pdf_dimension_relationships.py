@@ -9,18 +9,27 @@ PASS="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
 def score_relationships(data,spec):
     rows=data["relationships"];checks=[];used=set();emitted_in_regions=0
     scale=spec["display_to_pdf_points"]
+    def source_point(q):
+        x,y=(v*scale for v in q)
+        if spec.get("rotation",0)==90:
+            return [y,spec["display_image_72dpi"][0]-x]
+        if spec.get("rotation",0)!=0:
+            raise ValueError("Unsupported oracle rotation")
+        return [x,y]
     for a in spec["anchors"]:
-        region=[v*scale for v in a["label_region_90dpi"]]
-        ep=[[v*scale for v in q] for q in a["endpoint_90dpi"]]
+        b=a["label_region_90dpi"]
+        corners=[source_point(q) for q in ((b[0],b[1]),(b[0],b[3]),(b[2],b[1]),(b[2],b[3]))]
+        region=[min(q[0] for q in corners),min(q[1] for q in corners),max(q[0] for q in corners),max(q[1] for q in corners)]
+        ep=[source_point(q) for q in a["endpoint_90dpi"]]
         matches=[]
         for i,r in enumerate(rows):
-            shaft=r["shaft"]["points"]
+            shaft=r["shaft"]["points"] if r.get("shaft") else r["arrow_tip_interval"]
             err=min(max(math.dist(shaft[k],ep[k]) for k in (0,1)),max(math.dist(shaft[k],ep[1-k]) for k in (0,1)))
             for label in r["label_candidates"]:
                 b=label["bbox"];cx=(b[0]+b[2])/2;cy=(b[1]+b[3])/2
                 if region[0]<=cx<=region[2] and region[1]<=cy<=region[3]:
                     matches.append({"row_index":i,"literal":label["literal"],"status":r["status"],"shaft_error_pt":err,
-                                    "source_char_range":label["source_char_range"],"source_occurrence":r["shaft"]["source_occurrence"]})
+                                    "source_char_range":label["source_char_range"],"source_occurrence":r["shaft"]["source_occurrence"] if r.get("shaft") else None,"geometry_class":r.get("geometry_class","PAINTED_SHAFT")})
         active=[q for q in matches if q["status"]==PASS]
         emitted_in_regions+=len(active)
         ok=len(matches)==1 and len(active)==1 and active[0]["row_index"] not in used and active[0]["literal"]==a["literal"] and active[0]["shaft_error_pt"]<=2.
@@ -40,7 +49,7 @@ def score_relationships(data,spec):
 def main():
     a=argparse.ArgumentParser()
     for n in ("root","work","output"):a.add_argument("--"+n,type=Path,required=True)
-    q=a.parse_args();root=q.root;work=q.work
+    a.add_argument("--ev226",action="store_true");q=a.parse_args();root=q.root;work=q.work
     provenance=json.loads((root/"fhwa604-slice-provenance.json").read_text())
     original=root/"fhwa-std604.pdf";derivative=root/"fhwa604-pages12-14-16.pdf"
     sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -59,12 +68,13 @@ def main():
         records=[]
         for entry in provenance["page_mapping"]:
             original_page=entry["original_page"];page=entry["derivative_page"];spec_name="fhwa604-dimension-expected.json" if original_page==12 else f"fhwa604-p{original_page}-dimension-expected.json"
+            if q.ev226 and original_page==16:spec_name="fhwa604-p16-dimension-corrected-expected.json"
             spec=json.loads((root/spec_name).read_text());assert spec["source_sha256"]==sha(original) and spec["page"]==original_page
             written=read_pdfium_written_page(archive,sha(derivative),page)
             data=attach_dimension_relationships(db,vid,page,written)["source_dimension_relationships"]
             assert data["status"]=="SOURCE_RELATIONSHIPS_CAPTURED",data.get("reason")
             assert data["can_govern_quantity"] is False and data["calibration"]=="UNVERIFIED"
-            direct=json.loads((root/f"fhwa604-p{original_page}-relationship-final-direct.json").read_text())
+            direct=json.loads((root/(f"fhwa604-p{original_page}-relationship-ev226-direct.json" if q.ev226 else f"fhwa604-p{original_page}-relationship-final-direct.json")).read_text())
             assert direct["relationships"]==data["relationships"],"Source slice relationship parity failed"
             r=score_relationships(data,spec)
             records.append({"original_page":original_page,"derivative_page":page,"expected_spec_sha256":sha(root/spec_name),

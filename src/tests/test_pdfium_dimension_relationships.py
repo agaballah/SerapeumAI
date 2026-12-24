@@ -50,3 +50,62 @@ def test_exact_discontinuous_numeric_glyphs():
     assert split_bare_native_token(0,4,lambda i:boxes[i])==[(0,2),(2,4)]
     normal=[[10,20,15,24],[16,20,21,24],[22,20,27,24]]
     assert split_bare_native_token(0,3,lambda i:normal[i])==[(0,3)]
+
+def test_diagonal_source_glyph_orientation_required():
+    import math
+    g,w=input_pair()
+    # Endpoints (20,60),(80,30) and exact filled triangles directed along shaft.
+    a,b=[20,60],[80,30];length=math.dist(a,b);u=[(b[k]-a[k])/length for k in (0,1)];n=[-u[1],u[0]]
+    def add(p,x,y):return [p[k]+x*u[k]+y*n[k] for k in (0,1)]
+    g["paths"]=[path("0",[a,b]),path("1",[add(a,6,-1.5),a,add(a,6,1.5)],1),
+                path("2",[add(b,-6,-1.5),b,add(b,-6,1.5)],1),
+                path("3",[(20,57),(20,72)]),path("4",[(80,27),(80,42)])]
+    mid=[50,45];boxes=[]
+    for i,x in enumerate((-5,0,5)):
+        cx,cy=add(mid,x,-5)
+        boxes.append({"source_char_index":i+1,"literal":"600"[i],"bbox":[cx-2,cy-2,cx+2,cy+2]})
+    w["candidates"][0].update(source_glyph_boxes=boxes,
+        bbox=[min(g["bbox"][0] for g in boxes),min(g["bbox"][1] for g in boxes),max(g["bbox"][2] for g in boxes),max(g["bbox"][3] for g in boxes)])
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" and row["shaft"]["axis"] is None
+    assert not row["can_govern_quantity"]
+    del w["candidates"][0]["source_glyph_boxes"]
+    held,=discover_dimension_relationships(g,w)["relationships"]
+    assert held["status"]=="CONTEXT_HELD"
+
+def test_external_arrow_tails_preserve_unpainted_interval():
+    g,w=input_pair();g["paths"]=[
+        path("0",[(5,40),(20,40)]),path("1",[(35,40),(55,40)]),
+        path("2",[(14,38.5),(20,40),(14,41.5)],1),path("3",[(41,38.5),(35,40),(41,41.5)],1),
+        path("4",[(20,37),(20,60)]),path("5",[(35,37),(35,60)])]
+    w["candidates"][0]["bbox"]=[40,33,51,37]
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert row["geometry_class"]=="EXTERNAL_ARROW_TAILS" and row["shaft"] is None
+    assert row["arrow_tip_interval"]==[[20,40],[35,40]] and not row["interval_is_painted_shaft"]
+    assert not row["can_govern_quantity"]
+
+
+def test_filled_bar_tick_relation_preserves_source_crossing():
+    g,w=input_pair()
+    g["paths"]=[path("bar",[(19,39.8),(81,39.8),(81,40.2),(19,40.2),(19,39.8)],1),
+        path("l1",[(16,44),(20,40)]),path("l2",[(20,40),(24,36)]),
+        path("r1",[(76,44),(80,40)]),path("r2",[(80,40),(84,36)]),
+        path("e1",[(20,37),(20,60)]),path("e2",[(80,37),(80,60)])]
+    row,=discover_dimension_relationships(g,w)["relationships"]
+    assert row["geometry_class"]=="FILLED_BAR_TICK_MARKS"
+    assert row["arrow_tip_interval"]==[[20,40],[80,40]]
+    assert row["source_painted_bar"]["source_occurrence"]=="bar"
+    assert row["status"]=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY"
+    assert not row["can_govern_quantity"]
+    del g["paths"][4]
+    assert discover_dimension_relationships(g,w)["relationships"]==[]
+
+
+def test_positioned_newline_digits_are_spatially_bounded():
+    from src.engine.extractors.pdf_written_observation import positioned_newline_digit_groups
+    text="3\r\n2\r\n5\r\n0"
+    boxes={i:[10,y,14,y+4] for i,y in zip((0,3,6,9),(10,15,20,25))}
+    assert list(positioned_newline_digit_groups(text,boxes.__getitem__))==[[0,3,6,9]]
+    boxes[6]=[50,50,54,54];boxes[9]=[50,55,54,59]
+    assert list(positioned_newline_digit_groups(text,boxes.__getitem__))==[[0,3],[6,9]]
