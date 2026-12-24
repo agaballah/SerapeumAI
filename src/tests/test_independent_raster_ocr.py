@@ -56,3 +56,22 @@ def test_incumbent_unavailable_disposition_preserved(tmp_path,monkeypatch):
     row=ImageExtractor().extract(str(path)).records[0]['data'];candidate=row['metadata']['ocr_candidates']
     assert candidate['incumbent_candidate_disposition']['reason']=='incumbent timeout'
     assert candidate['passes'][0]['reason']=='asset missing' and row['text_content']=='850'
+
+
+def test_table_candidate_geometry_and_non_authority():
+    from src.engine.extractors.raster_table_candidates import validate_table_receipt,FONT_PINS,ARABIC_MODEL_SHA
+    from copy import deepcopy
+    bands=[[0,1,0,100],[40,41,0,100],[90,91,0,100]]
+    glyph={'authority':'OCR_REVIEW_ONLY','status':'UNVERIFIED_GLYPH_CANDIDATE','distance_is_not_certified_confidence':True,
+           'visual_order_candidate':'1','normalized_number_candidate':'1','unit_symbol_candidate':None,
+           'glyphs':[{'box_px':[8,8,13,17],'candidates':[{'canonical_symbol':'1','font':'DejaVuSans.ttf','distance':.01},{'canonical_symbol':'7','font':'DejaVuSans.ttf','distance':.02}]}]}
+    line={'source_box_px':[6,6,20,20],'authority':'OCR_REVIEW_ONLY','raw_text_candidates':['١'],'confidence_raw':[.8],'numeric_glyph_candidate':glyph}
+    row={'status':'UNVERIFIED_TABLE_CANDIDATES','authority':'OCR_REVIEW_ONLY','schema':'raster-ruled-grid/v1','arabic_recognition_model_sha256':ARABIC_MODEL_SHA,'font_sha256':FONT_PINS,'geometry_holds':[],
+         'grids':[{'intersection_status':'COMPLETE_RECTANGULAR_SUBGRID','horizontal_bands':bands,'vertical_bands':bands,'cells':[{'row':1,'col':1,'box_px':[3,3,39,39],'lines':[line]}]}]}
+    validate_table_receipt(row,101,101)
+    bad=deepcopy(row);bad['grids'][0]['cells'][0]['lines'][0]['numeric_glyph_candidate']['normalized_number_candidate']='7'
+    with pytest.raises(ValueError,match='normalization'):validate_table_receipt(bad,101,101)
+    bad=deepcopy(row);bad['grids'][0]['cells'][0]['lines'][0]['source_box_px']=[0,0,100,100]
+    with pytest.raises(ValueError,match='source box'):validate_table_receipt(bad,101,101)
+    bad=deepcopy(row);bad['authority']='CERTIFIED_FACT'
+    with pytest.raises(ValueError,match='authority'):validate_table_receipt(bad,101,101)

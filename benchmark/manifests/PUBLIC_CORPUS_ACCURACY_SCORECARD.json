@@ -58,6 +58,11 @@
       "mounted_receipt": "benchmark/manifests/PUBLIC_CORPUS_RASTER_RAPIDOCR_MOUNTED.json",
       "arabic_receipt": "benchmark/manifests/PUBLIC_CORPUS_ARABIC_OCR_CANDIDATE.json",
       "scope": "All seven original-extension routes source-mounted and independently restored; distinct four-image normalized 54/56, literal 52/56, current primary 33/56, geometry holds 4. Arabic independent 7/15 real rendered-page controls, primary 3/15; not adopted, no general precision, auto authority or Windows installed qualification."
+    },
+    "local_arabic_table_mounted": {
+      "checkpoint": "EV214",
+      "receipt": "benchmark/manifests/PUBLIC_CORPUS_ARABIC_RULED_TABLE_MOUNTED.json",
+      "scope": "Two rendered pages of one genuine official Arabic engineering PDF. Source-pixel grid (8x3 cells on each), partial/merged geometry held; 28/28 normalized numeric candidates and 16/16 explicit unit-symbol candidates plus 3/3 Arabic labels, 47/47 selected anchors. Whole/cell Arabic OCR remains incomplete; independent readings and disagreements retained. Exact restoration, zero facts. Not literal glyph or full-table accuracy, real scan, distinct-font or installed Windows qualification."
     }
   },
   "operational_extension_routes": 31,

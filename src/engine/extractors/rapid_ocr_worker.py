@@ -65,7 +65,7 @@ def _observation(text, score, polygon, width, height, line, word):
             "source_region_valid": 0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height}
 
 
-def extract(source, model_dir):
+def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None):
     paths = asset_paths(model_dir)
     if any(version(name) != expected for name, expected in VERSIONS.items()):
         raise ValueError('Independent OCR engine version mismatch')
@@ -92,6 +92,27 @@ def extract(source, model_dir):
             'Global.log_level': 'warning',
         })
         result = engine(str(source), return_word_box=True)
+        table_review=None
+        if table_arabic_asset or table_font_dir:
+            try:
+                if not table_arabic_asset or not table_font_dir:raise ValueError('Both exact Arabic OCR model and font assets required')
+                # Isolated source child has no ambient script search paths.
+                import importlib.util
+                spec=importlib.util.spec_from_file_location('source_raster_table_candidates',Path(__file__).with_name('raster_table_candidates.py'))
+                module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                import cv2
+                from rapidocr import LangRec,OCRVersion,ModelType
+                def arabic_engine(model):
+                    return RapidOCR(params={'Det.model_path':str(paths['PP-OCRv6_det_small.onnx']),
+                        'Cls.model_path':str(paths['ch_ppocr_mobile_v2.0_cls_mobile.onnx']),'Rec.model_path':str(model),
+                        'Rec.lang_type':LangRec.ARABIC,'Rec.ocr_version':OCRVersion.PPOCRV5,'Rec.model_type':ModelType.MOBILE,
+                        'EngineConfig.onnxruntime.intra_op_num_threads':2,'EngineConfig.onnxruntime.inter_op_num_threads':1,'Global.log_level':'warning'})
+                bgr=cv2.imread(str(source),cv2.IMREAD_COLOR)
+                if bgr is None or bgr.shape[:2]!=(height,width):raise ValueError('Table source pixel dimensions differ')
+                table_review=module.extract_table_candidates(bgr,table_arabic_asset,table_font_dir,arabic_engine)
+            except Exception as exc:
+                table_review={'status':'UNAVAILABLE','authority':'OCR_REVIEW_ONLY','reason':f'{type(exc).__name__}: {str(exc)[:160]}'}
+
     words, lines, holds = [], [], []
     boxes = result.boxes if result.boxes is not None else []
     texts = result.txts if result.txts is not None else []
@@ -131,23 +152,25 @@ def extract(source, model_dir):
             'coordinate_space': 'original_image_pixels_top_left', 'width': width, 'height': height,
             'rgb_pixel_sha256': pixel_hash, 'staged_png_sha256': digest(source),
             'authority': 'OCR_REVIEW_ONLY', 'execution': 'SOURCE_CHILD_PYTHON_NETWORK_GUARD_ONLY',
-            'words': words, 'lines': lines, 'geometry_holds': holds}
+            'words': words, 'lines': lines, 'geometry_holds': holds,
+            **({'table_review':table_review} if table_review is not None else {})}
 
 
 def main():
-    if len(sys.argv) < 4:
-        raise ValueError('Expected disposable input, output, model directory')
-    source, output, model_dir = map(Path, sys.argv[1:4])
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('source',type=Path);parser.add_argument('output',type=Path);parser.add_argument('model_dir',type=Path)
+    parser.add_argument('dependencies',nargs='*');parser.add_argument('--table-arabic-asset',type=Path);parser.add_argument('--table-font-dir',type=Path);args=parser.parse_args()
+    source,output,model_dir=args.source,args.output,args.model_dir
     if not source.is_file() or source.is_symlink() or source.stat().st_size > 100 * 1024 * 1024 or output.exists():
         raise ValueError('Invalid independent OCR workspace')
     # Explicit dependency directories are accepted by the source test only;
     # the installed route will use its independently staged interpreter.
-    for dep in reversed(sys.argv[4:]):
+    for dep in reversed(args.dependencies):
         path = Path(dep).resolve(strict=True)
         if not path.is_dir():
             raise ValueError('Source dependency directory invalid')
         sys.path.insert(0, str(path))
-    payload = extract(source, model_dir)
+    payload = extract(source, model_dir,args.table_arabic_asset,args.table_font_dir)
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
     if len(data) > MAX_JSON:
         raise ValueError('Independent OCR response exceeds budget')

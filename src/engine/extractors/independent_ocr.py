@@ -49,6 +49,9 @@ def independent_image_candidate(image):
             image.save(source, format='PNG')
             png_digest = digest(source); pixel_digest = hashlib.sha256(image.tobytes()).hexdigest()
             command = [sys.executable, '-I', str(runner), str(source), str(output), str(Path(assets).resolve()), *dependencies]
+            table_asset=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET');table_fonts=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_FONTS')
+            if table_asset:command += ['--table-arabic-asset',str(Path(table_asset).resolve())]
+            if table_fonts:command += ['--table-font-dir',str(Path(table_fonts).resolve())]
             subprocess.run(command, cwd=workspace, env=reader_environment(sys.executable, workspace),
                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            timeout=60, check=True, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if os.name=='nt' else 0)
@@ -68,6 +71,9 @@ def independent_image_candidate(image):
                 raise ValueError('Independent OCR observation envelope invalid')
             for group,held in zip(rows,(False,False,True)):
                 for row in group:_validate_observation(row,image.width,image.height,held)
+            if 'table_review' in received:
+                from src.engine.extractors.raster_table_candidates import validate_table_receipt
+                validate_table_receipt(received['table_review'],image.width,image.height)
             return received
-    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+    except (OSError,ValueError,RuntimeError,TypeError,KeyError,AttributeError,subprocess.SubprocessError) as exc:
         return {**base,'reason':f'{type(exc).__name__}: {str(exc)[:180]}'}
