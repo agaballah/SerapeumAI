@@ -1,0 +1,701 @@
+{
+  "oracle_sha256": "19f0a8f1173bc71c2d6a22b01ec9f4625ad623fcb54cc4982a9b98a71e3ee4a9",
+  "results": [
+    {
+      "file": "ac1032.dwg",
+      "extension": ".dwg",
+      "operation": {
+        "file": "ac1032.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 0,
+        "persisted_counts": {},
+        "required_data_presence": false,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": null,
+          "process_isolation": null
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": true,
+          "native_reader_status": "ARCHIVE_ONLY",
+          "coverage_holds": [
+            "Optional local native reader not installed"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "HOLD_NO_REQUIRED_DATA",
+        "seconds": 0.23
+      },
+      "metrics": {},
+      "details": {
+        "scope_hold": "No source-mode native DWG helper or Cargo installed in this cloud environment; companion DXF oracle frozen, archive/restore verified separately. No DWG extraction accuracy claim."
+      }
+    },
+    {
+      "file": "ac1032.dxf",
+      "extension": ".dxf",
+      "operation": {
+        "file": "ac1032.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 216,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 128,
+          "cad_layers": 19,
+          "cad_blocks": 23,
+          "cad_dimensions": 11,
+          "cad_text_annotations": 34
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 1.36
+      },
+      "metrics": {
+        "top_level_handle_type_layer": {
+          "expected": 165,
+          "observed": 124,
+          "correct": 119,
+          "missing": 45,
+          "unexpected": 4,
+          "wrong": 1,
+          "recall_pct": 72.12121212121212,
+          "precision_pct": 95.96774193548387,
+          "mismatch_sample": [
+            "528"
+          ]
+        },
+        "selected_explicit_source_geometry_text_fields": {
+          "expected": 479,
+          "observed": 284,
+          "correct": 284,
+          "missing": 195,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 59.2901878914405,
+          "precision_pct": 100.0,
+          "mismatch_sample": []
+        }
+      },
+      "details": {
+        "other_source_required_fields_not_scored": "Unknown and unsupported entity geometry, complex hatches/splines, layout and attributes are not certified. Field precision within defined raw tag contract; extra top-level records counted separately."
+      }
+    },
+    {
+      "file": "studio-plan.dwg",
+      "extension": ".dwg",
+      "operation": {
+        "file": "studio-plan.dwg",
+        "extension": ".dwg",
+        "expected_sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+        "benchmark_accuracy": null,
+        "extractor": "native-dwg-review",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 0,
+        "persisted_counts": {},
+        "required_data_presence": false,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+          "derivative_sha256": null,
+          "process_isolation": null
+        },
+        "holds": {
+          "partial": true,
+          "native_reader_pending": true,
+          "native_reader_status": "ARCHIVE_ONLY",
+          "coverage_holds": [
+            "Optional local native reader not installed"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "HOLD_NO_REQUIRED_DATA",
+        "seconds": 0.14
+      },
+      "metrics": {},
+      "details": {
+        "scope_hold": "No source-mode native DWG helper or Cargo installed in this cloud environment; companion DXF oracle frozen, archive/restore verified separately. No DWG extraction accuracy claim."
+      }
+    },
+    {
+      "file": "studio-plan.dxf",
+      "extension": ".dxf",
+      "operation": {
+        "file": "studio-plan.dxf",
+        "extension": ".dxf",
+        "expected_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+        "benchmark_accuracy": null,
+        "extractor": "dxf-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 133,
+        "persisted_counts": {
+          "cad_drawings": 1,
+          "cad_entities": 38,
+          "cad_layers": 10,
+          "cad_blocks": 26,
+          "cad_dimensions": 25,
+          "cad_text_annotations": 33
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "required_information": "Native drawing geometry/entities and layers/units where present."
+        },
+        "holds": {
+          "partial": true,
+          "coverage_holds": [
+            "One or more record geometry fields could not be read"
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "top_level_handle_type_layer": {
+          "expected": 96,
+          "observed": 38,
+          "correct": 38,
+          "missing": 58,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 39.583333333333336,
+          "precision_pct": 100.0,
+          "mismatch_sample": []
+        },
+        "selected_explicit_source_geometry_text_fields": {
+          "expected": 327,
+          "observed": 104,
+          "correct": 104,
+          "missing": 223,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 31.804281345565748,
+          "precision_pct": 100.0,
+          "mismatch_sample": []
+        }
+      },
+      "details": {
+        "other_source_required_fields_not_scored": "Unknown and unsupported entity geometry, complex hatches/splines, layout and attributes are not certified. Field precision within defined raw tag contract; extra top-level records counted separately."
+      }
+    },
+    {
+      "file": "health-demo.xer",
+      "extension": ".xer",
+      "operation": {
+        "file": "health-demo.xer",
+        "extension": ".xer",
+        "expected_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+        "benchmark_accuracy": null,
+        "extractor": "p6-extractor-standard",
+        "extraction_status": "FAILED",
+        "raw_record_count": null,
+        "persisted_counts": {},
+        "required_data_presence": false,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "independent_source_table_rows": {
+            "PROJECT": 1,
+            "PROJWBS": 8,
+            "TASK": 64,
+            "TASKPRED": 52,
+            "TASKRSRC": 54
+          },
+          "persisted_raw_table_rows": {},
+          "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+          "raw_rows_complete": false
+        },
+        "holds": {
+          "error": "NOT NULL constraint failed: p6_relations.p6_project_id"
+        },
+        "failed_jobs": [
+          [
+            "EXTRACT",
+            "NOT NULL constraint failed: p6_relations.p6_project_id"
+          ]
+        ],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "FAIL",
+        "seconds": 0.15
+      },
+      "metrics": {
+        "source_rows": {
+          "expected": 179,
+          "observed": 0,
+          "correct": 0,
+          "missing": 179,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null,
+          "mismatch_sample": []
+        },
+        "source_fields": {
+          "expected": 1282,
+          "observed": 0,
+          "correct": 0,
+          "missing": 1282,
+          "unexpected": 0,
+          "wrong": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null,
+          "mismatch_sample": []
+        }
+      },
+      "details": {}
+    },
+    {
+      "file": "RD701.dgn",
+      "extension": ".dgn",
+      "operation": {
+        "file": "RD701.dgn",
+        "extension": ".dgn",
+        "expected_sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+        "benchmark_accuracy": null,
+        "extractor": "dgn-extractor-v1",
+        "extraction_status": "PARTIAL",
+        "raw_record_count": 1286,
+        "persisted_counts": {
+          "native_reader_records": 1286
+        },
+        "required_data_presence": true,
+        "observations": {
+          "nonempty_source_text_records": 0,
+          "native_entity_count": 473,
+          "units": [
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            },
+            {
+              "master": "'",
+              "sub": "\""
+            }
+          ],
+          "text_count": 87,
+          "coordinate_entity_count": 467,
+          "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+          "persisted_native_entity_records": 514,
+          "all_decoded_entity_count": 514,
+          "unknown_native_object_count": 0,
+          "persisted_native_unknown_records": 0,
+          "persisted_native_model_records": 3,
+          "native_v8_raw_inventory_expected": {
+            "dgn_native_entity": 514,
+            "dgn_native_unknown": 0,
+            "dgn_native_structure": 70,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 629,
+            "dgn_raw_auxiliary": 40,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "native_v8_raw_inventory_observed": {
+            "dgn_native_entity": 514,
+            "dgn_native_unknown": 0,
+            "dgn_native_structure": 70,
+            "dgn_raw_control": 29,
+            "dgn_raw_named": 629,
+            "dgn_raw_auxiliary": 40,
+            "dgn_native_model": 3,
+            "dgn_native_container": 1
+          },
+          "all_native_text_observation_count": 87,
+          "dimension_source_count": 0,
+          "dimension_marker_observation_count": 0,
+          "raw_reference_attachment_record_count": 1,
+          "complete_raw_record_counts_match": true
+        },
+        "holds": {
+          "dgn_status": "read_only",
+          "partial": true,
+          "native_reader_status": "NATIVE_REVIEW_ONLY",
+          "coverage_holds": [
+            "Decoded native geometry and properties are review-only; no certified takeoff.",
+            "Native attachment/override records retained; external reference paths and transforms not qualified."
+          ]
+        },
+        "failed_jobs": [],
+        "archive_exact": true,
+        "independent_restore_exact": true,
+        "operation": "READ_REVIEW_OR_PARTIAL",
+        "seconds": 0.42
+      },
+      "metrics": {
+        "panel_titles_selected_literal_occurrences": {
+          "expected": 6,
+          "observed": 7,
+          "correct": 6,
+          "missing": 0,
+          "unexpected": 1,
+          "recall_pct": 100.0,
+          "precision_pct": 85.71428571428571
+        }
+      },
+      "details": {
+        "native_dimension_observation_count": 0,
+        "native_linear_geometry_candidates_inch": {},
+        "independent_printed_value_counts": {
+          "12.0": 2,
+          "6.0": 2,
+          "8.0": 4,
+          "4.0": 2
+        },
+        "geometry_candidate_multiset_diagnostic": {
+          "expected": 10,
+          "observed": 0,
+          "correct": 0,
+          "missing": 10,
+          "unexpected": 0,
+          "recall_pct": 0.0,
+          "precision_pct": null
+        },
+        "authored_display_accuracy": "UNSCORED: native authored display and exact page position not decoded; do not use candidate geometry as printed truth.",
+        "all_exact_native_text_count": 81,
+        "sample_native_texts": [
+          "RD701",
+          "DRAINAGE CURBS",
+          "RD701.DGN",
+          "REVISION",
+          "MM-YYYY",
+          "20-JUL-2020",
+          "N/A",
+          "12\"",
+          "SHLDR. WIDENING",
+          "FACE OF GUARDRAIL",
+          "DRAINAGE CURBS UNDER GUARDRAIL",
+          "PORTLAND CEMENT CONCRETE",
+          "ASPHALT CONCRETE",
+          "NORMAL EDGE OF SHLDR.",
+          "BATTER 6:1",
+          "(TYP.)",
+          "SL. VAR.",
+          "6\"",
+          "8\"",
+          "FINISH GRADE",
+          "(SLOPE VAR.)",
+          "1",
+          "2",
+          "\" RAD.",
+          "GUARDRAIL",
+          "POST",
+          "GUARDRAIL BLOCK",
+          "FINAL PAVED SURFACING SHALL",
+          "EXTEND TO FACE OF GUARDRAIL POST",
+          "4\""
+        ]
+      }
+    }
+  ],
+  "storage_audit": {
+    "frozen_manifest_sha256": "19f0a8f1173bc71c2d6a22b01ec9f4625ad623fcb54cc4982a9b98a71e3ee4a9",
+    "results": [
+      {
+        "file": "ac1032.dxf",
+        "source_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+        "metrics": {
+          "top_level_handle_type_layer": {
+            "expected": 165,
+            "observed": 169,
+            "correct": 164,
+            "missing": 0,
+            "unexpected": 4,
+            "wrong": 1,
+            "recall_pct": 99.39393939393939,
+            "precision_pct": 97.0414201183432,
+            "mismatch_sample": [
+              "528"
+            ]
+          },
+          "selected_source_fields": {
+            "expected": 479,
+            "observed": 479,
+            "correct": 475,
+            "missing": 0,
+            "unexpected": 0,
+            "wrong": 4,
+            "recall_pct": 99.16492693110648,
+            "precision_pct": 99.16492693110648,
+            "mismatch_sample": [
+              "('3F5', 'height')",
+              "('779', 'height')",
+              "('3EC', 'height')",
+              "('3F6', 'height')"
+            ]
+          }
+        },
+        "details": {
+          "full_split_table_join_by_exact_handle": true,
+          "mismatched_fields": [
+            {
+              "handle": "3EC",
+              "field": "height",
+              "expected": 15.74141424,
+              "actual": 1.0
+            },
+            {
+              "handle": "3F5",
+              "field": "height",
+              "expected": 15.74141424,
+              "actual": 1.0
+            },
+            {
+              "handle": "3F6",
+              "field": "height",
+              "expected": 15.74141424,
+              "actual": 1.0
+            },
+            {
+              "handle": "779",
+              "field": "height",
+              "expected": 15.74141424,
+              "actual": 1.0
+            }
+          ],
+          "missing_identity_types": {},
+          "wrong_identity_types": [
+            [
+              "528",
+              [
+                "ACAD_TABLE",
+                "layer1"
+              ],
+              [
+                "ACAD_TABLE",
+                "0"
+              ]
+            ]
+          ],
+          "unexpected_identity_types": {
+            "VIEWPORT": 4
+          }
+        }
+      },
+      {
+        "file": "studio-plan.dxf",
+        "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+        "metrics": {
+          "top_level_handle_type_layer": {
+            "expected": 96,
+            "observed": 96,
+            "correct": 96,
+            "missing": 0,
+            "unexpected": 0,
+            "wrong": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatch_sample": []
+          },
+          "selected_source_fields": {
+            "expected": 327,
+            "observed": 327,
+            "correct": 327,
+            "missing": 0,
+            "unexpected": 0,
+            "wrong": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0,
+            "mismatch_sample": []
+          }
+        },
+        "details": {
+          "full_split_table_join_by_exact_handle": true,
+          "mismatched_fields": [],
+          "missing_identity_types": {},
+          "wrong_identity_types": [],
+          "unexpected_identity_types": {}
+        }
+      },
+      {
+        "file": "RD701.dgn",
+        "source_sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+        "metrics": {
+          "printed_dimension_standalone_text_multiset": {
+            "expected": 10,
+            "observed": 10,
+            "correct": 10,
+            "missing": 0,
+            "unexpected": 0,
+            "recall_pct": 100.0,
+            "precision_pct": 100.0
+          }
+        },
+        "details": {
+          "source_ids": {
+            "12\"": [
+              "/Dgn-Md/#000004:478",
+              "/Dgn-Md/#000004:507"
+            ],
+            "6\"": [
+              "/Dgn-Md/#000004:509",
+              "/Dgn-Md/#000004:515"
+            ],
+            "8\"": [
+              "/Dgn-Md/#000004:510",
+              "/Dgn-Md/#000004:514",
+              "/Dgn-Md/#000004:547",
+              "/Dgn-Md/#000004:556"
+            ],
+            "4\"": [
+              "/Dgn-Md/#000004:546",
+              "/Dgn-Md/#000004:555"
+            ]
+          },
+          "expected": {
+            "12\"": 2,
+            "6\"": 2,
+            "8\"": 4,
+            "4\"": 2
+          },
+          "observed": {
+            "12\"": 2,
+            "6\"": 2,
+            "8\"": 4,
+            "4\"": 2
+          },
+          "scope": "Exact standalone native displayed text tokens in the published dimension groups, not dimension endpoints/source relationship or per-position qualification."
+        }
+      }
+    ],
+    "note": "Original initial table-only and geometry candidate scores kept; this explicitly inspects full persisted native routes, not re-extracting or altering the pre-declared oracle."
+  },
+  "source_group_context_audit": {
+    "source_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+    "source_original_layout_viewports": [
+      {
+        "handle": "240",
+        "type": "VIEWPORT",
+        "source_block": "*Paper_Space0",
+        "layer": "0"
+      },
+      {
+        "handle": "245",
+        "type": "VIEWPORT",
+        "source_block": "*Paper_Space0",
+        "layer": "0"
+      },
+      {
+        "handle": "252",
+        "type": "VIEWPORT",
+        "source_block": "*Paper_Space1",
+        "layer": "0"
+      },
+      {
+        "handle": "256",
+        "type": "VIEWPORT",
+        "source_block": "*Paper_Space1",
+        "layer": "0"
+      }
+    ],
+    "source_context_oracle_disambiguation": [
+      {
+        "handle": "3EC",
+        "entity_nominal_height": 1.0,
+        "embedded_group40": [
+          15.74141424498748
+        ],
+        "old_flat_tag_oracle": 15.74141424
+      },
+      {
+        "handle": "3F5",
+        "entity_nominal_height": 1.0,
+        "embedded_group40": [
+          15.74141424498748
+        ],
+        "old_flat_tag_oracle": 15.74141424
+      },
+      {
+        "handle": "3F6",
+        "entity_nominal_height": 1.0,
+        "embedded_group40": [
+          15.74141424498748
+        ],
+        "old_flat_tag_oracle": 15.74141424
+      },
+      {
+        "handle": "779",
+        "entity_nominal_height": 1.0,
+        "embedded_group40": [
+          15.74141424498748
+        ],
+        "old_flat_tag_oracle": 15.74141424
+      }
+    ],
+    "identities_including_original_layout_viewports": {
+      "expected": 169,
+      "observed": 169,
+      "correct": 168,
+      "missing": 0,
+      "unexpected": 0,
+      "wrong": 1,
+      "recall_pct": 99.40828402366864,
+      "precision_pct": 99.40828402366864,
+      "mismatch_sample": [
+        "528"
+      ]
+    },
+    "explicit_source_fields_context_scoped": {
+      "expected": 479,
+      "observed": 479,
+      "correct": 479,
+      "missing": 0,
+      "unexpected": 0,
+      "wrong": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "mismatch_sample": []
+    },
+    "wrong_identity": [
+      [
+        "528",
+        [
+          "ACAD_TABLE",
+          "layer1"
+        ],
+        [
+          "ACAD_TABLE",
+          "0"
+        ]
+      ]
+    ],
+    "authority": [
+      "https://help.autodesk.com/cloudhelp/2017/ENU/AutoCAD-DXF/files/GUID-5E5DB93B-F8D3-4433-ADF7-E92E250D2BAB.htm",
+      "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-66D32572-005A-4E23-8B8B-8726E8C14302.htm"
+    ],
+    "remaining": "Original initial scores retained. Embedded object geometry fields unscored. ACAD_TABLE layer mismatch real; complex unsupported geometry separate."
+  },
+  "xer_root_cause": "TASKPRED source header omits proj_id; normalized p6_relations NOT NULL project_id error rolls back raw source rows. Fix must preserve raw rows independently and resolve relations only with unambiguous evidence."
+}

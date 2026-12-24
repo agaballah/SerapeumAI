@@ -311,6 +311,10 @@
           "GENERAL_DGN_SPLINE_SOURCE_EV244_RESULT.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev254": {
+        "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+        "scope": "ODOT RD701 published drawing 10/10 selected literal dimension occurrences and 6/6 selected title occurrences; native dimension relationships/uninterpreted objects remain held."
       }
     },
     {
@@ -514,6 +518,10 @@
           "PUBLIC_CORPUS_NATIVE_COMPANION_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev254": {
+        "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+        "scope": "Two new DWG sources archived/restored exactly but no native helper in current environment; no required extracted information or accuracy score."
       }
     },
     {
@@ -532,6 +540,10 @@
           "PUBLIC_CORPUS_DXF_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev254": {
+        "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+        "scope": "ACadSharp 168/169 identity/layer and 479/479 selected fields after entity-versus-embedded object source context disambiguation; studio 96/96 and 327/327. One real table layer mismatch and held complex geometry."
       }
     },
     {
@@ -2206,6 +2218,10 @@
           "PUBLIC_CORPUS_RAW_ACCURACY_FIRST_CHECKS.json"
         ],
         "general_pass": false
+      },
+      "new_corpus_ev254": {
+        "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+        "scope": "New source health-demo XER fails: absent TASKPRED proj_id causes NOT NULL relation insertion rollback; 0/179 source rows, 0/1282 fields persisted."
       }
     },
     {
@@ -3735,7 +3751,7 @@
     "owner_direction": "2026-12-24: existing corpus is development/regression evidence, not general benchmarking; close extraction accuracy before any other phase.",
     "acceptance": "For every supported extension and representative source-content class, freeze required information fields and independently checked expected values/locations before testing; keep development corpus separate from holdout by publisher/source family/version, not merely extension aliases or re-encoded images. Test the actual application extraction path and restored records. Report correct, wrong, missing, unexpected and held items per field/family; measure recall and precision independently (both >=95% on qualified scope), with explicit false-positive/critical-value checks; no candidate union, raw-byte preservation, or file-open metric substitutes for correct requested information. Record representative version, language, complexity, and scale/unit cases; unsupported or ambiguous source data stays explicit. Failure requires targeted fix and fresh independent holdout, no score dilution by easy formats. No universal guarantee. No release/build or move to facts until source qualification is complete.",
     "status_of_existing_evidence": "31/31 operational, 50/50 archived/restored; 20 bounded scoped matches, 11 partial/below-target/unmeasured routes. No general pass claim.",
-    "next": "Freeze and benchmark acquired DGN, DWG, DXF and XER source cases, acquire IFC/RVT/MPP, complete independent legacy DOC/PPT oracle; then prioritize real failures not fixture tweaks.",
+    "next": "Freeze and execute new IFC/RVT/MPP, then qualify held DWG and legacy DOC/PPT; fix demonstrated failures using existing architecture, no build.",
     "first_distinct_publisher": {
       "checkpoint": "EV217",
       "spec": "benchmark/manifests/GENERAL_DGN_MNDOT_EXPECTED.json",
@@ -3866,6 +3882,18 @@
       "routes_independently_scored": 22,
       "routes_sourced": 28,
       "result": "Original Arabic iron5/13 normalized exact, mosque0/9, Smithsonian JPG0/6, Sudan JPEG3/12. BMP/WebP/TIF/TIFF exact-pixel alias5/13 identical. Oversized genuine native TIFF safety FAIL 239360000 px but archive/restore exact. All seven OCR routes below threshold."
+    },
+    "ev254_native_wave": {
+      "acquired": 31,
+      "exercised": 28,
+      "independently_scored": 25,
+      "result": "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+      "remaining": [
+        "IFC/RVT/MPP actual extraction and scoped oracle",
+        "DWG native helper and actual extraction",
+        "DOC/PPT independent scoring",
+        "Generalization fixes after baseline"
+      ]
     }
   }
 }

@@ -1,0 +1,440 @@
+{
+  "schema": "new-native-v1",
+  "scope": "Independent ASCII source tag / raw tabular rows / printed publisher PDF label oracle frozen before application mount. Distinct native source and derivative authority.",
+  "sources": [
+    {
+      "file": "ac1032.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032.dwg",
+      "source_sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "sha256": "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
+      "bytes": 1081979,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "4cfa790d6719acf3aad9818bacbd693ac3ab71b8",
+      "kind": "public controlled source fixture; exact companion source",
+      "oracle": {
+        "reference_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+        "identities": 165,
+        "fields": 479,
+        "identity_digest": "d9d8e6ead1738e455f8cbaacccaed380cdeffa483d54883bdb2838f35c60ee7a",
+        "field_digest": "c45ed1a7d1eb296ea950e34117cca13f60a91550e17eb85bf1ab140e6357ae36",
+        "entity_section_types": {
+          "POINT": 6,
+          "LINE": 26,
+          "LWPOLYLINE": 21,
+          "CIRCLE": 8,
+          "ARC": 1,
+          "ELLIPSE": 1,
+          "3DFACE": 1,
+          "MESH": 2,
+          "HATCH": 8,
+          "XLINE": 1,
+          "RAY": 1,
+          "MLINE": 3,
+          "TEXT": 29,
+          "MTEXT": 5,
+          "POLYLINE": 2,
+          "VERTEX": 12,
+          "SEQEND": 4,
+          "SOLID": 1,
+          "SPLINE": 2,
+          "WIPEOUT": 1,
+          "LEADER": 1,
+          "DIMENSION": 11,
+          "ACAD_TABLE": 2,
+          "INSERT": 6,
+          "ATTRIB": 4,
+          "MULTILEADER": 15,
+          "TOLERANCE": 3,
+          "SHAPE": 1,
+          "IMAGE": 1,
+          "PDFUNDERLAY": 1,
+          "3DSOLID": 2,
+          "REGION": 1,
+          "VIEWPORT": 2
+        },
+        "subentity_record_counts_excluded_from_top_level": {
+          "VERTEX": 12,
+          "SEQEND": 4,
+          "ATTRIB": 4
+        }
+      }
+    },
+    {
+      "file": "ac1032.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/DomCR/ACadSharp/7a10fa3516e88af79794a40c11a3e02b3eb7f549/samples/sample_AC1032_ascii.dxf",
+      "source_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+      "bytes": 2566547,
+      "publisher": "DomCR/ACadSharp",
+      "commit": "7a10fa3516e88af79794a40c11a3e02b3eb7f549",
+      "git_blob": "e4401ec6d62d940c11c9346a39a84887344797c9",
+      "kind": "public controlled source fixture; exact companion source",
+      "oracle": {
+        "reference_sha256": "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
+        "identities": 165,
+        "fields": 479,
+        "identity_digest": "d9d8e6ead1738e455f8cbaacccaed380cdeffa483d54883bdb2838f35c60ee7a",
+        "field_digest": "c45ed1a7d1eb296ea950e34117cca13f60a91550e17eb85bf1ab140e6357ae36",
+        "entity_section_types": {
+          "POINT": 6,
+          "LINE": 26,
+          "LWPOLYLINE": 21,
+          "CIRCLE": 8,
+          "ARC": 1,
+          "ELLIPSE": 1,
+          "3DFACE": 1,
+          "MESH": 2,
+          "HATCH": 8,
+          "XLINE": 1,
+          "RAY": 1,
+          "MLINE": 3,
+          "TEXT": 29,
+          "MTEXT": 5,
+          "POLYLINE": 2,
+          "VERTEX": 12,
+          "SEQEND": 4,
+          "SOLID": 1,
+          "SPLINE": 2,
+          "WIPEOUT": 1,
+          "LEADER": 1,
+          "DIMENSION": 11,
+          "ACAD_TABLE": 2,
+          "INSERT": 6,
+          "ATTRIB": 4,
+          "MULTILEADER": 15,
+          "TOLERANCE": 3,
+          "SHAPE": 1,
+          "IMAGE": 1,
+          "PDFUNDERLAY": 1,
+          "3DSOLID": 2,
+          "REGION": 1,
+          "VIEWPORT": 2
+        },
+        "subentity_record_counts_excluded_from_top_level": {
+          "VERTEX": 12,
+          "SEQEND": 4,
+          "ATTRIB": 4
+        }
+      }
+    },
+    {
+      "file": "studio-plan.dwg",
+      "extension": ".dwg",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dwg",
+      "source_sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "sha256": "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+      "bytes": 23918,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "d0cb29d017b91d334554d4a44212059efc189b7a",
+      "kind": "public controlled source fixture; exact companion source",
+      "oracle": {
+        "reference_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+        "identities": 96,
+        "fields": 327,
+        "identity_digest": "5cb026d4c424dbf68c34c7e4d5d0fa34beb91a4e972d65ccaa83a51c484323ae",
+        "field_digest": "91344ce9ea87d837d7109966687728cccd3cd28520c6337989b8b2aaa2f87522",
+        "entity_section_types": {
+          "LWPOLYLINE": 28,
+          "HATCH": 1,
+          "LINE": 6,
+          "ARC": 2,
+          "ELLIPSE": 1,
+          "TEXT": 33,
+          "DIMENSION": 25
+        },
+        "subentity_record_counts_excluded_from_top_level": {}
+      }
+    },
+    {
+      "file": "studio-plan.dxf",
+      "extension": ".dxf",
+      "source_url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dxf",
+      "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+      "bytes": 72539,
+      "publisher": "haiha-ux/cad-sample-tests",
+      "commit": "150f4dce05a41a85d956189de8ded2cdd0d4a4d3",
+      "git_blob": "1bff6656b27a6e79159457bf8a3f8b33652c2a14",
+      "kind": "public controlled source fixture; exact companion source",
+      "oracle": {
+        "reference_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+        "identities": 96,
+        "fields": 327,
+        "identity_digest": "5cb026d4c424dbf68c34c7e4d5d0fa34beb91a4e972d65ccaa83a51c484323ae",
+        "field_digest": "91344ce9ea87d837d7109966687728cccd3cd28520c6337989b8b2aaa2f87522",
+        "entity_section_types": {
+          "LWPOLYLINE": 28,
+          "HATCH": 1,
+          "LINE": 6,
+          "ARC": 2,
+          "ELLIPSE": 1,
+          "TEXT": 33,
+          "DIMENSION": 25
+        },
+        "subentity_record_counts_excluded_from_top_level": {}
+      }
+    },
+    {
+      "file": "health-demo.xer",
+      "extension": ".xer",
+      "source_url": "https://raw.githubusercontent.com/akhilkarthik/P6-Schedule-AI-Automation/19583c2f5a99e46e11f17116d613c877fc58a761/sample_schedule.xer",
+      "source_sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "sha256": "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
+      "bytes": 10012,
+      "publisher": "akhilkarthik/P6-Schedule-AI-Automation",
+      "commit": "19583c2f5a99e46e11f17116d613c877fc58a761",
+      "git_blob": "aebaa2a5b24e53ed381d26d1a871b33663100bb6",
+      "kind": "public controlled source fixture; exact companion source",
+      "oracle": {
+        "row_digest": "417a3c31bc7e726db7215b0191833d663b9a12b469fb66476a52fdce0667250b",
+        "expected_rows": 179,
+        "expected_literal_fields": 1282,
+        "tables": {
+          "PROJECT": 1,
+          "PROJWBS": 8,
+          "TASK": 64,
+          "TASKPRED": 52,
+          "TASKRSRC": 54
+        }
+      }
+    },
+    {
+      "file": "RD701.dgn",
+      "extension": ".dgn",
+      "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.dgn",
+      "sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+      "bytes": 122880,
+      "publisher": "Oregon DOT",
+      "reference": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.pdf",
+      "reference_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+      "kind": "original native published engineering drawing with PDF counterpart",
+      "oracle": {
+        "published_pdf_sha256": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+        "expected_printed_dimensions": [
+          {
+            "id": 1,
+            "detail": "asphalt shoulder width",
+            "literal": "12\"",
+            "label_region_90dpi": [
+              373,
+              175,
+              398,
+              189
+            ],
+            "endpoint_90dpi": [
+              [
+                331,
+                181
+              ],
+              [
+                437,
+                181
+              ]
+            ]
+          },
+          {
+            "id": 2,
+            "detail": "asphalt drain curb height",
+            "literal": "6\"",
+            "label_region_90dpi": [
+              410,
+              267,
+              426,
+              286
+            ],
+            "endpoint_90dpi": [
+              [
+                418,
+                252
+              ],
+              [
+                418,
+                305
+              ]
+            ]
+          },
+          {
+            "id": 3,
+            "detail": "asphalt drain curb width",
+            "literal": "8\"",
+            "label_region_90dpi": [
+              358,
+              325,
+              377,
+              342
+            ],
+            "endpoint_90dpi": [
+              [
+                331,
+                333
+              ],
+              [
+                402,
+                333
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "detail": "concrete shoulder width",
+            "literal": "12\"",
+            "label_region_90dpi": [
+              943,
+              173,
+              973,
+              190
+            ],
+            "endpoint_90dpi": [
+              [
+                903,
+                181
+              ],
+              [
+                1009,
+                181
+              ]
+            ]
+          },
+          {
+            "id": 5,
+            "detail": "concrete drain curb height",
+            "literal": "6\"",
+            "label_region_90dpi": [
+              983,
+              266,
+              997,
+              288
+            ],
+            "endpoint_90dpi": [
+              [
+                990,
+                252
+              ],
+              [
+                990,
+                305
+              ]
+            ]
+          },
+          {
+            "id": 6,
+            "detail": "concrete drain curb width",
+            "literal": "8\"",
+            "label_region_90dpi": [
+              931,
+              324,
+              953,
+              341
+            ],
+            "endpoint_90dpi": [
+              [
+                903,
+                333
+              ],
+              [
+                974,
+                333
+              ]
+            ]
+          },
+          {
+            "id": 7,
+            "detail": "under guardrail asphalt height",
+            "literal": "4\"",
+            "label_region_90dpi": [
+              371,
+              879,
+              388,
+              897
+            ],
+            "endpoint_90dpi": [
+              [
+                379,
+                871
+              ],
+              [
+                379,
+                907
+              ]
+            ]
+          },
+          {
+            "id": 8,
+            "detail": "under guardrail asphalt width",
+            "literal": "8\"",
+            "label_region_90dpi": [
+              319,
+              913,
+              338,
+              931
+            ],
+            "endpoint_90dpi": [
+              [
+                293,
+                923
+              ],
+              [
+                363,
+                923
+              ]
+            ]
+          },
+          {
+            "id": 9,
+            "detail": "under guardrail concrete height",
+            "literal": "4\"",
+            "label_region_90dpi": [
+              924,
+              879,
+              941,
+              899
+            ],
+            "endpoint_90dpi": [
+              [
+                931,
+                871
+              ],
+              [
+                931,
+                907
+              ]
+            ]
+          },
+          {
+            "id": 10,
+            "detail": "under guardrail concrete width",
+            "literal": "8\"",
+            "label_region_90dpi": [
+              872,
+              919,
+              890,
+              936
+            ],
+            "endpoint_90dpi": [
+              [
+                845,
+                928
+              ],
+              [
+                916,
+                928
+              ]
+            ]
+          }
+        ],
+        "expected_panel_title_counts": {
+          "ASPHALT CONCRETE": 2,
+          "PORTLAND CEMENT CONCRETE": 2,
+          "DRAINAGE CURBS": 1,
+          "DRAINAGE CURBS UNDER GUARDRAIL": 1
+        },
+        "scope": "Finite printed counterpart labels; native source geometry candidates not treated as authored display values or per-location proof."
+      }
+    }
+  ],
+  "oracle_script_sha256": "584f339f8bd0eb0d1b704cc2d895a1d8176e2ce29d80517d58ec0a17c3c96537"
+}
