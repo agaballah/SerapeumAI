@@ -93,7 +93,7 @@ def _batch(crops,lang,timeout=35,psm=7,digits_only=False):
             name=d/f"{i:03d}.png";tile.save(name);files.append(str(name))
         listing=d/"sources.txt";listing.write_text("\n".join(files)+"\n",encoding="utf-8")
         output=d/"recognized"
-        local_ocr._ocr_run([str(listing),str(output),"-l",lang,"--psm",str(psm),"-c","tessedit_create_tsv=1"]+(["-c","tessedit_char_whitelist=0123456789"] if digits_only else []),d,timeout=timeout)
+        local_ocr._ocr_run([str(listing),str(output),"-l",lang,"--psm",str(psm),"-c","tessedit_create_tsv=1"]+(["-c","tessedit_char_whitelist=0123456789"] if digits_only else []),d,timeout=timeout,single_thread=True)
         tsv=local_ocr._read_ocr_output(output.with_suffix(".tsv"),64*1024*1024)
         out=[[] for _ in crops]
         for word in local_ocr._parse_regions(tsv,w,h,include_page=True):

@@ -46,12 +46,16 @@ def _ocr_runtime():
     return executable,data
 
 
-def _ocr_run(arguments,workspace,timeout=60,check=True,text=False):
+def _ocr_run(arguments,workspace,timeout=60,check=True,text=False,single_thread=False):
     executable,data=_ocr_runtime()
     from src.infra.services.reader_process_environment import reader_environment
     env=reader_environment(executable,workspace)
     if data is not None:
         env["TESSDATA_PREFIX"]=str(data)
+    if single_thread:
+        # Sequential crop lists avoid OpenMP oversubscription on engineer
+        # laptops; this changes no model, pixel or recognition parameters.
+        env["OMP_THREAD_LIMIT"]="1"
     options={"cwd":str(workspace),"env":env,"stdin":subprocess.DEVNULL,"capture_output":True,
              "timeout":timeout,"check":check}
     if text:

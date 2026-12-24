@@ -44,7 +44,7 @@ def _batch(crops,lang,timeout,psm=7):
             paths.append(str(p))
         listing=d/"sources.txt";listing.write_text("\n".join(paths)+"\n",encoding="utf-8")
         res=d/"recognized"
-        local_ocr._ocr_run([str(listing),str(res),"-l",lang,"--psm",str(psm),"-c","tessedit_create_tsv=1"],d,timeout=timeout)
+        local_ocr._ocr_run([str(listing),str(res),"-l",lang,"--psm",str(psm),"-c","tessedit_create_tsv=1"],d,timeout=timeout,single_thread=True)
         tsv=local_ocr._read_ocr_output(res.with_suffix(".tsv"),64*1024*1024)
         try:
             words=local_ocr._parse_regions(tsv,max(c.width for c in crops)+24,max(c.height for c in crops)+24,include_page=True)
@@ -107,6 +107,32 @@ def _overlap(a,b):
     denom=min((a[2]-a[0])*(a[3]-a[1]),(b[2]-b[0])*(b[3]-b[1]))
     return inter/denom if denom>0 else 0
 
+def _rotated_full_word_over_fragment(word,line,overlapping):
+    """A narrow horizontal OCR fragment is not independent text if the same
+    source pixels contain a substantially longer orthogonal word observation.
+    This is a review-only ordering rule, never an engineering interpretation.
+    Require high confidence and source pixel containment, not expected values.
+    """
+    if line["angle"] not in (-90,90) or line["line_confidence"]<90 or word["confidence_raw"]<90:
+        return False
+    text=word["text"].strip()
+    if sum(c.isalnum() for c in text)<2:return False
+    a=word["bbox_px"];w,h=a[2]-a[0],a[3]-a[1]
+    if w<=0 or h<1.4*w:return False
+    for q in overlapping:
+        if q["angle"]!=0 or sum(c.isalnum() for c in q["text"])!=1:return False
+        b=q["bbox_px"];bw,bh=b[2]-b[0],b[3]-b[1]
+        if bw<=0 or bh<=0:return False
+        inter=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]))
+        small_fragment=bh<=bw*1.6 and w*h>=1.6*bw*bh and h>=1.5*bh and inter>=.85*bw*bh
+        # The opposite segmentation error is an entire tall vertical label
+        # misread as one horizontal glyph. The full orthogonal word must
+        # lie within that observed elongated envelope, with stronger OCR.
+        wrong_orientation=bh>=1.8*bw and inter>=.85*w*h and word["confidence_raw"]>=q["confidence_raw"]+8
+        if not (small_fragment or wrong_orientation):return False
+    return bool(overlapping)
+
+
 def _select(lines):
     """One review decision per localized word, preserving competing passes.
 
@@ -142,6 +168,12 @@ def _select(lines):
                 equal=[q for q in overlapping if _normalize(text)==_normalize(q["text"])]
                 if len(equal)==len(overlapping):
                     for q in equal:q["additional_region_ids"].append(line["region_id"])
+                elif _rotated_full_word_over_fragment(word,line,overlapping):
+                    for q in overlapping:chosen.remove(q)
+                    holds.append({"region_id":line["region_id"],"reason":"SOURCE_ORIENTATION_FRAGMENT_SUPERSEDED_REVIEW_ONLY",
+                        "bbox_px":word["bbox_px"],"text":text,"competing_texts":[q["text"] for q in overlapping],
+                        "competing_region_ids":[q["region_id"] for q in overlapping]})
+                    chosen.append({**word,"region_id":line["region_id"],"angle":angle,"additional_region_ids":[],"authority":"OCR_REVIEW_ONLY"})
                 elif angle!=0 and any(q["angle"]==0 for q in overlapping):
                     holds.append({"region_id":line["region_id"],"reason":"OVERLAPPING_ROTATED_ALTERNATIVE","bbox_px":word["bbox_px"],"text":text})
                 else:

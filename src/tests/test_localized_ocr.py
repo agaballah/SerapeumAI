@@ -48,3 +48,23 @@ def test_transparent_drawing_ocr_canvas_preserves_visible_black_ink():
     opaque=Image.new("RGBA",(5,5),(10,20,30,255))
     out,receipt=_ocr_canvas(opaque)
     assert receipt is None and out.getpixel((0,0))==(10,20,30)
+
+
+def test_elongated_horizontal_fragment_defers_to_complete_orthogonal_source_word():
+    def line(i,angle,text,box,conf):
+        return {"region_id":i,"angle":angle,"text":text,"line_confidence":conf,"words":[_word(text,box,conf)]}
+    fragment=line("horizontal",0,"8",[10,5,30,50],83)
+    vertical=line("vertical",-90,'24"',[11,10,29,41],96)
+    words,holds=r._select([fragment,vertical])
+    assert [q["text"] for q in words]==['24"']
+    assert holds[0]["competing_region_ids"]==["horizontal"]
+    assert holds[0]["reason"]=="SOURCE_ORIENTATION_FRAGMENT_SUPERSEDED_REVIEW_ONLY"
+    assert words[0]["authority"]=="OCR_REVIEW_ONLY"
+    # No displacement of a genuine multi-character or equally confident word.
+    for control in [line("horizontal",0,"88",[10,5,30,50],83),line("horizontal",0,"8",[10,5,30,50],95)]:
+        words,holds=r._select([control,vertical])
+        assert words[0]["text"]==control["text"]
+        assert holds[0]["reason"]=="OVERLAPPING_ROTATED_ALTERNATIVE"
+    # A different oblique read is not the orthogonal source rule.
+    words,holds=r._select([fragment,line("oblique",20,'24"',[11,10,29,41],96)])
+    assert words[0]["text"]=="8"
