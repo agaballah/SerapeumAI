@@ -20,7 +20,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.task_interpretation import potential_alias,model_candidate_intent
     from src.application.services.earthwork_review_skill import intent as earthwork_intent
     from src.application.services.bid_addendum_review import addendum_intent
-    if earthwork_intent(query) or addendum_intent(query):return True
+    from src.application.services.schedule_print_review import intent as printed_programme_intent
+    if earthwork_intent(query) or addendum_intent(query) or printed_programme_intent(query):return True
     if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,schedule_current_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
@@ -62,20 +63,22 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.bid_addendum_review import addendum_intent
         from src.application.services.engineering_schedule_workflow import schedule_current_intent,schedule_revision_intent
         from src.application.services.earthwork_review_skill import intent as earthwork_intent
+        from src.application.services.schedule_print_review import intent as printed_programme_intent
         reason = explicit_project_source_hold(
             db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
             reference_sources=reference_sources,resolved_reference_paths=scoped_references,
             allow_partial_pdf_review=bool(ocr_review and ocr_review[2].casefold().endswith(".pdf")),
-            allow_partial_schedule_review=drawing_inputs is None and (schedule_current_intent(query) or schedule_revision_intent(query)),
+            allow_partial_schedule_review=drawing_inputs is None and (schedule_current_intent(query) or schedule_revision_intent(query) or printed_programme_intent(query)),
             allow_partial_workbook_review=drawing_inputs is None and earthwork_intent(query),
-            allow_partial_bid_review=drawing_inputs is None and addendum_intent(query)
+            allow_partial_bid_review=drawing_inputs is None and addendum_intent(query),
+            allow_partial_positioned_pdf_review=drawing_inputs is None and printed_programme_intent(query)
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
         if getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY":
             from src.application.services.raster_dimension_review import KIND,dimension_chain_intent
-            bounded=bool(ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query))
+            bounded=bool(ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query) or printed_programme_intent(query))
             selected_dimension=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==KIND
             if not ((bounded and scoped_paths) or selected_dimension or dimension_chain_intent(query)):
                 return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",
@@ -94,6 +97,14 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             return {"answer":"Open the scanned drawing in File Inspector → Original Source → Check written dimension chain. Select the overall label and each segment, inspect the crops and confirm the same extent; then I can calculate the difference without guessing unreadable numbers.",
                     "mode":"refused","citations":[],"supporting_only":True,"compliance_status":"SOURCE_SELECTION_REQUIRED"}
     if project_id and db is not None and drawing_inputs is None:
+        from src.application.services.schedule_print_review import intent as printed_programme_intent,run as run_printed_programme
+        if printed_programme_intent(query):
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return run_printed_programme(db,getattr(controller,"global_db",None),project_id,query)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"citations":[],"supporting_only":True,"mode":"refused","engineering_work_run":exc.payload}
         from src.application.services.earthwork_review_skill import intent as earthwork_intent,run as run_earthwork
         if earthwork_intent(query):
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
@@ -228,8 +239,9 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         from src.application.services.bid_addendum_review import addendum_intent
         from src.application.services.raster_dimension_review import dimension_chain_intent
         from src.application.services.earthwork_review_skill import intent as earthwork_intent
+        from src.application.services.schedule_print_review import intent as printed_programme_intent
         targeted_addendum=(getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY" or
-            (drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query))))
+            (drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query) or printed_programme_intent(query))))
         interpretation=interpret_request(db,project,query) if drawing_inputs is None and not targeted_addendum else None
         if interpretation is None and drawing_inputs is None and db is not None and project and not targeted_addendum:
             from src.application.services.engineering_document_workflow import revision_intent

@@ -47,6 +47,8 @@ class FactLineagePopup(ctk.CTkToplevel):
         count = review["unique_matching_hashes"]
         if fact["fact_type"]=="project.observation.mpp_native_schedule":
             self._label(canvas,"Exact native schedule receipt and matching candidate observations verified. Calendar links and stored values are not a calculated critical path.")
+        elif fact["fact_type"]=="project.observation.printed_programme_label":
+            self._label(canvas,"Exact printed row and native XML name candidates. Matching names do not establish task identity, dates or critical path.")
         elif fact["fact_type"]=="project.observation.raster_dimension":
             self._label(canvas,"Exact archived image region verified. Written number is an engineer-selected transcription, not certified geometry or OCR authority.")
         elif fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
@@ -60,6 +62,8 @@ class FactLineagePopup(ctk.CTkToplevel):
         for match in review["matches"]:
             relation = ("Exact wording" if match["relation"] == "EXACT_TEXT" else
                         "Possible differing value — check scope and units")
+            if match["relation"] in ("PRINTED_LABEL_OBSERVATION","NATIVE_XML_NAME_CANDIDATES"):
+                relation="Exact printed row" if match["relation"]=="PRINTED_LABEL_OBSERVATION" else "Native name candidates — review only"
             if match["relation"] == "CURRENT_BID_SOURCE_OBSERVATION":
                 relation = match["source_role"] + " | " + match["value"]["quantity"] + " " + match["value"]["unit"]
             text = (f"{relation}\n{os.path.basename(match['source_path'])} | "

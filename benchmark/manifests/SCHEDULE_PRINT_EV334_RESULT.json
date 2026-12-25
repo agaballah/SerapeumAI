@@ -1,0 +1,64 @@
+{
+  "baseline": "refused Project source is waiting for visual processing: Programme.pdf. None",
+  "comparison": {
+    "expected": 78,
+    "observed": 78,
+    "correct": 78,
+    "missing": 0,
+    "wrong": 0,
+    "unexpected": 0,
+    "held": 0,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "critical_failures": [],
+    "passed": true,
+    "negative_control": false,
+    "unmatched_expected_ids": [],
+    "unmatched_observed_ids": []
+  },
+  "counts": {
+    "HOLD_NO_EXACT_NAME": 1,
+    "UNIQUE_NAME_CANDIDATE": 43,
+    "HOLD_AMBIGUOUS_NAME": 34
+  },
+  "native_task_count": 157,
+  "candidate_fact_count_current": 78,
+  "all_persisted_candidates_including_test_attempts": 156,
+  "inputs": [
+    {
+      "file": "Programme.pdf",
+      "sha256": "2bcd8ec8e91b339109e071182abfe5c9e554fed96818db3a259e3262701ee8eb"
+    },
+    {
+      "file": "Programme.xml",
+      "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122"
+    }
+  ],
+  "oracle_sha256": "0f4434584f7abf216f87fe18540335fc0001b98eaec4a6849b28c76341f218b5",
+  "elapsed_seconds": 1.633209891999968,
+  "negative_controls": [
+    "Changed PDF",
+    "Changed XML",
+    "Tampered candidate",
+    "No certification"
+  ],
+  "restored_artifact_hashes": {
+    "dossier.json": "933e702709a7d9562a427be2a2bb2cf379c402b0782a581fd9a911fd4e7485de",
+    "dossier.csv": "2e80c8db0374f6f521e0635dd547476e4d1e2aa32ac1a9ba7aba2187384eea2c",
+    "review.docx": "0e1ea9d06b26ba9a8d85a6dbb6ec27540b585ee99a8956abe745bb379de857c8",
+    "review.xlsx": "a5b5d89733fccbc01e01e50c1318fcfdf67bf3bab5805e09a2a9b2f416629977",
+    "programme_source_review.docx": "1af161ec73bdf88287000362d3b7d960de325944ce848f34a9a9e0c9526c5636"
+  },
+  "limitations": [
+    "No printed date/bar or calendar comparison",
+    "No task ID equivalence; 43 unique names remain candidates",
+    "34 ambiguous names and 1 no exact name held",
+    "Only this selected printed page"
+  ],
+  "score_scope": "Exact row labels and candidate/hold dispositions; no task identity or engineering acceptance",
+  "engineering_accepted": 0,
+  "source_urls": [
+    "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Schependomlaan/Planning/PDF/Schependomlaan%20Nijmegen%2018-02-2015.pdf",
+    "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Schependomlaan/Planning/XML/Uitvoering%20Schependomlaan%2018-02-2015.xml"
+  ]
+}

@@ -54,7 +54,7 @@ def selected_reference_source_paths(db,global_db,project_id):
     return tuple(out)
 
 def explicit_project_source_hold(db, project_id, root, query, observed_paths=(), *, resolved_paths=None,
-                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False,allow_partial_schedule_review=False,allow_partial_workbook_review=False,allow_partial_bid_review=False):
+                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False,allow_partial_schedule_review=False,allow_partial_workbook_review=False,allow_partial_bid_review=False,allow_partial_positioned_pdf_review=False):
     """Check exact current bytes in the background request thread.
 
     General references are not looked up here. The only candidates are paths
@@ -140,7 +140,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
         # OCR observations, but remains blocked for engineering reliance.
         if allow_partial_pdf_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".pdf":
             continue
-        if allow_partial_bid_review and source.state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold()==".pdf":
+        if (allow_partial_bid_review or allow_partial_positioned_pdf_review) and source.state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold()==".pdf":
             # Exact native bid-source skill independently verifies each selected
             # original page, quote, issuer clause and revision. Unread visual
             # content remains held, never general engineering authority.

@@ -1,0 +1,1921 @@
+{
+  "source": "buildingSMART Community Sample Test Files / Schependomlaan / Planning",
+  "sources": [
+    {
+      "file": "Programme.pdf",
+      "sha256": "2bcd8ec8e91b339109e071182abfe5c9e554fed96818db3a259e3262701ee8eb"
+    },
+    {
+      "file": "Programme.xml",
+      "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122"
+    }
+  ],
+  "oracle": "Independent Poppler layout text and stdlib XML parsing; name-only candidate, never task identity or printed date equivalence",
+  "rows": [
+    {
+      "row": 1,
+      "printed_label": "Hoofdkaart",
+      "state": "HOLD_NO_EXACT_NAME",
+      "candidates": []
+    },
+    {
+      "row": 2,
+      "printed_label": "NUTS aanslutingen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "9",
+          "id": "5",
+          "name": "NUTS aanslutingen",
+          "start": "2015-02-19T08:00:00",
+          "finish": "2015-02-19T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 3,
+      "printed_label": "Plaatsen bouwketen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "10",
+          "id": "6",
+          "name": "Plaatsen bouwketen",
+          "start": "2015-02-20T08:00:00",
+          "finish": "2015-02-23T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 4,
+      "printed_label": "Maatvoering gemeente",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "12",
+          "id": "8",
+          "name": "Maatvoering gemeente",
+          "start": "2015-02-20T08:00:00",
+          "finish": "2015-02-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 5,
+      "printed_label": "Uitzetten grondwerk",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "13",
+          "id": "9",
+          "name": "Uitzetten grondwerk",
+          "start": "2015-02-26T08:00:00",
+          "finish": "2015-02-26T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 6,
+      "printed_label": "Grondwerk",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "14",
+          "id": "10",
+          "name": "Grondwerk",
+          "start": "2015-02-20T08:00:00",
+          "finish": "2015-02-27T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 7,
+      "printed_label": "Stellen bruggetjes",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "16",
+          "id": "12",
+          "name": "Stellen bruggetjes",
+          "start": "2015-02-26T08:00:00",
+          "finish": "2015-02-27T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 8,
+      "printed_label": "Nuts invoeren",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "17",
+          "id": "13",
+          "name": "Nuts invoeren",
+          "start": "2015-03-02T08:00:00",
+          "finish": "2015-03-04T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 9,
+      "printed_label": "Werkvloer liftput",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "18",
+          "id": "14",
+          "name": "Werkvloer liftput",
+          "start": "2015-03-03T08:00:00",
+          "finish": "2015-03-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 10,
+      "printed_label": "Wapening liftvloer",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "19",
+          "id": "15",
+          "name": "Wapening liftvloer",
+          "start": "2015-03-04T08:00:00",
+          "finish": "2015-03-04T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 11,
+      "printed_label": "Bekisten liftvloer",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "20",
+          "id": "16",
+          "name": "Bekisten liftvloer",
+          "start": "2015-03-04T08:00:00",
+          "finish": "2015-03-04T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 12,
+      "printed_label": "Stort liftvloer",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "21",
+          "id": "17",
+          "name": "Stort liftvloer",
+          "start": "2015-03-05T08:00:00",
+          "finish": "2015-03-05T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 13,
+      "printed_label": "Bekisten liftwanden",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "23",
+          "id": "19",
+          "name": "Bekisten liftwanden",
+          "start": "2015-03-06T08:00:00",
+          "finish": "2015-03-06T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 14,
+      "printed_label": "Wapening liftwanden",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "24",
+          "id": "20",
+          "name": "Wapening liftwanden",
+          "start": "2015-03-09T08:00:00",
+          "finish": "2015-03-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 15,
+      "printed_label": "Stort liftwanden",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "25",
+          "id": "21",
+          "name": "Stort liftwanden",
+          "start": "2015-03-10T08:00:00",
+          "finish": "2015-03-10T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 16,
+      "printed_label": "Maatvoering fundering",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "27",
+          "id": "23",
+          "name": "Maatvoering fundering",
+          "start": "2015-03-11T08:00:00",
+          "finish": "2015-03-11T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 17,
+      "printed_label": "Aanvullen liftput",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "29",
+          "id": "25",
+          "name": "Aanvullen liftput",
+          "start": "2015-03-11T08:00:00",
+          "finish": "2015-03-11T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 18,
+      "printed_label": "Stellen funderingkist incl. poeren",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "30",
+          "id": "26",
+          "name": "Stellen funderingkist incl. poeren",
+          "start": "2015-03-12T08:00:00",
+          "finish": "2015-03-20T16:00:00",
+          "duration_iso": "PT56H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 19,
+      "printed_label": "Wapening",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "31",
+          "id": "27",
+          "name": "Wapening",
+          "start": "2015-03-19T08:00:00",
+          "finish": "2015-03-24T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "36",
+          "id": "32",
+          "name": "Wapening",
+          "start": "2015-04-01T08:00:00",
+          "finish": "2015-04-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "97",
+          "id": "75",
+          "name": "Wapening",
+          "start": "2015-05-13T08:00:00",
+          "finish": "2015-05-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "98",
+          "id": "76",
+          "name": "Wapening",
+          "start": "2015-06-11T08:00:00",
+          "finish": "2015-06-12T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "100",
+          "id": "77",
+          "name": "Wapening",
+          "start": "2015-07-07T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "121",
+          "id": "95",
+          "name": "Wapening",
+          "start": "2015-08-18T08:00:00",
+          "finish": "2015-08-19T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 20,
+      "printed_label": "Stort",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "33",
+          "id": "29",
+          "name": "Stort",
+          "start": "2015-03-25T08:00:00",
+          "finish": "2015-03-25T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "37",
+          "id": "33",
+          "name": "Stort",
+          "start": "2015-04-03T08:00:00",
+          "finish": "2015-04-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "103",
+          "id": "79",
+          "name": "Stort",
+          "start": "2015-05-19T08:00:00",
+          "finish": "2015-05-19T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "104",
+          "id": "80",
+          "name": "Stort",
+          "start": "2015-06-15T08:00:00",
+          "finish": "2015-06-15T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "106",
+          "id": "81",
+          "name": "Stort",
+          "start": "2015-07-09T08:00:00",
+          "finish": "2015-07-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "123",
+          "id": "97",
+          "name": "Stort",
+          "start": "2015-08-20T08:00:00",
+          "finish": "2015-08-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 21,
+      "printed_label": "Opstorten fundering",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "35",
+          "id": "31",
+          "name": "Opstorten fundering",
+          "start": "2015-03-26T08:00:00",
+          "finish": "2015-04-02T16:00:00",
+          "duration_iso": "PT48H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 22,
+      "printed_label": "Wapening",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "31",
+          "id": "27",
+          "name": "Wapening",
+          "start": "2015-03-19T08:00:00",
+          "finish": "2015-03-24T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "36",
+          "id": "32",
+          "name": "Wapening",
+          "start": "2015-04-01T08:00:00",
+          "finish": "2015-04-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "97",
+          "id": "75",
+          "name": "Wapening",
+          "start": "2015-05-13T08:00:00",
+          "finish": "2015-05-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "98",
+          "id": "76",
+          "name": "Wapening",
+          "start": "2015-06-11T08:00:00",
+          "finish": "2015-06-12T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "100",
+          "id": "77",
+          "name": "Wapening",
+          "start": "2015-07-07T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "121",
+          "id": "95",
+          "name": "Wapening",
+          "start": "2015-08-18T08:00:00",
+          "finish": "2015-08-19T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 23,
+      "printed_label": "Stort",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "33",
+          "id": "29",
+          "name": "Stort",
+          "start": "2015-03-25T08:00:00",
+          "finish": "2015-03-25T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "37",
+          "id": "33",
+          "name": "Stort",
+          "start": "2015-04-03T08:00:00",
+          "finish": "2015-04-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "103",
+          "id": "79",
+          "name": "Stort",
+          "start": "2015-05-19T08:00:00",
+          "finish": "2015-05-19T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "104",
+          "id": "80",
+          "name": "Stort",
+          "start": "2015-06-15T08:00:00",
+          "finish": "2015-06-15T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "106",
+          "id": "81",
+          "name": "Stort",
+          "start": "2015-07-09T08:00:00",
+          "finish": "2015-07-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "123",
+          "id": "97",
+          "name": "Stort",
+          "start": "2015-08-20T08:00:00",
+          "finish": "2015-08-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 24,
+      "printed_label": "Bodemafsluiting aanbrengen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "39",
+          "id": "35",
+          "name": "Bodemafsluiting aanbrengen",
+          "start": "2015-04-07T08:00:00",
+          "finish": "2015-04-07T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 25,
+      "printed_label": "Installaties onder peil",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "40",
+          "id": "36",
+          "name": "Installaties onder peil",
+          "start": "2015-04-07T08:00:00",
+          "finish": "2015-04-09T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 26,
+      "printed_label": "Stelwerk metselwerk onder peil",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "41",
+          "id": "37",
+          "name": "Stelwerk metselwerk onder peil",
+          "start": "2015-04-07T08:00:00",
+          "finish": "2015-04-07T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 27,
+      "printed_label": "Metselwerk onderpeil (buitenblad)",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "42",
+          "id": "38",
+          "name": "Metselwerk onderpeil (buitenblad)",
+          "start": "2015-04-08T08:00:00",
+          "finish": "2015-04-14T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 28,
+      "printed_label": "Maatvoering begane grondvloer",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "44",
+          "id": "40",
+          "name": "Maatvoering begane grondvloer",
+          "start": "2015-04-10T08:00:00",
+          "finish": "2015-04-10T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 29,
+      "printed_label": "Kanaalplaatvloer leggen (lev. week 16)",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "45",
+          "id": "41",
+          "name": "Kanaalplaatvloer leggen (lev. week 16)",
+          "start": "2015-04-13T08:00:00",
+          "finish": "2015-04-13T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 30,
+      "printed_label": "Bekisten",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "46",
+          "id": "42",
+          "name": "Bekisten",
+          "start": "2015-04-14T08:00:00",
+          "finish": "2015-04-15T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 31,
+      "printed_label": "Afstorten kanaalplaat",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "47",
+          "id": "43",
+          "name": "Afstorten kanaalplaat",
+          "start": "2015-04-16T08:00:00",
+          "finish": "2015-04-16T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 32,
+      "printed_label": "Maatvoering",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "49",
+          "id": "45",
+          "name": "Maatvoering",
+          "start": "2015-04-17T08:00:00",
+          "finish": "2015-04-17T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "50",
+          "id": "46",
+          "name": "Maatvoering",
+          "start": "2015-05-20T08:00:00",
+          "finish": "2015-05-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "53",
+          "id": "47",
+          "name": "Maatvoering",
+          "start": "2015-06-16T08:00:00",
+          "finish": "2015-06-16T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "109",
+          "id": "83",
+          "name": "Maatvoering",
+          "start": "2015-07-10T08:00:00",
+          "finish": "2015-07-10T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 33,
+      "printed_label": "Plaatsen stalen kolommen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "55",
+          "id": "48",
+          "name": "Plaatsen stalen kolommen",
+          "start": "2015-04-20T08:00:00",
+          "finish": "2015-04-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 34,
+      "printed_label": "Prefab trappen en bordes",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "56",
+          "id": "49",
+          "name": "Prefab trappen en bordes",
+          "start": "2015-05-21T08:00:00",
+          "finish": "2015-05-21T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "57",
+          "id": "50",
+          "name": "Prefab trappen en bordes",
+          "start": "2015-06-17T08:00:00",
+          "finish": "2015-06-17T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 35,
+      "printed_label": "Stelwerk kalkzandsteen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "60",
+          "id": "52",
+          "name": "Stelwerk kalkzandsteen",
+          "start": "2015-04-21T08:00:00",
+          "finish": "2015-04-21T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "61",
+          "id": "53",
+          "name": "Stelwerk kalkzandsteen",
+          "start": "2015-05-22T08:00:00",
+          "finish": "2015-05-22T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "63",
+          "id": "54",
+          "name": "Stelwerk kalkzandsteen",
+          "start": "2015-06-18T08:00:00",
+          "finish": "2015-06-18T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 36,
+      "printed_label": "Lijmwerk kalkzandsteen elementen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "65",
+          "id": "55",
+          "name": "Lijmwerk kalkzandsteen elementen",
+          "start": "2015-04-22T08:00:00",
+          "finish": "2015-04-24T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "66",
+          "id": "56",
+          "name": "Lijmwerk kalkzandsteen elementen",
+          "start": "2015-05-26T08:00:00",
+          "finish": "2015-05-28T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "68",
+          "id": "57",
+          "name": "Lijmwerk kalkzandsteen elementen",
+          "start": "2015-06-19T08:00:00",
+          "finish": "2015-06-23T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 37,
+      "printed_label": "Opstellen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "71",
+          "id": "59",
+          "name": "Opstellen",
+          "start": "2015-04-29T08:00:00",
+          "finish": "2015-05-01T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "72",
+          "id": "60",
+          "name": "Opstellen",
+          "start": "2015-05-29T08:00:00",
+          "finish": "2015-06-02T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "74",
+          "id": "61",
+          "name": "Opstellen",
+          "start": "2015-06-24T08:00:00",
+          "finish": "2015-06-26T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "116",
+          "id": "90",
+          "name": "Opstellen",
+          "start": "2015-07-16T08:00:00",
+          "finish": "2015-07-20T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 38,
+      "printed_label": "Leggen breedplaat incl. Veiligheid",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "76",
+          "id": "62",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-05-01T08:00:00",
+          "finish": "2015-05-06T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "77",
+          "id": "63",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-06-03T08:00:00",
+          "finish": "2015-06-04T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "79",
+          "id": "64",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-06-29T08:00:00",
+          "finish": "2015-06-30T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "117",
+          "id": "91",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-07-20T08:00:00",
+          "finish": "2015-07-21T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 39,
+      "printed_label": "Randkist",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "82",
+          "id": "66",
+          "name": "Randkist",
+          "start": "2015-05-07T08:00:00",
+          "finish": "2015-05-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "83",
+          "id": "67",
+          "name": "Randkist",
+          "start": "2015-06-05T08:00:00",
+          "finish": "2015-06-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "85",
+          "id": "68",
+          "name": "Randkist",
+          "start": "2015-07-01T08:00:00",
+          "finish": "2015-07-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "119",
+          "id": "93",
+          "name": "Randkist",
+          "start": "2015-07-22T08:00:00",
+          "finish": "2015-07-23T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 40,
+      "printed_label": "Stalen balken",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "87",
+          "id": "69",
+          "name": "Stalen balken",
+          "start": "2015-05-11T08:00:00",
+          "finish": "2015-05-11T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "88",
+          "id": "70",
+          "name": "Stalen balken",
+          "start": "2015-06-09T08:00:00",
+          "finish": "2015-06-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "90",
+          "id": "71",
+          "name": "Stalen balken",
+          "start": "2015-07-03T08:00:00",
+          "finish": "2015-07-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 41,
+      "printed_label": "Installateurs",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "92",
+          "id": "72",
+          "name": "Installateurs",
+          "start": "2015-05-07T08:00:00",
+          "finish": "2015-05-12T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "93",
+          "id": "73",
+          "name": "Installateurs",
+          "start": "2015-06-05T08:00:00",
+          "finish": "2015-06-10T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "95",
+          "id": "74",
+          "name": "Installateurs",
+          "start": "2015-07-01T08:00:00",
+          "finish": "2015-07-06T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "120",
+          "id": "94",
+          "name": "Installateurs",
+          "start": "2015-07-22T08:00:00",
+          "finish": "2015-08-17T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 42,
+      "printed_label": "Wapening",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "31",
+          "id": "27",
+          "name": "Wapening",
+          "start": "2015-03-19T08:00:00",
+          "finish": "2015-03-24T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "36",
+          "id": "32",
+          "name": "Wapening",
+          "start": "2015-04-01T08:00:00",
+          "finish": "2015-04-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "97",
+          "id": "75",
+          "name": "Wapening",
+          "start": "2015-05-13T08:00:00",
+          "finish": "2015-05-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "98",
+          "id": "76",
+          "name": "Wapening",
+          "start": "2015-06-11T08:00:00",
+          "finish": "2015-06-12T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "100",
+          "id": "77",
+          "name": "Wapening",
+          "start": "2015-07-07T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "121",
+          "id": "95",
+          "name": "Wapening",
+          "start": "2015-08-18T08:00:00",
+          "finish": "2015-08-19T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 43,
+      "printed_label": "Stort",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "33",
+          "id": "29",
+          "name": "Stort",
+          "start": "2015-03-25T08:00:00",
+          "finish": "2015-03-25T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "37",
+          "id": "33",
+          "name": "Stort",
+          "start": "2015-04-03T08:00:00",
+          "finish": "2015-04-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "103",
+          "id": "79",
+          "name": "Stort",
+          "start": "2015-05-19T08:00:00",
+          "finish": "2015-05-19T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "104",
+          "id": "80",
+          "name": "Stort",
+          "start": "2015-06-15T08:00:00",
+          "finish": "2015-06-15T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "106",
+          "id": "81",
+          "name": "Stort",
+          "start": "2015-07-09T08:00:00",
+          "finish": "2015-07-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "123",
+          "id": "97",
+          "name": "Stort",
+          "start": "2015-08-20T08:00:00",
+          "finish": "2015-08-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 44,
+      "printed_label": "Maatvoering",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "49",
+          "id": "45",
+          "name": "Maatvoering",
+          "start": "2015-04-17T08:00:00",
+          "finish": "2015-04-17T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "50",
+          "id": "46",
+          "name": "Maatvoering",
+          "start": "2015-05-20T08:00:00",
+          "finish": "2015-05-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "53",
+          "id": "47",
+          "name": "Maatvoering",
+          "start": "2015-06-16T08:00:00",
+          "finish": "2015-06-16T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "109",
+          "id": "83",
+          "name": "Maatvoering",
+          "start": "2015-07-10T08:00:00",
+          "finish": "2015-07-10T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 45,
+      "printed_label": "Staalconstuctie dak",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "111",
+          "id": "85",
+          "name": "Staalconstuctie dak",
+          "start": "2015-07-13T08:00:00",
+          "finish": "2015-07-16T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 46,
+      "printed_label": "Stelwerk /lijmwerk lift",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "112",
+          "id": "86",
+          "name": "Stelwerk /lijmwerk lift",
+          "start": "2015-07-15T08:00:00",
+          "finish": "2015-07-16T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 47,
+      "printed_label": "Prefab trappen en bordes 2e verd.",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "114",
+          "id": "88",
+          "name": "Prefab trappen en bordes 2e verd.",
+          "start": "2015-07-13T08:00:00",
+          "finish": "2015-07-13T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 48,
+      "printed_label": "Opstellen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "71",
+          "id": "59",
+          "name": "Opstellen",
+          "start": "2015-04-29T08:00:00",
+          "finish": "2015-05-01T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "72",
+          "id": "60",
+          "name": "Opstellen",
+          "start": "2015-05-29T08:00:00",
+          "finish": "2015-06-02T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "74",
+          "id": "61",
+          "name": "Opstellen",
+          "start": "2015-06-24T08:00:00",
+          "finish": "2015-06-26T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        },
+        {
+          "uid": "116",
+          "id": "90",
+          "name": "Opstellen",
+          "start": "2015-07-16T08:00:00",
+          "finish": "2015-07-20T16:00:00",
+          "duration_iso": "PT24H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 49,
+      "printed_label": "Leggen breedplaat incl. Veiligheid",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "76",
+          "id": "62",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-05-01T08:00:00",
+          "finish": "2015-05-06T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "77",
+          "id": "63",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-06-03T08:00:00",
+          "finish": "2015-06-04T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "79",
+          "id": "64",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-06-29T08:00:00",
+          "finish": "2015-06-30T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "117",
+          "id": "91",
+          "name": "Leggen breedplaat incl. Veiligheid",
+          "start": "2015-07-20T08:00:00",
+          "finish": "2015-07-21T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 50,
+      "printed_label": "Randkist",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "82",
+          "id": "66",
+          "name": "Randkist",
+          "start": "2015-05-07T08:00:00",
+          "finish": "2015-05-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "83",
+          "id": "67",
+          "name": "Randkist",
+          "start": "2015-06-05T08:00:00",
+          "finish": "2015-06-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "85",
+          "id": "68",
+          "name": "Randkist",
+          "start": "2015-07-01T08:00:00",
+          "finish": "2015-07-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "119",
+          "id": "93",
+          "name": "Randkist",
+          "start": "2015-07-22T08:00:00",
+          "finish": "2015-07-23T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 51,
+      "printed_label": "Installateurs",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "92",
+          "id": "72",
+          "name": "Installateurs",
+          "start": "2015-05-07T08:00:00",
+          "finish": "2015-05-12T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "93",
+          "id": "73",
+          "name": "Installateurs",
+          "start": "2015-06-05T08:00:00",
+          "finish": "2015-06-10T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "95",
+          "id": "74",
+          "name": "Installateurs",
+          "start": "2015-07-01T08:00:00",
+          "finish": "2015-07-06T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "120",
+          "id": "94",
+          "name": "Installateurs",
+          "start": "2015-07-22T08:00:00",
+          "finish": "2015-08-17T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 52,
+      "printed_label": "Wapening",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "31",
+          "id": "27",
+          "name": "Wapening",
+          "start": "2015-03-19T08:00:00",
+          "finish": "2015-03-24T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        },
+        {
+          "uid": "36",
+          "id": "32",
+          "name": "Wapening",
+          "start": "2015-04-01T08:00:00",
+          "finish": "2015-04-02T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "97",
+          "id": "75",
+          "name": "Wapening",
+          "start": "2015-05-13T08:00:00",
+          "finish": "2015-05-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "98",
+          "id": "76",
+          "name": "Wapening",
+          "start": "2015-06-11T08:00:00",
+          "finish": "2015-06-12T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "100",
+          "id": "77",
+          "name": "Wapening",
+          "start": "2015-07-07T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "121",
+          "id": "95",
+          "name": "Wapening",
+          "start": "2015-08-18T08:00:00",
+          "finish": "2015-08-19T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 53,
+      "printed_label": "Stort",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "33",
+          "id": "29",
+          "name": "Stort",
+          "start": "2015-03-25T08:00:00",
+          "finish": "2015-03-25T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "37",
+          "id": "33",
+          "name": "Stort",
+          "start": "2015-04-03T08:00:00",
+          "finish": "2015-04-03T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "103",
+          "id": "79",
+          "name": "Stort",
+          "start": "2015-05-19T08:00:00",
+          "finish": "2015-05-19T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "104",
+          "id": "80",
+          "name": "Stort",
+          "start": "2015-06-15T08:00:00",
+          "finish": "2015-06-15T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "106",
+          "id": "81",
+          "name": "Stort",
+          "start": "2015-07-09T08:00:00",
+          "finish": "2015-07-09T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        },
+        {
+          "uid": "123",
+          "id": "97",
+          "name": "Stort",
+          "start": "2015-08-20T08:00:00",
+          "finish": "2015-08-20T16:00:00",
+          "duration_iso": "PT8H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 54,
+      "printed_label": "Stelwerk buitengevel",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "126",
+          "id": "100",
+          "name": "Stelwerk buitengevel",
+          "start": "2015-06-16T08:00:00",
+          "finish": "2015-06-22T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "128",
+          "id": "101",
+          "name": "Stelwerk buitengevel",
+          "start": "2015-07-02T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "130",
+          "id": "102",
+          "name": "Stelwerk buitengevel",
+          "start": "2015-07-16T08:00:00",
+          "finish": "2015-07-22T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 55,
+      "printed_label": "Plaatsen kozijnen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "132",
+          "id": "103",
+          "name": "Plaatsen kozijnen",
+          "start": "2015-06-18T08:00:00",
+          "finish": "2015-06-24T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "133",
+          "id": "104",
+          "name": "Plaatsen kozijnen",
+          "start": "2015-07-06T08:00:00",
+          "finish": "2015-07-10T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "135",
+          "id": "105",
+          "name": "Plaatsen kozijnen",
+          "start": "2015-07-20T08:00:00",
+          "finish": "2015-07-24T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 56,
+      "printed_label": "Prefab betonband",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "137",
+          "id": "106",
+          "name": "Prefab betonband",
+          "start": "2015-08-17T08:00:00",
+          "finish": "2015-08-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 57,
+      "printed_label": "Steiger",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "139",
+          "id": "108",
+          "name": "Steiger",
+          "start": "2015-06-30T08:00:00",
+          "finish": "2015-07-01T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "140",
+          "id": "109",
+          "name": "Steiger",
+          "start": "2015-07-14T08:00:00",
+          "finish": "2015-07-15T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "142",
+          "id": "110",
+          "name": "Steiger",
+          "start": "2015-08-17T08:00:00",
+          "finish": "2015-08-18T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 58,
+      "printed_label": "Metselwerk",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "144",
+          "id": "111",
+          "name": "Metselwerk",
+          "start": "2015-06-25T08:00:00",
+          "finish": "2015-07-08T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        },
+        {
+          "uid": "145",
+          "id": "112",
+          "name": "Metselwerk",
+          "start": "2015-07-09T08:00:00",
+          "finish": "2015-07-21T16:00:00",
+          "duration_iso": "PT72H0M0S"
+        },
+        {
+          "uid": "147",
+          "id": "113",
+          "name": "Metselwerk",
+          "start": "2015-07-22T08:00:00",
+          "finish": "2015-08-25T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 59,
+      "printed_label": "Maatvoering kap",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "151",
+          "id": "116",
+          "name": "Maatvoering kap",
+          "start": "2015-07-10T08:00:00",
+          "finish": "2015-07-16T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "152",
+          "id": "117",
+          "name": "Maatvoering kap",
+          "start": "2015-08-21T08:00:00",
+          "finish": "2015-08-27T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 60,
+      "printed_label": "Plaatsen scharnierkap incl. goot en platte daken",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "155",
+          "id": "118",
+          "name": "Plaatsen scharnierkap incl. goot en platte daken",
+          "start": "2015-07-16T08:00:00",
+          "finish": "2015-08-27T16:00:00",
+          "duration_iso": "PT128H0M0S"
+        },
+        {
+          "uid": "157",
+          "id": "119",
+          "name": "Plaatsen scharnierkap incl. goot en platte daken",
+          "start": "2015-08-28T08:00:00",
+          "finish": "2015-09-18T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 61,
+      "printed_label": "Zinken bekleding dakkapelen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "160",
+          "id": "121",
+          "name": "Zinken bekleding dakkapelen",
+          "start": "2015-08-28T08:00:00",
+          "finish": "2015-09-03T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "161",
+          "id": "122",
+          "name": "Zinken bekleding dakkapelen",
+          "start": "2015-09-21T08:00:00",
+          "finish": "2015-10-02T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 62,
+      "printed_label": "Dakramen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "163",
+          "id": "123",
+          "name": "Dakramen",
+          "start": "2015-08-28T08:00:00",
+          "finish": "2015-09-03T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "164",
+          "id": "124",
+          "name": "Dakramen",
+          "start": "2015-09-21T08:00:00",
+          "finish": "2015-10-02T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 63,
+      "printed_label": "Dakbedekking platte daken",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "167",
+          "id": "126",
+          "name": "Dakbedekking platte daken",
+          "start": "2015-08-28T08:00:00",
+          "finish": "2015-09-03T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "169",
+          "id": "127",
+          "name": "Dakbedekking platte daken",
+          "start": "2015-09-21T08:00:00",
+          "finish": "2015-10-02T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 64,
+      "printed_label": "Dakpannen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "172",
+          "id": "128",
+          "name": "Dakpannen",
+          "start": "2015-09-04T08:00:00",
+          "finish": "2015-09-18T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        },
+        {
+          "uid": "173",
+          "id": "129",
+          "name": "Dakpannen",
+          "start": "2015-09-29T08:00:00",
+          "finish": "2015-10-12T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 65,
+      "printed_label": "Zink goot",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "175",
+          "id": "130",
+          "name": "Zink goot",
+          "start": "2015-09-15T08:00:00",
+          "finish": "2015-09-22T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        },
+        {
+          "uid": "176",
+          "id": "131",
+          "name": "Zink goot",
+          "start": "2015-10-09T08:00:00",
+          "finish": "2015-10-15T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 66,
+      "printed_label": "Afwerking onderzijde goot",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "179",
+          "id": "133",
+          "name": "Afwerking onderzijde goot",
+          "start": "2015-10-09T08:00:00",
+          "finish": "2015-10-15T16:00:00",
+          "duration_iso": "PT40H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 67,
+      "printed_label": "Zakken steiger",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "181",
+          "id": "135",
+          "name": "Zakken steiger",
+          "start": "2015-10-16T08:00:00",
+          "finish": "2015-11-13T16:00:00",
+          "duration_iso": "PT160H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 68,
+      "printed_label": "Hekwerken buiten en binnen",
+      "state": "HOLD_AMBIGUOUS_NAME",
+      "candidates": [
+        {
+          "uid": "182",
+          "id": "136",
+          "name": "Hekwerken buiten en binnen",
+          "start": "2015-10-28T08:00:00",
+          "finish": "2015-10-29T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        },
+        {
+          "uid": "183",
+          "id": "137",
+          "name": "Hekwerken buiten en binnen",
+          "start": "2015-11-06T08:00:00",
+          "finish": "2015-11-19T16:00:00",
+          "duration_iso": "PT72H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 69,
+      "printed_label": "NUTS aansluitingen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "186",
+          "id": "139",
+          "name": "NUTS aansluitingen",
+          "start": "2015-11-16T08:00:00",
+          "finish": "2015-11-30T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 70,
+      "printed_label": "Plaatsen lift",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "187",
+          "id": "140",
+          "name": "Plaatsen lift",
+          "start": "2015-10-16T08:00:00",
+          "finish": "2015-11-06T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 71,
+      "printed_label": "Plaatsen bergingen",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "190",
+          "id": "142",
+          "name": "Plaatsen bergingen",
+          "start": "2015-11-05T08:00:00",
+          "finish": "2015-11-19T16:00:00",
+          "duration_iso": "PT80H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 72,
+      "printed_label": "Buiteninrichting",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "191",
+          "id": "143",
+          "name": "Buiteninrichting",
+          "start": "2015-11-16T08:00:00",
+          "finish": "2015-12-10T16:00:00",
+          "duration_iso": "PT128H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 73,
+      "printed_label": "Start ruwe afbouw incl. algemene ruimtes",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "195",
+          "id": "146",
+          "name": "Start ruwe afbouw incl. algemene ruimtes",
+          "start": "2015-09-04T08:00:00",
+          "finish": "2015-09-25T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 74,
+      "printed_label": "Einde ruwe afbouw incl. algemene ruimtes",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "197",
+          "id": "148",
+          "name": "Einde ruwe afbouw incl. algemene ruimtes",
+          "start": "2015-10-05T08:00:00",
+          "finish": "2015-10-26T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 75,
+      "printed_label": "Start fijne afbouw incl. algemene ruimtes",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "201",
+          "id": "150",
+          "name": "Start fijne afbouw incl. algemene ruimtes",
+          "start": "2015-10-06T08:00:00",
+          "finish": "2015-10-27T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 76,
+      "printed_label": "Einde fijne afbouw incl. algemene ruimtes",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "204",
+          "id": "152",
+          "name": "Einde fijne afbouw incl. algemene ruimtes",
+          "start": "2015-11-10T08:00:00",
+          "finish": "2015-12-01T16:00:00",
+          "duration_iso": "PT120H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 77,
+      "printed_label": "Voorschouw",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "209",
+          "id": "155",
+          "name": "Voorschouw",
+          "start": "2015-12-03T08:00:00",
+          "finish": "2015-12-04T16:00:00",
+          "duration_iso": "PT16H0M0S"
+        }
+      ]
+    },
+    {
+      "row": 78,
+      "printed_label": "Opleveren",
+      "state": "UNIQUE_NAME_CANDIDATE",
+      "candidates": [
+        {
+          "uid": "211",
+          "id": "157",
+          "name": "Opleveren",
+          "start": "2015-12-11T08:00:00",
+          "finish": "2015-12-17T16:00:00",
+          "duration_iso": "PT32H0M0S"
+        }
+      ]
+    }
+  ]
+}

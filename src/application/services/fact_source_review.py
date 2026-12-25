@@ -130,6 +130,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"] == "project.observation.printed_programme_label":
+        from src.application.services.schedule_print_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"] == "project.observation.mpp_native_schedule":
         from src.application.services.mpp_programme_review import review_fact
         return review_fact(db,fact,result)

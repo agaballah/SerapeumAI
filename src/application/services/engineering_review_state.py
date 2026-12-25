@@ -90,6 +90,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         from src.application.services.engineering_scope_workflow import validate_saved_scope
         validate_saved_scope(db,project_id,work)
     elif journey=="U05":
+        if envelope.get("intent")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
+            from src.application.services.schedule_print_review import validate_saved
+            return validate_saved(db,project_id,query,work)
         from src.application.services.engineering_schedule_workflow import (_verify,_versions,_compare,_read,
             _current_schedule,_current_issues,schedule_current_intent)
         current_only=schedule_current_intent(query)
@@ -154,6 +157,8 @@ def explicit_draft_approval_hold(work):
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent=="BID_ADDENDUM_IMPACT":
         return "Addendum impact draft does not resolve pricing authority or payment scope; approval held."
+    if result.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
+        return "Name-only candidates do not establish programme equivalence, timing or approved baseline; approval held."
     if result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
         return "Native programme record review does not establish scheduling calculations or approved baseline; approval held."
     screening=result.get("selected_method_screening")
