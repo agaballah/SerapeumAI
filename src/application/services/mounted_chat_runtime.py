@@ -57,10 +57,12 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.raster_observation_review import COMMAND as OCR_REVIEW_COMMAND
         ocr_review=OCR_REVIEW_COMMAND.fullmatch(query) if drawing_inputs is None else None
         from src.application.services.bid_addendum_review import addendum_intent
+        from src.application.services.engineering_schedule_workflow import schedule_current_intent,schedule_revision_intent
         reason = explicit_project_source_hold(
             db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
             reference_sources=reference_sources,resolved_reference_paths=scoped_references,
-            allow_partial_pdf_review=bool(ocr_review and ocr_review[2].casefold().endswith(".pdf"))
+            allow_partial_pdf_review=bool(ocr_review and ocr_review[2].casefold().endswith(".pdf")),
+            allow_partial_schedule_review=drawing_inputs is None and (schedule_current_intent(query) or schedule_revision_intent(query))
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],

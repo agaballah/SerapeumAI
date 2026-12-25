@@ -30,7 +30,7 @@ class FactRepository:
         if not existing:
             return False
 
-        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule") and status in ("VALIDATED","HUMAN_CERTIFIED"):
             # Exact source observation is not a settled payment entitlement.
             return False
         if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":

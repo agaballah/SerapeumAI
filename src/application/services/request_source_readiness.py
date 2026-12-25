@@ -54,7 +54,7 @@ def selected_reference_source_paths(db,global_db,project_id):
     return tuple(out)
 
 def explicit_project_source_hold(db, project_id, root, query, observed_paths=(), *, resolved_paths=None,
-                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False):
+                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False,allow_partial_schedule_review=False):
     """Check exact current bytes in the background request thread.
 
     General references are not looked up here. The only candidates are paths
@@ -140,6 +140,15 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
         # OCR observations, but remains blocked for engineering reliance.
         if allow_partial_pdf_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".pdf":
             continue
+        if allow_partial_schedule_review and source.state=="partial" and chosen[source.path].suffix.casefold() in (".mpp",".xml"):
+            # U05 is expressly review-only for saved schedule records. The
+            # workflow independently checks the exact version, source and
+            # reader receipts; never allow ordinary project reliance.
+            import json
+            run=db.execute("""SELECT er.diagnostics_json FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
+                JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+                WHERE fr.project_id=? AND fv.source_path=? AND fv.sha256=?""",(project_id,source.path,exact[source.path])).fetchone()
+            if run and json.loads(run[0] or "{}").get("schedule_status")=="REVIEW_ONLY":continue
         path = chosen[source.path].as_posix()
         labels = {
             "queued": "waiting to be read", "extracting": "still being read",

@@ -128,6 +128,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"] == "project.observation.mpp_native_schedule":
+        from src.application.services.mpp_programme_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"] == "project.observation.raster_dimension":
         from src.application.services.raster_dimension_review import review_raster_dimension_fact
         return review_raster_dimension_fact(db,fact,result)

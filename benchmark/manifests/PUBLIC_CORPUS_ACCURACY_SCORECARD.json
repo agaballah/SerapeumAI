@@ -11430,10 +11430,7 @@
       },
       "next_execution": {
         "batch": 4,
-        "suites": [
-          "A16"
-        ],
-        "action": "Complete a genuine end-to-end programme review with existing MPP/MSPDI native evidence and U05 method/skills, inspecting real application connection against current independent saved native source records. Do not repeat qualified XER or rebenchmark reader fields. Then consolidated product gap audit across workflows and prebuild gates. Stage1 95% OPEN; no EXE."
+        "action": "Consolidate overall product tracker across the four core stages and G01/H02/H03/H05/H07. Identify the highest remaining shared bottleneck; use existing tools, skill catalog and AB review, not another series of bespoke end-to-end additions. Preserve 95% source gates and formal acceptance. All Stage1 accuracy gates remain OPEN; no EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -73232,7 +73229,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV317 authentic scanned drawing engineer-assisted horizontal and vertical written chain checks; 24 verified-source candidate transcriptions, reports restored, OCR still a review weakness. Next actual U05 native MPP/MSPDI workflow connection.",
+        "current_focus": "EV318 native MPP current programme review attached existing source records, separated derivative and native counts/slack/units, source-linked candidate facts and practical draft; next consolidated pre-build product assessment.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -138361,6 +138358,181 @@
           },
           "limitations": "OCR not generally solved, no independent RapidOCR runtime here, engineer selection time not measured, no application-native Windows UI trial, physical units not established. All Stage1 gates remain open.",
           "next": "Complete a genuine end-to-end programme review with existing MPP/MSPDI native evidence and U05 method/skills, inspecting real application connection against current independent saved native source records. Do not repeat qualified XER or rebenchmark reader fields. Then consolidated product gap audit across workflows and prebuild gates."
+        },
+        "engineer_task_native_mpp_programme_ev318": {
+          "status": "SCOPED AUTHENTIC NATIVE MPP SOURCE REVIEW VERIFIED; underlying CPM, calendar method and physical engineer acceptance OPEN",
+          "source": {
+            "name": "MassDOT highway project state right-of-way native template",
+            "url": "https://www.mass.gov/doc/mp-template-highway-project-state-right-of-way/download",
+            "sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+            "prior_independent_native_oracle": "EV307 (330 task,407 relation,25 calendar,18 resource,266 assignment records)",
+            "intake_seconds": 5.52655185399999,
+            "intake_status": "PARTIAL"
+          },
+          "build": "Local source-only Java21 MPXJ helper compilation against 25 existing pinned Maven SHA-256 JARs; minimal Linux environment, no Windows runtime or package acceptance",
+          "baseline": "Current programme review blocked generic PARTIAL source gate; after scoped gate allowance derivative result mislabeled 27 converted calendars as native and only 2 missing float rows.",
+          "native": {
+            "task_records": 330,
+            "active_dependency_records": 407,
+            "dependency_records_including_inactive": 407,
+            "calendar_link_records": 25,
+            "resource_records": 18,
+            "assignment_records": 266
+          },
+          "converted": {
+            "task_records": 330,
+            "dependency_records": 407,
+            "calendar_records": 27,
+            "total_slack_values": 328
+          },
+          "total_slack_source": {
+            "status": "NOT_DECLARED_IN_CAPTURED_SOURCE_MAPS_CALCULATION_REQUIRED",
+            "literal_extraction_disposition": "NOT_APPLICABLE_TO_LITERAL_FIELD_EXTRACTION_IN_THIS_MAP",
+            "native_literal_count": 0,
+            "identified_task_rows": 330,
+            "held_task_rows": 0,
+            "start_slack_source_count": 330,
+            "finish_slack_source_count": 330,
+            "actual_start_source_count": 330,
+            "calculated_or_converted_value_is_native": false,
+            "can_govern_schedule": false
+          },
+          "native_duration_format_missing_count": 330,
+          "native_receipt": {
+            "original_sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+            "cache_sha256": "587bf70da2359aa4db0214028dd26cb9cb8767c1537518b7c991bf678c3691cb",
+            "file_version_id": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+            "run_id": "498d795fe72a4a67b59a99b5522d1842",
+            "task_stream": "   114/TBkndTask/FixedData",
+            "fixed_data_sha256": "7cdf159182d25dc91934f7ef0668a41a5a993e58dbf564d78883f2eaf77622c4",
+            "native_dependency_status": "REVIEW_ONLY",
+            "native_resource_calendar_status": "REVIEW_ONLY",
+            "native_assignment_status": "REVIEW_ONLY"
+          },
+          "derivative_only_calendar_ids": [
+            "1397",
+            "1398"
+          ],
+          "dependency_endpoint_comparison": {
+            "matched": 407,
+            "native_unmatched": 0,
+            "converted_unmatched": 0,
+            "no_type_or_lag_equivalence_claim": true
+          },
+          "issues": [
+            {
+              "kind": "TOTAL_SLACK_SOURCE_DISPOSITION",
+              "location": "MPP task fixed field map",
+              "before": null,
+              "after": {
+                "status": "NOT_DECLARED_IN_CAPTURED_SOURCE_MAPS_CALCULATION_REQUIRED",
+                "literal_extraction_disposition": "NOT_APPLICABLE_TO_LITERAL_FIELD_EXTRACTION_IN_THIS_MAP",
+                "native_literal_count": 0,
+                "identified_task_rows": 330,
+                "held_task_rows": 0,
+                "start_slack_source_count": 330,
+                "finish_slack_source_count": 330,
+                "actual_start_source_count": 330,
+                "calculated_or_converted_value_is_native": false,
+                "can_govern_schedule": false
+              },
+              "classification": "REVIEW_REQUIRED"
+            },
+            {
+              "kind": "CONVERTED_FLOAT_NOT_NATIVE",
+              "location": "MPP derivative Task/TotalSlack",
+              "before": null,
+              "after": {
+                "count": 328,
+                "authority": "CONVERTED_REVIEW_ONLY"
+              },
+              "classification": "REVIEW_REQUIRED"
+            },
+            {
+              "kind": "CALENDAR_IDENTITY_DIFFERENCE",
+              "location": "Native calendar link records vs derivative Calendar",
+              "before": null,
+              "after": {
+                "native_only": [],
+                "derivative_only": [
+                  "1397",
+                  "1398"
+                ]
+              },
+              "classification": "REVIEW_REQUIRED"
+            },
+            {
+              "kind": "NATIVE_CALENDAR_LINK_UNRESOLVED",
+              "location": "Task UID 0",
+              "before": null,
+              "after": {
+                "calendar_uid_raw": -1,
+                "no_default_inferred": true
+              },
+              "classification": "REVIEW_REQUIRED"
+            },
+            {
+              "kind": "NATIVE_DURATION_FORMAT_NOT_CAPTURED",
+              "location": "MPP task duration units map",
+              "before": null,
+              "after": {
+                "count": 330,
+                "no_format_inferred": true
+              },
+              "classification": "REVIEW_REQUIRED"
+            }
+          ],
+          "native_authority": "Exact archived original and pre-writer native receipt, byte+offset/task field map and persisted row comparison; converted names advisory, separate converter fields; no source-native type or lag equivalence asserted.",
+          "candidate_facts": 9,
+          "workbook_counts": {
+            "Native Tasks": 330,
+            "Native Dependencies": 407,
+            "Native Calendar Links": 25
+          },
+          "actual_seconds": 3.6329724199999873,
+          "artifacts": {
+            "dossier.json": "b1217b17f9d7abfa1816ef877defee8985bda2cdb24d529b9a42d778e69c85e1",
+            "dossier.csv": "36f47b80739ac6a369f3be1ff39db9125dc194b35cfaa8e5b8319b70a19067bd",
+            "review.docx": "73630ee6784738819a67739f064972e6e2984d6961886c30ed134f2295489c1e",
+            "review.xlsx": "f297b97a65f6264877ccc0e1de845d74a1f8b8129265ee650e48a0b1ab1a5bac",
+            "programme_source_review.docx": "0f555633cf746998dc83ea354d55cc7fc7e1c8e3f3a052eadcac4bc2f22eefc7"
+          },
+          "word_report_pages": 1,
+          "word_visual_verification": "One page readable, native vs converted table and missing units, total slack, calendar IDs and review holds.",
+          "restore": {
+            "exact_work": true,
+            "currentness": {
+              "state": "CURRENT",
+              "reason": "Native programme record review only; calculated scheduling and method applicability remain unverified.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": true,
+              "can_clarify": false,
+              "can_save_working": true,
+              "can_save_deliverables": false
+            },
+            "hashes": {
+              "dossier.json": true,
+              "dossier.csv": true,
+              "review.docx": true,
+              "review.xlsx": true,
+              "programme_source_review.docx": true
+            },
+            "facts": 9,
+            "tampered_fact_held": true,
+            "source_sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe"
+          },
+          "negative_controls": {
+            "changed_native_record_held": true,
+            "changed_live_source_held": true,
+            "tampered_fact_held": true,
+            "approval_held": "Native programme record review does not establish scheduling calculations or approved baseline; approval held."
+          },
+          "tests": {
+            "passed": 14,
+            "first_regression": "Live source check incorrectly applied to historical same-path archive; corrected before final regression pass."
+          },
+          "next": "Consolidate overall product tracker across the four core stages and G01/H02/H03/H05/H07. Identify the highest remaining shared bottleneck; use existing tools, skill catalog and AB review, not another series of bespoke end-to-end additions. Preserve 95% source gates and formal acceptance."
         }
       }
     }

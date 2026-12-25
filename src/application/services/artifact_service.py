@@ -192,7 +192,9 @@ class ReviewOfficeArtifacts:
         def leaves(key,value):
             if isinstance(value,dict):
                 for k,v in value.items():
-                    yield from leaves(f"{key}.{k}",v)
+                    if (packet.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" and k in ("native_task_register","native_dependency_register","native_calendar_register"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Excel register and complete JSON dossier")
+                    else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
                 for i,v in enumerate(value,1):
                     yield from leaves(f"{key}[{i}]",v)
@@ -442,6 +444,50 @@ class ReviewOfficeArtifacts:
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);dimension_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(dimension_doc)).tables[0].rows]!=compact:
                 raise ValueError("Dimension review note read-back mismatch.")
+        programme=packet.get("result") or {}
+        programme_doc=None
+        if programme.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+            from openpyxl.utils import get_column_letter
+            for key,heading,columns in (
+                ("native_task_register","Native Tasks",("uid","native_id","converted_name_review_only","scheduled_start","scheduled_finish","scheduled_duration_tenths_minute","duration_format_code","remaining_duration_tenths_minute","percent_complete_raw","calendar_uid_raw","total_slack_tenths_minute","fixed_data_offset","record_sha256")),
+                ("native_dependency_register","Native Dependencies",("uid","predecessor_uid","successor_uid","relation_type_code","lag_raw","lag_unit_code","meta_offset","data_offset","record_sha256")),
+                ("native_calendar_register","Native Calendar Links",("uid","base_uid","resource_uid","offset","fixed_meta_offset","record_sha256"))):
+                data=[columns]+[tuple(cls._text(row[c]) if row[c] is not None else "NOT CAPTURED" for c in columns) for row in programme[key]]
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(data,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else 28
+                for i,column in enumerate(columns,1):ws.column_dimensions[get_column_letter(i)].width=70 if column=="record_sha256" else 44 if column=="converted_name_review_only" else 24
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
+            small.add_heading("Programme source review — current MPP",level=1)
+            small.add_paragraph("REVIEW ONLY • No independently calculated float, critical path, delay or approved baseline.")
+            small.add_paragraph(programme["summary"])
+            small.add_paragraph("Source: "+packet["sources"][0]["source_path"]+" | exact native reader receipt and offsets in Excel and JSON.")
+            table=small.add_table(rows=1,cols=3);table.style="Light Shading Accent 1"
+            n,d=programme["native_record_counts"],programme["converted_record_counts"]
+            items=[("Recorded population","Native source records","Converted review only"),
+                   ("Task records (includes summaries)",str(n["task_records"]),str(d["task_records"])),
+                   ("Dependency records",str(n["active_dependency_records"]),str(d["dependency_records"])),
+                   ("Calendar link / calendar records",str(n["calendar_link_records"]),str(d["calendar_records"])),
+                   ("Total slack values",str(programme["total_slack_source_disposition"]["native_literal_count"]),str(d["total_slack_values"]))]
+            for i,rr in enumerate(items):
+                cells=table.rows[0].cells if i==0 else table.add_row().cells
+                for c,value in zip(cells,rr):c.text=value
+            small.add_heading("What requires engineer review",level=2)
+            s=programme["total_slack_source_disposition"]
+            small.add_paragraph("Total slack source: "+s["status"].replace("_"," ").lower()+". Do not treat the converted values as native.")
+            small.add_paragraph("Native duration-format values not captured: "+str(programme["native_duration_format_missing_count"])+". No working-day conversion inferred.")
+            small.add_paragraph("Converted-only calendar IDs: "+(", ".join(programme["derivative_only_calendar_ids"]) or "None")+". Calendar semantics and applicability remain unverified.")
+            for issue in programme["issues"][:8]:
+                if issue["kind"] not in ("TOTAL_SLACK_SOURCE_DISPOSITION","CONVERTED_FLOAT_NOT_NATIVE","NATIVE_DURATION_FORMAT_NOT_CAPTURED","CALENDAR_IDENTITY_DIFFERENCE"):
+                    small.add_paragraph(issue["kind"].replace("_"," ").title()+": "+issue["location"]+" — review the exact source.")
+            if len(programme["issues"])>8:small.add_paragraph("Additional issues in the complete register.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);programme_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(programme_doc)).tables[0].rows]!=items:raise ValueError("Programme summary read-back mismatch")
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
@@ -460,6 +506,7 @@ class ReviewOfficeArtifacts:
         results={"review.docx":word,"review.xlsx":excel}
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
+        if programme_doc is not None:results["programme_source_review.docx"]=programme_doc
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue

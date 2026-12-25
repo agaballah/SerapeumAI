@@ -93,7 +93,14 @@ def validate_current_work(db,global_db,project_id,query,work):
             raise ValueError("Saved programme source scope incomplete.")
         _verify(db,project_id,query,ctx,inputs)
         if current_only:
-            source=_read(db,_current_schedule(db,project_id,query))
+            row=_current_schedule(db,project_id,query)
+            source=_read(db,row)
+            if work["result"].get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+                from src.application.services.mpp_programme_review import snapshot,verify_facts
+                result=snapshot(db,row,source)
+                if result!=work["result"]:raise ValueError("Native programme evidence changed.")
+                verify_facts(db,project_id,row,result)
+                return
             if work["result"].get("native_record_counts")!={"activities":len(source[1]),"relationships":len(source[2]),"calendars":len(source[3])}:
                 raise ValueError("Programme native record counts changed.")
             issues=_current_issues(source)
@@ -159,6 +166,8 @@ def saved_review_currentness(db,global_db,project_id,run_id):
             result.update(state="CURRENT",reason="Current recorded evidence. Stage review only; not engineering certification.",
                           can_approve=not latest,can_export=True,
                           can_save_working=not latest,can_save_deliverables=bool(latest and latest[0]=="APPROVE"))
+            if (work.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+                result.update(reason="Native programme record review only; calculated scheduling and method applicability remain unverified.",can_approve=False,can_save_deliverables=False)
             if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
                 result.update(reason="Written dimension arithmetic draft only; physical units and selected scope require engineer verification.",can_approve=False,can_save_deliverables=False)
             if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
@@ -195,6 +204,8 @@ def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,jou
         if prior and prior[0] in ("REJECT","REVISE"):
             raise ValueError("Rejected or revision-requested work requires a new engineering request.")
         if decision=="APPROVE":
+            if (work.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+                raise ValueError("Native programme record review does not establish scheduling calculations or approved baseline; approval held.")
             if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
                 raise ValueError("Raster dimension chain draft has no certified physical unit or quantity; approval held.")
             if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":

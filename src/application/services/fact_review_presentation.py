@@ -213,6 +213,10 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.mpp_native_schedule":
+        status_meta={**status_meta,"explanation":"Recorded native schedule evidence observation, not a certified engineering programme.",
+                     "actions":"Inspect exact native reader receipt and original version. Do not certify calculated float or calendar semantics."}
+        certification_checklist="Confirm native saved record identity and distinguish it from converted values or independent calculation."
     if row.get("fact_type")=="project.observation.raster_dimension":
         status_meta={**status_meta,"explanation":"Written number transcribed from a selected original image crop; not a certified measurement.",
                      "actions":"Review the original crop. Physical unit and selected scope require engineer confirmation; certification held."}

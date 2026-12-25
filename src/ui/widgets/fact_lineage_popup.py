@@ -45,7 +45,9 @@ class FactLineagePopup(ctk.CTkToplevel):
             self._label(canvas, "Matching unavailable for this fact: " + review["reason"], "#eab25d")
             return
         count = review["unique_matching_hashes"]
-        if fact["fact_type"]=="project.observation.raster_dimension":
+        if fact["fact_type"]=="project.observation.mpp_native_schedule":
+            self._label(canvas,"Exact native schedule receipt and matching candidate observations verified. Calendar links and stored values are not a calculated critical path.")
+        elif fact["fact_type"]=="project.observation.raster_dimension":
             self._label(canvas,"Exact archived image region verified. Written number is an engineer-selected transcription, not certified geometry or OCR authority.")
         elif fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
             self._label(canvas,"Current proposal, instruction and drawing observations. " + ("Conflicting pay units or quantities — clarification required." if review.get("current_conflict") else "Recorded quantities agree; not contractual approval."))

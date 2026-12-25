@@ -19,16 +19,27 @@ def schedule_revision_intent(query):
 
 CURRENT_COMMAND=re.compile(r'^Review current programme "(?P<name>[^"\r\n]+)"\.?$',re.I)
 
+def _current_name(query):
+    match=CURRENT_COMMAND.fullmatch(query.strip())
+    if match:return match["name"]
+    if schedule_revision_intent(query) or re.search(r"\b(?:not|don't|never|instead)\b",query,re.I):
+        return None
+    names=re.findall(r'"([^"\r\n]+\.(?:mpp|xer|xml))"',query,re.I)
+    if (len(names)==1 and re.search(r"\b(?:review|check|audit)\b",query,re.I)
+            and re.search(r"\b(?:programme|schedule|predecessor|activities|float|calendars?)\b",query,re.I)):
+        return names[0]
+    return None
+
 def schedule_current_intent(query):
-    return bool(CURRENT_COMMAND.fullmatch(query.strip()))
+    return bool(_current_name(query))
 
 def _current_schedule(db,project_id,query):
     from src.application.services.task_interpretation import _pick_file
     from src.application.services.file_inspector_presentation import resolve_inspector_version
-    match=CURRENT_COMMAND.fullmatch(query.strip())
-    if not match:raise ValueError("Identify the current programme.")
-    source,_=_pick_file(db,project_id,match["name"],{"xer","mpp","xml"})
-    if not source or source["name"].casefold()!=match["name"].casefold():
+    name=_current_name(query)
+    if not name:raise ValueError("Identify the current programme.")
+    source,_=_pick_file(db,project_id,name,{"xer","mpp","xml"})
+    if not source or source["name"].casefold()!=name.casefold():
         raise ValueError("Identify one exact current programme.")
     row=resolve_inspector_version(db,file_version_id=source["file_version_id"])
     if not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",
@@ -229,10 +240,19 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
         answer=reason
         if result:
             answer+="\n"+result["summary"]
+            if result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+                d=result["converted_record_counts"];n=result["native_record_counts"]
+                answer+=f"\nConverted review only: {d['calendar_records']} calendars, {d['total_slack_values']} TotalSlack values. Native total slack literals: {result['total_slack_source_disposition']['native_literal_count']}; duration format not captured for {result['native_duration_format_missing_count']} task records."
+                if result["derivative_only_calendar_ids"]:answer+=" Converted-only calendar IDs: "+", ".join(result["derivative_only_calendar_ids"])+"."
             for x in result["issues"][:20]:answer+=f"\n{x['kind']} | {x['location']} | {x['classification']}"
             if len(result["issues"])>20:answer+="\nFull register retained in saved review."
-        return {"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
+        response={"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
+        if state=="PROPOSED" and result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+            from src.application.services.engineering_dossier import export_engineering_dossier
+            try:response["artifact_receipt"]=export_engineering_dossier(db,global_db,project_id,task.run_id,project_output="Working")
+            except (ValueError,TypeError,OSError,KeyError,ImportError) as exc:response["answer"]+="\nDraft export held: "+str(exc)
+        return response
     if not validate_current_context(ctx):return finish("HOLD","Configure Engineering context before reviewing programmes.")
     task.advance("CONTEXT_RESOLVED",context=ctx)
     task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact native schedule issue review" if current_only else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
@@ -249,6 +269,16 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
         method=procedure_status(db,global_db,project_id,"U05") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
         task.advance("EVIDENCE_BOUND",evidence_plan=items,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
+        if current_only and after[4]=="MPP_DERIVATIVE":
+            from src.application.services.mpp_programme_review import snapshot,save_facts
+            native=snapshot(db,c,after)
+            _verify(db,project_id,query,ctx,items)
+            if snapshot(db,c,_read(db,c))!=native:raise ValueError("Current MPP source records changed during review.")
+            save_facts(db,project_id,c,native)
+            task.advance("CHECKED",authority_holds=method["holds"]+native["coverage_holds"],checks=[{"check":"Original hash, archived native receipt and stored row identity","status":"PASS"},
+                {"check":"Native vs converted values kept distinct; float/critical path not computed","status":"REVIEW_ONLY"}])
+            result=native
+            return finish("PROPOSED","Current native MPP source review; converted values are separate observations, not native or calculated truth.")
         issues=_current_issues(after) if current_only else _compare(before,after)
         _verify(db,project_id,query,ctx,items)
         task.advance("CHECKED",checks=[{"check":"exact source and activity identity","status":"PASS"},
@@ -272,6 +302,12 @@ def _verify(db,project_id,query,ctx,items):
     for r,i in zip(rows,items):
         if (r["file_version_id"],r["sha256"])!=(i["file_version_id"],i["source_sha256"]):raise ValueError("Programme revision changed; regenerate.")
         verified_inspector_archive(db,r)
+        if Path(db.root_dir).name==".serapeum" and r["file_version_id"]==rows[-1]["file_version_id"]:
+            from src.application.services.project_intake import authorized_source
+            from src.infra.persistence.original_archive import sha256_file
+            live=authorized_source(Path(db.root_dir).parent,r["source_path"])
+            if not Path(live).is_file() or sha256_file(live)!=r["sha256"]:
+                raise ValueError("Live programme source changed; finish intake before review.")
         if Path(r["source_path"]).suffix.lower() in (".mpp",".xml"):_read(db,r)
 
 def revise_saved_schedule(db,global_db,project_id,run_id):
