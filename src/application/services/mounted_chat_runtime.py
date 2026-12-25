@@ -56,6 +56,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         reference_sources=selected_reference_source_paths(db,scope_global,project_id)
         from src.application.services.raster_observation_review import COMMAND as OCR_REVIEW_COMMAND
         ocr_review=OCR_REVIEW_COMMAND.fullmatch(query) if drawing_inputs is None else None
+        from src.application.services.bid_addendum_review import addendum_intent
         reason = explicit_project_source_hold(
             db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
             reference_sources=reference_sources,resolved_reference_paths=scoped_references,
@@ -66,6 +67,14 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
 
     if project_id and db is not None and drawing_inputs is None:
+        from src.application.services.bid_addendum_review import addendum_intent,run_bid_addendum_review
+        if addendum_intent(query):
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return run_bid_addendum_review(db,getattr(controller,"global_db",None),project_id,query)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"citations":[],"supporting_only":True,"mode":"refused","engineering_work_run":exc.payload}
         from src.application.services.raster_observation_review import answer_raster_review_command
         raster = answer_raster_review_command(db,project_id,query)
         if raster is not None:
@@ -181,8 +190,10 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
         from src.application.services.task_interpretation import interpret_request,interpretation_context,select_bounded_model_route
-        interpretation=interpret_request(db,project,query) if drawing_inputs is None else None
-        if interpretation is None and drawing_inputs is None and db is not None and project:
+        from src.application.services.bid_addendum_review import addendum_intent
+        targeted_addendum=drawing_inputs is None and addendum_intent(query)
+        interpretation=interpret_request(db,project,query) if drawing_inputs is None and not targeted_addendum else None
+        if interpretation is None and drawing_inputs is None and db is not None and project and not targeted_addendum:
             from src.application.services.engineering_document_workflow import revision_intent
             from src.application.services.engineering_schedule_workflow import schedule_revision_intent,schedule_current_intent
             if not revision_intent(query) and not schedule_revision_intent(query) and not schedule_current_intent(query):

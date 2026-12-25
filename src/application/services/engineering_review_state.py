@@ -52,6 +52,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         if work.get("reference_roles") and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
             raise ValueError("Review method changed; run the review again before export.")
     elif journey=="U02":
+        if envelope.get("intent")=="BID_ADDENDUM_IMPACT":
+            from src.application.services.bid_addendum_review import validate_saved_bid_review
+            return validate_saved_bid_review(db,project_id,query,work)
         from src.application.services.engineering_document_workflow import _versions,_identity,_compare,_read
         prior,current=_versions(db,project_id,query)
         if [_identity(prior,"previous"),_identity(current,"current")]!=inputs:
@@ -153,6 +156,9 @@ def saved_review_currentness(db,global_db,project_id,run_id):
             result.update(state="CURRENT",reason="Current recorded evidence. Stage review only; not engineering certification.",
                           can_approve=not latest,can_export=True,
                           can_save_working=not latest,can_save_deliverables=bool(latest and latest[0]=="APPROVE"))
+            if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
+                result.update(reason="Current addendum draft only; unresolved payment scope requires engineer confirmation.",
+                              can_approve=False,can_save_deliverables=False)
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError,sqlite3.Error) as exc:
         result.update(state="REVIEW_REQUIRED",reason=str(exc) or "Current evidence could not be verified.")
     return result
@@ -184,6 +190,8 @@ def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,jou
         if prior and prior[0] in ("REJECT","REVISE"):
             raise ValueError("Rejected or revision-requested work requires a new engineering request.")
         if decision=="APPROVE":
+            if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
+                raise ValueError("Addendum impact draft does not resolve pricing authority or payment scope; approval held.")
             validate_current_work(db,global_db,project_id,row[1],work)
             require_same_context(conn,project_id,work["engineering_context"])
         if prior:

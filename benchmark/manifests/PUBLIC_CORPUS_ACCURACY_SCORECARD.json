@@ -11435,7 +11435,7 @@
           "A09",
           "A10"
         ],
-        "action": "EV314 integrated CAD source count fix + bounded quantity to Word/Excel with actual source and controlled BOQ, restored stale protection. Next EV315 genuine Des Moines tender original and Addendum 1, real cross-document scope/unit/payment contradiction with separate frozen oracle. Reuse existing scripts/skills verification and review outputs. No broad extractor loops, no new model/build. Stage1 95% gate remains OPEN."
+        "action": "EV315 authentic addendum source-review draft correctly compares 4/4 requested item records, conflicting EA/LS, exact payment-source notes and same-unit arithmetic; Word/Excel restored and approval/stale export blocked. Next integrate these source observations into existing canonical candidate fact/contradiction review, precise original source region and target visual reviewer only as support. Improve concise one-page engineer draft, no duplicate pipeline. Stage1 95% remain OPEN; no EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -134724,6 +134724,1150 @@
           ],
           "user_task": "Prepare a one-page addendum impact note for items 4, 8, 9 and 51. For 8/9 show drawing and bid evidence, identify what belongs in which pay item, calculate supported changes, and show what needs clarification before pricing.",
           "protocol": "Freeze independent page-level and visual source expectations separately; original issue then addendum, exclude later bid tab and answer key from app input. Test genuine conflict, currency/unit/revision/source and double-count holds, use existing document revision/requirements/fact verification/skills/calculator/draft tools. No new generic pipeline, EXE or model changes. Report actual time/coverage and review needs; do not invent human baseline."
+        },
+        "engineer_task_authentic_tender_ev315": {
+          "status": "AUTHENTIC HISTORICAL TENDER SOURCE-REVIEW DRAFT PASSES CORE ITEM COMPARISON; visual geometry, canonical fact promotion and human timing remain OPEN",
+          "source_scope": {
+            "publisher": "City of Des Moines Sayers Park Sprayground historical tender 112019011",
+            "sources": [
+              {
+                "name": "Original.pdf",
+                "url": "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/112019011/112019011%20Instructions%20to%20Bidders.pdf",
+                "sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                "pages": 20,
+                "intake": "SUCCESS",
+                "seconds": 12.642976096000211
+              },
+              {
+                "name": "Addendum1.pdf",
+                "url": "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/112019011/112019011%20Addendum%201.pdf",
+                "sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "pages": 29,
+                "intake": "PARTIAL",
+                "seconds": 154.947541022,
+                "retained_holds": [
+                  "PDF page 19: unsupported native annotation content (/Stamp)",
+                  "PDF page 15: Outlined dimension labels remain source review candidates; native text not complete.",
+                  "PDF page 17: Outlined dimension labels remain source review candidates; native text not complete.",
+                  "PDF page 18: Outlined dimension labels remain source review candidates; native text not complete.",
+                  "PDF page 15: authored text operand evidence HOLD (SOURCE_FLATE_BUDGET_OR_INTEGRITY)",
+                  "PDF page 16: authored text operand evidence HOLD (SOURCE_COMBINED_STREAM_BUDGET)",
+                  "PDF page 17: authored text operand evidence HOLD (SOURCE_FLATE_BUDGET_OR_INTEGRITY)",
+                  "PDF page 18: authored text operand evidence HOLD (SOURCE_COMBINED_STREAM_BUDGET)"
+                ]
+              }
+            ],
+            "oracle": {
+              "scope": "Historic public tender independent expected information (reviewed source pages; no later bid tab); never put in mounted project or ask model from answer key",
+              "frozen_utc": "2026-12-25T10:35:34.008338+00:00",
+              "files": {
+                "Addendum1.pdf": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "Original.pdf": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59"
+              },
+              "regions": {
+                "new-23.html": "857adfdf6e1c5e5f37bf46e578ef422179efc4e2110dcec1136ff8d29f00a7a3",
+                "new-21.html": "690b46d28b6f3e92ecaec8e95923f15c1def5433e1ab8658292ac368e091ddf4",
+                "new-13.html": "3ae24ab9eab1cd97d977000b2074e5dce117b2c1636852486628802cbb417908",
+                "new-12.html": "58ceed3147ba410a8615d841d4b3db691e3fb4a9e20a5d9ef26c8a91deda0b5d",
+                "new-7.html": "58835e3b43b87c4721c2c0f212a5c066a6f0033dd2c8deb19649113affb2e5f5",
+                "new-4.html": "1dbc20f6ebee95f056df91e9ee238155e896d1f1674561788f1c63db684d6661",
+                "old-13.html": "f48d4535973f4dc90e720a9418d8119b2656f082072a427fc3be07d96383b1ea",
+                "old-11.html": "c08af18b35ba5c34a397355624275869e6a1fda806b79ab13eb3c029f4ac1c70",
+                "proposal-23.png": "f0117440e503f5f5916592dc0061e6989d2ca6b64558a4a031b9d8cdf0ee0d94",
+                "proposal-21.png": "240ab61542dfb7d13f99bc77ddb60faddbbf33fe09ccad4f4159a16f0c8e8805",
+                "new-23.txt": "002e759e75ac054850ec79d6f3666d1d6c13667e4cd6d130e92f8f1cbb6d4ae0",
+                "new-21.txt": "d3c7637e331c3e59c9674a55d4a8d6cca4beb99f6408a88e20d7edc9b2e64949",
+                "new-13.txt": "8f4f99c2243d8ed8cad91810a8ae16ac67d5db99b474553b1c3ee61b1310d157",
+                "new-12.txt": "422a9d19d47cfbdbd5a8d3c7c088b8aca9fe5fbc836079a2540749b623e418ec",
+                "new-7.txt": "175db28865004f6f16cdcc87713cefe822dea37809d7dcf85fa8a2cb8428339d",
+                "new-4.txt": "3c2a5c025cb151157ba1f0309933370ffe2b8ec0ac8b985a30ebf2a07efa8255",
+                "old-13.txt": "aef9e78cb5dd560ea70d7aa6b46981870a60cdd5047a089e664ca1574301bcf9",
+                "old-11.txt": "991604b0391d969c5597519407e52c9d5840e59e6875bac68020f5939d9550ba"
+              },
+              "expected": [
+                {
+                  "id": "supersession",
+                  "source": "Addendum1 p4 instruction7",
+                  "value": "replaces original proposal in entirety; addendum issue 2024-10-21, drawing revision 2024-10-18 separate"
+                },
+                {
+                  "id": "4",
+                  "sources": [
+                    "Original p11",
+                    "Addendum1 p4,p12,p21"
+                  ],
+                  "value": "780 CY ->576 CY, -204 CY"
+                },
+                {
+                  "id": "8",
+                  "sources": [
+                    "Original p11",
+                    "Addendum1 p4,p12,p21"
+                  ],
+                  "value": "PVC service stub -> CIP service; 180 LF unchanged; addendum old wording itself differs from old proposal"
+                },
+                {
+                  "id": "9",
+                  "sources": [
+                    "Original p11",
+                    "Addendum1 p4,p12,p21"
+                  ],
+                  "value": "2 EA cleanouts superseded by P-trap/backwater valve quantity1; LS vs EA held as current unit contradiction"
+                },
+                {
+                  "id": "9-scope",
+                  "sources": [
+                    "Addendum1 p7 detail4,p13 C.02"
+                  ],
+                  "value": "horizontal service pipes paid item8, assembly/risers/vertical pipe/cleanouts/access boxes/fittings item9, no separate cleanout pay; 24 inches top valve from grade applies to valve only"
+                },
+                {
+                  "id": "51",
+                  "sources": [
+                    "Original p13",
+                    "Addendum1 p4,p23"
+                  ],
+                  "value": "1 LS ->1 AL, same $20,000; no new cost"
+                }
+              ]
+            },
+            "oracle_sha256": "3eb758d73af83519385532597f9a648e5f7a7f61cdbb3db3695e5cabe0555b10",
+            "later_bid_tab_excluded": true,
+            "task": "Prepare a one-page addendum impact note for items 4, 8, 9 and 51. For 8/9 show drawing and bid evidence, identify what belongs in which pay item, calculate supported changes, and show what I must clarify before pricing."
+          },
+          "first_actual_baseline": {
+            "original_only_answer": "No qualified quantity formula route matches this request. Specify rectangle area, room volume or concrete volume.\nContext: Contractor | Quantity Surveying | TENDER / Historical tender addendum review | revision 1",
+            "both_docs_answer": "No qualified quantity formula route matches this request. Specify rectangle area, room volume or concrete volume.\nContext: Contractor | Quantity Surveying | TENDER / Historical tender addendum review | revision 1",
+            "revision_answer": "Identify one logical document; multiple or no revision sets match.",
+            "generic_scope_answer": "Preliminary selected scope evidence only. Completeness and governing document status are not established; verify issued scope and addenda. Word and Excel scope draft: Working/57ca5373243f4288bbd72d6fd4082def-ba4740cff2df300c.",
+            "canonical_fact_counts": [
+              [
+                "document.abstract",
+                "CANDIDATE",
+                2
+              ],
+              [
+                "document.block_count",
+                "CANDIDATE",
+                2
+              ],
+              [
+                "document.has_text",
+                "VALIDATED",
+                2
+              ],
+              [
+                "document.headings",
+                "CANDIDATE",
+                2
+              ],
+              [
+                "document.page_count",
+                "VALIDATED",
+                2
+              ],
+              [
+                "document.profile",
+                "VALIDATED",
+                2
+              ],
+              [
+                "document.requirement",
+                "VALIDATED",
+                52
+              ]
+            ],
+            "root_cause": "Natural request with calculate misroutes to rectangle/room/concrete formula. Distinct issuer addendum not same filename version. Generic scope report did not solve item comparison. Current combined vector/OCR pages contain independent native raw text, but document-level PARTIAL or merged page OCR_UNVERIFIED must not cause loss of genuinely source-bound native evidence."
+          },
+          "correction": "New bounded task-specific bid addendum review skill on existing U02 engineering request, procedure/context, calculator.local, native PDFium raw text manifests, archive identity/readiness, dossier and currentness. Explicit original/revised proposal + same issuer activity ID (preserve printed hyphen variants) and source supersession instruction required. Native row exact text and location compared across original/revised and explicit instruction; repeated identical instruction occurrences retained (duplicate proposal rows held). Current mixed pages use only exact archived native text verified against source character manifests, never OCR merged text. Drawing schedule first continuous explicitly headed table, stop before later payment notes (initial false 10 CLASS candidate excluded by general table boundary). Selected quote exact raw substring when wider page normalization differs. No semantic payment inference or unit conversion. Actual scope candidates preserved with original page/native line and role. Distinct original and addendum remain immutable. Draft only; pricing approval and Deliverables blocked; stale source/export invalidates.",
+          "postfix": {
+            "rows": [
+              {
+                "item": "4",
+                "prior": {
+                  "item": "4",
+                  "description": "EXCAVATION, CLASS 10",
+                  "unit": "CY",
+                  "quantity": "780",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "ORIGINAL_PROPOSAL",
+                  "source": {
+                    "field": "ORIGINAL_PROPOSAL",
+                    "file_version_id": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "source_path": "/tmp/ev315/project/Original.pdf",
+                    "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "archive_relpath": "originals/sha256/0c/0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "location": "PDF page 11, native text line 8",
+                    "page_no": 11,
+                    "line_no": 8,
+                    "quote": "0004 EXCAVATION, CLASS 10 CY 780.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "revised": {
+                  "item": "4",
+                  "description": "EXCAVATION, CLASS 10",
+                  "unit": "CY",
+                  "quantity": "576",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "REVISED_PROPOSAL",
+                  "source": {
+                    "field": "REVISED_PROPOSAL",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 21, native text line 8",
+                    "page_no": 21,
+                    "line_no": 8,
+                    "quote": "4 EXCAVATION, CLASS 10 CY 576.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "instruction": {
+                  "item": "4",
+                  "description": "EXCAVATION, CLASS 10",
+                  "unit": "CY",
+                  "quantity": "576",
+                  "price_literal": null,
+                  "amount_literal": null,
+                  "code": "2010-E",
+                  "role": "ADDENDUM_INSTRUCTION",
+                  "source": {
+                    "field": "ADDENDUM_INSTRUCTION",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 23",
+                    "page_no": 4,
+                    "line_no": 23,
+                    "quote": "4 2010-E EXCAVATION, CLASS 10 CY 576",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  "source_occurrences": [
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 4, native text line 23",
+                      "page_no": 4,
+                      "line_no": 23,
+                      "quote": "4 2010-E EXCAVATION, CLASS 10 CY 576",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 9",
+                      "page_no": 5,
+                      "line_no": 9,
+                      "quote": "4 2010-E EXCAVATION, CLASS 10 CY 576",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 26",
+                      "page_no": 5,
+                      "line_no": 26,
+                      "quote": "4 2010-E EXCAVATION, CLASS 10 CY 576",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  ]
+                },
+                "current_unit_quantity_conflict": false,
+                "issuer_predecessor_wording": [
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 27",
+                    "page_no": 4,
+                    "line_no": 27,
+                    "quote": "Bid Item 4, EXCAVATION, CLASS 10; 576 CY, replaces EXCAVATION, CLASS 10; 780 \nCY. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 13",
+                    "page_no": 5,
+                    "line_no": 13,
+                    "quote": "Bid Item 4, EXCAVATION, CLASS 10; 576 CY, replaces EXCAVATION, CLASS 10; 780 \nCY. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 30",
+                    "page_no": 5,
+                    "line_no": 30,
+                    "quote": "Bid Item 4, EXCAVATION, CLASS 10; 576 CY, replaces EXCAVATION, CLASS 10; 780 \nCY. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                ],
+                "issuer_predecessor_description_differs": false,
+                "drawing_schedule_observations": [
+                  {
+                    "item": "4",
+                    "code": "2010-E",
+                    "description": "EXCAVATION, CLASS 10",
+                    "unit": "CY",
+                    "quantity": "576",
+                    "source": {
+                      "field": "Drawing schedule observation",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 12, native text line 2",
+                      "page_no": 12,
+                      "line_no": 2,
+                      "quote": "4 2010-E EXCAVATION, CLASS 10 CY 576",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  }
+                ],
+                "same_printed_amount": false,
+                "same_unit_delta": "-204",
+                "price_change_certified": false,
+                "classification": "SOURCE_ROW_COMPARISON_REVIEW_ONLY"
+              },
+              {
+                "item": "8",
+                "prior": {
+                  "item": "8",
+                  "description": "SANITARY SEWER SERVICE STUB, PVC, 4 INCH",
+                  "unit": "LF",
+                  "quantity": "180",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "ORIGINAL_PROPOSAL",
+                  "source": {
+                    "field": "ORIGINAL_PROPOSAL",
+                    "file_version_id": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "source_path": "/tmp/ev315/project/Original.pdf",
+                    "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "archive_relpath": "originals/sha256/0c/0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "location": "PDF page 11, native text line 12",
+                    "page_no": 11,
+                    "line_no": 12,
+                    "quote": "0008 SANITARY SEWER SERVICE STUB, PVC, 4 INCH LF 180.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "revised": {
+                  "item": "8",
+                  "description": "SANITARY SEWER SERVICE STUB, CIP, 4 INCH",
+                  "unit": "LF",
+                  "quantity": "180",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "REVISED_PROPOSAL",
+                  "source": {
+                    "field": "REVISED_PROPOSAL",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 21, native text line 12",
+                    "page_no": 21,
+                    "line_no": 12,
+                    "quote": "8 SANITARY SEWER SERVICE STUB, CIP, 4 INCH LF 180.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "instruction": {
+                  "item": "8",
+                  "description": "SANITARY SEWER SERVICE, CIP, 4-INCH",
+                  "unit": "LF",
+                  "quantity": "180",
+                  "price_literal": null,
+                  "amount_literal": null,
+                  "code": "4010-E",
+                  "role": "ADDENDUM_INSTRUCTION",
+                  "source": {
+                    "field": "ADDENDUM_INSTRUCTION",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 24",
+                    "page_no": 4,
+                    "line_no": 24,
+                    "quote": "8 4010-E SANITARY SEWER SERVICE, CIP, 4-INCH LF 180",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  "source_occurrences": [
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 4, native text line 24",
+                      "page_no": 4,
+                      "line_no": 24,
+                      "quote": "8 4010-E SANITARY SEWER SERVICE, CIP, 4-INCH LF 180",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 10",
+                      "page_no": 5,
+                      "line_no": 10,
+                      "quote": "8 4010-E SANITARY SEWER SERVICE, CIP, 4-INCH LF 180",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 27",
+                      "page_no": 5,
+                      "line_no": 27,
+                      "quote": "8 4010-E SANITARY SEWER SERVICE, CIP, 4-INCH LF 180",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  ]
+                },
+                "current_unit_quantity_conflict": false,
+                "issuer_predecessor_wording": [
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 29",
+                    "page_no": 4,
+                    "line_no": 29,
+                    "quote": "Bid Item 8, SANITARY SEWER SERVICE, CIP, 4-INCH; 180 LF, replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH; 180 LF. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 15",
+                    "page_no": 5,
+                    "line_no": 15,
+                    "quote": "Bid Item 8, SANITARY SEWER SERVICE, CIP, 4-INCH; 180 LF, replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH; 180 LF. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 32",
+                    "page_no": 5,
+                    "line_no": 32,
+                    "quote": "Bid Item 8, SANITARY SEWER SERVICE, CIP, 4-INCH; 180 LF, replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH; 180 LF. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                ],
+                "issuer_predecessor_description_differs": true,
+                "drawing_schedule_observations": [
+                  {
+                    "item": "8",
+                    "code": "4010-E",
+                    "description": "SANITARY SEWER SERVICE, CIP, 4 INCH",
+                    "unit": "LF",
+                    "quantity": "180",
+                    "source": {
+                      "field": "Drawing schedule observation",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 12, native text line 2",
+                      "page_no": 12,
+                      "line_no": 2,
+                      "quote": "8 4010-E SANITARY SEWER SERVICE, CIP, 4 INCH LF 180",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  }
+                ],
+                "same_printed_amount": false,
+                "same_unit_delta": "0",
+                "price_change_certified": false,
+                "classification": "SOURCE_ROW_COMPARISON_REVIEW_ONLY"
+              },
+              {
+                "item": "9",
+                "prior": {
+                  "item": "9",
+                  "description": "SANITARY SEWER CLEANOUT, SW-203, 4 INCH",
+                  "unit": "EA",
+                  "quantity": "2",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "ORIGINAL_PROPOSAL",
+                  "source": {
+                    "field": "ORIGINAL_PROPOSAL",
+                    "file_version_id": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "source_path": "/tmp/ev315/project/Original.pdf",
+                    "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "archive_relpath": "originals/sha256/0c/0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "location": "PDF page 11, native text line 13",
+                    "page_no": 11,
+                    "line_no": 13,
+                    "quote": "0009 SANITARY SEWER CLEANOUT, SW-203, 4 INCH EA 2.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "revised": {
+                  "item": "9",
+                  "description": "SANITARY P-TRAP AND BACKWATER VALVE",
+                  "unit": "EA",
+                  "quantity": "1",
+                  "price_literal": "$______________",
+                  "amount_literal": "$____________________",
+                  "code": null,
+                  "role": "REVISED_PROPOSAL",
+                  "source": {
+                    "field": "REVISED_PROPOSAL",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 21, native text line 13",
+                    "page_no": 21,
+                    "line_no": 13,
+                    "quote": "9 SANITARY P-TRAP AND BACKWATER VALVE EA 1.00 $______________ $____________________",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "instruction": {
+                  "item": "9",
+                  "description": "SANITARY P-TRAP AND BACKWATER VALVE",
+                  "unit": "LS",
+                  "quantity": "1",
+                  "price_literal": null,
+                  "amount_literal": null,
+                  "code": "4010-999-A",
+                  "role": "ADDENDUM_INSTRUCTION",
+                  "source": {
+                    "field": "ADDENDUM_INSTRUCTION",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 25",
+                    "page_no": 4,
+                    "line_no": 25,
+                    "quote": "9 4010-999-A SANITARY P-TRAP AND BACKWATER VALVE LS 1",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  "source_occurrences": [
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 4, native text line 25",
+                      "page_no": 4,
+                      "line_no": 25,
+                      "quote": "9 4010-999-A SANITARY P-TRAP AND BACKWATER VALVE LS 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 11",
+                      "page_no": 5,
+                      "line_no": 11,
+                      "quote": "9 4010-999-A SANITARY P-TRAP AND BACKWATER VALVE LS 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 28",
+                      "page_no": 5,
+                      "line_no": 28,
+                      "quote": "9 4010-999-A SANITARY P-TRAP AND BACKWATER VALVE LS 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  ]
+                },
+                "current_unit_quantity_conflict": true,
+                "issuer_predecessor_wording": [
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 31",
+                    "page_no": 4,
+                    "line_no": 31,
+                    "quote": "Bid Item 9, SANITARY P-TRAP AND BACKWATER VALVE; 1 LS replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH, 2 EACH. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 17",
+                    "page_no": 5,
+                    "line_no": 17,
+                    "quote": "Bid Item 9, SANITARY P-TRAP AND BACKWATER VALVE; 1 LS replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH, 2 EACH. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 34",
+                    "page_no": 5,
+                    "line_no": 34,
+                    "quote": "Bid Item 9, SANITARY P-TRAP AND BACKWATER VALVE; 1 LS replaces SANITARY \nSEWER CLEANOUT, SW-203, 4-INCH, 2 EACH. ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                ],
+                "issuer_predecessor_description_differs": false,
+                "drawing_schedule_observations": [
+                  {
+                    "item": "9",
+                    "code": "4010-999-A",
+                    "description": "SANITARY P-TRAP AND BACKWATER VALVE",
+                    "unit": "LS",
+                    "quantity": "1",
+                    "source": {
+                      "field": "Drawing schedule observation",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 12, native text line 2",
+                      "page_no": 12,
+                      "line_no": 2,
+                      "quote": "9 4010-999-A SANITARY P-TRAP AND BACKWATER VALVE LS 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  }
+                ],
+                "same_printed_amount": false,
+                "same_unit_delta": null,
+                "price_change_certified": false,
+                "classification": "SOURCE_ROW_COMPARISON_REVIEW_ONLY"
+              },
+              {
+                "item": "51",
+                "prior": {
+                  "item": "51",
+                  "description": "CONSTRUCTION SURVEY",
+                  "unit": "LS",
+                  "quantity": "1",
+                  "price_literal": "$20,000",
+                  "amount_literal": "$20,000",
+                  "code": null,
+                  "role": "ORIGINAL_PROPOSAL",
+                  "source": {
+                    "field": "ORIGINAL_PROPOSAL",
+                    "file_version_id": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "source_path": "/tmp/ev315/project/Original.pdf",
+                    "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "archive_relpath": "originals/sha256/0c/0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                    "location": "PDF page 13, native text line 7",
+                    "page_no": 13,
+                    "line_no": 7,
+                    "quote": "0051 * CONSTRUCTION SURVEY LS 1.00 $20,000 $20,000",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "revised": {
+                  "item": "51",
+                  "description": "CONSTRUCTION SURVEY",
+                  "unit": "AL",
+                  "quantity": "1",
+                  "price_literal": "$20,000",
+                  "amount_literal": "$20,000",
+                  "code": null,
+                  "role": "REVISED_PROPOSAL",
+                  "source": {
+                    "field": "REVISED_PROPOSAL",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 23, native text line 9",
+                    "page_no": 23,
+                    "line_no": 9,
+                    "quote": "51 * CONSTRUCTION SURVEY AL 1.00 $20,000 $20,000",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                },
+                "instruction": {
+                  "item": "51",
+                  "description": "CONSTRUCTION SURVEY",
+                  "unit": "AL",
+                  "quantity": "1",
+                  "price_literal": null,
+                  "amount_literal": null,
+                  "code": "11010-A",
+                  "role": "ADDENDUM_INSTRUCTION",
+                  "source": {
+                    "field": "ADDENDUM_INSTRUCTION",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 26",
+                    "page_no": 4,
+                    "line_no": 26,
+                    "quote": "51 11010-A CONSTRUCTION SURVEY AL 1",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  "source_occurrences": [
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 4, native text line 26",
+                      "page_no": 4,
+                      "line_no": 26,
+                      "quote": "51 11010-A CONSTRUCTION SURVEY AL 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 12",
+                      "page_no": 5,
+                      "line_no": 12,
+                      "quote": "51 11010-A CONSTRUCTION SURVEY AL 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    },
+                    {
+                      "field": "ADDENDUM_INSTRUCTION",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 5, native text line 29",
+                      "page_no": 5,
+                      "line_no": 29,
+                      "quote": "51 11010-A CONSTRUCTION SURVEY AL 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  ]
+                },
+                "current_unit_quantity_conflict": false,
+                "issuer_predecessor_wording": [
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 4, native text line 33",
+                    "page_no": 4,
+                    "line_no": 33,
+                    "quote": "Bid Item 51, CONSTRUCTION SURVEY; 1 AL (Allowance) replaces Bid Item 51, \nCONSTRUCTION SURVEY; 1 LS (Lump Sum).",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 19",
+                    "page_no": 5,
+                    "line_no": 19,
+                    "quote": "Bid Item 51, CONSTRUCTION SURVEY; 1 AL (Allowance) replaces Bid Item 51, \nCONSTRUCTION SURVEY; 1 LS (Lump Sum). ",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  },
+                  {
+                    "field": "Issuer description of predecessor; compare actual original row",
+                    "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                    "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                    "location": "PDF page 5, native text line 36",
+                    "page_no": 5,
+                    "line_no": 36,
+                    "quote": "Bid Item 51, CONSTRUCTION SURVEY; 1 AL (Allowance) replaces Bid Item 51, \nCONSTRUCTION SURVEY; 1 LS (Lump Sum).",
+                    "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                  }
+                ],
+                "issuer_predecessor_description_differs": false,
+                "drawing_schedule_observations": [
+                  {
+                    "item": "51",
+                    "code": "11010-A",
+                    "description": "CONSTRUCTION SURVEY",
+                    "unit": "AL",
+                    "quantity": "1",
+                    "source": {
+                      "field": "Drawing schedule observation",
+                      "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                      "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                      "location": "PDF page 12, native text line 44",
+                      "page_no": 12,
+                      "line_no": 44,
+                      "quote": "51 11010-A CONSTRUCTION SURVEY AL 1",
+                      "classification": "NATIVE_SOURCE_UNCERTIFIED"
+                    }
+                  }
+                ],
+                "same_printed_amount": true,
+                "same_unit_delta": null,
+                "price_change_certified": false,
+                "classification": "SOURCE_ROW_COMPARISON_REVIEW_ONLY"
+              }
+            ],
+            "payment_scope_candidates": [
+              {
+                "field": "Payment scope observation — confirm applicability",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 7, native text line 111",
+                "page_no": 7,
+                "line_no": 111,
+                "quote": "R7-8 NO PARKING SIGN\nNOTE: HORIZONTAL LENGTH OF P-TRAP AND BACKWATER VALVE PAID AS SANITARY SEWER SERVICE STUB BID ITEM. ALL ITEMS TO INSTALL P-TRAP, BACKWATER VALVE,\nRISERS, CLEANOUTS, ACCESS BOXES AND FITTINGS PAID\nAS LUMP SUM ITEM, \"SANITARY P-TRAP AND\nBACKWATER VALVE\".\nIRRIGATION STYLE VALVE BOX, SEE UTILITY SHEET",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "Payment scope observation — confirm applicability",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 13, native text line 3",
+                "page_no": 13,
+                "line_no": 3,
+                "quote": "COMPLETE INSTALLATION OF P-TRAP AND BACKWATER VALVE AS DETAIL ON SHEET\nB.05. HORIZONTAL LENGTH OF PIPES PAID FOR AS \"SANITARY SEWER SERVICE, CIP, 4\nINCH\". ALL ITEMS TO INSTALL P-TRAP, BACKWATER VALVE, 4 INCH RISERS PIPES,\nVERTICAL LENGTHS OF PIPE, CLEANOUTS, ACCESS BOXES AND FITTINGS SHALL BE\nINCIDENTAL.\nCONTRACTOR SHALL PROVIDE SUFFICIENT NOTICE FOR ENGINEER TO VERIFY P-TRAP",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "Payment scope observation — confirm applicability",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 13, native text line 5",
+                "page_no": 13,
+                "line_no": 5,
+                "quote": "INCH\". ALL ITEMS TO INSTALL P-TRAP, BACKWATER VALVE, 4 INCH RISERS PIPES,\nVERTICAL LENGTHS OF PIPE, CLEANOUTS, ACCESS BOXES AND FITTINGS SHALL BE\nINCIDENTAL.\nCONTRACTOR SHALL PROVIDE SUFFICIENT NOTICE FOR ENGINEER TO VERIFY P-TRAP\nAND BACKWATER VALVE PRIOR TO BACK FILLING.\n10 4020-A-1 STORM SEWER, TRENCHED, RCP, 15 INCH",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              }
+            ],
+            "supersession_source": [
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 4, native text line 15",
+                "page_no": 4,
+                "line_no": 15,
+                "quote": "Delete in its entirety PROPOSAL ATTACHMENT: PART C-BID ITEMS, QUANTITIES AND \nPRICES, Page 1 of 3 through Page 3 of 3. ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 4, native text line 17",
+                "page_no": 4,
+                "line_no": 17,
+                "quote": "Replace with PROPOSAL ATTACHMENT: PART C-BID ITEMS, QUANTITIES AND \nPRICES, REVISED PER ADDENDUM 1, Page 1 of 3 through Page 3 of 3, attached ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 4, native text line 20",
+                "page_no": 4,
+                "line_no": 20,
+                "quote": "Replace Bid Item 4, Bid Item 8, Bid Item 9, and Bid Item 51 with the following: \nITEM ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 5, native text line 4",
+                "page_no": 5,
+                "line_no": 4,
+                "quote": "Delete in its entirety CONTRACT ATTACHMENT: ITEM 2 - BID ITEMS, QUANTITIES AND \nPRICES, Page 1 of 3 through Page 3 of 3, attached herein. ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 5, native text line 6",
+                "page_no": 5,
+                "line_no": 6,
+                "quote": "Replace Bid Item 4, Bid Item 8, Bid Item 9, and Bid Item 51 with the following: \nITEM ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "supersession wording",
+                "file_version_id": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "source_path": "/tmp/ev315/project/Addendum1.pdf",
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "archive_relpath": "originals/sha256/3b/3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "location": "PDF page 5, native text line 22",
+                "page_no": 5,
+                "line_no": 22,
+                "quote": "Replace Bid Item 4, Bid Item 8, Bid Item 9, and Bid Item 51 on Sheet C.01, attached \nherein, with the following: ",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              }
+            ],
+            "verified_page_receipts": [
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 4,
+                "native_manifest_sha256": "ee305b025b9f19a45422896f491efc5574153282d97d7817728ffb021ef6f7d2",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 5,
+                "native_manifest_sha256": "bdaf2c0cf7d32bd7b5cea7c3ce8b720f71c8100cb2668547ec32fb89a1782b7d",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 7,
+                "native_manifest_sha256": "6e557971286d5b7fdf4dab7ca242b1c7701bc2c1c3f8d33a9dc73966b3a7ec55",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "OCR_UNVERIFIED"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 12,
+                "native_manifest_sha256": "5828ea5974d58b82644269c1e0df59701679bc02373517b68b8558375dceff7c",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "OCR_UNVERIFIED"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 13,
+                "native_manifest_sha256": "e5825132c6ab5160d9ee39f6b68f64a09b623a25ccaf195152a2326fd132d25d",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "OCR_UNVERIFIED"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 21,
+                "native_manifest_sha256": "ae9e56b52b00498011c3be5163f2e65128b600df5f76d08aa67c88bfeb0e13fa",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 22,
+                "native_manifest_sha256": "4d27c867c171f3e29a3a30d6df3baacffadace4ab3afbdd85230e17751c83281",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+                "page_no": 23,
+                "native_manifest_sha256": "acbca9d58fb04709795c86e0796cb6a8ac94e7b28773df53cee5caf506095b7a",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                "page_no": 11,
+                "native_manifest_sha256": "bee7f7795036450bcc10e46b59e3cdc01d45905e11284cab53bdd92ffb8efaab",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": false,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                "page_no": 12,
+                "native_manifest_sha256": "9e40b4e2f5d8ea52d887c9d726892f80ef1760cab1f07ffdb6074cbac71e7d41",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              },
+              {
+                "source_sha256": "0cd94caf5607be303245d5ba39faa736b13a659995fad70fd80fcd289546fe59",
+                "page_no": 13,
+                "native_manifest_sha256": "47185bed1a75e629d71424cd38c9d523b69063a6ccf16c7fbf5442e9aed0463d",
+                "source_lane": "ARCHIVED_NATIVE_CHARACTERS_ONLY",
+                "full_character_sequence_matches": true,
+                "page_extraction_quality": "NATIVE"
+              }
+            ],
+            "source_ref_count": 45,
+            "tool_calls": 2,
+            "app_seconds": 8.661289334999992,
+            "holds": [
+              "Item 9: revised proposal 1 EA differs from addendum instruction 1 LS. Confirm pay unit/quantity before pricing.",
+              "Drawing-region, payment-scope applicability, and professional confirmation remain engineer review; no separate quantities or prices inferred."
+            ],
+            "artifact_receipt": {
+              "relative_path": "Working/1cb721865c6e42199b711292d224cd4c-2ec1220b215e2551",
+              "status": "PROPOSED_REVIEW_ONLY",
+              "sha256": {
+                "dossier.json": "2ec1220b215e2551149e077676a323eff09a6d8be35fb76aedca79ebb579a394",
+                "dossier.csv": "fe19148972c0fa153992ec23ab1ae8e84027cd5ad73a16c22ba9a133795e666b",
+                "review.docx": "b097d538a364a0d1c9c3b21756a0da6c99f0764a252fd2324b12734ce761b935",
+                "review.xlsx": "933f5d48639064d18be9d8a0a4e1b55f0d5b78d9ed5401dbb1ad683544ebc4d6"
+              }
+            },
+            "saved_currentness": {
+              "state": "CURRENT",
+              "reason": "Current addendum draft only; unresolved payment scope requires engineer confirmation.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": true,
+              "can_clarify": false,
+              "can_save_working": true,
+              "can_save_deliverables": false
+            },
+            "restore": {
+              "exact_work": true,
+              "currentness_after_restore": {
+                "state": "CURRENT",
+                "reason": "Current addendum draft only; unresolved payment scope requires engineer confirmation.",
+                "historical_decision": null,
+                "can_approve": false,
+                "can_export": true,
+                "can_clarify": false,
+                "can_save_working": true,
+                "can_save_deliverables": false
+              },
+              "artifact_hash_matches": {
+                "dossier.json": true,
+                "dossier.csv": true,
+                "review.docx": true,
+                "review.xlsx": true
+              },
+              "artifact_checks": {
+                "-204": [
+                  true,
+                  true
+                ],
+                "1 EA": [
+                  true,
+                  true
+                ],
+                "1 LS": [
+                  true,
+                  true
+                ],
+                "20,000": [
+                  true,
+                  true
+                ],
+                "PDF page 7": [
+                  true,
+                  true
+                ],
+                "PDF page 13": [
+                  true,
+                  true
+                ],
+                "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac": [
+                  true,
+                  true
+                ]
+              },
+              "approval_block": "Addendum impact draft does not resolve pricing authority or payment scope; approval held.",
+              "changed_source_currentness": {
+                "state": "REVIEW_REQUIRED",
+                "reason": "Current source changed; finish intake before bid review.",
+                "historical_decision": null,
+                "can_approve": false,
+                "can_export": false,
+                "can_clarify": false
+              },
+              "archive_originals_unchanged": true
+            }
+          },
+          "actual_outcome": "4/4 selected item groups source-reconciled for literal prior/revised/instruction/drawing schedule. Item4 -204 CY; item8 180 LF unchanged, actual PVC→CIP and issuer predecessor prose mismatch flagged; item9 current EA vs LS (drawing+instruction), explicit hold, no delta invented; item51 LS→AL, unchanged printed $20,000; payment scope native excerpts from B.03 p7/C.02 p13, do not double-count cleanouts or infer allocation. Word and Excel include source hash, page7/13, -204, both units and $20k, exact restored hashes. Two calculator calls. No actual pricing, human approval or model call.",
+          "tests": "2 focused tests passed (actual mounted alternate synthetic bid identities/conflicting units, draft, live source stale hold and approval block; drawing schedule stops before later notes). Actual historical source test above. No CI, EXE or new dependency.",
+          "receipts": {
+            "first_baseline_sha256": "54506baef3606701214b5eb43aa9ef4ad5c04df95b9ee51a06aa03b8cf479e32",
+            "postfix_sha256": "cbaf2eed060fb89392f672e3eabccec9e5319342896755a121fce0329d1e40d0",
+            "restore_sha256": "77a3c2935c17f70fe494639b94c6220e938f7e604d7061220e86a0d723fd502d"
+          },
+          "remaining": "No qualified visual association of 24-inch valve callout or exact region crop yet; page/native line source only. No model-assisted actual run (managed vision not ready). Word/Excel generic dossier produced, not guaranteed one-page impact presentation; no independent human assisted-vs-unassisted timing. Existing canonical project facts retrieved profile/requirements only; new source-bound bid row observations persist in review result, not separate canonical candidate facts; next connect exact source row/region evidence into existing FactRepository/verification and explicit unit conflict, revision safe, then validate vision reviewer on actual drawing crop if feasible. Do not turn successful draft into extractor acceptance."
         }
       }
     }
