@@ -422,6 +422,70 @@ def _build_ai_output(document: Dict[str, Any], pages: List[Dict[str, Any]]) -> s
         lines.append("No AI-generated outputs have been recorded yet.")
     return "\n".join(lines)
 
+def build_rvt_element_parameter_payload(db, file_version_id, element_id):
+    """Retrieve exact decoded saved parameters, not inferred IFC properties.
+
+    The normal inspector preview limits the raw rows to 200. This lookup
+    deliberately does not use that preview, nor search another file version.
+    """
+    from src.infra.persistence.original_archive import resolve_archive, sha256_file
+    if not re.fullmatch(r"[0-9]{1,19}", str(element_id)):
+        raise ValueError("Enter a native Revit element ID")
+    identity = str(int(element_id))
+    row = db.execute(
+        "SELECT fv.source_path,fv.sha256,fv.archive_relpath,fv.file_version_id,"
+        "fr.project_id FROM file_versions fv JOIN file_registry fr "
+        "ON fv.file_id=fr.file_id WHERE fv.file_version_id=?", (file_version_id,)
+    ).fetchone()
+    if not row or (getattr(db, "project_id", None) and row["project_id"] != db.project_id):
+        raise ValueError("Native source version is not in mounted project")
+    if os.path.splitext(row["source_path"])[1].lower() not in (".rvt", ".rfa"):
+        raise ValueError("This lookup is for original Revit files only")
+    verified_inspector_archive(db, dict(row))
+    run = db.execute(
+        "SELECT run_id,status,diagnostics_json FROM extraction_runs "
+        "WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1", (file_version_id,)
+    ).fetchone()
+    if not run or run["status"] not in ("SUCCESS", "PARTIAL"):
+        raise ValueError("No successful native reader extraction for this version")
+    info = json.loads(run["diagnostics_json"] or "{}")
+    if (info.get("reader") != "rvt-rs" or
+            info.get("original_sha256") != row["sha256"] or
+            info.get("native_reader_status") != "DERIVATIVE_REVIEW_ONLY"):
+        raise ValueError("Native reader source identity unavailable")
+    digest = info.get("derivative_sha256")
+    relative = info.get("derivative_archive_relpath")
+    if not digest or not relative:
+        raise ValueError("Native reader derivative identity unavailable")
+    derivative = resolve_archive(db.root_dir, digest, relative)
+    if not derivative.is_file() or sha256_file(derivative) != digest:
+        raise ValueError("Native reader derivative archive failed verification")
+    records = db.execute(
+        "SELECT ordinal,record_type,raw_json,derivative_sha256 FROM native_reader_records "
+        "WHERE file_version_id=? AND run_id=? AND native_or_derivative_id=? "
+        "ORDER BY ordinal LIMIT 3", (file_version_id, run["run_id"], identity)
+    ).fetchall()
+    if len(records) != 1:
+        raise ValueError("Native element missing or ambiguous in this extraction")
+    rec = records[0]
+    raw = json.loads(rec["raw_json"])
+    if (rec["derivative_sha256"] != digest or str(raw.get("id")) != identity
+            or raw.get("class_name") != rec["record_type"]):
+        raise ValueError("Native element record identity mismatch")
+    params = raw.get("parameters")
+    if not isinstance(params, list) or len(params) > 5000 or any(not isinstance(p, dict) for p in params):
+        raise ValueError("Saved parameter evidence unavailable or exceeds review budget")
+    return {"status": "NATIVE_DECODED_PARAMETER_REVIEW_ONLY",
+            "file_version_id": file_version_id, "source_sha256": row["sha256"],
+            "source_path": row["source_path"], "run_id": run["run_id"],
+            "derivative_sha256": digest, "reader_revision": info.get("reader_revision"),
+            "revit_year": info.get("reader_diagnostics", {}).get("revit_year"),
+            "native_element_id": identity, "element_class": rec["record_type"],
+            "record_ordinal": rec["ordinal"], "parameter_count": len(params),
+            "parameters": params,
+            "limitations": "Decoded saved fields only; unnamed IDs are not inferred; no completeness, quantity or fact approval."}
+
+
 def build_native_reader_payload(db, file_version_id):
     """Exact source-version review only; no ordinary CAD/IFC or model evidence."""
     row=db.execute("SELECT fv.source_path,fv.sha256,fv.archive_relpath,fv.file_version_id,fr.project_id FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fv.file_version_id=?",(file_version_id,)).fetchone()

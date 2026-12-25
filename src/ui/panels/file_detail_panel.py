@@ -88,6 +88,11 @@ class FileDetailPanel(ctk.CTkToplevel):
 
         self.txt_review = self._make_textbox(self.tab_review)
         self.txt_meta = self._make_textbox(self.tab_meta)
+        self.rvt_lookup_bar = ctk.CTkFrame(self.tab_raw)
+        self.rvt_element_entry = ctk.CTkEntry(self.rvt_lookup_bar, placeholder_text="Native Revit element ID")
+        self.rvt_element_entry.pack(side="left", padx=4)
+        ctk.CTkButton(self.rvt_lookup_bar, text="Read saved parameters", command=self._lookup_rvt_parameters).pack(side="left", padx=4)
+        ctk.CTkButton(self.rvt_lookup_bar, text="Back to preview", command=self._load_data).pack(side="left", padx=4)
         self.txt_raw = self._make_textbox(self.tab_raw)
         self.txt_ai = self._make_textbox(self.tab_ai)
         self.txt_cad = self._make_textbox(self.tab_cad)
@@ -136,6 +141,11 @@ class FileDetailPanel(ctk.CTkToplevel):
             self.file_path=version["source_path"]
             ext=str(version.get("file_ext") or "").lower()
             native=ext in ('.dwg','.rvt','.rfa')
+            if ext in ('.rvt','.rfa'):
+                if not self.rvt_lookup_bar.winfo_manager():
+                    self.rvt_lookup_bar.pack(fill="x", before=self.txt_raw, padx=5, pady=4)
+            else:
+                self.rvt_lookup_bar.pack_forget()
             import json
             row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
             dgn_meta=json.loads(row[0] or '{}') if row and ext=='.dgn' else None
@@ -192,6 +202,16 @@ class FileDetailPanel(ctk.CTkToplevel):
             msg = f"File Inspector failed to load details:\n{e}"
             for widget in (self.txt_review, self.txt_meta, self.txt_raw, self.txt_ai, self.txt_cad):
                 self._set_text(widget, msg)
+
+    def _lookup_rvt_parameters(self):
+        import json
+        from src.application.services.file_inspector_presentation import build_rvt_element_parameter_payload
+        try:
+            payload = build_rvt_element_parameter_payload(
+                self.db, self.file_version_id, self.rvt_element_entry.get().strip())
+            self._set_text(self.txt_raw, json.dumps(payload, ensure_ascii=False, indent=2))
+        except (ValueError, OSError) as exc:
+            self._set_text(self.txt_raw, "Saved parameter review HOLD: " + str(exc))
 
     def _render_original(self,delta):
         if not self._source_version:

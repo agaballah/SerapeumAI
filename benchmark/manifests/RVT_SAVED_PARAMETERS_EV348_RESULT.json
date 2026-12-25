@@ -1,0 +1,65 @@
+{
+  "scope": "Direct decoder to persisted/recovered parameter equality; independent publisher IFC named text diagnostic only; not native extraction completeness or material/geometry qualification.",
+  "reader": "0.31.0",
+  "models": [
+    {
+      "model": "office2022",
+      "source_sha256": "1b421b8b717a030acb5eef600191b62d1bcbc9eae2f095c4193e2ba78f2c639e",
+      "ifc_sha256": "3a2057868fbdc10463ce4661ed78ce03b925e6b80cc614538feba48c89f9bb64",
+      "decoded_elements": 144,
+      "exact_element_lookups": 144,
+      "parameter_arrays_absent": 0,
+      "exact_parameter_entries": 2059,
+      "elements_beyond_preview": 0,
+      "export_observation_count": 148,
+      "crosscheck": {
+        "NO_NAMED_CANDIDATE": 148
+      },
+      "restore_verified": true
+    },
+    {
+      "model": "office2024",
+      "source_sha256": "6f44f60f3997396f2058571fbabda766c8d71c7603c41710ad91f221a9280c7f",
+      "ifc_sha256": "c022547c8803835c84dd1a033251771b2ddf09332b8ac9d8d598173ea13fe692",
+      "decoded_elements": 211,
+      "exact_element_lookups": 211,
+      "parameter_arrays_absent": 0,
+      "exact_parameter_entries": 3414,
+      "elements_beyond_preview": 11,
+      "export_observation_count": 286,
+      "crosscheck": {
+        "NO_NAMED_CANDIDATE": 263,
+        "MATCHING_EXPLICIT_TEXT_CANDIDATE": 23
+      },
+      "restore_verified": true
+    },
+    {
+      "model": "roof2025",
+      "source_sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+      "ifc_sha256": "b99fd9a7cbffc5c024f9e368574f6a1550033f150ff2920e6dbcae523fece473",
+      "decoded_elements": 51,
+      "exact_element_lookups": 51,
+      "parameter_arrays_absent": 0,
+      "exact_parameter_entries": 372,
+      "elements_beyond_preview": 0,
+      "export_observation_count": 561,
+      "crosscheck": {
+        "NO_NAMED_CANDIDATE": 489,
+        "TYPED_OR_UNIT_EQUIVALENCE_HELD": 38,
+        "MATCHING_EXPLICIT_TEXT_CANDIDATE": 34
+      },
+      "restore_verified": true
+    }
+  ],
+  "oracle_sha256": "cdfd869c0d521dab5574954cf12c9a4c8a3f553f0a9f241ac27723955388a02b",
+  "source_provenance": {
+    "office2022": "https://github.com/hemanth1986/rvt-holdout-models/tree/b9499a43a9b7d20bdad6111babedc4affe47b095/2022-office",
+    "office2024": "https://github.com/hemanth1986/rvt-holdout-models/tree/b9499a43a9b7d20bdad6111babedc4affe47b095/2024-office",
+    "roof2025": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip",
+    "roof_zip_sha256": "38dad62722d5a6e1cf03405f99f4ece060ec7473e34dbb45de9e72247ca47e6e",
+    "reader": "https://github.com/DrunkOnJava/rvt-rs",
+    "sdist_sha256": "e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+    "windows_wheel_sha256": "1542594c96bea502b694ab06e154a47df0d1abf1de6f27f8ab455d8a112312d1"
+  },
+  "operation_scope": "Three complete native RVT files mounted and restored with existing source helper on Linux, PARTIAL review-only. 18 focused tests passed, 1 optional fixture/platform skip and 1 deselected; no Windows build or production pin change. Original and derived archive verified at query time. UI source hook only, not installed interaction acceptance."
+}
