@@ -180,7 +180,8 @@ def explicit_draft_approval_hold(work):
     """Known workflow authority holds; actual review also revalidates current sources."""
     intent=(work.get("request_envelope") or {}).get("intent")
     result=work.get("result") or {}
-    if any((i.get("receipt") or {}).get("status")=="WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY" for i in work.get("inputs",[])):
+    from src.application.services.drawing_quantity_inputs import WRITTEN_STATUSES
+    if any((i.get("receipt") or {}).get("status") in WRITTEN_STATUSES for i in work.get("inputs",[])):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
     if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."

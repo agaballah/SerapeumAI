@@ -1,0 +1,108 @@
+{
+  "source_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+  "source_url": "https://github.com/Abhishekh-Jha/Civil_projects/blob/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+  "scope": "Published residential drawing, Poppler physical page 1 label bounds transformed through declared Rotate=270 to unrotated user space. Four distinct exact label witnesses. Foot=304.8mm/inch=25.4mm independent exact arithmetic.",
+  "witnesses": [
+    {
+      "room": "BEDROOM",
+      "region": [
+        160,
+        536,
+        171,
+        558
+      ],
+      "length": {
+        "literal": "11'",
+        "mm": "3352.8"
+      },
+      "width": {
+        "literal": "15'",
+        "mm": "4572"
+      }
+    },
+    {
+      "room": "BATH",
+      "region": [
+        175,
+        565,
+        185,
+        577
+      ],
+      "length": {
+        "literal": "4'",
+        "mm": "1219.2"
+      },
+      "width": {
+        "literal": "7'",
+        "mm": "2133.6"
+      }
+    },
+    {
+      "room": "LIVING ROOM",
+      "region": [
+        104,
+        606,
+        114,
+        630
+      ],
+      "length": {
+        "literal": "19'6\"",
+        "mm": "5943.6"
+      },
+      "width": {
+        "literal": "17'9\"",
+        "mm": "5410.2"
+      }
+    },
+    {
+      "room": "KITCHEN",
+      "region": [
+        100,
+        532,
+        110,
+        549
+      ],
+      "length": {
+        "literal": "12'",
+        "mm": "3657.6"
+      },
+      "width": {
+        "literal": "14'",
+        "mm": "4267.2"
+      }
+    }
+  ],
+  "duplicate_room_region": [
+    160,
+    498,
+    171,
+    520
+  ],
+  "held_regions": [
+    [
+      160,
+      536,
+      171,
+      607
+    ],
+    [
+      161,
+      540,
+      165.5,
+      554
+    ]
+  ],
+  "reference_sources": {
+    "ODOT": {
+      "url": "https://www.oregon.gov/odot/Construction/Doc_GenConstInspectorTrainingManual/basic_hwy_math.pdf",
+      "sha256": "c4a835fb7377d98ba855c80f571f46c5d8ec728d8463d433792b4d91842cc932",
+      "physical_page": 20
+    },
+    "NSPE": {
+      "url": "https://www.nspe.org/sites/default/files/resources/pdfs/Ethics/CodeofEthics/NSPECodeofEthicsforEngineers.pdf",
+      "sha256": "62847da5598046bbcd24bab7072849dffbb46709b246eb06afbb1110ff8b090a",
+      "physical_page": 1
+    }
+  },
+  "reference_authority": "Disposable test reference selection only; no owner adoption or governing commercial method."
+}

@@ -275,7 +275,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             crop=vector["page_frame"]["box"];rotation=vector["page_frame"]["rotation"]
             frame={"page_box":[0,0,crop[2]-crop[0],crop[3]-crop[1]],"rotation_degrees":rotation,"crop_pdf_space":crop}
             archive=verified_inspector_archive(self.db,row);image=render_review_image(archive,self._preview_page)
-            PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame)
+            PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,quantity_controller=getattr(self,"quantity_controller",None))
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text="Drawing evidence unavailable: "+str(exc))
 

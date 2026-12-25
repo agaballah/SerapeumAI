@@ -213,6 +213,15 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.written_drawing_dimension":
+        payload=_safe_json(row.get("value_json")) or {}
+        title="Selected written drawing dimension"
+        value_summary=f"{payload.get('literal','')} → {payload.get('normalized_mm','?')} mm"
+        meaning="Exact authored size, selected source only; not a measured or approved quantity."
+        review_question="Check the written dimension and its selected source scope."
+        evidence_excerpt="Native source chars: "+str(payload.get("source_char_range",""))+" | "+str(payload.get("scope",""))
+        certification_checklist="Original source and scope must be verified. Gross envelope calculation remains review-only."
+        status_meta={**status_meta,"explanation":"Written dimension observation only.","actions":"Review original evidence; certification unavailable."}
     if row.get("fact_type")=="project.observation.drawing_note_reconciliation":
         payload=_safe_json(row.get("value_json")) or {}
         pdf=payload.get("pdf",{});cad=payload.get("cad",{})

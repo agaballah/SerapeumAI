@@ -28,6 +28,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.region_source=region_source
         self.written_source=written_source
         self.quantity_controller=quantity_controller if area_controls else None
+        self.paired_quantity_controller=quantity_controller if source_region_frame and not source_visual else None
         self.area_first=None
         self.measurement_result=None
         self.source=version
@@ -72,6 +73,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             if not self.source_visual:
                 self.source_note_pair=ctk.CTkButton(toolbar,text="Compare CAD note",width=126,command=self._compare_cad_note,state="disabled")
                 self.source_note_pair.pack(side="left",padx=4)
+                if self.paired_quantity_controller:
+                    self.paired_area_button=ctk.CTkButton(toolbar,text="Area from written sizes",width=142,command=self._calculate_paired_area,state="disabled")
+                    self.paired_area_button.pack(side="left",padx=4)
         if self.source_visual:
             visual_bar=ctk.CTkFrame(self);visual_bar.pack(padx=10,pady=(0,4),fill="x")
             self.visual_rotation=ctk.CTkOptionMenu(visual_bar,values=["0","90","180","270"],width=80)
@@ -151,7 +155,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_receipt=None
             self.source_region_save.configure(state="disabled")
-            if not self.source_visual:self.source_note_pair.configure(state="disabled")
+            if not self.source_visual:
+                self.source_note_pair.configure(state="disabled")
+                if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="disabled")
             if self.source_visual:
                 self.visual_literal.delete("1.0","end")
                 self._prompt("Mark two corners around a visible text region. Choose reading rotation and language; verify OCR or enter visible text.")
@@ -388,8 +394,31 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             for edge in pair["edges"]:self._line([preview(p) for p in edge["points"]],"#b366ab")
         self.done=True
         if result["labels"] or result["parallel_stroke_candidates"]:self.source_region_save.configure(state="normal")
-        if result["labels"]:self.source_note_pair.configure(state="normal")
+        if result["labels"]:
+            self.source_note_pair.configure(state="normal")
+            if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="normal")
         self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
+
+    def _calculate_paired_area(self):
+        controller=self.paired_quantity_controller
+        if not controller or controller.active_project_id!=self.source["registry_project_id"] or getattr(controller,"db",None) is not self.database:
+            self._prompt("Active project changed. Reopen the drawing.")
+            return
+        try:
+            from src.application.services.drawing_quantity_inputs import selected_written_pair
+            from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+            from src.ui.pages.chat_page import capture_governing_reference
+            selection={k:self.source_region_receipt[k] for k in ("file_version_id","page","region_user_points")}
+            pairs=selected_written_pair(self.database,controller.active_project_id,selection)
+            response=run_mounted_chat_query(controller,"Calculate rectangle area from the selected paired written drawing sizes.",
+                drawing_inputs=pairs,governing_reference=capture_governing_reference(controller,controller.active_project_id,True))
+            work=response.get("engineering_work_run") or {}
+            if work.get("state")=="PROPOSED":
+                value=work["result"]["computed_result"]
+                self._prompt(f"Written-size rectangle envelope: {value} m². Room shape/net area unverified. Saved for engineering review.")
+            else:self._prompt(work.get("reason") or response.get("answer") or "Area held.")
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            self._prompt("Written-size area held: "+str(exc))
 
     def _compare_cad_note(self):
         try:

@@ -1,0 +1,196 @@
+{
+  "scope": "Explicit named written sizes; gross rectangle arithmetic envelope only. No measured net area or scope certification.",
+  "source_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+  "rooms": [
+    {
+      "room": "BEDROOM",
+      "source_region": [
+        160,
+        536,
+        171,
+        558
+      ],
+      "run_id": "2b7c9b6e2ee342e18ddeb9474140aed4",
+      "facts": [
+        "fact_written_drawing_39b4da3a34f418044b79ebe1306adb0365ce897b733dc5f35742f288130efa77",
+        "fact_written_drawing_15d4c749abda6eb225f10c4eacb04ee76c778d02d32b2f555f1cb4ec25555e53"
+      ],
+      "literal_sides": [
+        {
+          "literal": "11'",
+          "source_char_range": [
+            26,
+            29
+          ]
+        },
+        {
+          "literal": "15'",
+          "source_char_range": [
+            32,
+            35
+          ]
+        }
+      ],
+      "exact_m2": "15.3290016",
+      "independent_expected_m2": "15.3290016",
+      "tool_calls": 3,
+      "draft_receipt": {
+        "relative_path": "Working/2b7c9b6e2ee342e18ddeb9474140aed4-01be57a0abccfaff",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "01be57a0abccfaff446d47a6d511c45a0f7c25d888ec52dcd174dfc0b912718a",
+          "dossier.csv": "3603db05b3408e79bdc01052f70587265d8802b6227b5fb4294824b476a3cb7d",
+          "review.docx": "db6d6ed3a034e908981f3d1959aa45f70b23764589b642013b25a9dc0c93ca8c",
+          "review.xlsx": "05251f3af0bbb63ebfeb8d4e9442cbdec4a4eb49b6ed74d9a1d9081390a6bfb1"
+        }
+      },
+      "approval_held": true
+    },
+    {
+      "room": "BATH",
+      "source_region": [
+        175,
+        565,
+        185,
+        577
+      ],
+      "run_id": "b6658311d8134dfcbef6fb8662e9d663",
+      "facts": [
+        "fact_written_drawing_cf9ba34629f01cea78653af223a44c3b8f38adda20316fde071a487ae1d398f4",
+        "fact_written_drawing_95da173918be6d56fd36149340ea8e33cc7fb3a5e643d9ea55211373a3e7b05a"
+      ],
+      "literal_sides": [
+        {
+          "literal": "4'",
+          "source_char_range": [
+            141,
+            143
+          ]
+        },
+        {
+          "literal": "7'",
+          "source_char_range": [
+            146,
+            148
+          ]
+        }
+      ],
+      "exact_m2": "2.60128512",
+      "independent_expected_m2": "2.60128512",
+      "tool_calls": 3,
+      "draft_receipt": {
+        "relative_path": "Working/b6658311d8134dfcbef6fb8662e9d663-73a7133d97afcb69",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "73a7133d97afcb69b03b42b2f5c48e6902c5f383d4e1ba66fd3b26b0b051976d",
+          "dossier.csv": "1a1f5eb460f2731878b9c507c804c609d900de4c11098c22569690b140bc08c1",
+          "review.docx": "18096dfc9f8c7d4862513e90d1e01d59ac4a840a8de5a9953c1bf30f5c24c4ef",
+          "review.xlsx": "acc339abf4ec9db2767c8b2e95ee491051a9b213e9ca92655b0e3755c3952989"
+        }
+      },
+      "approval_held": true
+    },
+    {
+      "room": "LIVING ROOM",
+      "source_region": [
+        104,
+        606,
+        114,
+        630
+      ],
+      "run_id": "869065a766654b3cbcf7af8d913b6e0c",
+      "facts": [
+        "fact_written_drawing_544cb79add009c293a6c33a86975cb03676414bbf903d31e239dd25f72d4e2b2",
+        "fact_written_drawing_a804f4618959acd222ef2a2865520109ebce0b9d4e6930cc3dee1db6c3fc40f8"
+      ],
+      "literal_sides": [
+        {
+          "literal": "19'6\"",
+          "source_char_range": [
+            66,
+            71
+          ]
+        },
+        {
+          "literal": "17'9\"",
+          "source_char_range": [
+            74,
+            79
+          ]
+        }
+      ],
+      "exact_m2": "32.15606472",
+      "independent_expected_m2": "32.15606472",
+      "tool_calls": 3,
+      "draft_receipt": {
+        "relative_path": "Working/869065a766654b3cbcf7af8d913b6e0c-797febee097bbfc8",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "797febee097bbfc8b480d6a920ef7d9f8c268669056f13ff5e702daff45486bd",
+          "dossier.csv": "19fba86d6826dad285f064cb8ca8f75c3c3ef8b3c8bdd41f3631a6dab0381d72",
+          "review.docx": "03288fcc521e6feac63c8f37b80b1aab9e9cb66b9c0bea7b0137a99e41176701",
+          "review.xlsx": "bee5dbf69939c935ef4b3d6dfab15d2743480dcab8bb24cbaf72298b74c7c6b2"
+        }
+      },
+      "approval_held": true
+    },
+    {
+      "room": "KITCHEN",
+      "source_region": [
+        100,
+        532,
+        110,
+        549
+      ],
+      "run_id": "03cd967a99744ca599c46e0bb024d578",
+      "facts": [
+        "fact_written_drawing_28044eb2c326f82fa3a598cf6e6267138b2f30a3a8a05bd272b2a654656572b1",
+        "fact_written_drawing_ad4700342fe57b01c95378e389b45d8637ce403960733c5e2660a7d2d4f4d2e0"
+      ],
+      "literal_sides": [
+        {
+          "literal": "12'",
+          "source_char_range": [
+            88,
+            91
+          ]
+        },
+        {
+          "literal": "14'",
+          "source_char_range": [
+            94,
+            97
+          ]
+        }
+      ],
+      "exact_m2": "15.60771072",
+      "independent_expected_m2": "15.60771072",
+      "tool_calls": 3,
+      "draft_receipt": {
+        "relative_path": "Working/03cd967a99744ca599c46e0bb024d578-d0b8c754319a05aa",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "d0b8c754319a05aa7dd81faaf938bc6b6d618e186d8d65c4ff71ba68d82549d2",
+          "dossier.csv": "af7cec1af03040a5f718b4d15848ac78a0f9c1733b32b53bf1cae7c37d37a6d4",
+          "review.docx": "7d678063800d70034054a6cb83350559f3e3effbef3807b3d31804d71b6b1d00",
+          "review.xlsx": "00673fa417726708bf6d1ac66ba7ac67adad3b92fbb5cefb7a5f5b283eab90b8"
+        }
+      },
+      "approval_held": true
+    }
+  ],
+  "controls": [
+    "two simultaneous room labels held",
+    "unnamed note held",
+    "mixed identical dimensions across rooms held",
+    "altered receipt held",
+    "changed live original held",
+    "tampered fact held",
+    "certification and run approval refused"
+  ],
+  "restore_exact": true,
+  "oracle_sha256": "bc21fc08b7bf3be9b492ec6963ccc906c2131034f92225531a6db43138343f45",
+  "source_intake": "Actual full published PDF; existing protected PDFium source intake PARTIAL, explicit native character manifest complete on selected page. Fresh disposable project reconstructed from exact publisher SHA; prior retained branch evidence preserved.",
+  "reference_scope": "ODOT Basic Highway Math selected physical page 20 rectangle arithmetic; NSPE ethics publication July 2019 selected physical page 1; both imported/pinned/adopted only inside disposable fixture for test. No contract or owner adoption. Unindexed source content remains held.",
+  "tests": "20 focused regressions passed, no skips; 59 existing deprecation warnings. Four actual mounted chat runs, 12 deterministic audited calls, eight written candidate facts, four Word/Excel dossiers plus JSON/CSV, exact restore."
+}

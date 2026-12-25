@@ -12,7 +12,97 @@ from src.application.services.file_inspector_presentation import measure_archive
 from src.engine.extractors.pdfium_vector_evidence import canonical
 
 
+PAIRED_WRITTEN_STATUS="WRITTEN_PAIRED_DIMENSION_REVIEW_ONLY"
+WRITTEN_STATUSES=frozenset(("WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY",PAIRED_WRITTEN_STATUS))
+
+
+def _explicit_dimension_mm(text):
+    """Exact authored units only; do not infer a default or round."""
+    import re
+    ft=re.fullmatch(r"(\d+(?:\.\d+)?)\s*(?:['′]|ft)(?:\s*[-–]?\s*(\d+(?:\.\d+)?)\s*(?:[\"″]|in))?",text,re.I)
+    if ft:
+        feet=Decimal(ft[1]);inch=Decimal(ft[2] or "0")
+        if ft[2] is not None and (feet!=feet.to_integral_value() or inch>=12):
+            raise ValueError("Ambiguous compounded feet/inches.")
+        value=feet*Decimal("304.8")+inch*Decimal("25.4")
+    else:
+        simple=re.fullmatch(r"(\d+(?:\.\d+)?)\s*(mm|cm|m|in|[\"″])",text,re.I)
+        if not simple:raise ValueError("Both written sides need explicit supported units.")
+        factors={"mm":Decimal(1),"cm":Decimal(10),"m":Decimal(1000),"in":Decimal("25.4"),'"':Decimal("25.4"),"″":Decimal("25.4")}
+        value=Decimal(simple[1])*factors[simple[2].lower()]
+    if not value.is_finite() or not 0<value<=1000000:
+        raise ValueError("Written side outside bounded positive measurement range.")
+    return value
+
+
+def selected_written_pair(db,project_id,selection):
+    """One engineer-selected room label with an exact adjacent two-side note.
+
+    No inferred unit, scale, boundary, orientation, shape or net floor area.
+    The pair is an arithmetic gross rectangle envelope only.
+    """
+    import re
+    from src.application.services.drawing_note_review import _pdf_note
+    from src.application.services.pdfium_raw_text_review import read_page
+    if db.project_id!=project_id:raise ValueError("Drawing project mismatch.")
+    receipt=_pdf_note(db,selection)
+    labels=receipt["labels"]
+    if len(labels)!=2:
+        raise ValueError("Select exactly one room/detail name and its single paired dimension note.")
+    name,dimensions=labels
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 -]{1,59}",name["literal"]):
+        raise ValueError("Select an explicit room/detail name.")
+    a,b=dimensions["source_char_range"]
+    native=read_page(db,receipt["file_version_id"],receipt["page"])
+    chars=native["characters"][a:b]
+    if not 0<=a<b<=len(native["characters"]) or "".join(c["text"] for c in chars)!=dimensions["literal"]:
+        raise ValueError("Paired dimension text does not match exact native source characters.")
+    # Both labels are in the same small directly selected region and must
+    # share a neighboring aligned text lane in the declared page rotation.
+    rot=native["manifest"]["rotation"]
+    def turn(x,y):return {0:(x,y),90:(y,-x),180:(-x,-y),270:(-y,x)}[rot]
+    def box(label):
+        x0,y0,x1,y1=label["bbox_user_points"]
+        p,q=turn(x0,y0),turn(x1,y1)
+        return (min(p[0],q[0]),min(p[1],q[1]),max(p[0],q[0]),max(p[1],q[1]))
+    n,d=box(name),box(dimensions)
+    height=max(n[3]-n[1],d[3]-d[1])
+    overlap=min(n[2],d[2])-max(n[0],d[0])
+    gap=max(n[1],d[1])-min(n[3],d[3])
+    if height<=0 or overlap<=0 or gap < -height*.15 or gap>height*2.5:
+        raise ValueError("Selected labels are not one neighboring named dimension note.")
+    # Exact distinct source literal spans; require a single explicit x sign.
+    m=re.fullmatch(r"(.+?)\s*[xX×]\s*(.+)",dimensions["literal"])
+    if not m:raise ValueError("Select one explicit paired dimension note (length x width).")
+    base={"status":PAIRED_WRITTEN_STATUS,"project_id":project_id,
+          "file_version_id":receipt["file_version_id"],"source_sha256":receipt["source_sha256"],
+          "page_no":receipt["page"],"source_manifest_sha256":receipt["text_manifest"],
+          "selection":selection,"named_note":receipt,"selection_scope":"ENGINEER_SELECTED_EXPLICIT_PAIRED_DIMENSION_ENVELOPE",
+          "quantity_approved":False}
+    result={}
+    for i,field in enumerate(("length","width"),1):
+        raw=m[i];literal=raw.strip();start,end=m.span(i)
+        start+=len(raw)-len(raw.lstrip());end-=len(raw)-len(raw.rstrip())
+        selected=chars[start:end]
+        if not selected or any(c.get("pdfium_generated_flag")!=0 or c.get("unicode_map_error_flag")!=0 or not c.get("bbox_user_points") for c in selected if not c["text"].isspace()):
+            raise ValueError("Written side contains unresolved or generated character evidence.")
+        value=_explicit_dimension_mm(literal)
+        result[field]={**base,"field":field,"number":{"literal":literal,"source_char_range":[a+start,a+end]},
+                       "unit":"mm","length_mm":str(value)}
+    return json.loads(canonical(result))
+
+
 def bind_receipt(db, project_id, field, receipt):
+    if isinstance(receipt,dict) and receipt.get("status")==PAIRED_WRITTEN_STATUS:
+        actual=selected_written_pair(db,project_id,receipt["selection"])[field]
+        if canonical(actual)!=canonical(receipt):raise ValueError("Paired written receipt differs from exact archived source.")
+        row=db.execute("SELECT source_path,archive_relpath,sha256 FROM file_versions WHERE file_version_id=?",(receipt["file_version_id"],)).fetchone()
+        return {"input_kind":"DRAWING_MEASUREMENT","field":field,
+                "quote":f"{field}: {actual['number']['literal']} (selected {actual['named_note']['labels'][0]['literal']} paired written dimension, no scaling)",
+                "source_path":row["source_path"],"file_version_id":receipt["file_version_id"],
+                "location":f"Page {receipt['page_no']} | native chars {actual['number']['source_char_range']}",
+                "archive_relpath":row["archive_relpath"],"source_sha256":row["sha256"],
+                "source_unit":"mm","source_value_mm":actual["length_mm"],"receipt":actual,"classification":"DRAWING_REVIEW_ONLY"}
     if isinstance(receipt,dict) and receipt.get("status")=="WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY":
         actual=selected_written_receipt(db,project_id,receipt["file_version_id"],receipt["page_no"],receipt["numeric_point"],receipt["unit_note_point"],receipt["view_bbox"])
         if canonical(actual)!=canonical(receipt):raise ValueError("Written drawing receipt differs from exact archived source.")
@@ -78,6 +168,13 @@ def validate_rectangle(inputs):
     if [i.get("field") for i in inputs]!=["length","width"]:
         raise ValueError("Two explicitly selected rectangle sides are required.")
     a,b=[i["receipt"] for i in inputs]
+    paired=[x.get("status")==PAIRED_WRITTEN_STATUS for x in (a,b)]
+    if any(paired):
+        if not all(paired) or a.get("field")!="length" or b.get("field")!="width" or any(canonical(a[k])!=canonical(b[k]) for k in ("file_version_id","page_no","source_manifest_sha256","selection","named_note","selection_scope")):
+            raise ValueError("Both dimensions must come from the same exact selected paired note.")
+        if a["number"]["source_char_range"]==b["number"]["source_char_range"]:
+            raise ValueError("Distinct written sides are required.")
+        return
     written=[x.get("status")=="WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY" for x in (a,b)]
     if any(written):
         if not all(written):raise ValueError("Do not mix written and scaled dimensions.")
@@ -211,8 +308,8 @@ def written_dimension_facts(db,project_id,inputs):
     from src.domain.facts.models import Fact,FactInput,FactStatus,ValueType
     for item in inputs:
         r=item.get("receipt") or {}
-        if r.get("status")!="WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY":continue
-        val={"literal":r["number"]["literal"],"written_unit":r["unit"],"normalized_mm":r["length_mm"],"page":r["page_no"],"source_char_range":r["number"]["source_char_range"],"scope":r["selection_scope"]}
+        if r.get("status") not in WRITTEN_STATUSES:continue
+        val={"literal":r["number"]["literal"],"written_unit":r["unit"] if r.get("status")!=PAIRED_WRITTEN_STATUS else "explicit unit in literal; normalized to mm","normalized_mm":r["length_mm"],"page":r["page_no"],"source_char_range":r["number"]["source_char_range"],"scope":r["selection_scope"]}
         loc={"receipt":r,"field":item["field"]}
         fid="fact_written_drawing_"+sha256(canonical([project_id,item["file_version_id"],val,loc]).encode()).hexdigest()
         yield Fact(fid,project_id,WRITTEN_DIMENSION_FACT,"written_drawing_dimension",str(r["number"]["source_char_range"]),{"file_version_id":item["file_version_id"]},{"authority":"SOURCE_OBSERVATION_REVIEW_ONLY"},ValueType.JSON,val,None,FactStatus.CANDIDATE,1.0,WRITTEN_DIMENSION_METHOD,[FactInput(item["file_version_id"],loc,"deterministic")],db._ts(),db._ts())
