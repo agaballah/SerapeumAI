@@ -8277,6 +8277,32 @@
             "sha256": "f6a70b74c4dfd970b5d2ea492eef5e5f86832d20f19cca3e678c59926d514dc1",
             "source_url": "https://raw.githubusercontent.com/omni360/dgnlibvs2013/master/dgn/samp15.dgn"
           }
+        ],
+        "consumed_independent_holdout_ev305": [
+          {
+            "file": "dgnlib-out.dgn",
+            "sha256": "af581590a84a7d11cbbe0f36f870c01cf5ea6f5da3473d046bb7725ff5df42c2",
+            "publisher": "DGNLib published 3D example (project provenance not stated)",
+            "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/out.dgn"
+          },
+          {
+            "file": "dgnlib-x.dgn",
+            "sha256": "a93d1e08246ab8e43d49112856c426a53c025e8da298c67fdd665b2b8d910197",
+            "publisher": "DGNLib published original example",
+            "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/x.dgn"
+          },
+          {
+            "file": "tika-1344469714.dgn",
+            "sha256": "7bd898e5c88545a45fb7663fede406d9884d1d63b225b2affd713cfe824faa1f",
+            "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+            "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344469714.dgn"
+          },
+          {
+            "file": "tika-gpsoverlay.dgn",
+            "sha256": "04cabcac6482d2de2fd51bef7c56a9e69266d90c09f53c3133dddac473878f85",
+            "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+            "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/gpsoverlay.dgn"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8690,11 +8716,11 @@
           ],
           "independent_oracle": "Independent native structure/field byte read plus original author PDF/print and resource font mapping where available; distinguish literal field vs displayed interpretation.",
           "mounted_scoring_runner": "benchmark_dgn_native_inventory.py; benchmark_dgn_tag_source.py; benchmark_dgn_dimension_and_v7.py; benchmark_dgn_font_source.py",
-          "known_failure_mechanism": "Native extended objects and missing display fonts/styles/overrides; V7/V8 structural differences. EV304 independently frozen V7 exposed omitted source records and 3D Z loss. Full original bounded raw inventory + literal source vertices implemented, separate development passed; unseen V7 confirmation required.",
+          "known_failure_mechanism": "Native extended objects and missing display fonts/styles/overrides; V7/V8 structural differences. EV304 independently frozen V7 exposed omitted source records and 3D Z loss. Full original bounded raw inventory + literal source vertices implemented, separate development passed; unseen V7 confirmation required. EV305 fresh four V7 originals: 6178/6178 raw,3984/3984 original vertex payloads,462 previously filtered raw source objects retained. Independent first integer-only GDAL comparison 2714/2776; exact 175 high precision linkages and1180 signed words already preserved, supplemental documented XY projection matches2776/2776 without reintake; no unsupported Z linkage semantics or dimensions claimed.",
           "required_B_or_C": [
             "B01 native dimension display association"
           ],
-          "status": "V8_SCOPED_INDEPENDENT_POSITIVE_V7_FIRST_FAIL_CORRECTED_DEVELOPMENT_FRESH_HOLDOUT_OPEN",
+          "status": "V8_AND_V7_SCOPED_INDEPENDENT_LITERAL_POSITIVE_RESIDUAL_VARIANTS_OPEN",
           "owner_scope_20261225": {
             "stage1_prior_evidence": "Native DGN V8 source levels/raw frames/attributes EV279/280; DGN printed diagnostic 482/518 EV284; EV293 3,281 exact source text runs/nodes incl 2,766 raw payloads across 2D/3D public DGN",
             "stage1_remaining": "Native text/glyph/display/style/override fields, extended object/attachment and spline source topology",
@@ -10883,10 +10909,10 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A12",
           "A14",
           "A16",
           "A08",
+          "A12",
           "A11",
           "A05",
           "A06",
@@ -10894,7 +10920,7 @@
           "A10",
           "A09"
         ],
-        "action": "First EV304 V7 holdout failed, development fix verified; acquire ONE fresh V7 cohort from different publisher/fixture including complex child B-spline records and 3D authored vertices, freeze independent source framing and direct raw/GDAL oracle before actual original intake. Never rerun EV304 first frozen originals for acceptance. If no adequate source, keep held and continue RVT/RFA, MPP and PDF source suites. Native V8 scoped positive, glyph/display remain held. No EXE."
+        "action": "EV305 V7 post-fix scoped source positive, first failures retained; no more general DGN loops. Next RVT/RFA native original source literal qualification: fresh independent genuine author models/companions, frozen native stream/property/element/parameter/material/source identities and exact stored records; do not equate author IFC or converted geometry with native source unless actually evidenced. Then MPP and PDF remaining source categories. Residual holds not waived; no EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72693,7 +72719,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV304 six V8 scoped independent raw/text source pass, two V7 failure preserved, general fix complete raw inventory and native vertices; separate development positive and once-only upgrade passed. Next a genuinely fresh V7 post-fix holdout with source controls; then RVT/RFA/MPP/PDF remaining literal variants.",
+        "current_focus": "EV305 four new original V7 holdouts confirmed full scoped raw and literal vertex source inventory after EV304 correction. First GDAL integer-only mismatch resolved by independent source high precision linkage replay without app editing. A12 residual glyph/display/rare subtype holds remain. Next fresh A14 RVT/RFA native source qualification.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -122838,6 +122864,1517 @@
             "skipped": 0,
             "scope": "V7 raw projection dedup/3D signed UOR, multipoint bounds, once-only prior version upgrade, V8 native text/level/font"
           }
+        },
+        "dgn_v7_postfix_holdout_ev305": {
+          "status": "SCOPED_POST_FIX_V7_INDEPENDENT_SOURCE_POSITIVE; remaining DGN variants/glyph/display held",
+          "scope": "Four previously unconsumed public V7 native original examples from DGNLib and Tika test corpus (actual project provenance not independently established, local-only testing, source files not redistributed); two 3D and two 2D. Independent source framing, authored integer UOR point bytes and GDAL Type3 source oracle frozen before actual project intake; exact archives/restored DB. V7 first EV304 failure preserved, no rerun. No app code change in EV305.",
+          "manifest": {
+            "script_sha256": "10b15f279077164c6b51492cd2cbade8b527bbd41efdef597dad491b6b8a62b9",
+            "sources": [
+              {
+                "file": "dgnlib-out.dgn",
+                "publisher": "DGNLib published 3D example (project provenance not stated)",
+                "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/out.dgn",
+                "sha256": "af581590a84a7d11cbbe0f36f870c01cf5ea6f5da3473d046bb7725ff5df42c2",
+                "bytes": 3170,
+                "source_counts": {
+                  "9": 1,
+                  "8": 1,
+                  "10": 1,
+                  "3": 1,
+                  "4": 5,
+                  "16": 1,
+                  "15": 1,
+                  "17": 3,
+                  "14": 1,
+                  "2": 1
+                },
+                "complex_component_counts": {
+                  "9": 1,
+                  "14": 1,
+                  "4": 4
+                },
+                "raw_sequential_count": 16,
+                "dimension_candidate": 3,
+                "end_marker": "ffff",
+                "source_end_offset": 3168,
+                "source_scope": {
+                  "dimension_candidate": 3,
+                  "source_end_offset": 3168,
+                  "source_trailing_bytes": 2,
+                  "marker": "ffff",
+                  "source_type_counts": {
+                    "9": 1,
+                    "8": 1,
+                    "10": 1,
+                    "3": 1,
+                    "4": 5,
+                    "16": 1,
+                    "15": 1,
+                    "17": 3,
+                    "14": 1,
+                    "2": 1
+                  },
+                  "source_holds": {},
+                  "gdal_oracle_sha256": "c945732bbe07e48660be040b75899578e5a8572b181d7c8677b96a6f706b84bc",
+                  "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                },
+                "oracle": {
+                  "raw_records": {
+                    "count": 16,
+                    "sha256": "b4110e9984e5f3e532f6c2f678e1610414abfc9d70e9e3c873e5ba26b9d3befd"
+                  },
+                  "authored_vertex_payloads": {
+                    "count": 6,
+                    "sha256": "ce9ae3251e2a8e120fdb16316133dfd374cb7c8063d80916f3058390c8e47853"
+                  },
+                  "gdal_line_coordinates": {
+                    "count": 1,
+                    "sha256": "fff4325e1d33d157e9d0fce275658d1a6a819384764133e832ed73349806f616"
+                  }
+                }
+              },
+              {
+                "file": "dgnlib-x.dgn",
+                "publisher": "DGNLib published original example",
+                "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/x.dgn",
+                "sha256": "a93d1e08246ab8e43d49112856c426a53c025e8da298c67fdd665b2b8d910197",
+                "bytes": 18944,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 1,
+                  "66": 16,
+                  "17": 11,
+                  "3": 6,
+                  "4": 3,
+                  "19": 1,
+                  "7": 8
+                },
+                "complex_component_counts": {
+                  "9": 1
+                },
+                "raw_sequential_count": 50,
+                "dimension_candidate": 3,
+                "end_marker": "ffff",
+                "source_end_offset": 18670,
+                "source_scope": {
+                  "dimension_candidate": 3,
+                  "source_end_offset": 18670,
+                  "source_trailing_bytes": 274,
+                  "marker": "ffff",
+                  "source_type_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 1,
+                    "66": 16,
+                    "17": 11,
+                    "3": 6,
+                    "4": 3,
+                    "19": 1,
+                    "7": 8
+                  },
+                  "source_holds": {},
+                  "gdal_oracle_sha256": "485bd5876ca777b7aaf3ac29b38680ba0630e4b91661d69ad7b9c344fab87dbb",
+                  "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                },
+                "oracle": {
+                  "raw_records": {
+                    "count": 50,
+                    "sha256": "97e21f662eb550d97129f7b0e87b16c98eba07c4fb006fba5d742d652a4d62f2"
+                  },
+                  "authored_vertex_payloads": {
+                    "count": 9,
+                    "sha256": "17a64f5b76dab9bbe338aaf761c9373983b01d40a56c372511206d4ee8413e87"
+                  },
+                  "gdal_line_coordinates": {
+                    "count": 1,
+                    "sha256": "7f3cfca7c0ba7df7ff1430f1eccb4bd13ef70d3bf76d544f6694451f40c9ec6a"
+                  }
+                }
+              },
+              {
+                "file": "tika-1344469714.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344469714.dgn",
+                "sha256": "7bd898e5c88545a45fb7663fede406d9884d1d63b225b2affd713cfe824faa1f",
+                "bytes": 345600,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 13,
+                  "66": 13,
+                  "3": 2201,
+                  "6": 146,
+                  "16": 131,
+                  "4": 12,
+                  "15": 43,
+                  "17": 494,
+                  "33": 272,
+                  "7": 1,
+                  "14": 2,
+                  "27": 460,
+                  "21": 460,
+                  "2": 6,
+                  "12": 3
+                },
+                "complex_component_counts": {
+                  "17": 2,
+                  "3": 9,
+                  "21": 460,
+                  "16": 4
+                },
+                "raw_sequential_count": 4261,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 345118,
+                "source_scope": {
+                  "dimension_candidate": 2,
+                  "source_end_offset": 345118,
+                  "source_trailing_bytes": 482,
+                  "marker": "ffff",
+                  "source_type_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 13,
+                    "66": 13,
+                    "3": 2201,
+                    "6": 146,
+                    "16": 131,
+                    "4": 12,
+                    "15": 43,
+                    "17": 494,
+                    "33": 272,
+                    "7": 1,
+                    "14": 2,
+                    "27": 460,
+                    "21": 460,
+                    "2": 6,
+                    "12": 3
+                  },
+                  "source_holds": {},
+                  "gdal_oracle_sha256": "48472577ad84300ff8dea73c7cb56297ff420533d705c31a6da74ff0f72abade",
+                  "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                },
+                "oracle": {
+                  "raw_records": {
+                    "count": 4261,
+                    "sha256": "2fb1a781c77886af883d4af6a94bc9515c221b880bd004b7c6f49a182e9a3572"
+                  },
+                  "authored_vertex_payloads": {
+                    "count": 2819,
+                    "sha256": "dfde88e2eee761defbbe8141a91aeeffec0109652f62e1c0446bb6be715189b8"
+                  },
+                  "gdal_line_coordinates": {
+                    "count": 2087,
+                    "sha256": "ca72cd57ed3e020d09f136f152a2516eeaad58b7a453ebb2d6f6e82f618aafc3"
+                  }
+                }
+              },
+              {
+                "file": "tika-gpsoverlay.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/gpsoverlay.dgn",
+                "sha256": "04cabcac6482d2de2fd51bef7c56a9e69266d90c09f53c3133dddac473878f85",
+                "bytes": 145920,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 8,
+                  "66": 11,
+                  "3": 687,
+                  "17": 449,
+                  "7": 1,
+                  "2": 228,
+                  "4": 234,
+                  "6": 229
+                },
+                "complex_component_counts": {
+                  "17": 2,
+                  "3": 684,
+                  "4": 228
+                },
+                "raw_sequential_count": 1851,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 145524,
+                "source_scope": {
+                  "dimension_candidate": 2,
+                  "source_end_offset": 145524,
+                  "source_trailing_bytes": 396,
+                  "marker": "ffff",
+                  "source_type_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 8,
+                    "66": 11,
+                    "3": 687,
+                    "17": 449,
+                    "7": 1,
+                    "2": 228,
+                    "4": 234,
+                    "6": 229
+                  },
+                  "source_holds": {},
+                  "gdal_oracle_sha256": "9e1bc69a42f7575d004d13717666ffea5e5c91638fed2fe66fd521ac6115fa2c",
+                  "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                },
+                "oracle": {
+                  "raw_records": {
+                    "count": 1851,
+                    "sha256": "76e08076832755f7783ced4866de25847d588444555b65a48ddac0cee8810d68"
+                  },
+                  "authored_vertex_payloads": {
+                    "count": 1150,
+                    "sha256": "d502c65cd319397062da15c32bba03e55bc82bda4afda83f55b7737820e74896"
+                  },
+                  "gdal_line_coordinates": {
+                    "count": 687,
+                    "sha256": "a00099b9a603beba20614cbd033bfb37178da32dfc8a5cd42418bc494d160a95"
+                  }
+                }
+              }
+            ],
+            "all_acquisitions": [
+              {
+                "file": "dgnlib-out.dgn",
+                "publisher": "DGNLib published 3D example (project provenance not stated)",
+                "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/out.dgn",
+                "sha256": "af581590a84a7d11cbbe0f36f870c01cf5ea6f5da3473d046bb7725ff5df42c2",
+                "bytes": 3170,
+                "source_counts": {
+                  "9": 1,
+                  "8": 1,
+                  "10": 1,
+                  "3": 1,
+                  "4": 5,
+                  "16": 1,
+                  "15": 1,
+                  "17": 3,
+                  "14": 1,
+                  "2": 1
+                },
+                "complex_component_counts": {
+                  "9": 1,
+                  "14": 1,
+                  "4": 4
+                },
+                "raw_sequential_count": 16,
+                "dimension_candidate": 3,
+                "end_marker": "ffff",
+                "source_end_offset": 3168
+              },
+              {
+                "file": "dgnlib-x.dgn",
+                "publisher": "DGNLib published original example",
+                "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/x.dgn",
+                "sha256": "a93d1e08246ab8e43d49112856c426a53c025e8da298c67fdd665b2b8d910197",
+                "bytes": 18944,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 1,
+                  "66": 16,
+                  "17": 11,
+                  "3": 6,
+                  "4": 3,
+                  "19": 1,
+                  "7": 8
+                },
+                "complex_component_counts": {
+                  "9": 1
+                },
+                "raw_sequential_count": 50,
+                "dimension_candidate": 3,
+                "end_marker": "ffff",
+                "source_end_offset": 18670
+              },
+              {
+                "file": "gdal-smalltest.dgn",
+                "publisher": "OSGeo GDAL public source test fixture",
+                "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/dgn/smalltest.dgn",
+                "hold": "AssertionError('already used')"
+              },
+              {
+                "file": "gdal-smalltest-alt.dgn",
+                "publisher": "OSGeo GDAL public source test fixture",
+                "source_url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/smalltest.dgn",
+                "hold": "HTTPError('404 Client Error: Not Found for url: https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/ogr/data/smalltest.dgn')"
+              },
+              {
+                "file": "tika-1344469651.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344469651.dgn",
+                "sha256": "5c3435b862b301debbe8cac7619cfe139345b81e5db7a07b6ba4da7a017a1e41",
+                "bytes": 235520,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 20,
+                  "66": 13,
+                  "3": 2379,
+                  "17": 330,
+                  "15": 121,
+                  "16": 160,
+                  "6": 452,
+                  "33": 58,
+                  "4": 4,
+                  "14": 3,
+                  "2": 3,
+                  "12": 1
+                },
+                "complex_component_counts": {
+                  "3": 9,
+                  "16": 5,
+                  "6": 186
+                },
+                "raw_sequential_count": 3548,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 235450
+              },
+              {
+                "file": "tika-1344468370.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344468370.dgn",
+                "sha256": "6fe1ac9c1f8883d03cd1157641085f41495ba586d1085edb7e46be5b23f24c72",
+                "bytes": 601600,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 139,
+                  "66": 12,
+                  "34": 6,
+                  "4": 166,
+                  "3": 5544,
+                  "15": 100,
+                  "17": 544,
+                  "33": 212,
+                  "2": 532,
+                  "14": 122,
+                  "16": 441,
+                  "7": 44,
+                  "6": 515,
+                  "11": 24
+                },
+                "complex_component_counts": {
+                  "4": 166,
+                  "3": 2306,
+                  "2": 257,
+                  "14": 70,
+                  "16": 420,
+                  "17": 308,
+                  "6": 312,
+                  "15": 62,
+                  "11": 24
+                },
+                "raw_sequential_count": 8405,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 601360
+              },
+              {
+                "file": "tika-1344469714.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344469714.dgn",
+                "sha256": "7bd898e5c88545a45fb7663fede406d9884d1d63b225b2affd713cfe824faa1f",
+                "bytes": 345600,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 13,
+                  "66": 13,
+                  "3": 2201,
+                  "6": 146,
+                  "16": 131,
+                  "4": 12,
+                  "15": 43,
+                  "17": 494,
+                  "33": 272,
+                  "7": 1,
+                  "14": 2,
+                  "27": 460,
+                  "21": 460,
+                  "2": 6,
+                  "12": 3
+                },
+                "complex_component_counts": {
+                  "17": 2,
+                  "3": 9,
+                  "21": 460,
+                  "16": 4
+                },
+                "raw_sequential_count": 4261,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 345118
+              },
+              {
+                "file": "tika-2008t.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/2008t.dgn",
+                "sha256": "373f08d0f75199f32b887fa88d0a5208ce8c535b76d51c318086690c3a861cad",
+                "bytes": 237568,
+                "source_counts": {
+                  "9": 1,
+                  "8": 1,
+                  "10": 1,
+                  "56": 1,
+                  "66": 11,
+                  "5": 8,
+                  "17": 693,
+                  "3": 324,
+                  "2": 42,
+                  "15": 42,
+                  "4": 1028,
+                  "11": 189,
+                  "16": 7,
+                  "12": 15,
+                  "14": 10
+                },
+                "complex_component_counts": {
+                  "15": 42,
+                  "3": 119,
+                  "11": 36,
+                  "4": 4,
+                  "17": 15,
+                  "16": 2
+                },
+                "raw_sequential_count": 2373,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 237414
+              },
+              {
+                "file": "tika-2408t.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/2408t.dgn",
+                "sha256": "3551e347d68ea3e1250ba7686ff30458a32c71a1857c92a9ff8395ec7ea5ee96",
+                "bytes": 123904,
+                "source_counts": {
+                  "9": 1,
+                  "8": 1,
+                  "10": 1,
+                  "56": 1,
+                  "66": 11,
+                  "5": 5,
+                  "17": 400,
+                  "3": 150,
+                  "4": 484,
+                  "12": 18,
+                  "11": 77,
+                  "2": 15,
+                  "15": 9,
+                  "16": 56,
+                  "14": 2
+                },
+                "complex_component_counts": {
+                  "11": 14,
+                  "17": 15,
+                  "15": 9,
+                  "12": 12,
+                  "3": 26,
+                  "16": 54
+                },
+                "raw_sequential_count": 1231,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 123768
+              },
+              {
+                "file": "tika-gpsoverlay.dgn",
+                "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/gpsoverlay.dgn",
+                "sha256": "04cabcac6482d2de2fd51bef7c56a9e69266d90c09f53c3133dddac473878f85",
+                "bytes": 145920,
+                "source_counts": {
+                  "9": 2,
+                  "8": 1,
+                  "10": 1,
+                  "5": 8,
+                  "66": 11,
+                  "3": 687,
+                  "17": 449,
+                  "7": 1,
+                  "2": 228,
+                  "4": 234,
+                  "6": 229
+                },
+                "complex_component_counts": {
+                  "17": 2,
+                  "3": 684,
+                  "4": 228
+                },
+                "raw_sequential_count": 1851,
+                "dimension_candidate": 2,
+                "end_marker": "ffff",
+                "source_end_offset": 145524
+              },
+              {
+                "file": "cybertal-samples.zip",
+                "publisher": "Cybertal published original sample archive",
+                "source_url": "https://dgnlib.maptools.org/dl/dgnsamp.zip",
+                "hold": "HTTPError('503 Server Error: Service Unavailable for url: https://dgnlib.maptools.org/dl/dgnsamp.zip')"
+              }
+            ]
+          },
+          "first_result": {
+            "manifest_sha256": "fbe9d1d24a1b459bcfbdb3d4eaba44f785ae2fb2771c021f151c094113c09387",
+            "results": [
+              {
+                "source": {
+                  "file": "dgnlib-out.dgn",
+                  "publisher": "DGNLib published 3D example (project provenance not stated)",
+                  "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/out.dgn",
+                  "sha256": "af581590a84a7d11cbbe0f36f870c01cf5ea6f5da3473d046bb7725ff5df42c2",
+                  "bytes": 3170,
+                  "source_counts": {
+                    "9": 1,
+                    "8": 1,
+                    "10": 1,
+                    "3": 1,
+                    "4": 5,
+                    "16": 1,
+                    "15": 1,
+                    "17": 3,
+                    "14": 1,
+                    "2": 1
+                  },
+                  "complex_component_counts": {
+                    "9": 1,
+                    "14": 1,
+                    "4": 4
+                  },
+                  "raw_sequential_count": 16,
+                  "dimension_candidate": 3,
+                  "end_marker": "ffff",
+                  "source_end_offset": 3168,
+                  "source_scope": {
+                    "dimension_candidate": 3,
+                    "source_end_offset": 3168,
+                    "source_trailing_bytes": 2,
+                    "marker": "ffff",
+                    "source_type_counts": {
+                      "9": 1,
+                      "8": 1,
+                      "10": 1,
+                      "3": 1,
+                      "4": 5,
+                      "16": 1,
+                      "15": 1,
+                      "17": 3,
+                      "14": 1,
+                      "2": 1
+                    },
+                    "source_holds": {},
+                    "gdal_oracle_sha256": "c945732bbe07e48660be040b75899578e5a8572b181d7c8677b96a6f706b84bc",
+                    "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                  },
+                  "oracle": {
+                    "raw_records": {
+                      "count": 16,
+                      "sha256": "b4110e9984e5f3e532f6c2f678e1610414abfc9d70e9e3c873e5ba26b9d3befd"
+                    },
+                    "authored_vertex_payloads": {
+                      "count": 6,
+                      "sha256": "ce9ae3251e2a8e120fdb16316133dfd374cb7c8063d80916f3058390c8e47853"
+                    },
+                    "gdal_line_coordinates": {
+                      "count": 1,
+                      "sha256": "fff4325e1d33d157e9d0fce275658d1a6a819384764133e832ed73349806f616"
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "dgnlib-out.dgn",
+                  "extension": ".dgn",
+                  "expected_sha256": "af581590a84a7d11cbbe0f36f870c01cf5ea6f5da3473d046bb7725ff5df42c2",
+                  "benchmark_accuracy": null,
+                  "extractor": "dgn-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 17,
+                  "persisted_counts": {
+                    "native_reader_records": 17
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "native_entity_count": 9,
+                    "units": "M\u0000",
+                    "text_count": 3,
+                    "coordinate_entity_count": 8,
+                    "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                    "persisted_native_entity_records": 13,
+                    "all_decoded_entity_count": 13,
+                    "unknown_native_object_count": 3,
+                    "persisted_native_unknown_records": 3,
+                    "persisted_native_model_records": 0,
+                    "native_v7_raw_inventory_expected": 16,
+                    "native_v7_raw_inventory_observed": 16,
+                    "native_v7_unprojected_count": 0,
+                    "complete_raw_record_counts_match": true
+                  },
+                  "holds": {
+                    "dgn_status": "read_only",
+                    "partial": true,
+                    "native_reader_status": "NATIVE_REVIEW_ONLY",
+                    "coverage_holds": [
+                      "Decoded native geometry and properties are review-only; no certified takeoff.",
+                      "3 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                      "V7 3D convenience geometry is not a complete source projection; original UOR vertex observations and raw records govern source review only."
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.41
+                },
+                "scores": {
+                  "raw_records": {
+                    "expected": 16,
+                    "observed": 16,
+                    "correct": 16,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_vertex_payloads": {
+                    "expected": 6,
+                    "observed": 6,
+                    "correct": 6,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "gdal_line_coordinates": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 1,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "observations": {
+                  "all_stored_raw_byte_spans_exact": [
+                    16,
+                    16
+                  ],
+                  "raw_record_types": {
+                    "dgn_native_entity": 13,
+                    "dgn_native_unknown": 3
+                  },
+                  "frame_holds": [],
+                  "vertex_holds": [],
+                  "native_inventory_version": 3,
+                  "source_dim": 3,
+                  "unprojected_raw_types": {},
+                  "unprojected_raw_count": 0,
+                  "dimension_records_raw_only": 0,
+                  "raw_records_mismatches": [],
+                  "authored_vertex_payloads_mismatches": [],
+                  "gdal_line_coordinates_mismatches": []
+                }
+              },
+              {
+                "source": {
+                  "file": "dgnlib-x.dgn",
+                  "publisher": "DGNLib published original example",
+                  "source_url": "https://raw.githubusercontent.com/omni360/dgnlib/master/dgn/x.dgn",
+                  "sha256": "a93d1e08246ab8e43d49112856c426a53c025e8da298c67fdd665b2b8d910197",
+                  "bytes": 18944,
+                  "source_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 1,
+                    "66": 16,
+                    "17": 11,
+                    "3": 6,
+                    "4": 3,
+                    "19": 1,
+                    "7": 8
+                  },
+                  "complex_component_counts": {
+                    "9": 1
+                  },
+                  "raw_sequential_count": 50,
+                  "dimension_candidate": 3,
+                  "end_marker": "ffff",
+                  "source_end_offset": 18670,
+                  "source_scope": {
+                    "dimension_candidate": 3,
+                    "source_end_offset": 18670,
+                    "source_trailing_bytes": 274,
+                    "marker": "ffff",
+                    "source_type_counts": {
+                      "9": 2,
+                      "8": 1,
+                      "10": 1,
+                      "5": 1,
+                      "66": 16,
+                      "17": 11,
+                      "3": 6,
+                      "4": 3,
+                      "19": 1,
+                      "7": 8
+                    },
+                    "source_holds": {},
+                    "gdal_oracle_sha256": "485bd5876ca777b7aaf3ac29b38680ba0630e4b91661d69ad7b9c344fab87dbb",
+                    "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                  },
+                  "oracle": {
+                    "raw_records": {
+                      "count": 50,
+                      "sha256": "97e21f662eb550d97129f7b0e87b16c98eba07c4fb006fba5d742d652a4d62f2"
+                    },
+                    "authored_vertex_payloads": {
+                      "count": 9,
+                      "sha256": "17a64f5b76dab9bbe338aaf761c9373983b01d40a56c372511206d4ee8413e87"
+                    },
+                    "gdal_line_coordinates": {
+                      "count": 1,
+                      "sha256": "7f3cfca7c0ba7df7ff1430f1eccb4bd13ef70d3bf76d544f6694451f40c9ec6a"
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "dgnlib-x.dgn",
+                  "extension": ".dgn",
+                  "expected_sha256": "a93d1e08246ab8e43d49112856c426a53c025e8da298c67fdd665b2b8d910197",
+                  "benchmark_accuracy": null,
+                  "extractor": "dgn-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 51,
+                  "persisted_counts": {
+                    "native_reader_records": 51
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "native_entity_count": 28,
+                    "units": "m\u0000",
+                    "text_count": 11,
+                    "coordinate_entity_count": 28,
+                    "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                    "persisted_native_entity_records": 28,
+                    "all_decoded_entity_count": 28,
+                    "unknown_native_object_count": 22,
+                    "persisted_native_unknown_records": 22,
+                    "persisted_native_model_records": 0,
+                    "native_v7_raw_inventory_expected": 50,
+                    "native_v7_raw_inventory_observed": 50,
+                    "native_v7_unprojected_count": 0,
+                    "complete_raw_record_counts_match": true
+                  },
+                  "holds": {
+                    "dgn_status": "read_only",
+                    "partial": true,
+                    "native_reader_status": "NATIVE_REVIEW_ONLY",
+                    "coverage_holds": [
+                      "Decoded native geometry and properties are review-only; no certified takeoff.",
+                      "22 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                      "V7 3D convenience geometry is not a complete source projection; original UOR vertex observations and raw records govern source review only."
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.45
+                },
+                "scores": {
+                  "raw_records": {
+                    "expected": 50,
+                    "observed": 50,
+                    "correct": 50,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_vertex_payloads": {
+                    "expected": 9,
+                    "observed": 9,
+                    "correct": 9,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "gdal_line_coordinates": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 1,
+                    "recall_pct": 0.0,
+                    "precision_pct": 0.0,
+                    "mismatch_sample": [
+                      "49"
+                    ]
+                  }
+                },
+                "observations": {
+                  "all_stored_raw_byte_spans_exact": [
+                    50,
+                    50
+                  ],
+                  "raw_record_types": {
+                    "dgn_native_entity": 28,
+                    "dgn_native_unknown": 22
+                  },
+                  "frame_holds": [],
+                  "vertex_holds": [],
+                  "native_inventory_version": 3,
+                  "source_dim": 3,
+                  "unprojected_raw_types": {},
+                  "unprojected_raw_count": 0,
+                  "dimension_records_raw_only": 0,
+                  "raw_records_mismatches": [],
+                  "authored_vertex_payloads_mismatches": [],
+                  "gdal_line_coordinates_mismatches": [
+                    {
+                      "id": 49,
+                      "expected": [
+                        [
+                          0.71525211,
+                          0.52192818,
+                          0.0
+                        ],
+                        [
+                          1.04652,
+                          0.71139351,
+                          0.0
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          0.71525,
+                          0.52193,
+                          0.0
+                        ],
+                        [
+                          1.04652,
+                          0.71139,
+                          0.0
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "source": {
+                  "file": "tika-1344469714.dgn",
+                  "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                  "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/1344469714.dgn",
+                  "sha256": "7bd898e5c88545a45fb7663fede406d9884d1d63b225b2affd713cfe824faa1f",
+                  "bytes": 345600,
+                  "source_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 13,
+                    "66": 13,
+                    "3": 2201,
+                    "6": 146,
+                    "16": 131,
+                    "4": 12,
+                    "15": 43,
+                    "17": 494,
+                    "33": 272,
+                    "7": 1,
+                    "14": 2,
+                    "27": 460,
+                    "21": 460,
+                    "2": 6,
+                    "12": 3
+                  },
+                  "complex_component_counts": {
+                    "17": 2,
+                    "3": 9,
+                    "21": 460,
+                    "16": 4
+                  },
+                  "raw_sequential_count": 4261,
+                  "dimension_candidate": 2,
+                  "end_marker": "ffff",
+                  "source_end_offset": 345118,
+                  "source_scope": {
+                    "dimension_candidate": 2,
+                    "source_end_offset": 345118,
+                    "source_trailing_bytes": 482,
+                    "marker": "ffff",
+                    "source_type_counts": {
+                      "9": 2,
+                      "8": 1,
+                      "10": 1,
+                      "5": 13,
+                      "66": 13,
+                      "3": 2201,
+                      "6": 146,
+                      "16": 131,
+                      "4": 12,
+                      "15": 43,
+                      "17": 494,
+                      "33": 272,
+                      "7": 1,
+                      "14": 2,
+                      "27": 460,
+                      "21": 460,
+                      "2": 6,
+                      "12": 3
+                    },
+                    "source_holds": {},
+                    "gdal_oracle_sha256": "48472577ad84300ff8dea73c7cb56297ff420533d705c31a6da74ff0f72abade",
+                    "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                  },
+                  "oracle": {
+                    "raw_records": {
+                      "count": 4261,
+                      "sha256": "2fb1a781c77886af883d4af6a94bc9515c221b880bd004b7c6f49a182e9a3572"
+                    },
+                    "authored_vertex_payloads": {
+                      "count": 2819,
+                      "sha256": "dfde88e2eee761defbbe8141a91aeeffec0109652f62e1c0446bb6be715189b8"
+                    },
+                    "gdal_line_coordinates": {
+                      "count": 2087,
+                      "sha256": "ca72cd57ed3e020d09f136f152a2516eeaad58b7a453ebb2d6f6e82f618aafc3"
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "tika-1344469714.dgn",
+                  "extension": ".dgn",
+                  "expected_sha256": "7bd898e5c88545a45fb7663fede406d9884d1d63b225b2affd713cfe824faa1f",
+                  "benchmark_accuracy": null,
+                  "extractor": "dgn-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 4262,
+                  "persisted_counts": {
+                    "native_reader_records": 4262
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "native_entity_count": 3484,
+                    "units": "'\u0000",
+                    "text_count": 492,
+                    "coordinate_entity_count": 3019,
+                    "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                    "persisted_native_entity_records": 3499,
+                    "all_decoded_entity_count": 3499,
+                    "unknown_native_object_count": 301,
+                    "persisted_native_unknown_records": 301,
+                    "persisted_native_model_records": 0,
+                    "native_v7_raw_inventory_expected": 4261,
+                    "native_v7_raw_inventory_observed": 4261,
+                    "native_v7_unprojected_count": 461,
+                    "complete_raw_record_counts_match": true
+                  },
+                  "holds": {
+                    "dgn_status": "read_only",
+                    "partial": true,
+                    "native_reader_status": "NATIVE_REVIEW_ONLY",
+                    "coverage_holds": [
+                      "Decoded native geometry and properties are review-only; no certified takeoff.",
+                      "301 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                      "461 V7 native source records are retained without reader projection; unsupported payload semantics remain held."
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 3.27
+                },
+                "scores": {
+                  "raw_records": {
+                    "expected": 4261,
+                    "observed": 4261,
+                    "correct": 4261,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_vertex_payloads": {
+                    "expected": 2819,
+                    "observed": 2819,
+                    "correct": 2819,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "gdal_line_coordinates": {
+                    "expected": 2087,
+                    "observed": 2087,
+                    "correct": 2026,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 61,
+                    "recall_pct": 97.07714422616195,
+                    "precision_pct": 97.07714422616195,
+                    "mismatch_sample": [
+                      "4176",
+                      "4177",
+                      "4178",
+                      "4179",
+                      "4180",
+                      "4181",
+                      "4182",
+                      "4183",
+                      "4186",
+                      "4188",
+                      "4193",
+                      "4194"
+                    ]
+                  }
+                },
+                "observations": {
+                  "all_stored_raw_byte_spans_exact": [
+                    4261,
+                    4261
+                  ],
+                  "raw_record_types": {
+                    "dgn_native_entity": 3499,
+                    "dgn_native_unknown": 301,
+                    "dgn_v7_unprojected_raw": 461
+                  },
+                  "frame_holds": [],
+                  "vertex_holds": [],
+                  "native_inventory_version": 3,
+                  "source_dim": 2,
+                  "unprojected_raw_types": {
+                    "5": 1,
+                    "21": 460
+                  },
+                  "unprojected_raw_count": 461,
+                  "dimension_records_raw_only": 272,
+                  "raw_records_mismatches": [],
+                  "authored_vertex_payloads_mismatches": [],
+                  "gdal_line_coordinates_mismatches": [
+                    {
+                      "id": 4176,
+                      "expected": [
+                        [
+                          9.56606926,
+                          5.54430249
+                        ],
+                        [
+                          9.56606926,
+                          0.33613583
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          9.56607292,
+                          5.54430208
+                        ],
+                        [
+                          9.56607292,
+                          0.33613542
+                        ]
+                      ]
+                    },
+                    {
+                      "id": 4177,
+                      "expected": [
+                        [
+                          9.56606926,
+                          179.12796916
+                        ],
+                        [
+                          9.56606926,
+                          184.33613583
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          9.56607292,
+                          179.12796875
+                        ],
+                        [
+                          9.56607292,
+                          184.33613542
+                        ]
+                      ]
+                    },
+                    {
+                      "id": 4178,
+                      "expected": [
+                        [
+                          11.33106926,
+                          183.61296916
+                        ],
+                        [
+                          11.33106926,
+                          183.61296916
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          11.33107292,
+                          183.61296875
+                        ],
+                        [
+                          11.33107292,
+                          183.61296875
+                        ]
+                      ]
+                    },
+                    {
+                      "id": 4179,
+                      "expected": [
+                        [
+                          281.56606926,
+                          5.54430249
+                        ],
+                        [
+                          281.56606926,
+                          0.33613583
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          281.56607292,
+                          5.54430208
+                        ],
+                        [
+                          281.56607292,
+                          0.33613542
+                        ]
+                      ]
+                    },
+                    {
+                      "id": 4180,
+                      "expected": [
+                        [
+                          281.56606926,
+                          0.33613583
+                        ],
+                        [
+                          276.35790259,
+                          0.33613583
+                        ]
+                      ],
+                      "actual": [
+                        [
+                          281.56607292,
+                          0.33613542
+                        ],
+                        [
+                          276.35790625,
+                          0.33613542
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "source": {
+                  "file": "tika-gpsoverlay.dgn",
+                  "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
+                  "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/gpsoverlay.dgn",
+                  "sha256": "04cabcac6482d2de2fd51bef7c56a9e69266d90c09f53c3133dddac473878f85",
+                  "bytes": 145920,
+                  "source_counts": {
+                    "9": 2,
+                    "8": 1,
+                    "10": 1,
+                    "5": 8,
+                    "66": 11,
+                    "3": 687,
+                    "17": 449,
+                    "7": 1,
+                    "2": 228,
+                    "4": 234,
+                    "6": 229
+                  },
+                  "complex_component_counts": {
+                    "17": 2,
+                    "3": 684,
+                    "4": 228
+                  },
+                  "raw_sequential_count": 1851,
+                  "dimension_candidate": 2,
+                  "end_marker": "ffff",
+                  "source_end_offset": 145524,
+                  "source_scope": {
+                    "dimension_candidate": 2,
+                    "source_end_offset": 145524,
+                    "source_trailing_bytes": 396,
+                    "marker": "ffff",
+                    "source_type_counts": {
+                      "9": 2,
+                      "8": 1,
+                      "10": 1,
+                      "5": 8,
+                      "66": 11,
+                      "3": 687,
+                      "17": 449,
+                      "7": 1,
+                      "2": 228,
+                      "4": 234,
+                      "6": 229
+                    },
+                    "source_holds": {},
+                    "gdal_oracle_sha256": "9e1bc69a42f7575d004d13717666ffea5e5c91638fed2fe66fd521ac6115fa2c",
+                    "gdal_scope": "Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here."
+                  },
+                  "oracle": {
+                    "raw_records": {
+                      "count": 1851,
+                      "sha256": "76e08076832755f7783ced4866de25847d588444555b65a48ddac0cee8810d68"
+                    },
+                    "authored_vertex_payloads": {
+                      "count": 1150,
+                      "sha256": "d502c65cd319397062da15c32bba03e55bc82bda4afda83f55b7737820e74896"
+                    },
+                    "gdal_line_coordinates": {
+                      "count": 687,
+                      "sha256": "a00099b9a603beba20614cbd033bfb37178da32dfc8a5cd42418bc494d160a95"
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "tika-gpsoverlay.dgn",
+                  "extension": ".dgn",
+                  "expected_sha256": "04cabcac6482d2de2fd51bef7c56a9e69266d90c09f53c3133dddac473878f85",
+                  "benchmark_accuracy": null,
+                  "extractor": "dgn-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 1852,
+                  "persisted_counts": {
+                    "native_reader_records": 1852
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "native_entity_count": 914,
+                    "units": "ft",
+                    "text_count": 447,
+                    "coordinate_entity_count": 914,
+                    "required_information": "Native entity types, text, units, coordinates; no claim of quantity fidelity.",
+                    "persisted_native_entity_records": 1828,
+                    "all_decoded_entity_count": 1828,
+                    "unknown_native_object_count": 22,
+                    "persisted_native_unknown_records": 22,
+                    "persisted_native_model_records": 0,
+                    "native_v7_raw_inventory_expected": 1851,
+                    "native_v7_raw_inventory_observed": 1851,
+                    "native_v7_unprojected_count": 1,
+                    "complete_raw_record_counts_match": true
+                  },
+                  "holds": {
+                    "dgn_status": "read_only",
+                    "partial": true,
+                    "native_reader_status": "NATIVE_REVIEW_ONLY",
+                    "coverage_holds": [
+                      "Decoded native geometry and properties are review-only; no certified takeoff.",
+                      "22 native objects remain unsupported by the base reader; raw payloads and qualified source observations retained.",
+                      "1 V7 native source records are retained without reader projection; unsupported payload semantics remain held."
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 1.09
+                },
+                "scores": {
+                  "raw_records": {
+                    "expected": 1851,
+                    "observed": 1851,
+                    "correct": 1851,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_vertex_payloads": {
+                    "expected": 1150,
+                    "observed": 1150,
+                    "correct": 1150,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "gdal_line_coordinates": {
+                    "expected": 687,
+                    "observed": 687,
+                    "correct": 687,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "observations": {
+                  "all_stored_raw_byte_spans_exact": [
+                    1851,
+                    1851
+                  ],
+                  "raw_record_types": {
+                    "dgn_native_entity": 1828,
+                    "dgn_native_unknown": 22,
+                    "dgn_v7_unprojected_raw": 1
+                  },
+                  "frame_holds": [],
+                  "vertex_holds": [],
+                  "native_inventory_version": 3,
+                  "source_dim": 2,
+                  "unprojected_raw_types": {
+                    "5": 1
+                  },
+                  "unprojected_raw_count": 1,
+                  "dimension_records_raw_only": 0,
+                  "raw_records_mismatches": [],
+                  "authored_vertex_payloads_mismatches": [],
+                  "gdal_line_coordinates_mismatches": []
+                }
+              }
+            ]
+          },
+          "first_aggregate": {
+            "raw_records": {
+              "correct": 6178,
+              "expected": 6178,
+              "observed": 6178
+            },
+            "authored_vertex_payloads": {
+              "correct": 3984,
+              "expected": 3984,
+              "observed": 3984
+            },
+            "gdal_line_coordinates": {
+              "correct": 2714,
+              "expected": 2776,
+              "observed": 2776
+            }
+          },
+          "supplemental_precision_review": {
+            "scope": "Supplemental source-byte review of existing restored DB after initial frozen integer-only projection mismatch; no data edits or intake rerun. GDAL XY fractional convention checked; Z delta semantics NOT inferred. Preserve first scores.",
+            "reference": "https://github.com/OSGeo/gdal/blob/v3.10.3/ogr/ogrsf_frmts/dgn/dgnread.cpp",
+            "reference_sha256": "82450e4a78403cb29b6f0b16c52542c1dccb537ee6ac499d865a89282835dae6",
+            "results": [
+              {
+                "file": "dgnlib-out.dgn",
+                "literal_linkages_verified": 0,
+                "literal_delta_words_verified": 0,
+                "lines_corrected_convention": {
+                  "expected": 1,
+                  "observed": 1,
+                  "correct": 1,
+                  "precision_pct": 100.0,
+                  "recall_pct": 100.0
+                },
+                "line_ids_with_high_precision_linkage": 0,
+                "holds": [],
+                "mismatch_sample": [],
+                "linkage_observation_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              {
+                "file": "dgnlib-x.dgn",
+                "literal_linkages_verified": 3,
+                "literal_delta_words_verified": 18,
+                "lines_corrected_convention": {
+                  "expected": 1,
+                  "observed": 1,
+                  "correct": 1,
+                  "precision_pct": 100.0,
+                  "recall_pct": 100.0
+                },
+                "line_ids_with_high_precision_linkage": 1,
+                "holds": [],
+                "mismatch_sample": [],
+                "linkage_observation_digest": "55faf034cdaaec6ff2586ce3f3aa5197e93563ac0c161cf2d2115d7fde062dc9"
+              },
+              {
+                "file": "tika-1344469714.dgn",
+                "literal_linkages_verified": 172,
+                "literal_delta_words_verified": 1162,
+                "lines_corrected_convention": {
+                  "expected": 2087,
+                  "observed": 2087,
+                  "correct": 2087,
+                  "precision_pct": 100.0,
+                  "recall_pct": 100.0
+                },
+                "line_ids_with_high_precision_linkage": 61,
+                "holds": [],
+                "mismatch_sample": [],
+                "linkage_observation_digest": "48bed84929b10cd41e6b0c623469d3cbd32bced8d6e4f6037ab830ca1d74f48c"
+              },
+              {
+                "file": "tika-gpsoverlay.dgn",
+                "literal_linkages_verified": 0,
+                "literal_delta_words_verified": 0,
+                "lines_corrected_convention": {
+                  "expected": 687,
+                  "observed": 687,
+                  "correct": 687,
+                  "precision_pct": 100.0,
+                  "recall_pct": 100.0
+                },
+                "line_ids_with_high_precision_linkage": 0,
+                "holds": [],
+                "mismatch_sample": [],
+                "linkage_observation_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              }
+            ]
+          },
+          "source_records": "6178/6178 unchanged source raw records; 3984/3984 authored vertex record payloads/spans, all four source archives and DB restore exact. 462 previously unprojected records now retained (460 type21 B-spline pole records + 2 type5 group/control). 272 native dimension raw records in one drawing are not displayed-dimension certification.",
+          "projection_boundary": "First independent GDAL literal-coordinate comparator used only integer UOR and omitted fractional XY linkage words, 2714/2776, affected 62. Independently verify existing restored source linkage full byte spans and signed original words: 175/175 source high-precision linkages and 1180/1180 literal delta words. Apply documented GDAL XY convention (signed delta /32767), no Z delta interpretation; 2776/2776 reference source line coordinates match on same stored data, no app rebuild, no reintake or change to frozen first scores. Source extraction was complete in scoped category; future precise coordinate use must include authored linkages, not integer-only geometry. No geometric meaning or quantity certification.",
+          "holds": [
+            "DGN V7 corrected inventory confirmed on nested B-spline poles and basic 2D/3D authored vertices; fresh independent weight/knot subtype and broader native unusual objects still held. Actual current DGN native glyph mapping and displayed dimension semantics remain held; V8 EV304 scoped raw/text independent positive preserved. No ignored absence or invented geometry.",
+            "V7 GDAL smalltest previously consumed, not reused. Cybertal published archive 503; distinct new original sample files used. Unverified original project provenance explicitly disclosed; do not treat samples as production-project comprehensive coverage."
+          ],
+          "qualification_script": "\"\"\"Independent V7 post-fix holdout, no source inference or tuning.\"\"\"\nimport json,pathlib,hashlib,sqlite3,struct,collections,sys\nfrom tools.run_successor_operation import one\nfrom tools.benchmark_new_native_corpus import score,digest,serial_map\nroot=pathlib.Path('/tmp/ev305')\nSELECT=['dgnlib-out.dgn','dgnlib-x.dgn','tika-1344469714.dgn','tika-gpsoverlay.dgn']\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\ndef hb(b):return hashlib.sha256(b).hexdigest()\ndef oracle(p):\n raw=p.read_bytes();dim=3 if raw[0]&0xc0 else 2;rows={};vertices={};offset=idx=0;holds=collections.Counter()\n expect=collections.Counter()\n while offset+4<=len(raw) and raw[offset:offset+2]!=b'\\xff\\xff':\n  a,b,w=struct.unpack_from('<BBH',raw,offset);n=(w+2)*2;q=raw[offset:offset+n]\n  if len(q)!=n:holds['declared_record_truncation']+=1;break\n  typ=b&127\n  rows[idx]=[offset,n,a&63,typ,bool(a&128),bool(a&64),bool(b&128),w,hb(q)];expect[str(typ)]+=1\n  if typ in (3,4,6,11,21):\n   ct,start=(2,36) if typ==3 else (int.from_bytes(q[36:38],'little'),38)\n   end=start+ct*4*dim\n   if not 0<ct<=10000 or end>len(q):holds['vertex_count_or_frame_invalid']+=1\n   else:\n    points=[]\n    for j in range(ct):\n     pt=[]\n     for k in range(dim):\n      t=q[start+(j*dim+k)*4:start+(j*dim+k)*4+4]\n      pt.append(int.from_bytes(bytes([t[1],t[0],t[3],t[2]]),'big',signed=True))\n     points.append(pt)\n    vertices[idx]=[points,[start,end],q[start:end].hex()]\n  offset+=n;idx+=1\n gj=root/'gdal'/(p.name+'.json')\n g=json.loads(gj.read_text(encoding='utf-8',errors='replace'))\n expected_lines={}\n for f in g['features']:\n  if f['properties']['Type']==3 and f['geometry']['type']=='LineString':\n   i=int(f['id']);expected_lines[i]=[[round(v,8) for v in pt] for pt in f['geometry']['coordinates']]\n return {'raw_records':rows,'authored_vertex_payloads':vertices,'gdal_line_coordinates':expected_lines},{'dimension_candidate':dim,'source_end_offset':offset,'source_trailing_bytes':len(raw)-offset,'marker':raw[offset:offset+2].hex(),'source_type_counts':dict(expect),'source_holds':dict(holds),'gdal_oracle_sha256':sha(gj),'gdal_scope':'Native Type3 feature identity and literal 2D/3D coordinates; no derived lengths. Non-UTF8 text not scored here.'}\ndef freeze():\n rows=json.load(open(root/'acquisition.json'));sources=[]\n for x in rows:\n  if x['file'] not in SELECT or 'hold' in x:continue\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'];e,s=oracle(p)\n  sources.append({**x,'source_scope':s,'oracle':{k:{'count':len(v),'sha256':digest(serial_map(v))} for k,v in e.items()}});print('FROZEN',p.name,{k:len(v) for k,v in e.items()},flush=True)\n (root/'manifest.json').write_text(json.dumps({'script_sha256':sha(pathlib.Path(__file__)),'sources':sources,'all_acquisitions':rows},indent=2)+'\\n')\ndef compare(p,e,c):\n raw=p.read_bytes();rec={};payloads={};counts=collections.Counter();span_exact=[];frame_holds=[];vertex_holds=[]\n for kind,j,ds in c.execute('select record_type,raw_json,derivative_sha256 from native_reader_records'):\n  v=json.loads(j);t=v.get('record')\n  if not t:continue\n  assert ds==sha(p);i=t['index'];assert i not in rec;b=bytes.fromhex(t['_raw_view']['data'])\n  rec[i]=[t['offset'],len(b),t['level'],t['element_type'],t['complex_component'],t['reserved'],t['deleted'],t['words_to_follow'],hb(b)]\n  counts[kind]+=1;span_exact.append(raw[t['offset']:t['offset']+len(b)]==b)\n  if (t['words_to_follow']+2)*2!=len(b):frame_holds.append({'index':i,'offset':t['offset'],'declared_bytes':(t['words_to_follow']+2)*2,'stored_bytes':len(b)})\n  if 'v7_source_vertex_observation' in v:\n   k=v['v7_source_vertex_observation']\n   if k['status']=='SOURCE_V7_VERTICES_REVIEW_ONLY':\n    payloads[i]=[k['vertices_uor'],k['source_byte_span'],k['source_geometry_hex']]; assert k['can_govern_measurement'] is False\n   else:vertex_holds.append({'index':i,'reason':k.get('reason')})\n settings=json.loads(c.execute(\"select raw_json from native_reader_records where record_type='dgn_native_design_settings'\").fetchone()[0])\n a={}\n for i,pts in e['gdal_line_coordinates'].items():\n  if i not in payloads:continue\n  d=len(pts[0]);a[i]=[[round((v-settings['global_origin_uor'][axis])*settings['scale'],8) for axis,v in enumerate(pt[:d])] for pt in payloads[i][0]]\n meta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])['native_ezdgn']\n s={'raw_records':score(e['raw_records'],rec),'authored_vertex_payloads':score(e['authored_vertex_payloads'],payloads),'gdal_line_coordinates':score(e['gdal_line_coordinates'],a)}\n details={'all_stored_raw_byte_spans_exact':[sum(span_exact),len(span_exact)],'raw_record_types':dict(counts),'frame_holds':frame_holds,'vertex_holds':vertex_holds,'native_inventory_version':meta['native_inventory_version'],'source_dim':settings['dimension'],'unprojected_raw_types':meta.get('v7_unprojected_raw_type_counts',{}),'unprojected_raw_count':meta.get('v7_unprojected_raw_record_count'),'dimension_records_raw_only':sum(v[3]==33 for v in rec.values())}\n for n,k in [('raw_records',rec),('authored_vertex_payloads',payloads),('gdal_line_coordinates',a)]:\n  details[n+'_mismatches']=[{'id':i,'expected':v,'actual':k.get(i)} for i,v in e[n].items() if k.get(i)!=v][:5]\n return s,details\ndef run():\n f=json.load(open(root/'manifest.json'));assert f['script_sha256']==sha(pathlib.Path(__file__));w=root/'work';w.mkdir();res=[]\n for x in f['sources']:\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'];e,scope=oracle(p);assert {k:{'count':len(v),'sha256':digest(serial_map(v))} for k,v in e.items()}==x['oracle']\n  op=one(x,root/'corpus',w,'pdfium');s={};m={}\n  if op.get('independent_restore_exact'):\n   pr=next(q for q in w.glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n   with sqlite3.connect(next(pr.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n    assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n    rel=c.execute('select archive_relpath from file_versions').fetchone()[0];assert sha(pr/'.serapeum'/rel)==x['sha256'];s,m=compare(p,e,c)\n  res.append({'source':x,'operation':op,'scores':s,'observations':m})\n  (root/'result.json').write_text(json.dumps({'manifest_sha256':sha(root/'manifest.json'),'results':res},indent=2)+'\\n');print('RESULT',p.name,op['operation'],{k:(v['correct'],v['expected'],v['observed']) for k,v in s.items()},'unprojected',m.get('unprojected_raw_count'),flush=True)\nif __name__=='__main__':freeze() if sys.argv[1]=='freeze' else run()\n",
+          "qualification_script_sha256": "10b15f279077164c6b51492cd2cbade8b527bbd41efdef597dad491b6b8a62b9",
+          "precision_review_script": "\"\"\"Supplemental source-linkage comparison on existing restored DB, not new holdout.\"\"\"\nimport pathlib,json,sqlite3,struct,hashlib,collections\nroot=pathlib.Path('/tmp/ev305');r=json.load(open(root/'result.json'));out=[]\nfor row in r['results']:\n x=row['source'];raw=(root/'corpus'/x['file']).read_bytes();p=next(q for q in (root/'work').glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n fr=json.loads((root/'gdal'/(x['file']+'.json')).read_text(encoding='utf-8',errors='replace'))\n e={int(f['id']):[[round(q,8) for q in pt] for pt in f['geometry']['coordinates']] for f in fr['features'] if f['properties']['Type']==3 and f['geometry']['type']=='LineString'}\n actual={};links=[];holds=[];byid={}\n with sqlite3.connect(next(p.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n  settings=json.loads(c.execute(\"select raw_json from native_reader_records where record_type='dgn_native_design_settings'\").fetchone()[0])\n  for j, in c.execute('select raw_json from native_reader_records'):\n   v=json.loads(j);t=v.get('record')\n   if not t:continue\n   i=t['index'];b=raw[t['offset']:t['offset']+len(bytes.fromhex(t['_raw_view']['data']))];assert bytes.fromhex(t['_raw_view']['data'])==b\n   hp=[]\n   for l in v.get('linkages',[]):\n    if l.get('kind')!='HIGH_PRECISION':continue\n    q=bytes.fromhex(l['_raw_view']['data'])\n    # Source linkage offset is within original V7 record. Validate full bytes,\n    # identifier and signed words; no Z convention asserted.\n    off=l['offset'];assert b[off:off+len(q)]==q\n    if not l['is_complete'] or len(q)<8 or q[2:4]!=b'\\xa9\\x51':holds.append([i,'source_frame']);continue\n    count=int.from_bytes(q[4:6],'little')\n    if count%2 or 8+count*2>len(q):holds.append([i,'declared_delta_words']);continue\n    words=list(struct.unpack_from('<'+'h'*count,q,8));obs=[v for pair in l['deltas'] for v in pair]\n    assert l['delta_words']==count and words==obs\n    links.append({'source_index':i,'source_byte_span':[off,off+len(q)],'delta_word_count':count,'literal_words_sha256':hashlib.sha256(q[8:8+count*2]).hexdigest()})\n    hp.append(words)\n   if i not in e:continue\n   ob=v.get('v7_source_vertex_observation',{})\n   if ob.get('status')!='SOURCE_V7_VERTICES_REVIEW_ONLY':continue\n   coords=[list(pt) for pt in ob['vertices_uor']]\n   if hp:\n    if len(hp)!=1 or len(hp[0])<4:holds.append([i,'ambiguous_or_short_xy_delta']);continue\n    # Per GDAL v3.10.3 dgnread.cpp, apply four signed delta words to\n    # XY of two endpoints, divisor 32767. No Z delta inferred.\n    for n in range(2):\n     for axis in range(2):coords[n][axis]+=hp[0][2*n+axis]/32767.0\n   d=len(e[i][0]);actual[i]=[[round((v-settings['global_origin_uor'][axis])*settings['scale'],8) for axis,v in enumerate(pt[:d])] for pt in coords]\n   byid[i]=bool(hp)\n matches=sum(actual.get(i)==v for i,v in e.items())\n out.append({'file':x['file'],'literal_linkages_verified':len(links),'literal_delta_words_verified':sum(z['delta_word_count'] for z in links),'lines_corrected_convention':{'expected':len(e),'observed':len(actual),'correct':matches,'precision_pct':100*matches/len(actual) if actual else None,'recall_pct':100*matches/len(e) if e else None},'line_ids_with_high_precision_linkage':sum(byid.values()),'holds':holds,'mismatch_sample':[{'id':i,'expected':v,'actual':actual.get(i)} for i,v in e.items() if actual.get(i)!=v][:5],'linkage_observation_digest':hashlib.sha256(json.dumps(links,sort_keys=True).encode()).hexdigest()})\n print(x['file'],len(links),sum(z['delta_word_count'] for z in links),matches,len(e),holds,flush=True)\n(root/'precision_review.json').write_text(json.dumps({'scope':'Supplemental source-byte review of existing restored DB after initial frozen integer-only projection mismatch; no data edits or intake rerun. GDAL XY fractional convention checked; Z delta semantics NOT inferred. Preserve first scores.','reference':'https://github.com/OSGeo/gdal/blob/v3.10.3/ogr/ogrsf_frmts/dgn/dgnread.cpp','reference_sha256':hashlib.sha256((root/'gdal_dgnread.cpp').read_bytes()).hexdigest(),'results':out},indent=2)+'\\n')\n",
+          "precision_review_sha256": "2b45cce6bb044ca5aa8aa544501d21a735ac9ee35ae3ba7b59c13bf5832afffa",
+          "result_sha256": "7fd8bf7527bb9a05061f1f2c884172f48dee6245909831a9df97aa8efea407ad"
         }
       }
     }
