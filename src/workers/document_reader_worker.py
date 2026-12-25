@@ -16,6 +16,7 @@ import stat
 import sys
 
 ROUTES={
+    "pdf":{".pdf"},
     "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
     "pptx":{".pptx"}, "dxf":{".dxf"}, "dgn":{".dgn"}, "p6":{".xer"},
@@ -26,7 +27,7 @@ MAX_REQUEST=16*1024
 MAX_META=8*1024*1024
 MAX_LINE=32*1024*1024
 MAX_RECORD_BYTES=128*1024*1024
-MAX_SPOOL_RECORD_BYTES=384*1024*1024
+MAX_SPOOL_RECORD_BYTES=512*1024*1024
 MAX_RECORDS=250_000
 CONTEXT_KEYS={"doc_id","file_version_id","source_sha256","run_id"}
 SCHEMA="serapeum-document-reader-v1"
@@ -70,7 +71,7 @@ def require_plain_directory(path):
 def request_from_disk(work):
     path=work/"request.json";require_plain_file(path,MAX_REQUEST)
     req=strict_json(path.read_bytes())
-    if set(req)!={"schema","nonce","route","source_name","context","include_appenders","ocr_languages"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
+    if set(req)!={"schema","nonce","route","source_name","context","include_appenders","ocr_languages","pdf_backend"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
         raise ValueError("Invalid document reader request")
     name=req["source_name"];route=req["route"];ctx=req["context"]
     if (route not in ROUTES or not isinstance(name,str) or name in ("",".","..") or
@@ -80,10 +81,13 @@ def request_from_disk(work):
         raise ValueError("Invalid bounded reader context")
     if not re.fullmatch(r"[0-9a-f]{64}",ctx["source_sha256"]) or type(req["include_appenders"]) is not bool:
         raise ValueError("Missing exact reader source identity")
-    if route=="image":
+    if route in {"image","pdf"}:
         if not isinstance(req["ocr_languages"],str) or len(req["ocr_languages"])>128 or not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*",req["ocr_languages"]):
             raise ValueError("Invalid worker OCR language selection")
     elif req["ocr_languages"] is not None:raise ValueError("Unexpected OCR language selection")
+    if route=="pdf":
+        if req["pdf_backend"] not in ("pdfium","pymupdf"):raise ValueError("Invalid PDF backend")
+    elif req["pdf_backend"] is not None:raise ValueError("Unexpected PDF backend")
     require_plain_directory(work/"input")
     inp=work/"input"/name
     require_plain_file(inp,512*1024*1024)
@@ -104,6 +108,31 @@ def allowed_record(route,record,context):
     if route=="p6":return typ in {"p6_raw_row","p6_project","p6_wbs","p6_activity","p6_relation"}
     if route=="excel" and typ=="register_row":
         return isinstance(data.get("sheet_name"),str) and type(data.get("row_index")) is int and isinstance(data.get("content"),dict)
+    if route=="pdf":
+        if typ=="pdf_page":
+            meta=strict_json(data["metadata"]) if isinstance(data.get("metadata"),str) else data.get("metadata")
+            return (type(data.get("page_no")) is int and data["page_no"]>0 and isinstance(data.get("text_content"),str)
+                    and isinstance(meta,dict) and meta.get("pdf_page_backend") in ("pdfium","pymupdf"))
+        if typ=="doc_blocks":
+            blocks=data.get("blocks")
+            return data.get("doc_id")==context["doc_id"] and isinstance(blocks,list) and all(
+                isinstance(b,dict) and type(b.get("page_index")) is int and b["page_index"]>=0 and isinstance(b.get("text"),str)
+                and isinstance(b.get("block_id"),str) and b["block_id"].startswith(context["doc_id"]+"_") for b in blocks)
+        if typ=="doc_classification":
+            return isinstance(data.get("doc_type"),str) and isinstance(data.get("keywords_found"),list)
+        if typ!="native_reader_record" or data.get("run_id")!=context["run_id"] or type(data.get("ordinal")) is not int or data["ordinal"]<0:return False
+        kind=data.get("record_type");raw=data.get("raw");digest=data.get("derivative_sha256")
+        if not isinstance(digest,str) or not re.fullmatch(r"[0-9a-f]{64}",digest):return False
+        kinds={"pdf_raw_vector_chunk":"pdf-vector","pdf_raw_text_chunk":"pdf-text","pdf_authored_text_operand_chunk":"pdf-authored-text"}
+        if kind in kinds:
+            return (isinstance(raw,dict) and raw.get("source_sha256")==context["source_sha256"]
+                    and type(raw.get("page_no")) is int and raw["page_no"]>0 and type(raw.get("chunk")) is int and raw["chunk"]>=0
+                    and isinstance(raw.get("records"),list) and data.get("native_or_derivative_id")==f"{kinds[kind]}:{raw['page_no']}:{raw['chunk']}"
+                    and digest==hashlib.sha256(json.dumps(raw,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest())
+        if kind in ("pdf_3d_model_node","pdf_3d_tessellation") and isinstance(raw,str):
+            raw=strict_json(raw)
+            return isinstance(raw,dict) and raw.get("source_sha256")==context["source_sha256"] and isinstance(raw.get("data"),dict)
+        return False
     if route=="image":
         meta=data.get("metadata",{})
         return (typ=="pdf_page" and type(data.get("page_no")) is int and data["page_no"]>0
@@ -131,7 +160,10 @@ def allowed_record(route,record,context):
 def read_source(route,path,context,include_appenders):
     # Static imports are intentional: the packaged worker shares only
     # existing code and cannot dynamically select document-named modules.
-    if route=="image":
+    if route=="pdf":
+        from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
+        instance=UniversalPdfExtractor(page_backend=context["pdf_backend"])
+    elif route=="image":
         from src.engine.extractors.image_extractor import ImageExtractor
         instance=ImageExtractor()
     elif route=="word":
@@ -180,7 +212,7 @@ def read_source(route,path,context,include_appenders):
     return result
 
 
-def _source_process_limits():
+def _source_process_limits(route=None):
     # Real POSIX process resource limits for development runs; not an OS
     # file/network sandbox. Windows frozen worker is limited by the job.
     if os.name!="nt":
@@ -188,7 +220,8 @@ def _source_process_limits():
         resource.setrlimit(resource.RLIMIT_AS,(2*1024**3,2*1024**3))
         resource.setrlimit(resource.RLIMIT_FSIZE,(MAX_SPOOL_RECORD_BYTES,MAX_SPOOL_RECORD_BYTES))
         resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-        resource.setrlimit(resource.RLIMIT_CPU,(180,185))
+        cpu=600 if route=="pdf" else 180
+        resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu+5))
     # Defense-in-depth for Python networking. OS-level zero-network is
     # provided only by the AppContainer in the packaged Windows path.
     import socket
@@ -201,18 +234,21 @@ def _source_process_limits():
 def worker_main(work):
     work=Path(work).resolve()
     if work!=Path.cwd().resolve() or work.name!="work":return 2
-    _source_process_limits()
     req,inp=request_from_disk(work)
+    _source_process_limits(req["route"])
     context=req["context"]
-    if req["route"]=="image":
+    if req["route"] in ("image","pdf"):
         from src.engine.extractors import local_ocr
         local_ocr._worker_languages.set(local_ocr.validate_languages(req["ocr_languages"]))
     # Never load application user config or attach a project database.
     spool=None
-    if req["route"]=="dgn":
+    if req["route"] in ("dgn","pdf"):
         from src.engine.extractors.pdf_record_spool import PdfRecordSpool
         spool=PdfRecordSpool(work)
-        reader_context={**context,"dgn_record_spool":spool}
+        reader_context={**context,req["route"]+"_record_spool":spool}
+        if req["route"]=="pdf":
+            cas=work/"derivatives";cas.mkdir()
+            reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"])
     else:reader_context=context
     try:
         result=read_source(req["route"],inp,reader_context,req["include_appenders"])

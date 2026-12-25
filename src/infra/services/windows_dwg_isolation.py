@@ -146,7 +146,7 @@ def run_document(executable,internal,work,timeout_seconds=180,*,ocr=False):
         raise ValueError("Document reader requires a disposable request workspace")
     if any((work/name).exists() for name in ("manifest.json","records.ndjson")):
         raise ValueError("Document reader output must be absent")
-    shared,runtime,exe=staged_runtime(executable,internal,ocr=True) if ocr else staged_runtime(executable,internal)
+    shared,runtime,exe=staged_runtime(executable,internal,ocr=ocr) if ocr else staged_runtime(executable,internal)
     # Shared runtime cache holds only pristine manifest members. Each source
     # receives a disposable lowbox profile and private writable directory.
     _launch(root,work,runtime,exe,["--document-reader-worker",str(work)],timeout_seconds,2048,shared_runtime_root=shared,**({"active_process_limit":2} if ocr else {}))

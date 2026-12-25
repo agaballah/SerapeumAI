@@ -144,3 +144,50 @@ def test_windows_image_worker_only_allows_one_bounded_ocr_child(tmp_path,monkeyp
     win.run_document(exe,runtime/"_internal",work,ocr=True)
     assert staged==[{"ocr":True}]
     assert calls[0][1]["active_process_limit"]==2 and calls[0][0][-1]==2048
+
+@pytest.mark.parametrize("variant",["foreign_source","wrong_archive_path","changed_derivative_bytes","missing_archive","bad_page"])
+def test_pdf_worker_rejects_untrusted_derivative_before_parent_archive(tmp_path,monkeypatch,variant):
+    from src.tests.test_pdf_embedded_3d import make_pdf
+    from src.infra.services import document_reader_process as proc
+    p=tmp_path/"model.pdf";make_pdf(p);parent=tmp_path/"private";parent.mkdir()
+    original=p.read_bytes();launch=proc._launch_source
+    def tamper(work,timeout):
+        launch(work,timeout)
+        manifest_path=work/"manifest.json";m=json.loads(manifest_path.read_bytes());r=m["metadata"]["pdf_embedded_3d_receipts"][0]
+        assert r["status"]=="RAW_STREAM_ARCHIVED"
+        archive=work/"derivatives"/r["stream_archive_relpath"]
+        if variant=="foreign_source":r["source_sha256"]="0"*64
+        elif variant=="wrong_archive_path":r["stream_archive_relpath"]="../../outside"
+        elif variant=="changed_derivative_bytes":archive.write_bytes(b"PRC tampered")
+        elif variant=="missing_archive":archive.unlink()
+        elif variant=="bad_page":r["page"]=999
+        manifest_path.write_bytes(encode(m))
+    monkeypatch.setattr(proc,"_launch_source",tamper)
+    with pytest.raises((ValueError,OSError)):execute_reader("pdf",p,{**ctx(p),"db_root":parent})
+    assert p.read_bytes()==original and not (parent/"originals").exists()
+
+def test_actual_pdf_source_worker_preserves_selected_backend_layers_and_raw_archive(tmp_path,monkeypatch):
+    from src.tests.test_pdf_embedded_3d import make_pdf
+    from src.infra.persistence.original_archive import resolve_archive
+    p=tmp_path/"actual-model.pdf";make_pdf(p);parent=tmp_path/"archive";parent.mkdir()
+    monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
+    result=execute_reader("pdf",p,{**ctx(p),"db_root":parent})
+    assert result.success and result.metadata["document_reader_process_boundary"]=="DEVELOPMENT_PROCESS_ONLY"
+    assert result.metadata["pdf_page_backend"]=="pdfium" and result.metadata["partial"]
+    receipt=result.metadata["pdf_embedded_3d_receipts"][0]
+    assert receipt["source_sha256"]==ctx(p)["source_sha256"] and receipt["status"]=="RAW_STREAM_ARCHIVED"
+    assert resolve_archive(parent,receipt["stream_sha256"],receipt["stream_archive_relpath"]).read_bytes()==b"PRC synthetic stream, test-only"
+    assert not any(r["type"]=="native_reader_record" and r["data"]["record_type"].startswith("pdf_3d_") for r in result.records)
+
+def test_scanned_pdf_worker_keeps_required_language_hold(tmp_path,monkeypatch):
+    from PIL import Image,ImageDraw
+    from src.engine.extractors import local_ocr
+    p=tmp_path/"scan.pdf";im=Image.new("RGB",(500,200),"white");ImageDraw.Draw(im).text((30,30),"SHEET 01  900 mm",fill="black");im.save(p,"PDF")
+    monkeypatch.setattr(local_ocr,"requested_languages",lambda:"serapeum_missing_language")
+    monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
+    result=execute_reader("pdf",p,ctx(p))
+    assert result.success and result.metadata["partial"] and result.metadata["ocr_holds"]
+    page=next(r["data"] for r in result.records if r["type"]=="pdf_page")
+    meta=json.loads(page["metadata"])
+    assert meta["ocr_languages"]=="serapeum_missing_language" and meta["evidence_quality"]=="OCR_REQUIRED"
+    assert not page["text_content"]

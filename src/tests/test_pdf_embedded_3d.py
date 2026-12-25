@@ -36,7 +36,30 @@ def test_decoded_records_are_separate_from_certified_facts(tmp_path):
         target.write_text(json.dumps({"model_tree":{"name":"Assembly","children":[{"name":"Door"}]},
                 "tessellations":[{"vertices":[{"position":[0,0,0]},{"position":[1,0,0]},{"position":[0,1,0]}],
                                   "primitives":[{"type":"triangles","indices":[0,1,2]}]}]}))
-    with patch("src.engine.extractors.pdf_embedded_3d.helper_for",return_value=Path("test-helper")),patch("src.engine.extractors.pdf_embedded_3d._run",side_effect=mock_cli):
+    # The decoder is intentionally a fixture, not a real native executable.
+    # Simulate only the child launch, keeping private worker CAS, actual
+    # extractor, serialized receipt and real parent verification/persistence.
+    def fixture_launch(work,timeout):
+        import hashlib
+        from src.workers.document_reader_worker import request_from_disk,read_source,encode,SCHEMA,allowed_record
+        from src.engine.extractors.pdf_record_spool import PdfRecordSpool
+        from src.engine.extractors import local_ocr
+        req,source=request_from_disk(work);ctx=req["context"]
+        cas=work/"derivatives";cas.mkdir()
+        spool=PdfRecordSpool(work)
+        token=local_ocr._worker_languages.set(req["ocr_languages"])
+        try:
+            result=read_source("pdf",source,{**ctx,"pdf_backend":req["pdf_backend"],"db_root":cas,"pdf_record_spool":spool},True)
+            records=list(result.records)
+            assert all(allowed_record("pdf",r,ctx) for r in records)
+            raw=b"".join(encode(r)+b"\n" for r in records)
+            (work/"records.ndjson").write_bytes(raw)
+            manifest={"schema":SCHEMA,"nonce":req["nonce"],"route":"pdf","source_sha256":ctx["source_sha256"],
+              "success":result.success,"metadata":result.metadata,"diagnostics":result.diagnostics,
+              "record_count":len(records),"record_bytes":len(raw),"record_sha256":hashlib.sha256(raw).hexdigest()}
+            (work/"manifest.json").write_bytes(encode(manifest))
+        finally:spool.close();local_ocr._worker_languages.reset(token)
+    with patch("src.engine.extractors.pdf_embedded_3d.helper_for",return_value=Path("test-helper")),patch("src.engine.extractors.pdf_embedded_3d._run",side_effect=mock_cli),patch("src.infra.services.document_reader_process._launch_source",side_effect=fixture_launch):
         db=run_ingest(tmp_path,[p],deferred_count=1)
     try:
         row=db.execute("SELECT status,diagnostics_json FROM extraction_runs").fetchone()

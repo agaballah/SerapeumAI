@@ -174,6 +174,10 @@ def staged_runtime(app_exe,internal,*,ocr=False):
             atexit.register(td.cleanup)
         if _cache[1]!=app_exe:raise ValueError("Reader runtime cannot switch installed executable")
         if ocr and not _ocr_staged:
-            _stage_ocr(app_exe.parent,_cache[3])
-            _ocr_staged=True
+            # Vector PDFs remain readable when OCR is not installed; the
+            # unchanged reader explicitly holds scanned content. Tampered
+            # present assets are never staged or executed.
+            if ocr!="optional" or (app_exe.parent/"optional_tools"/"tesseract").exists():
+                _stage_ocr(app_exe.parent,_cache[3])
+                _ocr_staged=True
         return _cache[2:]

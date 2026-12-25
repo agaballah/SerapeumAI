@@ -20,6 +20,7 @@ from src.workers.document_reader_worker import (
 )
 
 TIMEOUT_SECONDS=180
+PDF_TIMEOUT_SECONDS=900
 
 
 def should_use_worker(route,path):
@@ -48,7 +49,7 @@ def _launch_source(work,timeout):
                 "SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET","SERAPEUM_RAPID_OCR_SOURCE_FONTS",
                 "SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS","SERAPEUM_RAPID_OCR_SOURCE_STACKED_FRACTIONS",
                 "SERAPEUM_NUMERIC_GLYPH_SOURCE_FONTS"):
-        if route=="image" and os.environ.get(key) and len(os.environ[key])<=8192:env[key]=os.environ[key]
+        if route in ("image","pdf") and os.environ.get(key) and len(os.environ[key])<=8192:env[key]=os.environ[key]
     opts={"cwd":str(work),"env":env,"stdin":subprocess.DEVNULL,"stdout":subprocess.DEVNULL,
           "stderr":subprocess.DEVNULL,"close_fds":True}
     if os.name=="nt":opts["creationflags"]=getattr(subprocess,"CREATE_NO_WINDOW",0)
@@ -75,7 +76,7 @@ def _load_receipt(work,req,record_spool=None):
     require_plain_file(manifest_path,MAX_META)
     m=strict_json(manifest_path.read_bytes())
     ctx=req["context"]
-    limit=MAX_SPOOL_RECORD_BYTES if req["route"]=="dgn" else MAX_RECORD_BYTES
+    limit=MAX_SPOOL_RECORD_BYTES if req["route"] in ("dgn","pdf") else MAX_RECORD_BYTES
     if (not isinstance(m,dict) or set(m)!={"schema","nonce","route","source_sha256","success","metadata","diagnostics","record_count","record_bytes","record_sha256"}
             or m["schema"]!=SCHEMA or m["nonce"]!=req["nonce"] or m["route"]!=req["route"] or m["source_sha256"]!=ctx["source_sha256"]
             or type(m["success"]) is not bool or not isinstance(m["metadata"],dict)
@@ -102,11 +103,112 @@ def _load_receipt(work,req,record_spool=None):
     return ExtractionResult(records=records,metadata=m["metadata"],diagnostics=m["diagnostics"],success=m["success"])
 
 
-def execute_reader(route,source,context,*,include_appenders=True,timeout=TIMEOUT_SECONDS,record_spool=None):
+def _validate_pdf_and_publish_derivatives(work,req,result,db_root):
+    """Only source-bound, validated receipts may leave the private worker CAS.
+    No arbitrary child-supplied paths, new original documents or facts.
+    """
+    from src.infra.persistence.original_archive import relative_path,capture_original
+    meta=result.metadata;ctx=req["context"];source_sha=ctx["source_sha256"]
+    n=meta.get("pdf_page_count")
+    if type(n) is not int or not 0<=n<=4096 or meta.get("page_count")!=n or meta.get("ocr_languages")!=req["ocr_languages"] or meta.get("pdf_page_backend")!=req["pdf_backend"]:
+        raise ValueError("PDF worker page/backend/language receipt mismatch")
+    receipts=meta.get("pdf_embedded_3d_receipts")
+    if not isinstance(receipts,list):raise ValueError("Invalid PDF embedded 3D receipts")
+    by_location={};artifacts={};raw_total=decoded_total=0;archived_count=0
+    def check_artifact(r,prefix,limit):
+        sha=r.get(prefix+"_sha256");rel=r.get(prefix+"_archive_relpath");size=r.get(prefix+"_bytes")
+        if rel is None:return None
+        if not isinstance(sha,str) or rel!=relative_path(sha) or type(size) is not int or not 0<size<=limit:
+            raise ValueError("PDF derivative receipt path/size mismatch")
+        path=work/"derivatives";require_plain_directory(path)
+        parts=rel.split("/")
+        for part in parts[:-1]:
+            path=path/part;require_plain_directory(path)
+        path=path/parts[-1]
+        if require_plain_file(path,limit)!=size or sha256_file(path)!=sha:
+            raise ValueError("PDF derivative source identity mismatch")
+        if prefix=="stream":
+            with path.open("rb") as f:
+                if f.read(3)!=r["stream_subtype"][1:].encode("ascii"):raise ValueError("PDF derivative stream signature mismatch")
+        artifacts[sha]=(path,rel,size)
+        return sha
+    for r in receipts:
+        if not isinstance(r,dict):raise ValueError("Invalid PDF 3D evidence receipt")
+        page,index=r.get("page"),r.get("annotation_index")
+        if type(page) is not int or not 1<=page<=n or type(index) is not int or index<0 or (page,index) in by_location:
+            raise ValueError("PDF derivative location invalid")
+        by_location[(page,index)]=r
+        if r.get("source_sha256") not in (None,source_sha):raise ValueError("Foreign PDF derivative source")
+        if r.get("stream_archive_relpath") is not None:
+            if r.get("source_sha256")!=source_sha or r.get("stream_subtype") not in ("/PRC","/U3D"):
+                raise ValueError("PDF derivative source/subtype invalid")
+            check_artifact(r,"stream",32*1024**2);raw_total+=r["stream_bytes"];archived_count+=1
+        if r.get("decoded_archive_relpath") is not None:
+            if r.get("stream_archive_relpath") is None or r.get("stream_subtype")!="/PRC":raise ValueError("Unbound decoded PDF derivative")
+            check_artifact(r,"decoded",192*1024**2);decoded_total+=r["decoded_bytes"]
+        if r.get("status")=="DECODED_REVIEW_ONLY" and not r.get("decoded_archive_relpath"):raise ValueError("Missing decoded PDF derivative")
+    if archived_count>4 or raw_total>128*1024**2 or decoded_total>192*1024**2:raise ValueError("PDF derivative aggregate budget exceeded")
+    # Ordered native occurrences, exact page/block/source binding. Counts are
+    # checked separately from the original parser's engineering interpretation.
+    pages=0;ordinal=0;classification=blocks_seen=0;three_d={};groups={};page_manifests={}
+    chunk_meta={"pdf_raw_vector_chunk":"pdfium_raw_vector_manifest","pdf_raw_text_chunk":"pdfium_raw_text_manifest",
+                "pdf_authored_text_operand_chunk":"pdf_authored_text_operand_manifest"}
+    for rec in result.records:
+        typ=rec["type"];data=rec["data"]
+        if typ=="pdf_page":
+            pages+=1
+            if data["page_no"]!=pages or pages>n:raise ValueError("PDF page sequence mismatch")
+            pm=strict_json(data["metadata"]) if isinstance(data["metadata"],str) else data["metadata"]
+            if pm.get("pdf_page_backend")!=req["pdf_backend"] or (pm.get("composition") in ("scanned","combined") and pm.get("ocr_languages")!=req["ocr_languages"]):
+                raise ValueError("PDF page backend/language receipt mismatch")
+            for kind,key in chunk_meta.items():
+                if key in pm:
+                    m=pm[key]
+                    if not isinstance(m,dict) or m.get("source_sha256")!=source_sha or m.get("page_no")!=pages or m.get("run_id")!=ctx["run_id"]:
+                        raise ValueError("PDF source chunk manifest identity mismatch")
+                    page_manifests[(kind,pages)]=m
+        elif typ=="native_reader_record":
+            if data["ordinal"]!=ordinal:raise ValueError("PDF native record sequence mismatch")
+            ordinal+=1;kind=data["record_type"];raw=data["raw"]
+            if kind in chunk_meta:
+                key=(kind,raw["page_no"]);hashes=groups.setdefault(key,[])
+                if raw["page_no"]>n or raw["chunk"]!=len(hashes):raise ValueError("PDF source chunk ordering mismatch")
+                hashes.append(data["derivative_sha256"])
+            else:
+                raw=strict_json(raw);key=(raw.get("page"),raw.get("annotation_index"));r=by_location.get(key)
+                if not r or r.get("status")!="DECODED_REVIEW_ONLY" or data["derivative_sha256"]!=r.get("decoded_sha256") or raw.get("stream_sha256")!=r.get("stream_sha256"):
+                    raise ValueError("PDF 3D record refers to unvalidated derivative")
+                counts=three_d.setdefault(key,{"pdf_3d_model_node":0,"pdf_3d_tessellation":0})
+                num=counts[kind];label="node" if kind=="pdf_3d_model_node" else "tessellation"
+                if data.get("native_or_derivative_id")!=f"pdf3d:{key[0]}:{key[1]}:{label}:{num}":raise ValueError("PDF 3D record identity mismatch")
+                counts[kind]+=1
+        elif typ=="doc_classification":classification+=1
+        elif typ=="doc_blocks":
+            blocks_seen+=1
+            if len(data["blocks"])!=meta.get("block_count") or any(b["page_index"]>=n for b in data["blocks"]):raise ValueError("PDF block page/count mismatch")
+    if pages!=n or classification!=1 or blocks_seen!=1:raise ValueError("PDF worker evidence coverage mismatch")
+    from src.engine.extractors.pdfium_vector_evidence import digest
+    for key,m in page_manifests.items():
+        hashes=groups.pop(key,[])
+        if m.get("chunks",0)!=len(hashes) or (hashes and m.get("chunk_set_sha256")!=digest(hashes)):
+            raise ValueError("PDF chunk receipt mismatch")
+    if groups:raise ValueError("PDF chunk records without page manifest")
+    for key,r in by_location.items():
+        if r.get("status")=="DECODED_REVIEW_ONLY":
+            if three_d.get(key)!={"pdf_3d_model_node":r.get("node_count"),"pdf_3d_tessellation":r.get("tessellation_count")}:
+                raise ValueError("PDF decoded record coverage mismatch")
+    if artifacts and db_root is None:raise ValueError("PDF parent archive unavailable")
+    for sha,(path,relative,size) in artifacts.items():
+        actual,rel,actual_size,_=capture_original(path,db_root,expected_sha=sha)
+        if (actual,rel,actual_size)!=(sha,relative,size):raise ValueError("PDF parent archive receipt mismatch")
+
+
+def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None):
     """Copy source into private workdir, run fixed audited worker, validate receipt.
     No unrestricted fallback; only caller persists validated records.
     """
     if not should_use_worker(route,source):raise ValueError("Reader route is not in the worker allowlist")
+    if timeout is None:timeout=PDF_TIMEOUT_SECONDS if route=="pdf" else TIMEOUT_SECONDS
     sha=context["source_sha256"]
     input_sha=sha256_file(source)
     if input_sha!=sha:raise ValueError("Original reader source identity differs")
@@ -120,18 +222,22 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=TIMEOUT
         target=work/"input"/name
         shutil.copyfile(source,target)
         if sha256_file(target)!=sha:raise ValueError("Disposable reader copy identity differs")
-        ocr_languages=None
-        if route=="image":
+        ocr_languages=pdf_backend=None
+        if route in ("image","pdf"):
             from src.engine.extractors.local_ocr import requested_languages,validate_languages
             ocr_languages=validate_languages(requested_languages())
+        if route=="pdf":
+            from src.infra.config.pdf_backend import application_pdf_backend
+            pdf_backend=application_pdf_backend()
+            if pdf_backend not in ("pdfium","pymupdf"):raise ValueError("Invalid PDF backend")
         req={"schema":SCHEMA,"nonce":uuid.uuid4().hex,"route":route,"source_name":name,
-             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders,"ocr_languages":ocr_languages}
+             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders,"ocr_languages":ocr_languages,"pdf_backend":pdf_backend}
         raw=encode(req)
         if len(raw)>MAX_REQUEST:raise ValueError("Document reader request too big")
         (work/"request.json").write_bytes(raw)
         if getattr(sys,"frozen",False):
             from src.infra.services.windows_dwg_isolation import run_document
-            run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout,ocr=route=="image")
+            run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout,ocr=True if route=="image" else "optional" if route=="pdf" else False)
             boundary="WINDOWS_APPCONTAINER"
         else:
             _launch_source(work,timeout)
@@ -141,5 +247,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=TIMEOUT
         require_plain_file(target,512*1024*1024)
         if sha256_file(target)!=sha or sha256_file(source)!=sha:raise ValueError("Document reader source changed")
         result=_load_receipt(work,req,record_spool=record_spool)
+        if route=="pdf" and result.success:
+            _validate_pdf_and_publish_derivatives(work,req,result,context.get("db_root"))
         result.metadata["document_reader_process_boundary"]=boundary
         return result

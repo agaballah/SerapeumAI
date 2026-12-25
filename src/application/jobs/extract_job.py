@@ -206,7 +206,7 @@ class ExtractJob(Job):
                 mounted_worker=isinstance(context.get("manager"),JobManager)
                 if mounted_worker and legacy_ext not in LEGACY_FORMATS and should_use_worker(self.extractor_name,archived_copy):
                     _on_stage("ISOLATED_READING","Reading protected local source")
-                    result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name=="dgn" else None)
+                    result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name in ("pdf","dgn") else None)
                 elif legacy_ext in LEGACY_FORMATS:
                     from src.engine.extractors.base import ExtractionResult
                     if not executable():
