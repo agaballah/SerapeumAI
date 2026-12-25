@@ -800,6 +800,23 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                             raw.append(_trim(json.dumps(checked["characters"][:100],ensure_ascii=False),16000))
                         else:
                             raw.append("HOLD: "+checked.get("reason","Native character source unavailable"))
+                operands=meta.get("pdf_authored_text_operand_manifest")
+                if isinstance(operands,dict):
+                    raw.append(f"Authored PDF text-show operations: {operands.get('text_show_operations',0)}; "
+                               f"{operands.get('status','HOLD')}; original encoded operands, separate from normalized glyphs.")
+                    if page_no is not None:
+                        from src.application.services.pdf_authored_text_review import read_page as read_operands,declared_identity_h_text
+                        checked=read_operands(db,vid,row["page_no"])
+                        if checked["status"] in ("AUTHORED_TEXT_SOURCE_CAPTURED","PARTIAL_SOURCE_HOLD"):
+                            raw.append(f"Verified {len(checked['records'])} authored source observations; first 50 shown.")
+                            raw.append(_trim(json.dumps(checked["records"][:50],ensure_ascii=False),16000))
+                            literal=declared_identity_h_text(checked)
+                            if literal["status"]=="DECLARED_SOURCE_MAP_REVIEW_ONLY":
+                                raw.append(f"Explicit Identity-H source map: {literal['mapped_codes']}/{literal['identity_h_codes']} mapped codes; "
+                                           "original map values only, not display or reading order.")
+                                raw.append(_trim(json.dumps(literal["rows"][:50],ensure_ascii=False),16000))
+                        else:
+                            raw.append("HOLD: "+checked.get("reason","Authored operands unavailable"))
                 viewports=meta.get("pdf_viewport_evidence")
                 if isinstance(viewports,dict):
                     for view in viewports.get("viewports", []):

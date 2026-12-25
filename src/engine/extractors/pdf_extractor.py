@@ -260,6 +260,10 @@ class UniversalPdfExtractor(BaseExtractor):
             raw_text_count=0
             raw_text_budget=64*1024*1024
             native_text_holds=[]
+            authored_text_count=0
+            authored_text_holds=[]
+            from src.engine.extractors.pdf_source_text_operands import MAX_DOCUMENT_BYTES as AUTHORED_TEXT_BUDGET
+            authored_text_budget=AUTHORED_TEXT_BUDGET
             raw_vector_budget = 0
             source_sha = None
             from src.engine.extractors.numeric_glyph_table_review import numeric_source_enabled
@@ -499,6 +503,7 @@ class UniversalPdfExtractor(BaseExtractor):
                     if raw_vector_manifest["status"] == "HOLD":
                         vector_holds.append({"page": i + 1, "reason": raw_vector_manifest["reason"]})
                 raw_text_manifest=None
+                authored_text_manifest=None
                 if self._page_backend=="pdfium":
                     from src.engine.extractors.pdfium_text_evidence import capture_page_text
                     raw_text_manifest,text_records,text_bytes=capture_page_text(
@@ -511,6 +516,19 @@ class UniversalPdfExtractor(BaseExtractor):
                         native_text_holds.append({"page":i+1,"reason":raw_text_manifest["reason"]})
                     elif raw_text_manifest.get("unresolved_native_characters"):
                         native_text_holds.append({"page":i+1,"reason":"Native Unicode/position mapping incomplete; exact observations retained for source review"})
+                    # Preserve authored encoded operands independently of the
+                    # PDFium glyph projection (including repeated paints/RTL
+                    # forms); no automatic semantic or visual normalization.
+                    from src.engine.extractors.pdf_source_text_operands import capture_page_operands
+                    authored_text_manifest,authored_records,authored_bytes=capture_page_operands(
+                        p_pypdf,source_sha,i+1,(context or {}).get("run_id"),raw_vector_ordinal,authored_text_budget)
+                    raw_vector_ordinal+=len(authored_records)
+                    authored_text_count+=len(authored_records)
+                    authored_text_budget-=authored_bytes
+                    records.extend(authored_records)
+                    if authored_text_manifest["status"]!="AUTHORED_TEXT_SOURCE_CAPTURED":
+                        authored_text_holds.append({"page":i+1,"reason":authored_text_manifest.get("reason") or
+                            "; ".join(authored_text_manifest.get("holds",[])) or "Source operand scope incomplete"})
                 viewports = read_viewport_declarations(p_pypdf)
                 written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
                                    if vector and vector.get('status') == 'CAPTURED' else None)
@@ -545,6 +563,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             **({"native_vector_evidence": vector} if vector is not None else {}),
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
                             **({"pdfium_raw_text_manifest":raw_text_manifest} if raw_text_manifest is not None else {}),
+                            **({"pdf_authored_text_operand_manifest":authored_text_manifest} if authored_text_manifest is not None else {}),
                             **({"pdf_outlined_dimension_review": outlined_review} if outlined_review is not None else {}),
                             **({"pdf_drawing_markers": drawing_markers} if drawing_markers is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
@@ -601,9 +620,9 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds or vector_text_holds or native_text_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds or vector_text_holds or native_text_holds or authored_text_holds),
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
-                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in vector_text_holds]+[f"PDF page {h['page']}: native text evidence HOLD ({h['reason']})" for h in native_text_holds],
+                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in vector_text_holds]+[f"PDF page {h['page']}: native text evidence HOLD ({h['reason']})" for h in native_text_holds]+[f"PDF page {h['page']}: authored text operand evidence HOLD ({h['reason']})" for h in authored_text_holds],
                 "pdf_outlined_dimension_holds":outlined_dimension_holds,
                 "pdf_vector_text_review_holds":vector_text_holds,
                 "pdf_native_font_mapping_holds":font_mapping_holds,
@@ -623,6 +642,7 @@ class UniversalPdfExtractor(BaseExtractor):
             if self._page_backend == "pdfium":
                 metadata.update({"pdfium_raw_vector_chunks": raw_vector_count,
                                  "pdfium_raw_text_chunks":raw_text_count,"pdfium_native_text_holds":native_text_holds,
+                                 "pdf_authored_text_operand_chunks":authored_text_count,"pdf_authored_text_operand_holds":authored_text_holds,
                                  "pdfium_raw_vector_holds": vector_holds,
                                  "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY",
                                  "pdfium_raw_vector_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY"})

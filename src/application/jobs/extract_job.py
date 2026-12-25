@@ -462,7 +462,7 @@ class ExtractJob(Job):
         if rtype == "mspdi_record":
             db.execute("INSERT INTO mspdi_records(run_id,file_version_id,ordinal,record_kind,source_uid,source_kind,raw_json) VALUES (?,?,?,?,?,?,?)", (data["run_id"],vid,data["ordinal"],data["record_kind"],data["source_uid"],data["source_kind"],json.dumps(data["raw"],ensure_ascii=False,default=str)))
         elif rtype == "native_reader_record":
-            if data["record_type"] in ("pdf_raw_vector_chunk","pdf_raw_text_chunk"):
+            if data["record_type"] in ("pdf_raw_vector_chunk","pdf_raw_text_chunk","pdf_authored_text_operand_chunk"):
                 from src.engine.extractors.pdfium_vector_evidence import canonical
                 encoded=canonical(data["raw"])
             elif data["record_type"] in ("pdf_3d_model_node","pdf_3d_tessellation"):
