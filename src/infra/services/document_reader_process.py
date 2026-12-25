@@ -41,6 +41,14 @@ def _launch_source(work,timeout):
     cmd=[sys.executable,"-I","-B",str(worker),str(work),*extra]
     env=reader_environment(sys.executable,work)
     env.update({"OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1","MPLCONFIGDIR":str(work)})
+    # Developer-approved, explicit OCR qualification lanes only; never
+    # copy arbitrary environment variables into the worker.
+    route=strict_json((work/"request.json").read_bytes()).get("route")
+    for key in ("TESSDATA_PREFIX","SERAPEUM_RAPID_OCR_SOURCE_ASSETS","SERAPEUM_RAPID_OCR_SOURCE_DEPS",
+                "SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET","SERAPEUM_RAPID_OCR_SOURCE_FONTS",
+                "SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS","SERAPEUM_RAPID_OCR_SOURCE_STACKED_FRACTIONS",
+                "SERAPEUM_NUMERIC_GLYPH_SOURCE_FONTS"):
+        if route=="image" and os.environ.get(key) and len(os.environ[key])<=8192:env[key]=os.environ[key]
     opts={"cwd":str(work),"env":env,"stdin":subprocess.DEVNULL,"stdout":subprocess.DEVNULL,
           "stderr":subprocess.DEVNULL,"close_fds":True}
     if os.name=="nt":opts["creationflags"]=getattr(subprocess,"CREATE_NO_WINDOW",0)
@@ -57,6 +65,9 @@ def _launch_source(work,timeout):
         raise ValueError("Document reader timed out; original retained")
     finally:
         if p.poll() is None:p.kill();p.wait()
+        if os.name!="nt":
+            try:os.killpg(p.pid,signal.SIGKILL)
+            except ProcessLookupError:pass
 
 
 def _load_receipt(work,req,record_spool=None):
@@ -81,9 +92,13 @@ def _load_receipt(work,req,record_spool=None):
                 raise ValueError("Document reader record limit exceeded")
             obj=strict_json(line)
             if not allowed_record(req["route"],obj,ctx):raise ValueError("Document reader returned unapproved record")
+            if req["route"]=="image" and (obj["data"]["metadata"].get("ocr_languages")!=req["ocr_languages"] or obj["data"]["page_no"]!=len(records)+1):
+                raise ValueError("Image reader language or frame sequence receipt mismatch")
             records.append(obj);sha.update(line)
     if len(records)!=m["record_count"] or sha.hexdigest()!=m["record_sha256"] or (not m["success"] and records):
         raise ValueError("Document reader record identity mismatch")
+    if req["route"]=="image" and m["success"] and (m["metadata"].get("ocr_languages")!=req["ocr_languages"] or m["metadata"].get("page_count")!=m["record_count"]):
+        raise ValueError("Image reader metadata language or frame-count receipt mismatch")
     return ExtractionResult(records=records,metadata=m["metadata"],diagnostics=m["diagnostics"],success=m["success"])
 
 
@@ -105,14 +120,18 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=TIMEOUT
         target=work/"input"/name
         shutil.copyfile(source,target)
         if sha256_file(target)!=sha:raise ValueError("Disposable reader copy identity differs")
+        ocr_languages=None
+        if route=="image":
+            from src.engine.extractors.local_ocr import requested_languages,validate_languages
+            ocr_languages=validate_languages(requested_languages())
         req={"schema":SCHEMA,"nonce":uuid.uuid4().hex,"route":route,"source_name":name,
-             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders}
+             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders,"ocr_languages":ocr_languages}
         raw=encode(req)
         if len(raw)>MAX_REQUEST:raise ValueError("Document reader request too big")
         (work/"request.json").write_bytes(raw)
         if getattr(sys,"frozen",False):
             from src.infra.services.windows_dwg_isolation import run_document
-            run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout)
+            run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout,ocr=route=="image")
             boundary="WINDOWS_APPCONTAINER"
         else:
             _launch_source(work,timeout)

@@ -16,6 +16,7 @@ import stat
 import sys
 
 ROUTES={
+    "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
     "pptx":{".pptx"}, "dxf":{".dxf"}, "dgn":{".dgn"}, "p6":{".xer"},
     "text":{".txt",".md",".log"}, "csv":{".csv",".tsv"},
@@ -69,7 +70,7 @@ def require_plain_directory(path):
 def request_from_disk(work):
     path=work/"request.json";require_plain_file(path,MAX_REQUEST)
     req=strict_json(path.read_bytes())
-    if set(req)!={"schema","nonce","route","source_name","context","include_appenders"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
+    if set(req)!={"schema","nonce","route","source_name","context","include_appenders","ocr_languages"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
         raise ValueError("Invalid document reader request")
     name=req["source_name"];route=req["route"];ctx=req["context"]
     if (route not in ROUTES or not isinstance(name,str) or name in ("",".","..") or
@@ -79,6 +80,10 @@ def request_from_disk(work):
         raise ValueError("Invalid bounded reader context")
     if not re.fullmatch(r"[0-9a-f]{64}",ctx["source_sha256"]) or type(req["include_appenders"]) is not bool:
         raise ValueError("Missing exact reader source identity")
+    if route=="image":
+        if not isinstance(req["ocr_languages"],str) or len(req["ocr_languages"])>128 or not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*",req["ocr_languages"]):
+            raise ValueError("Invalid worker OCR language selection")
+    elif req["ocr_languages"] is not None:raise ValueError("Unexpected OCR language selection")
     require_plain_directory(work/"input")
     inp=work/"input"/name
     require_plain_file(inp,512*1024*1024)
@@ -99,6 +104,14 @@ def allowed_record(route,record,context):
     if route=="p6":return typ in {"p6_raw_row","p6_project","p6_wbs","p6_activity","p6_relation"}
     if route=="excel" and typ=="register_row":
         return isinstance(data.get("sheet_name"),str) and type(data.get("row_index")) is int and isinstance(data.get("content"),dict)
+    if route=="image":
+        meta=data.get("metadata",{})
+        return (typ=="pdf_page" and type(data.get("page_no")) is int and data["page_no"]>0
+                and isinstance(data.get("text_content"),str) and isinstance(meta,dict)
+                and meta.get("source_type")=="image" and meta.get("location_kind")=="image_frame"
+                and meta.get("evidence_quality") in {"OCR_REQUIRED","OCR_UNVERIFIED"}
+                and type(meta.get("width")) is int and meta["width"]>0
+                and type(meta.get("height")) is int and meta["height"]>0)
     if typ=="pdf_page":return route in {"word","pptx","text","csv","json","yaml","xml"} and type(data.get("page_no")) is int and data["page_no"]>0 and isinstance(data.get("text_content"),str)
     if route=="xml" and typ=="mspdi_record":return data.get("run_id")==context["run_id"]
     if typ=="native_reader_record":
@@ -118,7 +131,10 @@ def allowed_record(route,record,context):
 def read_source(route,path,context,include_appenders):
     # Static imports are intentional: the packaged worker shares only
     # existing code and cannot dynamically select document-named modules.
-    if route=="word":
+    if route=="image":
+        from src.engine.extractors.image_extractor import ImageExtractor
+        instance=ImageExtractor()
+    elif route=="word":
         from src.engine.extractors.word_extractor import WordExtractor
         instance=WordExtractor()
     elif route=="excel":
@@ -188,6 +204,9 @@ def worker_main(work):
     _source_process_limits()
     req,inp=request_from_disk(work)
     context=req["context"]
+    if req["route"]=="image":
+        from src.engine.extractors import local_ocr
+        local_ocr._worker_languages.set(local_ocr.validate_languages(req["ocr_languages"]))
     # Never load application user config or attach a project database.
     spool=None
     if req["route"]=="dgn":

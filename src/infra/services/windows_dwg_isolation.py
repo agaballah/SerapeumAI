@@ -139,24 +139,24 @@ def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120)
     _launch(root,work,runtime,exe,["-I",str(runtime/"read_ifc.py"),str(source),str(output)],timeout_seconds,1024)
 
 
-def run_document(executable,internal,work,timeout_seconds=180):
+def run_document(executable,internal,work,timeout_seconds=180,*,ocr=False):
     from src.infra.services.document_reader_runtime import staged_runtime
     work=Path(work).resolve();root=work.parent
     if work.name!="work" or not root.name.startswith("document-read-") or not (work/"request.json").is_file():
         raise ValueError("Document reader requires a disposable request workspace")
     if any((work/name).exists() for name in ("manifest.json","records.ndjson")):
         raise ValueError("Document reader output must be absent")
-    shared,runtime,exe=staged_runtime(executable,internal)
+    shared,runtime,exe=staged_runtime(executable,internal,ocr=True) if ocr else staged_runtime(executable,internal)
     # Shared runtime cache holds only pristine manifest members. Each source
     # receives a disposable lowbox profile and private writable directory.
-    _launch(root,work,runtime,exe,["--document-reader-worker",str(work)],timeout_seconds,2048,shared_runtime_root=shared)
+    _launch(root,work,runtime,exe,["--document-reader-worker",str(work)],timeout_seconds,2048,shared_runtime_root=shared,**({"active_process_limit":2} if ocr else {}))
 
 
 def work_cache(source):
     return Path(source).parent/"schedule.cached.json"
 
 
-def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib,*,shared_runtime_root=None):
+def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib,*,shared_runtime_root=None,active_process_limit=1):
     if os.name!="nt":
         raise RuntimeError("Windows reader isolation requires Windows")
     import win32job
@@ -263,9 +263,10 @@ def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib,*,
         limits=win32job.QueryInformationJobObject(job,win32job.JobObjectExtendedLimitInformation)
         limits["BasicLimitInformation"]["LimitFlags"]=(
             win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY|
-            win32job.JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
-        limits["BasicLimitInformation"]["ActiveProcessLimit"]=1
+            win32job.JOB_OBJECT_LIMIT_ACTIVE_PROCESS|win32job.JOB_OBJECT_LIMIT_JOB_MEMORY)
+        limits["BasicLimitInformation"]["ActiveProcessLimit"]=active_process_limit
         limits["ProcessMemoryLimit"]=memory_mib*1024*1024
+        limits["JobMemoryLimit"]=memory_mib*1024*1024
         win32job.SetInformationJobObject(job,win32job.JobObjectExtendedLimitInformation,limits)
         win32job.AssignProcessToJobObject(job,info.hProcess)
         if kernel.ResumeThread(info.hThread)==0xffffffff:

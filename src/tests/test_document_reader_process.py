@@ -93,3 +93,54 @@ def test_windows_document_launch_reuses_existing_isolation_contract(tmp_path,mon
     assert args[4]==["--document-reader-worker",str(work)] and args[5:]==(17,2048)
     assert kw["shared_runtime_root"]==shared
     # Source contract only; no false claim of an actual Windows token.
+
+def test_image_worker_preserves_explicit_missing_language_without_fallback(tmp_path,monkeypatch):
+    from PIL import Image
+    from src.engine.extractors import local_ocr
+    p=tmp_path/"literal.png";Image.new("RGB",(20,20),"white").save(p)
+    monkeypatch.setattr(local_ocr,"requested_languages",lambda:"serapeum_missing_language")
+    r=execute_reader("image",p,ctx(p))
+    assert r.success and r.metadata["partial"]
+    assert r.metadata["ocr_languages"]=="serapeum_missing_language"
+    meta=r.records[0]["data"]["metadata"]
+    assert meta["evidence_quality"]=="OCR_REQUIRED" and meta["ocr_languages"]=="serapeum_missing_language"
+    assert not r.records[0]["data"]["text_content"] and r.metadata["ocr_holds"]
+    assert meta["raster_source_receipt"]["status"]=="DECODED_SOURCE_COORDINATE_RECEIPT"
+
+def test_image_worker_rejects_invalid_language_before_execution(tmp_path,monkeypatch):
+    from PIL import Image
+    from src.engine.extractors import local_ocr
+    p=tmp_path/"image.png";Image.new("RGB",(20,20),"white").save(p)
+    monkeypatch.setattr(local_ocr,"requested_languages",lambda:"eng;--config")
+    with pytest.raises(ValueError,match="Invalid OCR language"):execute_reader("image",p,ctx(p))
+
+def test_pinned_ocr_runtime_stages_only_approved_files_and_rejects_tampering(tmp_path,monkeypatch):
+    from src.infra.services import document_reader_runtime as rt
+    repo=Path(__file__).resolve().parents[2]
+    original=json.loads((repo/"docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json").read_text())
+    assert len(original["native_files"])==54
+    assert all(rt.OCR_PINS[k]==v["sha256"] for k,v in original["native_files"].items())
+    assert set(rt.OCR_PINS)==set(original["native_files"])|{"tessdata/eng.traineddata","tessdata/ara.traineddata"}
+    install=tmp_path/"install";ocr=install/"optional_tools"/"tesseract";(ocr/"tessdata").mkdir(parents=True)
+    (ocr/"tesseract.exe").write_bytes(b"fixture OCR");(ocr/"tessdata"/"eng.traineddata").write_bytes(b"fixture data")
+    (ocr/"private.sqlite").write_bytes(b"private")
+    monkeypatch.setattr(rt,"OCR_PINS",{k:rt.sha(ocr/k) for k in ("tesseract.exe","tessdata/eng.traineddata")})
+    dest=tmp_path/"runtime";dest.mkdir()
+    rt._stage_ocr(install,dest)
+    assert {p.relative_to(dest/"optional_tools"/"tesseract").as_posix() for p in (dest/"optional_tools"/"tesseract").rglob("*") if p.is_file()}==set(rt.OCR_PINS)
+    (ocr/"tesseract.exe").write_bytes(b"tampered")
+    dest2=tmp_path/"runtime2";dest2.mkdir()
+    with pytest.raises(ValueError,match="digest mismatch"):rt._stage_ocr(install,dest2)
+    assert not (dest2/"optional_tools"/"tesseract-staging").exists()
+
+def test_windows_image_worker_only_allows_one_bounded_ocr_child(tmp_path,monkeypatch):
+    from src.infra.services import windows_dwg_isolation as win
+    work=tmp_path/"document-read-fixture"/"work";work.mkdir(parents=True);(work/"request.json").write_text("{}")
+    shared=tmp_path/"staged";runtime=shared/"runtime";runtime.mkdir(parents=True);exe=runtime/"SerapeumAI.exe";exe.touch()
+    staged=[];calls=[]
+    def stage(*a,**kw):staged.append(kw);return shared,runtime,exe
+    monkeypatch.setattr("src.infra.services.document_reader_runtime.staged_runtime",stage)
+    monkeypatch.setattr(win,"_launch",lambda *args,**kw:calls.append((args,kw)))
+    win.run_document(exe,runtime/"_internal",work,ocr=True)
+    assert staged==[{"ocr":True}]
+    assert calls[0][1]["active_process_limit"]==2 and calls[0][0][-1]==2048

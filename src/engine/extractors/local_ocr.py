@@ -14,11 +14,23 @@ import tempfile
 import math
 import time
 from pathlib import Path
+from contextvars import ContextVar
 import pytesseract
 from src.infra.config.configuration_manager import get_config
 
 
+_worker_languages = ContextVar("document_worker_ocr_languages", default=None)
+
+
+def validate_languages(value):
+    if not isinstance(value,str) or len(value)>128 or not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*",value):
+        raise ValueError("Invalid OCR language selection")
+    return value
+
+
 def requested_languages():
+    explicit=_worker_languages.get()
+    if explicit is not None:return explicit
     return str(get_config().get("pdf_processing.ocr_languages", "eng+ara")).strip()
 
 
@@ -52,7 +64,7 @@ def _ocr_run(arguments,workspace,timeout=60,check=True,text=False,single_thread=
     env=reader_environment(executable,workspace)
     if data is not None:
         env["TESSDATA_PREFIX"]=str(data)
-    if single_thread:
+    if single_thread or _worker_languages.get() is not None:
         # Sequential crop lists avoid OpenMP oversubscription on engineer
         # laptops; this changes no model, pixel or recognition parameters.
         env["OMP_THREAD_LIMIT"]="1"
@@ -62,12 +74,23 @@ def _ocr_run(arguments,workspace,timeout=60,check=True,text=False,single_thread=
         options.update({"text":True,"encoding":"utf-8"})
     if os.name=="nt":
         options["creationflags"]=subprocess.CREATE_NO_WINDOW
+    if os.name=="nt" and getattr(sys,"frozen",False) and _worker_languages.get() is not None:
+        # PyInstaller's DLL search path applies to spawned native tools too.
+        # Reset it for the explicitly pinned Tesseract process only; the
+        # document worker is single-threaded and never shares the GUI process.
+        import ctypes
+        kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+        kernel.SetDllDirectoryW.argtypes=[ctypes.c_wchar_p]
+        kernel.SetDllDirectoryW.restype=ctypes.c_int
+        if not kernel.SetDllDirectoryW(None):raise ctypes.WinError(ctypes.get_last_error())
+        try:return subprocess.run([str(executable),*arguments],**options)
+        finally:
+            if not kernel.SetDllDirectoryW(sys._MEIPASS):raise ctypes.WinError(ctypes.get_last_error())
     return subprocess.run([str(executable),*arguments],**options)
 
 
 def require_languages(lang):
-    if not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*", lang):
-        raise ValueError("Invalid OCR language selection")
+    validate_languages(lang)
     with tempfile.TemporaryDirectory(prefix="serapeum-ocr-langs-") as tmp:
         result=_ocr_run(["--list-langs"],Path(tmp),timeout=10,check=False,text=True)
     if result.returncode not in (0,1):
