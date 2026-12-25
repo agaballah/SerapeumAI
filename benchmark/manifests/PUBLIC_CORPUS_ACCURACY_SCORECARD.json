@@ -8391,6 +8391,26 @@
             "publisher": "MPXJ public test fixture (not independent project)",
             "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/mpp9assignmentcustom-from12.mpp"
           }
+        ],
+        "consumed_independent_holdout_ev308": [
+          {
+            "file": "MassDOT-project-info.mpp",
+            "publisher": "MassDOT official published native design schedule template",
+            "source_url": "https://www.mass.gov/doc/mp-project-information-template-design-bid-build/download",
+            "sha256": "a41d346fdac0d554b858de88fa39ae66707ef4d461948f7bbc012a3874c9aee2"
+          },
+          {
+            "file": "mpxj-deleted-resource-2013.mpp",
+            "publisher": "MPXJ public source regression specimen (not independent project author)",
+            "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/assignment/assignment-deletion/deleted-resource-assignments-mpp14-project2013.mpp",
+            "sha256": "30e17d5dcb9d661f40c7338dad120c71029efa27fb0def919dc34d9f99f6a61f"
+          },
+          {
+            "file": "mpxj-sf248.mpp",
+            "publisher": "MPXJ public source regression specimen (not independent project author)",
+            "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/assignment/assignment-deletion/sf248.mpp",
+            "sha256": "6af9d473d7f9a84046570d254c8222ddb31cacee4fb847a1585ab7f688543531"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8962,7 +8982,9 @@
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
             "stage1_next_acceptance_ev296": "Original MSPDI complete literal leaves and MPP scoped native fields; older version/exception/timephase/rate coverage.",
             "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance.",
-            "stage1_remaining_ev307": "Fresh post-fix confirmation, older MPP9/12 other native lanes and complex calendars/rates/timephase; malformed relations raw-only. No calculated float."
+            "stage1_remaining_ev307": "Fresh post-fix confirmation, older MPP9/12 other native lanes and complex calendars/rates/timephase; malformed relations raw-only. No calculated float.",
+            "stage1_evidence_ev308": "3 fresh original schedules restored. 320/320 assignments,4160/4160 fields,320/320 slot pointers zero spares,500/500 relations; malformed source 456/456+880/880 raw dependency bytes no typed rows. Fresh exact assignment spare positive unavailable; two malformed assignment metadata variants held.",
+            "stage1_remaining_ev308": "Unique-pointer spare assignment layout post-fix independent positive not found in bounded screening; older/ambiguous assignment resource calendar and timephase/rates/exception variants remain; no replay accepted sources."
           }
         }
       ],
@@ -9577,7 +9599,8 @@
             "stage1_operational_readiness_ev296": {
               "A16": "MATERIAL_NATIVE_GAP"
             },
-            "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance."
+            "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance.",
+            "stage1_evidence_ev308": "3 fresh original schedules restored. 320/320 assignments,4160/4160 fields,320/320 slot pointers zero spares,500/500 relations; malformed source 456/456+880/880 raw dependency bytes no typed rows. Fresh exact assignment spare positive unavailable; two malformed assignment metadata variants held."
           }
         },
         {
@@ -11004,8 +11027,8 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A16",
           "A08",
+          "A16",
           "A14",
           "A12",
           "A11",
@@ -11015,7 +11038,7 @@
           "A10",
           "A09"
         ],
-        "action": "EV307 first MPP scoped literal evidence and two true layout gaps fixed in development, preserve first scores. Fresh post-fix independent confirmation on different originals focusing spare slot/irregular metadata or scoped negative control; bounded source hold if unavailable, then A08 PDF literal variants. No EXE."
+        "action": "EV308 MPP post-fix irregular dependency raw fallback independently verified plus healthy assignment negative control. Remaining specific MPP holds preserved; stop repetitive source screening. Next A08 PDF complex native literal source variants (native paths, texts, authored objects, annotations/forms/embedded), not semantics/measurement. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72814,7 +72837,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV307 seven fresh MPP originals: 1,172 literal task IDs/32,816 fields, 62/992 resource, 85 calendar, 905 relation scoped positive. First 32 assignments missing and irregular relation held. General assignment spare-slot correction and held raw relation streams retained in development; first results preserved, fresh confirmation next then PDF.",
+        "current_focus": "EV308 independent fresh malformed dependency source fallback passed (456+880 raw bytes, zero typed); healthy MPP source negative control 320 assignments/4160 fields/500 relations; fresh unique-pointer spare layout unavailable after bounded search. Two ambiguous assignment layouts held. Move to A08 PDF literal source categories.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -126143,6 +126166,269 @@
             "Post-fix fresh assignment spare slots and raw irregular relation layout verification, older MPP9/12 native resources/assignments/calendar/relations, complex calendar workweeks/exception/rate/timephase source semantics, no calculated float.",
             "No complete per-category 95% generalized acceptance; next limited fresh confirmation then A08 literal PDF."
           ]
+        },
+        "mpp_native_postfix_confirmation_ev308": {
+          "status": "FRESH IRREGULAR RELATION RAW SOURCE POSITIVE; healthy assignment regression positive, spare layout fresh confirmation held",
+          "scope": "Three unconsumed originals: official MassDOT project information template and two distinct upstream MPXJ public native regression files, actual project provenance not verified for regression specimens. Exact original source archived and independent project DB backup/restored. Pinned 25 Maven JAR hashes, local Java21 source helper, no installer. Independent original CFB slot and field oracle frozen before mount; bounded search 12 candidate files and 6 additional source probes screened for exact assignment spare layout, no genuinely fresh candidate with unique and equal declared metadata pointers plus surplus data slots. No repeat of previously accepted unrelated task/resource counts.",
+          "manifest": {
+            "frozen_sha256": "c793ee7ba678ce7d84416f57591c0082c34e289c525a9478bdc930d070a46ec8",
+            "freeze_script_sha256": "3ab100429294391de5d74f2f365ea3a970cdba9fe126b69b18f825aa96f1effa",
+            "score_script_sha256": "5351b8b98e58a94d42f99f1ef0b4c372f2103f3d1d5e3f0ca9917f7090526859",
+            "sources": [
+              {
+                "file": "MassDOT-project-info.mpp",
+                "publisher": "MassDOT official published native design schedule template",
+                "source_url": "https://www.mass.gov/doc/mp-project-information-template-design-bid-build/download",
+                "sha256": "a41d346fdac0d554b858de88fa39ae66707ef4d461948f7bbc012a3874c9aee2",
+                "bytes": 3053568,
+                "application": "Microsoft.Project 16.0",
+                "source_oracles": {
+                  "assignment": {
+                    "meta_sha256": "88454766daa724a13a52f016e00a0cc96df2e34beff9b5b086e1f4a4bbc98096",
+                    "data_sha256": "2f3e7899f8950cc48f4d0073e16d913f81034f8d6932f58d8bf1a1bfbef0b8f3",
+                    "meta_bytes": 10896,
+                    "data_bytes": 35200,
+                    "declared_meta": 320,
+                    "physical_meta": 320,
+                    "data_slots": 320,
+                    "unique_offsets": 320,
+                    "duplicates": 0,
+                    "typed_eligible": true,
+                    "spare_count": 0,
+                    "oracle_sha256": "76377f954f697ba8552c29a63c172a9aafc020290d604c429631531e86038a01"
+                  },
+                  "relation": {
+                    "meta_sha256": "387ffe6a681f9bea4edbb10810acbf8ad2067965f12c8b7467443333d8605f7a",
+                    "data_sha256": "94a95971acc6a055fa2835244cd077cbd8bc0ab66cecafea78c9f8c4c717dd0d",
+                    "meta_bytes": 5016,
+                    "data_bytes": 10000,
+                    "declared_meta": 500,
+                    "physical_meta": 500,
+                    "data_slots": 500,
+                    "unique_offsets": 500,
+                    "duplicates": 0,
+                    "typed_eligible": true,
+                    "spare_count": 0,
+                    "oracle_sha256": "20eb37d61883a7232b519bfcac588d7da313b1759d6e70080de786c43fc2f0b6"
+                  }
+                }
+              },
+              {
+                "file": "mpxj-deleted-resource-2013.mpp",
+                "publisher": "MPXJ public source regression specimen (not independent project author)",
+                "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/assignment/assignment-deletion/deleted-resource-assignments-mpp14-project2013.mpp",
+                "sha256": "30e17d5dcb9d661f40c7338dad120c71029efa27fb0def919dc34d9f99f6a61f",
+                "bytes": 258560,
+                "application": "Microsoft.Project 15.0",
+                "source_oracles": {
+                  "assignment": {
+                    "meta_sha256": "4d4d3f1ac30047bc92a48cf401cc4a029427a8e81bd8a190056d681ca4bfd249",
+                    "data_sha256": "cef26a5188a9ce6af3b62c11d4c1ae7bffa35bf25bf0645974fc37b35415a65a",
+                    "meta_bytes": 390,
+                    "data_bytes": 1210,
+                    "declared_meta": 10,
+                    "physical_meta": 11,
+                    "data_slots": 11,
+                    "unique_offsets": 10,
+                    "duplicates": 1,
+                    "typed_eligible": false,
+                    "spare_count": 1,
+                    "oracle_sha256": "34b52b4634e434eeb831390976c9f0a53c056ec9c69e76696eb568d5c9149bb4"
+                  },
+                  "relation": {
+                    "meta_sha256": "31a6b776c8906f756fcfa9de783496dc2a7ccf42574e13ca878c281d48e6035c",
+                    "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "meta_bytes": 16,
+                    "data_bytes": 0,
+                    "declared_meta": 0,
+                    "physical_meta": 0,
+                    "data_slots": 0,
+                    "unique_offsets": 0,
+                    "duplicates": 0,
+                    "typed_eligible": true,
+                    "spare_count": 0,
+                    "oracle_sha256": "00dee652b61a07ae835148a86bdd559f56651315b8a9f0caa9aa41837517b4d3"
+                  }
+                }
+              },
+              {
+                "file": "mpxj-sf248.mpp",
+                "publisher": "MPXJ public source regression specimen (not independent project author)",
+                "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/assignment/assignment-deletion/sf248.mpp",
+                "sha256": "6af9d473d7f9a84046570d254c8222ddb31cacee4fb847a1585ab7f688543531",
+                "bytes": 491520,
+                "application": "Microsoft.Project 14.0",
+                "source_oracles": {
+                  "assignment": {
+                    "meta_sha256": "2651af59e4debc808befce403d43e01a77b0ae919fb3dbbe3eff80d4b5b4aa63",
+                    "data_sha256": "8cc52930adc8afb116fc4bc67986d956d6cbacb4bea8031ce6b49cb37a333c3a",
+                    "meta_bytes": 1614,
+                    "data_bytes": 6930,
+                    "declared_meta": 2,
+                    "physical_meta": 47,
+                    "data_slots": 63,
+                    "unique_offsets": 33,
+                    "duplicates": 14,
+                    "typed_eligible": false,
+                    "spare_count": 30,
+                    "oracle_sha256": "38dbf4d73728f9d863e6af8bcd3cd6d6818b0fc53bac023658dbc63d1ac3b103"
+                  },
+                  "relation": {
+                    "meta_sha256": "28afd08db0add2a33be3efd47a431b4d9f30cc28b57c66a9614d40bdd7bd0a17",
+                    "data_sha256": "fa55aac7ea596bf308e68344eea466473d383c176842f5bc1e7c60b9e19e9147",
+                    "meta_bytes": 456,
+                    "data_bytes": 880,
+                    "declared_meta": 0,
+                    "physical_meta": 44,
+                    "data_slots": 44,
+                    "unique_offsets": 41,
+                    "duplicates": 3,
+                    "typed_eligible": false,
+                    "spare_count": 3,
+                    "oracle_sha256": "275f2b9555bbc6afd100c04c2c50e47240bc9ec2bcc19fc5f64cfecd31e8ac11"
+                  }
+                }
+              }
+            ]
+          },
+          "results": [
+            {
+              "file": "MassDOT-project-info.mpp",
+              "source_sha256": "a41d346fdac0d554b858de88fa39ae66707ef4d461948f7bbc012a3874c9aee2",
+              "restored": true,
+              "scores": {
+                "assignment_ids": {
+                  "expected": 320,
+                  "observed": 320,
+                  "correct": 320,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_fields": {
+                  "expected": 4160,
+                  "observed": 4160,
+                  "correct": 4160,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_slot_inventory": {
+                  "expected": 320,
+                  "correct": 320,
+                  "spares": 0
+                },
+                "relation_rows": {
+                  "expected": 500,
+                  "observed": 500,
+                  "correct": 500,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "MPP calendars: 0 native-only, 2 derivative-only, 0 ambiguous/blank derivative identities; no source equivalence or inferred identity."
+                ]
+              },
+              "summary": {
+                "mpp_native_assignments_status": "REVIEW_ONLY",
+                "mpp_native_relations_status": "REVIEW_ONLY"
+              }
+            },
+            {
+              "file": "mpxj-deleted-resource-2013.mpp",
+              "source_sha256": "30e17d5dcb9d661f40c7338dad120c71029efa27fb0def919dc34d9f99f6a61f",
+              "restored": true,
+              "scores": {
+                "assignment_typed_hold": {
+                  "observed_typed_rows": 0,
+                  "declared_meta": 10,
+                  "physical_meta": 11,
+                  "duplicates": 1,
+                  "spares": 1
+                },
+                "relation_rows": {
+                  "expected": 0,
+                  "observed": 0,
+                  "correct": 0,
+                  "recall_pct": null,
+                  "precision_pct": null
+                }
+              },
+              "holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "Native assignment fields unavailable: IllegalArgumentException: Assignment stream layout unresolved"
+                ]
+              },
+              "summary": {
+                "mpp_native_assignments_status": "UNAVAILABLE",
+                "mpp_native_relations_status": "REVIEW_ONLY"
+              }
+            },
+            {
+              "file": "mpxj-sf248.mpp",
+              "source_sha256": "6af9d473d7f9a84046570d254c8222ddb31cacee4fb847a1585ab7f688543531",
+              "restored": true,
+              "scores": {
+                "assignment_typed_hold": {
+                  "observed_typed_rows": 0,
+                  "declared_meta": 2,
+                  "physical_meta": 47,
+                  "duplicates": 14,
+                  "spares": 30
+                },
+                "relation_typed_hold": {
+                  "observed_typed_rows": 0,
+                  "declared_meta": 0,
+                  "physical_meta": 44,
+                  "duplicates": 3,
+                  "spares": 3
+                },
+                "meta_raw_bytes": {
+                  "expected": 456,
+                  "correct": 456,
+                  "sha256": "28afd08db0add2a33be3efd47a431b4d9f30cc28b57c66a9614d40bdd7bd0a17"
+                },
+                "data_raw_bytes": {
+                  "expected": 880,
+                  "correct": 880,
+                  "sha256": "fa55aac7ea596bf308e68344eea466473d383c176842f5bc1e7c60b9e19e9147"
+                }
+              },
+              "holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Native fixed field evidence unavailable: IllegalArgumentException: Native fixed meta layout unqualified",
+                  "Native assignment fields unavailable: IllegalArgumentException: Assignment stream layout unresolved",
+                  "Native resource/calendar fields unavailable: IllegalArgumentException: Resource stream layout unresolved",
+                  "Native dependency layout held: Native relation stream layout/count differs; exact raw bytes retained, no active relations inferred."
+                ]
+              },
+              "summary": {
+                "mpp_native_assignments_status": "UNAVAILABLE",
+                "mpp_native_relations_status": "RAW_LAYOUT_HOLD"
+              }
+            }
+          ],
+          "verified": "MassDOT normal lane 320/320 assignment identities, 4,160/4,160 fields,320/320 actual slot pointers (zero spares),500/500 native relation rows. MPXJ sf248 structurally divergent relation metadata (declared 0, physical44, 3 duplicate offsets) independently recovered 456/456 FixedMeta and880/880 FixedData raw bytes, zero typed relationships. Deleted-resource 2013 expected no dependency rows and emitted none. No code change; first EV307 failures retained.",
+          "holds": [
+            "No fresh exact spare-slot assignment positive: EV307 development evidence still 32/32,416/416,7 raw slots, not general acceptance.",
+            "Two fresh assignment metadata variants not eligible for typed extraction: deleted-resource 2013 declared10/physical11/1 duplicate/1 spare; sf248 declared2/physical47/14 duplicates/30 spare. No inferred typed assignment rows; raw original archives retained.",
+            "Older native resource/calendar/assignment versions, irregular relation identities, rate/timephase, complex calendar exception interpretation/source remains held. No computed float."
+          ],
+          "next": "A08 PDF remaining native literal source categories, no repeated accepted source fields or new EXE."
         }
       }
     }
