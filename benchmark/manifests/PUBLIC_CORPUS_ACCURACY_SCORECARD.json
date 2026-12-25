@@ -8944,7 +8944,7 @@
             "ev311_consolidated_disposition": {
               "state": "MATERIAL_LITERAL_GAP",
               "scoped_evidence": "EV285 full genuine plan reviewer41/106=38.68% recall/78.85% mapped precision; primary5/106. EV301 EasyOCR10/106=9.43%,23.26% mapped precision, high-resolution resource failure. Codec route/oversize TIFF evidence not recognition accuracy.",
-              "remaining_literal_source_or_acceptance_evidence": "Full literal text/numbers/units/locations, English/Arabic low-resolution, raster table fields and critical errors. Native frame/metadata/orientation/decoded pixel evidence separately. No repeat of rejected engines.",
+              "remaining_literal_source_or_acceptance_evidence": "Full OCR text/numbers/units/locations, low-resolution Arabic/English and raster table fields remain; source axes/selected metadata/pixel receipts scoped verified EV312. Other animation/rare color and large oriented sources held. Do not confuse pixel fidelity with reading accuracy.",
               "evidence_refs": [
                 "whole_raster_drawing_ev285",
                 "ocr_craft_rejection_ev301"
@@ -8953,7 +8953,8 @@
                 "Exact decoded pixels/frames/metadata/orientation, source ROI coordinates, full literal text/numbers/units, row/column/cell positions; separate primary/selected/alternative OCR and explicit holds; large bounded decode behavior"
               ],
               "final_acceptance": "OPEN; scoped proof not generalized acceptance"
-            }
+            },
+            "stage1_evidence_ev312": "Eight dev and seven pre-frozen fresh source originals across all seven raster suffixes; 10+7 exact pixel-frame source receipts restored, 62/62+42/42 identity/pixel/palette checks,21/21+15/15 density comparisons. TIFF orientation source-coordinate bug fixed. OCR explicitly not run, no OCR claim."
           }
         },
         {
@@ -9307,7 +9308,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -9643,7 +9645,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -9724,7 +9727,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -10115,7 +10119,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -10332,7 +10337,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -10391,7 +10397,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -10557,7 +10564,8 @@
             "ev311_consolidated_disposition": {
               "A10": "MATERIAL_LITERAL_GAP"
             },
-            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score.",
+            "stage1_evidence_ev312": "Scoped original frame, authored orientation/size, decoded pixels and relevant resolution metadata verified on original source comparator; all exact restored; OCR disabled so no text recognition claim."
           }
         },
         {
@@ -11423,10 +11431,13 @@
       "next_execution": {
         "batch": 4,
         "suites": [
+          "A08",
           "A09",
-          "A10"
+          "A10",
+          "A11",
+          "A13"
         ],
-        "action": "EV311 consolidated all 31+RFA across A01–A16 preserving first scores, scoped matches and unqualified variants. Next verify original image frame identity, authored orientation/resolution and decoded pixel receipt independently of OCR. Pursue only materially distinct credible recognition with frozen full-page evidence; no repeat rejected approaches. Then remaining proven native source defects. No EXE."
+        "action": "Owner holistic correction EV313: no more isolated microbenchmark cycles. Use existing B01/B02 and source evidence, targeted engineering skills/ABs and fact verification to prove one complete drawing-to-reviewable-result workflow at source level. Confirm missing/contradictory/revision behavior; trace real vision role and exact source-bound image crop, existing Qwen projector candidate only, no new model selection. Retain open A01–A16 holds/95% independently; work task-relevant defects based on demonstrated integrated failure. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -132132,6 +132143,2114 @@
           "method": "Each suite and suffix current scoped state and evidence links. Precision/recall only from independently observed denominators; no averaging formats or using archive hashes as recognition/semantic accuracy. Preserve first results. Unauthored relationships and understanding Stage2, engineering calculations and applicability Stage3, user artifacts Stage4.",
           "priority": "Raster/scanned/outlined source OCR especially Arabic and dimensions is highest-value actual literal failure. First verify original frame/metadata/decoder fidelity; recognition research only materially distinct credible approach against frozen full-page challenge, otherwise explicit hold. No repeat rejected Granite/EasyOCR. Native DWG/RVT/DGN/MPP and legacy Office exact holds remain.",
           "execution_gate": "No EXE/CI/model selection/training/paid compute/merge/release. Formal MVP 47/57, dev49/69 unchanged; Stages2–4 and G01/H02/H03/H05/H07 mandatory."
+        },
+        "raster_source_coordinate_receipt_ev312": {
+          "status": "SCOPED_SOURCE_COORDINATE_FIDELITY_VERIFIED; OCR/outline literal recognition remains OPEN",
+          "root_cause": "Image route retained only frame dimensions/mode, OCR and alpha-composite receipt. Pillow TIFF decoder applies orientation and strips tag; source axes could differ from coordinates labeled original. Original physical pixel density, palette and pixel-frame identity not recorded.",
+          "implementation": [
+            "New bounded original raster receipt in image_source_evidence.py, all routes: source frame ID, source axes and selected metadata orientation/resolution/no project scale, bounded row-major decoded pixel digest, palette/transparency receipt, original PNG pHYs/BMP pixels-per-metre, JFIF values. No arbitrary EXIF/GPS or changed source.",
+            "TIFF orientation after decoder exactly inverted for source axes, explicit disposition; unsupported decoder or >16M oriented pixels held before OCR, no unbound location. Existing large uncompressed TIFF guard/tiled decoded receipt preserved and selected ordinal orientation/resolution added.",
+            "No new dependency. Original image OCR uncertainty and candidate methods untouched; no recalculation or recognition improvement claimed."
+          ],
+          "development": {
+            "oracle": {
+              "scope": "Development exact original decoder source and metadata oracle; direct comparison already inspected. ImageMagick independent application reader (some underlying codecs may be shared); BMP independent RLE8 and palette byte enumeration. Not OCR accuracy nor holdout.",
+              "at_utc": "2026-12-25T10:10:44.597681+00:00",
+              "sources": [
+                {
+                  "file": "bradbury.tif",
+                  "sha256": "c7dbdca4d64d473d974153e0a4cb92bba6e8df0172906c3f3873665b444acdce",
+                  "bytes": 607584,
+                  "source_url": "https://cdn.loc.gov/master/pnp/habshaer/ca/ca0200/ca0212/sheet/00003a.tif",
+                  "publisher": "Library of Congress HABS",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        9648,
+                        7552
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "400",
+                        "400",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "226e1e7ad73582c5e33380ecec6764b73ff9ced2e9e10c55d244e08b48631969",
+                      "decoded_byte_count": 9107712,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "exif-200dpcm.jpg",
+                  "sha256": "d0ca03f0042841ce25003dad5502f6a4b396119039829d479e1812c26d6bd40e",
+                  "bytes": 10949,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/exif-200dpcm.jpg",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        200,
+                        200
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "200",
+                        "200",
+                        "PixelsPerCentimeter"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "f1f826d1d7e5adde4ac31ca59a6d57dabc6330759a4770383d0e023fffcc4b1a",
+                      "decoded_byte_count": 120000,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "g4-multi.tiff",
+                  "sha256": "6144e85767fa00b58fb6c584d2c0e0afcc22843721010a5a1ea2402b1d258fd9",
+                  "bytes": 3275,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/g4-multi.tiff",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        3307,
+                        4677
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "400",
+                        "400",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "1f7c7916bccf8544855748ba30454f87896ddeeb151c03a92902977b20449beb",
+                      "decoded_byte_count": 1936278,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    },
+                    {
+                      "frame": 2,
+                      "authored_size_px": [
+                        3307,
+                        4677
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "400",
+                        "400",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "b8181fdfd213ec3a50e5f051c0d42ea992e58aaf715a3036953953a365db04cf",
+                      "decoded_byte_count": 1936278,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    },
+                    {
+                      "frame": 3,
+                      "authored_size_px": [
+                        3307,
+                        4677
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "400",
+                        "400",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "03aea708deca5103921797e8d9f740970432499f82943c26ee76a81c51c0f31d",
+                      "decoded_byte_count": 1936278,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "g4_orientation_6.tif",
+                  "sha256": "679f835a1741917b6235fc0870d0fca8d69ea5111a399312497122ce481342c5",
+                  "bytes": 1024,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/g4_orientation_6.tif",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        88,
+                        590
+                      ],
+                      "orientation_display": "RightTop",
+                      "authored_orientation_if_declared": 6,
+                      "oracle_density": [
+                        "96",
+                        "96",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "cc764af40ed4d04ec9d1d7a07fdbc842801dd2288985123cb5c020daad685234",
+                      "decoded_byte_count": 6490,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "hopper_orientation_6.webp",
+                  "sha256": "a3c459c87897317667a914d6d07ac57482258ef9baf9adf7bae17a411c65fd3c",
+                  "bytes": 3676,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/hopper_orientation_6.webp",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        128,
+                        128
+                      ],
+                      "orientation_display": "RightTop",
+                      "authored_orientation_if_declared": 6,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "Undefined"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "13bd0965acd28834a2c2fcd811a689999088d49b7ff2522349905f30e34fc41d",
+                      "decoded_byte_count": 49152,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "hopper_rle8.bmp",
+                  "sha256": "94493a188f0d71f04fdb4feb4a1179296c1fbe4605002a6c616434ada8f58b2b",
+                  "bytes": 27086,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/hopper_rle8.bmp",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        128,
+                        128
+                      ],
+                      "orientation_display": "Undefined",
+                      "authored_orientation_if_declared": null,
+                      "oracle_density": [
+                        "37.789999999999999147",
+                        "37.789999999999999147",
+                        "PixelsPerCentimeter"
+                      ],
+                      "expected_mode": "P",
+                      "pixel_sha256": "6f8b1900cf6c45ad635f2706589f74f12cb9fa06598985e7a2c3377b91921989",
+                      "decoded_byte_count": 16384,
+                      "palette_sha256": "970f1607ca03c245e494ab308d09e2694ecf369147d4272ff1eb5614188a9b8a",
+                      "bmp_raw_density": [
+                        3779,
+                        3779
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "file": "palette_wedge.png",
+                  "sha256": "ea261c3ff878335e20f22b5689feaa8489c08b3f80d91b12d711d0b7240db994",
+                  "bytes": 16984,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/palette_wedge.png",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        128,
+                        128
+                      ],
+                      "orientation_display": "Undefined",
+                      "authored_orientation_if_declared": null,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "Undefined"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "30d5e99dd0369b7a61511187d3ad02e2afa5e239808d57eada618c56314d6176",
+                      "decoded_byte_count": 49152,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "woodford.jpeg",
+                  "sha256": "f1f998ce3bb63dc02d16408fccddb2955ef62eab01b9b1afa4092eec26be6857",
+                  "bytes": 159518,
+                  "source_url": "https://cdn.loc.gov/service/pnp/habshaer/pa/pa1300/pa1365/photos/137093pv.jpg",
+                  "publisher": "Library of Congress HABS",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        1024,
+                        732
+                      ],
+                      "orientation_display": "Undefined",
+                      "authored_orientation_if_declared": null,
+                      "oracle_density": [
+                        "700",
+                        "700",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "L",
+                      "pixel_sha256": "6af7d9e8bdbcbc6b12fbcf8bb866efe785979880dd3715efc879ba2861bfc10a",
+                      "decoded_byte_count": 749568,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "oracle_sha256": "c72c5281f678be685289865f7fba49b357307554a86cac6cc6014271ca62c135",
+            "result_sha256": "9ebae25e6fc5b20d877137d15816962cda7ca37168c93c34fc9f0c3cdbe0fa55",
+            "results": [
+              {
+                "file": "bradbury.tif",
+                "extension": ".tif",
+                "expected_sha256": "c7dbdca4d64d473d974153e0a4cb92bba6e8df0172906c3f3873665b444acdce",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 1.48,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      9648,
+                      7552
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 9648,
+                      "257": 7552,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 838860800,
+                        "denominator": 2097152
+                      },
+                      "283": {
+                        "numerator": 838860800,
+                        "denominator": 2097152
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 838860800,
+                          "denominator": 2097152
+                        },
+                        {
+                          "numerator": 838860800,
+                          "denominator": 2097152
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      9648,
+                      7552
+                    ],
+                    "decoded_pixel_sha256": "226e1e7ad73582c5e33380ecec6764b73ff9ced2e9e10c55d244e08b48631969",
+                    "decoded_pixel_byte_count": 9107712,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "exif-200dpcm.jpg",
+                "extension": ".jpg",
+                "expected_sha256": "d0ca03f0042841ce25003dad5502f6a4b396119039829d479e1812c26d6bd40e",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.19,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "JPEG",
+                    "authored_size_px": [
+                      200,
+                      200
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "274": 1,
+                      "282": {
+                        "numerator": 2000000,
+                        "denominator": 10000
+                      },
+                      "283": {
+                        "numerator": 2000000,
+                        "denominator": 10000
+                      },
+                      "296": 3
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        508.0,
+                        508.0
+                      ]
+                    },
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      200,
+                      200
+                    ],
+                    "decoded_pixel_sha256": "f1f826d1d7e5adde4ac31ca59a6d57dabc6330759a4770383d0e023fffcc4b1a",
+                    "decoded_pixel_byte_count": 120000,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "g4-multi.tiff",
+                "extension": ".tiff",
+                "expected_sha256": "6144e85767fa00b58fb6c584d2c0e0afcc22843721010a5a1ea2402b1d258fd9",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 3,
+                "persisted_counts": {
+                  "pdf_pages": 3
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    },
+                    {
+                      "page": 2,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    },
+                    {
+                      "page": 3,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 1.2,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 3,
+                "observed_frames": 3,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  },
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  },
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 3307,
+                      "257": 4677,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "266": 1,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "decoded_pixel_sha256": "1f7c7916bccf8544855748ba30454f87896ddeeb151c03a92902977b20449beb",
+                    "decoded_pixel_byte_count": 1936278,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  },
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 2,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 3307,
+                      "257": 4677,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "266": 1,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "decoded_pixel_sha256": "b8181fdfd213ec3a50e5f051c0d42ea992e58aaf715a3036953953a365db04cf",
+                    "decoded_pixel_byte_count": 1936278,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  },
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 3,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 3307,
+                      "257": 4677,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "266": 1,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      3307,
+                      4677
+                    ],
+                    "decoded_pixel_sha256": "03aea708deca5103921797e8d9f740970432499f82943c26ee76a81c51c0f31d",
+                    "decoded_pixel_byte_count": 1936278,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "g4_orientation_6.tif",
+                "extension": ".tif",
+                "expected_sha256": "679f835a1741917b6235fc0870d0fca8d69ea5111a399312497122ce481342c5",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.18,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      88,
+                      590
+                    ],
+                    "authored_orientation": 6,
+                    "authored_selected_tags": {
+                      "256": 88,
+                      "257": 590,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "266": 1,
+                      "274": 6,
+                      "277": 1,
+                      "282": {
+                        "numerator": 96,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 96,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 96,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 96,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "TIFF_DECODER_TRANSPOSE_EXACTLY_REVERSED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      88,
+                      590
+                    ],
+                    "decoded_pixel_sha256": "cc764af40ed4d04ec9d1d7a07fdbc842801dd2288985123cb5c020daad685234",
+                    "decoded_pixel_byte_count": 6490,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "hopper_orientation_6.webp",
+                "extension": ".webp",
+                "expected_sha256": "a3c459c87897317667a914d6d07ac57482258ef9baf9adf7bae17a411c65fd3c",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.18,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "WEBP",
+                    "authored_size_px": [
+                      128,
+                      128
+                    ],
+                    "authored_orientation": 6,
+                    "authored_selected_tags": {
+                      "274": 6
+                    },
+                    "container_density": {},
+                    "decoder_density": {},
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      128,
+                      128
+                    ],
+                    "decoded_pixel_sha256": "13bd0965acd28834a2c2fcd811a689999088d49b7ff2522349905f30e34fc41d",
+                    "decoded_pixel_byte_count": 49152,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "hopper_rle8.bmp",
+                "extension": ".bmp",
+                "expected_sha256": "94493a188f0d71f04fdb4feb4a1179296c1fbe4605002a6c616434ada8f58b2b",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.19,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true,
+                    "palette_sha256": true,
+                    "bmp_raw_density": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "BMP",
+                    "authored_size_px": [
+                      128,
+                      128
+                    ],
+                    "authored_orientation": null,
+                    "authored_selected_tags": {},
+                    "container_density": {
+                      "bmp_pixels_per_metre_raw": [
+                        3779,
+                        3779
+                      ]
+                    },
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        95.98654816726399,
+                        95.98654816726399
+                      ]
+                    },
+                    "source_mode_before_decode": "P",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "P",
+                    "decoded_size_px": [
+                      128,
+                      128
+                    ],
+                    "decoded_pixel_sha256": "6f8b1900cf6c45ad635f2706589f74f12cb9fa06598985e7a2c3377b91921989",
+                    "decoded_pixel_byte_count": 16384,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT",
+                    "decoded_palette": {
+                      "mode": "RGB",
+                      "bytes": 768,
+                      "sha256": "970f1607ca03c245e494ab308d09e2694ecf369147d4272ff1eb5614188a9b8a"
+                    }
+                  }
+                ]
+              },
+              {
+                "file": "palette_wedge.png",
+                "extension": ".png",
+                "expected_sha256": "ea261c3ff878335e20f22b5689feaa8489c08b3f80d91b12d711d0b7240db994",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.19,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "PNG",
+                    "authored_size_px": [
+                      128,
+                      128
+                    ],
+                    "authored_orientation": null,
+                    "authored_selected_tags": {},
+                    "container_density": {},
+                    "decoder_density": {},
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      128,
+                      128
+                    ],
+                    "decoded_pixel_sha256": "30d5e99dd0369b7a61511187d3ad02e2afa5e239808d57eada618c56314d6176",
+                    "decoded_pixel_byte_count": 49152,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "woodford.jpeg",
+                "extension": ".jpeg",
+                "expected_sha256": "f1f998ce3bb63dc02d16408fccddb2955ef62eab01b9b1afa4092eec26be6857",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.19,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "JPEG",
+                    "authored_size_px": [
+                      1024,
+                      732
+                    ],
+                    "authored_orientation": null,
+                    "authored_selected_tags": {},
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        700,
+                        700
+                      ],
+                      "jfif_density": [
+                        700,
+                        700
+                      ],
+                      "jfif_unit": 1
+                    },
+                    "source_mode_before_decode": "L",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "L",
+                    "decoded_size_px": [
+                      1024,
+                      732
+                    ],
+                    "decoded_pixel_sha256": "6af7d9e8bdbcbc6b12fbcf8bb866efe785979880dd3715efc879ba2861bfc10a",
+                    "decoded_pixel_byte_count": 749568,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              }
+            ],
+            "totals": {
+              "files": 8,
+              "frames_expected": 10,
+              "frames_observed": 10,
+              "matches": 62,
+              "checks": 62,
+              "exact_restores": 8,
+              "scope": "source metadata/decoded pixel coordinates only; OCR deliberately disabled to isolate this scope; output remains HOLD_NO_REQUIRED_DATA, not OCR pass"
+            },
+            "density_comparison": {
+              "matches": 21,
+              "expected": 21
+            },
+            "runtime": "Pillow11.3.0 source-only, independent ImageMagick and original RLE8/palette enumeration"
+          },
+          "fresh_confirmation": {
+            "oracle": {
+              "scope": "Fresh source bytes and expected fields frozen before app extraction; source family counterparts and codec fixtures are not independent engineering projects. ImageMagick independent application reader (some underlying codecs may be shared); BMP independent RLE8 and palette byte enumeration. Not OCR accuracy nor holdout.",
+              "at_utc": "2026-12-25T10:12:18.538550+00:00",
+              "sources": [
+                {
+                  "file": "bradbury.jpg",
+                  "sha256": "f7c1d494d3868caa725cacdfb4d78d114f0ab63f96666943ca12608bbfd1aac7",
+                  "bytes": 146038,
+                  "source_url": "https://cdn.loc.gov/service/pnp/habshaer/ca/ca0200/ca0212/sheet/00003v.jpg",
+                  "publisher": "Library of Congress HABS",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        1024,
+                        802
+                      ],
+                      "orientation_display": "Undefined",
+                      "authored_orientation_if_declared": null,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "L",
+                      "pixel_sha256": "e0e6a622b5b99d24fbce4fc36e62f9c025619596aa9dec428cbefbc3108c1427",
+                      "decoded_byte_count": 821248,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "exif-72dpi-int.jpg",
+                  "sha256": "9a77846a19a58f29bae67233c99f29fd2361536044176077c1ea4a2507c79b68",
+                  "bytes": 71056,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/exif-72dpi-int.jpg",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        500,
+                        450
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "d7ff5f83e1b603ad5f37eb3736cc23a8b47c534390f64f57ae7d3fed856d3f64",
+                      "decoded_byte_count": 675000,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "g4_orientation_8.tif",
+                  "sha256": "bbfe3a7571df0165f1f073b4fdddd6e17aebf473b68c30de56311b8c46d0f29a",
+                  "bytes": 1026,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/g4_orientation_8.tif",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        88,
+                        590
+                      ],
+                      "orientation_display": "LeftBottom",
+                      "authored_orientation_if_declared": 8,
+                      "oracle_density": [
+                        "96",
+                        "96",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "90943f2009467295a6955a1148ae22f4477950bb009ac3a3758be0c1d28cca48",
+                      "decoded_byte_count": 6490,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "hopper_orientation_3.webp",
+                  "sha256": "6a0feda0d77b093c3846b706fe811b6d9d048540fc3b336e097565218339793e",
+                  "bytes": 3744,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/hopper_orientation_3.webp",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        128,
+                        128
+                      ],
+                      "orientation_display": "BottomRight",
+                      "authored_orientation_if_declared": 3,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "Undefined"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "c167b2823263a24f5cd8817d14c5d24c426d9d4217a7c1c0cd61af7f496cbef0",
+                      "decoded_byte_count": 49152,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "octagon.tif",
+                  "sha256": "c83cdffbb42494ef4dda2de12671b4121425b616a52525c4489b8b637d1f64f8",
+                  "bytes": 17885982,
+                  "source_url": "https://cdn.loc.gov/master/pnp/habshaer/dc/dc0100/dc0195/sheet/00002a.tif",
+                  "publisher": "Library of Congress HABS",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        14418,
+                        9920
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "400",
+                        "400",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "1",
+                      "pixel_sha256": "980c666e1cc03f27598399d6974ea98253029d702bdee35fee120c62eb9e3dbe",
+                      "decoded_byte_count": 17885760,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "palette_sepia.png",
+                  "sha256": "6a89725d06c2bb390a735d6e13b576d0b324d1aea2ac583d521d2691c4b97d93",
+                  "bytes": 20364,
+                  "source_url": "https://raw.githubusercontent.com/python-pillow/Pillow/11.3.0/Tests/images/palette_sepia.png",
+                  "publisher": "Pillow upstream 11.3.0 codec fixture",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        128,
+                        128
+                      ],
+                      "orientation_display": "Undefined",
+                      "authored_orientation_if_declared": null,
+                      "oracle_density": [
+                        "72",
+                        "72",
+                        "Undefined"
+                      ],
+                      "expected_mode": "RGB",
+                      "pixel_sha256": "c71b78cce31f8c0df6107ccdf88557508992bccd992a408a9e6d7f24fea7880c",
+                      "decoded_byte_count": 49152,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                },
+                {
+                  "file": "woodford.tif",
+                  "sha256": "728d36fb4f36d833101902459b116c6ec050f6f274d6e211a79b488bf3f3f6e7",
+                  "bytes": 17869960,
+                  "source_url": "https://cdn.loc.gov/master/pnp/habshaer/pa/pa1300/pa1365/photos/137093pu.tif",
+                  "publisher": "Library of Congress HABS",
+                  "expected": [
+                    {
+                      "frame": 1,
+                      "authored_size_px": [
+                        5000,
+                        3572
+                      ],
+                      "orientation_display": "TopLeft",
+                      "authored_orientation_if_declared": 1,
+                      "oracle_density": [
+                        "700",
+                        "700",
+                        "PixelsPerInch"
+                      ],
+                      "expected_mode": "L",
+                      "pixel_sha256": "63ec51151df8c1817b251cc733af05c4fa5b6d40f220e541d2c64f6c1cf0721c",
+                      "decoded_byte_count": 17860000,
+                      "palette_sha256": null,
+                      "bmp_raw_density": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "oracle_sha256": "d2c943cf86b0f2653382fe00d9b10b65b593e2c64cca5087c308103db5a21cc6",
+            "result_sha256": "3bfa2bc3356d95fefb077ec99c1eef2b709c93a0f8a059387586d38edcfea866",
+            "results": [
+              {
+                "file": "bradbury.jpg",
+                "extension": ".jpg",
+                "expected_sha256": "f7c1d494d3868caa725cacdfb4d78d114f0ab63f96666943ca12608bbfd1aac7",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.23,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "JPEG",
+                    "authored_size_px": [
+                      1024,
+                      802
+                    ],
+                    "authored_orientation": null,
+                    "authored_selected_tags": {},
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        72,
+                        72
+                      ],
+                      "jfif_density": [
+                        72,
+                        72
+                      ],
+                      "jfif_unit": 1
+                    },
+                    "source_mode_before_decode": "L",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "L",
+                    "decoded_size_px": [
+                      1024,
+                      802
+                    ],
+                    "decoded_pixel_sha256": "e0e6a622b5b99d24fbce4fc36e62f9c025619596aa9dec428cbefbc3108c1427",
+                    "decoded_pixel_byte_count": 821248,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "exif-72dpi-int.jpg",
+                "extension": ".jpg",
+                "expected_sha256": "9a77846a19a58f29bae67233c99f29fd2361536044176077c1ea4a2507c79b68",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.22,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "JPEG",
+                    "authored_size_px": [
+                      500,
+                      450
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "274": 1,
+                      "282": 72,
+                      "283": 72,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        72,
+                        72
+                      ],
+                      "jfif_density": [
+                        1,
+                        1
+                      ],
+                      "jfif_unit": 0
+                    },
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      500,
+                      450
+                    ],
+                    "decoded_pixel_sha256": "d7ff5f83e1b603ad5f37eb3736cc23a8b47c534390f64f57ae7d3fed856d3f64",
+                    "decoded_pixel_byte_count": 675000,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "g4_orientation_8.tif",
+                "extension": ".tif",
+                "expected_sha256": "bbfe3a7571df0165f1f073b4fdddd6e17aebf473b68c30de56311b8c46d0f29a",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.2,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      88,
+                      590
+                    ],
+                    "authored_orientation": 8,
+                    "authored_selected_tags": {
+                      "256": 88,
+                      "257": 590,
+                      "258": [
+                        1
+                      ],
+                      "259": 4,
+                      "262": 0,
+                      "266": 1,
+                      "274": 8,
+                      "277": 1,
+                      "282": {
+                        "numerator": 96,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 96,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 96,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 96,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "TIFF_DECODER_TRANSPOSE_EXACTLY_REVERSED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      88,
+                      590
+                    ],
+                    "decoded_pixel_sha256": "90943f2009467295a6955a1148ae22f4477950bb009ac3a3758be0c1d28cca48",
+                    "decoded_pixel_byte_count": 6490,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "hopper_orientation_3.webp",
+                "extension": ".webp",
+                "expected_sha256": "6a0feda0d77b093c3846b706fe811b6d9d048540fc3b336e097565218339793e",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.2,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "WEBP",
+                    "authored_size_px": [
+                      128,
+                      128
+                    ],
+                    "authored_orientation": 3,
+                    "authored_selected_tags": {
+                      "274": 3
+                    },
+                    "container_density": {},
+                    "decoder_density": {},
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      128,
+                      128
+                    ],
+                    "decoded_pixel_sha256": "c167b2823263a24f5cd8817d14c5d24c426d9d4217a7c1c0cd61af7f496cbef0",
+                    "decoded_pixel_byte_count": 49152,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "octagon.tif",
+                "extension": ".tif",
+                "expected_sha256": "c83cdffbb42494ef4dda2de12671b4121425b616a52525c4489b8b637d1f64f8",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 3.65,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      14418,
+                      9920
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 14418,
+                      "257": 9920,
+                      "258": [
+                        1
+                      ],
+                      "259": 1,
+                      "262": 1,
+                      "266": 1,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "283": {
+                        "numerator": 400,
+                        "denominator": 1
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        },
+                        {
+                          "numerator": 400,
+                          "denominator": 1
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "1",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "1",
+                    "decoded_size_px": [
+                      14418,
+                      9920
+                    ],
+                    "decoded_pixel_sha256": "980c666e1cc03f27598399d6974ea98253029d702bdee35fee120c62eb9e3dbe",
+                    "decoded_pixel_byte_count": 17885760,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "palette_sepia.png",
+                "extension": ".png",
+                "expected_sha256": "6a89725d06c2bb390a735d6e13b576d0b324d1aea2ac583d521d2691c4b97d93",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 0.21,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "PNG",
+                    "authored_size_px": [
+                      128,
+                      128
+                    ],
+                    "authored_orientation": null,
+                    "authored_selected_tags": {},
+                    "container_density": {},
+                    "decoder_density": {},
+                    "source_mode_before_decode": "RGB",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "RGB",
+                    "decoded_size_px": [
+                      128,
+                      128
+                    ],
+                    "decoded_pixel_sha256": "c71b78cce31f8c0df6107ccdf88557508992bccd992a408a9e6d7f24fea7880c",
+                    "decoded_pixel_byte_count": 49152,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              },
+              {
+                "file": "woodford.tif",
+                "extension": ".tif",
+                "expected_sha256": "728d36fb4f36d833101902459b116c6ec050f6f274d6e211a79b488bf3f3f6e7",
+                "benchmark_accuracy": null,
+                "extractor": "image-extractor-v1",
+                "extraction_status": "PARTIAL",
+                "raw_record_count": 1,
+                "persisted_counts": {
+                  "pdf_pages": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "recognized_word_regions": 0,
+                  "required_information": "OCR text and pixel regions per image frame; semantic transcription accuracy evaluated later."
+                },
+                "holds": {
+                  "partial": true,
+                  "ocr_holds": [
+                    {
+                      "page": 1,
+                      "reason": "source-only qualification: OCR deliberately not run; no accuracy assertion"
+                    }
+                  ]
+                },
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 1.46,
+                "source_only_ocr_disabled": true,
+                "expected_frames": 1,
+                "observed_frames": 1,
+                "checks": [
+                  {
+                    "frame": true,
+                    "authored_size_px": true,
+                    "authored_orientation": true,
+                    "decoded_mode": true,
+                    "decoded_pixel_sha256": true,
+                    "decoded_pixel_byte_count": true
+                  }
+                ],
+                "observations_source": [
+                  {
+                    "schema": "serapeum.raster.source/v1",
+                    "frame": 1,
+                    "format": "TIFF",
+                    "authored_size_px": [
+                      5000,
+                      3572
+                    ],
+                    "authored_orientation": 1,
+                    "authored_selected_tags": {
+                      "256": 5000,
+                      "257": 3572,
+                      "258": [
+                        8
+                      ],
+                      "259": 1,
+                      "262": 1,
+                      "274": 1,
+                      "277": 1,
+                      "282": {
+                        "numerator": 1468006400,
+                        "denominator": 2097152
+                      },
+                      "283": {
+                        "numerator": 1468006400,
+                        "denominator": 2097152
+                      },
+                      "284": 1,
+                      "296": 2
+                    },
+                    "container_density": {},
+                    "decoder_density": {
+                      "decoder_reported_dpi": [
+                        {
+                          "numerator": 1468006400,
+                          "denominator": 2097152
+                        },
+                        {
+                          "numerator": 1468006400,
+                          "denominator": 2097152
+                        }
+                      ]
+                    },
+                    "source_mode_before_decode": "L",
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "source_original_unchanged": true,
+                    "physical_drawing_scale": "NOT_INFERRED",
+                    "decoder_orientation_disposition": "SOURCE_PIXEL_AXES_RETAINED",
+                    "decoded_mode": "L",
+                    "decoded_size_px": [
+                      5000,
+                      3572
+                    ],
+                    "decoded_pixel_sha256": "63ec51151df8c1817b251cc733af05c4fa5b6d40f220e541d2c64f6c1cf0721c",
+                    "decoded_pixel_byte_count": 17860000,
+                    "pixel_digest_layout": "PILLOW_MODE_ROW_MAJOR_PACKED_TOP_LEFT",
+                    "status": "DECODED_SOURCE_COORDINATE_RECEIPT"
+                  }
+                ]
+              }
+            ],
+            "totals": {
+              "files": 7,
+              "frames_expected": 7,
+              "frames_observed": 7,
+              "matches": 42,
+              "checks": 42,
+              "exact_restores": 7,
+              "scope": "source metadata/decoded pixel coordinates only; OCR deliberately disabled to isolate this scope; output remains HOLD_NO_REQUIRED_DATA, not OCR pass"
+            },
+            "density_comparison": {
+              "matches": 15,
+              "expected": 15
+            },
+            "runtime": "Pinned distribution Pillow13.0.0 source-only; pre-run frozen ImageMagick oracle. Some underlying codec libraries may be shared. Two archived building source variants not independent building families, new Octagon native scan 143026560 pixels positive with Pillow decompression warning, upstream codec fixtures not engineering projects."
+          },
+          "tests": "44 focused tests passed on both Pillow11.3.0 and pinned13.0.0 (24 TIFF orientation/compression combinations, PNG palette/metadata/privacy, independent no-OCR receipt and multi-frame, bounded guard).",
+          "remaining": "Scanned literal OCR remains unresolved (EV285 41/106 and EV301 rejected; no change). Rare animated/composited frame native layout, oversized oriented data, unusual color-space/palette/metadata and full physical Windows performance held. Native image density is not an engineering drawing scale. Source receipt cannot promote OCR or AI to a fact."
+        },
+        "whole_product_research_ev313": {
+          "status": "OWNER-DIRECTED WHOLE-PRODUCT RESEARCH; source-level gaps diagnosed; no new model or completed workflow claimed",
+          "user_direction": "2026-12-25 13:12–13:14 KSA: consider targeted skills, vision, fact building, engineer is helped not replaced; use existing powerful scripts and fact verification in next scope. Preserve extractor scope and evidence; do not lower 95% criterion or conceal holds.",
+          "existing_assets_and_genuine_gaps": [
+            {
+              "layer": "Extractors",
+              "asset": "31 existing reader routes + RFA, source archive and DB, source vector/native relationship/geometry/scripts, OCR candidates.",
+              "gap": "Known literal source holds EV311/312 persist; distinguish task-relevant source loss from semantic problem; no repeated accepted microchecks."
+            },
+            {
+              "layer": "Vision",
+              "asset": "src/vision/adaptive_extraction.py and vision_caption_v2.py implement page classification and targeted visual reading; run_vision_worker.py; LLMService.analyze_image.",
+              "gap": "src/domain/vision/cross_modal_validator.py is a stub returning {},[],[]. Managed runtime model_profile allows exact text GGUF only; applies same alias to vision without corresponding projector, and selected package has no mmproj. Current page source binding hashes text, not rendered source image/crop; vision vector service accepts revision-bound AI review-only. Actual local visual task not proven."
+            },
+            {
+              "layer": "Project facts / verification",
+              "asset": "BuildFactsJob builders, numeric source assertions, linked conflict and human review, version-bound derived records.",
+              "gap": "Verify actual source/vision/skill candidates reach same current source-bound fact review with separate observed/derived/unresolved/engineer-confirmed states. No generic agreement equals truth."
+            },
+            {
+              "layer": "Engineering skills/tools",
+              "asset": "procedure_catalog U01–U07, adopted reference/role/stage binding, drawing quantity inputs, scoped OpenQTO, geometry/BOQ/schedule/revision/report workflows.",
+              "gap": "Demonstrate actual task orchestration, source refs and human review and stale revision handling; no rewriting powerful existing scripts."
+            }
+          ],
+          "primary_research": [
+            {
+              "title": "LED-BENCH",
+              "url": "https://arxiv.org/abs/2610.19571",
+              "finding": "Full large-format drawing understanding remains difficult; best tested model 52.65% domain average, broader evidence integration harder. Model benchmark is not our product benchmark."
+            },
+            {
+              "title": "AECV-Bench",
+              "url": "https://arxiv.org/abs/2601.04819",
+              "finding": "Architectural drawing OCR, counting, spatial and comparative reasoning separate; authors recommend tool-assisted human-in-loop design."
+            },
+            {
+              "title": "DrawingVQA",
+              "url": "https://arxiv.org/abs/2607.15418",
+              "finding": "Actual 33 issued-for-construction drawing benchmark, 92 questions at perceptual/contextual/expert depth. Target workflow tasks, not one model metric."
+            },
+            {
+              "title": "buildingSMART IDS",
+              "url": "https://www.buildingsmart.org/Standards/Bsi-Standards/Information-Delivery-Specification-Ids/",
+              "finding": "Define task-dependent information requirements and check actual IFC data; identity and properties need not imply every engineering task is ready."
+            },
+            {
+              "title": "NIST AI RMF Measure",
+              "url": "https://airc.nist.gov/airmf-resources/playbook/measure/",
+              "finding": "Evaluate system and human oversight in deployment context; baseline human-only vs assisted, traceability and feedback; measure quality as well as effort."
+            },
+            {
+              "title": "Qwen original card",
+              "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+              "finding": "Selected base has vision encoder; this does not establish GGUF runtime image support."
+            },
+            {
+              "title": "Exact already-pinned quantizer revision",
+              "url": "https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/tree/d9006465af6fc714af653e381fbfa55ead5af84b",
+              "finding": "Corresponding mmproj-Qwen3.5-9B-BF16.gguf published at same revision, 922 MB. Research candidate for existing selected coordinator only. No download/adoption or changed runtime; offline Windows memory/CPU, license, hashes and source binding need proving."
+            },
+            {
+              "title": "llama.cpp multimodal docs",
+              "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/mtmd/README.md",
+              "finding": "External mmproj generally required with main GGUF. mtmd.dll runtime present does not demonstrate projector/model image path."
+            }
+          ],
+          "recommendation": "Measure end-to-end engineer assistance against independent actual task requirements and engineer baseline. Preserve original 95% literal precision+recall per required category as separate extractor gate; visual/specialist/engineer review never turns a failed extractor into a pass. Source-located candidate → compare native/OCR/vision/companion source and procedure → explicit contradiction/uncertainty or independently verified value → targeted engineer confirm/correct with exact source crop → deterministic tools with governing clause → editable draft and citations/hold/revision invalidation. Wrong critical values/units, stale evidence and silent omissions unacceptable; measure useful correct completion, coverage, false approvals, time/review burden and performance.",
+          "next": "One integrated drawing-to-quantity/revision or scope artifact task using existing B01 drawing scripts, project facts, fact verification, procedure and tool contracts; trace actual gates and prove missing/contradictory and source-revision negative variants. Start with existing deterministic workflow and vision reviewer input as separate untrusted candidate; test actual model visual only after exact matching source projector/low-resource runtime evidence, no build or model substitution. No new parallel extraction/skill pipeline. Identify only integration blockers; preserve Stage1 open issues and task readiness separately."
         }
       }
     }

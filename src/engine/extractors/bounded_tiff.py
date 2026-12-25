@@ -51,8 +51,9 @@ def inspect(stream):
     _require(table[-4:] == b"\0"*4, "Multiple TIFF frames held")
     metadata = [(0,8), (ifd, ifd+2+len(table))]
     tags = {}
+    resolution = {}
     seen = set()
-    numeric = {256,257,258,259,262,266,273,274,277,278,279,284,317,338,339}
+    numeric = {256,257,258,259,262,266,273,274,277,278,279,284,296,317,338,339}
     incompatible = {322,323,324,325,330,34665,34853}
     for i in range(n):
         raw = table[i*12:(i+1)*12]
@@ -68,6 +69,10 @@ def inspect(stream):
             offset, = struct.unpack(endian+"I",raw[8:12])
             _require(offset >= 8 and offset+length <= size, "TIFF metadata range outside source")
             metadata.append((offset,offset+length))
+        if tag in (282,283):
+            _require(kind==5 and count==1,"Unsupported TIFF resolution declaration")
+            num,den=struct.unpack(endian+"II",_read_at(stream,offset,length,size))
+            resolution[str(tag)]={"numerator":num,"denominator":den}
         if tag not in numeric:
             continue
         _require(kind in (3,4) and count <= MAX_STRIPS, "TIFF numeric tag unsupported")
@@ -77,6 +82,8 @@ def inspect(stream):
         value=tags.get(tag,(default,))
         _require(len(value)==1 and value[0] is not None,"Missing or invalid TIFF scalar")
         return value[0]
+    if 296 in tags:
+        _require(len(tags[296])==1,"Invalid TIFF resolution unit declaration")
     width,height=scalar(256),scalar(257)
     _require(0 < width <= 50_000 and 0 < height <= 50_000 and width*height <= MAX_PIXELS, "TIFF source pixel budget exceeded")
     photo=scalar(262)
@@ -99,7 +106,9 @@ def inspect(stream):
     _require(all(a[1]<=b[0] for a,b in zip(spans,spans[1:])),"Overlapping TIFF source ranges")
     return {"width":width,"height":height,"photometric":photo,"row_stride":stride,
             "rows_per_strip":rows_per_strip,"strip_offsets":list(offsets),"strip_byte_counts":list(counts),
-            "source_bytes":size,"byte_order":header[:2].decode("ascii")}
+            "source_bytes":size,"byte_order":header[:2].decode("ascii"),
+            "authored_orientation":tags.get(274,(None,))[0],
+            "authored_resolution":{**resolution,**({"296":tags[296][0]} if 296 in tags else {})}}
 
 
 def tiles(stream,info):

@@ -3,7 +3,7 @@
 import os
 import hashlib
 from PIL import Image, ImageSequence
-from src.engine.extractors import local_ocr
+from src.engine.extractors import local_ocr, image_source_evidence
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
 
 def _ocr_canvas(frame):
@@ -28,7 +28,7 @@ class ImageExtractor(BaseExtractor):
 
     @property
     def version(self):
-        return "1.3.0"
+        return "1.4.0"
 
     @property
     def supported_extensions(self):
@@ -40,12 +40,16 @@ class ImageExtractor(BaseExtractor):
         try:
             with Image.open(file_path) as image:
                 fmt=image.format
+                container=image_source_evidence.container_metadata(file_path,fmt)
                 for n,frame in enumerate(ImageSequence.Iterator(image),1):
                     text=""
                     rgb=None
                     regions=None
                     canvas_receipt=None
+                    source_receipt=None
                     try:
+                        source_receipt=image_source_evidence.before_decode(frame,fmt,n,container)
+                        frame=image_source_evidence.source_pixels(frame,source_receipt)
                         rgb,canvas_receipt=_ocr_canvas(frame)
                         text,regions=local_ocr.recognize_evidence(rgb,lang)
                         if regions["status"]=="REGIONS_UNAVAILABLE":
@@ -56,6 +60,9 @@ class ImageExtractor(BaseExtractor):
                     except Exception as exc:
                         quality="OCR_REQUIRED"
                         holds.append({"page":n,"reason":str(exc)})
+                        if source_receipt is None or source_receipt.get("status") != "DECODED_SOURCE_COORDINATE_RECEIPT":
+                            source_receipt=source_receipt or {"schema":"serapeum.raster.source/v1","frame":n,"format":fmt}
+                            source_receipt.update(status="SOURCE_DECODE_HOLD",reason=str(exc)[:200])
                     candidates=None
                     if regions is not None:
                         try:
@@ -93,6 +100,7 @@ class ImageExtractor(BaseExtractor):
                         "metadata":{"source_type":"image","location_kind":"image_frame","location":f"Image frame {n}",
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,
                                     "format":fmt,"mode":frame.mode,"ocr_regions":regions,"ocr_candidates":candidates,
+                                    "raster_source_receipt":source_receipt,
                                     **({"ocr_canvas_receipt":canvas_receipt} if canvas_receipt is not None else {})}},
                         "provenance":{"source":"image_extractor","page":n}})
             return ExtractionResult(records=records,metadata={"page_count":len(records),
@@ -117,7 +125,15 @@ class ImageExtractor(BaseExtractor):
                             "evidence_quality":quality,"ocr_languages":lang,"width":w,"height":h,"format":"TIFF","mode":"1",
                             "ocr_regions":{"coordinate_space":"original_image_pixels_top_left","width":w,"height":h,
                                            "status":"OCR_UNVERIFIED","table_structure":"NOT_INFERRED","words":words},
-                            "bounded_tiff_source":info,"bounded_tiff_receipt":receipt}},
+                            "bounded_tiff_source":info,"bounded_tiff_receipt":receipt,
+                            "raster_source_receipt":{"schema":"serapeum.raster.source/v1","frame":1,"format":"TIFF",
+                                "status":"BOUNDED_RAW_TIFF_SOURCE_TILES","authored_size_px":[w,h],
+                                "authored_orientation":info["authored_orientation"],
+                                "authored_selected_tags":info["authored_resolution"],
+                                "source_sha256":receipt["source_sha256"],
+                                "source_pixel_coverage":receipt["source_pixel_coverage"],
+                                "coordinate_space":"original_image_pixels_top_left",
+                                "physical_drawing_scale":"NOT_INFERRED","source_original_unchanged":True}}},
                 "provenance":{"source":"image_extractor","page":1}}],
                 metadata={"page_count":1,"char_count":len(text),"partial":True,"ocr_holds":[hold],"ocr_languages":lang,
                           "ocr_unverified_pages":[1] if words else []})
