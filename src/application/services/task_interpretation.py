@@ -430,3 +430,157 @@ def select_bounded_model_route(db,project_id,query,llm):
     receipt=_mapped(query,canonical,route,{"file_version_id":source["file_version_id"],"file":source["name"]})
     receipt.update(basis="MODEL_SELECTED_VALIDATED_ENUM_TOKENS",model_selection=answer)
     return receipt
+
+
+# Bounded review-only source tasks use the same durable engineering workflows,
+# not a second chat engine. Strict complete-phrase matches keep extra intent,
+# unknown files, net/contractual authority and external actions from being lost.
+_REVIEW_PAIR=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:COBie\s+)?(?P<kind>rooms?|spaces?|doors?)\s+(?:in|from)\s+"(?P<book>[^"\r\n]+\.xlsx)"\s+(?:with|against)\s+(?:the\s+)?(?:IFC\s+(?:model\s+)?)?"(?P<model>[^"\r\n]+\.ifc)"(?:\s+and\s+(?:show|list|report)\s+(?:the\s+)?(?:discrepancies|differences|issues))?(?:\s+(?:as|in)\s+Word\s+and\s+Excel)?[.?!]?\s*$',re.I)
+_REVIEW_PAIR_AR=re.compile(r'^\s*(?:قارن|راجع|طابق)\s+(?:غرف|فراغات|أبواب|ابواب)\s+(?:COBie\s+)?(?:في|من)\s+"([^"\r\n]+\.xlsx)"\s+(?:مع|بـ)\s+(?:موديل\s+|نموذج\s+)?(?:IFC\s+)?"([^"\r\n]+\.ifc)"\s*[.!؟]?\s*$',re.I)
+_QUANTITY_QUESTION=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:recorded|authored|saved)\s+(?:room\s+areas|space\s+areas|quantities|quantity\s+register)\s+(?:in|from)\s+"(?P<book>[^"\r\n]+\.xlsx)"\s+(?:with|against)\s+(?:the\s+)?(?:IFC\s+(?:model\s+)?)?"(?P<model>[^"\r\n]+\.ifc)"[.?!]?\s*$',re.I)
+_QUANTITY_SELECTED=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:recorded|authored)\s+(?:quantities|room\s+areas|space\s+areas)\s+in\s+"(?P<book>[^"\r\n]+\.xlsx)"\s+(?:on\s+)?sheet\s+"(?P<sheet>[^"\r\n]+)"\s+using\s+IDs?\s+"(?P<id>[^"\r\n]+)"\s+and\s+values?\s+"(?P<value>[^"\r\n]+)"\s*,?\s+unit\s+(?:from|at)\s+"(?P<unitsheet>[^"\r\n]+)"\s+(?:cell\s+)?(?P<unitcell>[A-Z]{1,3}[1-9][0-9]{0,5})\s+(?:with|against)\s+(?P<class>Ifc[A-Za-z0-9]+)\s+in\s+"(?P<model>[^"\r\n]+\.ifc)"\s+(?:using|set)\s+"(?P<set>[^"\r\n]+)"\s*(?:/|quantity)\s*"(?P<qty>[^"\r\n]+)"\s*,?\s+(?:with\s+)?tolerance\s+(?P<tol>[0-9]+(?:\.[0-9]+)?)\s+SI[.?!]?\s*$',re.I)
+_CAPABILITIES=re.compile(r'^\s*(?:what\s+(?:can|could)\s+you\s+(?:check|review|do|read)(?:\s+(?:from|with|in)\s+(?:these|the|my)\s+(?:files|documents|project))?|(?:show|list)\s+(?:the\s+)?(?:available|supported)\s+(?:review\s+)?(?:tasks|capabilities|reviews)|what\s+is\s+(?:the\s+)?(?:project\s+)?scope(?:\s+of\s+work)?|(?:إيه|ايه|ما)\s+(?:اللي|الذى|الذي)\s+(?:تقدر|يمكنك)\s+(?:تراجعه|مراجعته|تعمله))(?:[.?!؟])?\s*$',re.I)
+
+
+def _exact_review_files(db,project,selectors):
+    """Every name must resolve to a unique current project source.
+    The durable task independently binds these version IDs and checks bytes."""
+    from src.infra.persistence.original_archive import current_mounted_source_matches
+    out=[]
+    for name,ext in selectors:
+        rows=[r for r in _sources(db,project,{ext}) if r["name"].casefold()==name.casefold()]
+        if len(rows)!=1:raise ValueError("Select one exact current "+ext.upper()+" project source: "+name)
+        r=rows[0]
+        if not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(project,r["source_path"],r["sha256"])).fetchone() or not current_mounted_source_matches(db.root_dir,r["source_path"],r["sha256"]):
+            raise ValueError("The named source changed or is waiting for intake: "+name)
+        out.append(r)
+    return out
+
+
+def _review_mapped(query,canonical,route,rows):
+    receipt=_mapped(query,canonical,route,{"file_version_ids":[r["file_version_id"] for r in rows],"files":[r["name"] for r in rows]})
+    receipt["basis"]="EXPLICIT_BOUNDED_SOURCE_REVIEW"
+    return receipt
+
+
+def _quantity_options(db,query,book,model):
+    """Use only indexed source locators as options, never adopt a quantity
+    definition, measurement scope, unit or tolerance on the engineer's behalf."""
+    import json
+    headers=[]
+    for r in db.execute("SELECT sheet_name,raw_data_json FROM register_rows WHERE file_version_id=? AND row_index=1 ORDER BY sheet_name LIMIT 30",(book["file_version_id"],)):
+        row=json.loads(r[1]);names=[str(v) for v in row.values() if type(v) is str and v.strip()]
+        if any(re.search(r"\b(?:area|quantity|volume|length|count|height)\b|Area|Quantity|Volume|Length|Height",x) for x in names):
+            headers.append(r[0]+": "+", ".join(x for x in names if re.search(r"(?:id|identifier|name|area|quantity|volume|length|height|unit|count)",x,re.I))[:200])
+    pairs=set()
+    for r in db.execute("SELECT entity_type,raw_properties_json FROM ifc_elements WHERE file_version_id=? LIMIT 12000",(model["file_version_id"],)):
+        if re.search(r"\b(?:room|space)\s+areas?\b",query,re.I) and r[0]!="IfcSpace":continue
+        for p in json.loads(r[1]).values():
+            for q in (p.get("native_quantity_evidence") or {}).get("occurrence_quantities",[]):
+                if q.get("status")=="AUTHORED_VALUE_UNIT_VERIFIED" and q.get("set_name") and q.get("quantity_name"):
+                    pairs.add(f'{r[0]} / {q["set_name"]} / {q["quantity_name"]}')
+    unit_candidates=[]
+    from openpyxl.utils import get_column_letter
+    for r in db.execute("SELECT sheet_name,row_index,raw_data_json FROM register_rows WHERE file_version_id=? AND row_index IN (1,2) ORDER BY sheet_name,row_index LIMIT 60",(book["file_version_id"],)):
+        row=json.loads(r[2])
+        from src.application.services.quantity_register_review import UNITS
+        for k,v in row.items():
+            if isinstance(v,str) and v.strip().casefold() in UNITS and k.startswith("col_") and k[4:].isdecimal() and 1<=int(k[4:])<=100:
+                unit_candidates.append(f'{r[0]}!{get_column_letter(int(k[4:]))}{r[1]} = {v}')
+    options={"worksheet_candidates":headers[:8],"native_quantity_candidates":sorted(pairs)[:12],"unit_cell_candidates":unit_candidates[:12]}
+    answer=("I can compare recorded values, not infer a measured or contractual area. Select the exact worksheet, ID and quantity columns, original unit cell, IFC class/set/quantity and numerical tolerance in SI. "
+            +"Indexed worksheet options: "+("; ".join(options["worksheet_candidates"]) or "none found")
+            +". IFC authored quantity options: "+("; ".join(options["native_quantity_candidates"]) or "none found")
+            +". Candidate unit cells: "+("; ".join(options["unit_cell_candidates"]) or "select the original unit cell")
+            +". I will verify the selected original bytes before comparing; gross/net equivalence and tolerance are your choices.")
+    r=_clarify(query,answer,answer);r["selection_options"]=options;return r
+
+
+def _review_guidance(db,project,query):
+    rows=_sources(db,project,{"ifc","xlsx","xer","mpp","xml","pdf","docx","txt","png","jpg","jpeg","tif","tiff"})
+    by={}
+    for r in rows:by.setdefault(str(r["file_ext"]).lstrip(".").casefold(),[]).append(r["name"])
+    items=[]
+    if by.get("xlsx") and by.get("ifc"):
+        items.append("Compare selected workbook room/door identities or recorded quantities against the exact IFC model (specify files; unit, scope and tolerance required for quantity comparison).")
+        if len(by["xlsx"])==len(by["ifc"])==1:
+            items.append(f'Example: Compare the COBie rooms in "{by["xlsx"][0]}" with "{by["ifc"][0]}" and show discrepancies.')
+    if any(by.get(t) for t in ("xer","mpp","xml")):items.append("Review a selected native programme's recorded activities and dependencies; no inferred critical path or float.")
+    if by.get("pdf") and by.get("xml"):items.append("Compare a selected printed programme PDF page with its native XML programme.")
+    if len(by.get("pdf",[]))+len(by.get("docx",[]))+len(by.get("txt",[]))>=2:items.append("Compare separately named prior/current native document issues; explicitly select both.")
+    if by.get("pdf") or any(by.get(t) for t in ("png","jpg","jpeg","tif","tiff")):items.append("Open a drawing in File Inspector to select written dimensions or qualified geometry.")
+    items.append("Export the latest completed source-specific engineering review as local Word and Excel.")
+    answer="This project remains partly read. I cannot establish whole-project scope or completeness yet. Available bounded review options, subject to exact source verification:\n- "+"\n- ".join(items)
+    if rows:answer+="\nIndexed files: "+", ".join(r["name"] for r in rows[:12])+"."
+    return {"status":"GUIDANCE","original_query":query,"answer":answer,"basis":"PARTIAL_PROJECT_REVIEW_GUIDANCE","options":items}
+
+
+def interpret_bounded_review_request(db,project,query,*,review_only=False):
+    """Map only proven source-selected review intents, before whole-project
+    readiness. Existing canonical routes retain every validation and hold."""
+    if not isinstance(query,str) or len(query)>2000 or db is None or getattr(db,"project_id",None)!=project:return None
+    q=POLITE.sub("",query).strip()
+    # Exact routes with harmless polite phrasing, no changed source or scope.
+    from src.application.services.cobie_space_review import intent as cobie
+    from src.application.services.schedule_print_review import intent as printed
+    from src.application.services.earthwork_review_skill import intent as earthwork
+    from src.application.services.engineering_document_workflow import explicit_revision_pair
+    from src.application.services.engineering_schedule_workflow import CURRENT_COMMAND,schedule_current_intent,schedule_revision_intent
+    from src.application.services.engineering_dossier import saved_review_export_intent
+    from src.application.services.requirement_limit_review import COMMAND as limit_command
+    for test,route in ((cobie,"BOUNDED_SOURCE_REVIEW"),(printed,"U05"),(earthwork,"U03"),(explicit_revision_pair,"U02"),(CURRENT_COMMAND.fullmatch,"U05"),(saved_review_export_intent,"REVIEW_EXPORT"),(limit_command.fullmatch,"U01")):
+        if test(q):
+            return _mapped(query,q,route) if q!=query else None
+    # Natural filenames need not be quoted if their exact unique basename is known.
+    # No path rewriting or missing-source substitution. Preserve every other word.
+    plain=q
+    names=[r["name"] for r in _sources(db,project,{"xlsx","ifc"})]
+    for name in sorted(set(names),key=len,reverse=True):
+        if sum(n.casefold()==name.casefold() for n in names)!=1:continue
+        pattern=r'(?<![\w./\\"-])'+re.escape(name)+r'(?![\w/\\"-]|\.[\w])'
+        plain=re.sub(pattern,lambda m:'"'+m.group(0)+'"',plain,flags=re.I)
+    m=_REVIEW_PAIR.fullmatch(plain);arabic=_REVIEW_PAIR_AR.fullmatch(plain)
+    if m or arabic:
+        name1,name2=(m["book"],m["model"]) if m else arabic.groups()
+        kind=("doors" if (m and m["kind"].casefold().startswith("door")) or (arabic and re.search(r"أبواب|ابواب",q)) else "spaces")
+        try:
+            rows=_exact_review_files(db,project,((name1,"xlsx"),(name2,"ifc")))
+            return _review_mapped(query,f'Review COBie {kind} in "{rows[0]["name"]}" against IFC "{rows[1]["name"]}".',"BOUNDED_COBIE_RECONCILIATION",rows)
+        except (ValueError,OSError) as exc:return _clarify(query,str(exc),str(exc))
+    m=_QUANTITY_SELECTED.fullmatch(plain)
+    if m:
+        try:
+            rows=_exact_review_files(db,project,((m["book"],"xlsx"),(m["model"],"ifc")))
+            command=f'Review quantity register in "{rows[0]["name"]}" sheet "{m["sheet"]}" ID column "{m["id"]}" quantity column "{m["value"]}" unit in "{m["unitsheet"]}" cell {m["unitcell"].upper()} against {m["class"]} in "{rows[1]["name"]}" set "{m["set"]}" quantity "{m["qty"]}" tolerance {m["tol"]} SI; selected source comparison only.'
+            return _review_mapped(query,command,"BOUNDED_QUANTITY_REGISTER",rows)
+        except (ValueError,OSError) as exc:return _clarify(query,str(exc),str(exc))
+    m=_QUANTITY_QUESTION.fullmatch(plain)
+    if m:
+        try:return _quantity_options(db,query,*_exact_review_files(db,project,((m["book"],"xlsx"),(m["model"],"ifc"))))
+        except (ValueError,OSError) as exc:return _clarify(query,str(exc),str(exc))
+    # Existing schedule alias may select one explicit programme. It is the
+    # same bounded U05 review contract, not a general project question.
+    if review_only:
+        sm=re.fullmatch(r'(?i)(?:check|review|inspect) (?:the )?(?:current |recorded )?(?:programme|schedule) (?:in |from )?"([^"\r\n]+\.(?:xer|mpp|xml))"(?: for (?:recorded )?(?:issues|problems|missing dependencies|logic issues))?[.?!]?',q)
+        if sm:
+            name=sm[1];ext=name.rsplit(".",1)[-1].casefold()
+            try:
+                rows=_exact_review_files(db,project,((name,ext),))
+                return _review_mapped(query,f'Review current programme "{rows[0]["name"]}".',"U05",rows)
+            except (ValueError,OSError) as exc:return _clarify(query,str(exc),str(exc))
+        if (schedule_current_intent(q) or schedule_revision_intent(q)) and re.search(r"\b(?:approve|send|edit|delete|reschedule|forecast|critical path|delay|cost impact|do not|don.t|never)\b|اعتمد|ارسل|احذف|عدل|المسار الحرج",q,re.I):
+            return _clarify(query,"I can review recorded programme evidence, not infer schedule changes, approval or external actions. Specify the exact review first.","يمكنني مراجعة بيانات البرنامج المسجلة، دون اعتماد أو تغيير أو حساب تأخير غير مثبت.")
+    if review_only and _CAPABILITIES.fullmatch(q):return _review_guidance(db,project,query)
+    # Refuse ambiguous/extra requests when they ask this supported family.
+    # Never strip unrecognized engineering scopes or actions to make it run.
+    if review_only and re.search(r"\b(?:COBie|room areas|space areas|quantity register|recorded quantities)\b|COBie|مساحات الغرف",q,re.I) and re.search(r"\b(?:compare|review|check|reconcile)\b|قارن|راجع|طابق",q,re.I):
+        return _clarify(query,"Which exact review do you want? Specify one COBie room/door comparison or recorded quantity register, the workbook and the IFC filename in quotes. I will not infer measurement equivalence, extra scope, authority or actions.",
+            "حدد مراجعة واحدة واسم ملف إكسل واسم نموذج IFC بالضبط؛ لن أفترض نطاق القياس أو أعتمد نتيجة تلقائيًا.")
+    return None
+
+
+def bounded_review_alias_intent(query):
+    """UI cancellation/progress hint only; never source readiness or permission."""
+    if not isinstance(query,str):return False
+    return bool(re.search(r"\b(?:compare|check|reconcile|review|inspect)\b|قارن|راجع|طابق",query,re.I) and
+                re.search(r"\b(?:COBie|room areas|space areas|recorded quantities|quantity register|programme|schedule)\b",query,re.I))

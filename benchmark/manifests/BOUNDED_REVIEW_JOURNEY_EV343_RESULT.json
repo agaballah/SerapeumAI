@@ -1,0 +1,248 @@
+{
+  "source_attribution": "BSI (2020) Medical-Dental Test Files, buildingSMART International, CC BY 4.0",
+  "sources": [
+    {
+      "file": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "file": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    }
+  ],
+  "baseline": [
+    {
+      "query": "Can you compare the COBie rooms in \"2013-10-09-Clinic-Handover-v14.xlsx\" with the IFC model \"Clinic_Architectural.ifc\" and show discrepancies?",
+      "mode": "refused",
+      "status": "PROJECT_SOURCE_NOT_READY",
+      "answer": "Project source is only partly read: 2013-10-09-Clinic-Handover-v14.xlsx."
+    },
+    {
+      "query": "Please reconcile the COBie doors in \"2013-10-09-Clinic-Handover-v14.xlsx\" with the IFC model \"Clinic_Architectural.ifc\".",
+      "mode": "refused",
+      "status": "PROJECT_SOURCE_NOT_READY",
+      "answer": "Project source is only partly read: 2013-10-09-Clinic-Handover-v14.xlsx."
+    },
+    {
+      "query": "Compare the recorded room areas in \"2013-10-09-Clinic-Handover-v14.xlsx\" with \"Clinic_Architectural.ifc\".",
+      "mode": "refused",
+      "status": "PROJECT_SOURCE_NOT_READY",
+      "answer": "Project source is only partly read: 2013-10-09-Clinic-Handover-v14.xlsx."
+    },
+    {
+      "query": "What is the project scope?",
+      "mode": "refused",
+      "status": "PROJECT_REVIEW_ONLY",
+      "answer": "Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read."
+    },
+    {
+      "query": "Please export the latest engineering review as Word and Excel.",
+      "mode": "refused",
+      "status": "PROJECT_REVIEW_ONLY",
+      "answer": "Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read."
+    },
+    {
+      "query": "What can you check from these files?",
+      "mode": "refused",
+      "status": "PROJECT_REVIEW_ONLY",
+      "answer": "Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read."
+    }
+  ],
+  "reports": [
+    {
+      "task": "rooms",
+      "query": "Can you compare the COBie rooms in 2013-10-09-Clinic-Handover-v14.xlsx with the IFC model Clinic_Architectural.ifc and show discrepancies?",
+      "canonical": "Review COBie spaces in \"2013-10-09-Clinic-Handover-v14.xlsx\" against IFC \"Clinic_Architectural.ifc\".",
+      "oracle": "COBIE_SPACE_EV336_EXPECTED.json",
+      "oracle_sha": "3faa7794075129757db4cead641eb2b2b3e9ca0d446085b8113dd517b131b8b5",
+      "rows_verified": 269,
+      "counts": {
+        "states": {
+          "EXACT_GUID_CANDIDATE": 267,
+          "HOLD_NO_MODEL_GUID": 2
+        },
+        "field_checks": {
+          "name": {
+            "AGREES": 257,
+            "DIFFERS": 10,
+            "HOLD": 0
+          },
+          "description": {
+            "AGREES": 260,
+            "DIFFERS": 7,
+            "HOLD": 0
+          },
+          "floor": {
+            "AGREES": 267,
+            "DIFFERS": 0,
+            "HOLD": 0
+          }
+        }
+      },
+      "recipe": {
+        "relative_path": "Working/89bb9a49b44e4d6b970580fd6b8767d9-b0b9d03aeff63600",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "b0b9d03aeff63600bc9c92b7a7848c57c25410c44a7e612544908f2e6569a5e5",
+          "dossier.csv": "715a5a3375bf62020f0c448212aeb66d8afc13c9d8c474c2aa5a8c0640e5542c",
+          "review.docx": "7d192f635c645af1f5129c166255c5e20f3d8f275ba8535c3870cc8c0d622d66",
+          "review.xlsx": "583c3ffdda09eb4325aacb8302b57e2ac83c817bf7afe51bf91d3b24857e7ab1",
+          "cobie_space_review.docx": "7f683451a362c545bb58c48872fbaa4d013333925526b0caf6028578def0e03a"
+        }
+      },
+      "authority": "review only"
+    },
+    {
+      "task": "doors",
+      "query": "Please reconcile the COBie doors in \"2013-10-09-Clinic-Handover-v14.xlsx\" with the IFC model \"Clinic_Architectural.ifc\".",
+      "canonical": "Review COBie doors in \"2013-10-09-Clinic-Handover-v14.xlsx\" against IFC \"Clinic_Architectural.ifc\".",
+      "oracle": "COBIE_DOOR_EV337_EXPECTED.json",
+      "oracle_sha": "978882d27b2574ba5900149ed44d36d6805cecf95c3d6d4f03b2fec9e9de5059",
+      "rows_verified": 254,
+      "counts": {
+        "states": {
+          "EXACT_GUID_CANDIDATE": 248,
+          "HOLD_NO_MODEL_GUID": 6
+        },
+        "field_checks": {
+          "name": {
+            "AGREES": 0,
+            "DIFFERS": 248,
+            "HOLD": 0
+          },
+          "type": {
+            "AGREES": 114,
+            "DIFFERS": 130,
+            "HOLD": 4
+          },
+          "space": {
+            "AGREES": 224,
+            "DIFFERS": 11,
+            "HOLD": 13
+          }
+        }
+      },
+      "recipe": {
+        "relative_path": "Working/210941f18a2243e48a264a7fae63b315-9345071537a0810d",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "9345071537a0810d04779db00670ce990d99ca99b5d674c7e41a61ad23794d9d",
+          "dossier.csv": "32c01406f9ee9d7df85fe185034694394bc5187a9d34b8221f2d4aed90cc64d7",
+          "review.docx": "c451e1eee62f1b72000f00d550589c82237849ccc7c02b35d1598f2e3eebd0fc",
+          "review.xlsx": "88df0fc991d50ae60e947fd3ec727ee4b6376d2f7488f59dbc9ebbf07a1cbb69",
+          "cobie_space_review.docx": "d464cd9c53c038c3f4a25ac600a6aafe5f19ba116bfd629cef9878d65ac9ff4d"
+        }
+      },
+      "authority": "review only"
+    },
+    {
+      "task": "areas",
+      "query": "Compare recorded room areas in \"2013-10-09-Clinic-Handover-v14.xlsx\" on sheet \"Space\" using ID \"ExtIdentifier\" and values \"GrossArea\", unit from \"Facility\" H2 against IfcSpace in \"Clinic_Architectural.ifc\" using \"GSA Space Areas\" / \"GSA BIM Area\", tolerance 0.001 SI.",
+      "canonical": "Review quantity register in \"2013-10-09-Clinic-Handover-v14.xlsx\" sheet \"Space\" ID column \"ExtIdentifier\" quantity column \"GrossArea\" unit in \"Facility\" cell H2 against IfcSpace in \"Clinic_Architectural.ifc\" set \"GSA Space Areas\" quantity \"GSA BIM Area\" tolerance 0.001 SI; selected source comparison only.",
+      "oracle": "QUANTITY_REGISTER_EV341_EXPECTED.json",
+      "oracle_sha": "d65c364675e9bfe9d014a6d79e0f93177eb8ca0dac9815d6dcaf542c0a997a9a",
+      "rows_verified": 269,
+      "counts": {
+        "WITHIN_SELECTED_TOLERANCE": 267,
+        "HOLD_INVALID_ID": 2
+      },
+      "recipe": {
+        "relative_path": "Working/a00c99edf3c043dc8f48ac401abd6023-4128c1dc980714f4",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "4128c1dc980714f4608698a6fd22c074204d941f05fabf23193a5a497120d3ca",
+          "dossier.csv": "602c8745657ff70a09b66779908d9dcd60987be0ff94e64fdf49217de42dd6e0",
+          "review.docx": "1abc12a6404e6a17cef7e49a144c50500c0c0735d817f838e70256c8397e6a94",
+          "review.xlsx": "d6c835f45832b83a4544ca411c039cec7762ec31db331341d0e43835d4e315aa",
+          "quantity_register_review.docx": "a55ca74495bb6b615fe21e2e55bc67ecf1b5130b3cd3d2ae9fc9a71e538492c1"
+        }
+      },
+      "authority": "review only"
+    }
+  ],
+  "verified_rows": 792,
+  "new_engineering_certifications": 0,
+  "export_same_latest_sha": true,
+  "controls": [
+    "unknown source",
+    "extra approval request",
+    "missing quantity basis",
+    "whole-project scope held",
+    "source changed before intake",
+    "candidate tamper",
+    "not certifiable"
+  ],
+  "restore": "all three dossier artifact sets exact; latest fact and review revalidated",
+  "model_used": false,
+  "programme": {
+    "source_sha": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122",
+    "source_url": "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Schependomlaan/Planning/XML/Uitvoering%20Schependomlaan%2018-02-2015.xml",
+    "verified_rows": 205,
+    "counts": {
+      "class": {
+        "DETAIL": 157
+      },
+      "predecessor": {
+        "MISSING_REQUIRES_JUSTIFICATION": 112,
+        "RECORDED": 45
+      },
+      "successor": {
+        "MISSING_REQUIRES_JUSTIFICATION": 113,
+        "RECORDED": 44
+      },
+      "start_logic": {
+        "NOT_EVALUATED_MISSING_LINK": 112,
+        "RECORDED": 45
+      },
+      "finish_logic": {
+        "NOT_EVALUATED_MISSING_LINK": 113,
+        "RECORDED": 41,
+        "DANGLING_REVIEW": 3
+      },
+      "link_state": {
+        "RECORDED_DETAIL_LINK": 48
+      },
+      "link_flags": {
+        "LAG_REQUIRES_JUSTIFICATION": 1
+      }
+    },
+    "interpretation": {
+      "status": "RESOLVED",
+      "original_query": "Can you check the recorded programme \"Programme.xml\" for missing dependencies?",
+      "canonical_request": "Review current programme \"Programme.xml\".",
+      "route": "U05",
+      "basis": "EXPLICIT_BOUNDED_SOURCE_REVIEW",
+      "selection": {
+        "file_version_ids": [
+          "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122"
+        ],
+        "files": [
+          "Programme.xml"
+        ]
+      }
+    },
+    "oracle": "NATIVE_SCHEDULE_LOGIC_EV339_EXPECTED.json",
+    "artifact_receipt": {
+      "relative_path": "Working/d92a8a6b05bb4b0e8f4038a74be9f738-dfd6ee0a9fe5aa00",
+      "status": "PROPOSED_REVIEW_ONLY",
+      "sha256": {
+        "dossier.json": "dfd6ee0a9fe5aa004f41c52004baaa710725ca8c226b4432f7cacabfcd2ab312",
+        "dossier.csv": "288d634366b5ec2b8896a91b5d1f8c69c27ebe53b6e8dc82c604800c0496e618",
+        "review.docx": "e089723633cf3dd75d34803680daab9c86363b866e4073b5bd48cace621eb401",
+        "review.xlsx": "29b241d4992913c9bb0c6dc6b347431b34e7034e8b86279b892a17e69bbe0232"
+      }
+    },
+    "model_used": false,
+    "scope": "Existing selected GAO native logic review, not critical path or schedule approval."
+  },
+  "focused_regressions": {
+    "passed": 22,
+    "skipped": 1,
+    "reason": "Pinned actual local Qwen runtime endpoint not attached in this cloud environment; no model substitution. Previously qualified application model remains selected."
+  },
+  "candidate_fact_counts_after_repeated_canonical_reviews": {
+    "project.observation.cobie_door_reconciliation": 254,
+    "project.observation.cobie_space_reconciliation": 269,
+    "project.observation.ifc_workbook_quantity_reconciliation": 269
+  }
+}

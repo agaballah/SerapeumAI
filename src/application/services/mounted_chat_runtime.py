@@ -17,13 +17,13 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.engineering_scope_workflow import scope_report_intent
     from src.application.services.engineering_site_draft_workflow import site_draft_intent
     from src.application.services.ifc_quantity_review import is_ifc_report_request
-    from src.application.services.task_interpretation import potential_alias,model_candidate_intent
+    from src.application.services.task_interpretation import potential_alias,model_candidate_intent,bounded_review_alias_intent
     from src.application.services.earthwork_review_skill import intent as earthwork_intent
     from src.application.services.bid_addendum_review import addendum_intent
     from src.application.services.schedule_print_review import intent as printed_programme_intent
     from src.application.services.cobie_space_review import intent as cobie_space_intent
     if earthwork_intent(query) or addendum_intent(query) or printed_programme_intent(query) or cobie_space_intent(query):return True
-    if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query):return True
+    if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query) or bounded_review_alias_intent(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,schedule_current_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
 def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None) -> Dict[str, Any]:
@@ -272,7 +272,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     if project and db:
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
-        from src.application.services.task_interpretation import interpret_request,interpretation_context,select_bounded_model_route
+        from src.application.services.task_interpretation import interpret_request,interpret_bounded_review_request,interpretation_context,select_bounded_model_route
         from src.application.services.bid_addendum_review import addendum_intent
         from src.application.services.raster_dimension_review import dimension_chain_intent
         from src.application.services.earthwork_review_skill import intent as earthwork_intent
@@ -281,13 +281,19 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         from src.application.services.requirement_limit_review import intent as limit_intent
         targeted_addendum=(limit_intent(query) or getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY" or
             (drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query) or printed_programme_intent(query) or cobie_space_intent(query))))
-        interpretation=interpret_request(db,project,query) if drawing_inputs is None and not targeted_addendum else None
+        review_only=getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY"
+        interpretation=interpret_bounded_review_request(db,project,query,review_only=review_only) if drawing_inputs is None else None
+        if interpretation is None and drawing_inputs is None and not targeted_addendum:
+            interpretation=interpret_request(db,project,query)
         if interpretation is None and drawing_inputs is None and db is not None and project and not targeted_addendum:
             from src.application.services.engineering_document_workflow import revision_intent
             from src.application.services.engineering_schedule_workflow import schedule_revision_intent,schedule_current_intent
             if not revision_intent(query) and not schedule_revision_intent(query) and not schedule_current_intent(query):
                 interpretation=select_bounded_model_route(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None))
-        if interpretation and interpretation["status"]=="CLARIFICATION_REQUIRED":
+        if interpretation and interpretation["status"]=="GUIDANCE":
+            result={"answer":interpretation["answer"],"mode":"informational","citations":[],
+                    "compliance_status":"BOUNDED_REVIEW_GUIDANCE","task_interpretation":interpretation}
+        elif interpretation and interpretation["status"]=="CLARIFICATION_REQUIRED":
             result={"answer":interpretation["answer"],"mode":"refused","citations":[],
                     "compliance_status":"CONSEQUENTIAL_CLARIFICATION_REQUIRED","task_interpretation":interpretation}
         else:
