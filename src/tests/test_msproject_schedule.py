@@ -327,3 +327,16 @@ def test_mpp_native_fixed_fields_source_and_unknown_total(tmp_path):
         assert "NOT_DECLARED_IN_CAPTURED_TASK_MAPS" in review["consolidated_review"]
         assert "mpp_native_fixed_field" in review["raw_deterministic_extraction"]
     finally:db.close_all_connections()
+
+
+def test_derivative_identity_reuses_bounded_xml_gate():
+    from src.engine.extractors.mpxj_wrapper import derivative_identity_inventory,NS
+    from src.engine.extractors.document_preflight import DocumentHold
+    xml='<Resources xmlns="http://schemas.microsoft.com/project"><Resource><UID>7</UID></Resource></Resources>'
+    def rows(text):
+        return [{"data":{"record_kind":"raw_xml_section","source_kind":"MPP_DERIVATIVE","raw":{"tag":NS+"Resources","xml":text}}}]
+    assert derivative_identity_inventory(rows(xml))["resources"]["counts"]=={"7":1}
+    for malformed in ('<!DOCTYPE Resources [<!ENTITY x "arbitrary">]>'+xml.replace("7","&x;"),
+                      xml.replace("<UID>7</UID>","<A>"*129+"7"+"</A>"*129)):
+        with pytest.raises(DocumentHold):
+            derivative_identity_inventory(rows(malformed))

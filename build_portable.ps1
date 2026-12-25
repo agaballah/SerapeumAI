@@ -67,6 +67,14 @@ $PackageRoot = Split-Path -Parent $ExePath
 foreach ($notice in @("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $notice) -Destination (Join-Path $PackageRoot $notice) -Force
 }
+# Preserve the exact notices for the adapted Apache-2.0 OpenQTO kernel.
+$OpenQtoNotices = Join-Path $PackageRoot "third_party\OpenQTO-0.0.1"
+New-Item -ItemType Directory -Force -Path $OpenQtoNotices | Out-Null
+foreach ($notice in @("OPENQTO_LICENSE.txt", "OPENQTO_NOTICE.txt")) {
+    $source = Join-Path $RepoRoot "src\engine\quantity\$notice"
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing adapted OpenQTO notice: $notice" }
+    Copy-Item -LiteralPath $source -Destination (Join-Path $OpenQtoNotices $notice) -Force
+}
 if (-not $env:SERAPEUM_IFC_SOURCE_PACKAGE) {
     $IfcNoticeDir = Join-Path $PackageRoot "third_party\IfcOpenShell-0.8.5"
     New-Item -ItemType Directory -Force -Path $IfcNoticeDir | Out-Null

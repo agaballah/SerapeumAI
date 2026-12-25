@@ -139,8 +139,9 @@ def derivative_identity_inventory(records):
             data=xml.encode("utf-8")
             if len(data)>MAX_BYTES:raise ValueError("Derivative identity XML budget exceeded")
             hashes.append(hashlib.sha256(data).hexdigest())
-            from defusedxml.ElementTree import fromstring
-            root=fromstring(data,forbid_dtd=True,forbid_entities=True,forbid_external=True)
+            from src.engine.extractors.document_preflight import validate_xml_bytes
+            validate_xml_bytes(data)
+            root=ET.fromstring(data)
             for row in root.findall(NS+element):counts[row.findtext(NS+"UID") or ""]+=1
         if sum(counts.values())>MAX_RECORDS:raise ValueError("Derived identity budget exceeded")
         result[label]={"counts":dict(counts),"raw_section_sha256":hashes}

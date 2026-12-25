@@ -5,6 +5,7 @@ Rejection retains the original through the normal archive path; it cannot be
 read as an accepted extraction. No member is extracted to a filesystem path,
 no DTD or external entity is processed, and no URI is requested.
 """
+import io
 import os
 import stat
 import zipfile
@@ -61,6 +62,12 @@ def _check_xml(stream, limit, external=None):
         parser.Parse(payload,False)
     parser.Parse(b"",True)
     return nodes
+
+def validate_xml_bytes(data):
+    """Apply the same DTD, entity, depth, node and byte gates to derivative sections."""
+    if len(data)>MAX_DOCUMENT_XML_BYTES:
+        raise DocumentHold("XML source exceeds local reader budget")
+    return _check_xml(io.BytesIO(data),MAX_DOCUMENT_XML_BYTES)
 
 def validate_xml_source(path):
     if os.path.getsize(path)>MAX_DOCUMENT_XML_BYTES:

@@ -114,3 +114,36 @@ def test_source_download_retry_only_transient_and_preserves_exact_bytes(tmp_path
     with pytest.raises(RuntimeError,match="3 attempts: exact/source.tar.gz"):
         b.restore_input(row,tmp_path)
     assert len(calls)==3 and not target.exists()
+
+
+def test_current_source_pins_reconcile_previous_qualified_receipts():
+    """Retain source pins rather than downloading/building a second candidate."""
+    import re
+    from scripts.verify_distribution_lock import norm
+    from src.infra.services.document_reader_runtime import OCR_PINS
+    root=Path(__file__).resolve().parents[2]
+    def read(name):return json.loads((root/name).read_text(encoding="utf-8"))
+    def lock(name):
+        rows={}
+        for line in (root/name).read_text().splitlines():
+            if not line or line.startswith("#"):continue
+            m=re.fullmatch(r"([\w.-]+)==([^ ]+) --hash=sha256:([a-f0-9]{64})",line)
+            assert m and norm(m[1]) not in rows
+            rows[norm(m[1])]=(m[2],m[3])
+        return rows
+    previous=read("docs/internal/SERAPEUMAI_DISTRIBUTION_PYTHON_EVIDENCE.json")
+    build=lock("packaging/distribution-build-win-py312.lock")
+    incumbent=lock("packaging/distribution-ifc-win-py312.lock")
+    controlled=lock("packaging/distribution-ifc-source-win-py312.lock")
+    for scope,actual in (("build",build),("ifc",incumbent)):
+        expected={norm(k):(v["version"],v["sha256"]) for k,v in previous["hash_locked_inputs"][scope].items()}
+        assert actual==expected
+    assert controlled=={**{k:v for k,v in incumbent.items() if k!="ifcopenshell"},"pyparsing":build["pyparsing"]}
+    base=read("docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json")["archives"]
+    final=read("docs/internal/SERAPEUMAI_EV149_SOURCE_BUNDLE_MANIFEST.json")["archives"]
+    ifc=read("packaging/ifc-controlled-source-inputs.json")["archives"]
+    assert {r["path"]:r for r in base}=={r["path"]:r for r in final if not r["path"].startswith("ifc/")}
+    assert {r["path"]:r["sha256"] for r in final if r["path"].startswith("ifc/")}=={"ifc/"+r["filename"]:r["sha256"] for r in ifc.values()}
+    native=read("docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json")["native_files"]
+    assert {k:v["sha256"] for k,v in native.items()}=={k:v for k,v in OCR_PINS.items() if not k.startswith("tessdata/")}
+    assert set(OCR_PINS)-set(native)=={"tessdata/eng.traineddata","tessdata/ara.traineddata"}

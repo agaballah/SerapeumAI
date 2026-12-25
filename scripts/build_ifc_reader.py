@@ -57,10 +57,10 @@ def main():
     shutil.copy2(root/"scripts"/"read_ifc.py",dest/"read_ifc.py")
     if source_version:
         subprocess.run([str(dest/"python.exe"),"-I","-c",
-            "import sys, ifcopenshell, ifcopenshell.util.element; assert ifcopenshell.version == sys.argv[1]; from src.engine.extractors.ifc_extractor import IFCExtractor; print('ISOLATED_IFC_SOURCE_RUNTIME_READY', ifcopenshell.version)",source_version],cwd=dest,check=True)
+            "import sys, ifcopenshell, ifcopenshell.util.element; assert ifcopenshell.version == sys.argv[1]; from src.engine.extractors.ifc_extractor import IFCExtractor; from src.engine.extractors.rvt_derivative_material_evidence import capture_associations; print('ISOLATED_IFC_SOURCE_RUNTIME_READY', ifcopenshell.version)",source_version],cwd=dest,check=True)
     else:
         subprocess.run([str(dest/"python.exe"),"-I","-c",
-            "import ifcopenshell, ifcopenshell.util.element; assert ifcopenshell.version == '0.8.5'; from src.engine.extractors.ifc_extractor import IFCExtractor; print('ISOLATED_IFC_RUNTIME_READY', ifcopenshell.version)"],cwd=dest,check=True)
+            "import ifcopenshell, ifcopenshell.util.element; assert ifcopenshell.version == '0.8.5'; from src.engine.extractors.ifc_extractor import IFCExtractor; from src.engine.extractors.rvt_derivative_material_evidence import capture_associations; print('ISOLATED_IFC_RUNTIME_READY', ifcopenshell.version)"],cwd=dest,check=True)
 
 if __name__=="__main__":
     main()
