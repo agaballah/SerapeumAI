@@ -44,15 +44,39 @@ def validate_assignments(receipt):
         raise ValueError("Assignment source row accounting")
     for k in ("map_props_offset","secondary_map_props_offset"):
         if type(receipt[k])!=int or receipt[k]<28:raise ValueError("Assignment source map receipt")
+    # Previous receipts assumed exact 1:1 meta/data slot count. A new
+    # receipt must account for every fixed slot and exclude spare bytes from
+    # active identity and measurement. Old receipts remain readable.
+    contract=("data_slot_count","metadata_data_offsets","unreferenced_data_slots")
+    provided=[k in receipt for k in contract]
+    data_count=counts[0]
+    metadata_offsets=None
+    if any(provided):
+        if not all(provided):raise ValueError("Incomplete assignment slot inventory")
+        data_count=receipt["data_slot_count"];metadata_offsets=receipt["metadata_data_offsets"];spares=receipt["unreferenced_data_slots"]
+        if type(data_count)!=int or not counts[0]<=data_count<=100000 or not isinstance(metadata_offsets,list) or len(metadata_offsets)!=counts[0] or not isinstance(spares,list):
+            raise ValueError("Assignment slot accounting")
+        if any(type(v)!=int or v%110 or not 0<=v<data_count*110 for v in metadata_offsets) or len(set(metadata_offsets))!=len(metadata_offsets):
+            raise ValueError("Assignment metadata slot offsets")
+        unused=set(range(0,data_count*110,110))-set(metadata_offsets)
+        observed=set()
+        for slot in spares:
+            off=slot["offset"];raw=bytes.fromhex(slot["bytes_hex"])
+            if type(off)!=int or off not in unused or off in observed or len(raw)!=110:
+                raise ValueError("Assignment unreferenced slot receipt")
+            observed.add(off)
+        if observed!=unused:raise ValueError("Assignment unreferenced slot accounting")
     seen=set();positions=set();metadata=set()
     for row in rows:
         uid=row["uid"];start=row["fixed_data_start"];mp=row["fixed_meta_offset"];vp=row["var_meta_offset"]
         meta=bytes.fromhex(row["fixed_meta_hex"]);vm=bytes.fromhex(row["var_meta_hex"])
-        if (uid in seen or start in positions or mp in metadata or not 0<=start<counts[0]*110 or start%110 or
+        if (uid in seen or start in positions or mp in metadata or not 0<=start<data_count*110 or start%110 or
             not 16<=mp<16+counts[0]*34 or (mp-16)%34 or len(meta)!=34 or meta[0]!=0 or
             struct.unpack_from("<i",meta,4)[0]!=start or vp<24 or (vp-24)%12 or len(vm)!=12 or
             str(struct.unpack_from("<i",vm)[0])!=uid):
             raise ValueError("Assignment source identity or bounds")
+        if metadata_offsets is not None and metadata_offsets[(mp-16)//34]!=start:
+            raise ValueError("Assignment metadata slot index mismatch")
         seen.add(uid);positions.add(start);metadata.add(mp)
         if set(row["fields"])!=set(FIELDS):raise ValueError("Assignment field contract")
         for name,(fid,width,cat) in FIELDS.items():

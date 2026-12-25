@@ -188,7 +188,16 @@ def _safe_regular_output(path):
     return path.is_file() and not path.is_symlink() and not (getattr(path.lstat(),'st_file_attributes',0)&0x400)
 
 def retry_mpp(diagnostics):
-    return helper_paths() is not None and bool(diagnostics.get("mpp_reader_pending") or diagnostics.get("unsupported_format")==".mpp")
+    # Once-only upgrade of existing, specifically affected extraction runs.
+    # Do not automatically reread other previously accepted schedules.
+    contract=diagnostics.get("mpp_source_layout_contract",0)
+    corrected_layout=(type(contract)!=int or contract<2) and any(
+        h in ("Native assignment fields unavailable: IllegalArgumentException: Assignment stream layout unresolved",
+              "Native relation fields unavailable: IllegalArgumentException: Native relation stream layout",
+              "Native relation fields unavailable: IllegalArgumentException: Duplicate active relation offset",
+              "Native relation fields unavailable: IllegalArgumentException: Native relation row bounds")
+        for h in diagnostics.get("coverage_holds",[]))
+    return helper_paths() is not None and bool(diagnostics.get("mpp_reader_pending") or diagnostics.get("unsupported_format")==".mpp" or corrected_layout)
 
 def hold(reason,pending=False):
     return ExtractionResult(metadata={"partial":True,"schedule_format":"MPP","schedule_status":"ARCHIVE_ONLY",
@@ -271,7 +280,7 @@ class MPXJWrapper(BaseExtractor):
                     "process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY"})
                 sha,rel,_,_=capture_original(str(output),context["db_root"])
                 result.metadata.update({"derivative_sha256":sha,"derivative_archive_relpath":rel,
-                    "derivative_format":".xml","mpp_reader_pending":False})
+                    "derivative_format":".xml","mpp_reader_pending":False,"mpp_source_layout_contract":2})
                 # MSPDIWriter omits zero-valued slack and can invoke lazy
                 # calculated getters. Preserve pre-writer cache observations
                 # separately without replacing the raw derivative or claiming
@@ -406,6 +415,8 @@ class MPXJWrapper(BaseExtractor):
                            "mpp_native_assignments_summary":{k:v for k,v in assignments.items() if k!="assignments"}})
                         if assignments["held_count"]:
                             result.metadata["coverage_holds"].append("Some active native assignment rows lack validated variable identity.")
+                        if assignments.get("unreferenced_data_slots"):
+                            result.metadata["coverage_holds"].append("Unreferenced assignment fixed slots retained as raw source only; no active identity inferred.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
                         result.metadata["coverage_holds"].append("Native assignment fields unavailable: "+str(exc)[:200])
                 result.metadata["mpp_native_resource_calendar_status"]="UNAVAILABLE"
@@ -436,20 +447,34 @@ class MPXJWrapper(BaseExtractor):
                         relations=receipt.get("native_relations")
                         if relations is None:
                             raise ValueError(receipt.get("native_relations_hold","Installed helper did not capture native relations"))
-                        rows=validate_relations(relations)
-                        if len(result.records)+len(rows)>MAX_RECORDS:raise ValueError("Native relation record budget")
-                        offset=len(result.records)
-                        for i,row in enumerate(rows):
-                            result.records.append({"type":"mspdi_record","data":{
-                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_relation",
-                                "source_uid":row["uid"],"source_kind":"MPP_NATIVE_RELATION",
-                                "raw":{"status":relations["status"],"cache_sha256":cached_sha,**row}}})
-                        active=sum(row["deleted_flag_raw"]==0 for row in rows)
-                        result.metadata.update({"mpp_native_relations_status":"REVIEW_ONLY",
-                            "mpp_native_relations_count":len(rows),"mpp_native_active_relations_count":active,
-                            "mpp_native_relations_summary":{k:v for k,v in relations.items() if k!="rows"}})
-                        if len({row["data_offset"] for row in rows})!=relations["data_count"]:
-                            result.metadata["coverage_holds"].append("Native relation data contain unreferenced fixed rows; no identity inferred.")
+                        if relations.get("status")=="MPP_NATIVE_RELATION_RAW_LAYOUT_HOLD":
+                            from src.engine.extractors.mpp_native_relations import validate_raw_relation_layout
+                            chunks=validate_raw_relation_layout(relations)
+                            if len(result.records)+len(chunks)>MAX_RECORDS:raise ValueError("Raw relation record budget")
+                            offset=len(result.records)
+                            for i,chunk in enumerate(chunks):
+                                result.records.append({"type":"mspdi_record","data":{
+                                    "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_relation_raw_stream",
+                                    "source_uid":chunk["stream"]+":"+str(chunk["offset"]),"source_kind":"MPP_NATIVE_RELATION_RAW",
+                                    "raw":{"status":relations["status"],"cache_sha256":cached_sha,**chunk}}})
+                            result.metadata.update({"mpp_native_relations_status":"RAW_LAYOUT_HOLD","mpp_native_relations_count":0,
+                                "mpp_native_active_relations_count":0,"mpp_native_relations_summary":{k:v for k,v in relations.items() if k!="chunks"}})
+                            result.metadata["coverage_holds"].append("Native dependency layout held: "+relations["reason"]+"; exact raw bytes retained, no active relations inferred.")
+                        else:
+                            rows=validate_relations(relations)
+                            if len(result.records)+len(rows)>MAX_RECORDS:raise ValueError("Native relation record budget")
+                            offset=len(result.records)
+                            for i,row in enumerate(rows):
+                                result.records.append({"type":"mspdi_record","data":{
+                                    "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_relation",
+                                    "source_uid":row["uid"],"source_kind":"MPP_NATIVE_RELATION",
+                                    "raw":{"status":relations["status"],"cache_sha256":cached_sha,**row}}})
+                            active=sum(row["deleted_flag_raw"]==0 for row in rows)
+                            result.metadata.update({"mpp_native_relations_status":"REVIEW_ONLY",
+                                "mpp_native_relations_count":len(rows),"mpp_native_active_relations_count":active,
+                                "mpp_native_relations_summary":{k:v for k,v in relations.items() if k!="rows"}})
+                            if len({row["data_offset"] for row in rows})!=relations["data_count"]:
+                                result.metadata["coverage_holds"].append("Native relation data contain unreferenced fixed rows; no identity inferred.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
                         result.metadata["coverage_holds"].append("Native relation fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":

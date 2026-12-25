@@ -8347,6 +8347,50 @@
             "publisher": "Autodesk official original training file; test only, no redistribution",
             "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/rstbasicsamplefamily.rfa"
           }
+        ],
+        "consumed_independent_holdout_ev307": [
+          {
+            "file": "Devin-project.mpp",
+            "sha256": "de1acff093e747f8393b8725bdcbe8e380a5be2ed152cc0b95ca44dcccffab8a",
+            "publisher": "Public original repository project example; provenance/license unverified; local-only source testing",
+            "source_url": "https://raw.githubusercontent.com/DevinWangGZ/document/master/%E5%9F%8E%E8%A7%81project%E9%A1%B9%E7%9B%AE%E8%AE%A1%E5%88%920924.mpp"
+          },
+          {
+            "file": "MassDOT-bridge-municipal.mpp",
+            "sha256": "461efbe4c495abae4eaa77753e7dd9d8ac29b160bd223d452955de18a30c44e7",
+            "publisher": "MassDOT official published native design schedule template",
+            "source_url": "https://www.mass.gov/doc/mp-template-bridge-project-municipal-right-of-way/download"
+          },
+          {
+            "file": "MassDOT-designbuild-bridge.mpp",
+            "sha256": "e58a9393dc50e5954fb30bd6f866fc5e74eaf9eb4eed05f2ce303192f97499fa",
+            "publisher": "MassDOT official published native design schedule template",
+            "source_url": "https://www.mass.gov/doc/mp-design-build-template-bridge-project-state-right-of-way/download"
+          },
+          {
+            "file": "MassDOT-highway-state.mpp",
+            "sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+            "publisher": "MassDOT official published native design schedule template",
+            "source_url": "https://www.mass.gov/doc/mp-template-highway-project-state-right-of-way/download"
+          },
+          {
+            "file": "Saswat-Part1.mpp",
+            "sha256": "1020d929583f330d0d0b3b6277dfcdcb76894262382dff3ff188049acf40eb47",
+            "publisher": "Public original repository project example; provenance/license unverified; local-only source testing",
+            "source_url": "https://raw.githubusercontent.com/saswat3348/Project-Management/master/MS%20Project%20Part%201.mpp"
+          },
+          {
+            "file": "mpxj-mpp12resource-from14.mpp",
+            "sha256": "6fd758b59bfe75942f11899e0f82a0ae7829cb32166f71b06fdaff1e8f4ea24b",
+            "publisher": "MPXJ public test fixture (not independent project)",
+            "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/mpp12resource-from14.mpp"
+          },
+          {
+            "file": "mpxj-mpp9assignmentcustom-from12.mpp",
+            "sha256": "2463ca621fc595c9fe213934b8079788711da557bfd5ce2ec901e5d0556605e9",
+            "publisher": "MPXJ public test fixture (not independent project)",
+            "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/mpp9assignmentcustom-from12.mpp"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8916,7 +8960,9 @@
             "stage2_to_4_not_extractor": "CPM/schedule analysis and calculated float when not authored",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
-            "stage1_next_acceptance_ev296": "Original MSPDI complete literal leaves and MPP scoped native fields; older version/exception/timephase/rate coverage."
+            "stage1_next_acceptance_ev296": "Original MSPDI complete literal leaves and MPP scoped native fields; older version/exception/timephase/rate coverage.",
+            "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance.",
+            "stage1_remaining_ev307": "Fresh post-fix confirmation, older MPP9/12 other native lanes and complex calendars/rates/timephase; malformed relations raw-only. No calculated float."
           }
         }
       ],
@@ -9530,7 +9576,8 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A16": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance."
           }
         },
         {
@@ -10968,7 +11015,7 @@
           "A10",
           "A09"
         ],
-        "action": "EV306 scoped native Revit/RFA source metadata/slot evidence added; native material/geometry/relationship, 2026 RFA variants held. Next A16 MPP original independent native saved field qualification; then A08 PDF remaining literal native variant source categories. No further repeat of verified source categories. Residual holds not waived. No EXE."
+        "action": "EV307 first MPP scoped literal evidence and two true layout gaps fixed in development, preserve first scores. Fresh post-fix independent confirmation on different originals focusing spare slot/irregular metadata or scoped negative control; bounded source hold if unavailable, then A08 PDF literal variants. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72767,7 +72814,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV306 seven fresh RVT/RFA original sources all restored; scoped saved metadata/catalogues and 44,338 independent native internal table slots matched. Native material/geometry/relationships and RFA slot variants explicitly held. Next A16 MPP native literal source qualification, then A08 PDF.",
+        "current_focus": "EV307 seven fresh MPP originals: 1,172 literal task IDs/32,816 fields, 62/992 resource, 85 calendar, 905 relation scoped positive. First 32 assignments missing and irregular relation held. General assignment spare-slot correction and held raw relation streams retained in development; first results preserved, fresh confirmation next then PDF.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -125131,6 +125178,971 @@
             "Native material/compound/host/property and true geometry/placement fields; same-version author native/companion reference and distinct independent RFA publisher; decoder-only 2026 RFA element table 6430 slots with differing internal layouts; native saved identity/relationship source byte semantics; rare revisions/variants. Prior evidence retained. Derived quantities and geometry interpretation excluded from Stage 1."
           ],
           "next": "A16 MPP native saved source fields then A08 PDF literal variants. No EXE/CI/model/release."
+        },
+        "mpp_native_literal_holdout_ev307": {
+          "status": "FIRST_FROZEN_MPP_HOLDOUT_SCOPED_POSITIVE_WITH_TWO_SOURCE_LAYOUT_GAPS; general fix in development, no fresh post-fix acceptance",
+          "scope": "Seven new native originals from official MassDOT (3), distinct public project examples (2; provenance unverified), MPXJ public older fixtures (2 MPP9/MPP12, not independent project authors); no redistribution. Actual app source helper pinned 25 Maven JAR hashes and local Java21 source compilation; no installer, no Windows qualification. All 7 archived/restored. Independent olefile original native stream, property map and bounded metadata/active/variable-identity oracle frozen before actual intake, explicit holds on older or ambiguous source variants; exact source field offset/bytes, raw relation types/lags, no calculation.",
+          "manifest": {
+            "frozen_sha256": "2fda07141dad66161dc6642fe443648a8fdfe3baa26e462b3dc10d1ce40c54f8",
+            "freeze_script_sha256": "2a557305e23ab65146b7c5ce585605d0c7d4183f4af679ca3d5c046aeaafe247",
+            "score_script_sha256": "394d0b47d93b7c491363807c29ef3fe8094b716deab8c9ec797c34bc0f5d92f9",
+            "sources": [
+              {
+                "file": "Devin-project.mpp",
+                "source_url": "https://raw.githubusercontent.com/DevinWangGZ/document/master/%E5%9F%8E%E8%A7%81project%E9%A1%B9%E7%9B%AE%E8%AE%A1%E5%88%920924.mpp",
+                "publisher": "Public original repository project example; provenance/license unverified; local-only source testing",
+                "sha256": "de1acff093e747f8393b8725bdcbe8e380a5be2ed152cc0b95ca44dcccffab8a",
+                "bytes": 497152,
+                "storage": "   114",
+                "application": "Microsoft.Project 15.0",
+                "stream_count": 84,
+                "stream_inventory_sha256": "010856c2b8a176f5129c3087bb6167d7d4038f42ae4351816731e60da2d1385d",
+                "oracle_counts": {
+                  "task": 43,
+                  "resource": 1,
+                  "assignment": 32,
+                  "calendar": 2,
+                  "relation": 0
+                },
+                "oracle_sha256": "d0a0fd12a40221f5cdd4e14989db981c2ee55622a8efe1c7126922aabbbad0f6",
+                "holds": {
+                  "task_ambiguous_source_ids": [
+                    14,
+                    24,
+                    34,
+                    43
+                  ],
+                  "resource_no_variable_confirmation": [],
+                  "assignment_no_variable_confirmation": []
+                }
+              },
+              {
+                "file": "MassDOT-bridge-municipal.mpp",
+                "source_url": "https://www.mass.gov/doc/mp-template-bridge-project-municipal-right-of-way/download",
+                "publisher": "MassDOT official published native design schedule template",
+                "sha256": "461efbe4c495abae4eaa77753e7dd9d8ac29b160bd223d452955de18a30c44e7",
+                "bytes": 3042304,
+                "storage": "   114",
+                "application": "Microsoft.Project 16.0",
+                "stream_count": 119,
+                "stream_inventory_sha256": "87c1a162db2872887f8f8ee08a47496ced0ea904a8ed9769752d940dbf46a4a7",
+                "oracle_counts": {
+                  "task": 377,
+                  "resource": 18,
+                  "assignment": 300,
+                  "calendar": 25,
+                  "relation": 467
+                },
+                "oracle_sha256": "c022f5617eb800026fd28e757463be8988b413ac6ed418b846e81f1395cf6f64",
+                "holds": {
+                  "task_ambiguous_source_ids": [],
+                  "resource_no_variable_confirmation": [],
+                  "assignment_no_variable_confirmation": []
+                }
+              },
+              {
+                "file": "MassDOT-designbuild-bridge.mpp",
+                "source_url": "https://www.mass.gov/doc/mp-design-build-template-bridge-project-state-right-of-way/download",
+                "publisher": "MassDOT official published native design schedule template",
+                "sha256": "e58a9393dc50e5954fb30bd6f866fc5e74eaf9eb4eed05f2ce303192f97499fa",
+                "bytes": 3025408,
+                "storage": "   114",
+                "application": "Microsoft.Project 16.0",
+                "stream_count": 119,
+                "stream_inventory_sha256": "d881a43acafd3a1eedcfdea565116a77048291519df0646f57fe2ab3ec05458a",
+                "oracle_counts": {
+                  "task": 395,
+                  "resource": 18,
+                  "assignment": 323,
+                  "calendar": 25
+                },
+                "oracle_sha256": "c27add26daa4eb2af079adc4cce428b60a29979dad2e58e36eeaca6388f7e2dc",
+                "holds": {
+                  "task_ambiguous_source_ids": [],
+                  "resource_no_variable_confirmation": [],
+                  "assignment_no_variable_confirmation": [],
+                  "relation": "unsupported/irregular native relation layout"
+                }
+              },
+              {
+                "file": "MassDOT-highway-state.mpp",
+                "source_url": "https://www.mass.gov/doc/mp-template-highway-project-state-right-of-way/download",
+                "publisher": "MassDOT official published native design schedule template",
+                "sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+                "bytes": 2949120,
+                "storage": "   114",
+                "application": "Microsoft.Project 16.0",
+                "stream_count": 119,
+                "stream_inventory_sha256": "d6f4ba0e7272f4febac8f13608a13fc93a53780c55d8ef0f9ee0c2aba7bd3324",
+                "oracle_counts": {
+                  "task": 330,
+                  "resource": 18,
+                  "assignment": 266,
+                  "calendar": 25,
+                  "relation": 407
+                },
+                "oracle_sha256": "294296bacdcf1dbdd241fb3cdca0c5b6ff692a92051778a539b146750c3fe1a5",
+                "holds": {
+                  "task_ambiguous_source_ids": [],
+                  "resource_no_variable_confirmation": [],
+                  "assignment_no_variable_confirmation": []
+                }
+              },
+              {
+                "file": "Saswat-Part1.mpp",
+                "source_url": "https://raw.githubusercontent.com/saswat3348/Project-Management/master/MS%20Project%20Part%201.mpp",
+                "publisher": "Public original repository project example; provenance/license unverified; local-only source testing",
+                "sha256": "1020d929583f330d0d0b3b6277dfcdcb76894262382dff3ff188049acf40eb47",
+                "bytes": 309760,
+                "storage": "   114",
+                "application": "Microsoft.Project 16.0",
+                "stream_count": 76,
+                "stream_inventory_sha256": "1d0a8307e88a1159e2135122541c6b760b0222627f8f60e2a24e18c8d89e6c0d",
+                "oracle_counts": {
+                  "task": 23,
+                  "resource": 7,
+                  "assignment": 34,
+                  "calendar": 8,
+                  "relation": 31
+                },
+                "oracle_sha256": "cfcc5b0fdd92b27a1c2111f6d2a39898f4453c13aa28dcfb3e66a1600db8798c",
+                "holds": {
+                  "task_ambiguous_source_ids": [],
+                  "resource_no_variable_confirmation": [],
+                  "assignment_no_variable_confirmation": []
+                }
+              },
+              {
+                "file": "mpxj-mpp12resource-from14.mpp",
+                "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/mpp12resource-from14.mpp",
+                "publisher": "MPXJ public test fixture (not independent project)",
+                "sha256": "6fd758b59bfe75942f11899e0f82a0ae7829cb32166f71b06fdaff1e8f4ea24b",
+                "bytes": 332288,
+                "storage": "   112",
+                "application": "Microsoft.Project 14.0",
+                "stream_count": 80,
+                "stream_inventory_sha256": "d848430f60a9a14cf9dda10e8590f29e63557004af4032f9a7d54174083fd1a9",
+                "oracle_counts": {
+                  "task": 4
+                },
+                "oracle_sha256": "a03484b47d045c1d2251e3114598840d83620117dba35f6b558a17f585557e4e",
+                "holds": {
+                  "task_ambiguous_source_ids": [],
+                  "native_older_lanes": "No independently validated older resource/assignment/calendar/relation schema; inspect later."
+                }
+              },
+              {
+                "file": "mpxj-mpp9assignmentcustom-from12.mpp",
+                "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/mpp9assignmentcustom-from12.mpp",
+                "publisher": "MPXJ public test fixture (not independent project)",
+                "sha256": "2463ca621fc595c9fe213934b8079788711da557bfd5ce2ec901e5d0556605e9",
+                "bytes": 142848,
+                "storage": "   19",
+                "application": "Microsoft Project 12.0",
+                "stream_count": 81,
+                "stream_inventory_sha256": "41f789d0caf9e24ae9ef264c8e86a7a2ee833266bb25833f6b368e6b487b2f94",
+                "oracle_counts": {},
+                "oracle_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "holds": {
+                  "task": "MPP9 8-byte VarMeta variant identity semantics need independent proof; source archived",
+                  "native_older_lanes": "No independently validated older resource/assignment/calendar/relation schema; inspect later."
+                }
+              }
+            ]
+          },
+          "first_results": [
+            {
+              "file": "Devin-project.mpp",
+              "source_sha256": "de1acff093e747f8393b8725bdcbe8e380a5be2ed152cc0b95ca44dcccffab8a",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 43,
+                  "observed": 43,
+                  "correct": 43,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 1204,
+                  "observed": 1204,
+                  "correct": 1204,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {},
+                "resource_ids": {
+                  "expected": 1,
+                  "observed": 1,
+                  "correct": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_fields": {
+                  "expected": 16,
+                  "observed": 16,
+                  "correct": 16,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_extra_ids": [],
+                "resource_missing_ids": [],
+                "resource_missing_field_counts": {},
+                "assignment_ids": {
+                  "expected": 32,
+                  "observed": 0,
+                  "correct": 0,
+                  "recall_pct": 0.0,
+                  "precision_pct": null
+                },
+                "assignment_fields": {
+                  "expected": 416,
+                  "observed": 0,
+                  "correct": 0,
+                  "recall_pct": 0.0,
+                  "precision_pct": null
+                },
+                "assignment_extra_ids": [],
+                "assignment_missing_ids": [
+                  "109",
+                  "135",
+                  "146",
+                  "149",
+                  "150",
+                  "151",
+                  "153",
+                  "154",
+                  "156",
+                  "159",
+                  "163",
+                  "172",
+                  "174",
+                  "193",
+                  "197",
+                  "199",
+                  "200",
+                  "206",
+                  "208",
+                  "209",
+                  "210",
+                  "211",
+                  "216",
+                  "217",
+                  "218",
+                  "219",
+                  "220",
+                  "221",
+                  "222",
+                  "223",
+                  "224",
+                  "57"
+                ],
+                "assignment_missing_field_counts": {
+                  "uid": 32,
+                  "task_uid": 32,
+                  "resource_uid": 32,
+                  "units": 32,
+                  "work": 32,
+                  "actual_work": 32,
+                  "regular_work": 32,
+                  "remaining_work": 32,
+                  "start": 32,
+                  "finish": 32,
+                  "cost": 32,
+                  "actual_cost": 32,
+                  "remaining_cost": 32
+                },
+                "calendar_ids": {
+                  "expected": 2,
+                  "observed": 2,
+                  "correct": 2,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "calendar_fields": {
+                  "expected": 2,
+                  "observed": 2,
+                  "correct": 2,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_ids": {
+                  "expected": 0,
+                  "observed": 0,
+                  "correct": 0,
+                  "recall_pct": null,
+                  "precision_pct": null
+                },
+                "relation_fields": {
+                  "expected": 0,
+                  "observed": 0,
+                  "correct": 0,
+                  "recall_pct": null,
+                  "precision_pct": null
+                }
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [
+                  14,
+                  24,
+                  34,
+                  43
+                ],
+                "resource_no_variable_confirmation": [],
+                "assignment_no_variable_confirmation": []
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "Native assignment fields unavailable: IllegalArgumentException: Assignment stream layout unresolved"
+                ]
+              },
+              "record_counts": {
+                "calendar": 2,
+                "mpp_cached_field": 47,
+                "mpp_native_calendar_link": 2,
+                "mpp_native_fixed_field": 43,
+                "mpp_native_manual_field": 43,
+                "mpp_native_resource_field": 1,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 62,
+                "task": 47
+              }
+            },
+            {
+              "file": "MassDOT-bridge-municipal.mpp",
+              "source_sha256": "461efbe4c495abae4eaa77753e7dd9d8ac29b160bd223d452955de18a30c44e7",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 377,
+                  "observed": 377,
+                  "correct": 377,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 10556,
+                  "observed": 10556,
+                  "correct": 10556,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {},
+                "resource_ids": {
+                  "expected": 18,
+                  "observed": 18,
+                  "correct": 18,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_fields": {
+                  "expected": 288,
+                  "observed": 288,
+                  "correct": 288,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_extra_ids": [],
+                "resource_missing_ids": [],
+                "resource_missing_field_counts": {},
+                "assignment_ids": {
+                  "expected": 300,
+                  "observed": 300,
+                  "correct": 300,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_fields": {
+                  "expected": 3900,
+                  "observed": 3900,
+                  "correct": 3900,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_extra_ids": [],
+                "assignment_missing_ids": [],
+                "assignment_missing_field_counts": {},
+                "calendar_ids": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "calendar_fields": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_ids": {
+                  "expected": 467,
+                  "observed": 467,
+                  "correct": 467,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_fields": {
+                  "expected": 467,
+                  "observed": 467,
+                  "correct": 467,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [],
+                "resource_no_variable_confirmation": [],
+                "assignment_no_variable_confirmation": []
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "MPP calendars: 0 native-only, 2 derivative-only, 0 ambiguous/blank derivative identities; no source equivalence or inferred identity."
+                ]
+              },
+              "record_counts": {
+                "calendar": 27,
+                "mpp_cached_field": 377,
+                "mpp_native_assignment_field": 300,
+                "mpp_native_calendar_link": 25,
+                "mpp_native_fixed_field": 377,
+                "mpp_native_manual_field": 377,
+                "mpp_native_relation": 467,
+                "mpp_native_resource_field": 18,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 66,
+                "relation": 467,
+                "task": 377
+              }
+            },
+            {
+              "file": "MassDOT-designbuild-bridge.mpp",
+              "source_sha256": "e58a9393dc50e5954fb30bd6f866fc5e74eaf9eb4eed05f2ce303192f97499fa",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 395,
+                  "observed": 395,
+                  "correct": 395,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 11060,
+                  "observed": 11060,
+                  "correct": 11060,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {},
+                "resource_ids": {
+                  "expected": 18,
+                  "observed": 18,
+                  "correct": 18,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_fields": {
+                  "expected": 288,
+                  "observed": 288,
+                  "correct": 288,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_extra_ids": [],
+                "resource_missing_ids": [],
+                "resource_missing_field_counts": {},
+                "assignment_ids": {
+                  "expected": 323,
+                  "observed": 323,
+                  "correct": 323,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_fields": {
+                  "expected": 4199,
+                  "observed": 4199,
+                  "correct": 4199,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_extra_ids": [],
+                "assignment_missing_ids": [],
+                "assignment_missing_field_counts": {},
+                "calendar_ids": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "calendar_fields": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [],
+                "resource_no_variable_confirmation": [],
+                "assignment_no_variable_confirmation": [],
+                "relation": "unsupported/irregular native relation layout"
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "Native relation fields unavailable: IllegalArgumentException: Native relation stream layout",
+                  "MPP calendars: 0 native-only, 2 derivative-only, 0 ambiguous/blank derivative identities; no source equivalence or inferred identity."
+                ]
+              },
+              "record_counts": {
+                "calendar": 27,
+                "mpp_cached_field": 395,
+                "mpp_native_assignment_field": 323,
+                "mpp_native_calendar_link": 25,
+                "mpp_native_fixed_field": 395,
+                "mpp_native_manual_field": 395,
+                "mpp_native_resource_field": 18,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 66,
+                "relation": 454,
+                "task": 395
+              }
+            },
+            {
+              "file": "MassDOT-highway-state.mpp",
+              "source_sha256": "3ed74ffe4822273cd8880a7a26a26c3a3e65395122683728d9f7e5ab01888dfe",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 330,
+                  "observed": 330,
+                  "correct": 330,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 9240,
+                  "observed": 9240,
+                  "correct": 9240,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {},
+                "resource_ids": {
+                  "expected": 18,
+                  "observed": 18,
+                  "correct": 18,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_fields": {
+                  "expected": 288,
+                  "observed": 288,
+                  "correct": 288,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_extra_ids": [],
+                "resource_missing_ids": [],
+                "resource_missing_field_counts": {},
+                "assignment_ids": {
+                  "expected": 266,
+                  "observed": 266,
+                  "correct": 266,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_fields": {
+                  "expected": 3458,
+                  "observed": 3458,
+                  "correct": 3458,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_extra_ids": [],
+                "assignment_missing_ids": [],
+                "assignment_missing_field_counts": {},
+                "calendar_ids": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "calendar_fields": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_ids": {
+                  "expected": 407,
+                  "observed": 407,
+                  "correct": 407,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_fields": {
+                  "expected": 407,
+                  "observed": 407,
+                  "correct": 407,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [],
+                "resource_no_variable_confirmation": [],
+                "assignment_no_variable_confirmation": []
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "MPP calendars: 0 native-only, 2 derivative-only, 0 ambiguous/blank derivative identities; no source equivalence or inferred identity."
+                ]
+              },
+              "record_counts": {
+                "calendar": 27,
+                "mpp_cached_field": 330,
+                "mpp_native_assignment_field": 266,
+                "mpp_native_calendar_link": 25,
+                "mpp_native_fixed_field": 330,
+                "mpp_native_manual_field": 330,
+                "mpp_native_relation": 407,
+                "mpp_native_resource_field": 18,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 66,
+                "relation": 407,
+                "task": 330
+              }
+            },
+            {
+              "file": "Saswat-Part1.mpp",
+              "source_sha256": "1020d929583f330d0d0b3b6277dfcdcb76894262382dff3ff188049acf40eb47",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 23,
+                  "observed": 23,
+                  "correct": 23,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 644,
+                  "observed": 644,
+                  "correct": 644,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {},
+                "resource_ids": {
+                  "expected": 7,
+                  "observed": 7,
+                  "correct": 7,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_fields": {
+                  "expected": 112,
+                  "observed": 112,
+                  "correct": 112,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "resource_extra_ids": [],
+                "resource_missing_ids": [],
+                "resource_missing_field_counts": {},
+                "assignment_ids": {
+                  "expected": 34,
+                  "observed": 34,
+                  "correct": 34,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_fields": {
+                  "expected": 442,
+                  "observed": 442,
+                  "correct": 442,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "assignment_extra_ids": [],
+                "assignment_missing_ids": [],
+                "assignment_missing_field_counts": {},
+                "calendar_ids": {
+                  "expected": 8,
+                  "observed": 8,
+                  "correct": 8,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "calendar_fields": {
+                  "expected": 8,
+                  "observed": 8,
+                  "correct": 8,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_ids": {
+                  "expected": 31,
+                  "observed": 31,
+                  "correct": 31,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "relation_fields": {
+                  "expected": 31,
+                  "observed": 31,
+                  "correct": 31,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [],
+                "resource_no_variable_confirmation": [],
+                "assignment_no_variable_confirmation": []
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only."
+                ]
+              },
+              "record_counts": {
+                "calendar": 8,
+                "mpp_cached_field": 23,
+                "mpp_native_assignment_field": 34,
+                "mpp_native_calendar_link": 8,
+                "mpp_native_fixed_field": 23,
+                "mpp_native_manual_field": 23,
+                "mpp_native_relation": 31,
+                "mpp_native_resource_field": 7,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 61,
+                "relation": 31,
+                "task": 23
+              }
+            },
+            {
+              "file": "mpxj-mpp12resource-from14.mpp",
+              "source_sha256": "6fd758b59bfe75942f11899e0f82a0ae7829cb32166f71b06fdaff1e8f4ea24b",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "task_ids": {
+                  "expected": 4,
+                  "observed": 4,
+                  "correct": 4,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_fields": {
+                  "expected": 112,
+                  "observed": 112,
+                  "correct": 112,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "task_extra_ids": [],
+                "task_missing_ids": [],
+                "task_missing_field_counts": {}
+              },
+              "holds": {
+                "task_ambiguous_source_ids": [],
+                "native_older_lanes": "No independently validated older resource/assignment/calendar/relation schema; inspect later."
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "Native manual fields unavailable: Native MPP14 manual lane not available",
+                  "Native assignment fields unavailable: IllegalArgumentException: MPP14 assignment layout required",
+                  "Native resource/calendar fields unavailable: IllegalArgumentException: MPP14 resource/calendar layout required",
+                  "Native relation fields unavailable: IllegalArgumentException: MPP14 native relation layout required"
+                ]
+              },
+              "record_counts": {
+                "calendar": 7,
+                "mpp_cached_field": 4,
+                "mpp_native_fixed_field": 4,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 63,
+                "relation": 1,
+                "task": 4
+              }
+            },
+            {
+              "file": "mpxj-mpp9assignmentcustom-from12.mpp",
+              "source_sha256": "2463ca621fc595c9fe213934b8079788711da557bfd5ce2ec901e5d0556605e9",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {},
+              "holds": {
+                "task": "MPP9 8-byte VarMeta variant identity semantics need independent proof; source archived",
+                "native_older_lanes": "No independently validated older resource/assignment/calendar/relation schema; inspect later."
+              },
+              "app_holds": {
+                "partial": true,
+                "schedule_format": "MPP",
+                "coverage_holds": [
+                  "Recorded schedule values only; no independently computed critical path.",
+                  "Converted MPP fields, slack and calendars remain review-only; companion XML may omit native resource calendars, so exact native records govern source identity.",
+                  "Total slack is calculated, not declared in these captured task maps; outside literal extraction for these maps. Converted/calculated values remain review-only.",
+                  "Native manual fields unavailable: Native MPP14 manual lane not available",
+                  "Native assignment fields unavailable: IllegalArgumentException: MPP14 assignment layout required",
+                  "Native resource/calendar fields unavailable: IllegalArgumentException: MPP14 resource/calendar layout required",
+                  "Native relation fields unavailable: IllegalArgumentException: MPP14 native relation layout required"
+                ]
+              },
+              "record_counts": {
+                "calendar": 4,
+                "mpp_cached_field": 2,
+                "mpp_native_fixed_field": 2,
+                "project": 1,
+                "raw_xml_root": 1,
+                "raw_xml_section": 62,
+                "task": 2
+              }
+            }
+          ],
+          "totals": {
+            "task_ids": {
+              "expected": 1172,
+              "observed": 1172,
+              "correct": 1172,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "task_fields": {
+              "expected": 32816,
+              "observed": 32816,
+              "correct": 32816,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "resource_ids": {
+              "expected": 62,
+              "observed": 62,
+              "correct": 62,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "resource_fields": {
+              "expected": 992,
+              "observed": 992,
+              "correct": 992,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "assignment_ids": {
+              "expected": 955,
+              "observed": 923,
+              "correct": 923,
+              "recall_pct": 96.64921465968587,
+              "precision_pct": 100.0
+            },
+            "assignment_fields": {
+              "expected": 12415,
+              "observed": 11999,
+              "correct": 11999,
+              "recall_pct": 96.64921465968587,
+              "precision_pct": 100.0
+            },
+            "calendar_ids": {
+              "expected": 85,
+              "observed": 85,
+              "correct": 85,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "calendar_fields": {
+              "expected": 85,
+              "observed": 85,
+              "correct": 85,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "relation_ids": {
+              "expected": 905,
+              "observed": 905,
+              "correct": 905,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "relation_fields": {
+              "expected": 905,
+              "observed": 905,
+              "correct": 905,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            }
+          },
+          "first_failures": [
+            "Devin project: 0/32 assignment identities and 0/416 fields due to 219 metadata slots vs 226 data slots, 7 unreferenced slots; no conflicting active pointers.",
+            "MassDOT design-build bridge: 454 declared metadata rows, 462 physical 10-byte rows, 454 unique pointers (8 duplicate active), 464 data slots, 10 unreferenced. First frozen layout held, not counted as typed pass; preserve complete original streams rather than infer duplicate active dependencies."
+          ],
+          "development": {
+            "assignment": "General pointer-indexed inventory: validate every metadata pointer against actual fixed slot count; preserve all 7 spare slots (770 bytes), no active identity inferred. Previous first score retained; development reintake of same file 32/32 IDs and 416/416 fields exact, original/restored. No fresh independent confirmation.",
+            "relation": "For unsupported relation count/offset/duplicate layouts preserve exact source streams in bounded raw chunks with all bytes/digest/location checked. Development reintake MassDOT same file independently matched 4,636/4,636 FixedMeta bytes and 9,280/9,280 FixedData bytes, zero certified/typed native relation rows; true semantic identity still held. Fresh confirmation pending.",
+            "upgrade": "Once-only exact prior layout error retry using contract 2; other accepted schedules untouched. Inspector raw dependency chunks accessible, full DB evidence.",
+            "tests": "55 passed; six existing historical fixture-gated skips (5 SERAPEUM_MPP_FIXTURES, 1 pinned manual native MPP14 fixture); current real new originals and both separate development reintakes executed through mounted pipeline. Source helper rebuilt locally only; no EXE or CI."
+          },
+          "remaining": [
+            "Post-fix fresh assignment spare slots and raw irregular relation layout verification, older MPP9/12 native resources/assignments/calendar/relations, complex calendar workweeks/exception/rate/timephase source semantics, no calculated float.",
+            "No complete per-category 95% generalized acceptance; next limited fresh confirmation then A08 literal PDF."
+          ]
         }
       }
     }

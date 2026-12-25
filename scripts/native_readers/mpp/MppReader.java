@@ -341,16 +341,18 @@ public class MppReader {
             DirectoryEntry ad=(DirectoryEntry)pd.getEntry("TBkndAssn");
             byte[] meta=stream(ad,"FixedMeta"),data=stream(ad,"FixedData"),vm=stream(ad,"VarMeta");
             if(meta.length<16||i32(meta,0)!=0xFADFADBA||(meta.length-16)%34!=0||i32(meta,8)!=(meta.length-16)/34||
-                data.length%110!=0||data.length/110!=(meta.length-16)/34||vm.length<24||i32(vm,0)!=0xFADFADBA||
+                data.length%110!=0||data.length/110>100000||data.length/110<(meta.length-16)/34||vm.length<24||i32(vm,0)!=0xFADFADBA||
                 (vm.length-24)%12!=0||i32(vm,8)!=(vm.length-24)/12)throw new IllegalArgumentException("Assignment stream layout unresolved");
             int count=(meta.length-16)/34;if(count>100000)throw new IllegalArgumentException("Assignment budget");
             Map<Integer,Integer> var=new HashMap<>();
             for(int i=24;i<vm.length;i+=12)var.putIfAbsent(i32(vm,i),i);
             List<Map<String,Object>> rows=new ArrayList<>();Set<Integer> seen=new HashSet<>(),positions=new HashSet<>();
             int inactive=0,held=0;
+            List<Integer> metadataDataOffsets=new ArrayList<>();
             for(int i=0;i<count;i++) {
                 int mp=16+i*34,st=i32(meta,mp+4);
                 if(st<0||st%110!=0||st>data.length-110||!positions.add(st))throw new IllegalArgumentException("Assignment row offsets");
+                metadataDataOffsets.add(st);
                 if(meta[mp]!=0){inactive++;continue;}
                 Map<String,Object> fields=new LinkedHashMap<>();
                 for(var entry:ASSIGNMENT_FIELDS.entrySet()) {
@@ -372,6 +374,14 @@ public class MppReader {
             result.put("map_sha256",sha(maps.get(131095)));result.put("secondary_map_sha256",sha(maps.get(50331671)));
             result.put("map_props_offset",offsets.get(131095));result.put("secondary_map_props_offset",offsets.get(50331671));
             result.put("row_count",count);result.put("inactive_count",inactive);result.put("held_count",held);result.put("assignments",rows);
+            // Some saves retain spare/unreferenced fixed slots. Metadata, not
+            // fixed-data length, defines the qualified active assignments.
+            List<Map<String,Object>> unreferenced=new ArrayList<>();
+            for(int st=0;st<data.length;st+=110)if(!positions.contains(st))
+                unreferenced.add(Map.of("offset",st,"bytes_hex",HexFormat.of().formatHex(data,st,st+110)));
+            result.put("data_slot_count",data.length/110);
+            result.put("metadata_data_offsets",metadataDataOffsets);
+            result.put("unreferenced_data_slots",unreferenced);
             return result;
         }
     }
@@ -485,6 +495,20 @@ public class MppReader {
     // Layout cross-checked against pinned MPXJ 16.11.0 ConstraintFactory.
     // Do not calculate or convert the lag, or omit a source row merely because
     // the exported schedule cannot resolve its endpoints.
+    static Map<String,Object> rawRelationLayoutHold(byte[] comp,byte[] meta,byte[] data,int version,String reason) throws Exception {
+        // Preserve exact source chunks without interpreting duplicate/irregular
+        // pointer layouts as active dependencies. All bytes, including the
+        // header, unused slots and incomplete record tails, remain retrievable.
+        List<Map<String,Object>> chunks=new ArrayList<>();
+        for(String name:List.of("FixedMeta","FixedData")) {
+            byte[] source=name.equals("FixedMeta")?meta:data;
+            for(int st=0;st<source.length;st+=65536)
+                chunks.add(Map.of("stream",name,"offset",st,"bytes_hex",HexFormat.of().formatHex(source,st,Math.min(st+65536,source.length))));
+        }
+        return Map.of("status","MPP_NATIVE_RELATION_RAW_LAYOUT_HOLD","application_version",version,
+            "compobj_sha256",sha(comp),"meta_sha256",sha(meta),"data_sha256",sha(data),
+            "meta_bytes",meta.length,"data_bytes",data.length,"reason",reason,"chunks",chunks);
+    }
     static Map<String,Object> nativeRelations(Path src) throws Exception {
         try(POIFSFileSystem fs=new POIFSFileSystem(src.toFile(),true)) {
             DirectoryEntry root=fs.getRoot();
@@ -498,16 +522,17 @@ public class MppReader {
             boolean older=app.endsWith("14.0");
             DirectoryEntry cons=(DirectoryEntry)((DirectoryEntry)root.getEntry("   114")).getEntry("TBkndCons");
             byte[] meta=stream(cons,"FixedMeta"),data=stream(cons,"FixedData");
+            int version=older?14:app.endsWith("15.0")?15:16;
             if(meta.length<16||i32(meta,0)!=0xFADFADBA||(meta.length-16)%10!=0||
                i32(meta,8)!=(meta.length-16)/10||data.length%20!=0)
-                throw new IllegalArgumentException("Native relation stream layout");
+                return rawRelationLayoutHold(comp,meta,data,version,"Native relation stream layout/count differs");
             int count=(meta.length-16)/10;
             if(count>100000||data.length/20>100000)throw new IllegalArgumentException("Native relation record budget");
             List<Map<String,Object>> rows=new ArrayList<>();Set<Integer> activeOffsets=new HashSet<>();
             for(int i=0;i<count;i++) {
                 int mp=16+i*10,st=i32(meta,mp+4),flag=u16(meta,mp);
-                if(st<0||st%20!=0||st>data.length-20)throw new IllegalArgumentException("Native relation row bounds");
-                if(flag==0&&!activeOffsets.add(st))throw new IllegalArgumentException("Duplicate active relation offset");
+                if(st<0||st%20!=0||st>data.length-20)return rawRelationLayoutHold(comp,meta,data,version,"Native relation row bounds");
+                if(flag==0&&!activeOffsets.add(st))return rawRelationLayoutHold(comp,meta,data,version,"Duplicate active native relation offset");
                 Map<String,Object> row=new LinkedHashMap<>();
                 row.put("uid",String.valueOf(i32(data,st)));
                 row.put("meta_offset",mp);row.put("meta_hex",HexFormat.of().formatHex(meta,mp,mp+10));

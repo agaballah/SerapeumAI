@@ -42,3 +42,36 @@ def test_assignment_evidence_fails_closed(defect):
 def test_zero_assignments_and_no_false_rows():
     r=receipt();r["assignments"]=[];r["row_count"]=0
     assert validate_assignments(r)==[]
+
+def test_metadata_points_to_later_fixed_slot_and_preserves_spare_bytes():
+    r=receipt();row=r["assignments"][0]
+    row["fixed_data_start"]=110
+    m=bytearray(34);struct.pack_into("<i",m,4,110);row["fixed_meta_hex"]=m.hex()
+    for obs in row["fields"].values():obs["offset"]+=110
+    r.update(data_slot_count=2,metadata_data_offsets=[110],unreferenced_data_slots=[{"offset":0,"bytes_hex":"ff"*110}])
+    assert validate_assignments(r)[0]["uid"]=="4"
+    assert len(r["unreferenced_data_slots"])==1
+
+@pytest.mark.parametrize("defect",["missing","duplicate","wrong_location","wrong_size","incomplete_contract","wrong_index"])
+def test_spare_slot_inventory_fails_closed(defect):
+    r=receipt();r.update(data_slot_count=2,metadata_data_offsets=[0],unreferenced_data_slots=[{"offset":110,"bytes_hex":"00"*110}])
+    if defect=="missing":r["unreferenced_data_slots"]=[]
+    elif defect=="duplicate":r["unreferenced_data_slots"]*=2
+    elif defect=="wrong_location":r["unreferenced_data_slots"][0]["offset"]=0
+    elif defect=="wrong_size":r["unreferenced_data_slots"][0]["bytes_hex"]="00"
+    elif defect=="incomplete_contract":del r["metadata_data_offsets"]
+    elif defect=="wrong_index":
+        r["metadata_data_offsets"]=[110];r["unreferenced_data_slots"][0]["offset"]=0
+    with pytest.raises(ValueError):validate_assignments(r)
+
+def test_only_specific_layout_holds_are_upgraded_once(monkeypatch):
+    from src.engine.extractors import mpxj_wrapper as wrap
+    monkeypatch.setattr(wrap,"helper_paths",lambda:("java","classes","lib"))
+    old={"coverage_holds":["Native assignment fields unavailable: IllegalArgumentException: Assignment stream layout unresolved"]}
+    assert wrap.retry_mpp(old)
+    assert not wrap.retry_mpp(dict(old,mpp_source_layout_contract=2))
+    assert wrap.retry_mpp({"coverage_holds":["Native relation fields unavailable: IllegalArgumentException: Duplicate active relation offset"]})
+    assert not wrap.retry_mpp({"coverage_holds":["Native assignment fields unavailable: IllegalArgumentException: MPP14 assignment layout required"]})
+    assert not wrap.retry_mpp({})
+    monkeypatch.setattr(wrap,"helper_paths",lambda:None)
+    assert not wrap.retry_mpp(old)
