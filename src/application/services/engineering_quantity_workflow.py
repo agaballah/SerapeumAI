@@ -228,14 +228,19 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
                 source_inputs.append(bind_receipt(db,project_id,field,drawing_inputs[field]))
             validate_rectangle(source_inputs)
             values={i["field"]:(Decimal(i["source_value_mm"]),"mm") for i in source_inputs}
-            holds=["Engineer-selected adjacent sides; rectangle applicability and gross/net measurement remain for review."]
+            written=all(i["receipt"].get("status")=="WRITTEN_RECTANGLE_INPUT_REVIEW_ONLY" for i in source_inputs)
+            holds=["Engineer-selected written orthogonal dimensions; gross rectangle envelope only, not actual section/net material area; no drawing scale used."] if written else ["Engineer-selected adjacent sides; rectangle applicability and gross/net measurement remain for review."]
             task.advance("EVIDENCE_BOUND",evidence_plan=source_inputs,reference=selected_ref,
                          reference_roles=reference_roles,model_proposal=None,method_authority=method_status["state"],
                          authority_holds=holds)
             task.advance("EXECUTING")
             result=_run_bound_calculation(task,db,global_db,project_id,context,source_inputs,selected_ref,
                                           expected,values,tool_results,holds)
-            return finish("PROPOSED",basis_note+" Engineer-selected drawing rectangle; provisional gross area only.",result)
+            if written:
+                from src.application.services.drawing_quantity_inputs import written_dimension_facts
+                from src.domain.facts.repository import FactRepository
+                FactRepository(db).save_facts(list(written_dimension_facts(db,project_id,source_inputs)))
+            return finish("PROPOSED",basis_note+(" Engineer-selected written dimensions; provisional gross rectangle envelope only, not measured or net area." if written else " Engineer-selected drawing rectangle; provisional gross area only."),result)
         except (ValueError,OSError,KeyError,TypeError,ArithmeticError) as exc:
             return finish("HOLD",str(exc))
     if review_method["state"]=="BOUND_REVIEW_ONLY":
@@ -454,6 +459,8 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
     if any(i.get("input_kind")=="DRAWING_MEASUREMENT" for i in work["inputs"]):
         from src.application.services.drawing_quantity_inputs import validate_rectangle,revalidate_input
         validate_rectangle(work["inputs"])
+        from src.application.services.drawing_quantity_inputs import verify_written_dimension_facts
+        verify_written_dimension_facts(db,project_id,work["inputs"])
         method_status=procedure_status(db,global_db,project_id,"U03")
         if method_status["state"]!="BOUND_REVIEW_ONLY":
             raise ValueError("Drawing measurement procedure or professional policy changed.")

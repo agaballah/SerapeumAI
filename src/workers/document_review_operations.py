@@ -8,7 +8,7 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_reference_text","pdf_native_text_set","pdf_quote_crop"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_reference_text","pdf_native_text_set","pdf_quote_crop"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
@@ -208,6 +208,9 @@ def review_source(route,path,context):
         elif kind=="pdf_scale":
             from src.application.services.pdf_scale_policy import scan_native_scale_policy
             payload=scan_native_scale_policy(path,sha,page,backend=op["backend"])
+        elif kind=="pdf_vector_manifest":
+            from src.application.services.pdfium_measurement_evidence import recapture_vector_manifest
+            payload=recapture_vector_manifest(path,sha,page)
         elif kind=="pdf_measurement_frame":
             from src.application.services.pdfium_measurement_evidence import native_measurement_frame
             payload=native_measurement_frame(path,sha,page)

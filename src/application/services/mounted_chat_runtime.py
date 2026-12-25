@@ -90,7 +90,10 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             from src.application.services.raster_dimension_review import KIND,dimension_chain_intent
             bounded=bool(selected_limit or paired_revision or ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query) or printed_programme_intent(query) or cobie_space_intent(query))
             selected_dimension=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==KIND
-            if not ((bounded and scoped_paths) or selected_dimension or dimension_chain_intent(query)):
+            from src.application.services.engineering_quantity_workflow import intended_formula
+            selected_vector_rectangle=(isinstance(drawing_inputs,dict) and set(drawing_inputs)=={"length","width"}
+                and intended_formula(query)=="rectangle_area" and all(isinstance(v,dict) and v.get("source_manifest_sha256") for v in drawing_inputs.values()))
+            if not ((bounded and scoped_paths) or selected_dimension or selected_vector_rectangle or dimension_chain_intent(query)):
                 return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",
                         "citations":[],"support_facts":[],"mode":"refused","compliance_status":"PROJECT_REVIEW_ONLY"}
 

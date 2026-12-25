@@ -17,14 +17,14 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 class PdfMeasurementPanel(ctk.CTkToplevel):
     def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None):
         native_fit=tuple(ceil(n/3) for n in image.size)
-        area_controls=bool(quantity_controller and metadata.get("native_vector_evidence",{}).get("source_manifest_sha256"))
+        area_controls=bool(quantity_controller and (metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") or (written_source or {}).get("source_dimension_relationships",{}).get("status")=="SOURCE_RELATIONSHIPS_CAPTURED"))
         available_height=max(160,owner.winfo_screenheight()-(245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
         self.region_source=region_source
         self.written_source=written_source
-        self.quantity_controller=quantity_controller if metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") else None
+        self.quantity_controller=quantity_controller if area_controls else None
         self.area_first=None
         self.measurement_result=None
         self.source=version
@@ -129,7 +129,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.written_point=None
         self.written_result=None
         if self.written_source:
-            self._prompt("Click the written dimension, not a drawing tag. No drawing scale is used.")
+            if self.quantity_controller and self.area_first:
+                self.bounds=tuple(self.area_first["view_bbox"]);self._rectangle(self.bounds,"#1182b5")
+            self._prompt("Mark one detail using two corners, then select a written dimension." if self.quantity_controller and not self.bounds else "Click the written dimension, not a drawing tag. No drawing scale is used.")
         elif self.region_source:
             self._prompt("Full sheet incomplete. Click two corners around one small region.")
         else:
@@ -142,7 +144,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.area_length_button.configure(state="normal" if ready else "disabled")
             self.area_calculate_button.configure(state="normal" if ready and self.area_first else "disabled")
             if hasattr(self,"edge_button"):
-                self.edge_button.configure(state="normal" if ready else "disabled")
+                self.edge_button.configure(state="normal" if ready and not getattr(self,"written_source",None) else "disabled")
 
     def _find_edges(self):
         if not self.measurement_result:
@@ -169,7 +171,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             return
         self.area_first=self.measurement_result
         self.reset()
-        self._prompt("Length kept. Select the adjacent width using the same view and written anchor.")
+        self._prompt("Length kept. Select the orthogonal written width in the same detail; calculate gross rectangle envelope only." if self.written_source else "Length kept. Select the adjacent width using the same view and written anchor.")
 
     def _clear_area(self):
         self.area_first=None
@@ -292,6 +294,14 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             verified_inspector_archive(self.database,self.source)
         except (ValueError,OSError) as exc:
             raise Hold("The exact archived drawing is no longer verified.") from exc
+        if self.quantity_controller and self.bounds is None:
+            if self.corner is None:
+                self.corner=point;self._prompt("Click the opposite corner of this one drawing detail.")
+                return
+            from src.engine.extractors.pdf_written_anchor import _box
+            self.bounds=_box((*self.corner,*point));self._rectangle(self.bounds,"#1182b5")
+            self._prompt("Click a written dimension inside this detail.")
+            return
         result=select_written_text(self.written_source,self.written_point or point,
                                    point if self.written_point is not None else None)
         if self.written_point is None:
@@ -304,12 +314,20 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self._rectangle(result["unit_note"]["bbox"],"#498326")
         self.written_result=result
         self.done=True
+        if self.quantity_controller:
+            from src.application.services.drawing_quantity_inputs import selected_written_receipt
+            try:
+                self.measurement_result=selected_written_receipt(self.database,self.source["registry_project_id"],self.version_id,self.page_no,self.written_point or point,point if self.written_point else None,self.bounds)
+            except (ValueError,OSError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
+                self._prompt(f"Written: {result['value']} {result['unit']}. Area input held: {exc}")
+                return
+            self._sync_area_buttons()
         context=result.get("source_dimension_context",{})
         count=sum(r.get("status")=="DIMENSION_SOURCE_RELATIONSHIP_REVIEW_ONLY" for r in context.get("relationships",[]))
         suffix="\nSource arrow/extension context found; not a measured quantity." if count==1 else ""
         if context.get("status")=="SOURCE_CANDIDATE_FOUND" and count!=1:
             suffix="\nSource dimension relationship needs review."
-        self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.{suffix}")
+        self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.{suffix}"+("\nUse Keep as length or Area using width for gross rectangle envelope only." if getattr(self,"measurement_result",None) else ""))
 
     def _pick(self,event):
         if self.done or self.region_job:

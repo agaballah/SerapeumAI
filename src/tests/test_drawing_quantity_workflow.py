@@ -127,6 +127,23 @@ def test_actual_drawing_area_and_source_tamper_restore(tmp_path,monkeypatch):
         assert work["state"]=="PROPOSED" and work["result"]["computed_result"]=="12",work
         assert len(work["tool_results"])==3 and work["can_govern_truth"] is False
         assert work["model_proposal"] is None
+        # Controlled partial-status lane: a complete authenticated native
+        # measurement may survive an unrelated source hold. This is not a
+        # synthetic claim that an unreadable page is safe to scale.
+        db.execute("UPDATE extraction_runs SET status='PARTIAL' WHERE file_version_id=?",(version,));db.commit()
+        ctl.project_root=str(project);ctl.workspace_chat_mode="REVIEW_ONLY"
+        partial=run(picks)
+        assert partial["state"]=="PROPOSED" and partial["result"]["computed_result"]=="12"
+        assert db.execute("SELECT status FROM extraction_runs WHERE file_version_id=?",(version,)).fetchone()[0]=="PARTIAL"
+        # A live edit invalidates calculation before the next intake scan.
+        raw=source.read_bytes()
+        try:
+            source.write_bytes(raw+b" ")
+            rejected=run(picks)
+            assert rejected["state"]=="HOLD" and "revision" in rejected["reason"] and not rejected["tool_results"]
+        finally:source.write_bytes(raw)
+        db.execute("UPDATE extraction_runs SET status='SUCCESS' WHERE file_version_id=?",(version,));db.commit()
+        del ctl.project_root;del ctl.workspace_chat_mode
         # Exercise the exact measurement-window area action, with the widget
         # shell replaced only to avoid a headless Tk display dependency.
         from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel

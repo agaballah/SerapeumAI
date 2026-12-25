@@ -37,6 +37,15 @@ def build_review_metadata(db, file_version_id, page_no):
     from src.infra.services.document_reader_process import execute_document_review
     try:source,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_measurement_frame","page":page_no})
     except (OSError,ValueError,RuntimeError,KeyError) as exc:raise Hold(str(exc)) from exc
+    recaptured=source["vector_manifest"]
+    if any(recaptured.get(k)!=review["manifest"].get(k) for k in ("schema","source_sha256","page_no","backend","status","counts","chunks","chunk_set_sha256","bytes")):
+        raise Hold("NATIVE_VECTOR_ORIGINAL_RECAPTURE_DIFFERS")
+    # Known source prohibition, clipping and OCR-origin holds take precedence.
+    # Incidental partial status never waives unknown rendered labels or policy.
+    all_pages=[json.loads(r[0]) for r in db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=?",(file_version_id,))]
+    if any(meta.get("ocr_candidates") or meta.get("native_annotation_hold") or meta.get("pdf_outlined_dimension_review",{}).get("status") not in (None,"NO_QUALIFIED_OUTLINED_SHAFT")
+        or meta.get("pdfium_raw_text_manifest",{}).get("unresolved_native_characters") or meta.get("pdfium_raw_text_manifest",{}).get("status")=="HOLD" for meta in all_pages):
+        raise Hold("SOURCE_SCALE_POLICY_UNVERIFIED")
     frame=source["frame"];crop=frame["crop_pdf_space"];rotation=frame["rotation_degrees"]
     w,h=frame["page_box"][2:]
     projected=project_verified_page(review)
@@ -80,6 +89,22 @@ def build_review_metadata(db, file_version_id, page_no):
     return result
 
 
+def recapture_vector_manifest(archive,source_sha,page_no):
+    """Source-only complete native vector digest; no scale or geometry claim."""
+    import pypdfium2
+    from types import SimpleNamespace
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+    from src.engine.extractors.pdfium_vector_evidence import capture_page,MAX_PAGE_BYTES
+    check_source_size(archive)
+    with pypdfium2.PdfDocument(archive) as doc:
+        if not 1<=page_no<=check_page_count(len(doc)):raise Hold("EXACT_PAGE_NOT_AVAILABLE")
+        p=doc[page_no-1]
+        try:manifest,_,_=capture_page(SimpleNamespace(_page=p),source_sha,page_no,"source-recheck",0,MAX_PAGE_BYTES)
+        finally:p.close()
+    if manifest.get("status")!="RAW_VECTOR_CAPTURED" or sha256_file(archive)!=source_sha:raise Hold("NATIVE_VECTOR_ORIGINAL_RECAPTURE_FAILED")
+    return {"source_sha":source_sha,"page_no":page_no,"vector_manifest":manifest}
+
+
 def native_measurement_frame(archive,source_sha,page_no):
     """Fixed source-only frame/labels/viewports for stored vector projection."""
     import pypdfium2
@@ -114,6 +139,12 @@ def native_measurement_frame(archive,source_sha,page_no):
     with pypdfium2.PdfDocument(archive) as doc:
         p=doc[page_no-1]
         try:
+            # Same bounded decoder, independently reopened from the protected
+            # archived original. The chunk digest excludes run-specific IDs.
+            from types import SimpleNamespace
+            from src.engine.extractors.pdfium_vector_evidence import capture_page,MAX_PAGE_BYTES
+            manifest,_,_=capture_page(SimpleNamespace(_page=p),source_sha,page_no,"source-recheck",0,MAX_PAGE_BYTES)
+            if manifest.get("status")!="RAW_VECTOR_CAPTURED":raise Hold(manifest.get("reason","NATIVE_VECTOR_ORIGINAL_RECAPTURE_FAILED"))
             text=p.get_textpage()
             try:
                 all_text=text.get_text_range()
@@ -148,7 +179,7 @@ def native_measurement_frame(archive,source_sha,page_no):
         finally:
             p.close()
     if sha256_file(archive)!=source_sha:raise Hold("ARCHIVED_BYTES_CHANGED")
-    return {"source_sha":source_sha,"page_no":page_no,"frame":frame,"viewports":read_viewport_declarations(page)}
+    return {"source_sha":source_sha,"page_no":page_no,"frame":frame,"viewports":read_viewport_declarations(page),"vector_manifest":manifest}
 
 
 def render_review_image(archive,page_no):

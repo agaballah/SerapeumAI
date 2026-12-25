@@ -1,0 +1,113 @@
+{
+  "source_sha": "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+  "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.pdf",
+  "independent_oracle": "GENERAL_PDF_ODOT_RD701_EXPECTED.json",
+  "reference": {
+    "source_sha256": "c4a835fb7377d98ba855c80f571f46c5d8ec728d8463d433792b4d91842cc932",
+    "file_version_id": "9d66751452533d7f77772c12ffe15589dbbb212bff4769b37f539c3f4649e7e0",
+    "edition": "Updated 3-24-08",
+    "region": "United States",
+    "publisher": "Oregon DOT",
+    "source_type": "PRACTICE",
+    "code": "ODOT Basic Highway Math",
+    "standard_id": 811688965805965181,
+    "locator": "PDF page 20, native chars 1-1771",
+    "selected_formula_excerpt": "The area of a rectangle of length (L) and width (W) is given by the formula A = L·W."
+  },
+  "inputs": [
+    {
+      "anchor_id": 3,
+      "literal": "8\"",
+      "actual_endpoint_points": [
+        [
+          225.39999389648438,
+          226.70001220703125
+        ],
+        [
+          273.4000053405762,
+          226.70001220703125
+        ]
+      ],
+      "oracle_endpoint_points": [
+        [
+          225.08,
+          226.44000000000003
+        ],
+        [
+          273.36,
+          226.44000000000003
+        ]
+      ],
+      "normalized_m": "0.2032",
+      "native_char_range": [
+        335,
+        337
+      ]
+    },
+    {
+      "anchor_id": 2,
+      "literal": "6\"",
+      "actual_endpoint_points": [
+        [
+          284.20001220703125,
+          171.70002460479736
+        ],
+        [
+          284.20001220703125,
+          207.70001220703125
+        ]
+      ],
+      "oracle_endpoint_points": [
+        [
+          284.24,
+          171.36
+        ],
+        [
+          284.24,
+          207.4
+        ]
+      ],
+      "normalized_m": "0.1524",
+      "native_char_range": [
+        331,
+        333
+      ]
+    }
+  ],
+  "computed_area_m2": "0.03096768",
+  "source_status": "PARTIAL",
+  "candidate_facts": 2,
+  "certified": 0,
+  "tool_calls": 3,
+  "artifact_receipt": {
+    "relative_path": "Working/33c54b6017764829a397d0cb1bcfb244-918b894408880dd8",
+    "status": "PROPOSED_REVIEW_ONLY",
+    "sha256": {
+      "dossier.json": "918b894408880dd80172279509d7621179e4ea4f1e1fb5b8e1cfa2de2ab5f3ce",
+      "dossier.csv": "dde8579a551e69ea75966d708f5d220a5335a9371ef9896a09a73edc3f9723d2",
+      "review.docx": "b1420dfeac74f7c9b3cb56b1e2506b73492a4aa09f10dce7e8fbc49125bda831",
+      "review.xlsx": "9f137f89657f761147c0833581ae9779a1b1ad0a38f5203561f6aeba5aa602a6"
+    }
+  },
+  "negative_controls": [
+    "tampered written value",
+    "different detail outside view",
+    "live source edited before intake",
+    "candidate tamper",
+    "approval held"
+  ],
+  "restore": "verified",
+  "scope": "Nominal written dimensions, selected gross rectangular envelope only; not measured curb section/material nor payment quantity.",
+  "focused_tests": {
+    "passed": 29,
+    "skipped": 0,
+    "historical_fixtures_recovered": [
+      "Cook exact original 46ce0ce1…",
+      "Farmhouse exact original 5d3c5552…"
+    ]
+  },
+  "baseline": "Read written size provided a standalone observation only; no path to rectangle quantity. REVIEW_ONLY mounted project rejected two-side vector calculation before dispatch; binder required whole extraction SUCCESS.",
+  "method_reference_url": "https://www.oregon.gov/odot/Construction/Doc_GenConstInspectorTrainingManual/basic_hwy_math.pdf",
+  "method_scope": "Explicit fixture-only selected ODOT Basic Highway Math physical page 20; test-only ethics policy; no governing code/payment or owner adoption.",
+  "scaled_lane_scope": "Controlled synthetic partial-status regression, selected complete native paths and readable policy; no positive actual scaled architectural takeoff verified. Real RD701 written dimension review only."
+}

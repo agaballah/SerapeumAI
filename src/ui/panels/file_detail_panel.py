@@ -248,7 +248,7 @@ class FileDetailPanel(ctk.CTkToplevel):
                 from src.application.services.pdfium_dimension_relationships import attach_dimension_relationships
                 written=attach_dimension_relationships(self.db,self.file_version_id,self._preview_page,written)
                 image=render_review_image(archive,self._preview_page)
-                PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written)
+                PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written,quantity_controller=getattr(self,"quantity_controller",None))
                 return
             written,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_written","page":self._preview_page,"backend":"pymupdf"})
             image,_,frame=render_archived_pdf_page(self.db,version,self._preview_page,

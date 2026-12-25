@@ -361,7 +361,7 @@ def _validate_review_operation(work,req,result):
         if op["kind"]=="cad_layer" and (op["layer"] is not None and payload.get("layer")!=op["layer"] or op["handle"] is not None and op["handle"].upper() not in seen):
             raise ValueError("CAD requested layer/handle missing")
     if op["kind"]=="workbook_preflight" and (type(payload.get("linked_content")) is not int or payload["linked_content"]<0):raise ValueError("Workbook preflight receipt invalid")
-    if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
+    if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame","pdf_vector_manifest") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
         if payload.get("source_sha")!=req["context"]["source_sha256"] or payload.get("page_no")!=op["page"]:
             raise ValueError("Review source/page identity mismatch")
 
@@ -385,7 +385,7 @@ def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=
     route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","doc_fields") else None
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","doc_fields") else None
     if key is not None:
         with _REVIEW_CACHE_LOCK:
             cached=_REVIEW_CACHE.get(key)
