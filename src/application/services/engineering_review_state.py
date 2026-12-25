@@ -197,6 +197,8 @@ def explicit_draft_approval_hold(work):
         return "Explicit native text comparison does not establish governing revision, visual equivalence or engineering impact; approval held."
     if intent=="BID_ADDENDUM_IMPACT":
         return "Addendum impact draft does not resolve pricing authority or payment scope; approval held."
+    if result.get("comparison_scope")=="AUTHORED_SCOPE_SECTION_REVIEW_V1":
+        return "Selected authored scope excerpts do not establish contract completeness or authority; draft approval held."
     if result.get("comparison_scope")=="SELECTED_NATIVE_PDF_SITE_DRAFT":
         return "Selected source passage does not resolve full project requirements or method applicability; draft approval held."
     if result.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":

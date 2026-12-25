@@ -272,6 +272,38 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     if project and db:
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
+        # Scope is a bounded read of exact authored sections, not a blanket
+        # override of REVIEW_ONLY or a model-generated project conclusion.
+        # Run only when the mounted workspace has an accounted-for intake.
+        from src.application.services.scope_evidence import is_scope_overview
+        from src.application.services.engineering_scope_workflow import bounded_scope_report_command,authored_scope_answer,run_scope_report
+        from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+        scope_mode=getattr(controller,"workspace_chat_mode",None)
+        verified_scope=None
+        if drawing_inputs is None and db is not None and project and getattr(db,"project_id",None)==project and getattr(controller,"project_root",None) and scope_mode in ("READY","UPDATING","REVIEW_ONLY"):
+            if is_scope_overview(query):
+                try:
+                    verified_scope=authored_scope_answer(db,project)
+                except (ValueError,OSError):
+                    verified_scope={"answer":"Exact scope evidence changed or is unavailable. Refresh intake and review the original sources.","mode":"refused","citations":[]}
+            elif bounded_scope_report_command(query):
+                # Explicit existing report route; validates role, scope and
+                # exact original eligibility itself, including review holds.
+                try:
+                    with engineering_control(cancel,progress):
+                        from src.application.services.task_interpretation import _mapped,interpretation_context
+                        canonical=bounded_scope_report_command(query)
+                        with interpretation_context(_mapped(query,canonical,"SCOPE") if canonical!=query else None):
+                            verified_scope=run_scope_report(db,getattr(controller,"global_db",None),project,canonical)
+                except EngineeringWorkCancelled as exc:
+                    verified_scope={"answer":str(exc),"mode":"refused","citations":[],"engineering_work_run":exc.payload}
+        if verified_scope is not None:
+            mode=verified_scope.get("mode","other")
+            try_record_event(db,project,"chat",mode,request_id=request_id,value=time.monotonic()-started,unit="seconds")
+            if verified_scope.get("engineering_work_run"):
+                authority=verified_scope["engineering_work_run"].get("output_classification")
+                if authority:verified_scope["output_classification"]=authority
+            return {**verified_scope,"trial_request_id":request_id}
         from src.application.services.task_interpretation import interpret_request,interpret_bounded_review_request,interpretation_context,select_bounded_model_route
         from src.application.services.bid_addendum_review import addendum_intent
         from src.application.services.raster_dimension_review import dimension_chain_intent

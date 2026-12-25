@@ -299,6 +299,43 @@ class ReviewOfficeArtifacts:
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
         revision=packet.get("result") or {}
+        scope_doc=None
+        if revision.get("comparison_scope")=="AUTHORED_SCOPE_SECTION_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            # The engineer gets the exact authored scope in a readable review
+            # note and a filterable register, rather than a metadata table.
+            def display(text):return cls._text(text.replace("\r\n","\n").replace("\r","\n"))
+            data=[("Source","Exact location","Source SHA-256","Scope status","Exact authored wording","Boundary")]
+            for r in packet["sources"]:
+                data.append((Path(r["source_path"].replace("\\","/")).name,r["location"],r["source_sha256"],r["classification"],display(r["quote"]),r["section_boundary"]))
+            coverage=[("Source","Registered version SHA-256","Intake status","Scope evidence")]+[
+                tuple(c[k] for k in ("source","source_sha256","intake_status","scope_evidence")) for c in revision["coverage"]]
+            for heading,rows,widths in (("Scope register",data,(32,42,74,36,100,38)),
+                                        ("Scope coverage",coverage,(35,74,31,34))):
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(rows,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else (min(409,max(40,16*(len(row[4])//90+row[4].count("\n")+1))) if heading=="Scope register" else 34)
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=rows
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
+            small.add_heading("Preliminary project scope — review only",0)
+            small.add_paragraph(revision["summary"])
+            quotes=[]
+            for r in packet["sources"]:
+                small.add_heading(Path(r["source_path"].replace("\\","/")).name+" | "+r["location"],level=2)
+                small.add_paragraph(r["classification"]+" | SHA-256 "+r["source_sha256"])
+                quote=" ".join(display(r["quote"]).split());quotes.append(quote);small.add_paragraph(quote)
+            small.add_heading("Registered file coverage",level=2)
+            for c in revision["coverage"]:small.add_paragraph(c["source"]+" | "+c["intake_status"]+" | "+c["scope_evidence"])
+            for h in revision.get("source_holds",[]):small.add_paragraph("HOLD: "+cls._text(h))
+            small.add_paragraph("Verify other files, scope exclusions, conflicting statements and governing revisions; no instruction to proceed or contractual approval.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);scope_doc=cls._zip_normalize(stream.getvalue())
+            actual=[p.text for p in Document(BytesIO(scope_doc)).paragraphs]
+            if any(q not in actual for q in quotes):raise ValueError("Scope note lost exact authored wording.")
         if revision.get("comparison_scope")=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":
             from openpyxl.utils import get_column_letter
             heading="Revision changes";ws=book.create_sheet(heading)
@@ -724,6 +761,7 @@ class ReviewOfficeArtifacts:
                     raise ValueError("Excel review read-back differs from saved evidence.")
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
+        if scope_doc is not None:results["scope_review.docx"]=scope_doc
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
         if programme_doc is not None:results["programme_source_review.docx"]=programme_doc

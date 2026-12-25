@@ -1057,6 +1057,14 @@ class ChatPage(BasePage):
                 text_color=Theme.TEXT_MUTED,
                 font=("Segoe UI", 10),
             ).pack(fill="x", pady=(2, 0))
+        source=item.get("source")
+        if isinstance(source,dict) and all(source.get(k) for k in ("source_path","file_version_id","source_sha256")):
+            db=self.controller.db;token=self._chat_session_token
+            project_id=self.controller.active_project_id
+            def open_source():
+                if self.controller.db is db and self._is_current_chat_request(token,project_id):
+                    self._open_saved_review_source(source,page_no=item.get("page_no"))
+            ctk.CTkButton(row,text="Open archived source",command=open_source).pack(anchor="w",pady=4)
         self._bind_copy_context(text_label, item.get("copy_text") or item.get("text", ""))
 
     def _make_chip(self, parent, text: str, kind: str = "default", fact_id: Optional[str] = None):

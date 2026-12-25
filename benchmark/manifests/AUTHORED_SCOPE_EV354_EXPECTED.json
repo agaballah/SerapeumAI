@@ -1,0 +1,30 @@
+{
+  "scope": "Two independent public actual tender packages, explicit in-document native scope section only; independent Poppler physical page boundaries and whitespace-normalized literal hash. Both actual mounted runtime with project_root and REVIEW_ONLY, isolated sources, no model or approval.",
+  "expected": [
+    {
+      "filename": "DH00133.pdf",
+      "source_url": "https://connect.ncdot.gov/letting/Division%208%20Letting/10-08-2013/DH00133_RABLighting_Rand_POC.pdf",
+      "sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+      "page": 3,
+      "heading": "SCOPE OF WORK:",
+      "next_heading": "COMPUTER BID PREPARATION:",
+      "normalized_scope_sha256": "dd07c96604f1a63b27a3cc33341869ea4814d7f3a9dc2a01450d769535d6b426",
+      "normalized_word_count": 220,
+      "registered_sources": 2,
+      "held": "DH00133_RFQ.pdf",
+      "held_sha256": "071daaccdae90e2bc3a54f0a7f421d3a9819143cfb66eaa3d8e971baffbd51ea",
+      "held_url": "https://connect.ncdot.gov/letting/Division%208%20Letting/10-08-2013/DH00133_W-5208I_Rand_RFQ%20lttr.pdf"
+    },
+    {
+      "filename": "Miami20240301.pdf",
+      "source_url": "https://www.miamidade.gov/Apps/ISD/StratProc/ProcurementNAS/pdf_Files/20240301/INVITATION_TO_BID.pdf",
+      "sha256": "249c63bff508a99c83121cdbde82938ebd1cd574f778b4fe79cccd0e5b7f7c3f",
+      "page": 1,
+      "heading": "Scope of Work:",
+      "next_heading": "Document Pickup:",
+      "normalized_scope_sha256": "7fd03cda7cb693616b373681fcfee2c612b86512fb744cae00578a9fe8c93e50",
+      "normalized_word_count": 298,
+      "registered_sources": 1
+    }
+  ]
+}

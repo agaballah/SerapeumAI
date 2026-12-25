@@ -414,12 +414,8 @@ class AgentOrchestrator:
 
     @staticmethod
     def _is_scope_overview(query: str) -> bool:
-        import re
-        q = " ".join(re.findall(r"[^\W_]+", (query or "").casefold()))
-        if q in {"scope", "project scope", "scope of work", "scope summary", "summarize scope",
-                 "نطاق العمل", "نطاق الأعمال", "نطاق المشروع", "ما هو نطاق المشروع", "ما هو نطاق العمل"}:
-            return True
-        return bool(re.fullmatch(r"(?:what is|what s|summarize|describe|explain|tell me about|give me) (?:the )?(?:scope(?: of (?:work|(?:this |the )?project))?|(?:this |the )?project(?: s)? scope(?: summary)?)",q))
+        from src.application.services.scope_evidence import is_scope_overview
+        return is_scope_overview(query)
 
     def _retrieve_extracted_evidence(self, query: str, project_id: str, limit: int = 6) -> List[Dict[str, Any]]:
         # The version-bound SQLite index is the authority, never the legacy

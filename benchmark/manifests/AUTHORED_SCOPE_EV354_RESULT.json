@@ -1,0 +1,94 @@
+{
+  "scope": "Actual source-level scope answer, source-link presentation and existing SCOPE report; no installed/model or complete contractual-scope claim.",
+  "results": [
+    {
+      "source": {
+        "filename": "DH00133.pdf",
+        "source_url": "https://connect.ncdot.gov/letting/Division%208%20Letting/10-08-2013/DH00133_RABLighting_Rand_POC.pdf",
+        "sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+        "page": 3,
+        "heading": "SCOPE OF WORK:",
+        "next_heading": "COMPUTER BID PREPARATION:",
+        "normalized_scope_sha256": "dd07c96604f1a63b27a3cc33341869ea4814d7f3a9dc2a01450d769535d6b426",
+        "normalized_word_count": 220,
+        "registered_sources": 2,
+        "held": "DH00133_RFQ.pdf",
+        "held_sha256": "071daaccdae90e2bc3a54f0a7f421d3a9819143cfb66eaa3d8e971baffbd51ea",
+        "held_url": "https://connect.ncdot.gov/letting/Division%208%20Letting/10-08-2013/DH00133_W-5208I_Rand_RFQ%20lttr.pdf"
+      },
+      "section_chars": 1549,
+      "normalized_scope_sha256": "dd07c96604f1a63b27a3cc33341869ea4814d7f3a9dc2a01450d769535d6b426",
+      "coverage": [
+        {
+          "source": "DH00133.pdf",
+          "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+          "intake_status": "PARTIAL",
+          "scope_evidence": "SELECTED_SECTION_ONLY"
+        },
+        {
+          "source": "DH00133_RFQ.pdf",
+          "source_sha256": "071daaccdae90e2bc3a54f0a7f421d3a9819143cfb66eaa3d8e971baffbd51ea",
+          "intake_status": "PARTIAL",
+          "scope_evidence": "NOT_ESTABLISHED"
+        }
+      ],
+      "run_id": "ef1b014ef6f74799bcffcaad6ab30aa2",
+      "artifact": {
+        "relative_path": "Working/ef1b014ef6f74799bcffcaad6ab30aa2-78a5d0afc4250d70",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "78a5d0afc4250d700e20dff75db22318255fbf03e97a6eab11c48162854b621b",
+          "dossier.csv": "7f8586f7c719be6c5f2d004833a970130059f5f962c639103b37885e807089aa",
+          "review.docx": "0f5e95a0a0042cbd91ce40b5ed58e4889d3327c007d24fffc1c1a19ba7c02b10",
+          "review.xlsx": "eac8d20676bd23ac63271ac7eaa872784e5d2180a67a90dbbaf0ee4f9a48eada",
+          "scope_review.docx": "d1da570c93ca6caea2b367d553501a0a219c6730f413e2e81e0721860fb426d2"
+        }
+      },
+      "no_approval_or_deliverables": true,
+      "changed_live_held": true,
+      "restore_exact": true,
+      "model_used": false
+    },
+    {
+      "source": {
+        "filename": "Miami20240301.pdf",
+        "source_url": "https://www.miamidade.gov/Apps/ISD/StratProc/ProcurementNAS/pdf_Files/20240301/INVITATION_TO_BID.pdf",
+        "sha256": "249c63bff508a99c83121cdbde82938ebd1cd574f778b4fe79cccd0e5b7f7c3f",
+        "page": 1,
+        "heading": "Scope of Work:",
+        "next_heading": "Document Pickup:",
+        "normalized_scope_sha256": "7fd03cda7cb693616b373681fcfee2c612b86512fb744cae00578a9fe8c93e50",
+        "normalized_word_count": 298,
+        "registered_sources": 1
+      },
+      "section_chars": 1962,
+      "normalized_scope_sha256": "7fd03cda7cb693616b373681fcfee2c612b86512fb744cae00578a9fe8c93e50",
+      "coverage": [
+        {
+          "source": "Miami20240301.pdf",
+          "source_sha256": "249c63bff508a99c83121cdbde82938ebd1cd574f778b4fe79cccd0e5b7f7c3f",
+          "intake_status": "PARTIAL",
+          "scope_evidence": "SELECTED_SECTION_ONLY"
+        }
+      ],
+      "run_id": "e48e812277204e6daa0f7dd8b8824962",
+      "artifact": {
+        "relative_path": "Working/e48e812277204e6daa0f7dd8b8824962-ba93df387a721d08",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "ba93df387a721d08a2889e5ce8bd64e93caee26a015698c38999766158afb1dc",
+          "dossier.csv": "c15d10a48a8a6a26ed2a80586b44b8b0710b070809859122613c628f944a86d6",
+          "review.docx": "d22b3090f036a896f7e21623f91a39728345d3d8b3ac575c159044c905df949c",
+          "review.xlsx": "fcbc39df711f608e264ad1ede46bcc3f1d8bc133ee82491660ed9eb0710547b5",
+          "scope_review.docx": "c9904c6afdbc2ce281d17054b275f0ef95e5543f7370ade9b263e8b7ea206744"
+        }
+      },
+      "no_approval_or_deliverables": true,
+      "changed_live_held": true,
+      "restore_exact": true,
+      "model_used": false
+    }
+  ],
+  "independent_normalized_words_matched": 518,
+  "focused_regressions_passed": 18
+}
