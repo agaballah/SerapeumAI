@@ -110,7 +110,7 @@ def capture_page_operands(page,source_sha256,page_no,run_id,first_ordinal,remain
               "status":"HOLD","use":"SOURCE_REVIEW_ONLY","first_ordinal":first_ordinal,
               "scope":"Original encoded strings and operators, not Unicode rendering or inferred positions"}
     records=[];packet=[];used=0;packet_bytes=0;ordinal=0;op_count=0;decoded_total=0;show_count=0
-    font_cache={};holds=[]
+    font_cache={};holds=[];candidate_font_bytes=0
     budget=min(remaining_bytes,MAX_PAGE_BYTES)
     def flush():
         nonlocal packet,packet_bytes,used
@@ -136,6 +136,7 @@ def capture_page_operands(page,source_sha256,page_no,run_id,first_ordinal,remain
         if decoded_total>MAX_PAGE_DECODED:raise SourceHold("SOURCE_PAGE_DECODE_BUDGET")
         return data,receipt
     def record_font(resources,name,scope):
+        nonlocal candidate_font_bytes
         fonts=_obj(_raw(resources,"/Font")) if resources is not None else None
         if not isinstance(fonts,DictionaryObject) or name not in fonts:
             holds.append("FONT_RESOURCE_NOT_RESOLVED")
@@ -170,6 +171,41 @@ def capture_page_operands(page,source_sha256,page_no,run_id,first_ordinal,remain
             try:
                 cmap_bytes,meta=decode(cmap);receipt["to_unicode_stream"]=meta
             except (SourceHold,zlib.error):holds.append("TOUNICODE_STREAM_HELD");receipt["mapping_status"]="SOURCE_STREAM_HELD"
+        # A missing ToUnicode table is not a license to silently decode.
+        # Capture the exact embedded font's Unicode cmap alternatives as
+        # separate review-only metadata; never copy font bytes to output.
+        if receipt["subtype"]=="/Type0" and ename=="/Identity-H" and cmap is None:
+            receipt["missing_unicode_map"] = True
+            holds.append("MISSING_TOUNICODE_REVIEW_REQUIRED")
+            try:
+                descendants=f.get("/DescendantFonts")
+                if descendants is None or len(descendants)!=1:raise SourceHold("CID_DESCENDANT_UNSUPPORTED")
+                cid=_obj(descendants[0])
+                if cid.get("/Subtype")!="/CIDFontType2":raise SourceHold("CID_FONT_TYPE_UNSUPPORTED")
+                cid_map=_raw(cid,"/CIDToGIDMap")
+                if cid_map is None:
+                    basis="MISSING_CID_TO_GID_MAP_CANDIDATE_IDENTITY_ONLY"
+                elif isinstance(_obj(cid_map),NameObject) and str(_obj(cid_map))=="/Identity":
+                    basis="EXPLICIT_IDENTITY_CID_TO_GID"
+                else:raise SourceHold("CID_TO_GID_MAP_NOT_IDENTITY")
+                fontdesc=_obj(_raw(cid,"/FontDescriptor"))
+                if not isinstance(fontdesc,DictionaryObject):raise SourceHold("CID_FONT_DESCRIPTOR_MISSING")
+                embedded=_raw(fontdesc,"/FontFile2")
+                if embedded is None:raise SourceHold("EMBEDDED_TRUETYPE_MISSING")
+                if candidate_font_bytes>=2*1024*1024:raise SourceHold("EMBEDDED_CMAP_PAGE_BUDGET")
+                font_bytes,font_file=_decode_stream(embedded);candidate_font_bytes+=len(font_bytes)
+                if candidate_font_bytes>2*1024*1024:raise SourceHold("EMBEDDED_CMAP_PAGE_BUDGET")
+                from src.engine.extractors.pdf_font_mapping_evidence import _unicode_reverse_cmap
+                options=_unicode_reverse_cmap(font_bytes,normalize=False,include_ambiguous=True)
+                table=[[gid,chars] for gid,chars in sorted(options.items())]
+                if len(table)>4096 or len(canonical(table).encode("utf-8"))>40000:raise SourceHold("EMBEDDED_CMAP_CANDIDATE_BUDGET")
+                receipt["embedded_cmap_candidate"]={"basis":basis,"font_file":font_file,"glyph_unicode_options":table,"authority":"SOURCE_REVIEW_ONLY","normalization":"NONE"}
+            except (SourceHold,ValueError,TypeError,KeyError,IndexError,AttributeError,OverflowError,zlib.error) as exc:
+                receipt["embedded_cmap_candidate_hold"]=str(exc)[:150]
+            except Exception as exc:
+                # Invalid font directories may raise struct.error; a
+                # candidate failure must not drop the source operand bytes.
+                receipt["embedded_cmap_candidate_hold"]=type(exc).__name__
         emit("font",**receipt)
         if cmap_bytes is not None:
             for start in range(0,len(cmap_bytes),16000):

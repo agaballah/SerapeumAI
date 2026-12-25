@@ -1,0 +1,1207 @@
+{
+  "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+  "oracle": "PDF_MISSING_FONT_MAPPING_EV346_EXPECTED.json",
+  "scope": "EXACT_SOURCE_OPERAND_AND_EMBEDDED_CMAP_CANDIDATES_REVIEW_ONLY",
+  "pages": [
+    {
+      "page": 1,
+      "native_unresolved": 49,
+      "source_operands": 5,
+      "codes": 53,
+      "unique": 41,
+      "ambiguous": 7,
+      "unmapped": 5
+    },
+    {
+      "page": 2,
+      "native_unresolved": 68,
+      "source_operands": 6,
+      "codes": 68,
+      "unique": 51,
+      "ambiguous": 17,
+      "unmapped": 0
+    },
+    {
+      "page": 3,
+      "native_unresolved": 0,
+      "source_operands": 28,
+      "codes": 28,
+      "unique": 0,
+      "ambiguous": 0,
+      "unmapped": 28
+    },
+    {
+      "page": 4,
+      "native_unresolved": 30,
+      "source_operands": 3,
+      "codes": 30,
+      "unique": 21,
+      "ambiguous": 9,
+      "unmapped": 0
+    },
+    {
+      "page": 7,
+      "native_unresolved": 6,
+      "source_operands": 2,
+      "codes": 6,
+      "unique": 6,
+      "ambiguous": 0,
+      "unmapped": 0
+    },
+    {
+      "page": 8,
+      "native_unresolved": 3,
+      "source_operands": 1,
+      "codes": 3,
+      "unique": 3,
+      "ambiguous": 0,
+      "unmapped": 0
+    },
+    {
+      "page": 11,
+      "native_unresolved": 12,
+      "source_operands": 4,
+      "codes": 12,
+      "unique": 12,
+      "ambiguous": 0,
+      "unmapped": 0
+    },
+    {
+      "page": 22,
+      "native_unresolved": 3,
+      "source_operands": 1,
+      "codes": 3,
+      "unique": 3,
+      "ambiguous": 0,
+      "unmapped": 0
+    }
+  ],
+  "checks": [
+    {
+      "id": 1,
+      "page": 1,
+      "raw_error_codes": "ffff00140011000c0003003c00320038000300240035002800030028003100260032003800350024002a0028002700030037003200030036002b002400350028000f0003003500280030002c003b000f00030035002800330035002c00310037000f",
+      "matching_source_operands": [
+        11520
+      ],
+      "choices": [
+        [],
+        [
+          "1"
+        ],
+        [
+          "."
+        ],
+        [
+          ")"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "Y"
+        ],
+        [
+          "O"
+        ],
+        [
+          "U"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "A"
+        ],
+        [
+          "R"
+        ],
+        [
+          "E"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "E"
+        ],
+        [
+          "N"
+        ],
+        [
+          "C"
+        ],
+        [
+          "O"
+        ],
+        [
+          "U"
+        ],
+        [
+          "R"
+        ],
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "E"
+        ],
+        [
+          "D"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "T"
+        ],
+        [
+          "O"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "S"
+        ],
+        [
+          "H"
+        ],
+        [
+          "A"
+        ],
+        [
+          "R"
+        ],
+        [
+          "E"
+        ],
+        [
+          ","
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "R"
+        ],
+        [
+          "E"
+        ],
+        [
+          "M"
+        ],
+        [
+          "I"
+        ],
+        [
+          "X"
+        ],
+        [
+          ","
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "R"
+        ],
+        [
+          "E"
+        ],
+        [
+          "P"
+        ],
+        [
+          "R"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ],
+        [
+          "T"
+        ],
+        [
+          ","
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "1.) YOU ARE ENCOURAGED TO SHARE, REMIX, REPRINT,",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 48,
+        "unique_exact": 41,
+        "ambiguous_contains_visible": 7,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 2,
+      "page": 2,
+      "raw_error_codes": "00330035003200330032003600280027001d0003001c001a001800030029003700f0",
+      "matching_source_operands": [
+        90
+      ],
+      "choices": [
+        [
+          "P"
+        ],
+        [
+          "R"
+        ],
+        [
+          "O"
+        ],
+        [
+          "P"
+        ],
+        [
+          "O"
+        ],
+        [
+          "S"
+        ],
+        [
+          "E"
+        ],
+        [
+          "D"
+        ],
+        [
+          ":"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "9"
+        ],
+        [
+          "7"
+        ],
+        [
+          "5"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "F"
+        ],
+        [
+          "T"
+        ],
+        [
+          "²"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "PROPOSED: 975 FT²",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 17,
+        "unique_exact": 15,
+        "ambiguous_contains_visible": 2,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 3,
+      "page": 2,
+      "raw_error_codes": "00310003001a0018008300100013000500030028",
+      "matching_source_operands": [
+        51609
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "7"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "E"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "N 75°-0\" E",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 4,
+      "page": 2,
+      "raw_error_codes": "003100030014001800830010001300050003003a",
+      "matching_source_operands": [
+        54398,
+        55674
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "1"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "W"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "N 15°-0\" W",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 5,
+      "page": 2,
+      "raw_error_codes": "003100030014001800830010001300050003003a",
+      "matching_source_operands": [
+        54398,
+        55674
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "1"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "W"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "N 15°-0\" W",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 6,
+      "page": 2,
+      "raw_error_codes": "00310003001b001600830010001a00050003003a",
+      "matching_source_operands": [
+        55688
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "8"
+        ],
+        [
+          "3"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "7"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "W"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "N 83°-7\" W",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 7,
+      "page": 2,
+      "raw_error_codes": "00310003001600140083001000170017000500030028",
+      "matching_source_operands": [
+        55702
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "3"
+        ],
+        [
+          "1"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "4"
+        ],
+        [
+          "4"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "E"
+        ]
+      ],
+      "initial_frozen_oracle": null,
+      "initial_score": null,
+      "post_candidate_visual_audit": "N 31°-44\" E",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 11,
+        "unique_exact": 8,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 8,
+      "page": 4,
+      "raw_error_codes": "003100030014001800830010001300050003003a",
+      "matching_source_operands": [
+        8620,
+        8634
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "1"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "W"
+        ]
+      ],
+      "initial_frozen_oracle": "N 15°-0\" W",
+      "initial_score": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      },
+      "post_candidate_visual_audit": "N 15°-0\" W",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 9,
+      "page": 4,
+      "raw_error_codes": "003100030014001800830010001300050003003a",
+      "matching_source_operands": [
+        8620,
+        8634
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "1"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "W"
+        ]
+      ],
+      "initial_frozen_oracle": "N 15°-0\" W",
+      "initial_score": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      },
+      "post_candidate_visual_audit": "N 15°-0\" W",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 10,
+      "page": 4,
+      "raw_error_codes": "00310003001a0018008300100013000500030028",
+      "matching_source_operands": [
+        8648
+      ],
+      "choices": [
+        [
+          "N"
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "7"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ],
+        [
+          "-",
+          "­"
+        ],
+        [
+          "0"
+        ],
+        [
+          "\""
+        ],
+        [
+          " ",
+          " "
+        ],
+        [
+          "E"
+        ]
+      ],
+      "initial_frozen_oracle": "N 75°-0\" E",
+      "initial_score": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      },
+      "post_candidate_visual_audit": "N 75°-0\" E",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 10,
+        "unique_exact": 7,
+        "ambiguous_contains_visible": 3,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": false
+      }
+    },
+    {
+      "id": 11,
+      "page": 7,
+      "raw_error_codes": "001700180083",
+      "matching_source_operands": [
+        7469,
+        7885
+      ],
+      "choices": [
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "45°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "45°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 12,
+      "page": 7,
+      "raw_error_codes": "001700180083",
+      "matching_source_operands": [
+        7469,
+        7885
+      ],
+      "choices": [
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "45°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "45°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 13,
+      "page": 8,
+      "raw_error_codes": "001700180083",
+      "matching_source_operands": [
+        6712
+      ],
+      "choices": [
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "45°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "45°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 14,
+      "page": 11,
+      "raw_error_codes": "001900130083",
+      "matching_source_operands": [
+        6224,
+        6275,
+        6326,
+        6380
+      ],
+      "choices": [
+        [
+          "6"
+        ],
+        [
+          "0"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "60°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "60°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 15,
+      "page": 11,
+      "raw_error_codes": "001900130083",
+      "matching_source_operands": [
+        6224,
+        6275,
+        6326,
+        6380
+      ],
+      "choices": [
+        [
+          "6"
+        ],
+        [
+          "0"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "60°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "60°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 16,
+      "page": 11,
+      "raw_error_codes": "001900130083",
+      "matching_source_operands": [
+        6224,
+        6275,
+        6326,
+        6380
+      ],
+      "choices": [
+        [
+          "6"
+        ],
+        [
+          "0"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "60°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "60°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 17,
+      "page": 11,
+      "raw_error_codes": "001900130083",
+      "matching_source_operands": [
+        6224,
+        6275,
+        6326,
+        6380
+      ],
+      "choices": [
+        [
+          "6"
+        ],
+        [
+          "0"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "60°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      },
+      "post_candidate_visual_audit": "60°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    },
+    {
+      "id": 18,
+      "page": 22,
+      "raw_error_codes": "001900180083",
+      "matching_source_operands": [
+        46438
+      ],
+      "choices": [
+        [
+          "6"
+        ],
+        [
+          "5"
+        ],
+        [
+          "°"
+        ]
+      ],
+      "initial_frozen_oracle": "63°",
+      "initial_score": {
+        "glyphs": 3,
+        "unique_exact": 2,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 1,
+        "whole_literal_unique_exact": false
+      },
+      "post_candidate_visual_audit": "65°",
+      "adjudicated_score_diagnostic_only": {
+        "glyphs": 3,
+        "unique_exact": 3,
+        "ambiguous_contains_visible": 0,
+        "unresolved_or_wrong": 0,
+        "whole_literal_unique_exact": true
+      }
+    }
+  ],
+  "totals": {
+    "independent_glyph_options_verified": 203,
+    "codes": 203,
+    "unique_candidate_codes": 137,
+    "ambiguous_codes": 33,
+    "unmapped_codes": 33
+  },
+  "native_error_flags_preserved": 171,
+  "source_quality": {
+    "1": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "2": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "4": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "7": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "8": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "11": "NATIVE_FONT_MAPPING_UNVERIFIED",
+    "22": "NATIVE_FONT_MAPPING_UNVERIFIED"
+  },
+  "all_affected_native_pages_marked_review_only": true,
+  "no_unicode_substitution": true,
+  "initial_frozen_score": {
+    "glyphs": 54,
+    "unique_exact": 44,
+    "ambiguous_contains_visible": 9,
+    "unresolved_or_wrong": 1,
+    "whole_literal_unique_exact": 7
+  },
+  "visual_audit_diagnostic": {
+    "glyphs": 170,
+    "unique_exact": 137,
+    "ambiguous_contains_visible": 33,
+    "unresolved_or_wrong": 0,
+    "whole_literal_unique_exact": 8
+  },
+  "source_intake": {
+    "file": "Farmhouse.pdf",
+    "extension": ".pdf",
+    "expected_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+    "benchmark_accuracy": null,
+    "extractor": "universal-pdf-extractor-v1",
+    "extraction_status": "PARTIAL",
+    "raw_record_count": 1842,
+    "persisted_counts": {
+      "pdf_pages": 25,
+      "doc_blocks": 25,
+      "native_reader_records": 1815
+    },
+    "required_data_presence": true,
+    "observations": {
+      "nonempty_source_text_records": 25,
+      "pdf_page_backend": "pdfium",
+      "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_vector_pages_captured": 25,
+      "raw_vector_holds": [],
+      "native_vector_records": 842,
+      "embedded_3d_records": {},
+      "embedded_3d_receipts": [],
+      "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+    },
+    "holds": {
+      "partial": true,
+      "coverage_holds": [
+        "PDF page 1: native font mapping conflict; verify visible source before use",
+        "PDF page 2: native font mapping conflict; verify visible source before use",
+        "PDF page 4: native font mapping conflict; verify visible source before use",
+        "PDF page 7: native font mapping conflict; verify visible source before use",
+        "PDF page 8: native font mapping conflict; verify visible source before use",
+        "PDF page 11: native font mapping conflict; verify visible source before use",
+        "PDF page 22: native font mapping conflict; verify visible source before use",
+        "PDF page 1: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 2: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 4: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 5: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 6: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 7: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 8: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 9: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 10: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 11: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 12: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 13: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 14: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 15: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 16: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 17: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 18: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 19: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 20: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 21: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 22: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 23: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 24: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 25: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 1: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 2: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 4: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 7: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 8: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 11: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 22: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 1: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 2: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 3: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 4: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 7: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 8: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 11: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)",
+        "PDF page 22: authored text operand evidence HOLD (MISSING_TOUNICODE_REVIEW_REQUIRED)"
+      ],
+      "ocr_holds": []
+    },
+    "failed_jobs": [],
+    "archive_exact": true,
+    "independent_restore_exact": true,
+    "operation": "READ_REVIEW_OR_PARTIAL",
+    "seconds": 79.63
+  },
+  "source_development_controls": [
+    {
+      "file": "Std501-1.pdf",
+      "source_url": "https://highways.dot.gov/federal-lands/std-drawings/Std501-1.pdf",
+      "source_sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+      "page": 1,
+      "source_operand_status": "AUTHORED_TEXT_SOURCE_CAPTURED",
+      "candidate_codes": 0,
+      "outcome": "NO_MISSING_FONT_CANDIDATES"
+    },
+    {
+      "file": "Std601.pdf",
+      "source_url": "https://highways.dot.gov/federal-lands/std-drawings/Std601.pdf",
+      "source_sha256": "663e68922ae8d9566ade72a5e5acfa8609e809267ebbdf6f71b7735174df5ff2",
+      "page": 1,
+      "source_operand_status": "HOLD",
+      "candidate_codes": 0,
+      "outcome": "NO_MISSING_FONT_CANDIDATES"
+    }
+  ],
+  "focused_regressions": 13,
+  "skips": 0
+}

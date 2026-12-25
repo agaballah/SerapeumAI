@@ -535,6 +535,13 @@ class UniversalPdfExtractor(BaseExtractor):
                     authored_text_count+=len(authored_records)
                     authored_text_budget-=authored_bytes
                     records.extend(authored_records)
+                    if (raw_text_manifest.get("unresolved_native_characters") and
+                            "MISSING_TOUNICODE_REVIEW_REQUIRED" in authored_text_manifest.get("holds",[])):
+                        # Do not index corrupt native Unicode as trustworthy
+                        # document text. Exact source glyph and operand receipts
+                        # and bounded region review remain available.
+                        page_quality[i]="NATIVE_FONT_MAPPING_UNVERIFIED"
+                        font_mapping_holds.append({"page":i+1,"reason":"Missing authored Unicode map with unresolved native glyphs"})
                     if authored_text_manifest["status"]!="AUTHORED_TEXT_SOURCE_CAPTURED":
                         authored_text_holds.append({"page":i+1,"reason":authored_text_manifest.get("reason") or
                             "; ".join(authored_text_manifest.get("holds",[])) or "Source operand scope incomplete"})

@@ -1,0 +1,528 @@
+{
+  "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Farmhouse_Drawing_Set_V-001.pdf",
+  "scope": "All 171 PDFium native mapping-error glyph flags grouped by consecutive source index and proximity; independent original Poppler 432dpi crops visually examined before candidate glyph-map evaluation. Eleven visible literals, seven cropped/blank/ambiguous groups held. Not complete page extraction or font map truth.",
+  "groups": [
+    {
+      "id": 1,
+      "page": 1,
+      "char_ids": [
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592
+      ],
+      "bbox": [
+        192.6958465576172,
+        147.05885314941406,
+        198.6175994873047,
+        325.7599792480469
+      ],
+      "rotation_deg": 90.00000250447816,
+      "count": 49,
+      "render_file": "group-01-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "b3284e8fd8b3cd4fa329ee0a3df98e502761f0e6f4b40aa0a77dafe4168e48fd",
+      "post_candidate_visual_adjudication": "1.) YOU ARE ENCOURAGED TO SHARE, REMIX, REPRINT,",
+      "adjudicated_render_sha256": "04c4bf23e77b3564adeaecbfb16e6f2063c81ce09e26ffc629f3e50da9f46592",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame.",
+      "unrendered_leading_codes": 1
+    },
+    {
+      "id": 2,
+      "page": 2,
+      "char_ids": [
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167
+      ],
+      "bbox": [
+        587.6513061523438,
+        576.822021484375,
+        592.3375854492188,
+        636.9194946289062
+      ],
+      "rotation_deg": 90.00000250447816,
+      "count": 17,
+      "render_file": "group-02-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "cc8694eec6b23a12f824f2de500607911ee0212dc0f57ad4cf97804d2eee2d31",
+      "post_candidate_visual_adjudication": "PROPOSED: 975 FT²",
+      "adjudicated_render_sha256": "f4764748e73ea1af931971a936c72b40de31bfeadf911c83ec58cacf749bf7ea",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 3,
+      "page": 2,
+      "char_ids": [
+        2045,
+        2046,
+        2047,
+        2048,
+        2049,
+        2050,
+        2051,
+        2052,
+        2053,
+        2054
+      ],
+      "bbox": [
+        637.09130859375,
+        906.3627319335938,
+        641.7713623046875,
+        934.8857421875
+      ],
+      "rotation_deg": 90.00000250447816,
+      "count": 10,
+      "render_file": "group-03-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "24f9776117546a0d1eface13c808d5ddb0a12ee4c3a8463848b8d8048117b982",
+      "post_candidate_visual_adjudication": "N 75°-0\" E",
+      "adjudicated_render_sha256": "ce71773fd066ba2bf6c6395ab09d876387a6905c293cd882473c9e8709388d95",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 4,
+      "page": 2,
+      "char_ids": [
+        2081,
+        2082,
+        2083,
+        2084,
+        2085,
+        2086,
+        2087,
+        2088,
+        2089,
+        2090
+      ],
+      "bbox": [
+        480.1942443847656,
+        766.09130859375,
+        510.7140808105469,
+        770.7713623046875
+      ],
+      "rotation_deg": 0.0,
+      "count": 10,
+      "render_file": "group-04-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "70fa671f0195a0e85f663a688f76507403217de4cf811059130697c24ee0dd38",
+      "post_candidate_visual_adjudication": "N 15°-0\" W",
+      "adjudicated_render_sha256": "78d9444a4ca532a2d802ef9f96fbf8edb813adcd9bc6eb7f5abd3e96e7409d72",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 5,
+      "page": 2,
+      "char_ids": [
+        2101,
+        2102,
+        2103,
+        2104,
+        2105,
+        2106,
+        2107,
+        2108,
+        2109,
+        2110
+      ],
+      "bbox": [
+        435.07421875,
+        1049.6513671875,
+        465.59405517578125,
+        1054.331298828125
+      ],
+      "rotation_deg": 0.0,
+      "count": 10,
+      "render_file": "group-05-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "244111e93472d8ab81ebc9919acbd2cffe49f20b9086daa9922266d4a76ac9b3",
+      "post_candidate_visual_adjudication": "N 15°-0\" W",
+      "adjudicated_render_sha256": "0b6d6b6c5581b0440bc887b3e084711b3b5d38bd7137f6aa22f1c5571530213b",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 6,
+      "page": 2,
+      "char_ids": [
+        2121,
+        2122,
+        2123,
+        2124,
+        2125,
+        2126,
+        2127,
+        2128,
+        2129,
+        2130
+      ],
+      "bbox": [
+        246.5526123046875,
+        986.1824951171875,
+        261.334716796875,
+        1016.3948364257812
+      ],
+      "rotation_deg": 110.1707873877656,
+      "count": 10,
+      "render_file": "group-06-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "7c2b4c9d488b45cd99d2c03ede5d9c540bb8be7a25794d0a7d5494903cdf72a4",
+      "post_candidate_visual_adjudication": "N 83°-7\" W",
+      "adjudicated_render_sha256": "934c38017a96aa6ebb2e28b3ff76ec4f04bd376fea2b97e4597b806ec5831d6a",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 7,
+      "page": 2,
+      "char_ids": [
+        2140,
+        2141,
+        2142,
+        2143,
+        2144,
+        2145,
+        2146,
+        2147,
+        2148,
+        2149,
+        2150
+      ],
+      "bbox": [
+        310.0101623535156,
+        851.2130737304688,
+        335.5392761230469,
+        877.3377075195312
+      ],
+      "rotation_deg": 45.878787051231264,
+      "count": 11,
+      "render_file": "group-07-rot.png",
+      "literal": null,
+      "disposition": "HOLD_RENDER_POSITION_OR_ALIGNMENT_UNRESOLVED",
+      "render_sha256": "b1c305a736b8da4ee92661c33fb32c7429627356bde51327cbb0dec4d7583990",
+      "post_candidate_visual_adjudication": "N 31°-44\" E",
+      "adjudicated_render_sha256": "56ef8f64740a1ee683b0bbfc66bc474efe0c55452fc14b88374dd9685246e9f1",
+      "adjudication_reason": "Corrected page rotation 270 in independent Poppler crop; initial render used wrong page frame."
+    },
+    {
+      "id": 8,
+      "page": 4,
+      "char_ids": [
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542
+      ],
+      "bbox": [
+        1007.2828979492188,
+        323.3513488769531,
+        1014.3029174804688,
+        369.131103515625
+      ],
+      "rotation_deg": -89.99999931675467,
+      "count": 10,
+      "render_file": "group-08-rot.png",
+      "literal": "N 15°-0\" W",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "548ce3d7115487b773a1eb261a589aab1d72e6b33327e5cc6c2d0fd9fd56460b"
+    },
+    {
+      "id": 9,
+      "page": 4,
+      "char_ids": [
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561
+      ],
+      "bbox": [
+        131.52296447753906,
+        170.71136474609375,
+        138.54296875,
+        216.49111938476562
+      ],
+      "rotation_deg": -89.99999931675467,
+      "count": 10,
+      "render_file": "group-09-rot.png",
+      "literal": "N 15°-0\" W",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "7f2c697ccf56ba7dafbf88a07a28f503d18cf19b31fde48db4884139913ada10"
+    },
+    {
+      "id": 10,
+      "page": 4,
+      "char_ids": [
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581
+      ],
+      "bbox": [
+        495.4313659667969,
+        747.5770263671875,
+        538.2159423828125,
+        754.5970458984375
+      ],
+      "rotation_deg": 0.0,
+      "count": 10,
+      "render_file": "group-10-rot.png",
+      "literal": "N 75°-0\" E",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "b100cbf36713e09b7eebe0c24c5a0f329338c8debe3bba353db1ec244d9e7787"
+    },
+    {
+      "id": 11,
+      "page": 7,
+      "char_ids": [
+        519,
+        520,
+        521
+      ],
+      "bbox": [
+        352.96112060546875,
+        570.2513427734375,
+        361.89678955078125,
+        574.931396484375
+      ],
+      "rotation_deg": 0.0,
+      "count": 3,
+      "render_file": "group-11-rot.png",
+      "literal": "45°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "de16b1939550cb29e80ff77cdd1e6724d2f558f89ea76bdb6296a69cdd8bb464"
+    },
+    {
+      "id": 12,
+      "page": 7,
+      "char_ids": [
+        578,
+        579,
+        580
+      ],
+      "bbox": [
+        351.7611083984375,
+        309.9713439941406,
+        360.69677734375,
+        314.6513366699219
+      ],
+      "rotation_deg": 0.0,
+      "count": 3,
+      "render_file": "group-12-rot.png",
+      "literal": "45°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "a692b2af5ae8724f183df4e65c40b163a28d88a7a5c5000a4d5080bf1296e72d"
+    },
+    {
+      "id": 13,
+      "page": 8,
+      "char_ids": [
+        687,
+        688,
+        689
+      ],
+      "bbox": [
+        828.5413208007812,
+        203.63169860839844,
+        837.424560546875,
+        211.3691864013672
+      ],
+      "rotation_deg": -23.01108854115705,
+      "count": 3,
+      "render_file": "group-13-rot.png",
+      "literal": "45°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "e678e330adb680e44be9ff36672ad686096ae5572a51e210ba95947fbec6c1af"
+    },
+    {
+      "id": 14,
+      "page": 11,
+      "char_ids": [
+        811,
+        812,
+        813
+      ],
+      "bbox": [
+        851.9204711914062,
+        636.6195678710938,
+        860.3704223632812,
+        645.07177734375
+      ],
+      "rotation_deg": -30.102546107301123,
+      "count": 3,
+      "render_file": "group-14-rot.png",
+      "literal": "60°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "67fa116cc91af0347ccebbe30d039f8772b217e2d294f35afdffca3b4a6bcbf0"
+    },
+    {
+      "id": 15,
+      "page": 11,
+      "char_ids": [
+        816,
+        817,
+        818
+      ],
+      "bbox": [
+        917.111083984375,
+        711.2526245117188,
+        924.2866821289062,
+        721.1986694335938
+      ],
+      "rotation_deg": -60.52388082145774,
+      "count": 3,
+      "render_file": "group-15-rot.png",
+      "literal": "60°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "ba7745e8fe1e16eee4046da093c10728aa01bf9810107f3e04171b8252801f6e"
+    },
+    {
+      "id": 16,
+      "page": 11,
+      "char_ids": [
+        821,
+        822,
+        823
+      ],
+      "bbox": [
+        851.6506958007812,
+        473.5706481933594,
+        861.593505859375,
+        480.7818908691406
+      ],
+      "rotation_deg": 30.102562955402966,
+      "count": 3,
+      "render_file": "group-16-rot.png",
+      "literal": "60°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "2d547760074f58a2e6006e087afe33e5c442565cb69cc8b06cb6d99a9d7ab077"
+    },
+    {
+      "id": 17,
+      "page": 11,
+      "char_ids": [
+        826,
+        827,
+        828
+      ],
+      "bbox": [
+        924.5010375976562,
+        403.3138732910156,
+        932.986328125,
+        411.7451477050781
+      ],
+      "rotation_deg": 59.535125334362704,
+      "count": 3,
+      "render_file": "group-17-rot.png",
+      "literal": "60°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "20086155b49130026c7874b226f2714602e22b2432320304d1245f7f4d1117d5"
+    },
+    {
+      "id": 18,
+      "page": 22,
+      "char_ids": [
+        1126,
+        1127,
+        1128
+      ],
+      "bbox": [
+        379.2213439941406,
+        206.03921508789062,
+        386.6475830078125,
+        215.9403839111328
+      ],
+      "rotation_deg": -56.31071961307043,
+      "count": 3,
+      "render_file": "group-18-rot.png",
+      "literal": "63°",
+      "disposition": "VISIBLE_LITERAL",
+      "render_sha256": "c3c6d87408cb66c0be27d05f7fc00742a5da3b37988ca82c6d268f0eb0ed2b55",
+      "post_candidate_visual_adjudication": "65°",
+      "adjudicated_render_sha256": "99afade0c75a33649a858dc71ea5fec00f2ac12cf8642b4a4654af5232f02f23",
+      "adjudication_reason": "Corrected cropped visual reading of degree glyph (65°, not 63°) by upright crop. Post-candidate; not a frozen acceptance oracle."
+    }
+  ],
+  "adjudication_scope": "Initial pre-candidate oracle retained verbatim. Post-candidate correct-frame audit for rotated sheets p1–2 and corrected p22 visual reading are diagnostic only; no acceptance on these revised items."
+}

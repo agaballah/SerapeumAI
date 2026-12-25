@@ -806,7 +806,7 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     raw.append(f"Authored PDF text-show operations: {operands.get('text_show_operations',0)}; "
                                f"{operands.get('status','HOLD')}; original encoded operands, separate from normalized glyphs.")
                     if page_no is not None:
-                        from src.application.services.pdf_authored_text_review import read_page as read_operands,declared_identity_h_text
+                        from src.application.services.pdf_authored_text_review import read_page as read_operands,declared_identity_h_text,embedded_cmap_candidates
                         checked=read_operands(db,vid,row["page_no"])
                         if checked["status"] in ("AUTHORED_TEXT_SOURCE_CAPTURED","PARTIAL_SOURCE_HOLD"):
                             raw.append(f"Verified {len(checked['records'])} authored source observations; first 50 shown.")
@@ -816,6 +816,10 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                                 raw.append(f"Explicit Identity-H source map: {literal['mapped_codes']}/{literal['identity_h_codes']} mapped codes; "
                                            "original map values only, not display or reading order.")
                                 raw.append(_trim(json.dumps(literal["rows"][:50],ensure_ascii=False),16000))
+                            candidate=embedded_cmap_candidates(checked)
+                            if candidate.get("status")=="EMBEDDED_FONT_CANDIDATE_REVIEW_ONLY" and (candidate.get("codes") or candidate.get("holds")):
+                                raw.append(f"Missing Unicode-map font evidence: {candidate['unique_candidate_codes']}/{candidate['codes']} unique embedded glyph candidates; {candidate['ambiguous_codes']} ambiguous, {candidate['unmapped_codes']} unmapped. Original bytes retained; verify visible source. No automatic approval.")
+                                raw.append(_trim(json.dumps(candidate["rows"][:50],ensure_ascii=False),16000))
                         else:
                             raw.append("HOLD: "+checked.get("reason","Authored operands unavailable"))
                 viewports=meta.get("pdf_viewport_evidence")

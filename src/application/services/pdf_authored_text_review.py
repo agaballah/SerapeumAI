@@ -101,3 +101,45 @@ def declared_identity_h_text(review):
                 "holds":holds,"rows":rows}
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
         return {"status":"HOLD","reason":"DECLARED_SOURCE_MAP_UNAVAILABLE","use":"SOURCE_REVIEW_ONLY"}
+
+
+def embedded_cmap_candidates(review):
+    """Expose missing-ToUnicode font candidates without changing source text.
+    Unmapped/ambiguous codes stay explicit, and a missing CIDToGIDMap never
+    establishes identity. The original encoded operand and font digest survive.
+    """
+    if review.get("status") not in ("AUTHORED_TEXT_SOURCE_CAPTURED","PARTIAL_SOURCE_HOLD"):
+        return {"status":"HOLD","reason":"VERIFIED_OPERANDS_REQUIRED","use":"SOURCE_REVIEW_ONLY"}
+    fonts={};holds=[];rows=[];count=unique=ambiguous=unmapped=0
+    try:
+        for r in review["records"]:
+            if r["kind"]!="font" or not r.get("missing_unicode_map"):continue
+            f=r.get("embedded_cmap_candidate")
+            if f is None:
+                holds.append({"font_id":r["font_id"],"reason":r.get("embedded_cmap_candidate_hold","NO_EMBEDDED_CMAP")});continue
+            if r["font_id"] in fonts or f["basis"] not in ("EXPLICIT_IDENTITY_CID_TO_GID","MISSING_CID_TO_GID_MAP_CANDIDATE_IDENTITY_ONLY") or f["normalization"]!="NONE" or f["authority"]!="SOURCE_REVIEW_ONLY":raise ValueError("Invalid candidate font receipt")
+            options={}
+            for gid,opts in f["glyph_unicode_options"]:
+                if type(gid) is not int or not 0<gid<65536 or gid in options or not isinstance(opts,list) or not opts or any(not isinstance(t,str) or len(t)!=1 for t in opts) or opts!=sorted(set(opts)):raise ValueError("Invalid candidate glyph map")
+                options[gid]=opts
+            fonts[r["font_id"]]=(f,options)
+        for r in review["records"]:
+            if r["kind"]!="text_show":continue
+            fid=(r.get("font") or {}).get("font_id")
+            if fid not in fonts:continue
+            f,options=fonts[fid]
+            for j,a in enumerate(r["operands"]):
+                seq=a["value"] if a["kind"]=="array" else [a]
+                for k,t in enumerate(seq):
+                    if t["kind"]!="encoded_string":continue
+                    raw=bytes.fromhex(t["hex"])
+                    if len(raw)%2:
+                        holds.append({"record_index":r["record_index"],"reason":"ODD_IDENTITY_H_STRING"});continue
+                    codes=[int.from_bytes(raw[i:i+2],"big") for i in range(0,len(raw),2)]
+                    choices=[options.get(code,[]) for code in codes]
+                    count+=len(codes);unique+=sum(len(q)==1 for q in choices);ambiguous+=sum(len(q)>1 for q in choices);unmapped+=sum(not q for q in choices)
+                    if count>150000 or len(rows)>=4000:raise ValueError("Candidate result budget")
+                    rows.append({"record_index":r["record_index"],"scope":r["scope"],"operation_index":r["operation_index"],"operator":r["operator"],"font_id":fid,"operand_path":[j,k],"operand_hex":raw.hex(),"font_sha256":f["font_file"]["decoded_sha256"],"mapping_basis":f["basis"],"glyph_unicode_options":choices})
+        return {"status":"EMBEDDED_FONT_CANDIDATE_REVIEW_ONLY","use":"SOURCE_REVIEW_ONLY","codes":count,"unique_candidate_codes":unique,"ambiguous_codes":ambiguous,"unmapped_codes":unmapped,"holds":holds,"rows":rows,"can_govern_truth":False}
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+        return {"status":"HOLD","reason":"EMBEDDED_FONT_CANDIDATE_UNAVAILABLE","use":"SOURCE_REVIEW_ONLY"}

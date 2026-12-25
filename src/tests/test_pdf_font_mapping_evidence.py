@@ -23,3 +23,7 @@ def test_arabic_numeric_font_map_and_conflicting_declared_unicode():
 def test_truncated_font_and_unknown_unicode_mapping_fail_closed():
     with pytest.raises((ValueError,struct.error)):_unicode_reverse_cmap(sfnt()[:-3])
     with pytest.raises(ValueError):_declared_unicode(b'1 beginbfchar <01> <0031> endbfchar')
+
+def test_exact_cmap_candidate_does_not_invent_unicode():
+    m=_unicode_reverse_cmap(sfnt(),normalize=False,include_ambiguous=True)
+    assert m[1]==["٠"] and m[10]==["٩"] and 65535 not in m

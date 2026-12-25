@@ -20,7 +20,7 @@ def _u16(b,i):return struct.unpack_from('>H',b,i)[0]
 def _u32(b,i):return struct.unpack_from('>I',b,i)[0]
 
 
-def _unicode_reverse_cmap(font):
+def _unicode_reverse_cmap(font, *, normalize=True, include_ambiguous=False):
     if len(font)>MAX_FONT or font[:4]!=b'\0\1\0\0':raise ValueError('Unsupported sfnt')
     n=_u16(font,4)
     if not 0<n<=256 or 12+16*n>len(font):raise ValueError('Invalid sfnt directory')
@@ -57,7 +57,7 @@ def _unicode_reverse_cmap(font):
                 else:g=(cp+d)&65535
                 if g:
                     if g>=ng:raise ValueError('Invalid glyph id')
-                    value=unicodedata.normalize('NFKC',chr(cp))
+                    value=unicodedata.normalize('NFKC',chr(cp)) if normalize else chr(cp)
                     rev[g].add(value)
         maps.append(rev)
     if not maps:return {}
@@ -65,7 +65,8 @@ def _unicode_reverse_cmap(font):
     ids=set.intersection(*(set(m) for m in maps));out={}
     for g in ids:
         values=set.union(*(m[g] for m in maps))
-        if len(values)==1:out[g]=next(iter(values))
+        if include_ambiguous:out[g]=sorted(values)
+        elif len(values)==1:out[g]=next(iter(values))
     return out
 
 

@@ -66,3 +66,51 @@ def test_declared_identity_h_mapping_keeps_presentation_form_and_missing_code():
     assert out["rows"][0]["declared_unicode_values"]==["\ufe8d","ل",None]
     r["records"][1]["offset"]=1
     assert declared_identity_h_text(r)["status"]=="HOLD"
+
+def test_missing_unicode_map_keeps_embedded_candidates_untrusted():
+    import hashlib
+    from src.application.services.pdf_authored_text_review import embedded_cmap_candidates
+    r={"status":"PARTIAL_SOURCE_HOLD","records":[
+        {"kind":"font","font_id":0,"missing_unicode_map":True,
+         "embedded_cmap_candidate":{"basis":"MISSING_CID_TO_GID_MAP_CANDIDATE_IDENTITY_ONLY",
+           "font_file":{"decoded_sha256":hashlib.sha256(b"font").hexdigest()},
+           "normalization":"NONE","authority":"SOURCE_REVIEW_ONLY",
+           "glyph_unicode_options":[[16,["-","\u00ad"]],[19,["0"]],[240,["²"]]]}},
+        {"kind":"text_show","record_index":2,"scope":[],"operation_index":10,"operator":"Tj","font":{"font_id":0},
+         "operands":[{"kind":"encoded_string","hex":"0010001300f0ffff"}]}]}
+    v=embedded_cmap_candidates(r)
+    assert v["status"]=="EMBEDDED_FONT_CANDIDATE_REVIEW_ONLY" and not v["can_govern_truth"]
+    assert v["rows"][0]["glyph_unicode_options"]==[["-","\u00ad"],["0"],["²"],[]]
+    assert (v["codes"],v["unique_candidate_codes"],v["ambiguous_codes"],v["unmapped_codes"])==(4,2,1,1)
+    assert v["rows"][0]["operand_hex"]=="0010001300f0ffff"
+    r["records"][0]["embedded_cmap_candidate"]["glyph_unicode_options"].append([16,["-"]])
+    assert embedded_cmap_candidates(r)["status"]=="HOLD"
+
+def test_source_font_map_is_captured_only_as_review_candidate(tmp_path):
+    from pypdf.generic import DictionaryObject,ArrayObject
+    from src.tests.test_pdf_font_mapping_evidence import sfnt
+    from src.application.services.pdf_authored_text_review import embedded_cmap_candidates
+    w=PdfWriter();page=w.add_blank_page(100,100)
+    def name(v):return NameObject(v)
+    fontfile=DecodedStreamObject();fontfile.set_data(sfnt())
+    desc=DictionaryObject({name("/FontFile2"):w._add_object(fontfile)})
+    cid=DictionaryObject({name("/Subtype"):name("/CIDFontType2"),name("/FontDescriptor"):w._add_object(desc)})
+    font=DictionaryObject({name("/Subtype"):name("/Type0"),name("/Encoding"):name("/Identity-H"),
+       name("/DescendantFonts"):ArrayObject([w._add_object(cid)])})
+    page[name("/Resources")]=DictionaryObject({name("/Font"):DictionaryObject({name("/F3"):w._add_object(font)})})
+    content=DecodedStreamObject();content.set_data(b"BT /F3 10 Tf <00010002000affff> Tj ET")
+    page[name("/Contents")]=w._add_object(content)
+    p=tmp_path/"identity_missing.pdf";w.write(p)
+    source=PdfReader(p).pages[0]
+    def review():
+        m,chunks,_=capture_page_operands(source,sha256_file(p),1,"r",0,1000000)
+        assert m["status"]=="PARTIAL_SOURCE_HOLD" and "MISSING_TOUNICODE_REVIEW_REQUIRED" in m["holds"]
+        return embedded_cmap_candidates({"status":m["status"],"records":[q for c in chunks for q in c["data"]["raw"]["records"]]})
+    a=review()
+    assert a["rows"][0]["mapping_basis"]=="MISSING_CID_TO_GID_MAP_CANDIDATE_IDENTITY_ONLY"
+    assert a["rows"][0]["glyph_unicode_options"]==[["٠"],["١"],["٩"],[]]
+    assert not a["can_govern_truth"]
+    source["/Resources"]["/Font"]["/F3"]["/DescendantFonts"][0].get_object()[name("/CIDToGIDMap")]=name("/Identity")
+    assert review()["rows"][0]["mapping_basis"]=="EXPLICIT_IDENTITY_CID_TO_GID"
+    source["/Resources"]["/Font"]["/F3"]["/DescendantFonts"][0].get_object()[name("/CIDToGIDMap")]=name("/Other")
+    bad=review();assert not bad["rows"] and bad["holds"][0]["reason"]=="CID_TO_GID_MAP_NOT_IDENTITY"
