@@ -198,6 +198,8 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k=="timeline_review":
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="cobie_space_exact_identity_review_v1" and k in ("row_register","issues"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see COBie spaces Excel register and exact JSON dossier")
                     else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
                 for i,v in enumerate(value,1):
@@ -477,6 +479,37 @@ class ReviewOfficeArtifacts:
                 raise ValueError("Dimension review note read-back mismatch.")
         programme=packet.get("result") or {}
         programme_doc=None
+        if programme.get("comparison_scope")=="cobie_space_exact_identity_review_v1":
+            from openpyxl.utils import get_column_letter
+            heading="COBie spaces";ws=book.create_sheet(heading)
+            data=[("Space row","COBie name","COBie floor","COBie description","External GUID","IFC STEP","IFC name","IFC long name","IFC parent storey","Identity status","Field comparison","Exact source cells / Floor row","Native relation STEP")]
+            for r in programme["row_register"]:
+                v=r["values"];n=r["native"] or {};p=n.get("parents",[])
+                data.append((str(r["row"]),v["Name"],v["FloorName"],v["Description"],v["ExtIdentifier"],str(n.get("step_id","")),str(n.get("name") or ""),str(n.get("long_name") or ""),", ".join(str(t.get("parent_name") or "") for t in p),r["state"],cls._text(r["field_checks"]),cls._text({"Space":{k:c["cell"] for k,c in r["cells"].items()},"Floor":[x["row"] for x in r["floor_rows"]]}),", ".join(str(t["relationship_step"]) for t in p)))
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=32 if i==1 else 48
+            for j,width in enumerate((12,21,24,42,29,15,21,42,24,31,53,65,24),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
+            small.add_heading("COBie / IFC space handover review",level=1)
+            small.add_paragraph("REVIEW ONLY • Source agreement is not verified as-built identity or operating acceptance.")
+            small.add_paragraph(programme["summary"])
+            for source in packet["sources"]:
+                small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | SHA-256 "+source["source_sha256"])
+            tbl=small.add_table(rows=1,cols=3);tbl.style="Light Shading Accent 1"
+            counts=programme["counts"]["field_checks"]
+            compact=[("Authored field","Agree","Differ / Hold")]+[(k.title(),str(v["AGREES"]),str(v["DIFFERS"])+" / "+str(v["HOLD"])) for k,v in counts.items()]
+            for i,row in enumerate(compact):
+                cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
+                for c,value in zip(cells,row):c.text=value
+            small.add_paragraph("See COBie spaces worksheet for every registered row, exact external GUID, IFC STEP, literal named/parent fields and missing identity or differing source values. Review both archived source documents before asset handover; no silent name substitution.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(cobie_doc)).tables[0].rows]!=compact:raise ValueError("COBie summary read-back mismatch.")
+        else:cobie_doc=None
         if programme.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
             from openpyxl.utils import get_column_letter
             heading="Printed programme";ws=book.create_sheet(heading)
@@ -587,6 +620,7 @@ class ReviewOfficeArtifacts:
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
         if programme_doc is not None:results["programme_source_review.docx"]=programme_doc
+        if cobie_doc is not None:results["cobie_space_review.docx"]=cobie_doc
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue

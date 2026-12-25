@@ -23,7 +23,7 @@ MAX_BATCH_ROWS=25
 def boq_intent(query):
     return bool(BATCH_COMMAND.fullmatch(query.strip()) or re.search(r"\b(?:compare|check|reconcile)\b.*\bboq\b|\bboq\b.*\b(?:compare|check|reconcile)\b",query,re.I))
 
-def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partial_workbook_review=False):
+def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partial_workbook_review=False,allow_partial_ifc_space_review=False):
     rows=[dict(r) for r in db.execute("""SELECT fv.* FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
         WHERE fr.project_id=? ORDER BY fv.imported_at DESC,fv.rowid DESC""",(project_id,)).fetchall()]
     groups={}
@@ -38,7 +38,7 @@ def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partia
     status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(row["file_version_id"],)).fetchone()
     # Source inspection can address explicit PDF holds; engineering comparisons
     # still require successful extraction by default. No other caller is loosened.
-    if not status or (status[0]!="SUCCESS" and not (status[0]=="PARTIAL" and ((allow_partial_pdf_review and ext=="pdf") or (allow_partial_workbook_review and ext=="xlsx")))):
+    if not status or (status[0]!="SUCCESS" and not (status[0]=="PARTIAL" and ((allow_partial_pdf_review and ext=="pdf") or (allow_partial_workbook_review and ext=="xlsx") or (allow_partial_ifc_space_review and ext=="ifc")))):
         raise ValueError("Incomplete native extraction: "+name)
     from src.infra.persistence.original_archive import current_mounted_source_matches
     if not current_mounted_source_matches(db.root_dir,row["source_path"],row["sha256"]):

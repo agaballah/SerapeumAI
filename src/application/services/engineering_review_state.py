@@ -87,6 +87,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         from src.application.services.engineering_site_draft_workflow import validate_saved_site_draft
         validate_saved_site_draft(db,global_db,project_id,query,work)
     elif journey=="SCOPE":
+        if envelope.get("intent")=="cobie_space_exact_identity_review_v1":
+            from src.application.services.cobie_space_review import validate_saved
+            return validate_saved(db,project_id,query,work)
         from src.application.services.engineering_scope_workflow import validate_saved_scope
         validate_saved_scope(db,project_id,work)
     elif journey=="U05":
@@ -155,6 +158,8 @@ def explicit_draft_approval_hold(work):
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
     if intent=="RASTER_DIMENSION_CHAIN":
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
+    if intent=="cobie_space_exact_identity_review_v1":
+        return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
     if intent=="BID_ADDENDUM_IMPACT":
         return "Addendum impact draft does not resolve pricing authority or payment scope; approval held."
     if result.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":

@@ -86,7 +86,7 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):
-            if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","printed_rows","rows") and isinstance(val,list):
+            if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","printed_rows","row_register","rows") and isinstance(val,list):
                 # Complete row-oriented CSV rather than one oversized JSON cell.
                 for i,record in enumerate(val,1):rows.append([section,f"{k}[{i}]",_literal(record)])
             else:rows.append([section,k,_literal(val)])

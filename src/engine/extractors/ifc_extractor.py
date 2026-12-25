@@ -233,6 +233,23 @@ def _exact_step_statements(file_path, wanted):
     return found
 
 
+def _native_space_identity(product):
+    """Authored IFC space identity, literal long name and direct aggregate parents.
+    This compact source lane stays independent of the whole authored graph budget.
+    """
+    parents=[]
+    for rel in getattr(product,"Decomposes",[]) or []:
+        if not rel.is_a("IfcRelAggregates") or product not in rel.RelatedObjects:
+            continue
+        parent=rel.RelatingObject
+        parents.append({"relationship_step":rel.id(),"relationship_raw":str(rel),"parent_step":parent.id(),
+                        "parent_class":parent.is_a(),"parent_guid":getattr(parent,"GlobalId",None),
+                        "parent_name":getattr(parent,"Name",None),"parent_raw":str(parent)})
+    return {"step_id":product.id(),"raw_space":str(product),"guid":product.GlobalId,
+            "class":product.is_a(),"name":product.Name,"long_name":getattr(product,"LongName",None),
+            "parents":sorted(parents,key=lambda x:x["relationship_step"])}
+
+
 def _bind_exact_step_evidence(file_path, records):
     bindings = []
     def bind(obj, field, id_field):
@@ -246,6 +263,12 @@ def _bind_exact_step_evidence(file_path, records):
         for quantity in data.get("NativeQuantityEvidence", {}).get("occurrence_quantities", []):
             bind(quantity, "raw_quantity", "quantity_step")
             bind(quantity, "unit_raw", "unit_step")
+        space=data.get("NativeSpaceEvidence")
+        if space:
+            bind(space,"raw_space","step_id")
+            for parent in space["parents"]:
+                bind(parent,"relationship_raw","relationship_step")
+                bind(parent,"parent_raw","parent_step")
         geometry = data.get("NativeGeometryEvidence", {})
         bind(geometry, "profile_raw", "profile_step")
         bind(geometry, "solid_raw", "solid_step")
@@ -617,6 +640,7 @@ class IFCExtractor(BaseExtractor):
                                 "Properties": props,
                                 "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
                                 **native_evidence,
+                                **({"NativeSpaceEvidence":_native_space_identity(product)} if pset_index==0 and product.is_a("IfcSpace") else {}),
                                 **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
                                      "occurrence_quantities":native_quantities}, "NativeGeometryEvidence":native_geometry} if pset_index==0 else {})
                             },
@@ -659,7 +683,7 @@ class IFCExtractor(BaseExtractor):
                 })
 
             _bind_exact_step_evidence(file_path, records)
-            metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED"}
+            metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED","ifc_space_identity_evidence":{"status":"LITERAL_SPACE_IDENTITY_RETAINED","count":len(f.by_type("IfcSpace"))}}
             try:
                 graph,manifest=_authored_step_graph(file_path,f)
                 if len(records)+len(graph)>100_000:raise ValueError("IFC total record budget")

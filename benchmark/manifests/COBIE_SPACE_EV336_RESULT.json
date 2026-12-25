@@ -1,0 +1,115 @@
+{
+  "baseline": "Project source is only partly read: 2013-10-09-Clinic-Handover-v14.xlsx.",
+  "mounted_review_score": {
+    "expected": 269,
+    "observed": 269,
+    "correct": 269,
+    "missing": 0,
+    "wrong": 0,
+    "unexpected": 0,
+    "held": 0,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "critical_failures": [],
+    "passed": true,
+    "negative_control": false,
+    "unmatched_expected_ids": [],
+    "unmatched_observed_ids": []
+  },
+  "scope": "All 269 COBie Space worksheet data rows, 801 field checks on 267 exact GUID candidates; not asset identity certification.",
+  "counts": {
+    "states": {
+      "EXACT_GUID_CANDIDATE": 267,
+      "HOLD_NO_MODEL_GUID": 2
+    },
+    "field_checks": {
+      "name": {
+        "AGREES": 257,
+        "DIFFERS": 10,
+        "HOLD": 0
+      },
+      "description": {
+        "AGREES": 260,
+        "DIFFERS": 7,
+        "HOLD": 0
+      },
+      "floor": {
+        "AGREES": 267,
+        "DIFFERS": 0,
+        "HOLD": 0
+      }
+    }
+  },
+  "worksheet_receipts": [
+    {
+      "sheet": "Space",
+      "part": "xl/worksheets/sheet5.xml",
+      "verified_cells": 1350,
+      "data_rows": 269,
+      "header_cells": {
+        "Name": "A1",
+        "FloorName": "E1",
+        "Description": "F1",
+        "ExtObject": "H1",
+        "ExtIdentifier": "I1"
+      }
+    },
+    {
+      "sheet": "Floor",
+      "part": "xl/worksheets/sheet4.xml",
+      "verified_cells": 18,
+      "data_rows": 5,
+      "header_cells": {
+        "Name": "A1",
+        "ExtObject": "F1",
+        "ExtIdentifier": "G1"
+      }
+    }
+  ],
+  "native_space_count": 269,
+  "source": [
+    {
+      "file": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "file": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    }
+  ],
+  "oracle_sha256": "3faa7794075129757db4cead641eb2b2b3e9ca0d446085b8113dd517b131b8b5",
+  "candidate_facts": 269,
+  "accepted_engineering_facts": 0,
+  "negative_controls": [
+    "changed workbook",
+    "changed IFC",
+    "tampered candidate",
+    "no certification"
+  ],
+  "artifact_hashes": {
+    "dossier.json": "a17e0f2564e131a40a1d78a18c5c9b11dcc65629f048c33e6dcc1f492053766a",
+    "dossier.csv": "d144ac59288046174b1a892b22e7f977530f6e284c3e50e7130c85da054cd8e4",
+    "review.docx": "67276bd150c8c1943358b50ed4471a0551b3e6cf442cac2eccbfbbda28a1a104",
+    "review.xlsx": "d8925c50d79798a56643dca69984f2750351392345d57e280266a141f14d114d",
+    "cobie_space_review.docx": "7f683451a362c545bb58c48872fbaa4d013333925526b0caf6028578def0e03a"
+  },
+  "report": "Working/5c34b58035ad4a6db6fb3cc7f5e240a8-a17e0f2564e131a4",
+  "limits": [
+    "IFC authored graph storage budget held; exact compact source identity verified with existing parser",
+    "Workbook printer settings held",
+    "Selected architectural model; no full facility/component or physical operational acceptance",
+    "No name or description normalization beyond exact literal"
+  ],
+  "source_attribution": "BSI (2020) Medical-Dental Test Files, buildingSMART International, CC BY 4.0, https://github.com/buildingsmart-community/Community-Sample-Test-Files",
+  "word_note_rendered_and_inspected_pages": 1,
+  "source_urls": [
+    "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/Clinic_Architectural.ifc",
+    "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/2013-10-09-Clinic-Handover-v14.xlsx"
+  ],
+  "focused_regressions": {
+    "passed": 29,
+    "skipped": 0,
+    "publisher_recovered_sha256": "8355749520aa37e6b7596870b2ea92bc534a0f144c016d197c89946e19f7da34",
+    "publisher_url": "https://legacy.wbdg.org/FFC/BIM/LCie/Apartment%20Model/2011-09-14-Duplex-IFC.zip"
+  }
+}
