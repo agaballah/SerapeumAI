@@ -637,6 +637,22 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    chart_info=info.get("office_chart_source")
+    if chart_info and chart_info.get("declared_parts"):
+        summaries.append("Original Office chart source: "+json.dumps(chart_info,ensure_ascii=False))
+        if archive is not None and run.get("run_id"):
+            count=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='office_chart_source'",(vid,run["run_id"])).get("n",0)
+            counts["office_chart_source"]=count
+            for item in _query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='office_chart_source' ORDER BY ordinal LIMIT 20",(vid,run["run_id"])):
+                record=_safe_json(item["raw_json"]) or {}
+                if item["derivative_sha256"]!=version["sha256"] or record.get("source_sha256")!=version["sha256"]:
+                    raw.append("HOLD: chart source identity mismatch.")
+                    continue
+                raw.append(f"--- {item['native_or_derivative_id']} | original saved chart source, review only ---")
+                raw.append(json.dumps({k:v for k,v in record.items() if k!="nodes"},ensure_ascii=False))
+                preview=[n for n in record.get("nodes",[]) if n.get("text") and n["text"].strip()][:100]
+                raw.append(_trim(json.dumps(preview,ensure_ascii=False),10000))
+                raw.append("Preview only; full original XML source retained in project archive and records.")
     if ext==".doc" and info.get("native_doc_field_status"):
         summaries.append("Original DOC field cache: "+str(info["native_doc_field_status"])+"; saved historical display only, never the current date.")
         if archive is not None and run.get("run_id") and info["native_doc_field_status"]=="NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY":

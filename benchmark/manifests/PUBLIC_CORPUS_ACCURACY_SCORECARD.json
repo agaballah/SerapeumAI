@@ -4206,8 +4206,8 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 195,
-        "distinct_bytes": 193,
+        "distinct_restored_suffix_sha_receipts": 196,
+        "distinct_bytes": 194,
         "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
@@ -5400,7 +5400,8 @@
             "sha256": "79e1d218bfb2903e8dc8425a6b1997d9c1976f5a5f025bada85b0c47b5777969",
             "file": "POI-bar-chart.pptx",
             "receipts": [
-              "NEW_CORPUS_OFFICE_EV252_RESULT.json"
+              "NEW_CORPUS_OFFICE_EV252_RESULT.json",
+              "office_chart_source_ev289"
             ]
           },
           {
@@ -5744,7 +5745,8 @@
             "file": "OSE-general-beam.xlsm",
             "receipts": [
               "GENERAL_XLSM_ARRAY_EV260_RESULT.json",
-              "NEW_CORPUS_OFFICE_EV252_RESULT.json"
+              "NEW_CORPUS_OFFICE_EV252_RESULT.json",
+              "office_chart_source_ev289"
             ]
           },
           {
@@ -5786,7 +5788,8 @@
             "file": "LBNL-heat-pump-declarations.xlsx",
             "receipts": [
               "GENERAL_XLSM_ARRAY_EV260_RESULT.json",
-              "NEW_CORPUS_OFFICE_EV252_RESULT.json"
+              "NEW_CORPUS_OFFICE_EV252_RESULT.json",
+              "office_chart_source_ev289"
             ]
           },
           {
@@ -5923,6 +5926,14 @@
             "file": "VillaSavoye_Revit.ifc",
             "receipts": [
               "authored_ifc_graph_ev288"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
+            "file": "POI-chartex.docx",
+            "receipts": [
+              "office_chart_source_ev289"
             ]
           }
         ],
@@ -6188,7 +6199,8 @@
           "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
           "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
           "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
-          "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5"
+          "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
+          "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57"
         ],
         "prior_source_family_receipts": [
           {
@@ -7516,6 +7528,12 @@
             "publisher": "Strategie Digitali, Villa Savoye project (same author family, not independent revisions)",
             "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye_Revit.ifc",
             "receipt": "whole_bim_model_ev286 development observed, not final holdout"
+          },
+          {
+            "sha256": "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
+            "publisher": "Apache POI chart test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/chartex.docx",
+            "receipt": "office_chart_source_ev289"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -7554,7 +7572,13 @@
           "mounted_scoring_runner": "benchmark_new_structured_corpus.py",
           "known_failure_mechanism": "Character encoding and boundary trimming can lose literal source; index trim separate.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Bounded literal line/location matches EV251",
+            "stage1_remaining": "Mixed encoding, long lines, publisher holdout",
+            "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A02",
@@ -7577,7 +7601,13 @@
           "mounted_scoring_runner": "benchmark_new_structured_corpus.py",
           "known_failure_mechanism": "Dialect/encoding, multiline cell boundaries, numeric coercion versus saved literal.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Bounded row/cell matches EV251",
+            "stage1_remaining": "Quoted/multiline mixed encodings, empty vs missing, holdout",
+            "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A03",
@@ -7602,7 +7632,13 @@
           "mounted_scoring_runner": "benchmark_new_structured_corpus.py",
           "known_failure_mechanism": "Parser scalar coercion/duplicate keys/aliases; no generated substitutes.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Bounded typed paths EV251",
+            "stage1_remaining": "Duplicate key/alias, multi-document and malformed, holdout",
+            "stage2_to_4_not_extractor": "Engineering configuration meaning",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A04",
@@ -7624,7 +7660,13 @@
           "mounted_scoring_runner": "benchmark_new_structured_corpus.py",
           "known_failure_mechanism": "Mixed content/namespace/encoding; schedule-specific dispatch tested separately A16.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16",
+            "stage1_remaining": "Namespace/tail/mixed content, distinct schema holdout",
+            "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A05",
@@ -7650,7 +7692,13 @@
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py; benchmark_legacy_doc_header_stories.py",
           "known_failure_mechanism": "Native structure omitted by office conversion; changed fields/placeholders/visual content not silently equivalent.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "DOCX text/table/header/footer scoped; DOC dates/story EV229/261; EV289 chart XML",
+            "stage1_remaining": "Native notes/revisions/textbox, legacy variant, visual text and embedded workbook data",
+            "stage2_to_4_not_extractor": "Clause interpretation, chart meaning, complex layout",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A06",
@@ -7677,7 +7725,13 @@
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_excel_array_memberships.py",
           "known_failure_mechanism": "Source formula/cache context can be lost by conversion or empty array follower representation; visuals not enumerated.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Saved values/formulas/cache EV252/260; EV289 chart XML",
+            "stage1_remaining": "Legacy BIFF formula/cache and embedded objects, comments/images/pivots, independent holdout",
+            "stage2_to_4_not_extractor": "Chart trend interpretation and quantities/formula calculation",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A07",
@@ -7703,7 +7757,13 @@
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py",
           "known_failure_mechanism": "Source slide/placeholder semantics change in conversion; graphics/note coverage insufficient.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "PPTX native slide text and notes; PPT bounded derivative; EV289 chart XML",
+            "stage1_remaining": "Native binary slide structures, embedded content and source positions, independent holdout",
+            "stage2_to_4_not_extractor": "Slide view/document meaning",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A08",
@@ -7728,7 +7788,13 @@
           "mounted_scoring_runner": "verify_public_pdf_corpus.py; benchmark_pdf_widget_source.py; benchmark_pdf_font_mapping_source.py",
           "known_failure_mechanism": "Hidden/incorrect ToUnicode and table/form semantics; source Unicode != verified visible glyph.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded",
+            "stage1_remaining": "Complex PDF native text/glyph fidelity, table source atoms, annotations and form variants",
+            "stage2_to_4_not_extractor": "Table semantics and clause meaning",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A09",
@@ -7756,7 +7822,13 @@
           "required_B_or_C": [
             "B01 dimensional associations, viewport scale and cross-view relationships"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Native vector paths and glyph records bounded EV282/283; native labels retained",
+            "stage1_remaining": "Complete source paths, transforms/clips, actual annotation/glyph/outlined text transcription and independent holdout",
+            "stage2_to_4_not_extractor": "Inferred label-shaft association, view classification, scale calibration, physical meaning and measurement inputs",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A10",
@@ -7792,7 +7864,13 @@
           "required_B_or_C": [
             "B01 image drawing dimension/scale relationships"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Raster decode bounded; whole engineering scan 5/106 primary, 41/106 reviewer EV285",
+            "stage1_remaining": "Literal OCR coverage, critical wrong Arabic/English numeric labels; image/codec cases and independent holdout",
+            "stage2_to_4_not_extractor": "Recognize drawing views, table structure/meaning, symbols/physical elements and calibrated geometry",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A11",
@@ -7820,7 +7898,13 @@
           "required_B_or_C": [
             "B01 drawing interpretation"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Native DXF 33/33 notes 25/25 dimension display links 38/38 other identities EV284; DWG bounded EV264",
+            "stage1_remaining": "Raw native blocks/attributes/complex path/layout/xref/dimension fields, release coverage; exact source vs derivative",
+            "stage2_to_4_not_extractor": "Inferred geometry associations, element classification and quantities",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A12",
@@ -7847,7 +7931,13 @@
           "required_B_or_C": [
             "B01 native dimension display association"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Native DGN V8 source levels/raw frames/attributes EV279/280; DGN printed diagnostic 482/518 EV284",
+            "stage1_remaining": "Native text/glyph/display/style/override fields, extended object/attachment and spline source topology",
+            "stage2_to_4_not_extractor": "Interpret associations not explicitly authored, semantic dimension roles and measurement",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A13",
@@ -7874,7 +7964,13 @@
             "B02 native model topology/derived geometry review",
             "C01 engineering quantities"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Complete exact authored STEP graph on four known development sources EV288",
+            "stage1_remaining": "Unseen schema/discipline holdout and source completeness; no claim for geometry-derived result",
+            "stage2_to_4_not_extractor": "Semantic/spatial/quantity interpretation and calculated geometry",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A14",
@@ -7903,7 +7999,13 @@
             "B02 BIM geometry interpretation",
             "C01 derived quantities"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Native source metadata and materials bounded; EV286 derivative comparison only",
+            "stage1_remaining": "Native authored properties, relationships, units, site/placement and geometry fields; distinct release/family holdout",
+            "stage2_to_4_not_extractor": "Derived joined-body geometry/volume and interpretation separately; native source field omissions still Stage 1",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A15",
@@ -7928,7 +8030,13 @@
           "required_B_or_C": [
             "C02 calculated schedule/CPM"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "Six XER sources 11,134/11,134 fields, 579/579 rows EV256",
+            "stage1_remaining": "Unseen publisher/version, complete source fields and large project holdout",
+            "stage2_to_4_not_extractor": "CPM, cost and float calculation only when not authored",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         },
         {
           "id": "A16",
@@ -7958,7 +8066,13 @@
           "required_B_or_C": [
             "C02 calculated CPM/float"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN"
+          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "owner_scope_20261225": {
+            "stage1_prior_evidence": "14,426/14,426 direct MSPDI leaves; MPP native field comparison EV287",
+            "stage1_remaining": "Original native older MPP/calendars/resource/assignment/constraint/timephase coverage; independently prove source field occupancy; no comparison against generated float as source",
+            "stage2_to_4_not_extractor": "CPM/schedule analysis and calculated float when not authored",
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+          }
         }
       ],
       "routes": [
@@ -8004,7 +8118,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".csv",
@@ -8049,7 +8170,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A02"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".dgn",
@@ -8071,7 +8199,14 @@
             ],
             "measured": "13,900/13,900 selected native tags; 204/204 V7 line records; 1,894/1,894 knot/weight arrays;33/33 font entries and857/857 links; authored dimension display/extended objects unmeasured."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A12"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".doc",
@@ -8091,7 +8226,14 @@
             ],
             "measured": "3718/3718 text tokens,7/7 saved dates;60/60 native story slots and13/13 selected text fragments."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A05"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".docx",
@@ -8126,7 +8268,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A05"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".dwg",
@@ -8145,7 +8294,14 @@
             ],
             "measured": "603/603 selected identities; 1764/1764 selected paired fields; direct original GDAL 2/2 selected line coordinates; companion not universal native authority."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A11"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".dxf",
@@ -8164,7 +8320,14 @@
             ],
             "measured": "605/605 selected identities; 1,764/1,764 selected source fields; 8/8 table layers; table cell/complex entities held."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A11"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".ifc",
@@ -8184,7 +8347,14 @@
             ],
             "measured": "2,388/2,388 publisher instance IDs;152/152 dimension values; three certification models 40/40 products and11/11 spatial;34/34 selected authored quantity values in IFC4."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A13"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".jpeg",
@@ -8228,7 +8398,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".jpg",
@@ -8295,7 +8472,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".json",
@@ -8340,7 +8524,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A03"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".log",
@@ -8375,7 +8566,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A01"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".md",
@@ -8410,7 +8608,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A01"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".mpp",
@@ -8432,7 +8637,14 @@
             ],
             "measured": "368/368 native duration-unit codes;56 assignments,728/728 selected original field spans;113 native resources,1808/1808 selected byte fields,125/125 calendars;109/109 resource-calendar and111/111 base-calendar links; literal total float absent in 26 maps."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A16"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".pdf",
@@ -8456,7 +8668,16 @@
             ],
             "measured": "16/16 pages and 67,901/67,901 paint occurrences; same-publisher S26/S27 structured OCR reviews 10/10 and19/19, Edmonds different exporter literal OCR 6/10, marker pairs10/10 but associations0/10; WSDOT F1064 localized4/18, precision4/14."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A08",
+              "A09",
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".png",
@@ -8592,7 +8813,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".ppt",
@@ -8612,7 +8840,14 @@
             ],
             "measured": "121/121 slides,998/998 non-placeholder native text regions; placeholder/note/visual source not complete."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A07"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".pptx",
@@ -8682,7 +8917,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A07"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".rvt",
@@ -8703,7 +8945,14 @@
             ],
             "measured": "170/170 selected identities,291/291 layers;160/170 body extent,165/170 volume; 7/7 site frames and 7/7 lat/long against author IFC; older joined bodies held."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A14"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".tif",
@@ -8752,7 +9001,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".tiff",
@@ -8797,7 +9053,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".tsv",
@@ -8842,7 +9105,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A02"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".txt",
@@ -8877,7 +9147,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A01"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".webp",
@@ -8921,7 +9198,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A10"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".xer",
@@ -8940,7 +9224,14 @@
             ],
             "measured": "579/579 rows,11,134/11,134 fields and123/123 relation tuples; fresh 293/293 rows,8416/8416 fields,59/59 links."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A15"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".xls",
@@ -8975,7 +9266,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A06"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".xlsm",
@@ -8994,7 +9292,14 @@
             ],
             "measured": "1769/1769 source array membership records; all5291 source locations,2161 saved values,3130 caches,2175 formula expressions on source OSE workbook."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A06"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".xlsx",
@@ -9104,7 +9409,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A06"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".xml",
@@ -9150,7 +9462,15 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A04",
+              "A16"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".yaml",
@@ -9195,7 +9515,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A03"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".yml",
@@ -9240,7 +9567,14 @@
               }
             ]
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A03"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         },
         {
           "extension": ".rfa",
@@ -9259,7 +9593,14 @@
             ],
             "measured": "Two independently mounted 2020 families;42/42 exact variant parameter rows,3509/3509 source internal table rows; physical geometry unqualified."
           },
-          "final_qualification": "OPEN"
+          "final_qualification": "OPEN",
+          "owner_scope_20261225": {
+            "suites": [
+              "A14"
+            ],
+            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+          }
         }
       ],
       "drawing_understanding_B": [
@@ -71473,7 +71814,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "Stage 1 literal engineering-source coverage A13 IFC whole-source graph corrected across three schema families; A15 XER full literal proof reused. Next consolidated written/structured/Office families: assess existing complete benchmark receipts against exact authored content, fix common parsing omissions (e.g. XLSM array-formula dependency if still open), do not rerun accepted literal categories. Drawing OCR/native PDF/DGN/DWG/RVT remains priority shared engineering gaps. Separate interpretation/project facts and calculation downstream, eight pre-build gates unchanged.",
+        "current_focus": "Owner scope rev1.310: all 16 source suites separately mapped to 31 existing routes plus RFA; retain prior verified evidence. EV289 shared OOXML chart authored source gap fixed; next Stage1 remaining common literal coverage, especially raster OCR, native PDF glyphs, DGN original display and native RVT/MPP source fields; do not tune drawing interpretation in extractor. No EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -103071,6 +103412,88 @@
               "cert-hvac-ifc2x3-result.json": "03a24935668e987607bd898e564464ac014093e508592c13f04801942a72263c"
             },
             "runtime": "Source ifcopenshell 0.9.0.post1 and exact existing local intake runner. Frozen source oracle before first intake. No packaged version or Windows AppContainer rerun. Actual four original archived/restored source graphs."
+          }
+        },
+        "owner_scope_20261225": {
+          "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
+          "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
+          "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
+          "progress": "Do not repeat bounded accepted prior evidence. Prior native chart XML not persisted in DB; shared source fix EV289."
+        },
+        "office_chart_source_ev289": {
+          "sources": {
+            "OSE-general-beam.xlsm": {
+              "sha256": "6741705e5f2c0a7837e0abbf30c3e381159b80897219b73ee4689818b3f11a11",
+              "parts": 1,
+              "nodes": 1829,
+              "relationships": 1,
+              "stored_values": 670,
+              "hold": true,
+              "chart_types": [
+                "xl/charts/chart1.xml"
+              ],
+              "source_url": "https://raw.githubusercontent.com/open-struct-engineer/Excel/9df59bb8b913ea0e430f07a82b38eaa956cc6883/01-General%20Analysis/01%20-%20General_Beam_Analysis_MR.xlsm",
+              "bytes": 212961,
+              "oracle": "Independent minidom DOM walk with source namespace tags, attributes, exact text/tail and parent/child ordinals; original ZIP part digest and relationship declaration attributes; actual project DB/Inspector and independent same-path backup restore."
+            },
+            "LBNL-heat-pump-declarations.xlsx": {
+              "sha256": "b965c369f23aeb89f247028f4dbf2219ddfe54f7cfb6efae64f083ca1bab8d1a",
+              "parts": 4,
+              "nodes": 2234,
+              "relationships": 4,
+              "stored_values": 423,
+              "hold": true,
+              "chart_types": [
+                "xl/charts/chart1.xml",
+                "xl/charts/chart2.xml",
+                "xl/charts/chart3.xml",
+                "xl/charts/chart4.xml"
+              ],
+              "source_url": "https://raw.githubusercontent.com/lbl-srg/modelica-buildings/a81f60acc3fbf98909a3437970e68d2475cb419c/Buildings/Resources/Data/Fluid/HeatPumps/ModularReversible/BaseClasses/LargeScaleWaterToWaterDeclarations.xlsx",
+              "bytes": 43066,
+              "oracle": "Independent minidom DOM walk with source namespace tags, attributes, exact text/tail and parent/child ordinals; original ZIP part digest and relationship declaration attributes; actual project DB/Inspector and independent same-path backup restore."
+            },
+            "POI-bar-chart.pptx": {
+              "sha256": "79e1d218bfb2903e8dc8425a6b1997d9c1976f5a5f025bada85b0c47b5777969",
+              "parts": 1,
+              "nodes": 111,
+              "relationships": 1,
+              "stored_values": 13,
+              "hold": true,
+              "chart_types": [
+                "ppt/charts/chart1.xml"
+              ],
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/slideshow/bar-chart.pptx",
+              "bytes": 44410,
+              "oracle": "Independent minidom DOM walk with source namespace tags, attributes, exact text/tail and parent/child ordinals; original ZIP part digest and relationship declaration attributes; actual project DB/Inspector and independent same-path backup restore."
+            },
+            "POI-chartex.docx": {
+              "sha256": "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
+              "parts": 6,
+              "nodes": 1655,
+              "relationships": 6,
+              "stored_values": 375,
+              "hold": true,
+              "chart_types": [
+                "word/charts/chart1.xml",
+                "word/charts/chart2.xml",
+                "word/charts/chart3.xml",
+                "word/charts/chart4.xml",
+                "word/charts/chart5.xml",
+                "word/charts/chart6.xml"
+              ],
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/chartex.docx",
+              "bytes": 133304,
+              "oracle": "Independent minidom DOM walk with source namespace tags, attributes, exact text/tail and parent/child ordinals; original ZIP part digest and relationship declaration attributes; actual project DB/Inspector and independent same-path backup restore."
+            }
+          },
+          "restore_exact_records": 12,
+          "oracle_sha256": "ea9e25e3ee4f002a9011017582498d81aa876b3caac0e41e3b3436a509e417bb",
+          "status": "12/12 declared chart parts, 5829/5829 original XML elements, 1481/1481 nonblank authored text nodes, 12/12 original owner relationship declarations matched with independent DOM oracle. Exact record and source archive restored. Visual interpretation, chart style dependencies and embedded workbook content remain held; no source-calculated values or automatic chart facts. No final holdout.",
+          "tests": {
+            "passed": 3,
+            "skipped": 0,
+            "target": "test_office_chart_source.py and test_modern_office_source_coverage.py"
           }
         }
       }
