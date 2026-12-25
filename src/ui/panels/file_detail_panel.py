@@ -106,6 +106,19 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
         self.sheet_caption_button=ctk.CTkButton(self.tab_original,text="Review sheet captions",command=self._review_sheet_captions)
+        self.sheet_visual_bar=ctk.CTkFrame(self.tab_original)
+        from src.engine.extractors.local_ocr import requested_languages
+        self.sheet_visual_language=ctk.CTkEntry(self.sheet_visual_bar,width=92)
+        self.sheet_visual_language.insert(0,requested_languages())
+        self.sheet_visual_language.pack(side="left",padx=4)
+        self.sheet_visual_button=ctk.CTkButton(self.sheet_visual_bar,text="Find visual captions",command=self._find_visual_captions,width=120)
+        self.sheet_visual_button.pack(side="left",padx=4)
+        self.sheet_candidate_menu=ctk.CTkOptionMenu(self.sheet_visual_bar,values=["No candidate"],width=180,state="disabled")
+        self.sheet_candidate_menu.pack(side="left",padx=4)
+        self.sheet_candidate_open=ctk.CTkButton(self.sheet_visual_bar,text="Inspect original",command=self._open_visual_caption,width=120,state="disabled")
+        self.sheet_candidate_open.pack(side="left",padx=4)
+        self._sheet_navigation=None
+        self._sheet_navigation_busy=False
         self.visual_region_button=ctk.CTkButton(buttons,text="Read visible text",command=self._review_visual_region)
         self.raster_chain_button=ctk.CTkButton(buttons,text="Check written dimension chain",command=self._raster_chain)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
@@ -241,9 +254,15 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.measure_pdf_button.pack(side="left",padx=4)
             if not self.written_pdf_button.winfo_manager():
                 self.written_pdf_button.pack(side="left",padx=4)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
-            if not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"source_region_button",None) is not None and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_caption_button",None) is not None and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_visual_bar",None) is not None and not self.sheet_visual_bar.winfo_manager():self.sheet_visual_bar.pack(pady=4,before=self.original_image)
+            if target!=self._preview_page and getattr(self,"sheet_candidate_open",None) is not None:
+                self._sheet_navigation=None
+                self.sheet_candidate_open.configure(state="disabled")
+                self.sheet_candidate_menu.configure(state="disabled",values=["No candidate"])
+                self.sheet_candidate_menu.set("No candidate")
+            if getattr(self,"visual_region_button",None) is not None and not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
             self._preview_page=target
             self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
             self.original_image.configure(image=self._source_image,text="")
@@ -267,6 +286,88 @@ class FileDetailPanel(ctk.CTkToplevel):
             PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True)
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text="Visual text review unavailable: "+str(exc))
+
+    def _find_visual_captions(self):
+        from queue import SimpleQueue,Empty
+        from threading import Thread
+        from time import monotonic
+        from src.application.services.drawing_note_review import _current
+        from src.infra.services.document_reader_process import execute_document_review
+        from src.engine.extractors.local_ocr import validate_languages
+        if self._sheet_navigation_busy:return
+        vid,page=self.file_version_id,self._preview_page
+        try:
+            language=validate_languages(self.sheet_visual_language.get().strip())
+            row,_,archive=_current(self.db,vid,{".pdf"})
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            self.original_status.configure(text="Visual caption review held: "+str(exc));return
+        items=SimpleQueue();self._sheet_navigation_busy=True;deadline=monotonic()+55
+        self.sheet_visual_button.configure(state="disabled")
+        self.sheet_candidate_open.configure(state="disabled");self._sheet_navigation=None
+        self.original_status.configure(text=f"Finding possible captions on page {page}; native text is unchanged.")
+        def run():
+            try:
+                result,_,_=execute_document_review(archive,row["sha256"],{"kind":"pdf_sheet_ocr","page":page,"language":language},timeout=45)
+                items.put((result,None))
+            except Exception as exc:items.put((None,str(exc)))
+        def poll():
+            if not self.winfo_exists():return
+            try:visual,error=items.get_nowait()
+            except Empty:
+                if monotonic()>deadline:
+                    self._sheet_navigation_busy=False;self.sheet_visual_button.configure(state="normal")
+                    self.original_status.configure(text="Visual caption review timed out; native and saved evidence retained.")
+                else:self.after(150,poll)
+                return
+            self._sheet_navigation_busy=False;self.sheet_visual_button.configure(state="normal")
+            if self.file_version_id!=vid or self._preview_page!=page:return
+            if error:self.original_status.configure(text="Visual caption review held: "+error);return
+            try:
+                from src.application.services.drawing_sheet_review import review_sheet_navigation
+                report=review_sheet_navigation(self.db,vid,page,language,_worker_receipt=visual)
+                self._show_sheet_navigation(report)
+            except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+                self.original_status.configure(text="Visual caption review held: "+str(exc))
+        Thread(target=run,daemon=True).start();self.after(150,poll)
+
+    def _show_sheet_navigation(self,report):
+        self._sheet_navigation=report
+        native=(report.get("native") or {}).get("candidate_labels",[])
+        candidates=report["ocr_candidates"];saved=report["saved_visual_observations"]
+        options=[f"{i+1}. {a['literal'][:65]}" for i,a in enumerate(candidates)] or ["No candidate"]
+        self.sheet_candidate_menu.configure(values=options,state="normal" if candidates else "disabled")
+        self.sheet_candidate_menu.set(options[0])
+        self.sheet_candidate_open.configure(state="normal" if candidates else "disabled")
+        message=f"Page {report['page']} | {len(native)} native | {len(candidates)} unverified OCR | {len(saved)} saved visual observations."
+        if report["ocr_hold"]:message+=" OCR held: "+report["ocr_hold"]
+        self.original_status.configure(text=message+" Choose a candidate and inspect its original crop.")
+        lines=[message,report["limitations"],"Native captions:"]
+        lines.extend(f"{a['literal']} | {a['bbox_user_points']}" for a in native)
+        lines.append("Unverified OCR navigation:")
+        lines.extend(f"{i+1}. {a['literal']} | {a['native_relation']} | {a['bbox_user_points']}" for i,a in enumerate(candidates))
+        lines.append("Saved engineer-entered visual observations:")
+        lines.extend(f"{a['literal']} | {a['bbox_user_points']} | {a['fact_id']}" for a in saved)
+        lines.extend("Held visual observation: "+a["fact_id"]+" | "+a["reason"] for a in report["held_visual_observations"])
+        self._set_text(self.txt_review,"\n".join(lines))
+
+    def _open_visual_caption(self):
+        from src.application.services.drawing_sheet_review import candidate_region
+        from src.application.services.pdf_visual_region_review import preview_frame
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            report=self._sheet_navigation
+            if not report or report["file_version_id"]!=self.file_version_id or report["page"]!=self._preview_page:
+                raise ValueError("Select a current page candidate.")
+            index=int(self.sheet_candidate_menu.get().split(".",1)[0])-1
+            rectangle=candidate_region(report,index)
+            row,frame,image=preview_frame(self.db,self.file_version_id,self._preview_page)
+            panel=PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True)
+            panel.visual_language.delete(0,"end");panel.visual_language.insert(0,report["ocr_language"])
+            crop=frame["crop_pdf_space"]
+            panel._pick_source_region((rectangle[0]-crop[0],crop[3]-rectangle[3]))
+            panel._pick_source_region((rectangle[2]-crop[0],crop[3]-rectangle[1]))
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError,ImportError) as exc:
+            self.original_status.configure(text="Original crop review held: "+str(exc))
 
     def _review_sheet_captions(self):
         from src.application.tools.drawing_inspection_tool import inspect_sheet_captions

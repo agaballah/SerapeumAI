@@ -1,0 +1,185 @@
+{
+  "scope": "Full-sheet candidate caption review (view titles and explicit scale labels only), original Poppler visible locations. Five sheets; preceding known development sheets three, Raleigh existing original not previously scored for full captions, WSDOT newly acquired. OCR comparison is the same exact PDFium 150 DPI RGB for both modes; manually inspected independent rendered witnesses. Unknown title semantics and missing text counted. No general extraction or geometry trust.",
+  "research": "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html",
+  "sheets": [
+    {
+      "file": "floor.pdf",
+      "page": 1,
+      "render_size_px": [
+        1600,
+        1237
+      ],
+      "sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+      "expected": [
+        {
+          "literal": "GROUND FLOOR",
+          "center_px": [
+            459,
+            1183
+          ]
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "center_px": [
+            1039,
+            1183
+          ]
+        },
+        {
+          "literal": "FRONT ELEVATION",
+          "center_px": [
+            435,
+            609
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Edmonds.pdf",
+      "page": 1,
+      "render_size_px": [
+        1237,
+        1600
+      ],
+      "sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_16494932/File/Standard%20Details/General%20Utility/GU-420.pdf",
+      "expected": [
+        {
+          "literal": "BOTTOM VIEW",
+          "center_px": [
+            974,
+            476
+          ]
+        },
+        {
+          "literal": "COVER SECTION",
+          "center_px": [
+            368,
+            849
+          ]
+        },
+        {
+          "literal": "EON BOLTING DETAIL",
+          "center_px": [
+            978,
+            849
+          ]
+        },
+        {
+          "literal": "FRAME SECTION",
+          "center_px": [
+            369,
+            1295
+          ]
+        },
+        {
+          "literal": "RING AND COVER",
+          "center_px": [
+            365,
+            576
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Portland.pdf",
+      "page": 1,
+      "render_size_px": [
+        1600,
+        1036
+      ],
+      "sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "url": "https://www.portland.gov/bes/documents/enb-435-appb-standard-detail-p-164-sampling-manhole/download",
+      "expected": [
+        {
+          "literal": "PLAN",
+          "center_px": [
+            402,
+            326
+          ]
+        },
+        {
+          "literal": "DETAIL A",
+          "center_px": [
+            772,
+            326
+          ]
+        },
+        {
+          "literal": "SECTION A-A",
+          "center_px": [
+            403,
+            965
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Raleigh.pdf",
+      "page": 1,
+      "render_size_px": [
+        1314,
+        1700
+      ],
+      "sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR25/S-26.pdf",
+      "expected": [
+        {
+          "literal": "PLAN",
+          "center_px": [
+            573,
+            653
+          ]
+        },
+        {
+          "literal": "SECTION A",
+          "center_px": [
+            941,
+            1291
+          ]
+        },
+        {
+          "literal": "NOT TO SCALE",
+          "center_px": [
+            1188,
+            1472
+          ]
+        },
+        {
+          "literal": "TYPICAL LIFTING DEVICE",
+          "center_px": [
+            638,
+            1349
+          ]
+        }
+      ]
+    },
+    {
+      "file": "WSDOT.pdf",
+      "page": 1,
+      "render_size_px": [
+        1700,
+        1100
+      ],
+      "sha256": "df23414ec0d5e637bfad918e0b5d6ab551c0dbc814de0556b84f1a5c5c79eddf",
+      "url": "https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/i40.20-01_e.pdf",
+      "expected": [
+        {
+          "literal": "SECTION VIEW",
+          "center_px": [
+            390,
+            836
+          ]
+        },
+        {
+          "literal": "ISOMETRIC VIEW",
+          "center_px": [
+            1199,
+            836
+          ]
+        }
+      ]
+    }
+  ]
+}

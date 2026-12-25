@@ -8,7 +8,7 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region","pdf_sheet_ocr"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
@@ -86,6 +86,10 @@ def validate_operation(route,op):
             if op["backend"]!="pdfium" or not isinstance(pages,list) or not 1<=len(pages)<=1000 or any(type(n) is not int or not 1<=n<=4096 for n in pages) or pages!=sorted(set(pages)) or op["page"]!=pages[0]:
                 raise ValueError("Invalid selected native bid pages")
         else:raise ValueError("Invalid native text operation mode")
+    if kind=="pdf_sheet_ocr":
+        from src.engine.extractors.local_ocr import validate_languages
+        fields.add("language")
+        validate_languages(op.get("language"))
     if kind=="pdf_visual_region":
         fields.update(("region","rotation","psm","language"));r=op.get("region")
         import re
@@ -228,6 +232,9 @@ def review_source(route,path,context):
             payload=native_measurement_frame(path,sha,page)
         elif kind=="pdf_native_text_set":
             payload=_native_text_set(path,op)
+        elif kind=="pdf_sheet_ocr":
+            from src.engine.extractors.pdf_sheet_ocr import read_sheet
+            payload=read_sheet(path,sha,op)
         elif kind=="pdf_visual_region":
             from src.engine.extractors.pdf_visual_region import read_region
             payload,image=read_region(path,sha,op)

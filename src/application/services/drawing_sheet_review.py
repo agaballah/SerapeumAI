@@ -134,3 +134,92 @@ def review_fact(db,fact,result):
                 "location_label":f"Page {r['page']} | source chars {a['source_char_range']} | {a['bbox_user_points']}","literal":a["literal"]} for a in r["candidate_labels"]])
     except (ValueError,OSError,RuntimeError,KeyError,TypeError,ArithmeticError):result["reason"]="DRAWING_SHEET_SOURCE_OR_CANDIDATE_CHANGED"
     return result
+
+
+def _native_overlap(a,b):
+    intersection=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]))
+    return intersection>=.5*min((a[2]-a[0])*(a[3]-a[1]),(b[2]-b[0])*(b[3]-b[1]))
+
+
+def classify_navigation_literal(literal):
+    # Extend the navigation vocabulary without changing persisted V1 receipts.
+    if " ".join(literal.upper().split())=="SECTION VIEW":return "section"
+    return classify_literal(literal)
+
+
+def review_sheet_navigation(db,vid,page,language,*,_worker_receipt=None):
+    """Combine separately identified evidence lanes, never promote OCR or merge facts.
+
+    The automatic visual pass is an opt-in navigation aid. Existing human
+    observations are independently rechecked against their original crops.
+    """
+    from src.application.services.fact_source_review import fact_source_review
+    from src.application.services.pdf_visual_region_review import FACT_TYPE as VISUAL_FACT
+    row,_,archive=_current(db,vid,{".pdf"})
+    native_error=None
+    try:
+        native=review_sheet(db,vid,page)
+    except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+        native=None;native_error=str(exc)
+    if _worker_receipt is None:
+        visual,_,_=execute_document_review(archive,row["sha256"],{"kind":"pdf_sheet_ocr","page":page,"language":language},timeout=45)
+    else:
+        # Only the Inspector's bounded worker result is passed here; never
+        # save this unverified OCR lane as a fact or accept it as authority.
+        visual=_worker_receipt
+        if (visual.get("source_sha256")!=row["sha256"] or visual.get("page")!=page or visual.get("language")!=language
+            or visual.get("schema")!="pdf-sheet-ocr-navigation/v1" or visual.get("can_govern_truth") is not False):
+            raise ValueError("Visual navigation source changed.")
+    frame=visual["page_bbox"]
+    if native and (native["rotation"]!=visual["rotation"] or any(abs(a-b)>.01 for a,b in zip(native["page_bbox"],frame))):
+        raise ValueError("Native and visual page frames differ.")
+    native_labels=native["candidate_labels"] if native else []
+    candidates=[]
+    for line in visual["lines"]:
+        kind=classify_navigation_literal(line["literal"])
+        if not kind:continue
+        overlapping=[q for q in native_labels if _native_overlap(q["bbox_user_points"],line["bbox_user_points"])]
+        exact=[q for q in overlapping if " ".join(q["literal"].upper().split())==" ".join(line["literal"].upper().split())]
+        candidates.append({**line,"kind":kind,"authority":"UNVERIFIED_OCR_NAVIGATION",
+            "native_relation":"MATCHING_NATIVE_LOCATION" if exact else "DIFFERENT_NATIVE_CANDIDATE_AT_LOCATION" if overlapping else "NO_NATIVE_CAPTION_AT_LOCATION",
+            "related_native_spans":[q["source_char_range"] for q in overlapping]})
+    if len(candidates)>500:raise ValueError("Visual caption candidate budget exceeded; narrow source.")
+    saved=[];held=[]
+    rows=db.execute("""SELECT f.fact_id,fi.location_json FROM facts f JOIN fact_inputs fi ON f.fact_id=fi.fact_id
+        WHERE f.project_id=? AND f.fact_type=? AND f.status='CANDIDATE' AND fi.file_version_id=?
+        ORDER BY f.fact_id LIMIT 501""",(db.project_id,VISUAL_FACT,vid)).fetchall()
+    if len(rows)>500:raise ValueError("Saved visual observation budget exceeded.")
+    for f in rows:
+        loc=json.loads(f["location_json"])
+        if loc.get("page")!=page:continue
+        literal=loc.get("engineer_selected_literal","")
+        kind=classify_navigation_literal(literal)
+        if not kind:continue
+        if len(saved)+len(held)>=20:
+            held.append({"fact_id":f["fact_id"],"reason":"OPEN_IN_PROJECT_FACTS_FOR_INDIVIDUAL_RECROP"})
+            continue
+        checked=fact_source_review(db,f["fact_id"])
+        if checked["status"]!="REVIEW_ONLY":
+            held.append({"fact_id":f["fact_id"],"reason":checked.get("reason","SOURCE_REVIEW_HELD")})
+            continue
+        saved.append({"fact_id":f["fact_id"],"literal":literal,"kind":kind,"bbox_user_points":loc["region_user_points"],
+                      "authority":"ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"})
+    # OCR output is not a project fact. The exact selected crop can be opened
+    # and saved using the already-established visual observation review.
+    return {"status":"REVIEW_ONLY","file_version_id":vid,"page":page,"source_sha256":row["sha256"],
+            "source_path":row["source_path"],"page_bbox":frame,"rotation":visual["rotation"],
+            "native":native,"native_hold":native_error,"ocr_status":visual["status"],
+            "ocr_hold":visual.get("reason"),"ocr_render_sha256":visual["render_rgb_sha256"],
+            "ocr_size_px":visual["render_size_px"],"ocr_language":language,"ocr_candidates":candidates,
+            "saved_visual_observations":saved,"held_visual_observations":held,
+            "scale_associations":"NOT_ESTABLISHED","view_boundaries":"NOT_ESTABLISHED",
+            "can_govern_truth":False,"quantity_approved":False,
+            "limitations":"Automatic OCR captions are navigation suggestions, not verified text. Native observations and engineer-entered visual readings remain separate. No view boundary, physical size, or scale permission."}
+
+
+def candidate_region(report,index):
+    """Conservative native-page rectangle for re-reading one visible candidate."""
+    if type(index) is not int or not 0<=index<len(report["ocr_candidates"]):raise ValueError("Select one caption candidate.")
+    a=report["ocr_candidates"][index]["bbox_user_points"];b=report["page_bbox"]
+    # Add a small source-point margin for context; no scale interpretation.
+    return [max(b[0],a[0]-3),max(b[1],a[1]-3),min(b[2],a[2]+3),min(b[3],a[3]+3)]

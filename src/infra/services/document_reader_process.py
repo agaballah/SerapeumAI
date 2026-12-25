@@ -321,6 +321,31 @@ def _validate_review_operation(work,req,result):
             finally:original.close()
         result.metadata["_pixels_rgb"]=raw
     elif pixels is not None or path.exists():raise ValueError("Unexpected review pixel payload")
+    if op["kind"]=="pdf_sheet_ocr":
+        import math,re
+        size=payload.get("render_size_px");frame=payload.get("page_bbox");lines=payload.get("lines")
+        if (payload.get("schema")!="pdf-sheet-ocr-navigation/v1" or payload.get("source_sha256")!=req["context"]["source_sha256"]
+            or payload.get("page")!=op["page"] or payload.get("language")!=op["language"] or payload.get("psm")!=11 or payload.get("render_dpi")!=150
+            or payload.get("status") not in ("OCR_REVIEW_ONLY","HOLD") or payload.get("can_govern_truth") is not False or payload.get("can_govern_quantity") is not False
+            or payload.get("rotation") not in (0,90,180,270) or not isinstance(size,list) or len(size)!=2
+            or any(type(n) is not int or not 0<n<=20000 for n in size) or size[0]*size[1]>24_000_000
+            or not isinstance(frame,list) or len(frame)!=4 or any(type(x) not in (float,int) or not math.isfinite(x) for x in frame)
+            or not (frame[0]<frame[2] and frame[1]<frame[3]) or not isinstance(payload.get("render_rgb_sha256"),str)
+            or not re.fullmatch(r"[0-9a-f]{64}",payload["render_rgb_sha256"]) or not isinstance(lines,list) or len(lines)>2500
+            or (payload["status"]=="HOLD" and lines)):
+            raise ValueError("Whole-sheet OCR evidence receipt invalid")
+        total_chars=0
+        for line in lines:
+            if not isinstance(line,dict):raise ValueError("Invalid whole-sheet OCR line")
+            total_chars+=len(line["literal"]) if isinstance(line.get("literal"),str) else 0
+            if total_chars>200000:raise ValueError("Whole-sheet OCR text exceeds budget")
+            box=line.get("bbox_px");r=line.get("bbox_user_points")
+            if (not isinstance(line.get("literal"),str) or not 0<len(line["literal"])<=4096
+                or not isinstance(box,list) or len(box)!=4 or any(type(x) is not int for x in box)
+                or not (0<=box[0]<box[2]<=size[0] and 0<=box[1]<box[3]<=size[1])
+                or not isinstance(r,list) or len(r)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in r)
+                or not (frame[0]<=r[0]<r[2]<=frame[2] and frame[1]<=r[1]<r[3]<=frame[3])):
+                raise ValueError("Whole-sheet OCR observation outside verified frame")
     if op["kind"]=="pdf_native_text_set":
         n=payload.get("count");pages=payload.get("pages")
         if type(n) is not int or not 1<=n<=4096 or not isinstance(pages,list) or any(not isinstance(r,dict) or set(r)!={"page_no","text"} or type(r["page_no"]) is not int or not 1<=r["page_no"]<=n or not isinstance(r["text"],str) for r in pages):

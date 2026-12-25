@@ -1,0 +1,1114 @@
+{
+  "status": "REVIEW_ONLY",
+  "ab": [
+    {
+      "file": "Edmonds.pdf",
+      "size": [
+        1275,
+        1651
+      ],
+      "rgb_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+      "modes": [
+        {
+          "psm": 3,
+          "seconds": 1.89,
+          "matches": [],
+          "missing": [
+            {
+              "literal": "BOTTOM VIEW",
+              "center_px": [
+                974,
+                476
+              ]
+            },
+            {
+              "literal": "COVER SECTION",
+              "center_px": [
+                368,
+                849
+              ]
+            },
+            {
+              "literal": "EON BOLTING DETAIL",
+              "center_px": [
+                978,
+                849
+              ]
+            },
+            {
+              "literal": "FRAME SECTION",
+              "center_px": [
+                369,
+                1295
+              ]
+            },
+            {
+              "literal": "RING AND COVER",
+              "center_px": [
+                365,
+                576
+              ]
+            }
+          ],
+          "extra": []
+        },
+        {
+          "psm": 11,
+          "seconds": 1.53,
+          "matches": [
+            {
+              "expected": {
+                "literal": "COVER SECTION",
+                "center_px": [
+                  368,
+                  849
+                ]
+              },
+              "candidate": {
+                "literal": "COVER SECTION",
+                "bbox_px": [
+                  282,
+                  862,
+                  471,
+                  899
+                ],
+                "kind": "section",
+                "conf": 92.493004
+              }
+            }
+          ],
+          "missing": [
+            {
+              "literal": "BOTTOM VIEW",
+              "center_px": [
+                974,
+                476
+              ]
+            },
+            {
+              "literal": "EON BOLTING DETAIL",
+              "center_px": [
+                978,
+                849
+              ]
+            },
+            {
+              "literal": "FRAME SECTION",
+              "center_px": [
+                369,
+                1295
+              ]
+            },
+            {
+              "literal": "RING AND COVER",
+              "center_px": [
+                365,
+                576
+              ]
+            }
+          ],
+          "extra": [
+            {
+              "literal": "DETAIL",
+              "bbox_px": [
+                1098,
+                1531,
+                1180,
+                1551
+              ],
+              "kind": "detail",
+              "conf": 96.201385
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Portland.pdf",
+      "size": [
+        2550,
+        1651
+      ],
+      "rgb_sha256": "6b250c5610629936f48a33a079b96f9b065fe575c38984c405cb41a0eb137ef5",
+      "modes": [
+        {
+          "psm": 3,
+          "seconds": 2.68,
+          "matches": [],
+          "missing": [
+            {
+              "literal": "PLAN",
+              "center_px": [
+                402,
+                326
+              ]
+            },
+            {
+              "literal": "DETAIL A",
+              "center_px": [
+                772,
+                326
+              ]
+            },
+            {
+              "literal": "SECTION A-A",
+              "center_px": [
+                403,
+                965
+              ]
+            }
+          ],
+          "extra": []
+        },
+        {
+          "psm": 11,
+          "seconds": 3.04,
+          "matches": [
+            {
+              "expected": {
+                "literal": "PLAN",
+                "center_px": [
+                  402,
+                  326
+                ]
+              },
+              "candidate": {
+                "literal": "PLAN",
+                "bbox_px": [
+                  598,
+                  505,
+                  682,
+                  530
+                ],
+                "kind": "floor_plan",
+                "conf": 96.703735
+              }
+            },
+            {
+              "expected": {
+                "literal": "SECTION A-A",
+                "center_px": [
+                  403,
+                  965
+                ]
+              },
+              "candidate": {
+                "literal": "SECTION A-A",
+                "bbox_px": [
+                  536,
+                  1522,
+                  750,
+                  1548
+                ],
+                "kind": "section",
+                "conf": 90.052132
+              }
+            }
+          ],
+          "missing": [
+            {
+              "literal": "DETAIL A",
+              "center_px": [
+                772,
+                326
+              ]
+            }
+          ],
+          "extra": []
+        }
+      ]
+    },
+    {
+      "file": "Raleigh.pdf",
+      "size": [
+        1275,
+        1651
+      ],
+      "rgb_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+      "modes": [
+        {
+          "psm": 3,
+          "seconds": 1.14,
+          "matches": [
+            {
+              "expected": {
+                "literal": "PLAN",
+                "center_px": [
+                  573,
+                  653
+                ]
+              },
+              "candidate": {
+                "literal": "PLAN",
+                "bbox_px": [
+                  530,
+                  628,
+                  578,
+                  644
+                ],
+                "kind": "floor_plan",
+                "conf": 96.890617
+              }
+            },
+            {
+              "expected": {
+                "literal": "SECTION A",
+                "center_px": [
+                  941,
+                  1291
+                ]
+              },
+              "candidate": {
+                "literal": "SECTION A",
+                "bbox_px": [
+                  859,
+                  1246,
+                  970,
+                  1262
+                ],
+                "kind": "section",
+                "conf": 70.372787
+              }
+            }
+          ],
+          "missing": [
+            {
+              "literal": "NOT TO SCALE",
+              "center_px": [
+                1188,
+                1472
+              ]
+            },
+            {
+              "literal": "TYPICAL LIFTING DEVICE",
+              "center_px": [
+                638,
+                1349
+              ]
+            }
+          ],
+          "extra": []
+        },
+        {
+          "psm": 11,
+          "seconds": 1.5,
+          "matches": [
+            {
+              "expected": {
+                "literal": "PLAN",
+                "center_px": [
+                  573,
+                  653
+                ]
+              },
+              "candidate": {
+                "literal": "PLAN",
+                "bbox_px": [
+                  530,
+                  628,
+                  578,
+                  644
+                ],
+                "kind": "floor_plan",
+                "conf": 96.516708
+              }
+            },
+            {
+              "expected": {
+                "literal": "SECTION A",
+                "center_px": [
+                  941,
+                  1291
+                ]
+              },
+              "candidate": {
+                "literal": "SECTION A",
+                "bbox_px": [
+                  859,
+                  1246,
+                  970,
+                  1262
+                ],
+                "kind": "section",
+                "conf": 70.372787
+              }
+            },
+            {
+              "expected": {
+                "literal": "NOT TO SCALE",
+                "center_px": [
+                  1188,
+                  1472
+                ]
+              },
+              "candidate": {
+                "literal": "NOT TO SCALE",
+                "bbox_px": [
+                  1116,
+                  1425,
+                  1193,
+                  1435
+                ],
+                "kind": "scale_label",
+                "conf": 57.312134
+              }
+            }
+          ],
+          "missing": [
+            {
+              "literal": "TYPICAL LIFTING DEVICE",
+              "center_px": [
+                638,
+                1349
+              ]
+            }
+          ],
+          "extra": []
+        }
+      ]
+    },
+    {
+      "file": "WSDOT.pdf",
+      "size": [
+        2550,
+        1651
+      ],
+      "rgb_sha256": "827babc9d8ca782ca64f17a2a7cddb6a6249adeaf9f4182b4ec0cc579f7b5645",
+      "modes": [
+        {
+          "psm": 3,
+          "seconds": 2.56,
+          "matches": [
+            {
+              "expected": {
+                "literal": "SECTION VIEW",
+                "center_px": [
+                  390,
+                  836
+                ]
+              },
+              "candidate": {
+                "literal": "SECTION VIEW",
+                "bbox_px": [
+                  510,
+                  1247,
+                  659,
+                  1263
+                ],
+                "kind": "section",
+                "conf": 96.699638
+              }
+            },
+            {
+              "expected": {
+                "literal": "ISOMETRIC VIEW",
+                "center_px": [
+                  1199,
+                  836
+                ]
+              },
+              "candidate": {
+                "literal": "ISOMETRIC VIEW",
+                "bbox_px": [
+                  1712,
+                  1247,
+                  1886,
+                  1263
+                ],
+                "kind": "view",
+                "conf": 95.736588
+              }
+            }
+          ],
+          "missing": [],
+          "extra": []
+        },
+        {
+          "psm": 11,
+          "seconds": 2.76,
+          "matches": [
+            {
+              "expected": {
+                "literal": "SECTION VIEW",
+                "center_px": [
+                  390,
+                  836
+                ]
+              },
+              "candidate": {
+                "literal": "SECTION VIEW",
+                "bbox_px": [
+                  510,
+                  1247,
+                  659,
+                  1263
+                ],
+                "kind": "section",
+                "conf": 96.699638
+              }
+            },
+            {
+              "expected": {
+                "literal": "ISOMETRIC VIEW",
+                "center_px": [
+                  1199,
+                  836
+                ]
+              },
+              "candidate": {
+                "literal": "ISOMETRIC VIEW",
+                "bbox_px": [
+                  1712,
+                  1247,
+                  1886,
+                  1263
+                ],
+                "kind": "view",
+                "conf": 95.736588
+              }
+            }
+          ],
+          "missing": [],
+          "extra": []
+        }
+      ]
+    },
+    {
+      "file": "floor.pdf",
+      "size": [
+        1651,
+        1275
+      ],
+      "rgb_sha256": "40376346de800e01a0364d8855395114f0767781425a3c91f56c8268349ee0a6",
+      "modes": [
+        {
+          "psm": 3,
+          "seconds": 0.84,
+          "matches": [
+            {
+              "expected": {
+                "literal": "FRONT ELEVATION",
+                "center_px": [
+                  435,
+                  609
+                ]
+              },
+              "candidate": {
+                "literal": "FRONT ELEVATION",
+                "bbox_px": [
+                  363,
+                  622,
+                  537,
+                  636
+                ],
+                "kind": "elevation",
+                "conf": 96.123421
+              }
+            }
+          ],
+          "missing": [
+            {
+              "literal": "GROUND FLOOR",
+              "center_px": [
+                459,
+                1183
+              ]
+            },
+            {
+              "literal": "FIRST FLOOR",
+              "center_px": [
+                1039,
+                1183
+              ]
+            }
+          ],
+          "extra": []
+        },
+        {
+          "psm": 11,
+          "seconds": 0.89,
+          "matches": [
+            {
+              "expected": {
+                "literal": "GROUND FLOOR",
+                "center_px": [
+                  459,
+                  1183
+                ]
+              },
+              "candidate": {
+                "literal": "GROUND FLOOR",
+                "bbox_px": [
+                  397,
+                  1213,
+                  550,
+                  1227
+                ],
+                "kind": "floor_label",
+                "conf": 96.259499
+              }
+            },
+            {
+              "expected": {
+                "literal": "FIRST FLOOR",
+                "center_px": [
+                  1039,
+                  1183
+                ]
+              },
+              "candidate": {
+                "literal": "FIRST FLOOR",
+                "bbox_px": [
+                  1013,
+                  1213,
+                  1136,
+                  1227
+                ],
+                "kind": "floor_label",
+                "conf": 95.898293
+              }
+            },
+            {
+              "expected": {
+                "literal": "FRONT ELEVATION",
+                "center_px": [
+                  435,
+                  609
+                ]
+              },
+              "candidate": {
+                "literal": "FRONT ELEVATION",
+                "bbox_px": [
+                  363,
+                  603,
+                  537,
+                  636
+                ],
+                "kind": "elevation",
+                "conf": 96.299538
+              }
+            }
+          ],
+          "missing": [],
+          "extra": []
+        }
+      ]
+    }
+  ],
+  "actual": [
+    {
+      "file": "floor.pdf",
+      "source_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "render": "40376346de800e01a0364d8855395114f0767781425a3c91f56c8268349ee0a6",
+      "native_labels": [
+        {
+          "literal": "GROUND FLOOR",
+          "source_char_range": [
+            474,
+            486
+          ],
+          "bbox_user_points": [
+            23.140159606933594,
+            528.0316772460938,
+            29.95647621154785,
+            601.5589599609375
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            487,
+            498
+          ],
+          "bbox_user_points": [
+            23.140159606933594,
+            246.7053680419922,
+            29.95647621154785,
+            305.8557434082031
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FRONT ELEVATION",
+          "source_char_range": [
+            522,
+            537
+          ],
+          "bbox_user_points": [
+            306.70013427734375,
+            534.4967651367188,
+            313.5164794921875,
+            617.7357177734375
+          ],
+          "kind": "elevation"
+        }
+      ],
+      "ocr_candidates": [
+        {
+          "literal": "FRONT ELEVATION",
+          "bbox_px": [
+            363,
+            603,
+            537,
+            636
+          ],
+          "bbox_user_points": [
+            306.7200622558594,
+            534.3961791992188,
+            322.56005859375,
+            617.8656005859375
+          ],
+          "kind": "elevation",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "MATCHING_NATIVE_LOCATION",
+          "related_native_spans": [
+            [
+              522,
+              537
+            ]
+          ]
+        },
+        {
+          "literal": "GROUND FLOOR",
+          "bbox_px": [
+            397,
+            1213,
+            550,
+            1227
+          ],
+          "bbox_user_points": [
+            23.0400390625,
+            528.159912109375,
+            29.760009765625,
+            601.5554809570312
+          ],
+          "kind": "floor_label",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "MATCHING_NATIVE_LOCATION",
+          "related_native_spans": [
+            [
+              474,
+              486
+            ]
+          ]
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "bbox_px": [
+            1013,
+            1213,
+            1136,
+            1227
+          ],
+          "bbox_user_points": [
+            23.0400390625,
+            247.05029296875,
+            29.760009765625,
+            306.0545349121094
+          ],
+          "kind": "floor_label",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "MATCHING_NATIVE_LOCATION",
+          "related_native_spans": [
+            [
+              487,
+              498
+            ]
+          ]
+        }
+      ],
+      "saved_before": 0,
+      "selected": [
+        {
+          "fact_id": "fact_pdf_visual_87cb7d1c1a76bf988cbe77f3c5105d928cafa5fa3e7c84ac919d1655b9298262",
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY",
+          "literal": "FIRST FLOOR",
+          "crop_ocr": "FIRST FLOOR",
+          "crop_sha256": "0070145577537bbb477a977dc35322ed14e78f95116f2a69cf3227f30c1f47d8",
+          "region_user_points": [
+            20.0400390625,
+            244.05029296875,
+            32.760009765625,
+            309.0545349121094
+          ]
+        }
+      ],
+      "saved_readback": [
+        {
+          "fact_id": "fact_pdf_visual_87cb7d1c1a76bf988cbe77f3c5105d928cafa5fa3e7c84ac919d1655b9298262",
+          "literal": "FIRST FLOOR",
+          "kind": "floor_label",
+          "bbox_user_points": [
+            20.0400390625,
+            244.05029296875,
+            32.760009765625,
+            309.0545349121094
+          ],
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"
+        }
+      ],
+      "ocr_status": "OCR_REVIEW_ONLY"
+    },
+    {
+      "file": "Edmonds.pdf",
+      "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "render": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+      "native_labels": [],
+      "ocr_candidates": [
+        {
+          "literal": "COVER SECTION",
+          "bbox_px": [
+            282,
+            862,
+            471,
+            899
+          ],
+          "bbox_user_points": [
+            135.36000061035156,
+            360.74139404296875,
+            226.0800018310547,
+            378.49066162109375
+          ],
+          "kind": "section",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        },
+        {
+          "literal": "DETAIL",
+          "bbox_px": [
+            1098,
+            1531,
+            1180,
+            1551
+          ],
+          "bbox_user_points": [
+            527.0400390625,
+            47.970947265625,
+            566.4000244140625,
+            57.56512451171875
+          ],
+          "kind": "detail",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        }
+      ],
+      "saved_before": 1,
+      "selected": [],
+      "ocr_status": "OCR_REVIEW_ONLY"
+    },
+    {
+      "file": "Portland.pdf",
+      "source_sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "render": "6b250c5610629936f48a33a079b96f9b065fe575c38984c405cb41a0eb137ef5",
+      "native_labels": [],
+      "ocr_candidates": [
+        {
+          "literal": "PLAN",
+          "bbox_px": [
+            598,
+            505,
+            682,
+            530
+          ],
+          "bbox_user_points": [
+            287.0400085449219,
+            537.754150390625,
+            327.3600158691406,
+            549.7468872070312
+          ],
+          "kind": "floor_plan",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        },
+        {
+          "literal": "SECTION A-A",
+          "bbox_px": [
+            536,
+            1522,
+            750,
+            1548
+          ],
+          "bbox_user_points": [
+            257.2799987792969,
+            49.41009521484375,
+            360.0,
+            61.88250732421875
+          ],
+          "kind": "section",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        }
+      ],
+      "saved_before": 1,
+      "selected": [
+        {
+          "fact_id": "fact_pdf_visual_04bb8c6a06a077e48df708ff2878b71af6c4f13805e32753dabec3ac52cf9752",
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY",
+          "literal": "SECTION A-A",
+          "crop_ocr": "SECTION A-A",
+          "crop_sha256": "d770880e25559db0a56f223479bd932e5888db0bd650dfd83bc8e32184ea06da",
+          "region_user_points": [
+            254.27999877929688,
+            46.41009521484375,
+            363.0,
+            64.88250732421875
+          ]
+        },
+        {
+          "fact_id": "fact_pdf_visual_fc1609bc763f4dc4343051556fcce74e61e1c5118d5470201f71b53e1674b839",
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY",
+          "literal": "DETAIL A",
+          "crop_ocr": "DETAILA",
+          "crop_sha256": "de6f4a612e87148a36a298032787c8858d4b0cff4f14fa718535a5fee090ab59",
+          "region_user_points": [
+            547.74,
+            531.3127413127413,
+            631.89,
+            555.0115830115831
+          ],
+          "automatic": false
+        }
+      ],
+      "saved_readback": [
+        {
+          "fact_id": "fact_pdf_visual_04bb8c6a06a077e48df708ff2878b71af6c4f13805e32753dabec3ac52cf9752",
+          "literal": "SECTION A-A",
+          "kind": "section",
+          "bbox_user_points": [
+            254.27999877929688,
+            46.41009521484375,
+            363.0,
+            64.88250732421875
+          ],
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"
+        },
+        {
+          "fact_id": "fact_pdf_visual_fc1609bc763f4dc4343051556fcce74e61e1c5118d5470201f71b53e1674b839",
+          "literal": "DETAIL A",
+          "kind": "detail",
+          "bbox_user_points": [
+            547.74,
+            531.3127413127413,
+            631.89,
+            555.0115830115831
+          ],
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"
+        }
+      ],
+      "ocr_status": "OCR_REVIEW_ONLY"
+    },
+    {
+      "file": "Raleigh.pdf",
+      "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "render": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+      "native_labels": [
+        {
+          "literal": "NOT TO SCALE",
+          "source_char_range": [
+            155,
+            167
+          ],
+          "bbox_user_points": [
+            535.715576171875,
+            103.72531127929688,
+            577.994384765625,
+            108.81732940673828
+          ],
+          "kind": "scale_label"
+        }
+      ],
+      "ocr_candidates": [
+        {
+          "literal": "PLAN",
+          "bbox_px": [
+            530,
+            628,
+            578,
+            644
+          ],
+          "bbox_user_points": [
+            254.40000915527344,
+            483.0672607421875,
+            277.44000244140625,
+            490.74261474609375
+          ],
+          "kind": "floor_plan",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        },
+        {
+          "literal": "SECTION A",
+          "bbox_px": [
+            859,
+            1246,
+            970,
+            1262
+          ],
+          "bbox_user_points": [
+            412.32000732421875,
+            186.60693359375,
+            465.6000061035156,
+            194.28228759765625
+          ],
+          "kind": "section",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        },
+        {
+          "literal": "NOT TO SCALE",
+          "bbox_px": [
+            1116,
+            1425,
+            1193,
+            1435
+          ],
+          "bbox_user_points": [
+            535.6799926757812,
+            103.61724853515625,
+            572.6400146484375,
+            108.414306640625
+          ],
+          "kind": "scale_label",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "MATCHING_NATIVE_LOCATION",
+          "related_native_spans": [
+            [
+              155,
+              167
+            ]
+          ]
+        }
+      ],
+      "saved_before": 0,
+      "selected": [
+        {
+          "fact_id": "fact_pdf_visual_0778c1114a537b589aaf79b741a864c2291b5d96f4c68b53d9d2bc94500a9cf1",
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY",
+          "literal": "NOT TO SCALE",
+          "crop_ocr": "NOT TO SCALE",
+          "crop_sha256": "770707bbfaa7a9b0344538a14d55e819784a0684f40e9408d3d7fb385786738b",
+          "region_user_points": [
+            532.6799926757812,
+            100.61724853515625,
+            575.6400146484375,
+            111.414306640625
+          ]
+        }
+      ],
+      "saved_readback": [
+        {
+          "fact_id": "fact_pdf_visual_0778c1114a537b589aaf79b741a864c2291b5d96f4c68b53d9d2bc94500a9cf1",
+          "literal": "NOT TO SCALE",
+          "kind": "scale_label",
+          "bbox_user_points": [
+            532.6799926757812,
+            100.61724853515625,
+            575.6400146484375,
+            111.414306640625
+          ],
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"
+        }
+      ],
+      "ocr_status": "OCR_REVIEW_ONLY"
+    },
+    {
+      "file": "WSDOT.pdf",
+      "source_sha256": "df23414ec0d5e637bfad918e0b5d6ab551c0dbc814de0556b84f1a5c5c79eddf",
+      "render": "827babc9d8ca782ca64f17a2a7cddb6a6249adeaf9f4182b4ec0cc579f7b5645",
+      "native_labels": [],
+      "ocr_candidates": [
+        {
+          "literal": "SECTION VIEW",
+          "bbox_px": [
+            510,
+            1247,
+            659,
+            1263
+          ],
+          "bbox_user_points": [
+            244.8000030517578,
+            186.127197265625,
+            316.32000732421875,
+            193.80255126953125
+          ],
+          "kind": "section",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        },
+        {
+          "literal": "ISOMETRIC VIEW",
+          "bbox_px": [
+            1712,
+            1247,
+            1886,
+            1263
+          ],
+          "bbox_user_points": [
+            821.760009765625,
+            186.127197265625,
+            905.280029296875,
+            193.80255126953125
+          ],
+          "kind": "view",
+          "authority": "UNVERIFIED_OCR_NAVIGATION",
+          "native_relation": "NO_NATIVE_CAPTION_AT_LOCATION",
+          "related_native_spans": []
+        }
+      ],
+      "saved_before": 1,
+      "selected": [
+        {
+          "fact_id": "fact_pdf_visual_333f189f929c1f210dfdcb49215d24d6943dc4ffccad36632a692b716e2e0160",
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY",
+          "literal": "SECTION VIEW",
+          "crop_ocr": "SECTION VIEW",
+          "crop_sha256": "d4816aca238998cad0d924c45fdb227ba7cc9a941beb39d624f0db552496ce04",
+          "region_user_points": [
+            241.8000030517578,
+            183.127197265625,
+            319.32000732421875,
+            196.80255126953125
+          ]
+        }
+      ],
+      "saved_readback": [
+        {
+          "fact_id": "fact_pdf_visual_333f189f929c1f210dfdcb49215d24d6943dc4ffccad36632a692b716e2e0160",
+          "literal": "SECTION VIEW",
+          "kind": "section",
+          "bbox_user_points": [
+            241.8000030517578,
+            183.127197265625,
+            319.32000732421875,
+            196.80255126953125
+          ],
+          "authority": "ENGINEER_ENTERED_VISUAL_OBSERVATION_REVIEW_ONLY"
+        }
+      ],
+      "ocr_status": "OCR_REVIEW_ONLY"
+    }
+  ],
+  "restored_saved_visual_observations": 5,
+  "psm3_matches": 5,
+  "psm11_matches": 11,
+  "psm11_extra": 1,
+  "scope": "Automatic OCR navigation only; human-entered observations are separate. Exact source pixels, no scale authority.",
+  "visual_crops_independently_inspected": true,
+  "native_matching_ocr_locations": 4,
+  "actual_automatic_ocr_caption_count": 12,
+  "source_lanes": "Native exact source candidates, OCR navigation (not saved as fact), and explicitly engineer-entered review-only observations. One known missing caption manually selected is not automatic success.",
+  "focused_regressions": {
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "protected worker contract, missing OCR language hold, native currentness, recording Inspector widgets, saved visual observations and existing source review guards"
+  }
+}

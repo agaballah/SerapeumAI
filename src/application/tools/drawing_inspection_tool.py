@@ -15,7 +15,7 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.4"
+TOOL_VERSION = "1.5"
 
 INSPECTION_TYPES = (
     "scale_check",
@@ -26,6 +26,7 @@ INSPECTION_TYPES = (
     "selected_visual_region",
     "selected_note_pair",
     "sheet_caption_register",
+    "sheet_visual_navigation",
 )
 
 
@@ -64,6 +65,7 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
                 },
                 "file_version_id":{"type":"string"},
                 "page":{"type":"integer"},
+                "language":{"type":"string"},
                 "cad_version": {"type":"string"},
                 "cad_handle": {"type":"string"},
                 "document_id": {
@@ -188,6 +190,16 @@ def inspect_sheet_captions(db,file_version_id,page):
     r=review_sheet(db,file_version_id,page)
     return {"inspection_type":"sheet_caption_register","status":"review_only","findings":[r],
             "recommendations":["Review the original sheet and use Read visible text for missing captions."],
+            "provenance":[{"file_version_id":file_version_id,"page":page,"source_sha256":r["source_sha256"]}],
+            "limitations":[r["limitations"]],"supporting_only":True,"can_govern_truth":False,
+            "tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+
+def inspect_sheet_navigation(db,file_version_id,page,language):
+    from src.application.services.drawing_sheet_review import review_sheet_navigation
+    r=review_sheet_navigation(db,file_version_id,page,language)
+    return {"inspection_type":"sheet_visual_navigation","status":"review_only","findings":[r],
+            "recommendations":["Open the indicated original crop and review or correct its wording before saving."],
             "provenance":[{"file_version_id":file_version_id,"page":page,"source_sha256":r["source_sha256"]}],
             "limitations":[r["limitations"]],"supporting_only":True,"can_govern_truth":False,
             "tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
