@@ -6086,6 +6086,7 @@
           "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
           "0823e97d31f97c9213fc4e47c026496194275c575c6a43d84f187ac3cc8028e6",
           "08d48e1e527998fcb5e081064769c982ec982b6741946abd08180e7b322ebe9e",
+          "099cd112bda560d0c028e1e4b26afd04cea195be464ecd2c6f38b2508ee1d678",
           "09bccdd08a69abe6927a043b706c295177f66814a569833c2c0f73b839c5d395",
           "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
           "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
@@ -6109,6 +6110,7 @@
           "1f4edd4c11aaf28b3295fd69fa59376f9cb911c637aa47a6073408ecac4797a3",
           "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
           "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
+          "214057ff62448626d27c93bcf205b43bc921f253075888211ad96185aa7dc0d7",
           "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
           "22f3275c5cd7d2899068043b07b19eacabbc38b3bbd785b8cc02cdc5b824c2a1",
           "236a50c5b077bbf14139b03fab48ae6b4374aacbdd0fc1012a0c4a84840f7d4d",
@@ -6172,6 +6174,7 @@
           "4c63508dd794d5cdfb56c60aded47928999b02619ea8c2ef435a4b74e60d24d6",
           "4db6e26e4f69d7bc18a03fe850064fbf4102fa87d0c5332af0944d30829ff156",
           "4dcf88b891d189b797627fa7926ad6008d46e537a7a11bc9ab91d737f331e798",
+          "4deb1e80d3be73bc5193de203676f73258196cf9767ec56e8e30d9e069078076",
           "4e1ed78b89847382d28f7a2ffc7d5c7a80b275604e0b8d11a01c3e321b62b632",
           "4e8da75abddd49462bba61b00d45c1947ee68281a4d1cfd32ce107cdfd943420",
           "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
@@ -6201,6 +6204,7 @@
           "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
           "66ae731f85416ba0544038d9e442aaf399ff99ae8e1f4388be980b6636549d1f",
           "6741705e5f2c0a7837e0abbf30c3e381159b80897219b73ee4689818b3f11a11",
+          "680ab6a9cb483e8dc5383df8dc65fa3a4894e2657df4d811b4b5942904e3f810",
           "68672b3220c0a390e23f1141a198ed187308287b1ca17b60b880b8bd6079689f",
           "6900e39381803d340431a9cb32b256cab54707a9d6f2adb8c367473a46491765",
           "691687f0e98cc23bebc659f370a6e09d5afb2b347cfef97a11fd6318d9f2cf4c",
@@ -6222,6 +6226,8 @@
           "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
           "747120005b4b35c7cb66ec61158aab50ded95e052e172cb387b86cd15b31d906",
           "75c192e8f5b46f0c105bd5b2f96ec9541488c6ea65df46b14e817037f671213d",
+          "75c39f86c95e3a7a39a58ab52aa0f61bcfa6ca5039bae57242877db7dbc410b3",
+          "7795c8993c639d82a08609bd29457e451baf1dccdcc1b168837b698499529563",
           "7919897a185a708fca847cf630d9dbf10ad2fb87c73d3d1d61ca11fc6caadabd",
           "79594328fd0c7d0d9953391eb741b15e9aeb23ff99d4d04bf492d83ae9c3eb4e",
           "79e1d218bfb2903e8dc8425a6b1997d9c1976f5a5f025bada85b0c47b5777969",
@@ -6230,6 +6236,7 @@
           "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
           "7c1bbcd0d49658fed761a12663ba5ba5c9160e290a240bcc6e07a7f85024c141",
           "7c42eac2e0c21b386273294b7937845ddda3da58f85c30fe130db229570f8015",
+          "7d05c17ec14367b2cf0dc4777861b575b6ccc2a1d5145194f2dba4a1b8d9056f",
           "7d1301e1a924996ad56ace01ec30246cb8e26d355a38b2f70db526a01321ccca",
           "7dd6168f9207c2fb208f67d558c28e781bce67c829035f58dc3b189f2b8ffa3f",
           "7f6bced83d34830c364d1fd49346c0c7cfd58ba5300a8cee112bd20a6386a8bd",
@@ -6314,9 +6321,11 @@
           "c3d2a5bcd4f4667ee4a4c5e8bb332ec774333b6647d7d9904e6a8ca0438edc1c",
           "c41def8ef127067249061baaade13590ef133ffe3dc89f94148936cdeb9d3abe",
           "c54132b067be1519a79e1c700eb44ed6763a0da670bd4e712149519abfe8511e",
+          "c55d636fcaa1aeba0b55ea47d7a7226ce36163defebc8e942e0e02ebea6c043e",
           "c5b3eea567bc0f2b17d03f4c4275304f4779c7ba2d36a57e0b549c602cbe630a",
           "c6a5b510e1d8c987b0afe4f11a759714d4ce564c7b282327e4f41a36fb1883fc",
           "c6e777707c87da21ef3db77b0ce32ff05f205fe2ec40dd203d4d0166ebc564f7",
+          "c7a14f597cdeb6aabddc7773e1fec83bbd7c8a8d853503aa11a305ad4cc92280",
           "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
           "c81fced5e73c6b72939aea749950c24029b4e3c745c0546c7ae1ab9b6a4ab419",
           "c87671701bf0f163b4cf06aefa43e108982a5b944a2bddbc20508de2d7b281f1",
@@ -6354,6 +6363,7 @@
           "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
           "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
           "e4e5436bc17d296f3aa91e2515335a9c7bebbfe172932ce27b5d77b51a6e576e",
+          "e563b7025a2136b1d023a9f3145dc6f68bdd73c7180fd831ce839fb6bd8e65ab",
           "e68b4a41f52d51b13b38b2a2496fea9c12950e18111dd7e5adbb38c7ffa495b7",
           "e76d2f3070038f983576c458ec90311de28cfe9a97c9c8739afbb2c8f96ec0a3",
           "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
@@ -6368,6 +6378,7 @@
           "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
           "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
           "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
+          "f4d99e9a37ab4e7384c494f75a1f252e5e13efed0b7de0dc00050f3517930c2f",
           "f523a2bc10d848e2f88feb46eba6f6c947d97a5f130edd7fdaef588436f77b2b",
           "f562741ebd24adf4de0bca55064afaace65367b10d017de66b74a269c288989d",
           "f6b5dc1229ba363e8dff7fd8754bd1e5515afdea3e4b9ea103a639f2f2990e5b",
@@ -7979,6 +7990,80 @@
             "oracle_sha256": "5a5a1350209b1614fcda3fcea4269501035d063ab3c1728e1868b842c7d35cab",
             "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
           }
+        ],
+        "consumed_independent_holdout_ev299": [
+          {
+            "sha256": "4deb1e80d3be73bc5193de203676f73258196cf9767ec56e8e30d9e069078076",
+            "source_url": "https://raw.githubusercontent.com/santoshphilip/eppy/3323849be84bf48c1b7c99c760f93bed80564ca5/eppy/runningnotes.txt",
+            "publisher": "santoshphilip/eppy",
+            "source_family": "santoshphilip/eppy eppy/runningnotes.txt",
+            "oracle_sha256": "124f443681020a88d1f34b38f7761f34929cba86344af0b907e7219ab95a8527",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "099cd112bda560d0c028e1e4b26afd04cea195be464ecd2c6f38b2508ee1d678",
+            "source_url": "https://raw.githubusercontent.com/oemof/tespy/cdd115278a4343a84f84fe6977e86291496676cb/paper.md",
+            "publisher": "oemof/tespy",
+            "source_family": "oemof/tespy paper.md",
+            "oracle_sha256": "780ad69d2b450b9a199e7ab766c8dbfa15ef3fc1ed7295744ec9c6a743d55f2a",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "e563b7025a2136b1d023a9f3145dc6f68bdd73c7180fd831ce839fb6bd8e65ab",
+            "source_url": "https://raw.githubusercontent.com/calculix/CalculiX-Examples/316273e9105e44ce7e3ee05059dac1bc3f256a69/run_all.log",
+            "publisher": "calculix/CalculiX-Examples",
+            "source_family": "calculix/CalculiX-Examples run_all.log",
+            "oracle_sha256": "34c27864644a5b030eeea6f508938a09f11267494e39e3d6ed866a614305ee2b",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "c55d636fcaa1aeba0b55ea47d7a7226ce36163defebc8e942e0e02ebea6c043e",
+            "source_url": "https://raw.githubusercontent.com/SiamakTY/DeltaU_Data/f6b4f1196ba7d93cd47cd78e62834a37637c92c9/WSH6_measured.csv",
+            "publisher": "SiamakTY/DeltaU_Data",
+            "source_family": "SiamakTY/DeltaU_Data WSH6_measured.csv",
+            "oracle_sha256": "50be0aa0cbc907f03fcb0009d3d48d2bb00a8a9a2fc3d0c80908fa1cae411854",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "75c39f86c95e3a7a39a58ab52aa0f61bcfa6ca5039bae57242877db7dbc410b3",
+            "source_url": "https://raw.githubusercontent.com/andrea-ballatore/open-geo-data-education/a9f68c60b0088e1b34cfc35b985513cfdcaba05e/datasets/london_boroughs_energy_and_pollution_2017/london_boroughs_energycons_df.tsv",
+            "publisher": "andrea-ballatore/open-geo-data-education",
+            "source_family": "andrea-ballatore/open-geo-data-education datasets/london_boroughs_energy_and_pollution_2017/london_boroughs_energycons_df.tsv",
+            "oracle_sha256": "5c49a6e07178aa08c0ffc53e53fbcf2d1ce84309477a8313e42693a639f182fc",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "7795c8993c639d82a08609bd29457e451baf1dccdcc1b168837b698499529563",
+            "source_url": "https://raw.githubusercontent.com/pnnl/building-energy-standards-data/f4103010f49f5dafb9b431bc140e7a63ed774666/building_energy_standards_data/database_files/level_2_electric_equipment.json",
+            "publisher": "pnnl/building-energy-standards-data",
+            "source_family": "pnnl/building-energy-standards-data building_energy_standards_data/database_files/level_2_electric_equipment.json",
+            "oracle_sha256": "2ef4c3a8468a1f2e4105b64421e2404b8263410618764db50458fc35c57f6779",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "c7a14f597cdeb6aabddc7773e1fec83bbd7c8a8d853503aa11a305ad4cc92280",
+            "source_url": "https://raw.githubusercontent.com/PyPSA/technology-data/b888a8cc67445e8c183d0e97531790da573c6e71/config.yaml",
+            "publisher": "PyPSA/technology-data",
+            "source_family": "PyPSA/technology-data config.yaml",
+            "oracle_sha256": "f20481091f699bfe160e0a896876a0a6d6f73960a4414288113d92d13970a88b",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "214057ff62448626d27c93bcf205b43bc921f253075888211ad96185aa7dc0d7",
+            "source_url": "https://raw.githubusercontent.com/open-energy-transition/solver-benchmark/de06cfb24ca5dac09ca57a6421974facc3651108/benchmarks/genx-extended/genx_settings_genx-elec_co2.yml",
+            "publisher": "open-energy-transition/solver-benchmark",
+            "source_family": "open-energy-transition/solver-benchmark benchmarks/genx-extended/genx_settings_genx-elec_co2.yml",
+            "oracle_sha256": "e0cac4a7aab777a4bc2075a739b6922ffc6197892a8ba043251d82aa47f5cf70",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "680ab6a9cb483e8dc5383df8dc65fa3a4894e2657df4d811b4b5942904e3f810",
+            "source_url": "https://raw.githubusercontent.com/GreenBuildingXML/Sample_gbXML_Files/c6a991689adcb72343490e9c93e49cb1d8244ca5/ExerciseFacility%20%28Older%29.xml",
+            "publisher": "GreenBuildingXML/Sample_gbXML_Files",
+            "source_family": "GreenBuildingXML/Sample_gbXML_Files ExerciseFacility (Older).xml",
+            "oracle_sha256": "a73592a12aae2f719403298e28a54e39516b97a69ec4472644e55507c76b964c",
+            "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8017,12 +8102,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded literal line/location matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
+            "stage1_prior_evidence": "Bounded literal line/location matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.; EV299 second independent cohort nine source routes exact scoped after original-byte adjudication; retrieval index 387826/387826 exact nonwhite chars, 465/465 blocks.",
             "stage1_remaining": "Mixed encoding, long lines, publisher holdout",
             "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
-            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
+            "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
           }
         },
         {
@@ -8048,12 +8133,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded row/cell matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
+            "stage1_prior_evidence": "Bounded row/cell matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.; EV299 second independent cohort nine source routes exact scoped after original-byte adjudication; retrieval index 387826/387826 exact nonwhite chars, 465/465 blocks.",
             "stage1_remaining": "Quoted/multiline mixed encodings, empty vs missing, holdout",
             "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
-            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
+            "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
           }
         },
         {
@@ -8081,12 +8166,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded typed paths EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
+            "stage1_prior_evidence": "Bounded typed paths EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.; EV299 second independent cohort nine source routes exact scoped after original-byte adjudication; retrieval index 387826/387826 exact nonwhite chars, 465/465 blocks.",
             "stage1_remaining": "Duplicate key/alias, multi-document and malformed, holdout",
             "stage2_to_4_not_extractor": "Engineering configuration meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
-            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
+            "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
           }
         },
         {
@@ -8111,12 +8196,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
+            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.; EV299 second independent cohort nine source routes exact scoped after original-byte adjudication; retrieval index 387826/387826 exact nonwhite chars, 465/465 blocks.",
             "stage1_remaining": "Namespace/tail/mixed content, distinct schema holdout",
             "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
-            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
+            "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
           }
         },
         {
@@ -8654,9 +8739,9 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A02": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A02": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -9035,9 +9120,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -9080,9 +9165,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -9125,9 +9210,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -9651,9 +9736,9 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A02": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A02": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -9696,9 +9781,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -10030,9 +10115,9 @@
               "A16"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A04": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
+              "A04": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
               "A16": "MATERIAL_NATIVE_GAP"
             }
           }
@@ -10086,9 +10171,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -10141,9 +10226,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
+            "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
-              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
+              "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -10585,12 +10670,9 @@
       "next_execution": {
         "batch": 3,
         "suites": [
-          "A01",
-          "A02",
-          "A03",
-          "A04"
+          "A15"
         ],
-        "action": "EV298 original source record holdout 44,050/44,050 scoped accepted; first index failure archived, shared fix validated on old development. Now run a fresh finite independent index cohort all nine routes, prioritize untested mandatory variants; do not repeat consumed source holdout or expand minor metadata. Proceed A15 XER after ready source/index gate evidence. No EXE/model/CI."
+        "action": "Execute genuine independent XER source holdout: two author/version families, original records/fields/calendar/resource/WBS/task/relations and source lines exact, absent/unknown literal values not inferred; existing EV256/EV257 evidence preserved. Freeze independent exact source oracle before run. A01–04 scoped independent source+index success, residual prescribed variants explicitly open; do not spend another cycle on those same source families. Then material extraction gaps/Office/CAD/BIM under scope."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -103993,7 +104075,7 @@
           "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
           "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
           "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
-          "progress": "EV298 17 genuine new files all 44,050 scoped literal records exact; first index trim defect isolated, correction passes development. Final index retest and source variant coverage open; A13 scoped source graph pass retained."
+          "progress": "EV299 second genuinely new nine-route literal and retrieval-index cohort scope passed, adjudicated minidom empty namespace issue against exact raw XML byte spans. Previous EV298 failed index preserved. Now A15 XER independent holdout; no repeated accepted work."
         },
         "office_chart_source_ev289": {
           "sources": {
@@ -107772,6 +107854,660 @@
             "development_result_sha256": "4eec6d6d827a56e890a55502c6a71ff1ea104d1cd7f40c2a4887140cce956080",
             "tests_log_sha256": "e11c49f1d82a29049b1a96cacf76104b3fe3a9369bb7d9ab527750e52ea548d9",
             "source_sha_exclusion": "exact source digests checked against existing excluded receipts and source-family metadata before execution."
+          }
+        },
+        "structured_second_independent_index_ev299": {
+          "status": "SCOPED_SOURCE_AND_INDEX_HOLDOUT_PASS; no product code changes. Independent nine original sources across all nine routes, new publisher/model families. Required residual source variants remain explicitly open; move to next A15 source suite without repeating accepted work.",
+          "freeze": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "holdout",
+            "frozen_at_utc": "2026-12-25T07:57:20.963574+00:00",
+            "inputs": [
+              {
+                "file": "runningnotes.txt",
+                "sha256": "4deb1e80d3be73bc5193de203676f73258196cf9767ec56e8e30d9e069078076",
+                "bytes": 24182,
+                "source_url": "https://raw.githubusercontent.com/santoshphilip/eppy/3323849be84bf48c1b7c99c760f93bed80564ca5/eppy/runningnotes.txt",
+                "publisher": "santoshphilip/eppy",
+                "source_family": "santoshphilip/eppy eppy/runningnotes.txt",
+                "producer_version": "Exact public repository commit 3323849be84bf48c1b7c99c760f93bed80564ca5",
+                "language": "Native literal data and documentation",
+                "complexity": "EnergyPlus modelling execution notes",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "a293df733a386e10657dd9e812c20f070861578b",
+                "oracle_file": "runningnotes.txt.oracle.json",
+                "oracle_sha256": "124f443681020a88d1f34b38f7761f34929cba86344af0b907e7219ab95a8527",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "paper.md",
+                "sha256": "099cd112bda560d0c028e1e4b26afd04cea195be464ecd2c6f38b2508ee1d678",
+                "bytes": 10791,
+                "source_url": "https://raw.githubusercontent.com/oemof/tespy/cdd115278a4343a84f84fe6977e86291496676cb/paper.md",
+                "publisher": "oemof/tespy",
+                "source_family": "oemof/tespy paper.md",
+                "producer_version": "Exact public repository commit cdd115278a4343a84f84fe6977e86291496676cb",
+                "language": "Native literal data and documentation",
+                "complexity": "Thermal engineering computational methodology",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "16f08f6f3b413f15103c506bd28a40edadd7385e",
+                "oracle_file": "paper.md.oracle.json",
+                "oracle_sha256": "780ad69d2b450b9a199e7ab766c8dbfa15ef3fc1ed7295744ec9c6a743d55f2a",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "run_all.log",
+                "sha256": "e563b7025a2136b1d023a9f3145dc6f68bdd73c7180fd831ce839fb6bd8e65ab",
+                "bytes": 6166,
+                "source_url": "https://raw.githubusercontent.com/calculix/CalculiX-Examples/316273e9105e44ce7e3ee05059dac1bc3f256a69/run_all.log",
+                "publisher": "calculix/CalculiX-Examples",
+                "source_family": "calculix/CalculiX-Examples run_all.log",
+                "producer_version": "Exact public repository commit 316273e9105e44ce7e3ee05059dac1bc3f256a69",
+                "language": "Native literal data and documentation",
+                "complexity": "Finite-element engineering example solver execution log",
+                "class_id": "A01",
+                "slot": 2,
+                "publisher_git_blob": "af75793a9b5bfee8b898f421f3b495328f5c4f4a",
+                "oracle_file": "run_all.log.oracle.json",
+                "oracle_sha256": "34c27864644a5b030eeea6f508938a09f11267494e39e3d6ed866a614305ee2b",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "WSH6_measured.csv",
+                "sha256": "c55d636fcaa1aeba0b55ea47d7a7226ce36163defebc8e942e0e02ebea6c043e",
+                "bytes": 11187,
+                "source_url": "https://raw.githubusercontent.com/SiamakTY/DeltaU_Data/f6b4f1196ba7d93cd47cd78e62834a37637c92c9/WSH6_measured.csv",
+                "publisher": "SiamakTY/DeltaU_Data",
+                "source_family": "SiamakTY/DeltaU_Data WSH6_measured.csv",
+                "producer_version": "Exact public repository commit f6b4f1196ba7d93cd47cd78e62834a37637c92c9",
+                "language": "Native literal data and documentation",
+                "complexity": "Experimental structural wall measurement data",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "f84375d88ca7952d40a08b7a705061c31a574112",
+                "oracle_file": "WSH6_measured.csv.oracle.json",
+                "oracle_sha256": "50be0aa0cbc907f03fcb0009d3d48d2bb00a8a9a2fc3d0c80908fa1cae411854",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "london_boroughs_energycons_df.tsv",
+                "sha256": "75c39f86c95e3a7a39a58ab52aa0f61bcfa6ca5039bae57242877db7dbc410b3",
+                "bytes": 63504,
+                "source_url": "https://raw.githubusercontent.com/andrea-ballatore/open-geo-data-education/a9f68c60b0088e1b34cfc35b985513cfdcaba05e/datasets/london_boroughs_energy_and_pollution_2017/london_boroughs_energycons_df.tsv",
+                "publisher": "andrea-ballatore/open-geo-data-education",
+                "source_family": "andrea-ballatore/open-geo-data-education datasets/london_boroughs_energy_and_pollution_2017/london_boroughs_energycons_df.tsv",
+                "producer_version": "Exact public repository commit a9f68c60b0088e1b34cfc35b985513cfdcaba05e",
+                "language": "Native literal data and documentation",
+                "complexity": "Published London energy consumption dataset for spatial analysis",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "d42ffa1cd1d3236f7fc79393c1d43363e219def1",
+                "oracle_file": "london_boroughs_energycons_df.tsv.oracle.json",
+                "oracle_sha256": "5c49a6e07178aa08c0ffc53e53fbcf2d1ce84309477a8313e42693a639f182fc",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "level_2_electric_equipment.json",
+                "sha256": "7795c8993c639d82a08609bd29457e451baf1dccdcc1b168837b698499529563",
+                "bytes": 47506,
+                "source_url": "https://raw.githubusercontent.com/pnnl/building-energy-standards-data/f4103010f49f5dafb9b431bc140e7a63ed774666/building_energy_standards_data/database_files/level_2_electric_equipment.json",
+                "publisher": "pnnl/building-energy-standards-data",
+                "source_family": "pnnl/building-energy-standards-data building_energy_standards_data/database_files/level_2_electric_equipment.json",
+                "producer_version": "Exact public repository commit f4103010f49f5dafb9b431bc140e7a63ed774666",
+                "language": "Native literal data and documentation",
+                "complexity": "Building energy model electric equipment data",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "32096f9140d61b2d54d065fbc55759763bacefd5",
+                "oracle_file": "level_2_electric_equipment.json.oracle.json",
+                "oracle_sha256": "2ef4c3a8468a1f2e4105b64421e2404b8263410618764db50458fc35c57f6779",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "config.yaml",
+                "sha256": "c7a14f597cdeb6aabddc7773e1fec83bbd7c8a8d853503aa11a305ad4cc92280",
+                "bytes": 2148,
+                "source_url": "https://raw.githubusercontent.com/PyPSA/technology-data/b888a8cc67445e8c183d0e97531790da573c6e71/config.yaml",
+                "publisher": "PyPSA/technology-data",
+                "source_family": "PyPSA/technology-data config.yaml",
+                "producer_version": "Exact public repository commit b888a8cc67445e8c183d0e97531790da573c6e71",
+                "language": "Native literal data and documentation",
+                "complexity": "Energy technology system data configuration",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "84bbd09c98a7a121dbdd58aa80fc121596c228b5",
+                "oracle_file": "config.yaml.oracle.json",
+                "oracle_sha256": "f20481091f699bfe160e0a896876a0a6d6f73960a4414288113d92d13970a88b",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "genx_settings_genx-elec_co2.yml",
+                "sha256": "214057ff62448626d27c93bcf205b43bc921f253075888211ad96185aa7dc0d7",
+                "bytes": 1897,
+                "source_url": "https://raw.githubusercontent.com/open-energy-transition/solver-benchmark/de06cfb24ca5dac09ca57a6421974facc3651108/benchmarks/genx-extended/genx_settings_genx-elec_co2.yml",
+                "publisher": "open-energy-transition/solver-benchmark",
+                "source_family": "open-energy-transition/solver-benchmark benchmarks/genx-extended/genx_settings_genx-elec_co2.yml",
+                "producer_version": "Exact public repository commit de06cfb24ca5dac09ca57a6421974facc3651108",
+                "language": "Native literal data and documentation",
+                "complexity": "Energy system solver configuration",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "466d15fc712750616a86e4019733fa9fed62c99f",
+                "oracle_file": "genx_settings_genx-elec_co2.yml.oracle.json",
+                "oracle_sha256": "e0cac4a7aab777a4bc2075a739b6922ffc6197892a8ba043251d82aa47f5cf70",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "ExerciseFacility (Older).xml",
+                "sha256": "680ab6a9cb483e8dc5383df8dc65fa3a4894e2657df4d811b4b5942904e3f810",
+                "bytes": 248711,
+                "source_url": "https://raw.githubusercontent.com/GreenBuildingXML/Sample_gbXML_Files/c6a991689adcb72343490e9c93e49cb1d8244ca5/ExerciseFacility%20%28Older%29.xml",
+                "publisher": "GreenBuildingXML/Sample_gbXML_Files",
+                "source_family": "GreenBuildingXML/Sample_gbXML_Files ExerciseFacility (Older).xml",
+                "producer_version": "Exact public repository commit c6a991689adcb72343490e9c93e49cb1d8244ca5",
+                "language": "Native literal data and documentation",
+                "complexity": "Original exercise facility gbXML spatial and energy model",
+                "class_id": "A04",
+                "slot": 1,
+                "publisher_git_blob": "e9f045ed535e973fc92109695b6ae713865ea98b",
+                "oracle_file": "ExerciseFacility (Older).xml.oracle.json",
+                "oracle_sha256": "a73592a12aae2f719403298e28a54e39516b97a69ec4472644e55507c76b964c",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              }
+            ]
+          },
+          "freeze_sha256": "5eb92fc48e2dd34f454df2a1ac6c11dd114eac25319de8b0030dbe05162452a2",
+          "first_comparator_results": {
+            "sources": [
+              {
+                "file": "runningnotes.txt",
+                "source_sha256": "4deb1e80d3be73bc5193de203676f73258196cf9767ec56e8e30d9e069078076",
+                "native_records": 945,
+                "scoped_literal_items": 945,
+                "chunks": 4,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 945,
+                    "observed": 945,
+                    "correct": 945,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 19411,
+                  "correct_position_covered": 19411,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 27,
+                  "exact_blocks": 27,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 27
+              },
+              {
+                "file": "paper.md",
+                "source_sha256": "099cd112bda560d0c028e1e4b26afd04cea195be464ecd2c6f38b2508ee1d678",
+                "native_records": 232,
+                "scoped_literal_items": 232,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 232,
+                    "observed": 232,
+                    "correct": 232,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 9289,
+                  "correct_position_covered": 9289,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 12,
+                  "exact_blocks": 12,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 12
+              },
+              {
+                "file": "run_all.log",
+                "source_sha256": "e563b7025a2136b1d023a9f3145dc6f68bdd73c7180fd831ce839fb6bd8e65ab",
+                "native_records": 232,
+                "scoped_literal_items": 232,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 232,
+                    "observed": 232,
+                    "correct": 232,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 5619,
+                  "correct_position_covered": 5619,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 7,
+                  "exact_blocks": 7,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 7
+              },
+              {
+                "file": "WSH6_measured.csv",
+                "source_sha256": "c55d636fcaa1aeba0b55ea47d7a7226ce36163defebc8e942e0e02ebea6c043e",
+                "native_records": 551,
+                "scoped_literal_items": 1653,
+                "chunks": 3,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 551,
+                    "observed": 551,
+                    "correct": 551,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 1102,
+                    "observed": 1102,
+                    "correct": 1102,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 10080,
+                  "correct_position_covered": 10080,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 13,
+                  "exact_blocks": 13,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 13
+              },
+              {
+                "file": "london_boroughs_energycons_df.tsv",
+                "source_sha256": "75c39f86c95e3a7a39a58ab52aa0f61bcfa6ca5039bae57242877db7dbc410b3",
+                "native_records": 281,
+                "scoped_literal_items": 6463,
+                "chunks": 2,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 281,
+                    "observed": 281,
+                    "correct": 281,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 6182,
+                    "observed": 6182,
+                    "correct": 6182,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 57210,
+                  "correct_position_covered": 57210,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 71,
+                  "exact_blocks": 71,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 71
+              },
+              {
+                "file": "level_2_electric_equipment.json",
+                "source_sha256": "7795c8993c639d82a08609bd29457e451baf1dccdcc1b168837b698499529563",
+                "native_records": 981,
+                "scoped_literal_items": 981,
+                "chunks": 4,
+                "all_match": true,
+                "category_metrics": {
+                  "typed_node_and_path": {
+                    "expected": 981,
+                    "observed": 981,
+                    "correct": 981,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 37705,
+                  "correct_position_covered": 37705,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 53,
+                  "exact_blocks": 53,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 53
+              },
+              {
+                "file": "config.yaml",
+                "source_sha256": "c7a14f597cdeb6aabddc7773e1fec83bbd7c8a8d853503aa11a305ad4cc92280",
+                "native_records": 94,
+                "scoped_literal_items": 71,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 68,
+                    "observed": 68,
+                    "correct": 68,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 1877,
+                  "correct_position_covered": 1877,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 3,
+                  "exact_blocks": 3,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 3
+              },
+              {
+                "file": "genx_settings_genx-elec_co2.yml",
+                "source_sha256": "214057ff62448626d27c93bcf205b43bc921f253075888211ad96185aa7dc0d7",
+                "native_records": 48,
+                "scoped_literal_items": 44,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 42,
+                    "observed": 42,
+                    "correct": 42,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 1619,
+                  "correct_position_covered": 1619,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 2,
+                  "exact_blocks": 2,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 2
+              },
+              {
+                "file": "ExerciseFacility (Older).xml",
+                "source_sha256": "680ab6a9cb483e8dc5383df8dc65fa3a4894e2657df4d811b4b5942904e3f810",
+                "native_records": 5956,
+                "scoped_literal_items": 8566,
+                "chunks": 24,
+                "all_match": false,
+                "category_metrics": {
+                  "node_tag_text_tail": {
+                    "expected": 5956,
+                    "observed": 5956,
+                    "correct": 5956,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "ordered_attributes": {
+                    "expected": 2166,
+                    "observed": 2166,
+                    "correct": 2166,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "namespace_declarations": {
+                    "expected": 444,
+                    "observed": 444,
+                    "correct": 3,
+                    "missing_or_wrong": 441,
+                    "unexpected_or_wrong": 441,
+                    "recall_pct": 0.6756756756756757,
+                    "precision_pct": 0.6756756756756757,
+                    "mismatched_ids": [
+                      "[8]:0",
+                      "[9]:0",
+                      "[10]:0",
+                      "[11]:0",
+                      "[12]:0",
+                      "[13]:0",
+                      "[14]:0",
+                      "[15]:0",
+                      "[16]:0",
+                      "[17]:0"
+                    ],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 245016,
+                  "correct_position_covered": 245016,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 277,
+                  "exact_blocks": 277,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 277
+              }
+            ],
+            "restore_exact_chunks": 43,
+            "oracle_sha256": "35a09f100488128f0e7f8653e0ca2a6f1126b89540ac361f5cf4ce1a1fb0fa82"
+          },
+          "first_comparator_totals": {
+            "expected": 19187,
+            "observed": 19187,
+            "correct": 18746,
+            "index_expected": 387826,
+            "index_correct": 387826,
+            "index_blocks": 465,
+            "index_blocks_exact": 465,
+            "source_chunks": 41
+          },
+          "namespace_oracle_adjudication": {
+            "source_sha256": "680ab6a9cb483e8dc5383df8dc65fa3a4894e2657df4d811b4b5942904e3f810",
+            "source_namespace_declarations": 444,
+            "actual_match": 444,
+            "empty_default_namespace_reset_exact": 441,
+            "original_minidom_oracle_representation_difference": "minidom Attr.value returns None for empty xmlns declaration; Expat returns None, original raw attribute proves empty string. Reader correctly retained empty URI; source code untouched.",
+            "byte_span_inventory_sha256": "5c32e3703292f17abf5b455d07ed6727417622a58618197c85020af031a339d6"
+          },
+          "adjudicated_literal_total": {
+            "expected": 19187,
+            "observed": 19187,
+            "correct": 19187,
+            "recall_pct": 100,
+            "precision_pct": 100,
+            "scope": "Source records within frozen cohorts; initial 441 XML namespace mismatch was independent minidom empty-URI representation, real byte evidence and second independent Expat event reference verified every original source declaration. First score preserved, no app rerun or code changes."
+          },
+          "index_exact": {
+            "source_nonwhitespace_chars": 387826,
+            "correct": 387826,
+            "emitted_blocks": 465,
+            "exact_blocks": 465,
+            "precision_pct": 100,
+            "recall_pct": 100
+          },
+          "restore": "All nine holdout original archives, 41 structured chunks, raw source pages and exact index rows restored; group also contained two non-frozen development controls (43 total chunks); controls excluded from all acceptance metrics. SQLite integrity and foreign keys verified.",
+          "format_variant_additions": "Actual structural measured CSV UTF8 BOM and 551 CRLF, original gbXML 441 explicit empty default namespace resets verified, authentic new TSV energy data; Arabic UTF8 actual retained from EV298. Two published CSV quoted multiline conformance sources acquired after freeze and incidentally mounted with project; post-mount development diagnosis only, not independent formal holdout, source-matched; attempted publisher JSON reference unavailable.",
+          "incidental_conformance_controls": [
+            {
+              "source": {
+                "file": "control_quotes_and_newlines.csv",
+                "sha256": "f4d99e9a37ab4e7384c494f75a1f252e5e13efed0b7de0dc00050f3517930c2f",
+                "bytes": 27,
+                "source_url": "https://api.github.com/repos/maxogden/csv-spectrum/git/blobs/0d911b8880e23e0b5e8e8e3c0d17c36de45530b1",
+                "publisher": "maxogden/csv-spectrum",
+                "source_family": "Independent published CSV format control; not AECO author",
+                "producer_version": "Git blob 0d911b8880e23e0b5e8e8e3c0d17c36de45530b1",
+                "language": "Literal format test",
+                "complexity": "Quoted/newline/CRLF CSV parser control",
+                "class_id": "A02",
+                "slot": 1,
+                "control": true
+              },
+              "source_rows": 3,
+              "source_cells": 6,
+              "quoted_multiline_cells": 1,
+              "CRLF_count": 0,
+              "direct_literal_match": true,
+              "scope": "Published control mounted incidentally without frozen independent oracle; post-mount stdlib source comparison only, not formal holdout. Publisher expected JSON unavailable due timeout."
+            },
+            {
+              "source": {
+                "file": "control_newlines_crlf.csv",
+                "sha256": "7d05c17ec14367b2cf0dc4777861b575b6ccc2a1d5145194f2dba4a1b8d9056f",
+                "bytes": 42,
+                "source_url": "https://api.github.com/repos/maxogden/csv-spectrum/git/blobs/e034f33f496a2a46304c1823e6aec0742edaf913",
+                "publisher": "maxogden/csv-spectrum",
+                "source_family": "Independent published CSV format control; not AECO author",
+                "producer_version": "Git blob e034f33f496a2a46304c1823e6aec0742edaf913",
+                "language": "Literal format test",
+                "complexity": "Quoted/newline/CRLF CSV parser control",
+                "class_id": "A02",
+                "slot": 1,
+                "control": true
+              },
+              "source_rows": 4,
+              "source_cells": 12,
+              "quoted_multiline_cells": 1,
+              "CRLF_count": 0,
+              "direct_literal_match": true,
+              "scope": "Published control mounted incidentally without frozen independent oracle; post-mount stdlib source comparison only, not formal holdout. Publisher expected JSON unavailable due timeout."
+            }
+          ],
+          "remaining": "A01 genuine non-UTF8 or UTF16 and long mixed-language actual log; A02 independent engineering multiline/locale variant (CSV control only, actual BOM CRLF verified), TSV complex encoding/quote variant; A03 genuine authored aliases/multidoc/duplicate-key controls, synthetic controls retained; A04 actual non-ASCII mixed text/DTD edge cases, controlled negatives already tested. Full universe never claimed; scoped basic source and index acceptance established. Continue A15; material OCR and CAD/BIM gaps remain.",
+          "reproducibility": {
+            "verifier_source": "import hashlib,json,pathlib,csv,io,collections,sqlite3,shutil\nfrom xml.dom import minidom,Node\nimport yaml\nP=pathlib.Path('/tmp/ev299')\nsha=lambda b:hashlib.sha256(b).hexdigest()\ndef scan(path):\n text=path.read_bytes().decode('utf-8-sig');ext=path.suffix\n if ext in ('.txt','.md','.log'):\n  pos=0;offset=3 if path.read_bytes().startswith(b\"\\xef\\xbb\\xbf\") else 0;rows=[]\n  for i,line in enumerate(text.splitlines(keepends=True),1):\n   size=len(line.encode('utf-8'));rows.append({'line':i,'char_span':[pos,pos+len(line)],'byte_span':[offset,offset+size],'text':line});pos+=len(line);offset+=size\n  return {'lines':rows}\n if ext in ('.csv','.tsv'):\n  reader=csv.reader(io.StringIO(text,newline=''),delimiter=',' if ext=='.csv' else '\\t',strict=True)\n  rows=[];prev=0\n  for i,r in enumerate(reader,1):\n   rows.append({'row':i,'line_start':prev+1,'line_end':reader.line_num,'cells':r});prev=reader.line_num\n  return {'rows':rows}\n if ext=='.json':\n  class Number(str):pass\n  obj=json.loads(text,parse_int=Number,parse_float=Number)\n  vals=[]\n  def visit(x,path):\n   if isinstance(x,dict):\n    vals.append({'path':path,'kind':'object','member_count':len(x)})\n    for i,(k,v) in enumerate(x.items()):visit(v,path+[{'member':i,'key':k}])\n   elif isinstance(x,list):\n    vals.append({'path':path,'kind':'array','member_count':len(x)})\n    for i,v in enumerate(x):visit(v,path+[{'index':i}])\n   else:\n    kind='number' if isinstance(x,Number) else 'boolean' if type(x)==bool else 'null' if x is None else 'string'\n    vals.append({'path':path,'kind':kind,'value':str(x) if kind=='number' else x})\n  visit(obj,[]);return {'nodes':vals}\n if ext in ('.yaml','.yml'):\n  # Independent composed nodes rather than application event projection.\n  scalars=[];starts=collections.Counter()\n  def visit(x):\n   if isinstance(x,yaml.ScalarNode):\n    scalars.append([x.value,x.tag,x.start_mark.index,x.end_mark.index])\n   elif isinstance(x,yaml.MappingNode):\n    starts['MappingStartEvent']+=1\n    for k,v in x.value:visit(k);visit(v)\n   elif isinstance(x,yaml.SequenceNode):\n    starts['SequenceStartEvent']+=1\n    for v in x.value:visit(v)\n  for doc in yaml.compose_all(text,Loader=yaml.SafeLoader):\n   starts['DocumentStartEvent']+=1\n   if doc is not None:visit(doc)\n  return {'scalars':scalars,'starts':dict(starts)}\n if ext=='.xml':\n  rows=[]\n  def name(n):return '{'+n.namespaceURI+'}'+n.localName if n.namespaceURI else n.tagName if n.nodeType==Node.ELEMENT_NODE else n.name\n  def visit(n,path):\n   attributes=[];ns=[]\n   for a in n.attributes.values():\n    if a.namespaceURI=='http://www.w3.org/2000/xmlns/':ns.append(['' if a.name=='xmlns' else a.localName,a.value])\n    else:attributes.append([name(a),a.value])\n   row={'path':path,'tag':name(n),'attributes':attributes,'namespaces':ns,'text':None,'tail':None};rows.append(row)\n   tail_target=None;ix=0\n   for c in n.childNodes:\n    if c.nodeType==Node.ELEMENT_NODE:\n     tail_target=visit(c,path+[ix]);ix+=1\n    elif c.nodeType in (Node.TEXT_NODE,Node.CDATA_SECTION_NODE):\n     dest=tail_target or row;k='tail' if tail_target is not None else 'text';dest[k]=(dest[k] or '')+c.data\n   return row\n  visit(minidom.parseString(path.read_bytes()).documentElement,[]);return {'nodes':rows}\n\nimport datetime,sys\nsources=json.loads((P/'sources.json').read_text())\ndef categories(expected,ext):\n def key(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))\n if ext in ('.txt','.md','.log'):\n  return {'line_value_and_location':{str(x['line']):x for x in expected['lines']}}\n if ext in ('.csv','.tsv'):\n  rows=expected['rows'];return {'row_identity_and_physical_span':{str(x['row']):{k:v for k,v in x.items() if k!='cells'} for x in rows},\n    'literal_cells':{f'{x[\"row\"]}:{j+1}':v for x in rows for j,v in enumerate(x['cells'])}}\n if ext=='.json':\n  return {'typed_node_and_path':{key(x['path']):x for x in expected['nodes']}}\n if ext in ('.yaml','.yml'):\n  return {'source_scalar_type_value_span':{f'{x[2]}:{x[3]}':x for x in expected['scalars']},'source_container_document_counts':expected['starts']}\n if ext=='.xml':\n  rows=expected['nodes'];return {'node_tag_text_tail':{key(x['path']):[x['tag'],x['text'],x['tail']] for x in rows},\n    'ordered_attributes':{key(x['path'])+':'+str(i):a for x in rows for i,a in enumerate(x['attributes'])},\n    'namespace_declarations':{key(x['path'])+':'+str(i):v for x in rows for i,v in enumerate(x['namespaces'])}}\ndef score(a,b):\n hits=sum(k in b and b[k]==v for k,v in a.items())\n return {'expected':len(a),'observed':len(b),'correct':hits,'missing_or_wrong':len(a)-hits,'unexpected_or_wrong':len(b)-hits,'recall_pct':100*hits/len(a) if a else None,'precision_pct':100*hits/len(b) if b else None,\n 'mismatched_ids':[k for k,v in a.items() if k not in b or b[k]!=v][:10],'unexpected_ids':[k for k in b if k not in a][:10]}\nif sys.argv[1]=='freeze':\n g=json.load(open('benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json'))['general_qualification']['qualification_matrix_v2']\n prior={q['sha256'] for q in g['inventory']['prior_receipt_index']}|set(g['inventory']['prior_observed_source_sha_exclusion'])\n oracle={};batch=[]\n for f in sources:\n  p=P/'corpus'/f['file'];assert sha(p.read_bytes())==f['sha256'] and p.stat().st_size==f['bytes'] and f['sha256'] not in prior\n  text=p.read_bytes().decode('utf-8-sig');expected=scan(p)\n  oracle[p.name]={'source_sha256':f['sha256'],'expected':expected,'text_sha256':sha(text.encode()),'index_expected_nonwhitespace':sum(not c.isspace() for c in text),'encoding_proof':'UTF-8 BOM' if p.read_bytes().startswith(b'\\xef\\xbb\\xbf') else 'Strict UTF-8 decode','categories':categories(expected,p.suffix)}\n  of=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(oracle[p.name],ensure_ascii=False,indent=2)+'\\n')\n  batch.append({**f,'oracle_file':of.name,'oracle_sha256':sha(of.read_bytes()),'oracle_scope':'Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.',\n    'independence_audit':'Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers.'})\n (P/'oracle.json').write_text(json.dumps(oracle,ensure_ascii=False,indent=2))\n (P/'batch.json').write_text(json.dumps({'schema':'serapeum.qualification.batch/v1','purpose':'holdout','frozen_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inputs':batch},indent=2)+'\\n')\n print('FROZEN',sha((P/'oracle.json').read_bytes()),sha((P/'batch.json').read_bytes()),len(batch),flush=True)\n sys.exit(0)\noracle=json.loads((P/'oracle.json').read_text())\nbatch=json.loads((P/'batch.json').read_text())\nfor f in batch['inputs']:\n p=P/'corpus'/f['file'];of=P/'corpus'/f['oracle_file'];assert sha(p.read_bytes())==f['sha256'] and sha(of.read_bytes())==f['oracle_sha256'] and json.loads(of.read_text())==oracle[p.name]\nfrom tools.benchmark_new_structured_corpus import index_coverage\nfrom src.tests.test_real_legacy_office import run_ingest\nfrom src.application.services.project_backup import create_backup,restore_backup\nfrom src.application.services.file_inspector_presentation import resolve_inspector_version,build_versioned_inspector_payload\nroot=P/'project';root.mkdir()\npaths=[]\nfor f in sources:\n p=root/f['file'];shutil.copy2(P/'corpus'/f['file'],p);paths.append(p)\ndb=run_ingest(root,paths)\nresult=[]\nfor name,o in oracle.items():\n vid=o['source_sha256'];info=json.loads(db.execute('select diagnostics_json from extraction_runs where file_version_id=?',(vid,)).fetchone()[0]);m=info['structured_literal_source']\n assert m['source_sha256']==vid\n raw=db.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where file_version_id=? and record_type='structured_literal_source_chunk' order by ordinal\",(vid,)).fetchall()\n assert len(raw)==m['chunks'];a=[];total=0\n for i,row,digest in raw:\n  x=json.loads(row);assert x['chunk']==i and x['source_sha256']==vid and x['first_item']==len(a)\n  enc=json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()\n  assert sha(enc)==digest;total+=len(enc);a+=x['items']\n assert len(a)==m['items'] and total==m['encoded_bytes']\n expected=o['expected'];ext=pathlib.Path(name).suffix\n if ext in ('.yaml','.yml'):\n  observed={'scalars':[[x['value'],x['scalar_tag'],*x['char_span']] for x in a if x['event']=='ScalarEvent'],\n            'starts':dict(collections.Counter(x['event'] for x in a if x['event'] in ('MappingStartEvent','SequenceStartEvent','DocumentStartEvent')))}\n else:observed={next(iter(expected)):a}\n expected_c=o['categories'];observed_c=categories(observed,ext)\n metrics={k:score(v,observed_c.get(k,{})) for k,v in expected_c.items()}\n page=db.execute('select text_content from pdf_pages where file_version_id=?',(vid,)).fetchone()[0];assert sha(page.encode())==o['text_sha256']\n version=resolve_inspector_version(db,file_version_id=vid)\n payload=build_versioned_inspector_payload(db,version);assert 'Literal source records:' in str(payload)\n scored=sum(v['expected'] for v in metrics.values())\n idx=index_coverage((P/'corpus'/name).read_bytes().decode('utf-8-sig'),list(db.execute('select heading_title,text from doc_blocks where file_version_id=?',(vid,))))\n assert idx['expected_nonwhitespace_characters']==o['index_expected_nonwhitespace']\n result.append({'file':name,'source_sha256':vid,'native_records':len(a),'scoped_literal_items':scored,'chunks':len(raw),'all_match':expected==observed,'category_metrics':metrics,'index_coverage':idx,'raw_decoded_text_exact':True,'inspector_visible':True,'block_count':db.execute('select count(*) from doc_blocks where file_version_id=?',(vid,)).fetchone()[0]})\n print(name,result[-1],flush=True)\nbefore=[tuple(r) for r in db.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal')]\nbefore_pages=[tuple(x) for x in db.execute('select file_version_id,page_no,text_content from pdf_pages order by file_version_id,page_no')]\nbefore_index=[tuple(x) for x in db.execute('select file_version_id,heading_title,text from doc_blocks order by file_version_id,block_id')]\nbackup=create_backup(root,db.db_path,P);db.close_all_connections();root.rename(P/'displaced');restore_backup(backup,root)\nwith sqlite3.connect(root/'.serapeum'/pathlib.Path(db.db_path).name) as c:\n assert c.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal').fetchall()==before\n assert c.execute('select file_version_id,page_no,text_content from pdf_pages order by file_version_id,page_no').fetchall()==before_pages\n assert c.execute('select file_version_id,heading_title,text from doc_blocks order by file_version_id,block_id').fetchall()==before_index\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n for digest,rel in c.execute('select sha256,archive_relpath from file_versions'):assert sha((root/'.serapeum'/rel).read_bytes())==digest\n(P/'result.json').write_text(json.dumps({'sources':result,'restore_exact_chunks':len(before),'oracle_sha256':sha((P/'oracle.json').read_bytes())},indent=2))\nprint('RESTORE',len(before),flush=True)\n",
+            "verifier_sha256": "d336b8ae3863167dd2a2e50240e1fedf7bc8585bc12ab8dd1f84db9ce9c8b1b2",
+            "frozen_oracle_sha256": "35a09f100488128f0e7f8653e0ca2a6f1126b89540ac361f5cf4ce1a1fb0fa82",
+            "first_result_sha256": "e075a226a297e8575a61b1cbb8bcb85086d25247af188c4bf2ed303ecc23ed61",
+            "namespace_adjudicator_source": "\"\"\"Adjudicate independent DOM empty-namespace representation against original source bytes; no product execution.\"\"\"\nimport pathlib,xml.parsers.expat as ex,sqlite3,json,re,hashlib\nP=pathlib.Path('/tmp/ev299');name='ExerciseFacility (Older).xml';raw=(P/'corpus'/name).read_bytes();oracle=json.loads((P/'oracle.json').read_text())[name];p=ex.ParserCreate(namespace_separator='|');pending=[];stack=[];nodes=[];reset_bytes=[]\ndef ns(prefix,uri):pending.append([prefix or '',uri or ''])\ndef start(tag,attrs):\n    if stack:\n        parent=stack[-1];path=parent[0]+[parent[1]];parent[1]+=1\n    else:path=[]\n    for pr,uri in pending:\n        if pr=='' and uri=='':\n            pos=p.CurrentByteIndex\n            end=raw.find(b'>',pos);head=raw[pos:end+1];m=re.search(rb'\\bxmlns\\s*=\\s*(\"\"|\\'\\')',head)\n            assert m,(path,pos)\n            reset_bytes.append([path,pos+m.start(),pos+m.end()])\n    nodes.append({'path':path,'namespaces':pending[:]});pending.clear();stack.append([path,0])\ndef end(tag):stack.pop()\np.StartNamespaceDeclHandler=ns;p.StartElementHandler=start;p.EndElementHandler=end;p.Parse(raw,True)\ndb=next((P/'project/.serapeum').glob('serapeum*.sqlite3'));c=sqlite3.connect(db);obs=[]\nfor r, in c.execute(\"select raw_json from native_reader_records where file_version_id=? and record_type='structured_literal_source_chunk' order by ordinal\",(oracle['source_sha256'],)):\n    obs.extend({'path':x['path'],'namespaces':x['namespaces']} for x in json.loads(r)['items'])\nassert obs==nodes\nassert len(reset_bytes)==441 and len(re.findall(rb'\\bxmlns\\s*=\\s*(?:\"\"|\\'\\')',raw))==441\nprint('Source namespace declarations exact',sum(len(x['namespaces']) for x in nodes),'independently proven empty reset spans',len(reset_bytes))\n",
+            "namespace_adjudication_sha256": "556d2e129aa2594988933803178997b64a9f50e1f717f2b3bb358390a64c4439",
+            "csv_control_diagnostic_sha256": "5c858d5b98e9bbe09c98451b89d8efb92ff5dc7e4495918460a670fb9df2e95d"
           }
         }
       }
