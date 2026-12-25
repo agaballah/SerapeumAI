@@ -17,9 +17,19 @@ MAX_MEMBERS=20_000
 MAX_XML_DEPTH=128
 MAX_XML_NODES=2_000_000
 MAX_DOCUMENT_XML_BYTES=64*1024*1024
+MAX_XER_BYTES=128*1024*1024
+MAX_DXF_BYTES=256*1024*1024
 
 class DocumentHold(ValueError):
     pass
+
+def check_source_size(path,max_bytes,kind):
+    from src.infra.persistence.windows_paths import io_path
+    size=os.path.getsize(io_path(path))
+    if size>max_bytes:
+        raise DocumentHold(kind+" source exceeds local input byte budget; original retained")
+    return size
+
 
 def _check_xml(stream, limit, external=None):
     parser=expat.ParserCreate()

@@ -140,13 +140,14 @@ def build_review_metadata(db, file_version_id, page_no):
 def render_review_image(archive,page_no):
     """Detached CPU render of the same PDFium page within a bounded canvas."""
     import pypdfium2
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
+    check_source_size(archive)
     with pypdfium2.PdfDocument(archive) as doc:
+        if type(page_no) is not int or not 1<=page_no<=check_page_count(len(doc)):raise Hold("INVALID_PREVIEW_FRAME")
         page=doc[page_no-1]
         try:
             w,h=page.get_size()
-            if not w>0 or not h>0:
-                raise Hold("INVALID_PREVIEW_FRAME")
-            bitmap=page.render(scale=min(1620/w,1380/h,4))
+            bitmap=page.render(scale=checked_preview_scale(w,h,1620,1380,4))
             try:
                 return bitmap.to_pil().convert("RGB").copy()
             finally:

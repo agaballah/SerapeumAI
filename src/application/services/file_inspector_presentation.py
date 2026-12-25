@@ -532,12 +532,14 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1, wit
         raise ValueError("Unsupported archived PDF preview backend")
     import fitz
     from PIL import Image
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
+    check_source_size(archive)
     with fitz.open(str(archive),filetype="pdf") as doc:
-        count=len(doc)
+        count=check_page_count(len(doc))
         if page_no > count:
             raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable; exact archived PDF has {count} pages.")
         page=doc[page_no-1]
-        scale=min(540/page.rect.width,460/page.rect.height,2.0)*zoom
+        scale=checked_preview_scale(page.rect.width,page.rect.height,540*zoom,460*zoom,2.0*zoom)
         pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
         image=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
         if with_frame:

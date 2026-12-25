@@ -134,7 +134,8 @@ def review(page,projected,lang,allow_notched=True,render_allowed=True):
         # No source scale is inferred. Pixel mapping uses exact render DPI.
         dpi=min(300,int(72*math.sqrt(MAX_RENDER_PIXELS/(w*h))))
         if dpi<225:return {**base,"status":"HOLD","reason":"OUTLINED_RENDER_BUDGET"}
-        pix=page.get_pixmap(dpi=dpi)
+        from src.engine.extractors.pdf_resource_limits import guarded_pixmap
+        pix=guarded_pixmap(page,dpi=dpi)
         import io
         im=Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB");scale=dpi/72
         paths=[]

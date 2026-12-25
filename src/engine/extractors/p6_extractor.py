@@ -34,8 +34,11 @@ class P6Extractor(BaseExtractor):
         diagnostics = []
         
         try:
+            from src.engine.extractors.document_preflight import check_source_size,MAX_XER_BYTES
+            check_source_size(file_path,MAX_XER_BYTES,"XER")
             with open(file_path, 'r', encoding='latin-1') as f: # XER often latin-1 or cp1252
-                content = f.read()
+                content = f.read(MAX_XER_BYTES+1)
+                if len(content)>MAX_XER_BYTES:raise ValueError("XER source exceeds local reader budget")
                 
             raw_rows = []
             tables = self._parse_xer(content, raw_rows=raw_rows)

@@ -26,6 +26,7 @@ class FakeFactAPI:
 def _make_orchestrator_with_extracted_support():
     orchestrator = object.__new__(AgentOrchestrator)
     orchestrator.db = FakeDB()
+    orchestrator.global_db = None
     orchestrator.coverage_gate = FakeCoverageGate()
     orchestrator.fact_api = FakeFactAPI()
     orchestrator.llm = None
@@ -36,6 +37,9 @@ def _make_orchestrator_with_extracted_support():
             {
                 "source_path": "C:/proj/Scope.pdf",
                 "page_index": 4,
+                "file_version_id": "a"*64,
+                "source_type": "pdf",
+                "location": "page 5",
                 "text": (
                     "The project scope includes generator room ventilation "
                     "and underground diesel fuel tank works."
@@ -74,7 +78,8 @@ def test_chat_answers_from_extracted_evidence_when_certified_facts_are_missing()
     assert result["compliance_status"] == "ANSWERED_WITH_PROJECT_GROUNDED_SUPPORT"
     assert result["source_lanes"]["trusted_facts"] == 0
     assert result["source_lanes"]["extracted_evidence"] == 1
-    assert result["answer"].startswith("Support-only answer")
+    assert result["answer"].startswith("Preliminary scope from selected project evidence")
+    assert "Support-only answer" in result["answer"]
     assert "not certified trusted facts" in result["answer"]
     assert "generator room ventilation" in result["answer"]
     assert result["answer_presentation"]["details_button_label"] == "Show Evidence"

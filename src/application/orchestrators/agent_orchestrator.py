@@ -550,7 +550,13 @@ class AgentOrchestrator:
                 task_type="universal",
                 temperature=0.2,
             ) or {}
-            return self._trim_text((resp.get("choices") or [{}])[0].get("message", {}).get("content", ""), 900)
+            message=(resp.get("choices") or [{}])[0].get("message",{})
+            # This is a text-only synthesis lane. A model reacting to source
+            # content must not introduce tool calls or action claims here.
+            if message.get("tool_calls") or message.get("function_call"):
+                logger.warning("Unexpected model action request suppressed in source synthesis")
+                return ""
+            return self._trim_text(message.get("content",""),900)
         except Exception as exc:
             logger.debug("[AgentOrchestrator] Query-time synthesis failed: %s", exc)
             return ""

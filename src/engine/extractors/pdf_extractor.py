@@ -16,6 +16,9 @@ from src.engine.extractors import local_ocr, independent_ocr
 from PIL import Image
 
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
+from src.engine.extractors.pdf_resource_limits import (
+    check_source_size,check_page_count,rect_dimensions,guarded_pixmap,MAX_TEXT_CHARS,
+)
 from src.engine.extractors.pdf_vector_evidence import MAX_DOCUMENT_ITEMS, capture_page_vectors
 from src.engine.extractors.pdf_viewport_evidence import read_viewport_declarations
 from src.engine.extractors.pdf_written_anchor import capture_written_anchors
@@ -65,7 +68,7 @@ def _vector_text_review(page,lang,source_sha,page_no,backend):
             "baseline_unchanged":True,"passes":[]}
     receipt=None
     try:
-        pix=page.get_pixmap(dpi=150)
+        pix=guarded_pixmap(page,dpi=150)
         with Image.open(io.BytesIO(pix.tobytes("png"))) as im:rgb=im.convert("RGB")
         if not 0<rgb.width*rgb.height<=40_000_000:
             raise ValueError("Drawing review canvas budget exceeded")
@@ -146,7 +149,7 @@ def _sparse_pdf_review(page,lang,base_size):
     result={"strategy":"PDF_NATIVE_DENSITY_SPARSE","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY",
             "angle_degrees":0,"psm":11,"languages":review_lang,"words":[]}
     try:
-        pix=page.get_pixmap(dpi=dpi)
+        pix=guarded_pixmap(page,dpi=dpi,max_pixels=12_100_000)
         with Image.open(io.BytesIO(pix.tobytes("png"))) as image:
             rgb=image.convert("RGB")
         if rgb.width*rgb.height>12_100_000:raise ValueError("Sparse scan render budget exceeded")
@@ -229,7 +232,10 @@ class UniversalPdfExtractor(BaseExtractor):
 
         try:
             update_stage("INITIALIZING", "Sniffing PDF metadata and routing tools")
+            check_source_size(file_path)
             reader = PdfReader(file_path)
+            if reader.is_encrypted:raise ValueError("Encrypted PDF requires explicit unlocked source; original retained")
+            check_page_count(len(reader.pages))
             doc = self._open_page_backend(file_path)
             
             full_text = ""
@@ -293,6 +299,7 @@ class UniversalPdfExtractor(BaseExtractor):
             for i in range(len(reader.pages)):
                 p_pypdf = reader.pages[i]
                 p_fitz = doc[i]
+                rect_dimensions(p_fitz.rect)
                 
                 # 1. Sniff composition
                 if self._page_backend == "pdfium":
@@ -456,6 +463,8 @@ class UniversalPdfExtractor(BaseExtractor):
                 if font_mapping:
                     font_mapping_holds.append({"page":i+1,"numeric_conflict_count":font_mapping.get("numeric_conflict_count"),"reason":font_mapping.get("reason","Embedded font and declared PDF Unicode disagree on numeric glyphs")})
                     page_quality[i] = "NATIVE_FONT_MAPPING_UNVERIFIED"
+                if len(full_text)+len(text)+1>MAX_TEXT_CHARS:
+                    raise ValueError("PDF native/OCR text exceeds local document budget; original retained")
                 full_text += text + "\n"
                 page_texts[i] = text
                 
@@ -754,7 +763,7 @@ class UniversalPdfExtractor(BaseExtractor):
     def _extract_ocr(self, fitz_page, lang=None, with_regions=False):
         """Handler: Tesseract OCR for scanned pages."""
         # Render fitz page to Pixmap then PIL
-        pix = fitz_page.get_pixmap(dpi=150)
+        pix = guarded_pixmap(fitz_page,dpi=150)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
         lang=lang or local_ocr.requested_languages()
         if with_regions:
@@ -811,7 +820,7 @@ class UniversalPdfExtractor(BaseExtractor):
         """Handler: VLM OCR for highly complex pages (mixed layouts)."""
         from src.infra.adapters.llm_service import LLMService
         
-        pix = fitz_page.get_pixmap(dpi=150)
+        pix = guarded_pixmap(fitz_page,dpi=150)
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
             pix.save(tmp.name)
             tmp_path = tmp.name

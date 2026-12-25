@@ -118,8 +118,10 @@ class ExtractJob(Job):
         
         # 1. Get File Path
         row = db.execute(
-            "SELECT source_path, file_ext, sha256, archive_relpath FROM file_versions WHERE file_version_id = ?",
-            (self.file_version_id,)
+            """SELECT fv.source_path,fv.file_ext,fv.sha256,fv.archive_relpath
+               FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
+               WHERE fv.file_version_id=? AND fr.project_id=?""",
+            (self.file_version_id,self.project_id)
         ).fetchone()
         
         if not row:
@@ -158,11 +160,10 @@ class ExtractJob(Job):
             # 4. Get doc_id for context (needed for block extraction)
             doc_id_row = db.execute(
                 """SELECT d.doc_id FROM documents d
-                   JOIN file_versions fv ON d.file_name = fv.source_path 
-                      OR d.abs_path = fv.source_path
-                   WHERE fv.file_version_id = ?
+                   JOIN file_versions fv ON d.abs_path=fv.source_path
+                   WHERE fv.file_version_id=? AND d.project_id=?
                    LIMIT 1""",
-                (self.file_version_id,)
+                (self.file_version_id,self.project_id)
             ).fetchone()
             doc_id = doc_id_row["doc_id"] if doc_id_row else f"doc_{self.file_version_id}"
             

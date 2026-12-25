@@ -147,7 +147,7 @@ def _boq_selection(db,project_id,q):
     item=m[1] if m else None
     wb,archive=picked["xlsx"]
     with archive.open("rb") as f:
-        book=load_workbook(f,read_only=True,data_only=False)
+        book=load_workbook(f,read_only=True,data_only=False,keep_links=False)
         try:
             sm=re.search(r'\bsheet\s+"([^"\r\n]+)"',q,re.I)
             if re.search(r"\bsheet\b",q,re.I) and not sm:raise ValueError("Specify the exact worksheet name in quotes.")

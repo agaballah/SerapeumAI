@@ -45,6 +45,10 @@ def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partia
         raise ValueError("Source changed before current intake: "+name)
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>100*1024*1024:raise ValueError("Source exceeds bounded comparison size.")
+    if ext=="xlsx" and not allow_partial_workbook_review:
+        from src.engine.extractors.document_preflight import validate_office_package
+        if validate_office_package(archive)["linked_content"]:
+            raise ValueError("Workbook depends on external content; review held.")
     return row,archive
 
 def _identity(row,field,location,quote):
@@ -60,7 +64,7 @@ def _positive(value):
 def _boq(archive,sheet,item):
     from openpyxl import load_workbook
     with archive.open("rb") as source:
-        book=load_workbook(source,read_only=True,data_only=False)
+        book=load_workbook(source,read_only=True,data_only=False,keep_links=False)
         try:
             if sheet not in book.sheetnames:raise ValueError("Named BOQ worksheet missing")
             ws=book[sheet]
@@ -136,7 +140,7 @@ def _export_rows(db,run_id,headers,rows,inputs):
                 if isinstance(cell.value,str):cell.data_type="s"
     try:
         with output.open("xb") as f:wb.save(f)
-        checked=load_workbook(output,read_only=True,data_only=False)
+        checked=load_workbook(output,read_only=True,data_only=False,keep_links=False)
         try:
             if list(checked["BOQ review"].values)!=[tuple(headers),*(tuple(values) for values in rows)] or len(list(checked["Source evidence"].values))!=len(inputs)+1:
                 raise ValueError("Independent workbook read-back failed.")
@@ -279,7 +283,7 @@ def _batch_plan(db,project_id,query):
     import ezdxf
     from collections import Counter
     with ba.open("rb") as f:
-        wb=load_workbook(f,read_only=True,data_only=False)
+        wb=load_workbook(f,read_only=True,data_only=False,keep_links=False)
         try:
             if sheet not in wb.sheetnames:raise ValueError("Named worksheet missing.")
             ws=wb[sheet]
@@ -398,7 +402,7 @@ def validate_saved_boq_batch(db,project_id,query,work):
     product=root/work["result"]["workbook"]["relative_path"]
     if not product.resolve().is_relative_to(root) or not product.is_file():raise ValueError("Saved worksheet workbook missing.")
     with product.open("rb") as f:
-        book=load_workbook(f,read_only=True,data_only=False)
+        book=load_workbook(f,read_only=True,data_only=False,keep_links=False)
         try:
             if list(book["BOQ review"].values)!=[tuple(BATCH_HEADERS),*(tuple(v) for v in _batch_rows(rows))]:
                 raise ValueError("Saved worksheet output differs from the recalculated row evidence.")

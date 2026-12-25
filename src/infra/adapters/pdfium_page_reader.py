@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,check_render,checked_preview_scale
 
 
 @dataclass(frozen=True)
@@ -55,8 +56,7 @@ class PdfiumPage:
         if not 1 <= dpi <= 300:
             raise ValueError("PDF candidate render DPI outside 1–300")
         width, height = self._page.get_size()
-        if not width > 0 or not height > 0 or width * height * (dpi / 72.0) ** 2 > 40_000_000:
-            raise ValueError("PDF candidate render exceeds the bounded canvas")
+        check_render(width,height,dpi/72)
         bitmap = self._page.render(scale=dpi / 72.0)
         try:
             return PdfiumRaster(bitmap.to_pil().convert("RGB").copy())
@@ -72,7 +72,11 @@ class PdfiumDocument:
         import pypdfium2
         import pypdfium2.raw
 
+        check_source_size(path)
         self._doc = pypdfium2.PdfDocument(path)
+        try:check_page_count(len(self._doc))
+        except Exception:
+            self._doc.close();raise
         self._raw = pypdfium2.raw
 
     def __getitem__(self, index):
@@ -90,8 +94,9 @@ def iter_native_text_pages(path):
     """Yield text by physical page from the given caller-verified original."""
     import pypdfium2
 
+    check_source_size(path)
     with pypdfium2.PdfDocument(path) as doc:
-        for index in range(len(doc)):
+        for index in range(check_page_count(len(doc))):
             page = doc[index]
             try:
                 text_page = page.get_textpage()
@@ -111,16 +116,15 @@ def render_reference_preview(path, page_no, *, max_width=540, max_height=460):
         raise ValueError("Invalid preview page")
     if not 1 <= max_width <= 1024 or not 1 <= max_height <= 1024:
         raise ValueError("Invalid preview bounds")
+    check_source_size(path)
     with pypdfium2.PdfDocument(path) as doc:
-        count = len(doc)
+        count = check_page_count(len(doc))
         if page_no > count:
             raise IndexError(f"Page {page_no} unavailable; exact archived PDF has {count} pages")
         page = doc[page_no - 1]
         try:
             width, height = page.get_size()
-            if not (width > 0 and height > 0):
-                raise ValueError("Invalid archived PDF page dimensions")
-            bitmap = page.render(scale=min(max_width / width, max_height / height, 2.0))
+            bitmap = page.render(scale=checked_preview_scale(width,height,max_width,max_height,2.0))
             try:
                 return bitmap.to_pil().convert("RGB").copy(), count
             finally:
@@ -138,8 +142,9 @@ def candidate_native_text_regions(path, *, max_pages: int, max_regions: int = 10
         raise ValueError("Invalid PDF text region bounds")
     records = []
     total = 0
+    check_source_size(path)
     with pypdfium2.PdfDocument(path) as doc:
-        for index in range(min(len(doc), max_pages)):
+        for index in range(min(check_page_count(len(doc)), max_pages)):
             page = doc[index]
             try:
                 text_page = page.get_textpage()

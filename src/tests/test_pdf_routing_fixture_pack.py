@@ -24,6 +24,7 @@ class FakePypdfPage:
 class FakeReader:
     def __init__(self, pages):
         self.pages = pages
+        self.is_encrypted=False
         self.metadata = {
             "/Title": "Routing Fixture PDF",
             "/Producer": "Routing Test Producer",
@@ -33,7 +34,7 @@ class FakeReader:
 class FakeFitzDoc:
     def __init__(self, page_count):
         self.pages = [
-            SimpleNamespace(page_index=i, get_image_info=lambda: [], get_drawings=lambda: [])
+            SimpleNamespace(page_index=i, rect=(0,0,612,792), get_image_info=lambda: [], get_drawings=lambda: [])
             for i in range(page_count)
         ]
         self.metadata = {
@@ -92,10 +93,11 @@ def _page_metadata(page_record):
     return json.loads(page_record["data"]["metadata"])
 
 
-def test_pdf_routing_covers_empty_vector_scanned_and_combined_pages(monkeypatch):
+def test_pdf_routing_covers_empty_vector_scanned_and_combined_pages(monkeypatch,tmp_path):
     fixture = _install_fake_pdf(monkeypatch)
 
-    result = UniversalPdfExtractor().extract("routing-fixture.pdf")
+    p=tmp_path/"routing-fixture.pdf";p.write_bytes(b"%PDF-1.7\n")
+    result = UniversalPdfExtractor().extract(str(p))
 
     assert result.success is True
     pages = _page_records(result)
@@ -129,20 +131,22 @@ def test_pdf_routing_covers_empty_vector_scanned_and_combined_pages(monkeypatch)
     assert "--OCR--" in per_page[4]["text"]
 
 
-def test_pdf_routing_ocr_boundaries_and_vlm_non_use_are_locked(monkeypatch):
+def test_pdf_routing_ocr_boundaries_and_vlm_non_use_are_locked(monkeypatch,tmp_path):
     fixture = _install_fake_pdf(monkeypatch)
 
-    result = UniversalPdfExtractor().extract("routing-fixture.pdf")
+    p=tmp_path/"routing-fixture.pdf";p.write_bytes(b"%PDF-1.7\n")
+    result = UniversalPdfExtractor().extract(str(p))
 
     assert result.success is True
     # OCR should run only for scanned and combined pages: zero-based page indexes 2 and 3.
     assert fixture["ocr_calls"] == [2, 3]
 
 
-def test_pdf_routing_page_metadata_and_document_counts_agree(monkeypatch):
+def test_pdf_routing_page_metadata_and_document_counts_agree(monkeypatch,tmp_path):
     _install_fake_pdf(monkeypatch)
 
-    result = UniversalPdfExtractor().extract("routing-fixture.pdf")
+    p=tmp_path/"routing-fixture.pdf";p.write_bytes(b"%PDF-1.7\n")
+    result = UniversalPdfExtractor().extract(str(p))
 
     assert result.success is True
     pages = _page_records(result)
@@ -164,10 +168,11 @@ def test_pdf_routing_page_metadata_and_document_counts_agree(monkeypatch):
         assert metadata["is_visual"] is (metadata["composition"] in ("scanned", "combined"))
 
 
-def test_pdf_routing_preserves_pdf_metadata_contract(monkeypatch):
+def test_pdf_routing_preserves_pdf_metadata_contract(monkeypatch,tmp_path):
     _install_fake_pdf(monkeypatch)
 
-    result = UniversalPdfExtractor().extract("routing-fixture.pdf")
+    p=tmp_path/"routing-fixture.pdf";p.write_bytes(b"%PDF-1.7\n")
+    result = UniversalPdfExtractor().extract(str(p))
 
     assert result.success is True
     assert result.metadata["pdf_title"] == "Routing Fixture PDF"

@@ -94,8 +94,11 @@ def render_native_quote_crop(db,vid,page,quote,expected):
         raise ValueError("Exact unique native quotation region is unavailable or changed.")
     row=resolve_inspector_version(db,file_version_id=vid)
     path=verified_inspector_archive(db,row)
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,check_render
+    check_source_size(path)
     doc=pdfium.PdfDocument(str(path))
     try:
+        if type(page) is not int or not 1<=page<=check_page_count(len(doc)):raise ValueError("Invalid physical source page.")
         pg=doc[page-1]
         try:
             w,h=pg.get_width(),pg.get_height()
@@ -111,6 +114,7 @@ def render_native_quote_crop(db,vid,page,quote,expected):
             if right<=left or bottom<=top:raise ValueError("Empty source excerpt.")
             scale=min(2.0,1600/(right-left),1000/(bottom-top))
             if scale<.35:raise ValueError("Source excerpt too wide; open exact archived page.")
+            check_render(right-left,bottom-top,scale)
             bm=pg.render(scale=scale,crop=(left,h-bottom,w-right,top),may_draw_forms=False)
             try:image=bm.to_pil().convert("RGB").copy()
             finally:bm.close()

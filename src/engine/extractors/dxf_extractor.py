@@ -107,6 +107,8 @@ class DXFExtractor(BaseExtractor):
             return result
 
         try:
+            from src.engine.extractors.document_preflight import check_source_size,MAX_DXF_BYTES
+            check_source_size(abs_path,MAX_DXF_BYTES,"DXF")
             doc = ezdxf.readfile(abs_path)
         except Exception as exc:
             result.success = False
@@ -180,7 +182,8 @@ class DXFExtractor(BaseExtractor):
         orphan_records = []
         try:
             with open(abs_path, "r", encoding="utf-8", errors="replace") as f:
-                dxf_content = f.read()
+                dxf_content = f.read(MAX_DXF_BYTES+1)
+                if len(dxf_content)>MAX_DXF_BYTES:raise ValueError("DXF text exceeds local input budget")
             orphan_records = self._parse_entities_section(
                 dxf_content, abs_path, extracted_handles
             )
@@ -189,9 +192,11 @@ class DXFExtractor(BaseExtractor):
         except Exception as exc:
             logger.warning("[DXFExtractor] Orphan entity parsing failed: %s", exc)
 
-        # ── XREF inventory ───────────────────────────────────────────────
-        for xref_rec in self._extract_xrefs(doc, abs_path):
-            result.records.append(xref_rec)
+        # XREF declarations already exist in native block records. Never
+        # probe document-authored paths, and do not create phantom modelspace
+        # objects for declarations. Independently scanned sources can be
+        # reconciled later with explicit engineer review.
+        xrefs=[r["data"] for r in result.records if r["type"]=="dxf_block" and r["data"].get("is_xref")]
 
         # ── Status ───────────────────────────────────────────────────────
         layout_count = len(list(doc.layouts))
@@ -216,6 +221,9 @@ class DXFExtractor(BaseExtractor):
         # A run can finish successfully while leaving source entities unread.
         # Disposition is PARTIAL, not an engineering accuracy percentage.
         holds=[]
+        if xrefs:
+            holds.append("Authored XREF paths retained; referenced files not followed or verified")
+        result.metadata["xref_declaration_count"]=len(xrefs)
         if cap_reached:
             holds.append("Layout entity cap reached")
         if unsupported:
@@ -861,6 +869,7 @@ class DXFExtractor(BaseExtractor):
                   "xref_path":str(block.xref_path) if block.hasattr("xref_path") else "",
                   "entity_count":len(blk_layout),"insert_references":sum(e.dxftype()=="INSERT" for e in blk_layout),
                   "is_xref":bool(int(block.flags)&12),"definition_entities":[],"engineering_authority":"REVIEW_ONLY"}
+            if data["is_xref"]:data["xref_resolution_status"]="AUTHORED_REFERENCE_NOT_FOLLOWED"
             for ent in blk_layout:
                 if total >= self.ENTITY_CAP or len(data["definition_entities"])>=5000:
                     data["error"]="Block entity capture budget exceeded";break
@@ -918,7 +927,7 @@ class DXFExtractor(BaseExtractor):
             from src.document_processing.xref_detector import XREFDetector
             project_root = os.path.dirname(abs_path)
             detector = XREFDetector(project_root)
-            xrefs = detector.scan(abs_path)
+            xrefs = detector.scan(abs_path,doc=doc)
             for xr in xrefs:
                 records.append({
                     "type": "dxf_xref",
@@ -927,6 +936,8 @@ class DXFExtractor(BaseExtractor):
                         "ref_rel_path": xr.ref_rel_path,
                         "ref_abs_path": xr.ref_abs_path,
                         "extension": xr.extension,
+                        "reference_status":xr.status,
+                        "layout":"reference",
                     },
                 })
         except Exception as exc:

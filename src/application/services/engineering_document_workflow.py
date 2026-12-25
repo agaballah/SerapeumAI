@@ -62,7 +62,10 @@ def _pdf_native_pages(archive, backend):
         yield from iter_native_text_pages(archive)
     elif backend == "pymupdf":
         import fitz
+        from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+        check_source_size(archive)
         with fitz.open(str(archive)) as doc:
+            check_page_count(len(doc))
             for page in doc:
                 yield page.get_text("text")
     else:

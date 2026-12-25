@@ -11,8 +11,10 @@ def selected_pages(value):
 
 def native_page_text(archive,page):
     import pypdfium2
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+    check_source_size(archive)
     with pypdfium2.PdfDocument(str(archive)) as doc:
-        if not 1<=page<=len(doc):raise ValueError("Selected physical page unavailable.")
+        if not 1<=page<=check_page_count(len(doc)):raise ValueError("Selected physical page unavailable.")
         pg=doc[page-1]
         try:
             tp=pg.get_textpage()

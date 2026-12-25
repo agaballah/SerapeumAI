@@ -67,6 +67,13 @@ class IngestFileJob(Job):
         db = context.get("global_db") if self.is_global else context["db"]
         manager = context["manager"]
         
+        from pathlib import Path
+        from src.application.jobs.manager import JobManager
+        if isinstance(manager,JobManager) and not self.is_global and Path(db.root_dir).name==".serapeum":
+            if manager.project_id!=self.project_id or db.project_id!=self.project_id:
+                raise ValueError("Input is outside the mounted project")
+            from src.application.services.project_intake import authorized_source
+            authorized_source(Path(db.root_dir).parent,self.file_path)
         if self.authorized_root is not None:
             from src.application.services.project_intake import authorized_source
             authorized_source(self.authorized_root, self.file_path)

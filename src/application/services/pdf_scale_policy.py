@@ -23,6 +23,8 @@ def require_scale_policy(db, version, archive, selected_page, *, backend):
     Earlier unknown raster pages are recorded but never mask a subsequently
     verified prohibition. Text extraction comes from the exact archived PDF.
     """
+    from src.engine.extractors.pdf_resource_limits import check_source_size
+    check_source_size(archive)
     reader=PdfReader(archive)
     if not 1<=selected_page<=len(reader.pages)<=1000:
         raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
