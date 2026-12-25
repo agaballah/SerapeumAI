@@ -64,6 +64,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         if work.get("reference_roles") and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
             raise ValueError("Review method changed; run the review again before export.")
     elif journey=="U02":
+        if envelope.get("intent")=="PDF_NATIVE_SCHEDULE_TAG_REVIEW":
+            from src.application.services.drawing_schedule_review import validate_saved_review
+            return validate_saved_review(db,project_id,work)
         if envelope.get("intent")=="BID_ADDENDUM_IMPACT":
             from src.application.services.bid_addendum_review import validate_saved_bid_review
             return validate_saved_bid_review(db,project_id,query,work)
@@ -188,6 +191,8 @@ def explicit_draft_approval_hold(work):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
     if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
+    if intent=="PDF_NATIVE_SCHEDULE_TAG_REVIEW":
+        return "Selected schedule ID and tag agreement does not establish complete scope or physical element count; approval held."
     if intent=="PDF_NATIVE_VIEW_DIMENSION_CHAIN":
         return "Candidate written dimension arithmetic is not an approved engineering determination or physical quantity."
     if intent=="RASTER_DIMENSION_CHAIN":

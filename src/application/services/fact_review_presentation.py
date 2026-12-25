@@ -241,6 +241,15 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         evidence_excerpt="Selected visible text: "+str(value_summary)+"\nUnverified OCR: "+str(payload.get("ocr_reading",""))
         certification_checklist="Check the exact original source; no automatic certification or quantity."
         status_meta={**status_meta,"explanation":"Visual observation only.","actions":"Review original source; certification unavailable."}
+    if row.get("fact_type")=="project.observation.drawing_schedule_reconciliation":
+        payload=_safe_json(row.get("value_json")) or {}
+        title="Drawing schedule and plan tag reconciliation"
+        value_summary=f"{len(payload.get('rows',[]))} selected schedule rows"
+        meaning="Selected native cells and label enclosures. No physical count or element identity certified."
+        review_question="Check the schedule and selected view on the original, including other enclosed labels."
+        evidence_excerpt="\n".join(str(q.get("id",""))+" | "+str(q.get("status","")) for q in payload.get("rows",[]))
+        certification_checklist="Review each source row and tag; no automatic certification."
+        status_meta={**status_meta,"explanation":"Schedule reconciliation review only.","actions":"Open original; certification unavailable."}
     if row.get("fact_type")=="project.observation.drawing_view_register":
         payload=_safe_json(row.get("value_json")) or {}
         title="Selected drawing view register"

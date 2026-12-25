@@ -75,6 +75,8 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             if self.source_view_review:
                 self.view_check_button=ctk.CTkButton(toolbar,text="Check candidate chains",width=150,command=self._check_view_chains,state="disabled")
                 self.view_check_button.pack(side="left",padx=4)
+                self.schedule_button=ctk.CTkButton(toolbar,text="Check schedule",width=120,command=self._start_schedule,state="disabled")
+                self.schedule_button.pack(side="left",padx=4)
             elif not self.source_visual:
                 self.source_note_pair=ctk.CTkButton(toolbar,text="Compare CAD note",width=126,command=self._compare_cad_note,state="disabled")
                 self.source_note_pair.pack(side="left",padx=4)
@@ -165,6 +167,8 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.source_region_save.configure(state="disabled")
             if self.source_view_review:
                 self.view_check_button.configure(state="disabled")
+                self.schedule_button.configure(state="disabled")
+                self.schedule_selection=None
                 self.view_register_text.delete("1.0","end")
             elif not self.source_visual:
                 self.source_note_pair.configure(state="disabled")
@@ -383,7 +387,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         x,y=self.corner;crop=self.source_region_frame["crop_pdf_space"]
         bounds=(min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1]))
         if getattr(self,"source_view_review",False):
-            self._review_complete_view(bounds)
+            if self.schedule_selection is not None:
+                self._pick_schedule_bounds(bounds)
+            else:self._review_complete_view(bounds)
             return
         def native(p):return (p[0]+crop[0],crop[3]-p[1])
         a,b=native(bounds[:2]),native(bounds[2:])
@@ -433,7 +439,48 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.view_register_text.insert("1.0","\n".join(lines))
         self.source_region_save.configure(state="normal")
         self.view_check_button.configure(state="normal" if possible and self.view_controller else "disabled")
+        self.schedule_button.configure(state="normal" if self.view_controller else "disabled")
         self._prompt("Selected view ready. Check candidate chains for written arithmetic, or save the review. No scope or physical quantity approved.")
+
+    def _start_schedule(self):
+        if not self.source_region_receipt:return
+        self.schedule_selection={**self.source_region_receipt["selection"]}
+        self.source_region_save.configure(state="disabled")
+        self.view_check_button.configure(state="disabled")
+        self.schedule_button.configure(state="disabled")
+        self.corner=None;self.done=False
+        self._prompt("Select two corners of the schedule header, excluding body rows.")
+
+    def _pick_schedule_bounds(self,bounds):
+        selection=self.schedule_selection
+        self.corner=None
+        if "header_bbox" not in selection:
+            selection["header_bbox"]=list(bounds);self._rectangle(bounds,"#b366ab")
+            self._prompt("Select two corners on the outer lines of all schedule DATA rows, excluding headers and notes. Zoom in for precise selection.")
+            return
+        selection["table_body_bbox"]=list(bounds)
+        self._rectangle(bounds,"#b366ab")
+        dialog=ctk.CTkInputDialog(text="Enter the identity column number, starting at 1 from the left.",title="Schedule identity column")
+        value=dialog.get_input()
+        if not value or not value.isdecimal():
+            self._prompt("Identity column required. Start over to retry.");self.done=True;return
+        selection["id_column"]=int(value)-1;self.done=True
+        controller=self.view_controller
+        if not controller or getattr(controller,"db",None) is not self.database or controller.active_project_id!=self.source["registry_project_id"]:
+            self._prompt("Active project changed. Reopen drawing.");return
+        try:
+            from src.application.tools.drawing_inspection_tool import inspect_selected_schedule
+            from src.application.services.drawing_schedule_review import KIND
+            from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+            from src.engine.extractors.pdfium_vector_evidence import canonical
+            import hashlib
+            receipt=inspect_selected_schedule(self.database,selection)["findings"][0]
+            response=run_mounted_chat_query(controller,"Reconcile the selected drawing schedule and plan tags.",drawing_inputs={"kind":KIND,"selection":selection,"displayed_register_sha256":hashlib.sha256(canonical(receipt).encode()).hexdigest()})
+            self.view_register_text.delete("1.0","end")
+            self.view_register_text.insert("1.0","\n".join(q["id"]+" | "+q["status"]+" | "+" | ".join(c["literal"] for c in q["cells"]) for q in receipt["rows"]))
+            self._prompt(response.get("answer","Schedule review held.")+(" Draft saved in Working." if response.get("artifact_receipt") else ""))
+        except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:
+            self._prompt("Schedule review held: "+str(exc)+" Start over to retry.")
 
     def _check_view_chains(self):
         controller=self.view_controller

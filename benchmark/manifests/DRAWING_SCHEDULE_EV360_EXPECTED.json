@@ -1,0 +1,134 @@
+{
+  "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+  "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+  "page": 7,
+  "sheet": "A1.1",
+  "witness": "Original full page rendered independently with Poppler; manual visible door schedule cells including blank and dash, and tag centers on full 2200 x 1466 sheet. No physical counts.",
+  "raster_size": [
+    2200,
+    1466
+  ],
+  "cell_rows": [
+    [
+      "100A",
+      "GARAGE",
+      "3' - 0\" x 7' - 0\" x 1 3/4\"",
+      "F",
+      "HM",
+      "PRIMED",
+      "F1",
+      "HM",
+      "PAINT",
+      "",
+      "NOTES 1 & 2"
+    ],
+    [
+      "100B",
+      "GARAGE",
+      "10' - 0\" x 12' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ],
+    [
+      "100C",
+      "GARAGE",
+      "10' - 0\" x 12' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ],
+    [
+      "100D",
+      "GARAGE",
+      "10' - 0\" x 9' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ],
+    [
+      "100E",
+      "GARAGE",
+      "10' - 0\" x 9' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ],
+    [
+      "100F",
+      "GARAGE",
+      "10' - 0\" x 9' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ],
+    [
+      "100G",
+      "GARAGE",
+      "10' - 0\" x 9' - 0\" x 2\"",
+      "OH",
+      "-",
+      "PFN",
+      "",
+      "-",
+      "-",
+      "-",
+      ""
+    ]
+  ],
+  "tag_centers_pixels": {
+    "100A": [
+      631,
+      1062
+    ],
+    "100B": [
+      747,
+      1240
+    ],
+    "100C": [
+      947,
+      1240
+    ],
+    "100D": [
+      1157,
+      1240
+    ],
+    "100E": [
+      1367,
+      1240
+    ],
+    "100F": [
+      1577,
+      1240
+    ],
+    "100G": [
+      1777,
+      1240
+    ]
+  }
+}

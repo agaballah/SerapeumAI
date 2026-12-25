@@ -192,7 +192,9 @@ class ReviewOfficeArtifacts:
         def leaves(key,value):
             if isinstance(value,dict):
                 for k,v in value.items():
-                    if (packet.get("result") or {}).get("comparison_scope")=="NATIVE_DRAWING_VIEW_CHAIN_REVIEW_V1" and k in ("row_register","view_source_notes","chain_checks","held_chains"):
+                    if (packet.get("result") or {}).get("comparison_scope")=="SELECTED_NATIVE_DRAWING_SCHEDULE_REVIEW_V1" and k in ("row_register","other_enclosed_labels"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Schedule register / Other labels and JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="NATIVE_DRAWING_VIEW_CHAIN_REVIEW_V1" and k in ("row_register","view_source_notes","chain_checks","held_chains"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated view Excel worksheets and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" and k in ("native_task_register","native_dependency_register","native_calendar_register"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Excel register and complete JSON dossier")
@@ -606,6 +608,36 @@ class ReviewOfficeArtifacts:
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);dimension_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(dimension_doc)).tables[0].rows]!=compact:
                 raise ValueError("Native written chain summary read-back mismatch.")
+        schedule_doc=None
+        if dimension.get("comparison_scope")=="SELECTED_NATIVE_DRAWING_SCHEDULE_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            data=[("ID","Review status",*tuple(h or f"Column {i}" for i,h in enumerate(dimension["column_headers"],1)),"Cell source spans","Tag source spans and enclosures")]
+            data.extend((q["id"],q["status"],*q["cells"],cls._text(q["source_cell_char_ranges"]),cls._text(q["tag_locations"])) for q in dimension["row_register"])
+            other=[("Other enclosed literal","Native char range","Original position")]+[(q["literal"],cls._text(q["source_char_range"]),cls._text(q["bbox_user_points"])) for q in dimension["other_enclosed_labels"]]
+            for heading,rows in (("Schedule register",data),("Other labels",other)):
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(rows,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value or "");cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=30 if i==1 else 42
+                for j in range(1,len(rows[0])+1):ws.column_dimensions[get_column_letter(j)].width=45 if j in (2,len(rows[0]),len(rows[0])-1) else 23
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions
+                # openpyxl roundtrips empty text cells as None.
+                expected[heading]=[tuple(v if v else "" for v in row) for row in rows]
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55)
+            small.add_heading("Drawing schedule and plan tag review",level=1)
+            small.add_paragraph(dimension["summary"])
+            small.add_paragraph("Review only. Source: "+Path(packet["sources"][0]["source_path"]).name+" | "+packet["sources"][0]["location"].split("|")[0])
+            tbl=small.add_table(rows=1,cols=3);tbl.style="Light Shading Accent 1"
+            compact=[("Schedule ID","Disposition","Exact plan literal occurrences")]+[(q["id"],q["status"],str(len(q["tag_locations"]))) for q in dimension["row_register"]]
+            for i,row in enumerate(compact):
+                cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
+                for c,v in zip(cells,row):c.text=v
+            for h in dimension["holds"]:small.add_paragraph(h)
+            small.add_paragraph("Inspect Schedule register, Other labels and full JSON dossier for original source locations. No physical quantity approved.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);schedule_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(schedule_doc)).tables[0].rows]!=compact:raise ValueError("Drawing schedule note read-back mismatch.")
         programme=packet.get("result") or {}
         programme_doc=None
         if programme.get("comparison_scope")=="cobie_space_exact_identity_review_v1":
@@ -803,6 +835,7 @@ class ReviewOfficeArtifacts:
         if scope_doc is not None:results["scope_review.docx"]=scope_doc
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
+        if schedule_doc is not None:results["drawing_schedule_note.docx"]=schedule_doc
         if programme_doc is not None:results["programme_source_review.docx"]=programme_doc
         if cobie_doc is not None:results["quantity_register_review.docx" if programme.get("comparison_scope")=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1" else "cobie_space_review.docx"]=cobie_doc
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):

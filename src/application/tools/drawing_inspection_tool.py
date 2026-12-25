@@ -15,7 +15,7 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.6"
+TOOL_VERSION = "1.7"
 
 INSPECTION_TYPES = (
     "scale_check",
@@ -28,6 +28,7 @@ INSPECTION_TYPES = (
     "sheet_caption_register",
     "sheet_visual_navigation",
     "selected_view_register",
+    "selected_schedule_reconciliation",
 )
 
 
@@ -216,3 +217,13 @@ def inspect_selected_view(db,selection):
             "provenance":[{"file_version_id":selection["file_version_id"],"page":selection["page"],"source_sha256":r["source_sha256"]}],
             "limitations":r["holds"],"supporting_only":True,"can_govern_truth":False,
             "tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+
+def inspect_selected_schedule(db,selection):
+    """Explicit engineer-selected native schedule and plan, using incumbent skill."""
+    from src.application.services.drawing_schedule_review import reconcile
+    r=reconcile(db,selection)
+    return {"inspection_type":"selected_schedule_reconciliation","status":"review_only","findings":[r],
+            "recommendations":["Review the native cells, matched labels and held occurrences on the original."],
+            "provenance":[{"file_version_id":selection["file_version_id"],"source_sha256":r["source_sha256"],"page":selection["page"]}],
+            "limitations":r["holds"],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}

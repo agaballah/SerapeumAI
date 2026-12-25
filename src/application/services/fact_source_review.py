@@ -139,6 +139,9 @@ def fact_source_review(db, fact_id):
     if fact["fact_type"]=="project.observation.pdf_visual_region":
         from src.application.services.pdf_visual_region_review import review_fact
         return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.drawing_schedule_reconciliation":
+        from src.application.services.drawing_schedule_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.drawing_view_register":
         from src.application.services.drawing_view_review import review_fact
         return review_fact(db,fact,result)

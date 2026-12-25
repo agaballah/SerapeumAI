@@ -89,6 +89,8 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.requirement_limit_review import intent as limit_intent
         selected_limit=drawing_inputs is None and limit_intent(query)
         from src.application.services.drawing_view_review import KIND as VIEW_CHAIN_KIND
+        from src.application.services.drawing_schedule_review import KIND as DRAWING_SCHEDULE_KIND
+        selected_schedule=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==DRAWING_SCHEDULE_KIND
         selected_view_chain=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==VIEW_CHAIN_KIND
         from src.application.services.raster_dimension_review import KIND as RASTER_CHAIN_KIND,dimension_chain_intent
         selected_raster_chain=(drawing_inputs is None and dimension_chain_intent(query)) or (isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==RASTER_CHAIN_KIND)
@@ -104,7 +106,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             allow_partial_workbook_review=drawing_inputs is None and (earthwork_intent(query) or cobie_space_intent(query)),
             allow_partial_ifc_space_review=drawing_inputs is None and cobie_space_intent(query),
             allow_partial_bid_review=drawing_inputs is None and addendum_intent(query),
-            allow_partial_positioned_pdf_review=selected_view_chain or (drawing_inputs is None and (printed_programme_intent(query) or selected_limit or selected_site)),
+            allow_partial_positioned_pdf_review=selected_schedule or selected_view_chain or (drawing_inputs is None and (printed_programme_intent(query) or selected_limit or selected_site)),
             allow_partial_native_revision=paired_revision,allow_partial_xer_logic=selected_xer_logic,allow_partial_raster_chain=selected_raster_chain
         )
         if reason:
@@ -117,11 +119,19 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             from src.application.services.engineering_quantity_workflow import intended_formula
             selected_vector_rectangle=(isinstance(drawing_inputs,dict) and set(drawing_inputs)=={"length","width"}
                 and intended_formula(query)=="rectangle_area" and all(isinstance(v,dict) and v.get("source_manifest_sha256") for v in drawing_inputs.values()))
-            if not ((bounded and scoped_paths) or selected_dimension or selected_view_chain or selected_vector_rectangle or dimension_chain_intent(query)):
+            if not ((bounded and scoped_paths) or selected_dimension or selected_view_chain or selected_schedule or selected_vector_rectangle or dimension_chain_intent(query)):
                 return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",
                         "citations":[],"support_facts":[],"mode":"refused","compliance_status":"PROJECT_REVIEW_ONLY"}
 
     if project_id and db is not None:
+        from src.application.services.drawing_schedule_review import KIND as DRAWING_SCHEDULE_KIND,run_review as run_schedule
+        if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==DRAWING_SCHEDULE_KIND:
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return run_schedule(db,getattr(controller,"global_db",None),project_id,query,drawing_inputs)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"citations":[],"supporting_only":True,"mode":"refused","engineering_work_run":exc.payload}
         from src.application.services.drawing_view_review import KIND as VIEW_CHAIN_KIND,run_review as run_view_chain
         if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==VIEW_CHAIN_KIND:
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
