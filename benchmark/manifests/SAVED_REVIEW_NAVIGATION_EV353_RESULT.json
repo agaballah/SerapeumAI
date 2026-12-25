@@ -1,0 +1,36 @@
+{
+  "scope": "Actual EV352 restored source and saved engineering records; recording widgets, no rendered GUI",
+  "sources": [
+    {
+      "path": "DH00133.pdf",
+      "version": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+      "page": 18,
+      "page_count": 75,
+      "preview_size": [
+        356,
+        460
+      ],
+      "preview_sha256": "94e1ead84d914448b6ccf3a37236cf14e064a3391ab075d2ab506763134112a8"
+    },
+    {
+      "path": "DH00133.pdf",
+      "version": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+      "page": 18,
+      "page_count": 75,
+      "preview_size": [
+        356,
+        460
+      ],
+      "preview_sha256": "94e1ead84d914448b6ccf3a37236cf14e064a3391ab075d2ab506763134112a8"
+    }
+  ],
+  "saved_runs": [
+    "cc795fd921934ad18b8e779857dfd0b3",
+    "b3c8163653e9418983a8155d85bba1fe"
+  ],
+  "same_project_id_switch": "A \u2192 empty B \u2192 A; old callbacks refused; exact archived page reopened",
+  "duplicate_window_prevented": true,
+  "draft_enabled_and_deliverables_held": true,
+  "artifacts_unchanged": true,
+  "background_popups": 0
+}

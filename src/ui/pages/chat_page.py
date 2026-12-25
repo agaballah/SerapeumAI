@@ -44,6 +44,7 @@ class ChatPage(BasePage):
         self._chat_session_token = 0
         self._engineering_cancel=None
         self._context_window=None
+        self._saved_reviews_window=None
         self._wrapped_message_labels=[]
         self.bind("<Configure>", self._resize_message_text, add="+")
 
@@ -615,8 +616,12 @@ class ChatPage(BasePage):
         if project_id!=run.get("project_id"):
             messagebox.showerror("Wrong project","Open the original project before reviewing this result.",parent=self)
             return
+        db=self.controller.db
+        token=self._chat_session_token
         note=simpledialog.askstring("Engineer review",f"{decision}: record the reason for this stage-only review. This is not design or construction certification.",parent=self)
         if not note or not note.strip():
+            return
+        if self.controller.db is not db or not self._is_current_chat_request(token,project_id):
             return
         try:
             journey=(run.get("request_envelope") or {}).get("journey")
@@ -694,12 +699,40 @@ class ChatPage(BasePage):
                 self.safe_ui_after(0,_error)
         threading.Thread(target=_run,daemon=True).start()
 
+    def _open_saved_review_source(self,source,*,page_no=None):
+        """Open the recorded archived version, never a newer live source."""
+        from src.application.services.file_inspector_presentation import (
+            resolve_inspector_version, verified_inspector_archive)
+        from src.ui.panels.file_detail_panel import FileDetailPanel
+        db=self.controller.db
+        try:
+            if not db or not source.get("source_path") or not source.get("file_version_id") or not source.get("source_sha256"):
+                raise ValueError("Exact review source identity is missing.")
+            row=resolve_inspector_version(db,file_path=source["source_path"],file_version_id=source["file_version_id"])
+            if row["sha256"]!=source["source_sha256"]:
+                raise ValueError("Recorded review source hash differs.")
+            verified_inspector_archive(db,row)
+        except (ValueError,OSError) as exc:
+            messagebox.showwarning("Source unavailable",str(exc),parent=self)
+            return None
+        panel=FileDetailPanel(self,db,file_path=source["source_path"],file_version_id=source["file_version_id"],
+                              page_no=page_no,project_id=self.controller.active_project_id)
+        from src.application.services.raster_dimension_review import EXTENSIONS
+        panel.tabview.set("Original Source" if row["file_ext"].lower() in EXTENSIONS|{".pdf"} else "Raw Deterministic Extraction")
+        return panel
+
     def show_saved_engineering_reviews(self):
         import json
         project_id=getattr(self.controller,"active_project_id",None)
         if not project_id or not self.controller.db:
             return
+        existing=getattr(self,"_saved_reviews_window",None)
+        if existing is not None and existing.winfo_exists():
+            existing.lift()
+            existing.focus_set()
+            return
         window=ctk.CTkToplevel(self)
+        self._saved_reviews_window=window
         window.title("Saved engineering review records")
         window.transient(self.winfo_toplevel())
         scale=max(1.0,float(getattr(window,"_get_window_scaling",lambda:1.0)()))
@@ -821,8 +854,26 @@ class ChatPage(BasePage):
                 detail="Method: "+str(method)+"\n"+detail
             context_detail=" | ".join(str(context.get(key,"")) for key in ("role","discipline","stage","substage","policy_version","revision")) if context else "Historical record: no engineering context"
             ctk.CTkLabel(box,text=context_detail+"\n"+detail+"\n"+refs,wraplength=max(280,width-85),justify="left").pack(anchor="w",padx=8,pady=5)
+            def guarded(command):
+                return lambda: command() if active() else None
+            # One entry per recorded version; use a page only when every
+            # input for that version identifies the same explicit PDF page.
+            sources={}
+            for source in run.get("inputs",[]):
+                if source.get("source_path") and source.get("file_version_id") and source.get("source_sha256"):
+                    key=(source["source_path"],source["file_version_id"],source["source_sha256"])
+                    locator=source.get("source_locator") or {}
+                    page=locator.get("page_no") if isinstance(locator,dict) else None
+                    if type(page) is not int or page<1:page=None
+                    if key not in sources:sources[key]=(source,set())
+                    sources[key][1].add(page)
+            for key,(source,pages) in sources.items():
+                page=next(iter(pages)) if len(pages)==1 else None
+                suffix=f" — page {page}" if page is not None else ""
+                ctk.CTkButton(box,text="Open archived source: "+Path(key[0]).name+suffix,
+                    command=guarded(lambda s=source,p=page:self._open_saved_review_source(s,page_no=p))).pack(anchor="w",padx=8,pady=4)
             def add_control(text,permission,command):
-                button=ctk.CTkButton(box,text=text,state="disabled",command=command)
+                button=ctk.CTkButton(box,text=text,state="disabled",command=guarded(command))
                 button.pack(anchor="w",padx=8,pady=5)
                 controls.append((button,permission))
             if run["state"]=="PROPOSED" and decision in (None,"APPROVE") and (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
@@ -835,11 +886,12 @@ class ChatPage(BasePage):
                             lambda r=run:self._export_engineering_dossier(r,project_output="Working",parent=window,clarification=True))
             from src.application.services.engineering_quantity_workflow import can_continue_quantity
             if can_continue_quantity(run):
-                ctk.CTkButton(box,text="Continue saved quantity",command=lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True)).pack(anchor="w",padx=8,pady=5)
+                ctk.CTkButton(box,text="Continue saved quantity",command=guarded(lambda r=run:self._run_saved_programme_revision(window,r,continue_quantity=True))).pack(anchor="w",padx=8,pady=5)
             if decision=="REVISE" and (run.get("request_envelope") or {}).get("journey")=="U05":
-                ctk.CTkButton(box,text="Run revised programme comparison",command=lambda r=run:self._run_saved_programme_revision(window,r)).pack(anchor="w",padx=8,pady=5)
+                ctk.CTkButton(box,text="Run revised programme comparison",command=guarded(lambda r=run:self._run_saved_programme_revision(window,r))).pack(anchor="w",padx=8,pady=5)
             if not decision and run["state"]=="PROPOSED":
                 def review_and_check(action,r):
+                    if not active():return
                     self._review_engineering_run(r,action)
                     request_check(r["run_id"])
                 label="Approve stage review" if (run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"

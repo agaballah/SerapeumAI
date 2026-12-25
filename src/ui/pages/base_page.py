@@ -1,4 +1,5 @@
 import customtkinter as ctk
+import tkinter as tk
 from src.ui.styles.theme import Theme
 
 
@@ -51,6 +52,21 @@ class BasePage(ctk.CTkFrame):
         except Exception:
             pass
         self._page_after_ids.discard(after_id)
+
+    def close_project_windows(self):
+        """Close page-owned review/inspector/dialog windows before changing DB.
+
+        A toplevel can be parented to a nested widget (e.g. a fact table).
+        Destroying the window also destroys its nested source previews and
+        fires its existing cancellation/cleanup bindings.
+        """
+        def close_children(parent):
+            for child in list(parent.winfo_children()):
+                if isinstance(child, tk.Toplevel):
+                    child.destroy()
+                else:
+                    close_children(child)
+        close_children(self)
 
     def on_show(self):
         """Called when this page is displayed."""

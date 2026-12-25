@@ -71,19 +71,8 @@ def missing_pdf_tools():
 
 
 def show_pdf_tools_warning(app, missing):
-    """Show an owned, dismissible warning without blocking startup."""
-    import tkinter as tk
-
-    warning = tk.Toplevel(app)
-    warning.title("PDF Tools Setup Required")
-    warning.transient(app)
-    tk.Label(
-        warning,
-        text="Some PDF features are unavailable: " + ", ".join(missing)
-        + ".\nSee INSTALL.md for setup.",
-        padx=20, pady=16, wraplength=460, justify="left",
-    ).pack()
-    tk.Button(warning, text="Close", command=warning.destroy).pack(pady=(0, 12))
+    """Use the existing workspace instead of opening another startup window."""
+    app.set_optional_pdf_tools_status(missing)
 
 
 def main() -> int:
@@ -128,7 +117,7 @@ def main() -> int:
                 missing = missing_pdf_tools()
                 if missing:
                     log.warning("Missing optional PDF tools: %s", ", ".join(missing))
-                    show_pdf_tools_warning(app, missing)
+                show_pdf_tools_warning(app, missing)
             except Exception:
                 log.exception("Could not display optional PDF tools status")
 

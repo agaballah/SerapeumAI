@@ -87,3 +87,49 @@ def test_review_only_does_not_invoke_model_intent_interpretation(monkeypatch,tmp
     s=SimpleNamespace(db=DB(),project_root=str(tmp_path),active_project_id="A",workspace_chat_mode="REVIEW_ONLY")
     try:assert run_mounted_chat_query(s,"Summarize scope")["compliance_status"]=="PROJECT_REVIEW_ONLY"
     finally:con.close()
+
+
+def test_switch_destroys_nested_project_windows_before_db_teardown(monkeypatch):
+    from src.ui.pages import base_page
+    order=[]
+    class Node:
+        def __init__(self,children=()): self.children=children
+        def winfo_children(self): return self.children
+    class Popup(Node):
+        def destroy(self): order.append("window closed")
+    monkeypatch.setattr(base_page.tk,"Toplevel",Popup)
+    page=Node([Node([Popup()]),Popup([Popup()])])
+    page.close_project_windows=lambda:base_page.BasePage.close_project_windows(page)
+    # Actual main shell invokes page-window cleanup before DB teardown.
+    class Idle:
+        def __getattr__(self,key):return lambda *a,**kw:None
+    shell=SimpleNamespace(pages={"documents":page},inspector=None,
+        _intake_files_dialog=None,_auto_after=None,_intake=None,_intake_thread=None,
+        _intake_progress_after=None,job_manager=None,switch_auto=Idle(),
+        intake_progress=Idle(),lbl_intake=Idle(),config=Idle(),
+        db=SimpleNamespace(close_all_connections=lambda:order.append("db closed")),
+        runtime_dialog=None)
+    MainApp._reset_shell_state(shell,for_shutdown=True)
+    assert order==["window closed","window closed","db closed"]
+    assert shell.db is None
+
+
+def test_unmounted_chat_cannot_send_and_explains_why():
+    shell=SimpleNamespace(project_root=None,_shell_arabic=False)
+    assert MainApp.project_chat_block_reason(shell)=="Open a project folder first."
+
+
+def test_project_switch_while_review_reason_dialog_open_cannot_review_new_mount(monkeypatch):
+    from src.ui.pages import chat_page
+    old_db=object()
+    chat=SimpleNamespace(controller=SimpleNamespace(active_project_id="Same",db=old_db),
+                         _chat_session_token=1)
+    chat._is_current_chat_request=lambda *args:True
+    def switch_projects(*args,**kwargs):
+        chat.controller.db=object()
+        return "Reason entered for prior project"
+    monkeypatch.setattr(chat_page.simpledialog,"askstring",switch_projects)
+    monkeypatch.setattr(chat_page.messagebox,"showerror",lambda *a,**kw:(_ for _ in ()).throw(AssertionError("Unexpected popup")))
+    from src.application.services import engineering_site_draft_workflow
+    monkeypatch.setattr(engineering_site_draft_workflow,"review_site_draft",lambda *a,**kw:(_ for _ in ()).throw(AssertionError("Wrong mount invoked")))
+    ChatPage._review_engineering_run(chat,{"project_id":"Same","run_id":"old","request_envelope":{"journey":"U06"}},"REJECT")

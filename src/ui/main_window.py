@@ -365,11 +365,26 @@ class MainApp(ctk.CTk):
         self.lbl_work_status.pack(pady=(0,2) if self._compact_ui else (0,5))
         self.lbl_work_status.bind("<Button-1>", self._show_intake_holds)
 
+        self.lbl_pdf_tools = tk.Label(self.frame_identity, text="", fg=Theme.WARNING,
+                                    bg=Theme.BG_DARKER, wraplength=self.sidebar_width - 40,
+                                    justify="left", borderwidth=0, highlightthickness=0)
+
         self.lbl_runtime = tk.Label(self.frame_sidebar, text="Runtime: checking...",
                                     fg=Theme.TEXT_MUTED, bg=Theme.BG_DARKER,
                                     justify="left", wraplength=self.sidebar_width - 40,
                                     borderwidth=0, highlightthickness=0)
         self.lbl_runtime.grid(row=11, column=0, padx=20, pady=(0, 10), sticky="w")
+
+    def set_optional_pdf_tools_status(self, missing):
+        """Persistent, nonmodal degradation notice; does not block workspace."""
+        guidance = {"Tesseract OCR": "Scanned PDF/image text: OCR unavailable.",
+                    "Poppler (pdfinfo)": "PDF page rendering: Poppler unavailable."}
+        if missing:
+            self.lbl_pdf_tools.configure(text="\n".join(guidance.get(tool, tool) for tool in missing)
+                                         + "\nSee INSTALL.md for setup.")
+            self.lbl_pdf_tools.pack(padx=12, pady=(0, 2), fill="x")
+        else:
+            self.lbl_pdf_tools.pack_forget()
 
     def _nav_btn(self, text, page_name, row):
         # We explicitly set fg_color AND bg_color to match the sidebar frame hex
@@ -939,7 +954,10 @@ class MainApp(ctk.CTk):
         return workspace_chat_mode(self._intake_readiness,self._initial_chat_ready) if self.project_root else "WAITING"
 
     def project_chat_block_reason(self):
-        if not self.project_root or self.project_chat_mode()!="WAITING":
+        if not self.project_root:
+            return ("افتح مجلد المشروع أولاً." if self._shell_arabic
+                    else "Open a project folder first.")
+        if self.project_chat_mode()!="WAITING":
             return None
         readiness = self._intake_readiness
         if not readiness or not readiness.enumerated:
@@ -1264,6 +1282,12 @@ class MainApp(ctk.CTk):
         if chat:
             invalidate=getattr(chat,"invalidate_project_session",None)
             if callable(invalidate):invalidate()
+        # File, fact and saved-review windows belong to the outgoing mount,
+        # not to a folder basename or the next project's DB.
+        for page in self.pages.values():
+            close_windows = getattr(page, "close_project_windows", None)
+            if callable(close_windows):
+                close_windows()
         if self.inspector is not None:
             self._close_inspector()
         if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
