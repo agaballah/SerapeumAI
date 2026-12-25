@@ -2,11 +2,10 @@ import customtkinter as ctk
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 import threading
-from types import SimpleNamespace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from src.application.services.mounted_chat_runtime import run_mounted_chat_query,is_engineering_chat_query
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query,is_engineering_chat_query,capture_mounted_controller
 
 def capture_governing_reference(controller, project_id, uses_governing):
     """Capture one project-scoped governing choice before async dispatch.
@@ -373,13 +372,7 @@ class ChatPage(BasePage):
         if self.controller.orchestrator:
             request_token = self._chat_session_token
             request_project_id = getattr(self.controller, "active_project_id", None)
-            intake = getattr(self.controller, "_last_intake_result", None) or {}
-            mounted=SimpleNamespace(active_project_id=request_project_id,db=self.controller.db,
-                                    orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None),
-                                    project_root=getattr(self.controller,"project_root",None),
-                                    global_db=getattr(self.controller,"global_db",None),
-                                    intake_observed_paths=tuple(intake.get("inventory", ())),
-                                    workspace_chat_mode=self.controller.project_chat_mode() if callable(getattr(self.controller,"project_chat_mode",None)) else None)
+            mounted=capture_mounted_controller(self.controller)
             cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
             if cancel:
                 self._engineering_cancel=cancel

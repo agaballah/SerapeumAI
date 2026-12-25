@@ -133,3 +133,28 @@ def test_project_switch_while_review_reason_dialog_open_cannot_review_new_mount(
     from src.application.services import engineering_site_draft_workflow
     monkeypatch.setattr(engineering_site_draft_workflow,"review_site_draft",lambda *a,**kw:(_ for _ in ()).throw(AssertionError("Wrong mount invoked")))
     ChatPage._review_engineering_run(chat,{"project_id":"Same","run_id":"old","request_envelope":{"journey":"U06"}},"REJECT")
+
+
+def test_real_mainapp_capture_blocks_inspector_calculation_until_intake():
+    from src.application.services.mounted_chat_runtime import capture_mounted_controller
+    shell=SimpleNamespace(project_root="/project",active_project_id="offline",db=None,
+         _last_intake_result={"inventory":{"/project/one.pdf":"pending"}},
+         _initial_chat_ready=False,_intake_readiness=ProjectIntakeReadiness(True,(SourceIntakeState("/project/one.pdf","queued"),)))
+    shell.project_chat_mode=lambda:MainApp.project_chat_mode(shell)
+    capture=capture_mounted_controller(shell)
+    assert capture.workspace_chat_mode=="WAITING" and capture.intake_observed_paths==("/project/one.pdf",)
+    assert run_mounted_chat_query(shell,"Calculate rectangle area from the selected paired written drawing sizes.",
+         drawing_inputs={"length":{},"width":{}})["compliance_status"]=="PROJECT_INTAKE_WAITING"
+    shell._intake_readiness=ProjectIntakeReadiness(True,(SourceIntakeState("/project/one.pdf","partial"),))
+    assert capture_mounted_controller(shell).workspace_chat_mode=="REVIEW_ONLY"
+    assert capture.workspace_chat_mode=="WAITING" # an earlier captured request is not unlocked retrospectively
+
+
+def test_exact_selected_site_intent_not_blanket_partial_permission():
+    from src.application.services.engineering_site_draft_workflow import selected_native_site_draft_intent
+    q='Draft inspection request for "Curb" at "Area A" from "One.pdf" page 2 note "Inspect curb before placing concrete."'
+    assert selected_native_site_draft_intent(q)
+    assert not selected_native_site_draft_intent(q.replace("Draft","Issue"))
+    assert not selected_native_site_draft_intent(q.replace(' page 2 note "Inspect curb before placing concrete."',""))
+    assert not selected_native_site_draft_intent(q.replace("One.pdf","One.docx"))
+    assert not selected_native_site_draft_intent(q+" and approve it")

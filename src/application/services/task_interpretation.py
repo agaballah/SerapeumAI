@@ -528,7 +528,8 @@ def interpret_bounded_review_request(db,project,query,*,review_only=False):
     from src.application.services.engineering_schedule_workflow import CURRENT_COMMAND,schedule_current_intent,schedule_revision_intent
     from src.application.services.engineering_dossier import saved_review_export_intent
     from src.application.services.requirement_limit_review import COMMAND as limit_command
-    for test,route in ((cobie,"BOUNDED_SOURCE_REVIEW"),(printed,"U05"),(earthwork,"U03"),(explicit_revision_pair,"U02"),(CURRENT_COMMAND.fullmatch,"U05"),(saved_review_export_intent,"REVIEW_EXPORT"),(limit_command.fullmatch,"U01")):
+    from src.application.services.engineering_site_draft_workflow import selected_native_site_draft_intent
+    for test,route in ((selected_native_site_draft_intent,"SITE_DRAFT"),(cobie,"BOUNDED_SOURCE_REVIEW"),(printed,"U05"),(earthwork,"U03"),(explicit_revision_pair,"U02"),(CURRENT_COMMAND.fullmatch,"U05"),(saved_review_export_intent,"REVIEW_EXPORT"),(limit_command.fullmatch,"U01")):
         if test(q):
             return _mapped(query,q,route) if q!=query else None
     # Natural filenames need not be quoted if their exact unique basename is known.

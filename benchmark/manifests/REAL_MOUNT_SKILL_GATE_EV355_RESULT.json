@@ -1,0 +1,485 @@
+{
+  "scope": "Actual computed mounted REVIEW_ONLY boundary, not a rendered desktop or full engineering acceptance. Exact previously frozen public source witnesses and protected native evidence reused.",
+  "site": {
+    "scope": "Exact selected partial PDF passage, disposable source/method/reference selections, unissued drafts; no governing applicability or site readiness.",
+    "results": [
+      {
+        "journey": "U06",
+        "run_id": "f12b86a4b5b5413fa5be2aa0b2a7dffd",
+        "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+        "source_char_range": [
+          634,
+          916
+        ],
+        "reference_sha256": "f8ee80a198abac2309708ff246fa68c097ce29535716b884689aec44107199d9",
+        "reference_locator": "PDF page 1, native chars 1-1414",
+        "unverified_fields": [
+          "Inspection number/date/time and addressee",
+          "Actual work completion/readiness status",
+          "Issued drawing/ITP and relevant hold or witness points",
+          "Test records and actual inspection/acceptance outcome",
+          "Full project/related source coverage, conflicting requirements and reference-edition applicability"
+        ],
+        "artifact": {
+          "relative_path": "Working/f12b86a4b5b5413fa5be2aa0b2a7dffd-79970f231e87c8a0",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "79970f231e87c8a0b44330293029b36e2c0a6a8f6a95c77394c05d17151de5bd",
+            "dossier.csv": "d26e2a423631d7e4d4df9d047a5c47c3651101ac873209bbff9382fab6e344a7",
+            "review.docx": "ead46ed95daa3730fc8bef08c4f44b46392bb64936869349f65e8265ec5635f0",
+            "review.xlsx": "ed1645479f0372050da27af096badaff68c887da3e0a450203b636519a6f0ef9",
+            "inspection_request.docx": "92f59e9cdd3c3157fad08a9d34158a927db8b7583b3b2afbecce164e87d8beed",
+            "inspection_request.txt": "45e35f14ddd3a6b8bad19fd2612ebb6a963d9acb11b356a8c3cbde8b87c26bff"
+          }
+        },
+        "approval_and_deliverables_held": true
+      },
+      {
+        "journey": "U07",
+        "run_id": "46b5795344994ee9aaec9cb81295b3e7",
+        "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+        "source_char_range": [
+          634,
+          916
+        ],
+        "reference_sha256": "f18383385acd2a6f5897e7309a7f394133023fb3d237924bf83a91d155d60cd8",
+        "reference_locator": "PDF page 362, native chars 1-2090",
+        "unverified_fields": [
+          "Verified work sequence and site constraints",
+          "Personnel, plant, materials and resources",
+          "Project-specific risk assessment, permit and safety controls",
+          "Inspection and testing plan, acceptance criteria and authorization",
+          "Full project/related source coverage, conflicting requirements and reference-edition applicability"
+        ],
+        "artifact": {
+          "relative_path": "Working/46b5795344994ee9aaec9cb81295b3e7-0a7e36cfd061935e",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "0a7e36cfd061935e4f99fc2ea3f99c68af7bddf0460c72996fa31481ab46b252",
+            "dossier.csv": "681867eada075d4c14a77be13b6ddcc95d0859a7969fed2e16bb7906065c12dd",
+            "review.docx": "dc3cb7e9d1e2de2dcc7397e186c069aab61feae9db5cbae189795fae6f7d7d11",
+            "review.xlsx": "f65644335384303bb38fbcadb543e005079df98a1b5893605c5e29e9b4d4e5de",
+            "method_statement.docx": "03984696c7f38c126e4988e2ce99ef3b6f3e1ec1e2fc55d4a85e38d4746e7670",
+            "method_statement.txt": "966df96bab56d407bc23022e6517643465dec50c0b5b9b17f82f2b8a88193015"
+          }
+        },
+        "approval_and_deliverables_held": true
+      }
+    ],
+    "negative_controls": [
+      {
+        "case": "wrong_stage",
+        "reason": "An inspection request draft requires a current construction or operations/maintenance context."
+      },
+      {
+        "case": "no_selected_passage_on_partial_source",
+        "reason": "Project source is waiting for visual processing: DH00133.pdf."
+      },
+      {
+        "case": "wrong_page",
+        "reason": "Selected exact source passage is not unique or positioned on the chosen page."
+      },
+      {
+        "case": "dropped_negation_or_partial_sentence",
+        "reason": "Select the complete sentence from its source boundary, not a fragment."
+      },
+      {
+        "case": "item_not_in_selected_passage",
+        "reason": "Selected passage does not explicitly name the requested item."
+      },
+      {
+        "case": "U07_method_not_current_or_adopted",
+        "reason": "Adopt current exact procedure and code-of-practice/ethics sources in Engineering Methods: No explicitly adopted exact source"
+      },
+      {
+        "case": "unknown_named_pdf",
+        "reason": "The explicitly named source is not in the current project: missing.pdf. Open or select the exact project file or pinned reference before asking."
+      },
+      {
+        "case": "issue_not_draft",
+        "reason": "Project source is waiting for visual processing: DH00133.pdf."
+      },
+      {
+        "case": "general_unreviewed_quantity",
+        "reason": "Project source is waiting for visual processing: DH00133.pdf."
+      }
+    ],
+    "changed_source_held": true,
+    "altered_saved_quote_held": true,
+    "restored_exact": true,
+    "real_mount": {
+      "mode": "REVIEW_ONLY",
+      "inventory": [
+        "DH00133.pdf"
+      ],
+      "baseline": [
+        {
+          "route": "U06",
+          "status": "PROJECT_SOURCE_NOT_READY"
+        },
+        {
+          "route": "U07",
+          "status": "PROJECT_SOURCE_NOT_READY"
+        }
+      ]
+    }
+  },
+  "written_rooms": {
+    "scope": "Explicit named written sizes; gross rectangle arithmetic envelope only. No measured net area or scope certification.",
+    "source_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+    "rooms": [
+      {
+        "room": "BEDROOM",
+        "source_region": [
+          160,
+          536,
+          171,
+          558
+        ],
+        "run_id": "de1314b6e3bc488b809ded89490ed1f2",
+        "facts": [
+          "fact_written_drawing_e7eacba9bca069aa2c045281ef59f47882abb260bfb0513d5e6bd55165f88d4d",
+          "fact_written_drawing_fb49b0483452b9d1f1cb490bddaef95ee4f1007eeaa75d860b0d1246d7977e30"
+        ],
+        "literal_sides": [
+          {
+            "literal": "11'",
+            "source_char_range": [
+              26,
+              29
+            ]
+          },
+          {
+            "literal": "15'",
+            "source_char_range": [
+              32,
+              35
+            ]
+          }
+        ],
+        "exact_m2": "15.3290016",
+        "independent_expected_m2": "15.3290016",
+        "tool_calls": 3,
+        "draft_receipt": {
+          "relative_path": "Working/de1314b6e3bc488b809ded89490ed1f2-27bb66056d9a1071",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "27bb66056d9a107154ac56f8c6d9d08af17135ceef5cb61484bf95cbd551b794",
+            "dossier.csv": "66fbba021a6254b33e95bb3dd913771b21d94828bcb4dd584edd2896d1c5f455",
+            "review.docx": "2e64823627627d28e52ee5ba1232c5d0e495a7cef34ad9692be650e9498b4ef4",
+            "review.xlsx": "eaa1f64006929233c7a22c44dfbeaaa5b83e2211a4d1c5cee1ae98c93e193bfe"
+          }
+        },
+        "approval_held": true
+      },
+      {
+        "room": "BATH",
+        "source_region": [
+          175,
+          565,
+          185,
+          577
+        ],
+        "run_id": "764927c538234e8db952d3fcae4e7634",
+        "facts": [
+          "fact_written_drawing_8fef97f4bb7d2b6159c701bf4de223b93f5115fb49b83c1c89bf9f8ccb7a45f2",
+          "fact_written_drawing_5ca5bc52df871ea45da80f7e28130aa855257cfd13afa838e1d5934786b65b04"
+        ],
+        "literal_sides": [
+          {
+            "literal": "4'",
+            "source_char_range": [
+              141,
+              143
+            ]
+          },
+          {
+            "literal": "7'",
+            "source_char_range": [
+              146,
+              148
+            ]
+          }
+        ],
+        "exact_m2": "2.60128512",
+        "independent_expected_m2": "2.60128512",
+        "tool_calls": 3,
+        "draft_receipt": {
+          "relative_path": "Working/764927c538234e8db952d3fcae4e7634-3bb1bfb488064a4a",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "3bb1bfb488064a4a08b87445b9851314f1d61ee3a290fd91fe3a5abacac3b7ce",
+            "dossier.csv": "75af476ba508521404d9267bfe535c5253ade0666bffaf55eaa9628f2fbbc474",
+            "review.docx": "701b575b98e35e3d98ddbf4a3ab86244faf14944a5076c3e838c2a0107b79f18",
+            "review.xlsx": "4861b5acb34c932fa507eb6124a34fc3974a6b96d9c83cea0e011b57b979adda"
+          }
+        },
+        "approval_held": true
+      },
+      {
+        "room": "LIVING ROOM",
+        "source_region": [
+          104,
+          606,
+          114,
+          630
+        ],
+        "run_id": "cf9b63295d164d16a306085c10897464",
+        "facts": [
+          "fact_written_drawing_6e9e554a1355c106794e914172a893e2b2c260ff0177c84e4aa376dafec16910",
+          "fact_written_drawing_ebead7c1fd274f3018048d1ac1b16dfba63ae94d7f09e0f5905d2d4df5baf85a"
+        ],
+        "literal_sides": [
+          {
+            "literal": "19'6\"",
+            "source_char_range": [
+              66,
+              71
+            ]
+          },
+          {
+            "literal": "17'9\"",
+            "source_char_range": [
+              74,
+              79
+            ]
+          }
+        ],
+        "exact_m2": "32.15606472",
+        "independent_expected_m2": "32.15606472",
+        "tool_calls": 3,
+        "draft_receipt": {
+          "relative_path": "Working/cf9b63295d164d16a306085c10897464-ec4eeeff16e308c3",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "ec4eeeff16e308c3aae4304f221d7b049aa0ed38562616f43ea1ddb45dd4d591",
+            "dossier.csv": "39539da82a75fb04af08f7ceecf48d1b73e060c0106be3f12b0af341cc8d088c",
+            "review.docx": "7f75cf9b660a3fe74ba91895510b360c65f788980bcb690f3eb21bdf6967fb43",
+            "review.xlsx": "a7c4aedadc441e24a9afac7a46a2ddc6c659df709d9ec86c83957501806280fb"
+          }
+        },
+        "approval_held": true
+      },
+      {
+        "room": "KITCHEN",
+        "source_region": [
+          100,
+          532,
+          110,
+          549
+        ],
+        "run_id": "088daab97d774d0b979b5bd4aeda6fdd",
+        "facts": [
+          "fact_written_drawing_f86cc1ee1b7226aa2ae2d58c1121d64383e3af97703503676a10a78be9f5c5b1",
+          "fact_written_drawing_953b8c586519b456acbe796b85fbc92080003a6ccf4dba9a4c8abb68cf589523"
+        ],
+        "literal_sides": [
+          {
+            "literal": "12'",
+            "source_char_range": [
+              88,
+              91
+            ]
+          },
+          {
+            "literal": "14'",
+            "source_char_range": [
+              94,
+              97
+            ]
+          }
+        ],
+        "exact_m2": "15.60771072",
+        "independent_expected_m2": "15.60771072",
+        "tool_calls": 3,
+        "draft_receipt": {
+          "relative_path": "Working/088daab97d774d0b979b5bd4aeda6fdd-e1cb15e12fc55940",
+          "status": "PROPOSED_REVIEW_ONLY",
+          "sha256": {
+            "dossier.json": "e1cb15e12fc559409504c882ad60a549ec848078c8cf2545a5213f141b93fc7b",
+            "dossier.csv": "d9284f493d679393562c31780dbaabbe5925c6abc05f95988eade26d03a096de",
+            "review.docx": "05b5f672d181ae0fc59e15cf5d4df13c5e79350a4f2916caa6656cd89766f89c",
+            "review.xlsx": "3e044311933de11e586332448c1c57c5aa2e5ee815da4c8479c7302e3d6f9421"
+          }
+        },
+        "approval_held": true
+      }
+    ],
+    "controls": [
+      "two simultaneous room labels held",
+      "unnamed note held",
+      "mixed identical dimensions across rooms held",
+      "altered receipt held",
+      "changed live original held",
+      "tampered fact held",
+      "certification and run approval refused"
+    ],
+    "restore_exact": true,
+    "real_mount": {
+      "mode": "REVIEW_ONLY",
+      "inventory": [
+        "floor.pdf"
+      ]
+    }
+  },
+  "native_revision": {
+    "sources": [
+      {
+        "file": "MassDOT_E-24-001.pdf",
+        "url": "https://www.mass.gov/doc/standard-specifications-for-highways-and-bridges-2024-edition-e-24-001/download",
+        "sha256": "6812f21fad798108b58fd3eee1bfca8b4a977ff04d44b5c2f8f9e0c6aa08fc69"
+      },
+      {
+        "file": "MassDOT_E-25-003.pdf",
+        "url": "https://www.mass.gov/doc/engineering-directive-e-25-003-standard-specifications-for-highways-and-bridges-2025-edition/download",
+        "sha256": "ba764fb68493fc5af734f10de00b2f67274fde0bbb968036ef8508ef6da89d3c"
+      }
+    ],
+    "oracle_sha256": "4e88aac1221e8ff09dfcadd73cceb7fb659289e2b07ea79528f5412b80fbe119",
+    "score": {
+      "expected": 56,
+      "observed": 56,
+      "correct": 56,
+      "missing": 0,
+      "wrong": 0,
+      "unexpected": 0,
+      "held": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "critical_failures": [],
+      "passed": true,
+      "negative_control": false,
+      "unmatched_expected_ids": [],
+      "unmatched_observed_ids": []
+    },
+    "critical_changes": 6,
+    "backend": "pdfium",
+    "native_change_groups": 5,
+    "candidate_facts": 5,
+    "accepted_engineering_facts": 0,
+    "controls": [
+      "changed live prior/current sources before intake",
+      "tampered candidate",
+      "no certification",
+      "actual same-path recovery"
+    ],
+    "artifact_hashes": {
+      "dossier.json": "81bb6fe20287558cd3a26e564fe3ee8730f2373eb0a75ffc1ffd52f7d47a8070",
+      "dossier.csv": "ff0d462f51a091c1e073c2e7bdb9c96a35a6be099fffc666a44afcc32f6ddbd4",
+      "review.docx": "b613ad8be5ee15161a5ee328733fdaa515c5d9dbdd8d80e5bbf36760667ddca1",
+      "review.xlsx": "b5452173881c5ed3bbce2ca2c298fe34772919e21b4e792015eaf88da7ab856c"
+    },
+    "report": "Working/86a3d790b9994905ad3d7db6f90e5326-81bb6fe20287558c",
+    "scope": "Independent Poppler text token multiplicities; no geometry, visual signature, or legal adoption.",
+    "baseline": "The preceding mounted app held both partially read PDF sources for visual processing.",
+    "actual_mount": {
+      "mode": "REVIEW_ONLY",
+      "inventory": "Actual ProjectIntake scan; MainApp.project_chat_mode; exact original and context"
+    }
+  },
+  "written_limit": {
+    "oracle_sha256": "ffa7bf2021bfc1568674b3c3460aeba47a61e7f11f74b7e279ed821d236bf4e0",
+    "sources": [
+      {
+        "file": "Iowa.pdf",
+        "page": 3,
+        "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+        "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+        "selected_quote": "DOORS SHALL PROVIDE MINIMUM CLEAR WIDTH OF 32 INCHES"
+      },
+      {
+        "file": "ADA-Standards.pdf",
+        "page": 118,
+        "url": "https://www.access-board.gov/files/ada/ADA-Standards.pdf",
+        "sha256": "503df87a090a7b6fc3dbe8f9138d3ddc04781e55c1187c97770fb77b96225c20",
+        "selected_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum."
+      },
+      {
+        "file": "ADA-Guide.pdf",
+        "page": 101,
+        "url": "https://www.access-board.gov/files/ada/guides/ADA-Standards-Guide_Chapters1-5.pdf",
+        "sha256": "e224428b2f14efabcb9aa3018d619bfc0fdf5fcf3dc8fcdc5d65b3ad2bbdf791",
+        "selected_quote": "The clear width is measured from the stop to the face of doors or gates open"
+      }
+    ],
+    "score": {
+      "expected": 16,
+      "observed": 16,
+      "correct": 16,
+      "missing": 0,
+      "wrong": 0,
+      "unexpected": 0,
+      "held": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "critical_failures": [],
+      "passed": true,
+      "negative_control": false,
+      "unmatched_expected_ids": [],
+      "unmatched_observed_ids": []
+    },
+    "tool_calls": 3,
+    "source_quote_receipt": {
+      "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "page_no": 3,
+      "native_text_manifest_sha256": "a2da02eef0c3c76302cef2ec0967a46e84b023d3d2938eccba1f977aa6a49e47",
+      "coordinate_frame": "PDFium native PDF user space; not calibrated or normalized",
+      "page_bbox": [
+        0.0,
+        0.0,
+        2592.0,
+        1728.0
+      ],
+      "rotation": 0,
+      "match_count": 1,
+      "status": "EXACT_NATIVE_QUOTE",
+      "char_start": 2329,
+      "char_end_exclusive": 2383,
+      "regions_user_points": [
+        [
+          566.2634887695312,
+          1504.5633544921875,
+          789.7490234375,
+          1512.04541015625
+        ],
+        [
+          565.9483032226562,
+          1491.663330078125,
+          685.003173828125,
+          1499.1453857421875
+        ]
+      ]
+    },
+    "candidate_facts": 1,
+    "accepted_engineering_facts": 0,
+    "negative_controls": [
+      {
+        "case": "dual_unit_rounding",
+        "reason": "Several numeric dimensions in selected excerpt; narrow to one exact criterion.",
+        "tool_calls": 0
+      },
+      {
+        "case": "different_physical_criterion",
+        "reason": "Same exact physical criterion must be stated in both excerpts.",
+        "tool_calls": 0
+      },
+      "changed live project source",
+      "tampered candidate",
+      "changed governing and method references",
+      "no certification",
+      "same-path recovery"
+    ],
+    "artifact_hashes": {
+      "dossier.json": "edc4f98e00d42128a12ec56aab2334e32fe7b8ed986555a0791d36d522bb5c8b",
+      "dossier.csv": "0b9f85f4f3ed2abbd4bda0bd49b78a2659032eb386c1f2d22f72f3c5a21b49b8",
+      "review.docx": "fdcccd142ae86ae0ada6ad342ae2150c68e89cb9c953847778e647ef6266099b",
+      "review.xlsx": "ef878ed93f00b0eda0b1d9d21fc969049b8345331f8757cfe5346856c728f3ed"
+    },
+    "scope": "Two selected written clear-width statements; the drawing's actual door clear opening and ADA applicability are not established.",
+    "actual_mount": {
+      "mode": "REVIEW_ONLY",
+      "inventory": "Actual ProjectIntake scan; MainApp.project_chat_mode; exact original and context"
+    }
+  },
+  "focused_regressions_passed": 26
+}

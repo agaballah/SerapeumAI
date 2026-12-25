@@ -19,12 +19,13 @@ from src.reference_service.reference_manager import ReferenceManager
 from src.compliance.standards_db import StandardsDatabase
 from tools.run_successor_operation import sha
 
-def main(expected,root,global_root,refs,result):
+def main(expected,root,global_root,refs,result,baseline_path=None):
     oracle=json.loads(expected.read_text());original=root/oracle["source_file"]
     assert sha(original)==oracle["source_sha256"]
     db=DatabaseManager(str(root/".serapeum"),project_id="offline")
     g=DatabaseManager(str(global_root),db_name="global.sqlite3")
-    from src.tests.test_drawing_quantity_workflow import controller_for
+    from src.tests.test_drawing_quantity_workflow import mounted_controller_for
+    from src.application.services.mounted_chat_runtime import capture_mounted_controller
     results=[];saved=[]
     try:
         selected=ReferenceManager(db).get_active("offline")
@@ -39,17 +40,20 @@ def main(expected,root,global_root,refs,result):
             sid=r["standard_id"];manager.pin_standard("offline",selected["id"],g,sid)
             loc=g.execute("SELECT path FROM clauses WHERE standard_id=?",(sid,)).fetchone()[0]
             adopt(db,g,"offline",target,sid,loc,reason="Disposable test-only publication comparison; contract, edition and site applicability remain held",confirmed=True)
-        for target in ("ETHICS","PRACTICE","U06"):bind(target)
         def context(stage):set_engineering_context(db,"offline",role="Contractor",discipline="Civil / Infrastructure",stage=stage,
              substage="Pre-pour draft review",reason="Disposable source-only verification")
+        context("CONSTRUCTION")
+        for target in ("ETHICS","PRACTICE","U06"):bind(target)
         context("DESIGN")
-        ctl=controller_for(db,g)
+        ctl=mounted_controller_for(db,g,root)
+        assert ctl.project_chat_mode()=="REVIEW_ONLY"
+        baseline=[]
         def run(q):return run_mounted_chat_query(ctl,q)
         ir=oracle["query_u06"];ms=oracle["query_u07"]
         def held(q):
             r=run(q);w=r.get("engineering_work_run") or {}
-            assert w.get("state")=="HOLD" and not r.get("artifact_receipt"),r
-            return w["reason"]
+            assert r["mode"]=="refused" and not r.get("artifact_receipt") and (not w or w.get("state")=="HOLD"),r
+            return w.get("reason",r["answer"])
         controls=[{"case":"wrong_stage","reason":held(ir)}]
         context("CONSTRUCTION")
         # Context revision intentionally invalidates prior choices.
@@ -60,6 +64,17 @@ def main(expected,root,global_root,refs,result):
         controls.append({"case":"item_not_in_selected_passage","reason":held(ir.replace('"curb and gutter"','"asphalt overlay"',1))})
         controls.append({"case":"U07_method_not_current_or_adopted","reason":held(ms)})
         bind("U07")
+        if baseline_path:
+            import importlib.util
+            spec=importlib.util.spec_from_file_location("baseline_runtime",str(baseline_path))
+            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            for kind,q in (("U06",ir),("U07",ms)):
+                prior=module.run_mounted_chat_query(capture_mounted_controller(ctl),q)
+                assert prior["compliance_status"]=="PROJECT_SOURCE_NOT_READY" and not prior.get("artifact_receipt"),prior
+                baseline.append({"route":kind,"status":prior["compliance_status"]})
+        controls.append({"case":"unknown_named_pdf","reason":held(ir.replace("DH00133.pdf","Missing.pdf"))})
+        controls.append({"case":"issue_not_draft","reason":held(ir.replace("Draft inspection","Issue inspection"))})
+        controls.append({"case":"general_unreviewed_quantity","reason":held("Calculate concrete volume from DH00133.pdf")})
         for target,q,filename in (("U06",ir,"inspection_request"),("U07",ms,"method_statement")):
             r=run(q);w=r["engineering_work_run"]
             assert w["state"]=="PROPOSED",w
@@ -112,11 +127,13 @@ def main(expected,root,global_root,refs,result):
             assert current["can_export"] and not current["can_approve"]
             assert all(sha(root/art["relative_path"]/n)==v for n,v in art["sha256"].items())
         out={"scope":"Exact selected partial PDF passage, disposable source/method/reference selections, unissued drafts; no governing applicability or site readiness.","results":results,"negative_controls":controls,
-             "changed_source_held":True,"altered_saved_quote_held":True,"restored_exact":True}
+             "changed_source_held":True,"altered_saved_quote_held":True,"restored_exact":True,
+             "real_mount":{"mode":ctl.project_chat_mode(),"inventory":[Path(p).name for p in ctl._last_intake_result["inventory"]],"baseline":baseline}}
         result.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n")
         print("All source/reference bindings, negative controls, and restored draft receipts verified.")
     finally:db.close_all_connections();g.close_all_connections()
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("expected","project","global_root","refs","result"):p.add_argument(k,type=Path)
-    a=p.parse_args();main(a.expected,a.project,a.global_root,a.refs,a.result)
+    p.add_argument("--baseline",type=Path)
+    a=p.parse_args();main(a.expected,a.project,a.global_root,a.refs,a.result,a.baseline)

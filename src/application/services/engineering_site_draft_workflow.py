@@ -18,6 +18,13 @@ COMMAND=re.compile(r'\s*(?:draft|prepare|create|issue|generate)\s+(?:an?\s+|the\
 def site_draft_intent(query):
     return bool(INTENT.match(query))
 
+def selected_native_site_draft_intent(query):
+    """Only complete explicit PDF/page/passage draft selections may use
+    partially read source material; source and method are revalidated below."""
+    if not isinstance(query,str) or re.match(r"\s*issue\b",query,re.I):return False
+    match=COMMAND.fullmatch(query)
+    return bool(match and match[4] and match[4].casefold().endswith(".pdf") and match[5] and match[6])
+
 
 def _selection(query):
     match=COMMAND.fullmatch(query)

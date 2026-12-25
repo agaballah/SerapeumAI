@@ -64,6 +64,26 @@ def controller_for(db,global_db):
         orchestrator=AgentOrchestrator(db=db,llm=NoModel(),rag=RAGService(db,global_db),global_db=global_db),job_manager=None)
 
 
+def mounted_controller_for(db,global_db,root):
+    """Actual source scanner + MainApp readiness, no rendered widget needed."""
+    from src.application.services.project_intake import ProjectIntake
+    from src.application.services.project_readiness import read_intake_readiness
+    from src.ui.main_window import MainApp
+    shell=controller_for(db,global_db)
+    shell.global_db=global_db
+    shell.project_root=str(root.resolve())
+    submitted=[]
+    intake=ProjectIntake(root,"offline",SimpleNamespace(db_manager=db,submit=submitted.append))
+    try:scan=intake.scan()
+    finally:intake.close()
+    assert not submitted,"Fixture must be fully dispositioned before benchmarking"
+    shell._last_intake_result=scan
+    shell._intake_readiness=read_intake_readiness(db,"offline",scan["inventory"],enumerated=scan["enumerated"])
+    shell._initial_chat_ready=shell._intake_readiness.chat_ready or shell._intake_readiness.review_ready
+    shell.project_chat_mode=lambda:MainApp.project_chat_mode(shell)
+    return shell
+
+
 def test_actual_drawing_area_and_source_tamper_restore(tmp_path,monkeypatch):
     monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
     project=tmp_path/"project";project.mkdir()

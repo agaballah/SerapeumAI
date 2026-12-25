@@ -1,11 +1,29 @@
 from __future__ import annotations
 
 from typing import Any, Dict
+from types import SimpleNamespace
 
 from src.application.services.cad_chat_service import (
     answer_cad_question,
     is_cad_intent,
 )
+
+
+def capture_mounted_controller(controller: Any):
+    """Capture the same live mount for chat and Inspector workflows.
+
+    MainApp's readiness is a method, not a workspace_chat_mode attribute.
+    A panel passing MainApp directly must not bypass the chat intake gate.
+    Already captured callers/test fixtures retain their explicit contract.
+    """
+    mode=getattr(controller,"project_chat_mode",None)
+    if not callable(mode):return controller
+    intake=getattr(controller,"_last_intake_result",None) or {}
+    return SimpleNamespace(active_project_id=getattr(controller,"active_project_id",None),
+        db=getattr(controller,"db",None),global_db=getattr(controller,"global_db",None),
+        orchestrator=getattr(controller,"orchestrator",None),job_manager=getattr(controller,"job_manager",None),
+        project_root=getattr(controller,"project_root",None),intake_observed_paths=tuple(intake.get("inventory",())),
+        workspace_chat_mode=mode())
 
 
 def is_engineering_chat_query(query: str) -> bool:
@@ -70,6 +88,8 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         paired_revision=drawing_inputs is None and bool(explicit_revision_pair(query))
         from src.application.services.requirement_limit_review import intent as limit_intent
         selected_limit=drawing_inputs is None and limit_intent(query)
+        from src.application.services.engineering_site_draft_workflow import selected_native_site_draft_intent
+        selected_site=drawing_inputs is None and selected_native_site_draft_intent(query)
         from src.application.services.authoritative_schedule_skill import selected_logic_method
         selected_xer_logic=drawing_inputs is None and schedule_current_intent(query) and selected_logic_method(db,scope_global,project_id)
         reason = explicit_project_source_hold(
@@ -80,7 +100,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             allow_partial_workbook_review=drawing_inputs is None and (earthwork_intent(query) or cobie_space_intent(query)),
             allow_partial_ifc_space_review=drawing_inputs is None and cobie_space_intent(query),
             allow_partial_bid_review=drawing_inputs is None and addendum_intent(query),
-            allow_partial_positioned_pdf_review=drawing_inputs is None and (printed_programme_intent(query) or selected_limit),
+            allow_partial_positioned_pdf_review=drawing_inputs is None and (printed_programme_intent(query) or selected_limit or selected_site),
             allow_partial_native_revision=paired_revision,allow_partial_xer_logic=selected_xer_logic
         )
         if reason:
@@ -88,7 +108,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
         if getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY":
             from src.application.services.raster_dimension_review import KIND,dimension_chain_intent
-            bounded=bool(selected_limit or paired_revision or ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query) or printed_programme_intent(query) or cobie_space_intent(query))
+            bounded=bool(selected_site or selected_limit or paired_revision or ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query) or printed_programme_intent(query) or cobie_space_intent(query))
             selected_dimension=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==KIND
             from src.application.services.engineering_quantity_workflow import intended_formula
             selected_vector_rectangle=(isinstance(drawing_inputs,dict) and set(drawing_inputs)=={"length","width"}
@@ -265,6 +285,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     """Record the actual mounted request without persisting the query or response."""
     import time,uuid
     from src.infra.telemetry.trial_events import try_record_event
+    controller=capture_mounted_controller(controller)
     project=getattr(controller,"active_project_id",None)
     db=getattr(controller,"db",None)
     request_id=uuid.uuid4().hex
@@ -272,6 +293,9 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     if project and db:
         try_record_event(db,project,"chat","started",request_id=request_id)
     try:
+        if getattr(controller,"project_root",None) and getattr(controller,"workspace_chat_mode",None)=="WAITING":
+            if project and db:try_record_event(db,project,"chat","refused",request_id=request_id,value=time.monotonic()-started,unit="seconds")
+            return {"answer":"Wait for the initial project intake to finish or review file status. Engineering tasks are not ready yet.","mode":"refused","compliance_status":"PROJECT_INTAKE_WAITING","citations":[],"trial_request_id":request_id}
         # Scope is a bounded read of exact authored sections, not a blanket
         # override of REVIEW_ONLY or a model-generated project conclusion.
         # Run only when the mounted workspace has an accounted-for intake.

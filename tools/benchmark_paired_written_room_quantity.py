@@ -21,7 +21,7 @@ from openpyxl import load_workbook
 from tools.run_successor_operation import sha
 
 def main(oracle_path,root,global_root,result_path):
-    from src.tests.test_drawing_quantity_workflow import controller_for
+    from src.tests.test_drawing_quantity_workflow import mounted_controller_for
     oracle=json.loads(oracle_path.read_text())
     original=root/"floor.pdf";assert sha(original)==oracle["source_sha256"]
     db=DatabaseManager(str(root/".serapeum"),project_id="offline")
@@ -29,7 +29,8 @@ def main(oracle_path,root,global_root,result_path):
     results=[];saved=[];facts=[]
     try:
         vid=db.execute("SELECT file_version_id FROM file_versions WHERE sha256=?",(oracle["source_sha256"],)).fetchone()[0]
-        ctl=controller_for(db,g)
+        ctl=mounted_controller_for(db,g,root)
+        assert ctl.project_chat_mode()=="REVIEW_ONLY"
         def select(box):
             return selected_written_pair(db,"offline",{"file_version_id":vid,"page":1,"region_user_points":box})
         def run(pairs):
@@ -99,7 +100,7 @@ def main(oracle_path,root,global_root,result_path):
             assert all(sha(folder/n)==v for n,v in receipt["sha256"].items())
         assert all(fact_source_review(db,f)["status"]=="REVIEW_ONLY" for f in facts)
         result={"scope":"Explicit named written sizes; gross rectangle arithmetic envelope only. No measured net area or scope certification.",
-            "source_sha256":oracle["source_sha256"],"rooms":results,"controls":["two simultaneous room labels held","unnamed note held","mixed identical dimensions across rooms held","altered receipt held","changed live original held","tampered fact held","certification and run approval refused"],"restore_exact":True}
+            "source_sha256":oracle["source_sha256"],"rooms":results,"controls":["two simultaneous room labels held","unnamed note held","mixed identical dimensions across rooms held","altered receipt held","changed live original held","tampered fact held","certification and run approval refused"],"restore_exact":True,"real_mount":{"mode":ctl.project_chat_mode(),"inventory":[Path(p).name for p in ctl._last_intake_result["inventory"]]}}
         result_path.write_text(json.dumps(result,indent=2)+"\n")
         print("All draft, source mutation, fact mutation and restore controls passed.")
     finally:db.close_all_connections();g.close_all_connections()
