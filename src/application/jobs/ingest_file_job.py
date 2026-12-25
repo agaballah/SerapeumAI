@@ -208,6 +208,10 @@ class IngestFileJob(Job):
                 and os.path.splitext(filename)[1].lower()==".ifc"
                 and "ifc_space_identity_evidence" not in json.loads(prior[1] or "{}")
                 and db.execute("SELECT 1 FROM ifc_elements WHERE file_version_id=? AND entity_type='IfcSpace' AND raw_properties_json NOT LIKE '%native_space_evidence%' LIMIT 1",(version_id,)).fetchone())
+            retry_ifc_door=bool(prior and prior[0] in ("SUCCESS","PARTIAL")
+                and os.path.splitext(filename)[1].lower()==".ifc"
+                and "ifc_door_identity_evidence" not in json.loads(prior[1] or "{}")
+                and db.execute("SELECT 1 FROM ifc_elements WHERE file_version_id=? AND entity_type='IfcDoor' AND raw_properties_json NOT LIKE '%native_door_evidence%' LIMIT 1",(version_id,)).fetchone())
             retry_literal=bool(prior and prior[0] in ("SUCCESS","PARTIAL")
                 and os.path.splitext(filename)[1].lower() in (".txt",".md",".log",".csv",".tsv",".json",".yaml",".yml",".xml")
                 and not json.loads(prior[1] or "{}").get("schedule_format")
@@ -225,7 +229,7 @@ class IngestFileJob(Job):
                         needs_reindex=False
                     else:
                         needs_reindex=True
-            if not retry_ocr and not retry_legacy and not retry_doc_main and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_ifc_space and not retry_literal and not needs_reindex:
+            if not retry_ocr and not retry_legacy and not retry_doc_main and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_ifc_space and not retry_ifc_door and not retry_literal and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

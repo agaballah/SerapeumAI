@@ -581,6 +581,8 @@ class ExtractJob(Job):
                  raw_properties[pset_name]["native_quantity_evidence"] = data["NativeQuantityEvidence"]
              if "NativeSpaceEvidence" in data:
                  raw_properties[pset_name]["native_space_evidence"] = data["NativeSpaceEvidence"]
+             if "NativeDoorEvidence" in data:
+                 raw_properties[pset_name]["native_door_evidence"] = data["NativeDoorEvidence"]
              if "NativeGeometryEvidence" in data:
                  raw_properties[pset_name]["native_geometry_evidence"] = data["NativeGeometryEvidence"]
              db.execute(

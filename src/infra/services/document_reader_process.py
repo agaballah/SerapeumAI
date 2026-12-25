@@ -337,6 +337,10 @@ def _validate_review_operation(work,req,result):
         rows=payload.get("rows");headers=payload.get("headers")
         if payload.get("sheet")!=op["sheet"] or not isinstance(headers,list) or len(headers)>100 or not isinstance(rows,list) or len(rows)>9999:
             raise ValueError("Workbook row receipt invalid")
+        if "columns" in op:
+            part=payload.get("part")
+            if not isinstance(part,str) or not part.startswith("xl/worksheets/") or ".." in part or len(part)>256:
+                raise ValueError("Workbook literal row source part invalid")
         last=1
         for r in rows:
             if not isinstance(r,list) or len(r)!=2 or type(r[0]) is not int or not last<r[0]<=10000 or not isinstance(r[1],list) or len(r[1])!=len(headers):

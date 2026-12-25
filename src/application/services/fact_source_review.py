@@ -130,7 +130,7 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
-    if fact["fact_type"] == "project.observation.cobie_space_reconciliation":
+    if fact["fact_type"] in ("project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation"):
         from src.application.services.cobie_space_review import review_fact
         return review_fact(db,fact,result)
     if fact["fact_type"] == "project.observation.printed_programme_label":

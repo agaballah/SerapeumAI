@@ -60,7 +60,7 @@ def _positive(value):
     if not n.is_finite() or n<=0:raise ValueError("Missing or invalid positive quantity")
     return n
 
-def read_workbook_source(archive,kind,sheet=None):
+def read_workbook_source(archive,kind,sheet=None,columns=None):
     """Existing native worksheet read, bounded and safe for source worker."""
     from src.engine.extractors.document_preflight import validate_office_package
     external=validate_office_package(archive)
@@ -79,27 +79,38 @@ def read_workbook_source(archive,kind,sheet=None):
             if kind!="workbook_rows" or sheet not in book.sheetnames:raise ValueError("Named BOQ worksheet missing")
             ws=book[sheet]
             if ws.max_row is None or ws.max_row>10000 or ws.max_column is None or ws.max_column>100:raise ValueError("BOQ exceeds bounded review scope.")
-            rows=ws.iter_rows(values_only=True)
+            rows=ws.iter_rows(values_only=not columns)
             raw_headers=next(rows,())
+            if columns:
+                if any(c.data_type=="f" for c in raw_headers):raise ValueError("Formula in selected source header.")
+                raw_headers=[c.value for c in raw_headers]
             # Only the four BOQ columns are engineering inputs; unrelated
             # dated/typed columns merely make a source row nonempty.
             headers=[v if type(v) in (str,int,float,bool,type(None)) else str(v) for v in raw_headers]
-            relevant={i for i,v in enumerate(headers) if str(v or "").strip().casefold() in ("item","description","unit","quantity")}
+            selected=tuple(c.casefold() for c in columns) if columns else ("item","description","unit","quantity")
+            norms=[str(v or "").strip().casefold() for v in headers]
+            if columns and any(norms.count(c)!=1 for c in selected):raise ValueError("Missing or ambiguous exact source header.")
+            relevant={i for i,v in enumerate(norms) if v in selected}
             native=[];used=len(json.dumps(headers,ensure_ascii=False))
             for num,row in enumerate(rows,2):
+                if columns:
+                    if any(c.data_type=="f" for i,c in enumerate(row) if i in relevant):
+                        raise ValueError("Formula in selected literal source column.")
+                    row=[c.value for c in row]
                 if not any(v is not None for v in row):continue
                 record=[num,[literal(v) if i in relevant else None for i,v in enumerate(row)]]
                 used+=len(json.dumps(record,ensure_ascii=False).encode("utf-8"))
                 if used>16*1024*1024:raise ValueError("BOQ native row review exceeds output limit.")
                 native.append(record)
-            return {"sheet":sheet,"headers":headers,"rows":native}
+            return {"sheet":sheet,"headers":headers,"rows":native,**({"part":ws._worksheet_path} if columns else {})}
         finally:book.close()
 
 
-def _workbook_review(archive,kind,sheet=None):
+def _workbook_review(archive,kind,sheet=None,columns=None):
     from src.infra.services.document_reader_process import execute_document_review
     op={"kind":kind}
     if sheet is not None:op["sheet"]=sheet
+    if columns is not None:op["columns"]=list(columns)
     payload,_,_=execute_document_review(archive,_archived_source_sha(archive),op,suffix=".xlsx")
     return payload
 

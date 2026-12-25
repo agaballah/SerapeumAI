@@ -198,8 +198,8 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k=="timeline_review":
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
-                    elif (packet.get("result") or {}).get("comparison_scope")=="cobie_space_exact_identity_review_v1" and k in ("row_register","issues"):
-                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see COBie spaces Excel register and exact JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1") and k in ("row_register","issues"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated COBie Excel register and exact JSON dossier")
                     else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
                 for i,v in enumerate(value,1):
@@ -509,6 +509,35 @@ class ReviewOfficeArtifacts:
             small.add_paragraph("See COBie spaces worksheet for every registered row, exact external GUID, IFC STEP, literal named/parent fields and missing identity or differing source values. Review both archived source documents before asset handover; no silent name substitution.")
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(cobie_doc)).tables[0].rows]!=compact:raise ValueError("COBie summary read-back mismatch.")
+        elif programme.get("comparison_scope")=="cobie_door_exact_identity_review_v1":
+            from openpyxl.utils import get_column_letter
+            heading="COBie doors";ws=book.create_sheet(heading)
+            data=[("Component row","COBie name","COBie type","COBie spaces","COBie description","External GUID","IFC STEP","IFC name","IFC type GUIDs","IFC room-boundary GUIDs","Identity status","Field comparison","Exact source cells / Type / Space rows","Native relation STEP")]
+            for r in programme["row_register"]:
+                v=r["values"];n=r["native"] or {}
+                data.append((str(r["row"]),v["Name"],v["TypeName"],v["Space"],v["Description"],v["ExtIdentifier"],str(n.get("step_id","")),str(n.get("name") or ""),", ".join(str(x["target_guid"] or "") for x in n.get("type",[])),", ".join(str(x["target_guid"] or "") for x in n.get("boundary",[])),r["state"],cls._text(r["field_checks"]),cls._text({"Component":{k:c["cell"] for k,c in r["cells"].items()},"Type":[x["row"] for x in r["type_rows"]],"Space":[[x["row"] for x in group] for group in r["space_rows"]]}),cls._text({k:[x["relationship_step"] for x in n.get(k,[])] for k in ("type","container","boundary")})))
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=32 if i==1 else 55
+            for j,width in enumerate((14,23,21,25,40,29,16,40,30,38,31,45,65,32),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
+            small.add_heading("COBie / IFC door handover review",level=1)
+            small.add_paragraph("REVIEW ONLY • Source agreement is not as-built or operating acceptance.")
+            small.add_paragraph(programme["summary"])
+            for source in packet["sources"]:
+                small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | SHA-256 "+source["source_sha256"])
+            tbl=small.add_table(rows=1,cols=3);tbl.style="Light Shading Accent 1"
+            compact=[("Authored field","Agree","Differ / Hold")]+[(k.title(),str(v["AGREES"]),str(v["DIFFERS"])+" / "+str(v["HOLD"])) for k,v in programme["counts"]["field_checks"].items()]
+            for i,row in enumerate(compact):
+                cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
+                for c,value in zip(cells,row):c.text=value
+            small.add_paragraph("See COBie doors worksheet for each declared door, exact source cells, direct native type and boundary relations. Storey containment never proves room location. Different naming conventions are not themselves a defect; review original evidence.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(cobie_doc)).tables[0].rows]!=compact:raise ValueError("COBie door summary read-back mismatch.")
         else:cobie_doc=None
         if programme.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
             from openpyxl.utils import get_column_letter

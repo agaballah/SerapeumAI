@@ -1,0 +1,127 @@
+{
+  "mounted_review_score": {
+    "expected": 254,
+    "observed": 254,
+    "correct": 254,
+    "missing": 0,
+    "wrong": 0,
+    "unexpected": 0,
+    "held": 0,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "critical_failures": [],
+    "passed": true,
+    "negative_control": false,
+    "unmatched_expected_ids": [],
+    "unmatched_observed_ids": []
+  },
+  "counts": {
+    "states": {
+      "EXACT_GUID_CANDIDATE": 248,
+      "HOLD_NO_MODEL_GUID": 6
+    },
+    "field_checks": {
+      "name": {
+        "AGREES": 0,
+        "DIFFERS": 248,
+        "HOLD": 0
+      },
+      "type": {
+        "AGREES": 114,
+        "DIFFERS": 130,
+        "HOLD": 4
+      },
+      "space": {
+        "AGREES": 224,
+        "DIFFERS": 11,
+        "HOLD": 13
+      }
+    }
+  },
+  "worksheet_receipts": [
+    {
+      "sheet": "Component",
+      "part": "xl/worksheets/sheet8.xml",
+      "verified_cells": 6347,
+      "data_rows": 254,
+      "source_data_rows": 5071,
+      "selected_class": "IfcDoor",
+      "header_cells": {
+        "Name": "A1",
+        "TypeName": "D1",
+        "Space": "E1",
+        "Description": "F1",
+        "ExtObject": "H1",
+        "ExtIdentifier": "I1"
+      }
+    },
+    {
+      "sheet": "Type",
+      "part": "xl/worksheets/sheet7.xml",
+      "verified_cells": 1101,
+      "data_rows": 366,
+      "source_data_rows": 366,
+      "selected_class": null,
+      "header_cells": {
+        "Name": "A1",
+        "ExtObject": "O1",
+        "ExtIdentifier": "P1"
+      }
+    },
+    {
+      "sheet": "Space",
+      "part": "xl/worksheets/sheet5.xml",
+      "verified_cells": 810,
+      "data_rows": 269,
+      "source_data_rows": 269,
+      "selected_class": null,
+      "header_cells": {
+        "Name": "A1",
+        "ExtObject": "H1",
+        "ExtIdentifier": "I1"
+      }
+    }
+  ],
+  "native_door_count": 254,
+  "sources": [
+    {
+      "file": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "file": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    }
+  ],
+  "source_attribution": "BSI (2020) Medical-Dental Test Files, buildingSMART International, CC BY 4.0",
+  "oracle_sha256": "978882d27b2574ba5900149ed44d36d6805cecf95c3d6d4f03b2fec9e9de5059",
+  "candidate_facts": 254,
+  "accepted_engineering_facts": 0,
+  "negative_controls": [
+    "changed sources",
+    "tampered candidate",
+    "no certification"
+  ],
+  "artifact_hashes": {
+    "dossier.json": "7598950cf670cc9d16e8677dbb71caa15aceec4aa2c754d4bd3f48f670423ec2",
+    "dossier.csv": "f73ad6b9d4375447c75a7d03560debc1ceaa099eda78983bc6697f2478900405",
+    "review.docx": "738e912f6f72ed0299eb7e610a991a1e3b79c388b088c93001314fd8301d3f93",
+    "review.xlsx": "b4f15095e67ba931f719dbbc94cc86b4b0ee067df952d0c799961a38171f3809",
+    "cobie_space_review.docx": "d464cd9c53c038c3f4a25ac600a6aafe5f19ba116bfd629cef9878d65ac9ff4d"
+  },
+  "report": "Working/780dca19dc4e4da3b5d0f3c4e9f6c774-7598950cf670cc9d",
+  "limits": [
+    "Selected architectural IFC only; no asset acceptance",
+    "IFC authored graph held, literal direct type/space-boundary evidence independently verified",
+    "COBie Name vs IFC Name is a literal observation; different naming conventions are not defects",
+    "No inference from storey containment to room assignment"
+  ],
+  "focused_regressions": {
+    "passed": 37,
+    "skipped": 0
+  },
+  "source_urls": [
+    "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/Clinic_Architectural.ifc",
+    "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/2013-10-09-Clinic-Handover-v14.xlsx"
+  ]
+}

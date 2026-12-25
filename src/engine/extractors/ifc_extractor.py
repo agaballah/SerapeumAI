@@ -250,6 +250,28 @@ def _native_space_identity(product):
             "parents":sorted(parents,key=lambda x:x["relationship_step"])}
 
 
+def _native_door_identity(product):
+    """Literal occurrence and direct authored type, containment and boundary relations.
+    Storey containment is not a room assignment; no geometry or name inference.
+    """
+    links={"type":[],"container":[],"boundary":[]}
+    def append(kind,rel,target):
+        if target is None:return
+        links[kind].append({"relationship_step":rel.id(),"relationship_raw":str(rel),
+            "target_step":target.id(),"target_class":target.is_a(),"target_guid":getattr(target,"GlobalId",None),
+            "target_name":getattr(target,"Name",None),"target_raw":str(target)})
+    type_rels=list(getattr(product,"IsTypedBy",[]) or [])+list(getattr(product,"IsDefinedBy",[]) or [])
+    for rel in {r.id():r for r in type_rels}.values():
+        if rel.is_a("IfcRelDefinesByType") and product in rel.RelatedObjects:append("type",rel,rel.RelatingType)
+    for rel in getattr(product,"ContainedInStructure",[]) or []:
+        if rel.is_a("IfcRelContainedInSpatialStructure") and product in rel.RelatedElements:append("container",rel,rel.RelatingStructure)
+    for rel in getattr(product,"ProvidesBoundaries",[]) or []:
+        if rel.is_a("IfcRelSpaceBoundary") and rel.RelatedBuildingElement==product:append("boundary",rel,rel.RelatingSpace)
+    return {"step_id":product.id(),"raw_door":str(product),"guid":product.GlobalId,"class":product.is_a(),
+        "name":product.Name,"description":product.Description,
+        **{k:sorted(v,key=lambda x:x["relationship_step"]) for k,v in links.items()}}
+
+
 def _bind_exact_step_evidence(file_path, records):
     bindings = []
     def bind(obj, field, id_field):
@@ -269,6 +291,13 @@ def _bind_exact_step_evidence(file_path, records):
             for parent in space["parents"]:
                 bind(parent,"relationship_raw","relationship_step")
                 bind(parent,"parent_raw","parent_step")
+        door=data.get("NativeDoorEvidence")
+        if door:
+            bind(door,"raw_door","step_id")
+            for kind in ("type","container","boundary"):
+                for link in door[kind]:
+                    bind(link,"relationship_raw","relationship_step")
+                    bind(link,"target_raw","target_step")
         geometry = data.get("NativeGeometryEvidence", {})
         bind(geometry, "profile_raw", "profile_step")
         bind(geometry, "solid_raw", "solid_step")
@@ -641,6 +670,7 @@ class IFCExtractor(BaseExtractor):
                                 "IsQuantity": "Quantity" in pset_name or pset_name.startswith("Qto_"),
                                 **native_evidence,
                                 **({"NativeSpaceEvidence":_native_space_identity(product)} if pset_index==0 and product.is_a("IfcSpace") else {}),
+                                **({"NativeDoorEvidence":_native_door_identity(product)} if pset_index==0 and product.is_a("IfcDoor") else {}),
                                 **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
                                      "occurrence_quantities":native_quantities}, "NativeGeometryEvidence":native_geometry} if pset_index==0 else {})
                             },
@@ -683,7 +713,7 @@ class IFCExtractor(BaseExtractor):
                 })
 
             _bind_exact_step_evidence(file_path, records)
-            metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED","ifc_space_identity_evidence":{"status":"LITERAL_SPACE_IDENTITY_RETAINED","count":len(f.by_type("IfcSpace"))}}
+            metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED","ifc_space_identity_evidence":{"status":"LITERAL_SPACE_IDENTITY_RETAINED","count":len(f.by_type("IfcSpace"))},"ifc_door_identity_evidence":{"status":"LITERAL_DOOR_RELATIONS_RETAINED","count":len(f.by_type("IfcDoor"))}}
             try:
                 graph,manifest=_authored_step_graph(file_path,f)
                 if len(records)+len(graph)>100_000:raise ValueError("IFC total record budget")

@@ -45,6 +45,10 @@ def validate_operation(route,op):
         if kind in ("workbook_cells","workbook_rows"):
             fields.add("sheet")
             if not isinstance(op.get("sheet"),str) or not 1<=len(op["sheet"])<=128:raise ValueError("Exact worksheet required")
+        if kind=="workbook_rows" and "columns" in op:
+            fields.add("columns");cols=op["columns"]
+            if not isinstance(cols,list) or not 1<=len(cols)<=12 or any(not isinstance(c,str) or not 1<=len(c)<=128 for c in cols) or len(set(c.casefold() for c in cols))!=len(cols):
+                raise ValueError("Invalid bounded workbook columns")
         if kind=="workbook_cells":
             import re
             fields.add("addresses");a=op.get("addresses")
@@ -231,7 +235,7 @@ def review_source(route,path,context):
             payload=read_selected_source_cells(path,op["sheet"],op["addresses"])
         elif kind in ("workbook_preflight","workbook_sheets","workbook_rows"):
             from src.application.services.engineering_boq_workflow import read_workbook_source
-            payload=read_workbook_source(path,kind,op.get("sheet"))
+            payload=read_workbook_source(path,kind,op.get("sheet"),op.get("columns"))
         elif kind=="pdf_reference_text":
             from src.reference_service.native_reference_pages import _native_page_text
             payload={"text":_native_page_text(path,page)}

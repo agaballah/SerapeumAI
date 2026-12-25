@@ -153,7 +153,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
         if allow_partial_ifc_space_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".ifc":
             native=db.execute("""SELECT 1 FROM ifc_elements e JOIN file_versions fv ON fv.file_version_id=e.file_version_id
                 JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fr.project_id=? AND fv.source_path=? AND fv.sha256=?
-                AND e.entity_type='IfcSpace' AND e.raw_properties_json LIKE '%native_space_evidence%' LIMIT 1""",
+                AND ((e.entity_type='IfcSpace' AND e.raw_properties_json LIKE '%native_space_evidence%') OR (e.entity_type='IfcDoor' AND e.raw_properties_json LIKE '%native_door_evidence%')) LIMIT 1""",
                 (project_id,source.path,exact[source.path])).fetchone()
             if native:continue # only exact source-bound space handover review
         if allow_partial_workbook_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".xlsx":
