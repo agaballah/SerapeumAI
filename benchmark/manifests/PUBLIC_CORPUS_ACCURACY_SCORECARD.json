@@ -8518,7 +8518,19 @@
             "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
-            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_INDEX_PASS",
+              "scoped_evidence": "EV298/299 exact original line records/locations; shared A01–04 aggregate 19,187/19,187 and 387,826/387,826 indexed nonwhitespace chars (465/465 blocks), 100% precision/recall scoped.",
+              "remaining_literal_source_or_acceptance_evidence": "Genuine UTF16/Windows125x and long mixed-language engineering logs.",
+              "evidence_refs": [
+                "structured_second_independent_index_ev299"
+              ],
+              "required_A_retained": [
+                "Exact lines/order/encoding; source byte/span locations; no line truncation; literal multilingual text; long unique line identity; index fidelity distinct from raw text"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8549,7 +8561,19 @@
             "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
-            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_INDEX_PASS",
+              "scoped_evidence": "EV298/299 exact literal cell/record and index shared A01–04 aggregates; BOM/CRLF and controlled cases.",
+              "remaining_literal_source_or_acceptance_evidence": "Genuine multiline/locale/encoding TSV/CSV, empty vs missing/malformed records.",
+              "evidence_refs": [
+                "structured_second_independent_index_ev299"
+              ],
+              "required_A_retained": [
+                "All rows/cells, header/no header, empty vs missing, quotes/delimiters, encoding, newlines, exact source cell locations and literal values"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8582,7 +8606,19 @@
             "stage2_to_4_not_extractor": "Engineering configuration meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
-            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_INDEX_PASS",
+              "scoped_evidence": "EV298/299 exact typed key/path/scalars/source records; shared A01–04 totals.",
+              "remaining_literal_source_or_acceptance_evidence": "Genuinely authored alias/multidoc/duplicate key and unsafe expansion variants; controlled cases retained.",
+              "evidence_refs": [
+                "structured_second_independent_index_ev299"
+              ],
+              "required_A_retained": [
+                "Exact text; key/path, order, scalar value and type, null, arrays/maps, duplicate key or alias treatment and source spans; explicit malformed/unsafe data hold"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8612,7 +8648,19 @@
             "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
-            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite."
+            "stage1_next_acceptance_ev296": "Scoped acceptance achieved EV298/299; residual prescribed source variants remain explicit holds (see EV299). No repeated accepted work; proceed next ready suite.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_INDEX_PASS",
+              "scoped_evidence": "EV299 initial 18,746/19,187; 441 namespace oracle differences independently resolved by original Expat events, not code change; 19,187/19,187 shared records.",
+              "remaining_literal_source_or_acceptance_evidence": "Genuine non-ASCII mixed text/DTD variants; MSPDI separately A16.",
+              "evidence_refs": [
+                "structured_second_independent_index_ev299"
+              ],
+              "required_A_retained": [
+                "All element instances, namespaces/attrs/text/tails/order, original source paths, encoding; entity expansion disabled"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8646,7 +8694,19 @@
             "stage2_to_4_not_extractor": "Clause interpretation, chart meaning, complex layout",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
-            "stage1_next_acceptance_ev296": "Word literal content/metadata largely evidenced; binary/embedded/Unicode holdout."
+            "stage1_next_acceptance_ev296": "Word literal content/metadata largely evidenced; binary/embedded/Unicode holdout.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_LITERAL_PASS_VARIANTS_HELD",
+              "scoped_evidence": "EV302 33/33 DOCX logical paragraph/table locations after independent host/textbox partition (first32/33), native roots2/2. EV289/290 charts, notes/comment/revision/textbox; prior DOC 3718/3718 tokens,7/7 dates.",
+              "remaining_literal_source_or_acceptance_evidence": "New binary DOC stories/fields/charts/images/layout identities, threaded comments, mixed script.",
+              "evidence_refs": [
+                "office_independent_holdout_ev302"
+              ],
+              "required_A_retained": [
+                "Paragraph/table/header/footer/comment/note/revision and saved field locations; exact authored/cached values, chart textbox and embedded visuals, layout provenance and original/converted distinction"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8681,7 +8741,19 @@
             "stage2_to_4_not_extractor": "Chart trend interpretation and quantities/formula calculation",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
-            "stage1_next_acceptance_ev296": "Workbook literal cells and source formulas; BIFF cache and embedded source variants."
+            "stage1_next_acceptance_ev296": "Workbook literal cells and source formulas; BIFF cache and embedded source variants.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_LITERAL_PASS_VARIANTS_HELD",
+              "scoped_evidence": "EV302 9501/9501 positions,3932/3932 scalars,5569/5569 expressions and caches each,31/31 legacy XLS cells. EV260 array evidence retained; Office 3739/3739 markup nodes shared.",
+              "remaining_literal_source_or_acceptance_evidence": "BIFF formula/cache original vs conversion; 1904 date epoch, native comments/hidden range/embedded graphics, other array/shared variants. Never execute macro/recalculate.",
+              "evidence_refs": [
+                "office_independent_holdout_ev302"
+              ],
+              "required_A_retained": [
+                "Every authored populated cell location/type/value; saved formula expression/cache separately, shared/array memberships, dates/epoch, hidden sheets/ranges/comments/charts/embedded images and units; macro presence without execution"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8715,7 +8787,19 @@
             "stage2_to_4_not_extractor": "Slide view/document meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
-            "stage1_next_acceptance_ev296": "PPTX text/notes, charts; legacy true native source and image/text positions."
+            "stage1_next_acceptance_ev296": "PPTX text/notes, charts; legacy true native source and image/text positions.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_LITERAL_PASS_VARIANTS_HELD",
+              "scoped_evidence": "EV302 427/427 PPTX text/table,8/8 notes; prior PPT scoped998/998 nonplaceholder text on121 slides; native chart XML.",
+              "remaining_literal_source_or_acceptance_evidence": "Original binary slide/shape/note/placeholder identity, grouped/embedded graphics/chart source and mixed script.",
+              "evidence_refs": [
+                "office_independent_holdout_ev302"
+              ],
+              "required_A_retained": [
+                "Slide/shape/table/text/note logical locations and actual saved placeholder values, nested/grouped shapes, visible graphics/charts/notes; source identities distinct from converter"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8752,7 +8836,19 @@
             "stage1_evidence_ev309": "7 new original PDFs/54 pages exact restore. 36526/36526 rotated Gantt native glyphs; all337 widget identities/name/rect,1077/1077 scoped attributes; first 557 additional attrs and11 links missing. Corrected in development 374/374 additional attributes and one literal URI. Arabic 19607/21302 exact positioned codes, held; repeated strokes/Unicode normalization differ, need original encoded source evidence.",
             "stage1_remaining_ev309": "Fresh expanded form/link confirmation; bounded raw authored text-show bytes/operands and font/stream source references, independently measure Arabic actual native code coverage separately from visual normalization/duplicate paints; mixed hidden OCR/table semantics downstream; genuine missing native mapping held.",
             "stage1_evidence_ev310": "3 fresh original PDFs/59 pages exact restore; 10218/10218 original encoded text-show operations,61/61 original stream scopes,26543/26543 explicit original CID map codes;164/164 source widget identities/rectangles,904/904 authored field attrs including19 choice lists,26/26 literal links. Prior Arabic development 5527/5527 shows,18/18 streams,29100/29100 Identity-H codes and10 links. Raw source fidelity positive; normalized visual glyph score 92.04% retained.",
-            "stage1_remaining_ev310": "Other encoding maps (native PDFium and original raw operands retained), complex unsupported stream/drawing source variants, visible glyph equivalence, scanned/OCR coverage A09/A10. No semantic table/measurement interpretation in source extractor."
+            "stage1_remaining_ev310": "Other encoding maps (native PDFium and original raw operands retained), complex unsupported stream/drawing source variants, visible glyph equivalence, scanned/OCR coverage A09/A10. No semantic table/measurement interpretation in source extractor.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_AUTHORED_SOURCE_PASS_VISIBLE_HOLD",
+              "scoped_evidence": "EV309 native glyph recall97.56%,precision98.97%; Arabic19607/21302=92.04% recall; first557 additional attrs/11 links missing. EV310 fresh10218/10218 raw shows,61/61 streams,26543/26543 declared Identity-H codes,164/164 widgets,904/904 attrs,19/19 choices,26/26 links.",
+              "remaining_literal_source_or_acceptance_evidence": "Other font encodings (6981 shows outside scoped Identity-H comparison), normalized/visible glyph fidelity, hidden OCR/complex literal table atoms/rare filters; existing PDF source-record upgrade pending.",
+              "evidence_refs": [
+                "pdf_authored_source_operands_ev310"
+              ],
+              "required_A_retained": [
+                "Page identity, selectable glyph Unicode and exact boxes/order, words and source span, tables/cells, widget/annotation authored fields, font mapping conflicts and visible source hold"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8788,7 +8884,19 @@
             "stage2_to_4_not_extractor": "Inferred label-shaft association, view classification, scale calibration, physical meaning and measurement inputs",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_LITERAL_GAP",
-            "stage1_next_acceptance_ev296": "Native paths/glyphs bounded; outlined glyph literals and nested/clipping/3D source completeness."
+            "stage1_next_acceptance_ev296": "Native paths/glyphs bounded; outlined glyph literals and nested/clipping/3D source completeness.",
+            "ev311_consolidated_disposition": {
+              "state": "MATERIAL_LITERAL_GAP",
+              "scoped_evidence": "Prior67901/67901 paint occurrences on16 pages, EV292 independent2062/2062 native positioned glyph on positive sheets; EV310 authored text. Outline-only glyphs not native text.",
+              "remaining_literal_source_or_acceptance_evidence": "Literal outlined letters/numbers, nested/clipped/embedded source objects. Unauthored dimension associations, calibration and geometric inference Stage2/3.",
+              "evidence_refs": [
+                "pdf_native_text_ev292"
+              ],
+              "required_A_retained": [
+                "All paint occurrences and source path segments with transforms, order, source coordinates, clipping status; exact source selectable text/visible outline glyph literals with location; authored title/scale/dimension text, embedded model data separately"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8832,7 +8940,20 @@
             "stage2_to_4_not_extractor": "Recognize drawing views, table structure/meaning, symbols/physical elements and calibrated geometry",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_LITERAL_GAP",
-            "stage1_next_acceptance_ev296": "Whole scan transcription far below target; genuine full-page OCR numeric & Arabic; image codecs separately."
+            "stage1_next_acceptance_ev296": "Whole scan transcription far below target; genuine full-page OCR numeric & Arabic; image codecs separately.",
+            "ev311_consolidated_disposition": {
+              "state": "MATERIAL_LITERAL_GAP",
+              "scoped_evidence": "EV285 full genuine plan reviewer41/106=38.68% recall/78.85% mapped precision; primary5/106. EV301 EasyOCR10/106=9.43%,23.26% mapped precision, high-resolution resource failure. Codec route/oversize TIFF evidence not recognition accuracy.",
+              "remaining_literal_source_or_acceptance_evidence": "Full literal text/numbers/units/locations, English/Arabic low-resolution, raster table fields and critical errors. Native frame/metadata/orientation/decoded pixel evidence separately. No repeat of rejected engines.",
+              "evidence_refs": [
+                "whole_raster_drawing_ev285",
+                "ocr_craft_rejection_ev301"
+              ],
+              "required_A_retained": [
+                "Exact decoded pixels/frames/metadata/orientation, source ROI coordinates, full literal text/numbers/units, row/column/cell positions; separate primary/selected/alternative OCR and explicit holds; large bounded decode behavior"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8868,7 +8989,19 @@
             "stage2_to_4_not_extractor": "Inferred geometry associations, element classification and quantities",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
-            "stage1_next_acceptance_ev296": "Native CAD bounded; raw blocks/attributes/complex path/layout/xrefs and DWG release breadth."
+            "stage1_next_acceptance_ev296": "Native CAD bounded; raw blocks/attributes/complex path/layout/xrefs and DWG release breadth.",
+            "ev311_consolidated_disposition": {
+              "state": "DXF_SCOPED_LITERAL_PASS_DWG_HELD",
+              "scoped_evidence": "EV303 six original DXF8124/8124 entities+26/26 nested,44696/44696 fields+182 nested,93 layers,202 block headers,5572/5572 locations,12 layouts,18 headers,355 edge headers,9069 source edge payloads,5 solids. Prior DWG EV264 scoped; six fresh DWG not scored.",
+              "remaining_literal_source_or_acceptance_evidence": "Native DWG current version runtime/oracle; DXF table cells/OLE/LEADER/xref/source identities; derivative not native.",
+              "evidence_refs": [
+                "cad_independent_holdout_ev303"
+              ],
+              "required_A_retained": [
+                "Original entity IDs/types, units/layers/models/layouts, vertices/curves/bulges/hatches, blocks/attributes/text/table cells, dimensions stored fields and external-reference identity; source/derivative distinction"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8903,7 +9036,20 @@
             "stage2_to_4_not_extractor": "Interpret associations not explicitly authored, semantic dimension roles and measurement",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
-            "stage1_next_acceptance_ev296": "DGN bounded raw text/geometry; glyph fonts/dimension overrides/attachments and extended types."
+            "stage1_next_acceptance_ev296": "DGN bounded raw text/geometry; glyph fonts/dimension overrides/attachments and extended types.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_PASS_GLYPH_HOLD",
+              "scoped_evidence": "EV304 V8 raw16380/16380+983 aux,11 model headers,4832 text,39039 fields,4449 text payloads,464 font declarations;1368 unresolved fonts. First V7 raw1212/3243; corrected EV305 fresh6178/6178 raw,3984/3984 vertices,462 previously filtered. GDAL first2714/2776, documented XY linkage supplement2776/2776.",
+              "remaining_literal_source_or_acceptance_evidence": "Native glyph mappings and authored dimension style/override/reference, attachments/rare knots/weights/extended types; no unsupported Z inference.",
+              "evidence_refs": [
+                "dgn_independent_holdout_ev304",
+                "dgn_v7_postfix_holdout_ev305"
+              ],
+              "required_A_retained": [
+                "Original decoded types/IDs/units/model transforms, text/tag values and fonts, authored dimension fields/style/overrides/references, active/deleted distinction, spline controls/weights/knots and raw unrecognized items"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8938,7 +9084,19 @@
             "stage2_to_4_not_extractor": "Semantic/spatial/quantity interpretation and calculated geometry",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_GRAPH_PASS",
-            "stage1_next_acceptance_ev296": "EV296 38,594/38,594 raw statements and 57,573 source references; 101,745/101,750 typed oracle matches, five oracle holds. Full MEP variant and explicit source-unit negative remain; no repeated tests or metadata work."
+            "stage1_next_acceptance_ev296": "EV296 38,594/38,594 raw statements and 57,573 source references; 101,745/101,750 typed oracle matches, five oracle holds. Full MEP variant and explicit source-unit negative remain; no repeated tests or metadata work.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_ORIGINAL_GRAPH_PASS",
+              "scoped_evidence": "EV296 raw38594/38594,57573 references, typed101745/101750 with5 oracle escape holds, typed precision not established for five.",
+              "remaining_literal_source_or_acceptance_evidence": "Full MEP/unit/placement/material source variants and ambiguous missing authored quantities/units. Derived geometry/quantity belongs elsewhere.",
+              "evidence_refs": [
+                "ifc_first_independent_holdout_ev296"
+              ],
+              "required_A_retained": [
+                "Original GUID/entity types/spatial hierarchy, authored attributes/props/materials, relationships/units, placements/geometry and literal authored quantities with exact source refs; no invented quantities"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -8977,7 +9135,19 @@
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
             "stage1_next_acceptance_ev296": "Native Revit/RFA identities/materials and project metadata bounded; author geometry/relationship/property coverage.",
             "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table.",
-            "stage1_remaining_ev306": "Native material/relationship/source geometry/coordinates and 2026 RFA table variants, second family publisher and same-version author companion. No repeat accepted source metadata checks; bounded hold."
+            "stage1_remaining_ev306": "Native material/relationship/source geometry/coordinates and 2026 RFA table variants, second family publisher and same-version author companion. No repeat accepted source metadata checks; bounded hold.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_METADATA_PASS_NATIVE_GAP",
+              "scoped_evidence": "EV306 seven originals exact restored;127/127 properties,126/126 XML nodes,44338/44338 internal slots NOT physical elements,3/3 family variants,13/13 groups,62 parameters.",
+              "remaining_literal_source_or_acceptance_evidence": "Native real element/owner IDs, material/host/geometry/placement source;6430 2026 RFA slots unresolved, distinct RFA publisher and author same-version comparison.",
+              "evidence_refs": [
+                "rvt_rfa_literal_holdout_ev306"
+              ],
+              "required_A_retained": [
+                "Native ElementId/types/owners, material/property/relationships, raw source extent geometry/axis vs joined body, units/sites/placement, authored family variants and explicit source vs converted fields"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -9010,7 +9180,19 @@
             "stage2_to_4_not_extractor": "CPM, cost and float calculation only when not authored",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_RAW_SOURCE_PASS_VARIANTS_OPEN",
-            "stage1_next_acceptance_ev296": "Scoped source acceptance EV300. Exact code-page interpretation and additional genuine multi-project/negative-lag source variants open, non-ASCII byte fields explicitly held. Do not repeat consumed files."
+            "stage1_next_acceptance_ev296": "Scoped source acceptance EV300. Exact code-page interpretation and additional genuine multi-project/negative-lag source variants open, non-ASCII byte fields explicitly held. Do not repeat consumed files.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_RAW_SOURCE_PASS",
+              "scoped_evidence": "EV300 15060/15060 rows,345884/345884 fields (100% both),606 qualifying projected links, nine uncertain nonASCII codepage chars/one ambiguous relationship held.",
+              "remaining_literal_source_or_acceptance_evidence": "Charset and uncommon multi-project/negative-lag versions. Computed CPM/float not extraction.",
+              "evidence_refs": [
+                "xer_independent_holdout_ev300"
+              ],
+              "required_A_retained": [
+                "Every table row/field incl. project/tasks/WBS/calendar/resource/relations, literal lag/float when present, IDs/units and line provenance; unknown blank vs zero, original preserved"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         },
         {
@@ -9052,7 +9234,20 @@
             "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance.",
             "stage1_remaining_ev307": "Fresh post-fix confirmation, older MPP9/12 other native lanes and complex calendars/rates/timephase; malformed relations raw-only. No calculated float.",
             "stage1_evidence_ev308": "3 fresh original schedules restored. 320/320 assignments,4160/4160 fields,320/320 slot pointers zero spares,500/500 relations; malformed source 456/456+880/880 raw dependency bytes no typed rows. Fresh exact assignment spare positive unavailable; two malformed assignment metadata variants held.",
-            "stage1_remaining_ev308": "Unique-pointer spare assignment layout post-fix independent positive not found in bounded screening; older/ambiguous assignment resource calendar and timephase/rates/exception variants remain; no replay accepted sources."
+            "stage1_remaining_ev308": "Unique-pointer spare assignment layout post-fix independent positive not found in bounded screening; older/ambiguous assignment resource calendar and timephase/rates/exception variants remain; no replay accepted sources.",
+            "ev311_consolidated_disposition": {
+              "state": "SCOPED_NATIVE_FIELDS_PASS_VARIANTS_HELD",
+              "scoped_evidence": "EV307 1172/1172 task IDs,32816 fields,62 resources,992 fields,85 calendar and905 relation links. First assignments923/955 and11999/12415 (96.65% recall,100% precision); correction dev only, EV308 fresh320/320 IDs,4160/4160 fields,500/500 relations; malformed dependency456+880 raw bytes/no typed IDs. MSPDI14426/14426 leaves.",
+              "remaining_literal_source_or_acceptance_evidence": "MPP9/12 complex calendars/workweeks/exceptions and rates/timephase, two malformed metadata variants held, fresh unique-pointer spare positive unavailable. Authored slack only.",
+              "evidence_refs": [
+                "mpp_native_literal_holdout_ev307",
+                "mpp_native_postfix_confirmation_ev308"
+              ],
+              "required_A_retained": [
+                "Native project/task/WBS IDs, manual/auto dates/durations/formats, constraints, actual/work/remaining, resource/assignment rates and calendar linkage, task relations and stored slack only if present; exact bytes, units, raw/derivative compare"
+              ],
+              "final_acceptance": "OPEN; scoped proof not generalized acceptance"
+            }
           }
         }
       ],
@@ -9108,7 +9303,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9163,7 +9362,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A02": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A02": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9195,7 +9398,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A12": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A12": "SCOPED_RAW_PASS_GLYPH_HOLD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9225,7 +9432,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A05": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A05": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "Fresh binary DOC not scored."
           }
         },
         {
@@ -9270,7 +9481,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A05": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A05": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9299,7 +9514,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A11": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A11": "DXF_SCOPED_LITERAL_PASS_DWG_HELD"
+            },
+            "ev311_route_specific_note": "Prior native EV264 only; fresh original DWG not scored. Never inherit DXF pass."
           }
         },
         {
@@ -9328,7 +9547,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A11": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A11": "DXF_SCOPED_LITERAL_PASS_DWG_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9358,7 +9581,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A13": "SCOPED_HOLDOUT_GRAPH_PASS"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A13": "SCOPED_ORIGINAL_GRAPH_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9412,7 +9639,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9489,7 +9720,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9544,7 +9779,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A03": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9589,7 +9828,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A01": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9634,7 +9877,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A01": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9668,7 +9915,11 @@
               "A16": "MATERIAL_NATIVE_GAP"
             },
             "stage1_evidence_ev307": "7 fresh source schedules all restored; task 1172/1172 IDs, 32816/32816 source fields; resource 62/62 IDs/992 fields; 85/85 calendar,905/905 structurally qualified relations; first 923/955 assignments/11999/12415 fields. Separate development correction recovers 32/32+416/416, seven spare raw slots and exact irregular relation streams, no fresh acceptance.",
-            "stage1_evidence_ev308": "3 fresh original schedules restored. 320/320 assignments,4160/4160 fields,320/320 slot pointers zero spares,500/500 relations; malformed source 456/456+880/880 raw dependency bytes no typed rows. Fresh exact assignment spare positive unavailable; two malformed assignment metadata variants held."
+            "stage1_evidence_ev308": "3 fresh original schedules restored. 320/320 assignments,4160/4160 fields,320/320 slot pointers zero spares,500/500 relations; malformed source 456/456+880/880 raw dependency bytes no typed rows. Fresh exact assignment spare positive unavailable; two malformed assignment metadata variants held.",
+            "ev311_consolidated_disposition": {
+              "A16": "SCOPED_NATIVE_FIELDS_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9708,7 +9959,13 @@
               "A10": "MATERIAL_LITERAL_GAP"
             },
             "stage1_evidence_ev309": "7 new original PDFs/54 pages exact restore. 36526/36526 rotated Gantt native glyphs; all337 widget identities/name/rect,1077/1077 scoped attributes; first 557 additional attrs and11 links missing. Corrected in development 374/374 additional attributes and one literal URI. Arabic 19607/21302 exact positioned codes, held; repeated strokes/Unicode normalization differ, need original encoded source evidence.",
-            "stage1_evidence_ev310": "3 fresh original PDFs/59 pages exact restore; 10218/10218 original encoded text-show operations,61/61 original stream scopes,26543/26543 explicit original CID map codes;164/164 source widget identities/rectangles,904/904 authored field attrs including19 choice lists,26/26 literal links. Prior Arabic development 5527/5527 shows,18/18 streams,29100/29100 Identity-H codes and10 links. Raw source fidelity positive; normalized visual glyph score 92.04% retained."
+            "stage1_evidence_ev310": "3 fresh original PDFs/59 pages exact restore; 10218/10218 original encoded text-show operations,61/61 original stream scopes,26543/26543 explicit original CID map codes;164/164 source widget identities/rectangles,904/904 authored field attrs including19 choice lists,26/26 literal links. Prior Arabic development 5527/5527 shows,18/18 streams,29100/29100 Identity-H codes and10 links. Raw source fidelity positive; normalized visual glyph score 92.04% retained.",
+            "ev311_consolidated_disposition": {
+              "A08": "SCOPED_AUTHORED_SOURCE_PASS_VISIBLE_HOLD",
+              "A09": "MATERIAL_LITERAL_GAP",
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "A08 native, A09 vector, A10 scanned separate; no averages."
           }
         },
         {
@@ -9854,7 +10111,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9884,7 +10145,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A07": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A07": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "Fresh binary PPT not scored."
           }
         },
         {
@@ -9964,7 +10229,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A07": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A07": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -9996,7 +10265,11 @@
             "stage1_operational_readiness_ev296": {
               "A14": "MATERIAL_NATIVE_GAP"
             },
-            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table."
+            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table.",
+            "ev311_consolidated_disposition": {
+              "A14": "SCOPED_METADATA_PASS_NATIVE_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10055,7 +10328,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10110,7 +10387,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10165,7 +10446,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A02": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A02": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10210,7 +10495,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A01": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A01": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10264,7 +10553,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10293,7 +10586,11 @@
             "literal_evidence_and_gaps": "EV300 345884/345884 fields and 15060/15060 raw rows, 606/606 qualified relationship projection diagnostic; encoding/high-byte interpretation and additional original cross-project variants held.",
             "stage1_operational_readiness_ev296": {
               "A15": "SCOPED_INDEPENDENT_RAW_SOURCE_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A15": "SCOPED_RAW_SOURCE_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10338,7 +10635,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A06": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A06": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "31 saved cells; BIFF formula/cache not scored."
           }
         },
         {
@@ -10367,7 +10668,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A06": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A06": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10487,7 +10792,11 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A06": "SOURCE_VARIANTS_UNQUALIFIED"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A06": "SCOPED_LITERAL_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10545,7 +10854,12 @@
             "stage1_operational_readiness_ev296": {
               "A04": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN",
               "A16": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A04": "SCOPED_RAW_INDEX_PASS",
+              "A16": "SCOPED_NATIVE_FIELDS_PASS_VARIANTS_HELD"
+            },
+            "ev311_route_specific_note": "A04 generic and A16 MSPDI separate."
           }
         },
         {
@@ -10600,7 +10914,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A03": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10655,7 +10973,11 @@
             "literal_evidence_and_gaps": "EV298/299 scoped independent source records and corrected source-index positions match exact expected; prescribed specialized source variants remain open, no repetition of consumed sources.",
             "stage1_operational_readiness_ev296": {
               "A03": "SCOPED_INDEPENDENT_SOURCE_AND_INDEX_PASS_VARIANTS_OPEN"
-            }
+            },
+            "ev311_consolidated_disposition": {
+              "A03": "SCOPED_RAW_INDEX_PASS"
+            },
+            "ev311_route_specific_note": "See linked suite and existing per-route evidence; no inherited/averaged score."
           }
         },
         {
@@ -10685,7 +11007,11 @@
             "stage1_operational_readiness_ev296": {
               "A14": "MATERIAL_NATIVE_GAP"
             },
-            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table."
+            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table.",
+            "ev311_consolidated_disposition": {
+              "A14": "SCOPED_METADATA_PASS_NATIVE_GAP"
+            },
+            "ev311_route_specific_note": "Existing supplementary;6430 native slots held."
           }
         }
       ],
@@ -11097,24 +11423,10 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A01",
-          "A02",
-          "A03",
-          "A04",
-          "A05",
-          "A06",
-          "A07",
-          "A08",
           "A09",
-          "A10",
-          "A11",
-          "A12",
-          "A13",
-          "A14",
-          "A15",
-          "A16"
+          "A10"
         ],
-        "action": "EV310 PDF fresh raw encoded operand, explicit source maps and form/link scoped evidence verified. Consolidate 31+RFA route/category gate with existing source receipts and precise open literal gaps, no rebenchmark accepted data. Prior render/OCR, native variant/source coverage holds remain. Identify material shared fixes and distinguish downstream interpretation. No EXE."
+        "action": "EV311 consolidated all 31+RFA across A01–A16 preserving first scores, scoped matches and unqualified variants. Next verify original image frame identity, authored orientation/resolution and decoded pixel receipt independently of OCR. Pursue only materially distinct credible recognition with frozen full-page evidence; no repeat rejected approaches. Then remaining proven native source defects. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -131808,6 +132120,18 @@
             "OCR/scan literal recognition, complex native CAD/BIM & MPP unresolved source variants, older Office visual/format variants retained as existing holds. No inferred semantic table/dimension mapping or calculations in extraction."
           ],
           "next": "Consolidate every 31 route plus existing RFA, source category requirements and independently validated denominators, separate unresolved literal defects from downstream interpretation, identify only necessary shared source fixes and bounded operational holds. Then sequentially close Stage1 or explicitly document remaining gate; proceed with remaining application-owned stages per owner instruction, no new EXE."
+        },
+        "stage1_consolidated_route_boundary_ev311": {
+          "status": "OPEN; consolidated full route/category inventory, not new benchmark",
+          "scope": {
+            "historic_routes": 31,
+            "existing_supplementary_routes": 1,
+            "source_suites": 16,
+            "all_required_A_preserved": true
+          },
+          "method": "Each suite and suffix current scoped state and evidence links. Precision/recall only from independently observed denominators; no averaging formats or using archive hashes as recognition/semantic accuracy. Preserve first results. Unauthored relationships and understanding Stage2, engineering calculations and applicability Stage3, user artifacts Stage4.",
+          "priority": "Raster/scanned/outlined source OCR especially Arabic and dimensions is highest-value actual literal failure. First verify original frame/metadata/decoder fidelity; recognition research only materially distinct credible approach against frozen full-page challenge, otherwise explicit hold. No repeat rejected Granite/EasyOCR. Native DWG/RVT/DGN/MPP and legacy Office exact holds remain.",
+          "execution_gate": "No EXE/CI/model selection/training/paid compute/merge/release. Formal MVP 47/57, dev49/69 unchanged; Stages2–4 and G01/H02/H03/H05/H07 mandatory."
         }
       }
     }
