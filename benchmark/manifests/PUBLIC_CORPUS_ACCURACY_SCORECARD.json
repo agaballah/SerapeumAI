@@ -6079,12 +6079,15 @@
           "01b21647d53501e8ec10f4eb522945d41ea3c8d1fdd57f8b0142ec34884c33eb",
           "02fc12267d47c19e11706961755e35c842d546fbdfd998eb03cac2cdb6f515ca",
           "039c7870f4fa10344afe3865c164945abfa2966108f07a4f63909527321b8301",
+          "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
           "05ccf35a5b0a268582372c32f33007ffc11093f752bfccd40e18fc5783030237",
           "062d0931ace66553ee8a16c9e1abeeb27ccc80a37c35a3a2abf994fd647fd7bf",
           "0660610efb4b6c8dd8717be4c4c1b6f74f044643c7d427590e6c122a02720bf9",
+          "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
           "0823e97d31f97c9213fc4e47c026496194275c575c6a43d84f187ac3cc8028e6",
           "08d48e1e527998fcb5e081064769c982ec982b6741946abd08180e7b322ebe9e",
           "09bccdd08a69abe6927a043b706c295177f66814a569833c2c0f73b839c5d395",
+          "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
           "0b5e69100d6234bbedf104e2e5762450a5fe439dfd5a2fc5f45351960f4c3150",
           "0e8faaca949c9429c92240082d9ea4d3524aca5baf7c7815ec439245c321b528",
           "0ebdda55f2a2f7ed2bc9c0c72145e16cf59a35c993f1e4a324cc70008ae9420c",
@@ -6105,14 +6108,18 @@
           "1d7bd29d2c157bdd9abad5723f84edab1f8cd925cdf3003aff181b597431a948",
           "1f4edd4c11aaf28b3295fd69fa59376f9cb911c637aa47a6073408ecac4797a3",
           "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+          "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
           "22891586f153793d098811caec8a510cd404f6c2f1979fb329eeeebc3f475642",
           "22f3275c5cd7d2899068043b07b19eacabbc38b3bbd785b8cc02cdc5b824c2a1",
           "236a50c5b077bbf14139b03fab48ae6b4374aacbdd0fc1012a0c4a84840f7d4d",
+          "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
           "257a4d9052b8ad4da8c8c2360cc37694f8cc7ff3a1859648066f8bfdaae91258",
           "25b11e1df445456ce93baf100256f195eed12f747cf3a2b99467cb23567cbf6c",
           "2668e2f4cde639c302d74d380f02ee159ed1d2102b0fb6b7c50aaf7268b18ba7",
           "2765c0a943e44a97137a8ce799a9db230c7a39bc89c8875c06a624ad4a89d392",
           "2777686590d4119039ddcd7a3fa2f89d55c6f85fbb6081d4d5b54dc9d8b37328",
+          "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
+          "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d",
           "285f85de4424416ba6bade121588dbe0ae278fb4fdb0f4b782051cfdc7c92972",
           "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
           "2929c108eac54e01ca574d85f721b5ea89524bf3c675755362906bc4c858dc26",
@@ -6120,11 +6127,13 @@
           "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
           "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
           "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
+          "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
           "2ea373fb97e40e2036f2222e1480b3de7b82d31bc9c9673b59cbbf53dc3709d2",
           "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
           "2fc8d0e9517b36dd13db95740b37bc2f534005f16abc222faab036c3407d9e8d",
           "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
           "314215109766b6029b22ebf1d7b6c2baa1716af7f1b3aada31ca3e2aa8ed69c8",
+          "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
           "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
           "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
           "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
@@ -6173,6 +6182,7 @@
           "5969f03032eecc3a1c39a843fb888bc32ea12d376494f4cbaf9451e53f1ed0c7",
           "5ca68ce89a4b38af460fc437e20608c5e86eb35791ad1a8e19ac5d99a9356d8f",
           "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+          "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
           "5f53e609c331f1d012c2d03c2fe13f45fd2a65d2819476f2ac36cd63a14dc1d4",
           "613b8dbdbd87a5273a7cee239b7004fd3b25f395e08230624edfe1347f6cf5da",
           "613eca715b99e72ff06e21d80b67a0d60bf0a397c624c4824166eff5776f54fa",
@@ -6181,6 +6191,8 @@
           "62905a96363ca827555740dfd9f192320bbc8e980a966a8c5cafba3ea6b06545",
           "631dd3949ef5bbce40d293dae00ac9f8952892e7a3e37a2cfe04e70d910aded4",
           "649f1e8d00eb0e91da67ddae880a74ce37baaa8909b98c2abdf5675912192b40",
+          "65a176dad0a94b7dda4cf6d54b35af9b99738a3e28968230f978612263a941c8",
+          "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
           "663e68922ae8d9566ade72a5e5acfa8609e809267ebbdf6f71b7735174df5ff2",
           "665968b93190ab77ded4769c348778ed99038de7ae031fa7a3d5cdaa476118ea",
           "66ae731f85416ba0544038d9e442aaf399ff99ae8e1f4388be980b6636549d1f",
@@ -6188,12 +6200,14 @@
           "68672b3220c0a390e23f1141a198ed187308287b1ca17b60b880b8bd6079689f",
           "6900e39381803d340431a9cb32b256cab54707a9d6f2adb8c367473a46491765",
           "691687f0e98cc23bebc659f370a6e09d5afb2b347cfef97a11fd6318d9f2cf4c",
+          "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
           "69cbe9cbe1939f325b2b0898bca48c1ceb38239b45c501d7ffb5a71c0fd7ab8a",
           "6a9df73aea0982b31cf62792da47ddaa2aebaea0135aff57f3da599261dd277f",
           "6b893bbc67ada5ed4b4375da46bd5a7682f154b0a3023e5e169af05b9d58380a",
           "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
           "6c7ec1956b10958f00ad86ed71d1b01ad4f962e5dc26bd7db29f63bd94b798bf",
           "6dc39a33adad3f49f08aa3d495e8ae028997546361e7b0862529c339e11e467a",
+          "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
           "6eb8ca798f5734d8b5c6dd54368b1cf30d044f21c6667463c695bd10e049773e",
           "6f44f60f3997396f2058571fbabda766c8d71c7603c41710ad91f221a9280c7f",
           "6f7070a82d18b14b5fc370a4d860dab877e73f7ead76c71fc1cf0e76cad46a56",
@@ -6230,10 +6244,12 @@
           "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
           "8ffbdc713f5838cbbb1596a8422e2b607e5c9e79921e852cbb5abee4af76ea4e",
           "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
+          "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
           "9160be9bc9a4c65f54da5f91dee8e4fc21f53d0ee6fc7eb1e2c65ebc1ae0279a",
           "934ce854c281a6a310844222078343812dab1c8c6da56f2cb21ca218b9e206f2",
           "96810216991b6029cf1f3b6a5ebbd6c8ef5d20c311ba84f7963723115e5632b0",
           "96a56d00353fd4f3cb94375005aef7fbbe4bc70fc1a058a67856f932ce081c66",
+          "977caeec95de35acd5038489fa04a01a1a542554c5edfa7e02663f69b7ea56aa",
           "9814f728e2d88c742cac5917cd758e1dd094c827d9b2f92d5eadfa4b3c50880c",
           "98b991a18dddaebeda8a3efd0951abeb2a4ce4b6065ed6a2f1c7aa13dbb526f8",
           "99776a62b946d48523c74d7c0a9b91282bf5f87d49e00d054402e7f168d46785",
@@ -6250,6 +6266,7 @@
           "a4c8a379eee98ec8f33916720af2ae81a48b358bc43229d9a0c36415975990dc",
           "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
           "a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d",
+          "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
           "a827880e1a28cf0454f2e6ad9f317d6a0dd6a23580a45e14468a15b2eb4aebb3",
           "a9a1d09a73d91bb4abde04bb99f9b38301ea9f5a87ea5929a4d0174dd112a621",
           "a9de8989617ea0fa20d6e76e382d2f511699dcbd123e9dad3d740179e39e279f",
@@ -6258,6 +6275,7 @@
           "acbcd44d9a159a8b7f931b5cb4e476873f879ad5c489ef5754f8a7f25efc1cea",
           "ad9c3d265e5e11aebcef56a2609047625c5a14e7636069c17675362ccb47f9fd",
           "af591df2284880753d492e8d1d2a384c05c2e5fe2fe9db6014cadbf14446f45b",
+          "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
           "b0757a6120c85a5866d68d7378bbb058efd4191e88c55aa603324da41166cb97",
           "b2592be8d205acaf3d02c240c8a68d33df00c62bad27477b6f93a3c950d0db5a",
           "b300c5328d8a0842d38c98364e41fd9b793366c04351c64ea526659abd13ab4e",
@@ -6280,6 +6298,7 @@
           "c1266621e6044daf1d1d6ff49b395c398287f26fca4374350db13bf74eaa3b4a",
           "c2934f616ecd7097e773b85e5d6e0548d21ccc635abcc8e7276f7d4a585a7ae2",
           "c2bb4eb91d04078529f3991e6fff9e1ce4bb07a0003244bd8495bf80cfc26bad",
+          "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
           "c3d2a5bcd4f4667ee4a4c5e8bb332ec774333b6647d7d9904e6a8ca0438edc1c",
           "c41def8ef127067249061baaade13590ef133ffe3dc89f94148936cdeb9d3abe",
           "c54132b067be1519a79e1c700eb44ed6763a0da670bd4e712149519abfe8511e",
@@ -6295,11 +6314,13 @@
           "cc70a57dc1e991e402dddcac5b4a52c90b5d53ccd6fc39c9feb4c3089da436ce",
           "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
           "cd84210368096f575583288875b35b26ce0cca03c20438d0e56db8294de64c0f",
+          "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
           "d09978acb5df41d7716722d3f134d3b007cf8aac807d0bb1a70ee50a6e0f1132",
           "d0f7281b95d0256cdf559d59de5bda616ef35a7333c2a8d6d04041add5ade275",
           "d151709177ddcc39778c3c3c7b48739e1dd6f1dc1840c6c9a9d4f6d7699cb6a5",
           "d19621ba5371bcadce63e28c46cf88dae9d1fda68cb925a8a6016a1adea24d13",
           "d23fe8d081a789ad76f8d3bfdcbc6807c676c05b0af2959575c43aeedf4bcd92",
+          "d2ad6ad4b2abb9b32e6e125232db7f07bbf5586dd57d6074ff1d3ef1945ebddd",
           "d327468df6548efbcc1d2c06a58f90b82888a02ed83af01bbacb7c038c503930",
           "d5bbda5704838afcc171493425197167671ee57d3bb051cdfdf55613d240c953",
           "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
@@ -6323,38 +6344,21 @@
           "e76d2f3070038f983576c458ec90311de28cfe9a97c9c8739afbb2c8f96ec0a3",
           "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
           "e9a3d45112293bd5378e8168897a5596e932d2b2286c861c6cdf626d909d24b1",
+          "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
           "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
           "ead516ba194e86c79d4794bbdb9abcaa75469eda543a8386f03bd27a0ade120f",
           "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
           "f25324de87847589d7771f67146a30e08345150403857704cb1d5123d0cca1e0",
           "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
           "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
+          "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
           "f523a2bc10d848e2f88feb46eba6f6c947d97a5f130edd7fdaef588436f77b2b",
           "f562741ebd24adf4de0bca55064afaace65367b10d017de66b74a269c288989d",
           "f6b5dc1229ba363e8dff7fd8754bd1e5515afdea3e4b9ea103a639f2f2990e5b",
           "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
           "f97e94d137dfdb3088ca0e9261ea6518770e0876a08e7202009c1928288d046e",
           "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
-          "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
-          "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
-          "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
-          "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
-          "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
-          "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
-          "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
-          "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
-          "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
-          "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
-          "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
-          "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
-          "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
-          "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
-          "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
-          "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
-          "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
-          "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
-          "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
-          "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d"
+          "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6"
         ],
         "prior_source_family_receipts": [
           {
@@ -7786,7 +7790,41 @@
             "receipt": "pdf_markup_source_ev291"
           }
         ],
-        "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
+        "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze.",
+        "consumed_independent_holdout_ev296": [
+          {
+            "sha256": "d2ad6ad4b2abb9b32e6e125232db7f07bbf5586dd57d6074ff1d3ef1945ebddd",
+            "source_url": "https://raw.githubusercontent.com/BIMvoice/ifcsamples/7a7eb6bdeab3e630eeef0e923a908d0c6af07cd2/IFC4x3/Klassiqua-Office-Archetypes/2026-07_Klassiqua_Office_Archetype_Construction_Year_1998.ifc",
+            "publisher": "Dannapfel et al. (Zenodo DOI 10.5281/zenodo.21820756; unchanged mirror)",
+            "source_family": "German office architecture archetype 1998",
+            "oracle_sha256": "b1825203835c9794bbc3eab3a6032e9b32429e772098074c5f0de6a4f2e5e9b6",
+            "status": "CONSUMED_AS_HOLDOUT_NO_RETUNING"
+          },
+          {
+            "sha256": "977caeec95de35acd5038489fa04a01a1a542554c5edfa7e02663f69b7ea56aa",
+            "source_url": "https://raw.githubusercontent.com/viktor-platform/ifc-sample-models/862a7fff992b5eb9ca607304bec1f60ce798d5b7/sample-models/Structure%20Walls.ifc",
+            "publisher": "VIKTOR public structural sample",
+            "source_family": "Structural wall model",
+            "oracle_sha256": "80d26d966fbeef621c7902db45e3c03b0f9a0c04939de4b6cb0e0b9d25c93db5",
+            "status": "CONSUMED_AS_HOLDOUT_NO_RETUNING"
+          },
+          {
+            "sha256": "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
+            "source_url": "https://raw.githubusercontent.com/IfcOpenShell/files/86b2f4c959ca2f1252ef4004731c8b47ba50c3b1/1269--Project_IfcDuctFitting.ifc",
+            "publisher": "IfcOpenShell user-submitted fitting case 1269",
+            "source_family": "MEP fitting focused original; not whole project model",
+            "oracle_sha256": "63dedd43ef66e4d8245339b1366b252f6d3d507eec8e690759b91bf11d04e68d",
+            "status": "CONSUMED_AS_HOLDOUT_NO_RETUNING"
+          },
+          {
+            "sha256": "65a176dad0a94b7dda4cf6d54b35af9b99738a3e28968230f978612263a941c8",
+            "source_url": "https://raw.githubusercontent.com/IfcOpenShell/files/86b2f4c959ca2f1252ef4004731c8b47ba50c3b1/806--flowTerminal--inverted-normals.ifc",
+            "publisher": "IfcOpenShell user-submitted flow terminal case 806",
+            "source_family": "MEP flow terminal original; not whole project model",
+            "oracle_sha256": "ab4d37a07b070e2dbc55b602e549190c0483ae8f41fcee13f7e8b9d95adf5018",
+            "status": "CONSUMED_AS_HOLDOUT_NO_RETUNING"
+          }
+        ]
       },
       "acceptance_protocol": {
         "A": "Literal/native extraction and archival. Original SHA and exact restore compulsory; exact source fields, identities, spans/coordinates, source types, units, saved vs derived; OCR literals and region positions count here. No correctness assertion from record count or provenance alone.",
@@ -7827,7 +7865,9 @@
             "stage1_prior_evidence": "Bounded literal line/location matches EV251",
             "stage1_remaining": "Mixed encoding, long lines, publisher holdout",
             "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
+            "stage1_next_acceptance_ev296": "Exact line/source text bounded; unseen multi-encoding/long-line log coverage."
           }
         },
         {
@@ -7856,7 +7896,9 @@
             "stage1_prior_evidence": "Bounded row/cell matches EV251",
             "stage1_remaining": "Quoted/multiline mixed encodings, empty vs missing, holdout",
             "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
+            "stage1_next_acceptance_ev296": "Bounded CSV/TSV cells; malformed/multiline/encoding source controls."
           }
         },
         {
@@ -7887,7 +7929,9 @@
             "stage1_prior_evidence": "Bounded typed paths EV251",
             "stage1_remaining": "Duplicate key/alias, multi-document and malformed, holdout",
             "stage2_to_4_not_extractor": "Engineering configuration meaning",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
+            "stage1_next_acceptance_ev296": "Bounded structured raw text/path checks; duplicate key/multidocument/alias coverage."
           }
         },
         {
@@ -7915,7 +7959,9 @@
             "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16",
             "stage1_remaining": "Namespace/tail/mixed content, distinct schema holdout",
             "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
+            "stage1_next_acceptance_ev296": "Bounded XML text/tree; namespace/tails/unsafe controls."
           }
         },
         {
@@ -7947,7 +7993,9 @@
             "stage1_prior_evidence": "DOCX text/table/header/footer scoped; DOC dates/story EV229/261; EV289 chart XML; EV290 native note/comment/revision/textbox locations and raw source markup on 8 public specimens",
             "stage1_remaining": "Modern extended comment threading, complex/embedded visual text, legacy variant, independent unseen holdout; no layout/revision meaning claim",
             "stage2_to_4_not_extractor": "Clause interpretation, chart meaning, complex layout",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
+            "stage1_next_acceptance_ev296": "Word literal content/metadata largely evidenced; binary/embedded/Unicode holdout."
           }
         },
         {
@@ -7980,7 +8028,9 @@
             "stage1_prior_evidence": "Saved values/formulas/cache EV252/260; EV289 chart XML",
             "stage1_remaining": "Legacy BIFF formula/cache and embedded objects, comments/images/pivots, independent holdout",
             "stage2_to_4_not_extractor": "Chart trend interpretation and quantities/formula calculation",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
+            "stage1_next_acceptance_ev296": "Workbook literal cells and source formulas; BIFF cache and embedded source variants."
           }
         },
         {
@@ -8012,7 +8062,9 @@
             "stage1_prior_evidence": "PPTX native slide text and notes; PPT bounded derivative; EV289 chart XML",
             "stage1_remaining": "Native binary slide structures, embedded content and source positions, independent holdout",
             "stage2_to_4_not_extractor": "Slide view/document meaning",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
+            "stage1_next_acceptance_ev296": "PPTX text/notes, charts; legacy true native source and image/text positions."
           }
         },
         {
@@ -8043,7 +8095,9 @@
             "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded; EV291 native annotation source fields and explicit references on 8 exact development PDFs; EV292 full native character locations on three positive known drawing sheets, one outline-only negative",
             "stage1_remaining": "Complex PDF native text/glyph fidelity, table source atoms, annotations and form variants",
             "stage2_to_4_not_extractor": "Table semantics and clause meaning",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
+            "stage1_next_acceptance_ev296": "PDF source-native text/annotations; rotated complex tables and missing font mappings."
           }
         },
         {
@@ -8077,7 +8131,9 @@
             "stage1_prior_evidence": "Native vector paths and glyph records bounded EV282/283; native labels retained; EV292 full native character locations on three positive known drawing sheets, one outline-only negative",
             "stage1_remaining": "Complete source paths, transforms/clips, actual annotation/glyph/outlined text transcription and independent holdout",
             "stage2_to_4_not_extractor": "Inferred label-shaft association, view classification, scale calibration, physical meaning and measurement inputs",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_LITERAL_GAP",
+            "stage1_next_acceptance_ev296": "Native paths/glyphs bounded; outlined glyph literals and nested/clipping/3D source completeness."
           }
         },
         {
@@ -8119,7 +8175,9 @@
             "stage1_prior_evidence": "Raster decode bounded; whole engineering scan 5/106 primary, 41/106 reviewer EV285",
             "stage1_remaining": "Literal OCR coverage, critical wrong Arabic/English numeric labels; image/codec cases and independent holdout",
             "stage2_to_4_not_extractor": "Recognize drawing views, table structure/meaning, symbols/physical elements and calibrated geometry",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_LITERAL_GAP",
+            "stage1_next_acceptance_ev296": "Whole scan transcription far below target; genuine full-page OCR numeric & Arabic; image codecs separately."
           }
         },
         {
@@ -8153,7 +8211,9 @@
             "stage1_prior_evidence": "Native DXF 33/33 notes 25/25 dimension display links 38/38 other identities EV284; DWG bounded EV264",
             "stage1_remaining": "Raw native blocks/attributes/complex path/layout/xref/dimension fields, release coverage; exact source vs derivative",
             "stage2_to_4_not_extractor": "Inferred geometry associations, element classification and quantities",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
+            "stage1_next_acceptance_ev296": "Native CAD bounded; raw blocks/attributes/complex path/layout/xrefs and DWG release breadth."
           }
         },
         {
@@ -8186,7 +8246,9 @@
             "stage1_prior_evidence": "Native DGN V8 source levels/raw frames/attributes EV279/280; DGN printed diagnostic 482/518 EV284; EV293 3,281 exact source text runs/nodes incl 2,766 raw payloads across 2D/3D public DGN",
             "stage1_remaining": "Native text/glyph/display/style/override fields, extended object/attachment and spline source topology",
             "stage2_to_4_not_extractor": "Interpret associations not explicitly authored, semantic dimension roles and measurement",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
+            "stage1_next_acceptance_ev296": "DGN bounded raw text/geometry; glyph fonts/dimension overrides/attachments and extended types."
           }
         },
         {
@@ -8216,10 +8278,12 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Complete exact authored STEP graph on four known development sources EV288",
+            "stage1_prior_evidence": "Complete exact authored STEP graph on four known development sources EV288; independent holdout EV296 raw source graph exact across three IFC schemas.",
             "stage1_remaining": "Unseen schema/discipline holdout and source completeness; no claim for geometry-derived result",
             "stage2_to_4_not_extractor": "Semantic/spatial/quantity interpretation and calculated geometry",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_GRAPH_PASS",
+            "stage1_next_acceptance_ev296": "EV296 38,594/38,594 raw statements and 57,573 source references; 101,745/101,750 typed oracle matches, five oracle holds. Full MEP variant and explicit source-unit negative remain; no repeated tests or metadata work."
           }
         },
         {
@@ -8254,7 +8318,9 @@
             "stage1_prior_evidence": "Native source metadata and materials bounded; EV286 derivative comparison only; EV294 original saved Revit file/project info properties and exact XML across 2024/25/26",
             "stage1_remaining": "Native authored properties, relationships, units, site/placement and geometry fields; distinct release/family holdout",
             "stage2_to_4_not_extractor": "Derived joined-body geometry/volume and interpretation separately; native source field omissions still Stage 1",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
+            "stage1_next_acceptance_ev296": "Native Revit/RFA identities/materials and project metadata bounded; author geometry/relationship/property coverage."
           }
         },
         {
@@ -8285,7 +8351,9 @@
             "stage1_prior_evidence": "Six XER sources 11,134/11,134 fields, 579/579 rows EV256",
             "stage1_remaining": "Unseen publisher/version, complete source fields and large project holdout",
             "stage2_to_4_not_extractor": "CPM, cost and float calculation only when not authored",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
+            "stage1_next_acceptance_ev296": "Exact original table/field extraction; two new independent native P6 version sources incl. resource/calendar/links."
           }
         },
         {
@@ -8321,7 +8389,9 @@
             "stage1_prior_evidence": "14,426/14,426 direct MSPDI leaves; MPP native field comparison EV287; EV295 98/98 original native relations with 588/588 scoped source fields and original locations, preserved raw lag.",
             "stage1_remaining": "Older native MPP, calendar workweeks/exceptions, rate/timephase and remaining source field occupancy; unseen holdout. EV295 MPP14 native links scoped verified, no calculated float as source.",
             "stage2_to_4_not_extractor": "CPM/schedule analysis and calculated float when not authored",
-            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
+            "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
+            "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
+            "stage1_next_acceptance_ev296": "Original MSPDI complete literal leaves and MPP scoped native fields; older version/exception/timephase/rate coverage."
           }
         }
       ],
@@ -8374,7 +8444,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -8426,7 +8499,10 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A02": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -8455,7 +8531,10 @@
               "A12"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A12": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -8482,7 +8561,10 @@
               "A05"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A05": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -8524,7 +8606,10 @@
               "A05"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A05": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -8550,7 +8635,10 @@
               "A11"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A11": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -8576,7 +8664,10 @@
               "A11"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A11": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -8602,8 +8693,11 @@
             "suites": [
               "A13"
             ],
-            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "stage1_basic_source_status": "SCOPED_HOLDOUT_GRAPH_PASS_FULL_SUITE_OPEN",
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A13": "SCOPED_HOLDOUT_GRAPH_PASS"
+            }
           }
         },
         {
@@ -8654,7 +8748,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -8728,7 +8825,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -8780,7 +8880,10 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A03": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -8822,7 +8925,10 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A01": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -8864,7 +8970,10 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A01": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -8893,7 +9002,10 @@
               "A16"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A16": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -8926,7 +9038,12 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A08": "SOURCE_VARIANTS_UNQUALIFIED",
+              "A09": "MATERIAL_LITERAL_GAP",
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -9069,7 +9186,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -9096,7 +9216,10 @@
               "A07"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A07": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -9173,7 +9296,10 @@
               "A07"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A07": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -9201,7 +9327,10 @@
               "A14"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A14": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -9257,7 +9386,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -9309,7 +9441,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -9361,7 +9496,10 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A02": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -9403,7 +9541,10 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A01": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -9454,7 +9595,10 @@
               "A10"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A10": "MATERIAL_LITERAL_GAP"
+            }
           }
         },
         {
@@ -9480,7 +9624,10 @@
               "A15"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A15": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -9522,7 +9669,10 @@
               "A06"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A06": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -9548,7 +9698,10 @@
               "A06"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A06": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -9665,7 +9818,10 @@
               "A06"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A06": "SOURCE_VARIANTS_UNQUALIFIED"
+            }
           }
         },
         {
@@ -9719,7 +9875,11 @@
               "A16"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A04": "READY_TO_FREEZE",
+              "A16": "MATERIAL_NATIVE_GAP"
+            }
           }
         },
         {
@@ -9771,7 +9931,10 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A03": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -9823,7 +9986,10 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A03": "READY_TO_FREEZE"
+            }
           }
         },
         {
@@ -9849,7 +10015,10 @@
               "A14"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass."
+            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_operational_readiness_ev296": {
+              "A14": "MATERIAL_NATIVE_GAP"
+            }
           }
         }
       ],
@@ -10261,9 +10430,13 @@
       "next_execution": {
         "batch": 3,
         "suites": [
-          "A01–A16"
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A15"
         ],
-        "action": "Consolidate strict source-only acceptance matrix using existing receipts, distinguish proven literal categories and unresolved actual extraction gaps from engineering skills. Freeze independent unseen holdout source identities/oracles before running ready routes; score precision/recall by required literal category. Prioritize OCR and source-native gaps only when material to basic function. No repeated accepted work, no niche metadata expansion. No EXE or CI."
+        "action": "Run next independent ready-family source holdouts, preferably structured text/CSV/JSON/YAML/XML together using existing independent adapter and actual mount; freeze before execution. Then A15 XER. In parallel only within same source suite, use existing evidence to avoid retries. A13 scoped holdout graph accepted; full source suite remains open, no retuning or repeat of four consumed models. Material OCR/native source gaps remain to be resolved before Stage1 close."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -103666,7 +103839,7 @@
           "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
           "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
           "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
-          "progress": "EV289–295 verified additional source-native evidence across Office, PDF, DGN, Revit, MPP. Stop metadata-by-metadata expansion; consolidate Stage1 per-suite literal category acceptance, identify concrete gaps and freeze/acquire independent source holdouts, execute ready routes and address highest-impact unresolved source defect (scanned drawing literal OCR)."
+          "progress": "EV296 first independent frozen A13 cohort: exact original graph pass, 5 independent oracle holds, full suite not yet closed. Consolidated all source suites and every route with actionable readiness; execute ready family holdouts next, not incremental field tuning."
         },
         "office_chart_source_ev289": {
           "sources": {
@@ -104475,6 +104648,725 @@
             "test_scope": "Native relation validator, existing native derivative identity, MSPDI and missing-reader intake."
           },
           "remaining": "MPP9/12 native links/fields, calendar exceptions/workweeks, rate/timephase; original native completeness, unseen holdout. Nonzero lags preserved raw, no time conversion or engineering method here."
+        },
+        "ifc_first_independent_holdout_ev296": {
+          "status": "SCOPED_HOLDOUT_GRAPH_PASS; A13 suite remains open for full multi-discipline/source variants and unresolved independent Unicode decoder checks. No product change or retuning on these files. E04 source has no spatial structure or authored quantities; operation rightly HOLD_NO_REQUIRED_DATA, not a positive whole-model pass.",
+          "freeze": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "holdout",
+            "frozen_at_utc": "2026-12-25T07:31:21.839762+00:00",
+            "inputs": [
+              {
+                "file": "E01_Klassiqua_1998.ifc",
+                "source_url": "https://raw.githubusercontent.com/BIMvoice/ifcsamples/7a7eb6bdeab3e630eeef0e923a908d0c6af07cd2/IFC4x3/Klassiqua-Office-Archetypes/2026-07_Klassiqua_Office_Archetype_Construction_Year_1998.ifc",
+                "publisher": "Dannapfel et al. (Zenodo DOI 10.5281/zenodo.21820756; unchanged mirror)",
+                "source_family": "German office architecture archetype 1998",
+                "producer_version": "IFC4X3_ADD2; native authored STEP file",
+                "language": "English/German",
+                "complexity": "German office architecture archetype 1998",
+                "class_id": "A13",
+                "slot": 1,
+                "sha256": "d2ad6ad4b2abb9b32e6e125232db7f07bbf5586dd57d6074ff1d3ef1945ebddd",
+                "bytes": 1348554,
+                "oracle_file": "E01_Klassiqua_1998.ifc.oracle.json",
+                "oracle_sha256": "b1825203835c9794bbc3eab3a6032e9b32429e772098074c5f0de6a4f2e5e9b6",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.",
+                "independence_audit": "Exact source hashes excluded against prior receipts and whole-model development entries. Different publisher/model families from buildingSMART certification, Villa Savoye and Duplex. E03/E04 both from IfcOpenShell issue archive, counted as separate specimen only, not independent publisher; E04 zero authored quantity set is negative source check. Overall A13 remains conditional on all required category and variant coverage."
+              },
+              {
+                "file": "E02_Structure_Walls.ifc",
+                "source_url": "https://raw.githubusercontent.com/viktor-platform/ifc-sample-models/862a7fff992b5eb9ca607304bec1f60ce798d5b7/sample-models/Structure%20Walls.ifc",
+                "publisher": "VIKTOR public structural sample",
+                "source_family": "Structural wall model",
+                "producer_version": "IFC4; native authored STEP file",
+                "language": "English",
+                "complexity": "Structural wall model",
+                "class_id": "A13",
+                "slot": 1,
+                "sha256": "977caeec95de35acd5038489fa04a01a1a542554c5edfa7e02663f69b7ea56aa",
+                "bytes": 446971,
+                "oracle_file": "E02_Structure_Walls.ifc.oracle.json",
+                "oracle_sha256": "80d26d966fbeef621c7902db45e3c03b0f9a0c04939de4b6cb0e0b9d25c93db5",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.",
+                "independence_audit": "Exact source hashes excluded against prior receipts and whole-model development entries. Different publisher/model families from buildingSMART certification, Villa Savoye and Duplex. E03/E04 both from IfcOpenShell issue archive, counted as separate specimen only, not independent publisher; E04 zero authored quantity set is negative source check. Overall A13 remains conditional on all required category and variant coverage."
+              },
+              {
+                "file": "E03_Duct_Fitting.ifc",
+                "source_url": "https://raw.githubusercontent.com/IfcOpenShell/files/86b2f4c959ca2f1252ef4004731c8b47ba50c3b1/1269--Project_IfcDuctFitting.ifc",
+                "publisher": "IfcOpenShell user-submitted fitting case 1269",
+                "source_family": "MEP fitting focused original; not whole project model",
+                "producer_version": "IFC4; native authored STEP file",
+                "language": "English",
+                "complexity": "MEP fitting focused original; not whole project model",
+                "class_id": "A13",
+                "slot": 1,
+                "sha256": "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
+                "bytes": 16318,
+                "oracle_file": "E03_Duct_Fitting.ifc.oracle.json",
+                "oracle_sha256": "63dedd43ef66e4d8245339b1366b252f6d3d507eec8e690759b91bf11d04e68d",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.",
+                "independence_audit": "Exact source hashes excluded against prior receipts and whole-model development entries. Different publisher/model families from buildingSMART certification, Villa Savoye and Duplex. E03/E04 both from IfcOpenShell issue archive, counted as separate specimen only, not independent publisher; E04 zero authored quantity set is negative source check. Overall A13 remains conditional on all required category and variant coverage."
+              },
+              {
+                "file": "E04_Flow_Terminal.ifc",
+                "source_url": "https://raw.githubusercontent.com/IfcOpenShell/files/86b2f4c959ca2f1252ef4004731c8b47ba50c3b1/806--flowTerminal--inverted-normals.ifc",
+                "publisher": "IfcOpenShell user-submitted flow terminal case 806",
+                "source_family": "MEP flow terminal original; not whole project model",
+                "producer_version": "IFC2X3; native authored STEP file",
+                "language": "English",
+                "complexity": "MEP flow terminal original; not whole project model",
+                "class_id": "A13",
+                "slot": 2,
+                "sha256": "65a176dad0a94b7dda4cf6d54b35af9b99738a3e28968230f978612263a941c8",
+                "bytes": 419329,
+                "oracle_file": "E04_Flow_Terminal.ifc.oracle.json",
+                "oracle_sha256": "ab4d37a07b070e2dbc55b602e549190c0483ae8f41fcee13f7e8b9d95adf5018",
+                "oracle_scope": "Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.",
+                "independence_audit": "Exact source hashes excluded against prior receipts and whole-model development entries. Different publisher/model families from buildingSMART certification, Villa Savoye and Duplex. E03/E04 both from IfcOpenShell issue archive, counted as separate specimen only, not independent publisher; E04 zero authored quantity set is negative source check. Overall A13 remains conditional on all required category and variant coverage."
+              }
+            ]
+          },
+          "freeze_sha256": "83271ca3800c182f7eec76bb947c6e5b9d35b759a02bcc73cab8377902ca9a7c",
+          "result": [
+            {
+              "file": "E01_Klassiqua_1998.ifc",
+              "sha256": "d2ad6ad4b2abb9b32e6e125232db7f07bbf5586dd57d6074ff1d3ef1945ebddd",
+              "oracle_sha256": "b1825203835c9794bbc3eab3a6032e9b32429e772098074c5f0de6a4f2e5e9b6",
+              "actual_result_file_sha256": "a122a6022cbec503256f35267f703f26796954b03b05e038781720a9d1272446",
+              "operation": {
+                "file": "E01_Klassiqua_1998.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "d2ad6ad4b2abb9b32e6e125232db7f07bbf5586dd57d6074ff1d3ef1945ebddd",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 1477,
+                "persisted_counts": {
+                  "native_reader_records": 86,
+                  "ifc_elements": 884,
+                  "ifc_spatial_structure": 6,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 4.37,
+                "qualification_freeze": {
+                  "batch_sha256": "83271ca3800c182f7eec76bb947c6e5b9d35b759a02bcc73cab8377902ca9a7c",
+                  "purpose": "holdout",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "German office architecture archetype 1998",
+                  "oracle_sha256": "b1825203835c9794bbc3eab3a6032e9b32429e772098074c5f0de6a4f2e5e9b6",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "raw_category_metrics": {
+                "authored_geometry_placement": {
+                  "expected": 18175,
+                  "observed": 18175,
+                  "correct": 18175,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 19448,
+                  "retained_reference_occurrences": 19448
+                },
+                "authored_quantities": {
+                  "expected": 36,
+                  "observed": 36,
+                  "correct": 36,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 32,
+                  "retained_reference_occurrences": 32
+                },
+                "authored_relationships": {
+                  "expected": 1599,
+                  "observed": 1599,
+                  "correct": 1599,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 5708,
+                  "retained_reference_occurrences": 5708
+                },
+                "materials": {
+                  "expected": 248,
+                  "observed": 248,
+                  "correct": 248,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 324,
+                  "retained_reference_occurrences": 324
+                },
+                "model_identities": {
+                  "expected": 682,
+                  "observed": 682,
+                  "correct": 682,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 1369,
+                  "retained_reference_occurrences": 1369
+                },
+                "other_source_records": {
+                  "expected": 664,
+                  "observed": 664,
+                  "correct": 664,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 983,
+                  "retained_reference_occurrences": 983
+                },
+                "properties": {
+                  "expected": 375,
+                  "observed": 375,
+                  "correct": 375,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 187,
+                  "retained_reference_occurrences": 187
+                },
+                "units": {
+                  "expected": 7,
+                  "observed": 7,
+                  "correct": 7,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 7,
+                  "retained_reference_occurrences": 7
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "model_identities": {
+                  "expected": 7136,
+                  "correct": 7136
+                },
+                "units": {
+                  "expected": 23,
+                  "correct": 23
+                },
+                "other_source_records": {
+                  "expected": 3336,
+                  "correct": 3332,
+                  "held": 4
+                },
+                "authored_geometry_placement": {
+                  "expected": 37535,
+                  "correct": 37535
+                },
+                "authored_relationships": {
+                  "expected": 13504,
+                  "correct": 13504
+                },
+                "materials": {
+                  "expected": 1176,
+                  "correct": 1176
+                },
+                "properties": {
+                  "expected": 1640,
+                  "correct": 1640
+                },
+                "authored_quantities": {
+                  "expected": 184,
+                  "correct": 184
+                }
+              },
+              "typed_wrong": 0,
+              "typed_oracle_holds": 4,
+              "held_examples": [
+                [
+                  "2356",
+                  "Source",
+                  "'Verband f\\X2\\00FC\\X0\\r die Digitalisierung im Immobilienbetrieb, CAFM RING e. V.'"
+                ],
+                [
+                  "2360",
+                  "Source",
+                  "'Verband f\\X2\\00FC\\X0\\r die Digitalisierung im Immobilienbetrieb, CAFM RING e. V.'"
+                ],
+                [
+                  "3602",
+                  "Source",
+                  "'Fachverband Baustoffe und Bauteile f\\X2\\00FC\\X0\\r vorgeh\\X2\\00E4\\X0\\ngte hinterl\\X2\\00FC\\X0\\ftete Fassaden e.V.'"
+                ],
+                [
+                  "3602",
+                  "Name",
+                  "'Klassen und Merkmale der Vorgeh\\X2\\00E4\\X0\\ngten Hinterl\\X2\\00FC\\X0\\fteten Fassade'"
+                ]
+              ],
+              "source_graph_restored": true,
+              "header_exact": true,
+              "negative_authored_quantity": null,
+              "relationship_class_counts": {
+                "IFCRELAGGREGATES": 7,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 6,
+                "IFCRELASSOCIATESCLASSIFICATION": 27,
+                "IFCRELASSOCIATESDOCUMENT": 1,
+                "IFCRELDEFINESBYTYPE": 25,
+                "IFCRELDEFINESBYPROPERTIES": 117,
+                "IFCRELCONNECTSPATHELEMENTS": 107,
+                "IFCRELASSOCIATESMATERIAL": 129,
+                "IFCRELVOIDSELEMENT": 289,
+                "IFCRELFILLSELEMENT": 216,
+                "IFCRELSPACEBOUNDARY2NDLEVEL": 675
+              }
+            },
+            {
+              "file": "E02_Structure_Walls.ifc",
+              "sha256": "977caeec95de35acd5038489fa04a01a1a542554c5edfa7e02663f69b7ea56aa",
+              "oracle_sha256": "80d26d966fbeef621c7902db45e3c03b0f9a0c04939de4b6cb0e0b9d25c93db5",
+              "actual_result_file_sha256": "37f085629a19a8cd0d9f310fb4430ae1543177aaf73d85c8124c207da874be82",
+              "operation": {
+                "file": "E02_Structure_Walls.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "977caeec95de35acd5038489fa04a01a1a542554c5edfa7e02663f69b7ea56aa",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 766,
+                "persisted_counts": {
+                  "native_reader_records": 23,
+                  "ifc_elements": 202,
+                  "ifc_spatial_structure": 14,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 1.53,
+                "qualification_freeze": {
+                  "batch_sha256": "83271ca3800c182f7eec76bb947c6e5b9d35b759a02bcc73cab8377902ca9a7c",
+                  "purpose": "holdout",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "Structural wall model",
+                  "oracle_sha256": "80d26d966fbeef621c7902db45e3c03b0f9a0c04939de4b6cb0e0b9d25c93db5",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "raw_category_metrics": {
+                "authored_geometry_placement": {
+                  "expected": 2895,
+                  "observed": 2895,
+                  "correct": 2895,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 3938,
+                  "retained_reference_occurrences": 3938
+                },
+                "authored_quantities": {
+                  "expected": 977,
+                  "observed": 977,
+                  "correct": 977,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 977,
+                  "retained_reference_occurrences": 977
+                },
+                "authored_relationships": {
+                  "expected": 899,
+                  "observed": 899,
+                  "correct": 899,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 2872,
+                  "retained_reference_occurrences": 2872
+                },
+                "materials": {
+                  "expected": 55,
+                  "observed": 55,
+                  "correct": 55,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 55,
+                  "retained_reference_occurrences": 55
+                },
+                "model_identities": {
+                  "expected": 203,
+                  "observed": 203,
+                  "correct": 203,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 596,
+                  "retained_reference_occurrences": 596
+                },
+                "other_source_records": {
+                  "expected": 158,
+                  "observed": 158,
+                  "correct": 158,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 498,
+                  "retained_reference_occurrences": 498
+                },
+                "properties": {
+                  "expected": 545,
+                  "observed": 545,
+                  "correct": 545,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 1108,
+                  "retained_reference_occurrences": 1108
+                },
+                "units": {
+                  "expected": 17,
+                  "observed": 17,
+                  "correct": 17,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 20,
+                  "retained_reference_occurrences": 20
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 545,
+                  "correct": 545
+                },
+                "authored_geometry_placement": {
+                  "expected": 6781,
+                  "correct": 6781
+                },
+                "units": {
+                  "expected": 56,
+                  "correct": 56
+                },
+                "model_identities": {
+                  "expected": 1847,
+                  "correct": 1847
+                },
+                "properties": {
+                  "expected": 2639,
+                  "correct": 2639
+                },
+                "authored_relationships": {
+                  "expected": 5734,
+                  "correct": 5734
+                },
+                "authored_quantities": {
+                  "expected": 5073,
+                  "correct": 5073
+                },
+                "materials": {
+                  "expected": 272,
+                  "correct": 272
+                }
+              },
+              "typed_wrong": 0,
+              "typed_oracle_holds": 0,
+              "held_examples": [],
+              "source_graph_restored": true,
+              "header_exact": true,
+              "negative_authored_quantity": null,
+              "relationship_class_counts": {
+                "IFCRELDEFINESBYPROPERTIES": 639,
+                "IFCRELVOIDSELEMENT": 130,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 5,
+                "IFCRELAGGREGATES": 3,
+                "IFCRELASSOCIATESMATERIAL": 49,
+                "IFCRELDEFINESBYTYPE": 4,
+                "IFCRELCONNECTSPATHELEMENTS": 68,
+                "IFCRELASSOCIATESCLASSIFICATION": 1
+              }
+            },
+            {
+              "file": "E03_Duct_Fitting.ifc",
+              "sha256": "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
+              "oracle_sha256": "63dedd43ef66e4d8245339b1366b252f6d3d507eec8e690759b91bf11d04e68d",
+              "actual_result_file_sha256": "af3a1a2b82b07c60934b59ad336ba98fc8c98e45e8bdd18d2ea48ee5939e8180",
+              "operation": {
+                "file": "E03_Duct_Fitting.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "20e1908a2e3b70db7e43ed098208f2fafbb6baed5ab95a3696289bdbdc3b8ae6",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 44,
+                "persisted_counts": {
+                  "native_reader_records": 1,
+                  "ifc_elements": 12,
+                  "ifc_spatial_structure": 3,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": true,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "READ_REQUIRED_DATA_PRESENT",
+                "seconds": 0.19,
+                "qualification_freeze": {
+                  "batch_sha256": "83271ca3800c182f7eec76bb947c6e5b9d35b759a02bcc73cab8377902ca9a7c",
+                  "purpose": "holdout",
+                  "class_id": "A13",
+                  "slot": 1,
+                  "source_family": "MEP fitting focused original; not whole project model",
+                  "oracle_sha256": "63dedd43ef66e4d8245339b1366b252f6d3d507eec8e690759b91bf11d04e68d",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "raw_category_metrics": {
+                "authored_geometry_placement": {
+                  "expected": 95,
+                  "observed": 95,
+                  "correct": 95,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 106,
+                  "retained_reference_occurrences": 106
+                },
+                "authored_relationships": {
+                  "expected": 25,
+                  "observed": 25,
+                  "correct": 25,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 89,
+                  "retained_reference_occurrences": 89
+                },
+                "model_identities": {
+                  "expected": 15,
+                  "observed": 15,
+                  "correct": 15,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 40,
+                  "retained_reference_occurrences": 40
+                },
+                "other_source_records": {
+                  "expected": 41,
+                  "observed": 41,
+                  "correct": 41,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 41,
+                  "retained_reference_occurrences": 41
+                },
+                "properties": {
+                  "expected": 28,
+                  "observed": 28,
+                  "correct": 28,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 43,
+                  "retained_reference_occurrences": 43
+                },
+                "units": {
+                  "expected": 31,
+                  "observed": 31,
+                  "correct": 31,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 53,
+                  "retained_reference_occurrences": 53
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 162,
+                  "correct": 161,
+                  "held": 1
+                },
+                "authored_geometry_placement": {
+                  "expected": 205,
+                  "correct": 205
+                },
+                "units": {
+                  "expected": 110,
+                  "correct": 110
+                },
+                "model_identities": {
+                  "expected": 152,
+                  "correct": 152
+                },
+                "authored_relationships": {
+                  "expected": 153,
+                  "correct": 153
+                },
+                "properties": {
+                  "expected": 130,
+                  "correct": 130
+                }
+              },
+              "typed_wrong": 0,
+              "typed_oracle_holds": 1,
+              "held_examples": [
+                [
+                  "134",
+                  "AddressLines",
+                  "('## Street\\X\\0D\\X\\0ACity, State  Zip')"
+                ]
+              ],
+              "source_graph_restored": true,
+              "header_exact": true,
+              "negative_authored_quantity": {
+                "expected": 0,
+                "observed": 0,
+                "false_positives": 0,
+                "passed": true,
+                "scope": "No authored quantity entities and no occurrence quantity records in raw IFC element evidence. No inferred quantity permitted."
+              },
+              "relationship_class_counts": {
+                "IFCRELASSIGNSTOGROUP": 1,
+                "IFCRELCONTAINEDINSPATIALSTRUCTURE": 1,
+                "IFCRELDEFINESBYPROPERTIES": 12,
+                "IFCRELSERVICESBUILDINGS": 1,
+                "IFCRELCONNECTSPORTS": 2,
+                "IFCRELNESTS": 3,
+                "IFCRELAGGREGATES": 3,
+                "IFCRELDEFINESBYTYPE": 2
+              }
+            },
+            {
+              "file": "E04_Flow_Terminal.ifc",
+              "sha256": "65a176dad0a94b7dda4cf6d54b35af9b99738a3e28968230f978612263a941c8",
+              "oracle_sha256": "ab4d37a07b070e2dbc55b602e549190c0483ae8f41fcee13f7e8b9d95adf5018",
+              "actual_result_file_sha256": "732ef7534c5bb6b60e1774ae2840038c832d5749f2ec2114b0c141c24e1f38be",
+              "operation": {
+                "file": "E04_Flow_Terminal.ifc",
+                "extension": ".ifc",
+                "expected_sha256": "65a176dad0a94b7dda4cf6d54b35af9b99738a3e28968230f978612263a941c8",
+                "benchmark_accuracy": null,
+                "extractor": "ifc-extractor-v1",
+                "extraction_status": "SUCCESS",
+                "raw_record_count": 66,
+                "persisted_counts": {
+                  "native_reader_records": 43,
+                  "ifc_elements": 1,
+                  "ifc_projects": 1
+                },
+                "required_data_presence": false,
+                "observations": {
+                  "nonempty_source_text_records": 0,
+                  "required_information": "Native BIM element identities/attributes/properties with spatial structure."
+                },
+                "holds": {},
+                "failed_jobs": [],
+                "archive_exact": true,
+                "independent_restore_exact": true,
+                "operation": "HOLD_NO_REQUIRED_DATA",
+                "seconds": 1.32,
+                "qualification_freeze": {
+                  "batch_sha256": "83271ca3800c182f7eec76bb947c6e5b9d35b759a02bcc73cab8377902ca9a7c",
+                  "purpose": "holdout",
+                  "class_id": "A13",
+                  "slot": 2,
+                  "source_family": "MEP flow terminal original; not whole project model",
+                  "oracle_sha256": "ab4d37a07b070e2dbc55b602e549190c0483ae8f41fcee13f7e8b9d95adf5018",
+                  "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                }
+              },
+              "raw_category_metrics": {
+                "authored_geometry_placement": {
+                  "expected": 10797,
+                  "observed": 10797,
+                  "correct": 10797,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 19043,
+                  "retained_reference_occurrences": 19043
+                },
+                "model_identities": {
+                  "expected": 2,
+                  "observed": 2,
+                  "correct": 2,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 6,
+                  "retained_reference_occurrences": 6
+                },
+                "other_source_records": {
+                  "expected": 18,
+                  "observed": 18,
+                  "correct": 18,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 23,
+                  "retained_reference_occurrences": 23
+                },
+                "units": {
+                  "expected": 7,
+                  "observed": 7,
+                  "correct": 7,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0,
+                  "source_reference_occurrences": 7,
+                  "retained_reference_occurrences": 7
+                }
+              },
+              "typed_forward_attribute_diagnostics": {
+                "other_source_records": {
+                  "expected": 116,
+                  "correct": 116
+                },
+                "authored_geometry_placement": {
+                  "expected": 13201,
+                  "correct": 13201
+                },
+                "units": {
+                  "expected": 23,
+                  "correct": 23
+                },
+                "model_identities": {
+                  "expected": 17,
+                  "correct": 17
+                }
+              },
+              "typed_wrong": 0,
+              "typed_oracle_holds": 0,
+              "held_examples": [],
+              "source_graph_restored": true,
+              "header_exact": true,
+              "negative_authored_quantity": {
+                "expected": 0,
+                "observed": 0,
+                "false_positives": 0,
+                "passed": true,
+                "scope": "No authored quantity entities and no occurrence quantity records in raw IFC element evidence. No inferred quantity permitted."
+              },
+              "relationship_class_counts": {}
+            }
+          ],
+          "whole_raw": {
+            "expected": 38594,
+            "observed": 38594,
+            "correct": 38594,
+            "refs": 57573
+          },
+          "whole_typed_diagnostic": {
+            "expected": 101750,
+            "correct": 101745,
+            "held": 5
+          },
+          "independent_reference_coverage": "All raw native graph statements and ordered reference occurrences exact, every raw source byte span checked. Typed field check independently parses direct STEP values with binary64 numeric equality; five escaped-string/list fields not evaluated by oracle, never scored as correct. Two negative zero-quantity sources verified no quantity invented. E01/E02 positive full source models, E03/E04 focused MEP source specimens. All original source archives and independent restore verified. No further use as new independent holdout.",
+          "reproducibility": {
+            "oracle_adapter_source": "import hashlib,re,json,collections,pathlib,datetime\nimport sys\np=pathlib.Path(sys.argv[1]);b=p.read_bytes();sha=lambda q:hashlib.sha256(q).hexdigest()\nrows={};offset=0\ndef ref_list(raw):\n    # independent byte-wise quote/comment state, not application token scan\n    refs=[];i=0;quote=None\n    while i<len(raw):\n        a=raw[i:i+1]\n        if quote:\n            if a==quote:\n                if quote==b\"'\" and raw[i:i+2]==b\"''\":i+=2;continue\n                quote=None\n            i+=1;continue\n        if a in (b\"'\",b'\"'):quote=a;i+=1;continue\n        if raw[i:i+2]==b'/*':\n            end=raw.find(b'*/',i+2);assert end>=0;i=end+2;continue\n        if a==b'#':\n            j=i+1\n            while j<len(raw) and 48<=raw[j]<=57:j+=1\n            assert j>i+1;refs.append(int(raw[i+1:j]));i=j;continue\n        i+=1\n    assert quote is None\n    return refs\nfor line in b.splitlines(keepends=True):\n    raw=line.rstrip(b'\\r\\n')\n    m=re.fullmatch(rb'(#(\\d+)\\s*=\\s*(IFC[A-Z0-9_]+)\\s*\\(.*\\);)',raw,re.I)\n    if raw.startswith(b'#'):\n        assert m,raw[:80]\n        step=int(m[2]);assert step not in rows\n        refs=ref_list(raw);assert refs[0]==step\n        rows[step]={'type':m[3].decode().upper(),'start':offset,'end':offset+len(raw),'statement_sha256':sha(raw),'refs':refs[1:]}\n    offset+=len(line)\nassert all(n in rows for r in rows.values() for n in r['refs']);assert len(rows)==len(re.findall(rb'(?m)^#\\d+\\s*=',b))\ndef domain(c):\n    if c.startswith('IFCREL'):return 'authored_relationships'\n    if c.startswith('IFCMATERIAL'):return 'materials'\n    if c.startswith('IFCPROPERTY'):return 'properties'\n    if c.startswith('IFCQUANTITY') or c=='IFCELEMENTQUANTITY':return 'authored_quantities'\n    if c.endswith('UNIT') or c=='IFCUNITASSIGNMENT' or c=='IFCMEASUREWITHUNIT':return 'units'\n    if any(x in c for x in ('PLACEMENT','PROFILEDEF','CARTESIANPOINT','DIRECTION','EXTRUDED','BREP','FACE','POLYLOOP','EDGE','VERTEX','BOOLEAN','SHAPEREPRESENTATION','PRODUCTDEFINITIONSHAPE','CURVE','POLYLINE','AXIS','MAPPEDITEM','REPRESENTATIONMAP','SHELL','CIRCLE','LINE','SOLID','TRANSFORMATION','SURFACE','TRIANGULATED')):return 'authored_geometry_placement'\n    if c.startswith(('IFCFLOW','IFCDUCT','IFCPIPE','IFCDISTRIBUTION','IFCELECTRIC','IFCAIR','IFCVALVE','IFCPUMP','IFCBEAM')) or c in ('IFCTASK','IFCTASKTIME','IFCPROJECT','IFCBUILDING','IFCSITE','IFCBUILDINGSTOREY','IFCSPACE','IFCWALL','IFCSLAB','IFCDOOR','IFCWINDOW','IFCCOLUMN','IFCMEMBER','IFCOPENINGELEMENT','IFCRAMPFLIGHT','IFCCURTAINWALL','IFCPLATE','IFCRAILING','IFCSTAIRFLIGHT','IFCSTAIR','IFCGRID'):return 'model_identities'\n    return 'other_source_records'\nfor row in rows.values():row['category']=domain(row['type'])\no={'source_sha256':sha(b),'scope':'Complete independent bytewise source assignment and direct STEP reference list. Named source types categorize authored relationships/materials/properties/quantities/units/geometry without deriving engineering outcomes. Whole-source literal graph, not approved quantities or complete semantic accuracy. Source header kept in archive. One exact physical line per assignment proven for this specimen.','rows':rows}\nof=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(o,indent=2)+'\\n')\nprint('source',len(rows),collections.Counter(r['category'] for r in rows.values()),'refs',sum(len(r['refs']) for r in rows.values()),'oracle',sha(of.read_bytes()))\n",
+            "oracle_adapter_sha256": "240bd52d72974895a10e4ab8951ba6abf31e5a3b35fb27d8b37d237adf131b9d",
+            "score_adapter_source": "import pathlib,hashlib,json,sqlite3,collections,re\nfrom decimal import Decimal,InvalidOperation\nfrom tools.benchmark_new_bim_schedule_corpus import tokenize\nimport sys\nsrc=pathlib.Path(sys.argv[1]);b=src.parent.parent;oracle=json.loads(src.with_name(src.name+'.oracle.json').read_text()); original=src.read_bytes()\nsha=lambda d:hashlib.sha256(d).hexdigest()\ndef metric(e,o,c):return {'expected':e,'observed':o,'correct':c,'recall_pct':100*c/e if e else None,'precision_pct':100*c/o if o else None}\ndef decode(v):\n    v=v.strip()\n    if v in ('*','$'):return ('null',None)\n    if re.fullmatch(r'#[0-9]+',v):return ('exact',{'step_ref':int(v[1:])})\n    if v.startswith(\"'\") and v.endswith(\"'\"):\n        val=v[1:-1].replace(\"''\",\"'\")\n        if '\\\\' in val:return ('held_string_encoding',None)\n        return ('exact',val)\n    if v.startswith('.') and v.endswith('.'):\n        q=v[1:-1]\n        return ('exact',True if q=='T' else False if q=='F' else q)\n    if v.startswith('(') and v.endswith(')'):\n        vals=tokenize(v[1:-1]) if v[1:-1].strip() else []\n        return ('list',[decode(x) for x in vals])\n    m=re.fullmatch(r'(IFC\\w+)\\((.*)\\)',v,re.I|re.S)\n    if m:return ('typed',(m[1].upper(),decode(m[2])))\n    try:return ('numeric',Decimal(v))\n    except InvalidOperation:return ('held_unsupported',None)\ndef compare(e,o):\n    k,v=e\n    if k.startswith('held'):return None\n    if k=='null':return o is None\n    if k=='exact':return type(o)==type(v) and o==v or (v=='U' and o=='UNKNOWN')\n    if k=='numeric':return (type(o) is int and Decimal(o)==v) or (type(o) is float and float(v)==o)\n    if k=='list':\n        if not isinstance(o,list) or len(o)!=len(v):return False\n        a=[compare(x,y) for x,y in zip(v,o)];return False if False in a else None if None in a else True\n    if k=='typed':\n        if not isinstance(o,dict) or o.get('ifc_value_type','').upper()!=v[0]:return False\n        return compare(v[1],o.get('value'))\ndef project(work):\n    p=next(x for x in (b/work).glob('project_'+oracle['source_sha256'][:12]+'_ifc_*') if not x.name.endswith('__original'));db=next(p.rglob('*.sqlite3'));return db,p\ndef read(db):\n    c=sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True);assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall();return c\ndb,p=project('after');c=read(db);m=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0]);manifest=m['ifc_authored_source_graph'];rows=c.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert len(rows)==manifest['chunks']\nold=b/'after'/(p.name+'__original')/db.relative_to(p);cc=read(old);assert rows==cc.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where record_type='ifc_source_graph_chunk' order by ordinal\").fetchall();assert c.execute('select diagnostics_json from extraction_runs').fetchone()==cc.execute('select diagnostics_json from extraction_runs').fetchone()\nobserved={};typed=collections.defaultdict(collections.Counter);wrong=[];holds=[]\nfor idx,raw,digest in rows:\n    data=json.loads(raw);assert sha(json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode())==digest and data['source_sha256']==sha(original) and data['chunk']==idx\n    for r in data['records']:\n        id=str(r['step_id']);assert id not in observed\n        statement=r['statement'].encode(r['encoding']);assert original[r['byte_start']:r['byte_end']]==statement\n        observed[id]={'type':r['entity_type'].upper(),'start':r['byte_start'],'end':r['byte_end'],'statement_sha256':sha(statement),'refs':r['references']}\n        cat=oracle['rows'].get(id,{}).get('category','unexpected');m1=re.fullmatch(r'#\\d+\\s*=\\s*IFC\\w+\\s*\\((.*)\\);',r['statement'],re.S|re.I);assert m1\n        fields=tokenize(m1[1]) if m1[1].strip() else []\n        assert len(fields)==len(r['attributes']), (id,len(fields),len(r['attributes']))\n        for j,(field,attr) in enumerate(zip(fields,r['attributes'])):\n            res=compare(decode(field),attr['value']);counter=typed[cat];counter['expected']+=1\n            if res is True:counter['correct']+=1\n            elif res is None:counter['held']+=1;holds.append([id,attr['name'],field])\n            else:counter['wrong']+=1;wrong.append([id,attr['name'],field,attr['value']])\ne=oracle['rows'];metrics={}\nfor cat in sorted({v['category'] for v in e.values()}):\n    a={k:{x:y for x,y in v.items() if x!='category'} for k,v in e.items() if v['category']==cat};o={k:v for k,v in observed.items() if k in a}\n    z=sum(a[k]==o[k] for k in o);metrics[cat]={**metric(len(a),len(o),z),'source_reference_occurrences':sum(len(v['refs']) for v in a.values()),'retained_reference_occurrences':sum(len(v['refs']) for v in o.values())}\nassert set(e)==set(observed) and all(v['correct']==v['expected'] for v in metrics.values())\nassert manifest['header']['raw_prefix'].encode(manifest['header']['encoding'])==original[:manifest['header']['byte_end']]\nbefore,p0=(None,None);c0=None\ntyped_survived={}\nfor table in ['ifc_elements','ifc_projects','ifc_spatial_structure','ifc_entity_counts']:\n if c0 and c0.execute('select 1 from sqlite_master where name=?',(table,)).fetchone():\n    oldr=c0.execute('select * from '+table+' order by 1,2').fetchall();newr=c.execute('select * from '+table+' order by 1,2').fetchall()\n    typed_survived[table]={'count':len(oldr),'equal':oldr==newr}\nr={'source_sha256':sha(original),'oracle_sha256':sha(src.with_name(src.name+'.oracle.json').read_bytes()),'after_operation':next(x for x in json.loads((b/'after/operation-results.json').read_text()) if x['file']==src.name),\n   'source_graph':manifest,'complete_exact_source_categories':metrics,'typed_forward_attribute_diagnostics':{k:dict(v) for k,v in typed.items()},'typed_differences_examples':wrong[:20],'typed_holds_examples':holds[:20],'typed_differences_count':len(wrong),'typed_holds_count':len(holds),'typed_prior_projection_parity':typed_survived,'restored_exact_graph':True,'header_exact':True,\n   'relationship_class_counts':dict(collections.Counter(v['type'] for v in e.values() if v['category']=='authored_relationships'))}\n(b/(src.stem+'-result.json')).write_text(json.dumps(r,indent=2,ensure_ascii=False)+'\\n')\nprint(json.dumps({'metrics':metrics,'typed':r['typed_forward_attribute_diagnostics'],'wrong_examples':wrong[:5],'holds_examples':holds[:3],'prior':typed_survived,'relations':r['relationship_class_counts']},indent=2))\n",
+            "score_adapter_sha256": "a2d2e5cec00ad03babf0795d96bf7e76beec9f997e4a8b9f35b11be3faa127a0",
+            "operation_results_sha256": "e9eab6dc28cd411a660bf4575a0457941422a9d2599c3d3cb1a2a6d5935ad55b",
+            "source_reader": "ifcopenshell 0.9.0.post1, local actual project intake/restore, no CI or EXE",
+            "focused_regression_tests": 6,
+            "skips": 0
+          }
         }
       }
     }
