@@ -5051,7 +5051,8 @@
             "sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
             "file": "Std501-1.pdf",
             "receipts": [
-              "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json"
+              "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+              "pdf_native_text_ev292"
             ]
           },
           {
@@ -5068,7 +5069,8 @@
             "sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
             "file": "Edmonds_GU420.pdf",
             "receipts": [
-              "GENERAL_PDF_EXTERNAL_FRACTION_EV272_RESULT.json"
+              "GENERAL_PDF_EXTERNAL_FRACTION_EV272_RESULT.json",
+              "pdf_native_text_ev292"
             ]
           },
           {
@@ -5099,7 +5101,8 @@
             "receipts": [
               "GENERAL_PDF_BASE_STOPPED_EV271_RESULT.json",
               "GENERAL_PDF_EXTERNAL_FRACTION_EV272_RESULT.json",
-              "GENERAL_PDF_TRANSVERSE_SOURCE_EV270_RESULT.json"
+              "GENERAL_PDF_TRANSVERSE_SOURCE_EV270_RESULT.json",
+              "pdf_native_text_ev292"
             ]
           },
           {
@@ -8030,7 +8033,7 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded; EV291 native annotation source fields and explicit references on 8 exact development PDFs",
+            "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded; EV291 native annotation source fields and explicit references on 8 exact development PDFs; EV292 full native character locations on three positive known drawing sheets, one outline-only negative",
             "stage1_remaining": "Complex PDF native text/glyph fidelity, table source atoms, annotations and form variants",
             "stage2_to_4_not_extractor": "Table semantics and clause meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
@@ -8064,7 +8067,7 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Native vector paths and glyph records bounded EV282/283; native labels retained",
+            "stage1_prior_evidence": "Native vector paths and glyph records bounded EV282/283; native labels retained; EV292 full native character locations on three positive known drawing sheets, one outline-only negative",
             "stage1_remaining": "Complete source paths, transforms/clips, actual annotation/glyph/outlined text transcription and independent holdout",
             "stage2_to_4_not_extractor": "Inferred label-shaft association, view classification, scale calibration, physical meaning and measurement inputs",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
@@ -72054,7 +72057,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV291 basic PDF authored markup extraction now available; remaining literal native PDF text/font/glyph, raster transcription, DGN source display and RVT/MPP native fields. Keep annotation interpretation/scale/measurement separate. Prior scope fixes retained, no EXE.",
+        "current_focus": "EV292 literal native PDF text locations now preserved and independently matched on known drawings. Long-line suppression OCR candidate rejected; no further local knob tuning. Next remaining native DGN source display/unknown fields, RVT native structure and MPP native fields; independent frozen general holdout and OCR remain open. No EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -104017,6 +104020,259 @@
             "passed": 4,
             "skipped": 0,
             "scope": "test_pdf_markup_source_fields + test_pdf_widget_source_fields"
+          }
+        },
+        "pdf_native_text_ev292": {
+          "sources": {
+            "Edmonds_GU420.pdf": {
+              "sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+              "pages": [
+                {
+                  "page": 1,
+                  "decoder_count": 0,
+                  "generated": 0,
+                  "nonspace_pdfium_positioned": 0,
+                  "independent_mupdf_positioned_nonspace": 0,
+                  "within_half_point_exact_letter_and_origin": 0,
+                  "mapping_flags": 0
+                }
+              ]
+            },
+            "Raleigh_S26.pdf": {
+              "sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+              "pages": [
+                {
+                  "page": 1,
+                  "decoder_count": 201,
+                  "generated": 62,
+                  "nonspace_pdfium_positioned": 133,
+                  "independent_mupdf_positioned_nonspace": 133,
+                  "within_half_point_exact_letter_and_origin": 133,
+                  "mapping_flags": 0
+                }
+              ]
+            },
+            "Std501-1.pdf": {
+              "sha256": "10bff2699c4d2c6f717dba629e19b359044ee3479b51d7898f15365ab5f4365e",
+              "pages": [
+                {
+                  "page": 1,
+                  "decoder_count": 1173,
+                  "generated": 132,
+                  "nonspace_pdfium_positioned": 917,
+                  "independent_mupdf_positioned_nonspace": 917,
+                  "within_half_point_exact_letter_and_origin": 917,
+                  "mapping_flags": 0
+                },
+                {
+                  "page": 2,
+                  "decoder_count": 1280,
+                  "generated": 136,
+                  "nonspace_pdfium_positioned": 1012,
+                  "independent_mupdf_positioned_nonspace": 1012,
+                  "within_half_point_exact_letter_and_origin": 1012,
+                  "mapping_flags": 0
+                }
+              ]
+            }
+          },
+          "restored_chunks": 22,
+          "oracle_sha256": "0f55a55bcab6595582a6c34653b4b2e4f548e0000af1d6ed2561ae3495bd0b46",
+          "backend": "5.15.2",
+          "status": "Three exact previously inspected engineering PDF drawings / four pages: 2,654/2,654 PDFium pinned decoder character/index/codepoint/flag/bbox/origin observations retained, including 330 backend-generated characters. Independent MuPDF native positioned non-space glyph cross-check: 2,062/2,062 positions and exact letters within 0.5 original user point, in both engines, on three positive sheets; fourth Edmonds source has no native glyphs in either engine, remains OCR-dependent. 22 persisted source chunks and exact original archive independently restored. No numeric physical measurement or claim of full visual source accuracy.",
+          "oracle": "Independent original raw PDFium C API readback, compared to separate MuPDF raw glyph baseline, same source exact hashes and original PDF frame. Latest additional unresolved native-flag/box/Unicode hold predicate replayed against all restored records: 0 unresolved on these sources. Focused actual intake, corruption refusal and existing vector tests rerun against pinned PDFium5.15.2.",
+          "tests": {
+            "passed": 13,
+            "skipped": 0,
+            "scope": "new native text intake, exact digest corruption refusal and existing PDFium vector, PDFium candidate and PDF markup regressions; vector budget test now asserts no vector chunks while independent native text remains available"
+          },
+          "ocr_long_line_suppression_diagnostic": {
+            "status": "REJECTED_DEFAULT_OR_PRIMARY_ADOPTION",
+            "source_scope": "Three previously scored full source engineering drawings, independently established source anchors: Sudan 106, Edmonds 46, Raleigh 44. Exact source hashes and unchanged oracle. 18 complete separate Tesseract 5.5.0 English sparse PSM11 full canvas lane runs; source and preprocessed candidates separate, 0/90/270 rotations. PDF render PDFium 5.13.0, 150 DPI (diagnostic); image at native resolution. Fixed local background block 24, mask local contrast, suppress contiguous horizontal/vertical dark runs length >=max(40,2.5% shorter axis), no oracle crop, no candidate union, no app change. Mapped-region precision only; outside observations counted separately and source holds remain.",
+            "raw_result_sha256": "8d00824155936eaf7f2c0a15bf2d3be1ed7afe2b5c2fade85705a7bbfc442a32",
+            "lanes": {
+              "sudan-plan.jpeg": {
+                "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                "canvas": [
+                  4963,
+                  3512
+                ],
+                "source_rgb_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                "suppressed_pixels": 393384,
+                "minimum_run_pixels": 88,
+                "lanes": {
+                  "raw_0": {
+                    "correct": 15,
+                    "expected": 106,
+                    "precision_pct": 22.727272727272727,
+                    "outside_word_count": 301,
+                    "seconds": 7.5,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_0": {
+                    "correct": 14,
+                    "expected": 106,
+                    "precision_pct": 20.58823529411765,
+                    "outside_word_count": 493,
+                    "seconds": 11.31,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_90": {
+                    "correct": 0,
+                    "expected": 106,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 176,
+                    "seconds": 7.99,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_90": {
+                    "correct": 0,
+                    "expected": 106,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 502,
+                    "seconds": 17.35,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_270": {
+                    "correct": 0,
+                    "expected": 106,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 295,
+                    "seconds": 9.41,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_270": {
+                    "correct": 0,
+                    "expected": 106,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 213,
+                    "seconds": 17.49,
+                    "negative_false_positive_regions": 0
+                  }
+                }
+              },
+              "Edmonds_GU420.pdf": {
+                "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+                "canvas": [
+                  1275,
+                  1651
+                ],
+                "source_rgb_sha256": "09fff2043a0f3b8cc0b25bec4f4e63721616889782968418c4d6d66a2bfb8b90",
+                "suppressed_pixels": 101082,
+                "minimum_run_pixels": 40,
+                "lanes": {
+                  "raw_0": {
+                    "correct": 15,
+                    "expected": 46,
+                    "precision_pct": 55.55555555555556,
+                    "outside_word_count": 8,
+                    "seconds": 1.57,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_0": {
+                    "correct": 34,
+                    "expected": 46,
+                    "precision_pct": 77.27272727272727,
+                    "outside_word_count": 31,
+                    "seconds": 1.24,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_90": {
+                    "correct": 0,
+                    "expected": 46,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 7,
+                    "seconds": 1.11,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_90": {
+                    "correct": 0,
+                    "expected": 46,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 27,
+                    "seconds": 1.13,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_270": {
+                    "correct": 0,
+                    "expected": 46,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 7,
+                    "seconds": 0.97,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_270": {
+                    "correct": 0,
+                    "expected": 46,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 30,
+                    "seconds": 1.16,
+                    "negative_false_positive_regions": 0
+                  }
+                }
+              },
+              "Raleigh_S26.pdf": {
+                "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+                "canvas": [
+                  1275,
+                  1651
+                ],
+                "source_rgb_sha256": "3d0b0334dc39f0a6af1178e589cdba34b4a292dbce34fc5537121cfae18c4cb2",
+                "suppressed_pixels": 28747,
+                "minimum_run_pixels": 40,
+                "lanes": {
+                  "raw_0": {
+                    "correct": 27,
+                    "expected": 44,
+                    "precision_pct": 65.85365853658537,
+                    "outside_word_count": 12,
+                    "seconds": 0.87,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_0": {
+                    "correct": 27,
+                    "expected": 44,
+                    "precision_pct": 67.5,
+                    "outside_word_count": 23,
+                    "seconds": 0.83,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_90": {
+                    "correct": 0,
+                    "expected": 44,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 14,
+                    "seconds": 1.05,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_90": {
+                    "correct": 0,
+                    "expected": 44,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 26,
+                    "seconds": 1.13,
+                    "negative_false_positive_regions": 0
+                  },
+                  "raw_270": {
+                    "correct": 0,
+                    "expected": 44,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 10,
+                    "seconds": 1.1,
+                    "negative_false_positive_regions": 0
+                  },
+                  "long_line_suppression_270": {
+                    "correct": 0,
+                    "expected": 44,
+                    "precision_pct": 0.0,
+                    "outside_word_count": 29,
+                    "seconds": 1.23,
+                    "negative_false_positive_regions": 0
+                  }
+                }
+              }
+            },
+            "decision": "Baseline horizontal exact 15/106,15/46,27/44; suppression 14/106,34/46,27/44. Outside region words 321→547 aggregate, degradation on actual scan, no improvement on Raleigh, rotated full canvases 0 exact each; not dependable general gain. Do not add another automatic OCR preprocessing pass."
           }
         }
       }

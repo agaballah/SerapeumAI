@@ -150,7 +150,9 @@ def test_raw_vector_budget_is_explicit_hold(tmp_path, monkeypatch):
     result = UniversalPdfExtractor(page_backend="pdfium").extract(str(p))
     assert result.success and result.metadata["partial"]
     assert result.metadata["pdfium_raw_vector_holds"]
-    assert not [r for r in result.records if r["type"] == "native_reader_record"]
+    assert not [r for r in result.records if r["type"] == "native_reader_record" and r["data"]["record_type"]=="pdf_raw_vector_chunk"]
+    # Vector failure does not discard independent native character evidence.
+    assert any(r["type"]=="native_reader_record" and r["data"]["record_type"]=="pdf_raw_text_chunk" for r in result.records)
     page = next(r for r in result.records if r["type"]=="pdf_page")
     assert json.loads(page["data"]["metadata"])["pdfium_raw_vector_manifest"]["status"] == "HOLD"
     assert "DRAWING SHEET" in page["data"]["text_content"]

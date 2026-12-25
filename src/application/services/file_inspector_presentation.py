@@ -747,6 +747,18 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                 meta=_safe_json(row["metadata_json"]) or {}
                 if not isinstance(meta,dict): meta={"raw_metadata":meta}
                 label=meta.get("location") or f"Page {row['page_no']}"
+                glyphs=meta.get("pdfium_raw_text_manifest")
+                if isinstance(glyphs,dict):
+                    raw.append(f"Native PDF located characters: {glyphs.get('characters',0)}; "
+                               f"{glyphs.get('status','HOLD')}; generated whitespace and mapping flags retained, review only.")
+                    if page_no is not None:
+                        from src.application.services.pdfium_raw_text_review import read_page as read_text_page
+                        checked=read_text_page(db,vid,row["page_no"])
+                        if checked["status"]=="NATIVE_TEXT_CAPTURED":
+                            raw.append(f"Verified {len(checked['characters'])} native character observations; first 100 shown.")
+                            raw.append(_trim(json.dumps(checked["characters"][:100],ensure_ascii=False),16000))
+                        else:
+                            raw.append("HOLD: "+checked.get("reason","Native character source unavailable"))
                 viewports=meta.get("pdf_viewport_evidence")
                 if isinstance(viewports,dict):
                     for view in viewports.get("viewports", []):
