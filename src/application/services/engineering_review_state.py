@@ -33,6 +33,8 @@ def validate_current_work(db,global_db,project_id,query,work):
     elif any(review_binding_snapshot(db,project_id,journey).values()) or (work.get("request_envelope") or {}).get("method_authority")=="BOUND_REVIEW_ONLY":
         raise ValueError("Historical work did not record the full method/policy binding. Regenerate under current references.")
     if journey=="U03":
+        from src.application.services.earthwork_review_skill import RULE,validate_saved
+        if envelope.get("intent")==RULE:return validate_saved(db,global_db,project_id,query,work)
         if envelope.get("intent")=="RASTER_DIMENSION_CHAIN":
             from src.application.services.raster_dimension_review import validate_saved_review
             return validate_saved_review(db,project_id,work)
@@ -146,6 +148,8 @@ def explicit_draft_approval_hold(work):
     """Known workflow authority holds; actual review also revalidates current sources."""
     intent=(work.get("request_envelope") or {}).get("intent")
     result=work.get("result") or {}
+    if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
+        return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
     if intent=="RASTER_DIMENSION_CHAIN":
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent=="BID_ADDENDUM_IMPACT":

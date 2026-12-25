@@ -381,8 +381,9 @@ class ChatPage(BasePage):
             from src.application.services.engineering_document_workflow import requirement_intent
             from src.application.services.ifc_quantity_review import is_ifc_report_request
             from src.application.services.task_interpretation import potential_alias
+            from src.application.services.earthwork_review_skill import intent as earthwork_intent
             governing_reference=capture_governing_reference(
-                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg) or is_ifc_report_request(msg) or potential_alias(msg))
+                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg) or is_ifc_report_request(msg) or potential_alias(msg) or earthwork_intent(msg))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,

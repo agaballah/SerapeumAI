@@ -11430,7 +11430,7 @@
       },
       "next_execution": {
         "batch": 4,
-        "action": "Use actual authoritative measurement/reconciliation source and same existing procedure/tool binding for U03/U04, do not invent rules or owner applicability. Then consolidated G01/H02/H03/H05/H07 app-owned work and residual A holdouts; no EXE until all app-owned requirements close."
+        "action": "Consolidate the source-level user journey G01: open/select two genuine projects, configure role/stage once, display actual extraction state/held content, use existing skills and saved source evidence, review/export/reopen without repeated dialogs. Then H02 privacy/isolation, H03/H05 source distribution inventory, H07 guide/restore and residual A source gates; no EXE until app-owned work is complete. No more bespoke workflow accumulation."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -138759,6 +138759,258 @@
             "note": "Synthetic method checks and previous five mounted method journeys; local regression environment reopened; no rebenchmarking prior FP24 actual errata."
           },
           "next": "Use actual authoritative measurement/reconciliation source and same existing procedure/tool binding for U03/U04, do not invent rules or owner applicability. Then consolidated G01/H02/H03/H05/H07 app-owned work and residual A holdouts; no EXE until all app-owned requirements close."
+        },
+        "whole_product_selected_workbook_ev320": {
+          "status": "BOUNDED_METHOD_SKILL_AND_SHARED_SOURCE_CELL_EVIDENCE_VERIFIED_NO_GENERAL_CLOSURE",
+          "input_source": {
+            "publisher": "Wisconsin Department of Transportation",
+            "training_workbook_url": "https://c3dkb.dot.wi.gov/Content/c3d/pln-prod/pln-prod-erthwrk.htm",
+            "download": "https://c3dkb.dot.wi.gov/data/pln-prod/pln-prod-erthwrk-qnty-03-data-c3d22.zip",
+            "zip_sha256": "be9a2cf105d64c21012bcfc194354f6e3b29ea17934f604055a6e01d19ae6c13",
+            "member": "15901400/dsgn/qty/ewrk/ewrk-8.xlsx",
+            "sha256": "a89a37d228e1c6a64f1582495f3af6a2d445a80384ee3307c1c3bf9990e12fed",
+            "not_actual_contract": true,
+            "sheet": "8",
+            "range": "rows 7-16",
+            "initial_intake_status": "PARTIAL: workbook printer settings not interpreted",
+            "initial_register_rows": 560
+          },
+          "method_sources": {
+            "technique_url": "https://www.in.gov/indot/files/2025-Construction-Earthworks.pdf",
+            "governing_convention_url": "https://wisconsindot.gov/rdwy/fdm/fd-15-01.pdf",
+            "selected_sources": {
+              "governing": {
+                "code": "WISDOT-FDM-15-1",
+                "edition": "November 15 2021",
+                "region": "United States",
+                "publisher": "Wisconsin Department of Transportation",
+                "source_sha256": "842889199498c3de61de0c3ecfeb3e6c13a129a053ae21808a8da884437eb32f",
+                "locator": "PDF page 20, native chars 1-4694",
+                "clause_sha256": "55758df7a44be63800f311d1a74ab78ee5067f03804ccf0ee94c27a22b56c00a",
+                "quality": "NATIVE_SELECTED_REFERENCE_PAGE"
+              },
+              "method": {
+                "code": "INDOT-2025-EARTHWORKS",
+                "edition": "2025",
+                "region": "United States",
+                "publisher": "Indiana Department of Transportation",
+                "source_sha256": "b368087be2bf5628edcb0926110fa59ac1fec1b96be0574b5ceeb822d0413fc7",
+                "locator": "PDF page 44, native chars 1-2642",
+                "clause_sha256": "14e9303030659baffd324f6e020d72878beafabb05018337c8da97254f5d71b6",
+                "quality": "NATIVE_SELECTED_REFERENCE_PAGE"
+              }
+            },
+            "selection": "Simulated engineer selection for official training-source review only; not adoption for any real project; ethics deliberately unbound"
+          },
+          "oracle": {
+            "source_sha256": "a89a37d228e1c6a64f1582495f3af6a2d445a80384ee3307c1c3bf9990e12fed",
+            "independent_oracle": "Native OOXML cells; Decimal average end area; compare saved cached result; no app code used",
+            "rows": [
+              {
+                "type": "CUT",
+                "row": 8,
+                "rounded_cy": 265,
+                "saved_cy": 265
+              },
+              {
+                "type": "CUT",
+                "row": 9,
+                "rounded_cy": 100,
+                "saved_cy": 100
+              },
+              {
+                "type": "CUT",
+                "row": 10,
+                "rounded_cy": 76,
+                "saved_cy": 76
+              },
+              {
+                "type": "CUT",
+                "row": 11,
+                "rounded_cy": 83,
+                "saved_cy": 83
+              },
+              {
+                "type": "CUT",
+                "row": 12,
+                "rounded_cy": 40,
+                "saved_cy": 40
+              },
+              {
+                "type": "CUT",
+                "row": 13,
+                "rounded_cy": 115,
+                "saved_cy": 115
+              },
+              {
+                "type": "CUT",
+                "row": 14,
+                "rounded_cy": 54,
+                "saved_cy": 54
+              },
+              {
+                "type": "CUT",
+                "row": 15,
+                "rounded_cy": 26,
+                "saved_cy": 26
+              },
+              {
+                "type": "CUT",
+                "row": 16,
+                "rounded_cy": 208,
+                "saved_cy": 208
+              },
+              {
+                "type": "FILL",
+                "row": 8,
+                "rounded_cy": 90,
+                "saved_cy": 90
+              },
+              {
+                "type": "FILL",
+                "row": 9,
+                "rounded_cy": 44,
+                "saved_cy": 44
+              },
+              {
+                "type": "FILL",
+                "row": 10,
+                "rounded_cy": 29,
+                "saved_cy": 29
+              },
+              {
+                "type": "FILL",
+                "row": 11,
+                "rounded_cy": 33,
+                "saved_cy": 33
+              },
+              {
+                "type": "FILL",
+                "row": 12,
+                "rounded_cy": 24,
+                "saved_cy": 24
+              },
+              {
+                "type": "FILL",
+                "row": 13,
+                "rounded_cy": 80,
+                "saved_cy": 80
+              },
+              {
+                "type": "FILL",
+                "row": 14,
+                "rounded_cy": 38,
+                "saved_cy": 38
+              },
+              {
+                "type": "FILL",
+                "row": 15,
+                "rounded_cy": 19,
+                "saved_cy": 19
+              },
+              {
+                "type": "FILL",
+                "row": 16,
+                "rounded_cy": 176,
+                "saved_cy": 176
+              }
+            ],
+            "totals": {
+              "CUT": 967,
+              "FILL": 533
+            }
+          },
+          "measured": {
+            "verified_cell_receipts": 94,
+            "tool_calls": 63,
+            "matched_intervals": 18,
+            "totals_cy": {
+              "CUT": 967,
+              "FILL": 533
+            },
+            "masked_invalid_reference_cells": [
+              "M8",
+              "P8",
+              "M9",
+              "P9",
+              "M10",
+              "P10",
+              "M11",
+              "P11",
+              "M12",
+              "P12",
+              "M13",
+              "P13",
+              "M14",
+              "P14",
+              "M15",
+              "P15",
+              "M16",
+              "P16"
+            ],
+            "authority_holds": [
+              "Rounded unadjusted increments only; separate material, expansion, shrinkage, mass balance, payment, surveyed cross-sections and suitability not assessed.",
+              "Workbook includes masked invalid references in adjusted calculations; no adjusted totals adopted."
+            ],
+            "word_excel_export_verified": {
+              "relative_path": "Working/a488c8f7e39d4bd3a366d061e6102265-5cf09dbf68f948be",
+              "status": "PROPOSED_REVIEW_ONLY",
+              "sha256": {
+                "dossier.json": "5cf09dbf68f948be68935ef8a4f9cad91cc70c4dc63e5e1b8cbe23a25dc6b784",
+                "dossier.csv": "edb4bc3ae7c06df1e706fa62bc100683143a13c98263baa40e10d06e7cfc8067",
+                "review.docx": "91acf90cda27473a4318894d1aa166ca3161c49b4ddd7394076d6a8a58b6b8f7",
+                "review.xlsx": "853fb2514697a8790767d90fa16b09bfdb7afc5254f555aeb2fba744c940d8b9"
+              }
+            },
+            "exact_tabular_rows": 18,
+            "exact_source_cell_rows": 94,
+            "tamper_guard": {
+              "state": "REVIEW_REQUIRED",
+              "reason": "Saved register value differs from original: D7",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": false,
+              "can_clarify": false
+            },
+            "review": {
+              "state": "CURRENT",
+              "reason": "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": true,
+              "can_clarify": false,
+              "can_save_working": true,
+              "can_save_deliverables": false
+            },
+            "selected_cell_receipts_verified": true,
+            "restore": {
+              "exact_work": true,
+              "currentness": {
+                "state": "CURRENT",
+                "reason": "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held.",
+                "historical_decision": null,
+                "can_approve": false,
+                "can_export": true,
+                "can_clarify": false,
+                "can_save_working": true,
+                "can_save_deliverables": false
+              },
+              "hashes": {
+                "dossier.json": true,
+                "dossier.csv": true,
+                "review.docx": true,
+                "review.xlsx": true
+              },
+              "original_sha256": "a89a37d228e1c6a64f1582495f3af6a2d445a80384ee3307c1c3bf9990e12fed"
+            }
+          },
+          "scope": "Reusable bounded source cell binding compares original archived native values and stored register row, source formulas and cached results; no external links, arbitrary evaluation, workbook recalc or silent use of partial sources. Technique review uses the existing calculator, engineering request and prior method control. Independent native XML Decimal oracle matches every rounding interval. Does not prove every earthwork method, survey, payment quantity or spreadsheet; project and authority gates unchanged.",
+          "formal_mvp": "47/57 unchanged",
+          "next": "Consolidate the source-level user journey G01: open/select two genuine projects, configure role/stage once, display actual extraction state/held content, use existing skills and saved source evidence, review/export/reopen without repeated dialogs. Then H02 privacy/isolation, H03/H05 source distribution inventory, H07 guide/restore and residual A source gates; no EXE until app-owned work is complete. No more bespoke workflow accumulation.",
+          "tests": {
+            "focused_passed": 14,
+            "compileall": "PASS"
+          }
         }
       }
     }

@@ -86,7 +86,7 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):
-            if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register") and isinstance(val,list):
+            if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","rows") and isinstance(val,list):
                 # Complete row-oriented CSV rather than one oversized JSON cell.
                 for i,record in enumerate(val,1):rows.append([section,f"{k}[{i}]",_literal(record)])
             else:rows.append([section,k,_literal(val)])
@@ -95,6 +95,8 @@ def _rows(packet):
             for k,val in packet[section].items():rows.append([section,k,_literal(val)])
     for section in ("sources","references","checks","holds"):
         for idx,value in enumerate(packet[section],1):rows.append([section,str(idx),_literal(value)])
+    if packet.get("workbook_evidence"):
+        for key,cell in packet["workbook_evidence"]["cells"].items():rows.append(["workbook_evidence",key,_literal(cell)])
     if packet.get("project_source_review"):
         for i,assertion in enumerate(packet["project_source_review"]["assertions"],1):
             rows.append(["project_source_review",f"assertion {i}",_literal(assertion["assertion"])])
@@ -131,6 +133,7 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
+    if work.get("workbook_evidence") is not None:packet["workbook_evidence"]=work["workbook_evidence"]
     if work.get("output_classification") is not None:
         packet["output_classification"]=work["output_classification"]
     if envelope["journey"] in ("U06","U07"):

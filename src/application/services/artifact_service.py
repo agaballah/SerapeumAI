@@ -289,6 +289,25 @@ class ReviewOfficeArtifacts:
             ws.column_dimensions["A"].width=40;ws.column_dimensions["B"].width=100
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
+        # Shared selected-workbook skills: one row per checked result and one
+        # per exact source cell. All values kept as literal strings, never formulas.
+        if packet.get("workbook_evidence"):
+            from openpyxl.utils import get_column_letter
+            result_rows=(packet.get("result") or {}).get("rows") or []
+            cell_receipts=list(packet["workbook_evidence"]["cells"].values())
+            for heading,records in (("Checked quantities",result_rows),("Source cells",cell_receipts)):
+                if not records:continue
+                cols=tuple(records[0])
+                if any(set(r)!=set(cols) for r in records):raise ValueError("Inconsistent tabular evidence fields.")
+                data=[cols]+[tuple(cls._text(r[k]) for k in cols) for r in records]
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(data,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=30 if i==1 else 36
+                for i,column in enumerate(cols,1):ws.column_dimensions[get_column_letter(i)].width=58 if column in ("formula","register_row_id","source_cells","value") else 23
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
         # Preserve a practical row-per-element quantity schedule in the same
         # verified workbook. Exact decimal strings avoid Excel precision loss.
         if (packet.get("result") or {}).get("formula_id")=="ifc_authored_quantity_sum":
