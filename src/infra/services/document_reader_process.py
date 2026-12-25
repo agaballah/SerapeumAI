@@ -308,7 +308,7 @@ def _validate_review_operation(work,req,result):
             raise ValueError("Native text page sequence mismatch")
         if sum(len(r["text"]) for r in pages)>(2_000_000 if op["mode"]=="bid" else 300000):raise ValueError("Native text receipt over budget")
     if op["kind"]=="doc_fields":
-        from src.engine.extractors.legacy_doc_fields import MAX_DATE_FIELDS,MAX_HEADER_STORIES
+        from src.engine.extractors.legacy_doc_fields import MAX_DATE_FIELDS,MAX_HEADER_STORIES,validate_main_story_receipt
         fields,headers=payload.get("fields"),payload.get("header_stories")
         if (payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("status")!="NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY"
             or payload.get("table_stream") not in ("0Table","1Table") or any(not isinstance(payload.get(k),str) or not re.fullmatch(r"[0-9a-f]{64}",payload[k]) for k in ("table_sha256","word_document_sha256"))
@@ -325,6 +325,7 @@ def _validate_review_operation(work,req,result):
         for i,row in enumerate(headers):
             if not isinstance(row,dict) or row.get("story_index")!=i or row.get("can_govern_project_fact") is not False or row.get("physical_page_assignment")!="NOT_INFERRED":
                 raise ValueError("Invalid legacy DOC header story identity")
+        validate_main_story_receipt(payload)
     if op["kind"]=="workbook_cells":
         cells=payload.get("cells");part=payload.get("part")
         if not isinstance(cells,dict) or set(cells)!=set(op["addresses"]) or not isinstance(part,str) or not part.startswith("xl/worksheets/") or len(part)>256 or ".." in part:

@@ -393,6 +393,12 @@
         "status": "SCOPED_SOURCE_HEADER_STORIES_VERIFIED_COMPLEX_HELD",
         "receipt": "GENERAL_DOC_HEADER_STORIES_EV261_RESULT.json",
         "summary": "Fixed missing Unicode headers/footer directly in binary DOC using MS-DOC PlcfHdd and existing original-stream CP/piece map; final undefined CP ignored, validate all story bounds and guard paragraph, retain per-section slot, exact native source spans, no invented physical pages or dynamic fields. Original EV255 public POI DOC now **13/13** scoped text fragments vs 11/13. Six actual projects mounted/restored; **60/60** exact native story slots across four positive sources (including newly tested HeaderWithMacros), 46 original byte spans verified; independent Apache POI 5.5.1 direct story text oracle, one no-header control produces 0 false records; one malformed header fixture independently rejected and held, no fabricated text. Ten simple header/footer stories separately searchable as unverified source; eight field/control stories retained raw only. Engineering InputOutputReference.doc preserved all four historical native date caches and 24/24 new header slots. Inspector exposes versioned raw source story records. Eight focused tests pass (zero skips); no VBA execution or field recalculation, no new runtime dependency, EXE or CI. This closes the scoped missing Unicode header/footer defect; complex dynamic/control fields and overall DOC/general accuracy remain OPEN. Counts unchanged 49/69 development and 47/57 MVP. Next DXF TABLE layer."
+      },
+      "ev331_doc_main_story_retest": {
+        "status": "SCOPED_NATIVE_MAIN_STORY_FIDELITY_VERIFIED_LAYOUT_HELD",
+        "receipt": "GENERAL_DOC_MAIN_STORY_EV331_RESULT.json",
+        "oracle": "GENERAL_DOC_MAIN_STORY_EV331_EXPECTED.json",
+        "summary": "EV331 native main-story extraction without external converter: all 23,730/23,730 independently decoded authored UTF-16 CPs matched across seven exact originals, 769 original stream byte spans verified, 768 stored segments, 614 searchable review-only literal segments and 46 control/structure holds. Five fresh Apache POI parser fixtures plus prior OpenStudio engineering and POI Unicode cases, independent POI HWPF 5.5.1 and olefile stream-byte verification, mounted archive and independent restore exact. No rendering/table topology, tracked/hidden status or universal 95% certification; legacy PPT/full-layout holds remain."
       }
     },
     {
@@ -8677,15 +8683,16 @@
             "NEW_CORPUS_OFFICE_EV252_RESULT.json",
             "NEW_CORPUS_LEGACY_EV255_RESULT.json",
             "GENERAL_DOC_HEADER_STORIES_EV261_RESULT.json",
-            "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json"
+            "PUBLIC_CORPUS_OFFICE_FIRST_CHECKS.json",
+            "GENERAL_DOC_MAIN_STORY_EV331_RESULT.json"
           ],
           "final_holdout_slots": [
             "Two distinct DOCX engineering sources including English/Arabic, irregular/nested tables, tracked revisions/notes/header/footer/charts; source package proof",
             "Two independent original binary DOC publishers/Word version families with Unicode and saved fields, tables/revisions/headers, embedded chart/notes; conversion comparison; native saved vs refreshed date negative control"
           ],
           "independent_oracle": "Independent OOXML part+relationship inventory or native DOC story/field oracle from Apache POI/Antiword and author-rendered reference where applicable; compare exact locations and saved values.",
-          "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py; benchmark_legacy_doc_header_stories.py",
-          "known_failure_mechanism": "Native structure omitted by office conversion; changed fields/placeholders/visual content not silently equivalent. EV302 independent original Office cohort scoped positive; Word host/MC alternate textbox root split independently reconciled without reintake. Missing native visual/embedded, mixed script and legacy variant evidence remains held.",
+          "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py; benchmark_legacy_doc_header_stories.py; benchmark_legacy_doc_main_story.py",
+          "known_failure_mechanism": "Native structure omitted by office conversion; changed fields/placeholders/visual content not silently equivalent. EV302 independent original Office cohort scoped positive; Word host/MC alternate textbox root split independently reconciled without reintake. Missing native visual/embedded, mixed script and legacy variant evidence remains held. EV331 native main-story extraction without external converter: all 23,730/23,730 independently decoded authored UTF-16 CPs matched across seven exact originals, 769 original stream byte spans verified, 768 stored segments, 614 searchable review-only literal segments and 46 control/structure holds. Five fresh Apache POI parser fixtures plus prior OpenStudio engineering and POI Unicode cases, independent POI HWPF 5.5.1 and olefile stream-byte verification, mounted archive and independent restore exact. No rendering/table topology, tracked/hidden status or universal 95% certification; legacy PPT/full-layout holds remain.",
           "required_B_or_C": [],
           "status": "SCOPED_INDEPENDENT_SOURCE_POSITIVE_RESIDUAL_VARIANTS_OPEN",
           "owner_scope_20261225": {
@@ -139013,6 +139020,12 @@
           }
         }
       }
+    },
+    "ev331_doc_main_story_retest": {
+      "status": "SCOPED_NATIVE_MAIN_STORY_FIDELITY_VERIFIED_LAYOUT_HELD",
+      "receipt": "GENERAL_DOC_MAIN_STORY_EV331_RESULT.json",
+      "oracle": "GENERAL_DOC_MAIN_STORY_EV331_EXPECTED.json",
+      "summary": "EV331 native main-story extraction without external converter: all 23,730/23,730 independently decoded authored UTF-16 CPs matched across seven exact originals, 769 original stream byte spans verified, 768 stored segments, 614 searchable review-only literal segments and 46 control/structure holds. Five fresh Apache POI parser fixtures plus prior OpenStudio engineering and POI Unicode cases, independent POI HWPF 5.5.1 and olefile stream-byte verification, mounted archive and independent restore exact. No rendering/table topology, tracked/hidden status or universal 95% certification; legacy PPT/full-layout holds remain."
     }
   }
 }

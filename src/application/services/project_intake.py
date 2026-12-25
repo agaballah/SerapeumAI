@@ -212,8 +212,15 @@ class ProjectIntake:
                         if prior and prior[0] in ("SUCCESS","PARTIAL") and find_spec("ezdgn") is not None:
                             receipt=json.loads(prior[1] or "{}")
                             retry_dgn_raw=receipt.get("dgn_status")=="read_only" and receipt.get("native_inventory_version",0)<3
+                    # Recover an earlier frozen legacy DOC body hold once
+                    # using the now-available native source path.
+                    retry_doc_main = False
+                    if path.suffix.lower()==".doc" and registered.get(key)==digest:
+                        from src.engine.extractors.legacy_doc_fields import needs_main_story_backfill
+                        prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_doc_main=bool(prior and prior[0]=="PARTIAL" and needs_main_story_backfill(json.loads(prior[1] or "{}")))
                     retry_extract = (key, digest) in failed_extractions
-                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(

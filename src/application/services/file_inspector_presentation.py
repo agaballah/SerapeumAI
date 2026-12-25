@@ -723,6 +723,20 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     continue
                 raw.extend([f"--- {item['native_or_derivative_id']} | section {record.get('section_ordinal')} / {record.get('slot')} ---",
                             json.dumps(record,indent=2,ensure_ascii=False),""])
+    if ext==".doc" and info.get("native_doc_main_story_status"):
+        summaries.append("Original DOC main story: "+str(info["native_doc_main_story_status"])+
+                         "; authored logical text and controls, not printed pages, verified table topology or governing facts.")
+        if archive is not None and run.get("run_id") and info["native_doc_main_story_status"]=="NATIVE_DOC_MAIN_STORY_REVIEW_ONLY":
+            total=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_main_story'",(vid,run["run_id"])).get("n",0)
+            counts["legacy_doc_main_story"]=total
+            entries=_query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_doc_main_story' ORDER BY ordinal LIMIT 100",(vid,run["run_id"]))
+            raw.append("Original DOC main story native text segments and exact byte offsets (bounded preview; full evidence retained):")
+            for item in entries:
+                record=_safe_json(item["raw_json"]) or {}
+                if item["derivative_sha256"]!=version["sha256"] or record.get("source_sha256")!=version["sha256"]:
+                    raw.append("HOLD: main story source identity mismatch.")
+                    continue
+                raw.extend([f"--- {item['native_or_derivative_id']} | review only ---",_trim(json.dumps(record,ensure_ascii=False),10000),""])
     if info.get("pdf_embedded_3d_receipts"):
         for rec in info["pdf_embedded_3d_receipts"]:
             summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))

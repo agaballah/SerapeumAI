@@ -26,7 +26,7 @@ Click **Intake** and inspect the particular file states. **Building facts** is d
 
 If a native reader reports archive-only, a hold, or isolated reader startup failure, preserve the original and review the File Inspector receipt. It may still provide read-only native or derived evidence; missing data is not proof of absence. Retry only after addressing the displayed problem with an approved candidate. Do not run untrusted files through a manually configured helper or bypass isolation.
 
-Current frozen legacy DOC/PPT body/slide conversion is deliberately held (native DOC fields/stories and XLS saved cells may still be available). Do not install an external converter to bypass this hold. Where authorized, provide a separately identified modern source/export; retain the original.
+Current frozen legacy Office conversion is deliberately held. Current source captures DOC main-story text, fields and header/footer stories natively; layout and interpreted tables remain held. PPT slides remain held; XLS saved cells may still be available. Do not install an external converter to bypass this hold. Where authorized, provide a separately identified modern source/export; retain the original.
 
 ## Missing OCR/PDF tools
 

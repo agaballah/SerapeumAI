@@ -1,0 +1,73 @@
+{
+  "oracle": "Apache POI HWPF 5.5.1 getRange().text() UTF-8 serialized; scratchpad JAR verified Maven SHA512, SHA256 24c3f407eff517432d5cfd5628b6b8a091f94c1dbb7481384599b5a0fbeedeb9; older exact proof sources plus five fresh Apache POI parser fixtures; no universal holdout independence claim.",
+  "sources": [
+    {
+      "file": "footnote.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/footnote.doc",
+      "sha256": "81a18ac63010789ca08c28de107658a308c758a3cfc667a6edf11ffe888d3e13",
+      "git_blob": "5e11a4437f6af06600bd01f1d597e636999ee9e2",
+      "oracle_file": "footnote.doc.txt",
+      "bytes": 9728,
+      "oracle_sha256": "6238aa6c79b55cde7334b11310730ab3e8f06a8dfd9cbebe605a53b0b0f77ca4",
+      "expected_utf16_cp": 13
+    },
+    {
+      "file": "simple-list.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/simple-list.doc",
+      "sha256": "666f851727aeb9013d34586fe3ab5df687a36108ca3eb2ba193954cbd084be70",
+      "git_blob": "75ed42e07e7ace39517d5a70c1f7044d3d0cb80a",
+      "oracle_file": "simple-list.doc.txt",
+      "bytes": 19456,
+      "oracle_sha256": "9c5c51bd684d61c81d4d9d664485dc5609bf7da44f058693874b428a73a04b54",
+      "expected_utf16_cp": 196
+    },
+    {
+      "file": "simple-table.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/simple-table.doc",
+      "sha256": "67d7fe8e0555c16516354498a5935f24eeef90beb5efbf526f93a1d6c734da43",
+      "git_blob": "6453e45b4cb425bffef7a48f8bf961a1379924d2",
+      "oracle_file": "simple-table.doc.txt",
+      "bytes": 19456,
+      "oracle_sha256": "ab6f87481a5197df3e80591732023fdbb06a4379b5caa1c82f49a6a6f22c6a6f",
+      "expected_utf16_cp": 240
+    },
+    {
+      "file": "table-merges.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/table-merges.doc",
+      "sha256": "bceea684bbf492fae57da88a133c3fd7ea9abd8355a89c6b9f31b9b0e2d68d3e",
+      "git_blob": "77822acd1633822446804e6a5bbb589b57200dd3",
+      "oracle_file": "table-merges.doc.txt",
+      "bytes": 11264,
+      "oracle_sha256": "3ad36c944e67718b7a762cf1824478ef9e4f68f546995071fe66223fb900a6ac",
+      "expected_utf16_cp": 28
+    },
+    {
+      "file": "test-fields.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/test-fields.doc",
+      "sha256": "28bdbdddc080402133bc5267133962ff99415bf060bd966b7b3cf8a847633ca3",
+      "git_blob": "2a6c51642cbf9942f39374ba0d0e61da453f99bd",
+      "oracle_file": "test-fields.doc.txt",
+      "bytes": 30720,
+      "oracle_sha256": "01e53c4e795aceb25c51becc133f80545f3568440e493a6f6e566d7e78159906",
+      "expected_utf16_cp": 144
+    },
+    {
+      "file": "InputOutputReference.doc",
+      "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio/5ef5f6027c087d0237874555255f0113b015d937/developer/doc/InputOutputReference.doc",
+      "sha256": "73bf09e56b312e13d4f88207f952ba2d87b2f56d78dd9615f32f180ada2aac45",
+      "oracle_file": "reference.txt",
+      "bytes": 192512,
+      "oracle_sha256": "7e8cc17d5d17fc8a6c287ac195bfcab5559b03bde53bddb061970df930b4056a",
+      "expected_utf16_cp": 22701
+    },
+    {
+      "file": "POI-HeaderFooterUnicode.doc",
+      "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/HeaderFooterUnicode.doc",
+      "sha256": "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
+      "oracle_file": "header.txt",
+      "bytes": 28672,
+      "oracle_sha256": "24d5763a855f8a75fda5e3b9e9c9555745564edf23d02c4f5bb763a4dbdb9be7",
+      "expected_utf16_cp": 408
+    }
+  ]
+}

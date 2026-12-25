@@ -175,6 +175,10 @@ class IngestFileJob(Job):
             from src.engine.extractors.legacy_office import executable as legacy_executable
             legacy_info=json.loads(prior[1] or "{}") if prior and prior[0]=="PARTIAL" else {}
             retry_legacy = bool(legacy_info.get("legacy_conversion_pending") and legacy_info.get("legacy_conversion_status")!="HOLD_FAILED" and legacy_executable())
+            # The current source decoder recovers authored main text without
+            # launching an unvetted converter; one backfill for older held runs.
+            from src.engine.extractors.legacy_doc_fields import needs_main_story_backfill
+            retry_doc_main = bool(os.path.splitext(filename)[1].lower()==".doc" and needs_main_story_backfill(legacy_info))
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
             from src.engine.extractors.native_reader import retry_needed
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))
@@ -217,7 +221,7 @@ class IngestFileJob(Job):
                         needs_reindex=False
                     else:
                         needs_reindex=True
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_literal and not needs_reindex:
+            if not retry_ocr and not retry_legacy and not retry_doc_main and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_literal and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.
