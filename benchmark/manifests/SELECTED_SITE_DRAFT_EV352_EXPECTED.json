@@ -1,0 +1,60 @@
+{
+  "source_file": "DH00133.pdf",
+  "source_url": "https://connect.ncdot.gov/letting/Division%208%20Letting/10-08-2013/DH00133_RABLighting_Rand_POC.pdf",
+  "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+  "scope": "Actual project special provisions physical page 18 pre-pour requirement, independently located with Poppler; exact native char range measured in application. Test-only source/reference selection, no owner or actual contract adoption.",
+  "quote": "No concrete shall be placed until the forms and base have been inspected and approved by the Department of Transportation. Curb and gutter placed by machine shall not be placed until the stringline and base have been inspected and approved by the Department of Transportation.",
+  "expected_char_range": [
+    634,
+    916
+  ],
+  "query_u06": "Draft inspection request for \"curb and gutter\" at \"Pre-pour location TBD\" from \"DH00133.pdf\" page 18 note \"No concrete shall be placed until the forms and base have been inspected and approved by the Department of Transportation. Curb and gutter placed by machine shall not be placed until the stringline and base have been inspected and approved by the Department of Transportation.\"",
+  "query_u07": "Draft method statement for \"curb and gutter\" at \"Pre-pour location TBD\" from \"DH00133.pdf\" page 18 note \"No concrete shall be placed until the forms and base have been inspected and approved by the Department of Transportation. Curb and gutter placed by machine shall not be placed until the stringline and base have been inspected and approved by the Department of Transportation.\"",
+  "query_unselected": "Draft inspection request for \"curb and gutter\" at \"Pre-pour location TBD\" from \"DH00133.pdf\"",
+  "refs": {
+    "ETHICS": {
+      "filename": "NSPE.pdf",
+      "sha256": "62847da5598046bbcd24bab7072849dffbb46709b246eb06afbb1110ff8b090a",
+      "code": "NSPE Code of Ethics for Engineers 1102",
+      "edition": "July 2019",
+      "region": "United States",
+      "publisher": "National Society of Professional Engineers",
+      "source_type": "ETHICS",
+      "page": 1,
+      "url": "https://www.nspe.org/sites/default/files/resources/pdfs/Ethics/CodeofEthics/NSPECodeofEthicsforEngineers.pdf"
+    },
+    "PRACTICE": {
+      "filename": "SDDOT-inspection.pdf",
+      "sha256": "9afea93bce287ecc61bb3786a10a2866e466fdac2827797d6f17d7023890e6fb",
+      "code": "SDDOT Construction Manual Chapter 18 Job Guide General Instructions",
+      "edition": "July 2025",
+      "region": "South Dakota, United States",
+      "publisher": "South Dakota Department of Transportation",
+      "source_type": "PRACTICE",
+      "page": 2,
+      "url": "https://dot.sd.gov/media/fylnuvba/chapter-18-inspection-checklists.pdf"
+    },
+    "U06": {
+      "filename": "inspection846.pdf",
+      "sha256": "f8ee80a198abac2309708ff246fa68c097ce29535716b884689aec44107199d9",
+      "code": "NCDOT Section 846 Technician Checklist",
+      "edition": "Published 2015 PDF",
+      "region": "North Carolina, United States",
+      "publisher": "North Carolina Department of Transportation",
+      "source_type": "TECHNIQUE",
+      "page": 1,
+      "url": "https://connect.ncdot.gov/projects/construction/ConstManRefDocs/SECTION%20846%20-%20TECHNICIAN%27S%20CHECKLIST%20-%20CONCRETE%20CURB%2C%20CURB%20AND%20GUTTER%2C%20AND%20GUTTER.pdf"
+    },
+    "U07": {
+      "filename": "NCDOT2012.pdf",
+      "sha256": "f18383385acd2a6f5897e7309a7f394133023fb3d237924bf83a91d155d60cd8",
+      "code": "NCDOT 2012 Standard Specifications for Roads and Structures, section 846",
+      "edition": "January 2012",
+      "region": "North Carolina, United States",
+      "publisher": "North Carolina Department of Transportation",
+      "source_type": "STANDARD",
+      "page": 362,
+      "url": "https://connect.ncdot.gov/resources/Specifications/2012StandSpecsMan/PDF/2012%20Standard%20Specifications%20Manual%20with%20ASTM.pdf"
+    }
+  }
+}

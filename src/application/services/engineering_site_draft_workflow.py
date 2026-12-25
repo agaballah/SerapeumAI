@@ -12,7 +12,7 @@ from src.application.services.procedure_catalog import status as method_status
 from src.application.services.fact_source_review import _native_location,_normal,compare_selected_block
 
 INTENT=re.compile(r"\s*(?:draft|prepare|create|issue|generate)\s+(?:an?\s+|the\s+)?(?:inspection request|ir|method statement)\b",re.I)
-COMMAND=re.compile(r'\s*(?:draft|prepare|create|issue|generate)\s+(?:an?\s+|the\s+)?(inspection request|ir|method statement)\s+for\s+"?([^"\r\n]{2,120}?)"?\s+at\s+"?([^"\r\n]{2,120}?)"?(?:\s+from\s+"([^"\r\n]{2,200})")?\s*\.?\s*$',re.I)
+COMMAND=re.compile(r'\s*(?:draft|prepare|create|issue|generate)\s+(?:an?\s+|the\s+)?(inspection request|ir|method statement)\s+for\s+"?([^"\r\n]{2,120}?)"?\s+at\s+"?([^"\r\n]{2,120}?)"?(?:\s+from\s+"([^"\r\n]{2,200})"(?:\s+page\s+([1-9][0-9]{0,3})\s+note\s+"([^\r\n]{12,1800})")?)?\s*\.?\s*$',re.I)
 
 
 def site_draft_intent(query):
@@ -22,9 +22,10 @@ def site_draft_intent(query):
 def _selection(query):
     match=COMMAND.fullmatch(query)
     if not match:
-        raise ValueError('Specify the item and location, e.g. Draft inspection request for "Door D-01" at "Level 1" from "Spec.txt".')
-    kind,item,location,source=match.groups()
-    return ("U07" if kind.casefold()=="method statement" else "U06",item.strip(),location.strip(),source)
+        raise ValueError('Specify item and location, e.g. Draft inspection request for "Door D-01" at "Level 1" from "Spec.txt". For a selected PDF passage add page number and note with the complete exact sentence in quotes.')
+    kind,item,location,source,page,quote=match.groups()
+    return ("U07" if kind.casefold()=="method statement" else "U06",item.strip(),location.strip(),source,
+            ({"page":int(page),"quote":quote} if page else None))
 
 
 def _sources(db,project_id,item,filename):
@@ -58,8 +59,57 @@ def _sources(db,project_id,item,filename):
     return result
 
 
+def _selected_pdf_source(db,project_id,item,filename,selection):
+    """Exact current PDF source span for a restricted, unissued draft.
+
+    Do not waive PARTIAL document/related-source holds or feed the excerpt
+    into general retrieval. A deliberately selected, complete sentence can
+    support a draft only after its original positioned chars are recaptured.
+    """
+    from src.application.services.drawing_note_review import _current
+    from src.application.services.pdfium_raw_text_review import read_page,locate_native_quote
+    from src.infra.services.document_reader_process import execute_document_review
+    from src.engine.extractors.pdfium_vector_evidence import canonical
+    page,quote=selection["page"],selection["quote"]
+    def normalized(v):return " ".join(str(v).split())
+    if not filename or not 1<=page<=4096 or not quote.strip().endswith((".","?","!")):
+        raise ValueError("Select complete exact source sentence(s), named PDF and physical page.")
+    if not re.search(r"(?<![\w-])"+re.escape(normalized(item))+r"(?![\w-])",normalized(quote),flags=re.I):
+        raise ValueError("Selected passage does not explicitly name the requested item.")
+    rows=db.execute("""SELECT DISTINCT fv.file_version_id,fv.source_path FROM file_versions fv
+        JOIN file_registry fr ON fr.file_id=fv.file_id
+        JOIN documents d ON d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
+        WHERE fr.project_id=? AND lower(fv.file_ext)='.pdf'""",(project_id,)).fetchall()
+    candidates=[r for r in rows if Path(r["source_path"].replace("\\","/")).name.casefold()==filename.casefold()]
+    if len(candidates)!=1:raise ValueError("Selected current PDF filename is missing or ambiguous.")
+    vid=candidates[0]["file_version_id"]
+    row,run,archive=_current(db,vid,{".pdf"})
+    stored=read_page(db,vid,page)
+    if stored.get("status")!="NATIVE_TEXT_CAPTURED":
+        raise ValueError("Exact native source page text capture unavailable; no OCR substitution.")
+    locator=locate_native_quote(stored,quote)
+    if locator.get("status")!="EXACT_NATIVE_QUOTE":
+        raise ValueError("Selected exact source passage is not unique or positioned on the chosen page.")
+    a,b=locator["char_start"],locator["char_end_exclusive"];chars=stored["characters"]
+    before="".join(c["text"] for c in chars[:a]).rstrip()
+    if before and before[-1] not in ".?!":
+        raise ValueError("Select the complete sentence from its source boundary, not a fragment.")
+    literal="".join(c["text"] for c in chars[a:b])
+    if normalized(literal)!=normalized(quote):
+        raise ValueError("Native source literal differs from the supplied passage.")
+    fresh,_,_=execute_document_review(archive,row["sha256"],{"kind":"pdf_source_manifests","page":page})
+    def stable(m):return {k:v for k,v in m.items() if k not in ("run_id","first_ordinal")}
+    if canonical(stable(fresh["text_manifest"]))!=canonical(stable(stored["manifest"])):
+        raise ValueError("Stored native text differs from the exact current archived source.")
+    return [{"field":"selected project requirement","doc_id":None,"block_id":None,
+             "source_path":row["source_path"],"file_version_id":vid,"source_sha256":row["sha256"],
+             "archive_relpath":row["archive_relpath"],"location":f"Physical PDF page {page} | native chars {a}-{b}",
+             "quote":literal,"classification":"SELECTED_NATIVE_PASSAGE_REVIEW_ONLY","extraction_status":run["status"],
+             "source_locator":locator,"source_scope":"SELECTED_PASSAGE_ONLY_RELATED_EVIDENCE_NOT_RESOLVED"}]
+
+
 def snapshot_site_draft(db,global_db,project_id,query):
-    journey,item,location,filename=_selection(query)
+    journey,item,location,filename,selection=_selection(query)
     ctx=get_engineering_context(db,project_id)
     if not validate_current_context(ctx):
         raise ValueError("Configure Engineering context first.")
@@ -70,7 +120,7 @@ def snapshot_site_draft(db,global_db,project_id,query):
         raise ValueError("Adopt current exact procedure and code-of-practice/ethics sources in Engineering Methods: "+"; ".join(method["holds"]))
     source=method["binding"]["source"]
     refs=[{**source,"standard_title":source["code"],"path":source["locator"],"method_quote":source["excerpt"]}]
-    inputs=_sources(db,project_id,item,filename)
+    inputs=_selected_pdf_source(db,project_id,item,filename,selection) if selection else _sources(db,project_id,item,filename)
     title="DRAFT INSPECTION REQUEST — NOT ISSUED" if journey=="U06" else "DRAFT METHOD STATEMENT — NOT FOR EXECUTION"
     lines=[title,"Item: "+item,"Location: "+location+" (engineer supplied; verify)",
            f"Engineering context: {ctx['role']} | {ctx['discipline']} | {ctx['stage']} / {ctx['substage']}",
@@ -78,7 +128,10 @@ def snapshot_site_draft(db,global_db,project_id,query):
            "","Current project requirement observations:"]
     for row in inputs:
         source_name=Path(row["source_path"].replace("\\","/")).name
-        lines.extend([f"- {source_name} | {row['location']} | Version {row['source_sha256']}",row["quote"]])
+        # Keep the raw native literal in inputs; normalize display line
+        # endings in this new selected-passage draft so Word/TXT agree.
+        displayed=row["quote"].replace("\r\n","\n").replace("\r","\n") if selection else row["quote"]
+        lines.extend([f"- {source_name} | {row['location']} | Version {row['source_sha256']}",displayed])
     lines.extend(["","Engineer-adopted method source (exact quote; applicability to this item requires review):",
                   f"{source['code']} | edition {source['edition']} | {source['locator']} | SHA-256 {source['source_sha256']}",
                   source["excerpt"],""])
@@ -89,11 +142,14 @@ def snapshot_site_draft(db,global_db,project_id,query):
     else:
         open_fields=["Verified work sequence and site constraints","Personnel, plant, materials and resources",
                      "Project-specific risk assessment, permit and safety controls","Inspection and testing plan, acceptance criteria and authorization"]
+    if selection:
+        open_fields.append("Full project/related source coverage, conflicting requirements and reference-edition applicability")
     lines.extend(["Engineer to complete and verify before issuing:",*["- "+x+" [NOT VERIFIED]" for x in open_fields],
                   "No instruction to proceed, sign off, or issue this draft is implied."])
     summary={"summary":"Preliminary unissued inspection request draft." if journey=="U06" else "Preliminary method statement draft; not for execution.",
              "draft_title":title,"item":item,"location":location,"location_authority":"ENGINEER_INPUT_UNVERIFIED",
              "draft_text":"\n".join(lines)+"\n","unverified_fields":open_fields,"can_govern_truth":False}
+    if selection:summary["comparison_scope"]="SELECTED_NATIVE_PDF_SITE_DRAFT"
     return journey,inputs,refs,summary
 
 
@@ -109,7 +165,7 @@ def run_site_draft(db,global_db,project_id,query):
         task.finish(state,payload,classification="SITE_DRAFT_REVIEW_ONLY" if state=="PROPOSED" else "UNRESOLVED",
                     holds=result["unverified_fields"] if state=="PROPOSED" else [reason])
         response={"answer":reason,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,
-                  "engineering_work_run":payload,"citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"],"authority":"support_only"} for x in inputs]}
+                  "engineering_work_run":payload,"citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"],"authority":"support_only",**({"page_no":x["source_locator"]["page_no"],"source_locator":x["source_locator"]} if x.get("source_locator") else {})} for x in inputs]}
         if state=="PROPOSED":
             from src.application.services.engineering_dossier import export_engineering_dossier
             try:

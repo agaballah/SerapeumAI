@@ -1,0 +1,100 @@
+{
+  "scope": "Exact selected partial PDF passage, disposable source/method/reference selections, unissued drafts; no governing applicability or site readiness.",
+  "results": [
+    {
+      "journey": "U06",
+      "run_id": "cc795fd921934ad18b8e779857dfd0b3",
+      "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+      "source_char_range": [
+        634,
+        916
+      ],
+      "reference_sha256": "f8ee80a198abac2309708ff246fa68c097ce29535716b884689aec44107199d9",
+      "reference_locator": "PDF page 1, native chars 1-1414",
+      "unverified_fields": [
+        "Inspection number/date/time and addressee",
+        "Actual work completion/readiness status",
+        "Issued drawing/ITP and relevant hold or witness points",
+        "Test records and actual inspection/acceptance outcome",
+        "Full project/related source coverage, conflicting requirements and reference-edition applicability"
+      ],
+      "artifact": {
+        "relative_path": "Working/cc795fd921934ad18b8e779857dfd0b3-1f5c7d5a0093bdb9",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "1f5c7d5a0093bdb9e2df6ee188324a7231fce3bec660ef10b40a0b899ce83bbc",
+          "dossier.csv": "8b830f814027af27b7f9eeddd587b65da93c170da81b43de0d44e166aa1fe63a",
+          "review.docx": "73e227c9041f55520f93c1c08cd701e6e8a5557e601c8844f3777c6d9b7c8d08",
+          "review.xlsx": "3b5af3ec0ede87d13dc3c6a38349ce0aae968c105100581b3fac9812c530e7ae",
+          "inspection_request.docx": "92f59e9cdd3c3157fad08a9d34158a927db8b7583b3b2afbecce164e87d8beed",
+          "inspection_request.txt": "45e35f14ddd3a6b8bad19fd2612ebb6a963d9acb11b356a8c3cbde8b87c26bff"
+        }
+      },
+      "approval_and_deliverables_held": true
+    },
+    {
+      "journey": "U07",
+      "run_id": "b3c8163653e9418983a8155d85bba1fe",
+      "source_sha256": "21a4a6ed53279961570f3f87132bccce38f989afd8f9b593ef153c73fc8575c9",
+      "source_char_range": [
+        634,
+        916
+      ],
+      "reference_sha256": "f18383385acd2a6f5897e7309a7f394133023fb3d237924bf83a91d155d60cd8",
+      "reference_locator": "PDF page 362, native chars 1-2090",
+      "unverified_fields": [
+        "Verified work sequence and site constraints",
+        "Personnel, plant, materials and resources",
+        "Project-specific risk assessment, permit and safety controls",
+        "Inspection and testing plan, acceptance criteria and authorization",
+        "Full project/related source coverage, conflicting requirements and reference-edition applicability"
+      ],
+      "artifact": {
+        "relative_path": "Working/b3c8163653e9418983a8155d85bba1fe-6811430489adbb23",
+        "status": "PROPOSED_REVIEW_ONLY",
+        "sha256": {
+          "dossier.json": "6811430489adbb232448a51aa0c8779b5535933da98d70859a8df6f8de858180",
+          "dossier.csv": "02ea17a81b549cb80c0d821cfb537451a48c913d6912222f34f59d1710e49eb5",
+          "review.docx": "0678c228cff1c15f7018ea476847a163c84308d009177bfeb72585a93692af79",
+          "review.xlsx": "9f0d100c8fb6acd2c9ec311f5b1150ce564ec59471bec91497271e9c49b3db49",
+          "method_statement.docx": "03984696c7f38c126e4988e2ce99ef3b6f3e1ec1e2fc55d4a85e38d4746e7670",
+          "method_statement.txt": "966df96bab56d407bc23022e6517643465dec50c0b5b9b17f82f2b8a88193015"
+        }
+      },
+      "approval_and_deliverables_held": true
+    }
+  ],
+  "negative_controls": [
+    {
+      "case": "wrong_stage",
+      "reason": "An inspection request draft requires a current construction or operations/maintenance context."
+    },
+    {
+      "case": "no_selected_passage_on_partial_source",
+      "reason": "No exact current native project requirement matched the identified work item and source."
+    },
+    {
+      "case": "wrong_page",
+      "reason": "Selected exact source passage is not unique or positioned on the chosen page."
+    },
+    {
+      "case": "dropped_negation_or_partial_sentence",
+      "reason": "Select the complete sentence from its source boundary, not a fragment."
+    },
+    {
+      "case": "item_not_in_selected_passage",
+      "reason": "Selected passage does not explicitly name the requested item."
+    },
+    {
+      "case": "U07_method_not_current_or_adopted",
+      "reason": "Adopt current exact procedure and code-of-practice/ethics sources in Engineering Methods: Engineering context changed since selection"
+    }
+  ],
+  "changed_source_held": true,
+  "altered_saved_quote_held": true,
+  "restored_exact": true,
+  "oracle_sha256": "a35faf1ddf6dc2d0b25068f80486525b34b4419a1802869a964fcec3f16c205e",
+  "source_intake": "Actual 75-page historic published DH00133 special provisions full original mounted PARTIAL; source jobs completed, deferred model only; ordinary native-only search returned zero. Selected page 18 native text manifest present, unique exact positioned quote, independent Poppler witness.",
+  "reference_scope": "Fixture-only explicit selection: NSPE July 2019 ethics physical page 1, SDDOT July 2025 general job guide physical page 2, NCDOT 2015 section 846 checklist physical page 1, NCDOT 2012 standards physical page 362. Later/different-jurisdiction practice/checklist not governing historical contract. U07 uses referenced 2012 edition; actual issue applicability remains held.",
+  "tests": "8 focused regressions passed, no skips; 56 existing deprecation warnings. Actual U06/U07 mounted chat, both exact six-file editable draft dossiers, exact TXT/Word paragraph readback, source/tamper and restore controls. Word literal CRLF display bug fixed without changing archived raw quote."
+}
