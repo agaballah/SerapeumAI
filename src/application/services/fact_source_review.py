@@ -130,6 +130,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"]=="project.observation.explicit_revision_difference":
+        from src.application.services.engineering_document_workflow import review_revision_fact
+        return review_revision_fact(db,fact,result)
     if fact["fact_type"] in ("project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation"):
         from src.application.services.cobie_space_review import review_fact
         return review_fact(db,fact,result)

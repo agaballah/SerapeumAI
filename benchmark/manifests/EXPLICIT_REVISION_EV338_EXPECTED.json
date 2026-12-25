@@ -1,0 +1,334 @@
+{
+  "source_authority": "MassDOT public Engineering Directives; independent test sources, not adopted project professional policy",
+  "sources": [
+    {
+      "file": "MassDOT_E-24-001.pdf",
+      "url": "https://www.mass.gov/doc/standard-specifications-for-highways-and-bridges-2024-edition-e-24-001/download",
+      "sha256": "6812f21fad798108b58fd3eee1bfca8b4a977ff04d44b5c2f8f9e0c6aa08fc69"
+    },
+    {
+      "file": "MassDOT_E-25-003.pdf",
+      "url": "https://www.mass.gov/doc/engineering-directive-e-25-003-standard-specifications-for-highways-and-bridges-2025-edition/download",
+      "sha256": "ba764fb68493fc5af734f10de00b2f67274fde0bbb968036ef8508ef6da89d3c"
+    }
+  ],
+  "native_token_delta": [
+    {
+      "id": "removed:(2023)",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:(signature",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:02/06/24",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:17,",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "removed:2023",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "removed:2023.",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "removed:2024",
+      "value": 3,
+      "critical": true
+    },
+    {
+      "id": "removed:2024,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:3,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:4",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:A",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:A.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:Appendix",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:Bridges",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:Carrie",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:E-23-001,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:E-24-001",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:February",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "removed:Lavallee,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:P.E.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:Specifications",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:and",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:for",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:of",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:on",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:one",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:original)",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:previous",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:provides",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:publication.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "removed:this",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:03/12/25",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:2024.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:2025",
+      "value": 6,
+      "critical": true
+    },
+    {
+      "id": "added:2025,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:2025.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:29,",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "added:3",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:6,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:A:",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Amendments",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Bridges:",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:E-24-001,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:E-25-003",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:For",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:March",
+      "value": 2,
+      "critical": true
+    },
+    {
+      "id": "added:Previous",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Specifications,",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Specifications.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Standard",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:Version.",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:companion",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:document:",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:refer",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:the",
+      "value": 1,
+      "critical": true
+    },
+    {
+      "id": "added:to",
+      "value": 2,
+      "critical": true
+    }
+  ],
+  "critical_changes": [
+    {
+      "label": "directive number",
+      "prior": "E-24-001",
+      "current": "E-25-003"
+    },
+    {
+      "label": "directive date",
+      "prior": "02/06/24",
+      "current": "03/12/25"
+    },
+    {
+      "label": "applicability",
+      "prior": "February 17, 2024",
+      "current": "March 29, 2025"
+    },
+    {
+      "label": "incorporated supplement date",
+      "prior": "September 30, 2023",
+      "current": "September 30, 2024"
+    },
+    {
+      "label": "distribution count",
+      "prior": "4 separate files",
+      "current": "3 separate files"
+    },
+    {
+      "label": "superseded directive",
+      "prior": "E-23-001, dated February 3, 2023",
+      "current": "E-24-001, dated February 6, 2024"
+    }
+  ],
+  "full_native_token_counts": [
+    248,
+    244
+  ],
+  "scope": "Independent Poppler text token multiplicities; no geometry, visual signature, or legal adoption."
+}

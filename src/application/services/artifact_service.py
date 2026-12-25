@@ -296,6 +296,24 @@ class ReviewOfficeArtifacts:
             ws.column_dimensions["A"].width=40;ws.column_dimensions["B"].width=100
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
+        revision=packet.get("result") or {}
+        if revision.get("comparison_scope")=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            heading="Revision changes";ws=book.create_sheet(heading)
+            prior,current=packet["sources"]
+            data=[("Issue","Alignment","Change type","Prior file / exact native location","Prior exact text","Current file / exact native location","Current exact text","Engineer disposition")]
+            for issue in revision["issues"]:
+                def loc(source,rows):return Path(source["source_path"].replace("\\","/")).name+" | "+("; ".join(x["location"] for x in rows) if rows else "No corresponding text")
+                data.append((str(issue["issue_id"]),issue["change"],issue["comparison_kind"],loc(prior,issue["prior"]),
+                    cls._text("\n".join(x["text"] for x in issue["prior"])),loc(current,issue["current"]),
+                    cls._text("\n".join(x["text"] for x in issue["current"])),issue["decision"]))
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=32 if i==1 else min(180,max(36,16*(max(len(row[4]),len(row[6]))//70+1)))
+            for j,width in enumerate((10,15,22,48,85,48,85,24),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="D2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
         # Shared selected-workbook skills: one row per checked result and one
         # per exact source cell. All values kept as literal strings, never formulas.
         if packet.get("workbook_evidence"):

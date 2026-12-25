@@ -196,6 +196,8 @@ def interpret_request(db,project_id,query):
     if not isinstance(query,str) or len(query)>2000:return None
     q=POLITE.sub("",query).strip()
     low=q.casefold()
+    from src.application.services.engineering_document_workflow import explicit_revision_pair
+    if explicit_revision_pair(query):return None
     from src.application.services.engineering_scope_workflow import COMMAND as SCOPE
     from src.application.services.engineering_site_draft_workflow import COMMAND as SITE
     from src.application.services.engineering_boq_workflow import COMMAND as BOQ,BATCH_COMMAND as BOQ_BATCH
@@ -324,7 +326,7 @@ def interpret_request(db,project_id,query):
     # revision words and an actual supported file, not a new independent task.
     if re.search(r"\b(?:what changed|what has changed|what was altered|how has .+ evolved|difference|compare|changes)\b|ايه اللي اتغير|إيه اللي اتغير|قارن|مقارنة|تغييرات|اختلاف",low) and re.search(r"\b(?:previous|prior|last issue|last version|revision|revisions|baseline|older)\b|السابق|القديم|الإصدار|الاصدار|النسخة",low):
         schedule=bool(re.search(r"\b(?:programme|schedule|primavera|mpp|xer)\b|البرنامج الزمني|الجدول الزمني|بريمافيرا",low))
-        exts={"xer","mpp","xml"} if schedule else {"txt","pdf"}
+        exts={"xer","mpp","xml"} if schedule else {"txt","pdf","docx"}
         source,choices=_pick_file(db,project_id,q,exts)
         if source is None:
             # Preserve the incumbent native revision parser's stronger

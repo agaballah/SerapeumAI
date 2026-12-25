@@ -1,6 +1,6 @@
 """Bounded read-only document revision comparison for the mounted engineer chat.
 
-Exact same-logical-file native text revisions only. No geometric comparison,
+Exact same-logical-file revisions or engineer-selected prior/current files. No geometric comparison,
 contractual determination, original mutation, or model-generated differences.
 """
 import difflib
@@ -19,8 +19,41 @@ from src.reference_service.reference_manager import ReferenceManager
 MAX_LINES=1500
 MAX_CHARS=250000
 MAX_CHANGE_LINES=300
+PAIR_COMMAND=re.compile(r'^\s*(?:please\s+)?compare (?:the )?(?:native text (?:of|in) )?(?:prior|previous|old) (?:revision |issue |file )?"([^"\r\n]+)" (?:with|against|to|and) (?:the )?(?:current|latest|new) (?:revision |issue |file )?"([^"\r\n]+)"(?: as native text)?\.?\s*$',re.I)
+PAIR_METHOD="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1"
+PAIR_FACT="project.observation.explicit_revision_difference"
+PAIR_LIMIT="Native text/logical records only; graphical, outlined, scan, hidden and other held content is not compared. No inferred revision hierarchy or applicability."
+
+def explicit_revision_pair(query):
+    return PAIR_COMMAND.fullmatch(query) if isinstance(query,str) else None
+
+def _explicit_current_version(db,groups,selector):
+    norm=lambda x:str(x).replace("\\","/").casefold()
+    name=norm(selector)
+    exact=[vs[0] for vs in groups.values() if norm(vs[0]["source_path"])==name]
+    # Relative paths, including folder names, must match the mounted project
+    # root rather than an arbitrary suffix. Basenames must be unique.
+    root=Path(db.root_dir).resolve().parent
+    if not exact and "/" in name:
+        exact=[vs[0] for vs in groups.values()
+               if Path(vs[0]["source_path"]).resolve().is_relative_to(root)
+               and norm(Path(vs[0]["source_path"]).resolve().relative_to(root).as_posix())==name]
+    if not exact and "/" not in name:
+        exact=[vs[0] for vs in groups.values() if Path(norm(vs[0]["source_path"])).name==name]
+    if len(exact)!=1:raise ValueError("Select one exact current project source: "+selector)
+    return exact[0]
+
+def _current_version_check(db,project_id,row):
+    if not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",
+                      (project_id,row["source_path"],row["sha256"])).fetchone():
+        raise ValueError("Latest registered revision is not current or extraction is pending.")
+    from src.infra.persistence.original_archive import current_mounted_source_matches
+    if not current_mounted_source_matches(db.root_dir,row["source_path"],row["sha256"]):
+        raise ValueError("Source revision changed before current intake: "+row["source_path"])
+
 
 def revision_intent(query):
+    if explicit_revision_pair(query):return True
     q=query.casefold()
     return bool(re.search(r"\b(compare|difference|changes|changed)\b|قارن|مقارنة|تغييرات",q) and
                  (re.search(r"\b(revision|revisions|issue|version|versions)\b|الإصدار|الاصدار|النسخة",q) or
@@ -33,6 +66,17 @@ def _versions(db,project_id,query):
         ORDER BY fv.imported_at DESC,fv.rowid DESC""",(project_id,)).fetchall()]
     groups={}
     for row in rows: groups.setdefault(row["file_id"],[]).append(row)
+    pair=explicit_revision_pair(query)
+    if pair:
+        prior,current=(_explicit_current_version(db,groups,sel) for sel in pair.groups())
+        if prior["file_id"]==current["file_id"] or prior["file_version_id"]==current["file_version_id"]:
+            raise ValueError("Select two distinct logged sources for prior/current comparison.")
+        if any(not str(r.get("file_ext","")).lower().lstrip(".") in ("txt","pdf","docx") for r in (prior,current)):
+            raise ValueError("Select supported native text PDF, DOCX or TXT sources.")
+        if prior["file_ext"].lower()!=current["file_ext"].lower():
+            raise ValueError("Select the same document format for the native text revision comparison.")
+        for r in (prior,current):_current_version_check(db,project_id,r)
+        return prior,current
     q=query.casefold().replace("\\","/")
     exact=[v for v in groups.values() if str(v[0]["source_path"]).casefold().replace("\\","/") in q]
     named=[v for v in groups.values() if Path(str(v[0]["source_path"]).replace("\\","/")).name.casefold() in q]
@@ -51,9 +95,7 @@ def _versions(db,project_id,query):
     current,prior=versions[:2]
     if current["source_path"]!=prior["source_path"] or current["file_version_id"]==prior["file_version_id"]:
         raise ValueError("Two distinct revisions of the same logical file are required.")
-    if not db.execute("""SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?""",
-                      (project_id,current["source_path"],current["sha256"])).fetchone():
-        raise ValueError("Latest registered revision is not current or extraction is pending.")
+    _current_version_check(db,project_id,current)
     return prior,current
 
 def _pdf_native_pages(archive,backend,source_sha):
@@ -63,10 +105,10 @@ def _pdf_native_pages(archive,backend,source_sha):
     for entry in payload["pages"]:yield entry["text"]
 
 
-def _read(db,row,*,pdf_backend="pymupdf"):
+def _read(db,row,*,pdf_backend="pymupdf",explicit_native=False):
     status=db.execute("SELECT status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                       (row["file_version_id"],)).fetchone()
-    if not status or status[0]!="SUCCESS":
+    if not status or (status[0]!="SUCCESS" and not (explicit_native and status[0]=="PARTIAL" and str(row.get("file_ext","")).lower().lstrip(".") in ("pdf","docx"))):
         raise ValueError("Exact revision has missing/partial native extraction: "+row["source_path"])
     archive=verified_inspector_archive(db,row)
     ext=str(row.get("file_ext") or "").lower().lstrip(".")
@@ -76,14 +118,50 @@ def _read(db,row,*,pdf_backend="pymupdf"):
             result.append({"location":f"Line {line}","text":text})
     elif ext=="pdf":
         from contextlib import closing
+        page_no=0
         with closing(_pdf_native_pages(archive,pdf_backend,row["sha256"])) as pages:
             for page_no,text in enumerate(pages,1):
                 if not text.strip():
                     raise ValueError("Text-free PDF page; visual comparison not qualified.")
+                if explicit_native:
+                    stored=db.execute("SELECT text_content,metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
+                                      (row["file_version_id"],page_no)).fetchall()
+                    if len(stored)!=1:raise ValueError("Native PDF page missing from project evidence.")
+                    saved,metadata=stored[0];meta=json.loads(metadata);layer=(meta.get("text_layer_evidence") or {}).get("native") or {}
+                    import hashlib
+                    start,end=layer.get("char_start"),layer.get("char_end")
+                    if (layer.get("status")!="RAW_NATIVE_TEXT" or type(start) is not int or type(end) is not int
+                        or not 0<=start<end<=len(saved) or hashlib.sha256(saved[start:end].encode()).hexdigest()!=layer.get("sha256_utf8")
+                        or re.sub(r"\s+"," ",saved[start:end]).strip()!=re.sub(r"\s+"," ",text).strip()):
+                        raise ValueError("Native PDF source and persisted text differ; refresh exact extraction.")
                 for line,contents in enumerate(text.splitlines(),1):
                     result.append({"location":f"PDF page {page_no}, native text line {line}","text":contents})
+    elif ext=="docx":
+        from src.infra.services.document_reader_process import execute_reader
+        from uuid import uuid4
+        from tempfile import TemporaryDirectory
+        from shutil import copyfile
+        with TemporaryDirectory(prefix="revision-word-") as tmp:
+            source=Path(tmp)/"source.docx"
+            copyfile(archive,source)
+            receipt=execute_reader("word",source,{"doc_id":"revision-review","file_version_id":row["file_version_id"],
+                "source_sha256":row["sha256"],"run_id":uuid4().hex},include_appenders=False)
+        if not receipt.success:raise ValueError("Original DOCX native logical read failed.")
+        if receipt.metadata.get("partial") and not explicit_native:raise ValueError("Word visual or other authored content remains held; select explicit native text comparison.")
+        native=[]
+        for record in receipt.records:
+            if record["type"]!="pdf_page":continue
+            d=record["data"];meta=d["metadata"]
+            if meta.get("evidence_quality")!="NATIVE_LOGICAL" or not meta.get("location"):raise ValueError("Word native logical source location missing.")
+            native.append((d["page_no"],d["text_content"],meta))
+        persisted=[(r[0],r[1],json.loads(r[2])) for r in db.execute("SELECT page_no,text_content,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(row["file_version_id"],))]
+        if native!=persisted:raise ValueError("Persisted Word native logical records differ from original.")
+        result=[{"location":m["location"],"text":t} for _,t,m in native]
     else:
-        raise ValueError("Revision comparison supports native TXT and native-text PDF only; geometry/office formats not yet qualified.")
+        raise ValueError("Revision comparison supports native TXT, DOCX and native-text PDF only; drawing geometry not qualified.")
+    if explicit_native and ext=="pdf":
+        pages=db.execute("SELECT count(*) FROM pdf_pages WHERE file_version_id=?",(row["file_version_id"],)).fetchone()[0]
+        if not result or pages!=page_no:raise ValueError("Complete native PDF page inventory does not match original.")
     if not result or len(result)>MAX_LINES or sum(len(r["text"]) for r in result)>MAX_CHARS:
         raise ValueError("Native comparison empty or exceeds bounded line/text limit; no truncated register.")
     return result
@@ -110,8 +188,60 @@ def _compare(before,after):
         raise ValueError("Independent full text reconstruction check failed.")
     return changes
 
+def _compare_explicit(before,after):
+    changes=_compare(before,after)
+    norm=lambda records:re.sub(r"\s+"," "," ".join(x["text"] for x in records)).strip()
+    for issue in changes:
+        issue["comparison_kind"]="WHITESPACE_ONLY" if norm(issue["prior"])==norm(issue["current"]) else "TEXT_DIFFERENCE"
+    return changes
+
+def revision_facts(db,project_id,query,result,inputs):
+    """Literal changes are candidate observations, not current governing claims."""
+    from src.domain.facts.models import Fact,FactInput,FactStatus,ValueType
+    from hashlib import sha256
+    for issue in result["issues"]:
+        if issue["comparison_kind"]=="WHITESPACE_ONLY":continue
+        locations=[{"query":query,"scope":PAIR_METHOD,"backend":result.get("pdf_backend","pymupdf"),
+                    "side":side,"issue_id":issue["issue_id"],"native_records":issue[side]}
+                   for side in ("prior","current")]
+        payload=json.dumps([project_id,[i["source_sha256"] for i in inputs],locations,issue],ensure_ascii=False,sort_keys=True)
+        fid="fact_revision_pair_"+sha256(payload.encode()).hexdigest()
+        yield Fact(fid,project_id,PAIR_FACT,"revision_difference",str(issue["issue_id"]),
+            {"file_version_id":inputs[1]["file_version_id"]},{"authority":"SOURCE_COMPARISON_REVIEW_ONLY"},
+            ValueType.JSON,issue,None,FactStatus.CANDIDATE,1.0,PAIR_METHOD,
+            [FactInput(i["file_version_id"],loc,"deterministic") for i,loc in zip(inputs,locations)],db._ts(),db._ts())
+
+def verify_revision_facts(db,project_id,query,result,inputs):
+    for f in revision_facts(db,project_id,query,result,inputs):
+        row=db.execute("SELECT status,fact_type,method_id,value_json FROM facts WHERE project_id=? AND fact_id=?",(project_id,f.fact_id)).fetchone()
+        loc=db.execute("SELECT file_version_id,location_json,input_kind FROM fact_inputs WHERE fact_id=?",(f.fact_id,)).fetchall()
+        if (not row or tuple(row[:3])!=("CANDIDATE",PAIR_FACT,PAIR_METHOD) or json.loads(row[3])!=f.value or
+           {(v[0],json.dumps(json.loads(v[1]),sort_keys=True),v[2]) for v in loc}!={(i.file_version_id,json.dumps(i.location,sort_keys=True),i.input_kind) for i in f.inputs}):
+            raise ValueError("Revision candidate or exact original lineage changed.")
+
+def review_revision_fact(db,fact,result):
+    try:
+        locations=[json.loads(r[0]) for r in db.execute("SELECT location_json FROM fact_inputs WHERE fact_id=?",(fact["fact_id"],))]
+        queries={v["query"] for v in locations};backends={v["backend"] for v in locations}
+        if len(queries)!=1 or len(backends)!=1 or not explicit_revision_pair(next(iter(queries))):
+            raise ValueError("Explicit revision fact scope missing.")
+        q=queries.pop();backend=backends.pop()
+        prior,current=_versions(db,db.project_id,q);inputs=[_identity(prior,"previous"),_identity(current,"current")]
+        issues=_compare_explicit(_read(db,prior,pdf_backend=backend,explicit_native=True),_read(db,current,pdf_backend=backend,explicit_native=True))
+        r={"issues":issues,"pdf_backend":backend}
+        verify_revision_facts(db,db.project_id,q,r,inputs)
+        f=next(f for f in revision_facts(db,db.project_id,q,r,inputs) if f.fact_id==fact["fact_id"])
+        result.update(status="REVIEW_ONLY",reason="EXACT_EXPLICIT_REVISION_DIFFERENCE",unique_matching_hashes=len({i["source_sha256"] for i in inputs}),matches=[
+            {"relation":side.upper(),"source_path":i["source_path"],"file_version_id":i["file_version_id"],"page_no":None,
+             "location_label":"; ".join(x["location"] for x in f.value[side]) or "No corresponding native text in this alignment",
+             "literal":"\n".join(x["text"] for x in f.value[side])} for i,side in zip(inputs,("prior","current"))])
+    except (ValueError,KeyError,OSError,TypeError,StopIteration,RuntimeError):
+        result["reason"]="REVISION_SOURCE_OR_CANDIDATE_CHANGED"
+    return result
+
 def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
-    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U02",intent="REVISION_COMPARISON",
+    explicit=bool(explicit_revision_pair(query))
+    task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U02",intent=PAIR_METHOD if explicit else "REVISION_COMPARISON",
                             deliverable="Source-linked native text change register",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project_id);inputs=[];result=None
     def finish(state,reason):
@@ -146,27 +276,41 @@ def run_revision_workflow(db,global_db,project_id,query,*,pdf_backend=None):
             pdf_backend=application_pdf_backend()
         prior,current=_versions(db,project_id,query)
         inputs.extend((_identity(prior,"previous"),_identity(current,"current")))
-        before,after=_read(db,prior,pdf_backend=pdf_backend),_read(db,current,pdf_backend=pdf_backend)
+        before,after=_read(db,prior,pdf_backend=pdf_backend,explicit_native=explicit),_read(db,current,pdf_backend=pdf_backend,explicit_native=explicit)
         method=procedure_status(db,global_db,project_id,"U02") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
         task.advance("EVIDENCE_BOUND",evidence_plan=inputs,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
-        changes=_compare(before,after)
+        changes=_compare_explicit(before,after) if explicit else _compare(before,after)
         # Re-resolve registered version identity and verify both immutable
         # archives before storing a result; unrelated same names never merge.
         p2,c2=_versions(db,project_id,query)
         if (p2["file_version_id"],c2["file_version_id"])!=(prior["file_version_id"],current["file_version_id"]) or get_engineering_context(db,project_id)!=ctx:
             raise ValueError("Source revision or engineering context changed during comparison.")
         verified_inspector_archive(db,p2);verified_inspector_archive(db,c2)
-        task.advance("CHECKED",checks=[{"check":"same logical source and exact current/prior hashes","status":"PASS"},
+        task.advance("CHECKED",checks=[{"check":"engineer-selected exact current/prior sources and hashes" if explicit else "same logical source and exact current/prior hashes","status":"PASS"},
                      {"check":"complete reconstruction of revised native text","status":"PASS"},
                      {"check":"engineering significance/visual geometry","status":"REVIEW_ONLY"}])
         result={"summary":f"{len(changes)} native text change groups","issues":changes,"prior_lines":len(before),"current_lines":len(after),
                 "comparison_scope":"NATIVE_TEXT_ONLY","can_govern_truth":False,"applicability":"UNRESOLVED"}
+        if explicit:
+            count=sum(x["comparison_kind"]=="TEXT_DIFFERENCE" for x in changes)
+            result.update(summary=f"{count} native text change groups; {len(changes)-count} whitespace-only groups",
+                comparison_scope=PAIR_METHOD,selection_basis="ENGINEER_EXPLICIT_PRIOR_CURRENT",approval_allowed=False,
+                source_limit=PAIR_LIMIT)
         if pdf_backend != "pymupdf" and str(prior.get("file_ext") or "").lower().lstrip(".") == "pdf":
             result["pdf_backend"]=pdf_backend
+        if explicit:
+            from src.domain.facts.repository import FactRepository
+            FactRepository(db).save_facts(list(revision_facts(db,project_id,query,result,inputs)))
     except (ImportError,ValueError,OSError,KeyError,UnicodeError,RuntimeError) as exc:
         return finish("HOLD",str(exc))
-    return finish("PROPOSED",result["summary"]+". Prior/current original hashes preserved; not a geometric or contractual approval.")
+    response=finish("PROPOSED",result["summary"]+". Prior/current original hashes preserved; not a geometric or contractual approval.")
+    if explicit:
+        response["answer"]+="\n"+result["source_limit"]
+        from src.application.services.engineering_dossier import export_engineering_dossier
+        try:response["artifact_receipt"]=export_engineering_dossier(db,global_db,project_id,task.run_id,project_output="Working")
+        except (ValueError,OSError,KeyError,TypeError) as exc:response["answer"]+="\nDraft export held: "+str(exc)
+    return response
 
 def review_revision_workflow(db,project_id,run_id,decision,note,*,global_db=None):
     from src.application.services.engineering_review_state import record_engineering_review

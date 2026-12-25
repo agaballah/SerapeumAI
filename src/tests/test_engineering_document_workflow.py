@@ -447,3 +447,36 @@ def test_mounted_requirement_cross_format_conflict_and_saved_source_review(tmp_p
             restored.close_all_connections()
     finally:
         db.close_all_connections();global_db.close_all_connections()
+
+
+def test_explicit_pair_docx_native_review_and_currentness(tmp_path):
+    from docx import Document
+    from src.application.services.engineering_document_workflow import PAIR_METHOD,PAIR_FACT
+    from src.application.services.fact_source_review import fact_source_review
+    from src.domain.facts.repository import FactRepository
+    p=tmp_path/"Spec_R1.docx";q=tmp_path/"Spec_R2.docx"
+    for path,value in ((p,"25 MPa"),(q,"35 MPa")):
+        d=Document();d.add_paragraph("Concrete strength: "+value)
+        t=d.add_table(rows=1,cols=2);t.cell(0,0).text="Cover";t.cell(0,1).text="40 mm";d.save(path)
+    db=run_ingest(tmp_path,[p,q])
+    global_db=DatabaseManager(str(tmp_path/"global"),db_name="global.sqlite3")
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Str",stage="TENDER",substage="Tender",reason="Test")
+        c=SimpleNamespace(active_project_id="offline",db=db,global_db=global_db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,global_db),global_db=global_db),job_manager=None,project_root=str(tmp_path))
+        query='Compare prior revision "Spec_R1.docx" with current revision "Spec_R2.docx" as native text.'
+        res=run_mounted_chat_query(c,query);w=res["engineering_work_run"]
+        assert w["state"]=="PROPOSED",res["answer"]
+        assert w["result"]["comparison_scope"]==PAIR_METHOD
+        assert len(w["result"]["issues"])==1
+        issue=w["result"]["issues"][0];assert issue["prior"]==[{"location":"Paragraph 1","text":"Concrete strength: 25 MPa"}]
+        assert issue["current"]==[{"location":"Paragraph 1","text":"Concrete strength: 35 MPa"}]
+        assert res["artifact_receipt"]["status"]=="PROPOSED_REVIEW_ONLY"
+        fid=db.execute("SELECT fact_id FROM facts WHERE fact_type=?",(PAIR_FACT,)).fetchone()[0]
+        assert fact_source_review(db,fid)["status"]=="REVIEW_ONLY"
+        assert not FactRepository(db).certify_fact(fid)
+        assert not saved_review_currentness(db,global_db,"offline",w["run_id"])["can_approve"]
+        # Live file is changed even before the next intake.
+        p.write_bytes(p.read_bytes()+b" ")
+        assert fact_source_review(db,fid)["status"]=="HOLD"
+        assert not saved_review_currentness(db,global_db,"offline",w["run_id"])["can_export"]
+    finally:global_db.close_all_connections();db.close_all_connections()

@@ -62,17 +62,29 @@ def validate_current_work(db,global_db,project_id,query,work):
         if envelope.get("intent")=="BID_ADDENDUM_IMPACT":
             from src.application.services.bid_addendum_review import validate_saved_bid_review
             return validate_saved_bid_review(db,project_id,query,work)
-        from src.application.services.engineering_document_workflow import _versions,_identity,_compare,_read
+        from src.application.services.engineering_document_workflow import _versions,_identity,_compare,_compare_explicit,_read,PAIR_METHOD,PAIR_LIMIT,explicit_revision_pair,verify_revision_facts
         prior,current=_versions(db,project_id,query)
         if [_identity(prior,"previous"),_identity(current,"current")]!=inputs:
             raise ValueError("Source revision changed; compare again.")
         backend=work["result"].get("pdf_backend","pymupdf")
+        explicit=bool(explicit_revision_pair(query))
+        if explicit!=(envelope.get("intent")==PAIR_METHOD):raise ValueError("Saved revision selection scope changed.")
         try:
-            compared=_compare(_read(db,prior,pdf_backend=backend),_read(db,current,pdf_backend=backend))
+            before=_read(db,prior,pdf_backend=backend,explicit_native=explicit);after=_read(db,current,pdf_backend=backend,explicit_native=explicit)
+            compared=(_compare_explicit if explicit else _compare)(before,after)
         except ImportError as exc:
             raise ValueError("Original comparison reader unavailable; compare again.") from exc
         if compared!=work["result"]["issues"]:
             raise ValueError("Revision comparison evidence changed.")
+        if explicit:
+            result=work["result"];count=sum(x["comparison_kind"]=="TEXT_DIFFERENCE" for x in compared)
+            if (result.get("summary")!=f"{count} native text change groups; {len(compared)-count} whitespace-only groups"
+                or result.get("comparison_scope")!=PAIR_METHOD or result.get("selection_basis")!="ENGINEER_EXPLICIT_PRIOR_CURRENT"
+                or result.get("approval_allowed") is not False or result.get("source_limit")!=PAIR_LIMIT
+                or result.get("prior_lines")!=len(before) or result.get("current_lines")!=len(after)
+                or result.get("can_govern_truth") is not False or result.get("applicability")!="UNRESOLVED"):
+                raise ValueError("Saved explicit revision review scope or summary changed.")
+            verify_revision_facts(db,project_id,query,result,inputs)
     elif journey=="U04":
         from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq,validate_saved_boq_batch
         from src.infra.persistence.original_archive import sha256_file
@@ -160,6 +172,8 @@ def explicit_draft_approval_hold(work):
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
         return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
+    if intent=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":
+        return "Explicit native text comparison does not establish governing revision, visual equivalence or engineering impact; approval held."
     if intent=="BID_ADDENDUM_IMPACT":
         return "Addendum impact draft does not resolve pricing authority or payment scope; approval held."
     if result.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
