@@ -89,14 +89,21 @@ def snapshot_bid_review(db,project_id,query):
     project_inventory=[[r["file_version_id"],r["sha256"],r["status"]] for r in all_rows]
     # An explicit filename selection must not silently use an unrelated issue.
     names=re.findall(r"[\"']([^\"'\r\n]+\.pdf)[\"']",query,re.I)
+    project_rows=list(all_rows)
     if names:
         selected=[]
         for name in names:
             options=[r for r in all_rows if r["source_path"].replace("\\","/").casefold()==name.replace("\\","/").casefold() or Path(r["source_path"].replace("\\","/")).name.casefold()==name.casefold()]
             if len(options)!=1:raise ValueError("Named bid source is missing or ambiguous.")
             if options[0] not in selected:selected.append(options[0])
-        if len(selected)!=2:raise ValueError("Name exact original proposal and addendum PDF.")
         all_rows=selected
+    from src.application.services.bid_issue_chain import needs_chain,snapshot_chain,related_issue_rows
+    related=related_issue_rows(db,all_rows,project_rows) if names else project_rows
+    if needs_chain(db,related):
+        if {r["file_version_id"] for r in all_rows}!={r["file_version_id"] for r in related}:
+            raise ValueError("Complete consecutive issuer chain must be selected; an additional replacement issue is present.")
+        return snapshot_chain(db,project_id,ids,all_rows,project_inventory)
+    if names and len(all_rows)!=2:raise ValueError("Name exact original proposal and addendum PDF.")
     if not 2<=len(all_rows)<=20:raise ValueError("Select one original proposal and its issued addendum; bounded PDF review.")
     inventory=[[r["file_version_id"],r["sha256"],r["status"]] for r in all_rows]
     found=[];source_roles={};issues=[];payment=[];pages=[];activity={};predecessors={};drawing_rows=[];receipts={}
@@ -242,6 +249,10 @@ def run_bid_addendum_review(db,global_db,project_id,query):
                 if r["current_unit_quantity_conflict"]:response["answer"]+=f" HOLD: current source quantities/units disagree; instruction {r['instruction']['quantity']} {r['instruction']['unit']}."
                 elif r["same_unit_delta"] is not None:response["answer"]+=f" Quantity delta {r['same_unit_delta']} {r['revised']['unit']}."
                 if r["same_printed_amount"]:response["answer"]+=f" Same printed amount {r['revised']['amount_literal']}; not a new cost."
+                if r.get("revision_history"):
+                    response["answer"]+=" Issue history: "+" → ".join(f"Issue {x['issue']}: {x['proposal']['quantity']} {x['proposal']['unit']} (printed price {x['proposal']['price_literal']})" for x in r["revision_history"])+"."
+                    if r.get("printed_price_terms_changed"):response["answer"]+=f" Printed price terms changed (latest unit price {r['revised']['price_literal']}, amount {r['revised']['amount_literal']}); not an independently approved cost."
+
                 if r["issuer_predecessor_description_differs"]:response["answer"]+=" Issuer predecessor description differs from the actual original proposal; retain both for review."
                 if r["drawing_schedule_observations"]:response["answer"]+=" Drawing schedule: "+", ".join(f"{a['quantity']} {a['unit']} ({a['source']['location']})" for a in r["drawing_schedule_observations"])+"."
             if result["payment_scope_candidates"]:

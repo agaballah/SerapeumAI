@@ -361,8 +361,9 @@ class ReviewOfficeArtifacts:
             def source_tag(obs):
                 source=obs["source"];name=Path(source["source_path"].replace("\\","/")).name
                 return f"{name} p.{source['page_no']}"
+            is_chain=bool(bid.get("issue_chain"))
             data=[("Item","Original description","Original quantity / unit","Revised description","Revised quantity / unit",
-                   "Instruction quantity / unit","Drawing schedule","Delta (same unit only)","Action / source references")]
+                   ("Current information-only attachment" if is_chain else "Instruction quantity / unit"),"Drawing schedule","Delta (same unit only)","Action / source references")]
             for r in bid_rows:
                 a,b,c=r["prior"],r["revised"],r["instruction"]
                 val=lambda v:v["quantity"]+" "+v["unit"]
@@ -370,6 +371,9 @@ class ReviewOfficeArtifacts:
                 action=("HOLD — clarify payment unit/quantity. " if r["current_unit_quantity_conflict"] else "Review change. ")
                 if r["issuer_predecessor_description_differs"]:action+="Issuer predecessor wording differs. "
                 if r["same_printed_amount"]:action+="Same printed "+b["amount_literal"]+"; not repricing. "
+                if is_chain:
+                    action+="History: "+"; ".join(f"Issue {x['issue']} {val(x['proposal'])}, price {x['proposal']['price_literal']} ({source_tag(x['proposal'])})" for x in r["revision_history"])+". "
+                    if r.get("printed_price_terms_changed"):action+=f"Latest printed price {b['price_literal']}, amount {b['amount_literal']}; not adopted. "
                 action+=source_tag(a)+"; "+source_tag(b)+"; "+source_tag(c)
                 data.append(tuple(cls._text(x) for x in (r["item"],a["description"],val(a),b["description"],val(b),val(c),
                     drawing, str(r["same_unit_delta"])+" "+b["unit"] if r["same_unit_delta"] is not None else "Not comparable",action)))
@@ -380,7 +384,7 @@ class ReviewOfficeArtifacts:
                 for j,value in enumerate(row,1):
                     cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
                     if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
-                ws.row_dimensions[i].height=30 if i==1 else 72
+                ws.row_dimensions[i].height=30 if i==1 else (108 if is_chain else 72)
             for j,width in enumerate((9,36,18,36,18,18,33,20,60),1):ws.column_dimensions[get_column_letter(j)].width=width
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
@@ -397,10 +401,13 @@ class ReviewOfficeArtifacts:
                 for entry,r in zip(data[1:],bid_rows):
                     compact.append((entry[0],entry[1]+" "+entry[2]+" → "+entry[3]+" "+entry[4],
                         entry[7]+(" | Drawing: "+entry[6] if entry[6] else ""),
-                        ("Instruction: "+entry[5]+". ")+entry[8]))
+                        (("Information-only attachment: " if is_chain else "Instruction: ")+entry[5]+". ")+entry[8]))
                 for i,entry in enumerate(compact):
                     cells=table.rows[0].cells if i==0 else table.add_row().cells
                     for cell,value in zip(cells,entry):cell.text=value
+                if is_chain:
+                    for hold in bid.get("holds",[]):
+                        if hold.startswith("Item "):small.add_paragraph("HOLD — "+hold)
                 payment=bid.get("payment_scope_candidates",[])
                 if payment:
                     page_tags=sorted({Path(x["source_path"].replace("\\","/")).name+" p."+str(x["page_no"]) for x in payment})

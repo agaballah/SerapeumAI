@@ -139018,6 +139018,12 @@
             "focused_passed": 14,
             "compileall": "PASS"
           }
+        },
+        "engineer_task_issue_chain_ev332": {
+          "status": "SCOPED_REAL_TASK_A_B_VERIFIED_NOT_MVP_CLOSURE",
+          "source_oracle": "BID_ISSUE_CHAIN_EV332_EXPECTED.json",
+          "result": "BID_ISSUE_CHAIN_EV332_RESULT.json",
+          "summary": "New Euclid Avenue tender: original + two explicit issuer attachment replacement issues, same mounted input old skill HOLD 0/5 vs extended skill 4 complete/5, 20/20 exact observations including page and source SHA, 20 exact native quote loci, 8 current + 12 historical candidate facts, no false current conflict, item 97 held, exact source/draft restore. Original item 47 824 SY to 824 SF never numerically converted; fixed $1.00/$10,066.00 terms for 18/19 are printed not adopted. Ordinary general answers remain held for partial-only project; named exact native bid review now routed. One-page Word review copy visually inspected. 7 focused tests pass; 7 already-failing older fixture checks on unchanged baseline need reconciliation."
         }
       }
     },

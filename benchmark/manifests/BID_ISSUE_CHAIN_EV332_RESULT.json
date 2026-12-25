@@ -1,0 +1,91 @@
+{
+  "oracle_sha256": "ebe8d8a0ac112a3b95afad0c0774330c11c09fbee8bad076eb06246e7e8a8965",
+  "before": {
+    "status": "HOLD",
+    "reason": "Name exact original proposal and addendum PDF.",
+    "complete_selected_items": 0
+  },
+  "after": {
+    "status": "PROPOSED",
+    "complete_selected_items": 4,
+    "requested_items": 5,
+    "held_items": [
+      97
+    ],
+    "observation_scores": {
+      "expected": 20,
+      "observed": 20,
+      "correct": 20,
+      "missing": 0,
+      "wrong": 0,
+      "unexpected": 0,
+      "held": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "critical_failures": [],
+      "passed": true,
+      "negative_control": false,
+      "unmatched_expected_ids": [],
+      "unmatched_observed_ids": []
+    },
+    "native_quote_statuses": [
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE",
+      "EXACT_NATIVE_QUOTE"
+    ],
+    "seconds": 12.495489318000182,
+    "current_facts": 8,
+    "historical_facts": 12,
+    "current_conflicts": 0,
+    "independent_restore_exact": true,
+    "draft_artifacts": {
+      "dossier.json": "c774c6c00db8ac9bc273f7cf964b377c68b5b8d17dc73fc79964e402b73fd73b",
+      "dossier.csv": "ce7a30a49ca3d651503031407cfd30365d02d5890e65c8d013857fc090f5d226",
+      "review.docx": "4d6b8caa65e486c1a71c75e864a43145b03baf344fcc25398233e891aa97b5df",
+      "review.xlsx": "b199455bb95c8b408072d2525840cf933f496f1295cb963b28beb2a253251caa",
+      "bid_impact_note.docx": "233e69d2b6a6c543537251e251251486b7b8db26e423bb54f927f65ca27ae005"
+    },
+    "historical_source_review": true,
+    "tampered_fact_hold": true,
+    "missing_predecessor_hold": true,
+    "live_source_change_hold": true,
+    "engineer_approval_allowed": false
+  },
+  "pre_intake_layout_freeze_sha256": "93e46218284e5861fc41bce3d13ca95c0cdaa5cdd2a23c3847dff912421ef640",
+  "development_environment": "Linux source-mode protected document worker, actual source model not used; no Windows or professional acceptance.",
+  "rendered_word_note": {
+    "pages": 1,
+    "source_docx_sha256": "233e69d2b6a6c543537251e251251486b7b8db26e423bb54f927f65ca27ae005",
+    "pdf_sha256": "ee46f665e53ec3adcc887b508ca40b78ed4188c2570678a74ae85ea75bd4cf3a",
+    "readback": "All four selected rows, issue history, fixed price terms, wrapped item 97 hold, visible non-issued disclaimer."
+  },
+  "regressions": {
+    "focused_bid_and_intake_tests": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "related_older_tests": {
+      "baseline_failures": 7,
+      "current_failures": 7,
+      "disposition": "Same on unchanged bf86e80 baseline and current source; one old cross-document test expects stale live bytes to pass, six old fixtures lack modern archive_relpath/version-bound evidence. Reconcile fixtures to current documented source authority next, not skip or weaken."
+    }
+  }
+}

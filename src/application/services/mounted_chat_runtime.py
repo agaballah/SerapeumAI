@@ -19,7 +19,8 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.ifc_quantity_review import is_ifc_report_request
     from src.application.services.task_interpretation import potential_alias,model_candidate_intent
     from src.application.services.earthwork_review_skill import intent as earthwork_intent
-    if earthwork_intent(query):return True
+    from src.application.services.bid_addendum_review import addendum_intent
+    if earthwork_intent(query) or addendum_intent(query):return True
     if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,schedule_current_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
 
@@ -66,14 +67,15 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             reference_sources=reference_sources,resolved_reference_paths=scoped_references,
             allow_partial_pdf_review=bool(ocr_review and ocr_review[2].casefold().endswith(".pdf")),
             allow_partial_schedule_review=drawing_inputs is None and (schedule_current_intent(query) or schedule_revision_intent(query)),
-            allow_partial_workbook_review=drawing_inputs is None and earthwork_intent(query)
+            allow_partial_workbook_review=drawing_inputs is None and earthwork_intent(query),
+            allow_partial_bid_review=drawing_inputs is None and addendum_intent(query)
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
         if getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY":
             from src.application.services.raster_dimension_review import KIND,dimension_chain_intent
-            bounded=bool(ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query))
+            bounded=bool(ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query) or addendum_intent(query))
             selected_dimension=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==KIND
             if not ((bounded and scoped_paths) or selected_dimension or dimension_chain_intent(query)):
                 return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",

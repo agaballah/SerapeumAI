@@ -90,3 +90,57 @@ def test_mounted_bid_changes_conflict_draft_and_revision_hold(tmp_path,monkeypat
             assert fact_source_review(db,selected["fact_id"])["status"]=="HOLD"
             assert not [x for x in db.get_open_conflicts(tmp_path.name) if x["fact_type"]==CURRENT]
         finally:s.close();m.stop();db.close_all_connections()
+
+
+def test_complete_issue_chain_preserves_historical_unit_and_current_conflict(tmp_path,monkeypatch):
+    import json
+    import pytest
+    from src.application.services.bid_addendum_review import snapshot_bid_review
+    from src.application.services.bid_fact_review import CURRENT,PRIOR
+    from src.application.services.fact_source_review import fact_source_review
+    from src.application.services.bid_issue_chain import CLAUSES
+    proposal="PROPOSAL ATTACHMENT: PART C - BID ITEMS, QUANTITIES AND PRICES"
+    contract="CONTRACT ATTACHMENT: ITEM 2 - BID ITEMS, QUANTITIES AND PRICES"
+    def clause(label,issue):
+        earlier=f", REVISED PER ADDENDUM {issue-1}" if issue>1 else ""
+        return [f"Delete in its entirety {label}{earlier},",
+                "Page 1 of 1 through Page 1 of 1.",
+                f"Replace with {label}, REVISED PER ADDENDUM {issue},",
+                "Page 1 of 1 through Page 1 of 1, attached herein."]
+    def doc(issue,unit,cunit=None):
+        pages=[]
+        revision=f"REVISED PER ADDENDUM NO. {issue}"
+        if issue:pages.append(["Activity ID 06-2024-016",*clause(proposal,issue),*clause(contract,issue)])
+        pages.append([proposal+": 1 of 1","Activity ID 06-2024-016",*([revision] if issue else []),
+                      f"0047 2511-7528101 DETECTABLE WARNINGS {unit} 824.00 $___ $___"])
+        if issue:pages.append(["FOR INFORMATION ONLY",contract+": 1 of 1","Activity ID 06-2024-016",revision,
+                               f"0047 2511-7528101 DETECTABLE WARNINGS {cunit or unit} 824.00"])
+        _pdf(tmp_path/("Original.pdf" if not issue else f"Addendum{issue}.pdf"),pages)
+    assert CLAUSES["PROPOSAL"].search("\n".join(clause(proposal,2))).groups()==("1","1","2","1")
+    doc(0,"SY");doc(1,"SF");doc(2,"SF","LS")
+    monkeypatch.setattr("src.infra.config.pdf_backend.application_pdf_backend",lambda:"pdfium")
+    db,m,s=mount(tmp_path)
+    try:
+        s.scan()
+        deadline=time.monotonic()+35
+        while db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status IN ('SUCCESS','PARTIAL')").fetchone()[0]<3 or db.execute("SELECT 1 FROM job_queue WHERE status IN ('PENDING','RUNNING')").fetchone():
+            if time.monotonic()>deadline:pytest.fail("Source intake did not complete")
+            time.sleep(.1)
+        set_engineering_context(db,tmp_path.name,role="Contractor",discipline="Civil / Infrastructure",stage="TENDER",substage="Tender review",reason="Test")
+        ctl=SimpleNamespace(active_project_id=tmp_path.name,db=db,orchestrator=None,project_root=tmp_path,workspace_chat_mode="REVIEW_ONLY")
+        query='Review addendum impact for item 47 "Original.pdf" "Addendum1.pdf" "Addendum2.pdf"'
+        r=run_mounted_chat_query(ctl,query)
+        assert r["engineering_work_run"]["state"]=="PROPOSED",r["answer"]
+        row=r["engineering_work_run"]["result"]["items"][0]
+        assert row["same_unit_delta"] is None and row["current_unit_quantity_conflict"]
+        facts=[dict(x) for x in db.execute("SELECT * FROM facts WHERE fact_type IN (?,?)",(CURRENT,PRIOR))]
+        assert len(facts)==5 and sum(f["fact_type"]==PRIOR for f in facts)==3
+        conflicts=[x for x in db.get_open_conflicts(tmp_path.name) if x["fact_type"]==CURRENT]
+        assert len(conflicts)==1 and {v["value"]["unit"] for v in conflicts[0]["values_parsed"]}=={"SF","LS"}
+        old=next(f for f in facts if f["fact_type"]==PRIOR and json.loads(f["value_json"])["unit"]=="SY")
+        review=fact_source_review(db,old["fact_id"])
+        assert review["status"]=="REVIEW_ONLY" and review["current_conflict"]
+        assert any(x["relation"]=="HISTORICAL_BID_SOURCE_OBSERVATION" and x["value"]["unit"]=="SY" for x in review["matches"])
+        with pytest.raises(ValueError,match="Complete consecutive"):
+            snapshot_bid_review(db,tmp_path.name,'Review addendum impact for item 47 "Original.pdf" "Addendum2.pdf"')
+    finally:s.close();m.stop();db.close_all_connections()

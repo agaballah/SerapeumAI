@@ -20,11 +20,12 @@ def _facts(db,project_id,query,result):
     activity=next(iter(result["activity_id_variants"]["ORIGINAL_PROPOSAL"])).replace("-","")
     # Canonical selection derived from the exact recognized proposal pair.
     # Do not create a second fact because a user named the same files in chat.
-    paths=sorted({r[key]["source"]["source_path"] for r in result["items"] for key in ("prior","revised")})
-    if len(paths)!=2 or any('"' in p or "\n" in p or "\r" in p for p in paths):
+    chain=result.get("issue_chain")
+    paths=sorted({r["source_path"] for r in chain} if chain else {r[key]["source"]["source_path"] for r in result["items"] for key in ("prior","revised")})
+    if len(paths)!=(len(chain) if chain else 2) or any('"' in p or "\n" in p or "\r" in p for p in paths):
         raise ValueError("Exact bid source path cannot be represented.")
     selection=" ".join('"'+p+'"' for p in paths)
-    pair_ids={r[key]["source"]["file_version_id"] for r in result["items"] for key in ("prior","revised")}
+    pair_ids={r["file_version_id"] for r in chain} if chain else {r[key]["source"]["file_version_id"] for r in result["items"] for key in ("prior","revised")}
     inventory=[v for v in result["project_source_inventory"] if v[0] in pair_ids]
     facts=[]
     for row in result["items"]:
@@ -33,7 +34,14 @@ def _facts(db,project_id,query,result):
         roles=[("ORIGINAL_PROPOSAL",PRIOR,row["prior"],[row["prior"]["source"]]),
                ("REVISED_PROPOSAL",CURRENT,row["revised"],[row["revised"]["source"]]),
                ("ADDENDUM_INSTRUCTION",CURRENT,row["instruction"],row["instruction"]["source_occurrences"])]
-        roles.extend(("DRAWING_SCHEDULE",CURRENT,x,[x["source"]]) for x in row["drawing_schedule_observations"])
+        if chain:
+            roles=[]
+            for step in row["revision_history"]:
+                issue=step["issue"];kind=CURRENT if issue==chain[-1]["issue"] else PRIOR
+                for label,obs in (("PROPOSAL",step["proposal"]),("CONTRACT_INFORMATION",step["contract_information"])):
+                    if obs is not None:roles.append((f"ISSUE_{issue}_{label}",kind,obs,[obs["source"]]))
+        else:
+            roles.extend(("DRAWING_SCHEDULE",CURRENT,x,[x["source"]]) for x in row["drawing_schedule_observations"])
         for role,kind,obs,sources in roles:
             # One fact input per exact file version, preserving every repeat.
             by_version={}
@@ -90,15 +98,19 @@ def _matches(db,expected):
     stored=[(i[0],json.loads(i[1]),i[2]) for i in db.execute("SELECT file_version_id,location_json,input_kind FROM fact_inputs WHERE fact_id=? ORDER BY file_version_id",(expected.fact_id,))]
     return stored==[(i.file_version_id,i.location,i.input_kind) for i in expected.inputs]
 
-def current_bid_members(db,project_id,fact):
+def verified_bid_members(db,project_id,fact):
     try:
         expected=_read_expected(db,project_id,fact)
         # All observations must be present and unchanged, not only the chosen one.
         if not expected or not any(f.fact_id==fact["fact_id"] for f in expected) or not all(_matches(db,f) for f in expected):
             return []
-        return [_member(f) for f in expected if f.fact_type==CURRENT]
+        return [_member(f) for f in expected]
     except (KeyError,ValueError,TypeError,OSError,RuntimeError,ImportError):
         return []
+
+def current_bid_members(db,project_id,fact):
+    return [m for m in verified_bid_members(db,project_id,fact) if m["fact_type"]==CURRENT]
+
 
 def current_bid_conflict(db,row):
     try:
@@ -109,15 +121,20 @@ def current_bid_conflict(db,row):
         return False
 
 def review_bid_fact(db,fact,result):
-    members=current_bid_members(db,fact["project_id"],fact)
+    verified=verified_bid_members(db,fact["project_id"],fact)
+    members=[m for m in verified if m["fact_type"]==CURRENT]
     if not members:
         result["reason"]="BID_ASSERTION_CURRENTNESS_OR_LINEAGE_HOLD"
         return result
     matches=[]
-    for m in members:
+    # A selected historical fact must expose its own exact original, not
+    # silently substitute the current candidate. Current conflicts are
+    # computed only from current members, never from the historical value.
+    selected_prior=[m for m in verified if m["fact_type"]==PRIOR and m["fact_id"]==fact["fact_id"]]
+    for m in [*selected_prior,*members]:
         for inp in m["inputs"]:
             for o in inp["location"]["occurrences"]:
-                matches.append({"relation":"CURRENT_BID_SOURCE_OBSERVATION","value":m["value"],
+                matches.append({"relation":"HISTORICAL_BID_SOURCE_OBSERVATION" if m["fact_type"]==PRIOR else "CURRENT_BID_SOURCE_OBSERVATION","value":m["value"],
                     "literal":o["snippet"],"source_path":o["source_file"],"location_label":o["location_label"],
                     "page_no":o["page_or_slide"],"file_version_id":inp["file_version_id"],"sha256":o["source_sha256"],
                     "native_quote_region":o["native_quote_region"],"source_role":o["source_role"]})

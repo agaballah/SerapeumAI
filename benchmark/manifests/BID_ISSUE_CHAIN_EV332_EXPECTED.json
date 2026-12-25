@@ -1,0 +1,263 @@
+{
+  "scope": "Independent Poppler layout oracle before app intake; four item rows across issue 0/1/2 and information-only counterpart; wrapped item 97 held, no complete schedule or engineering quantity approval.",
+  "activity": "062024016",
+  "sources": [
+    {
+      "file": "Original.pdf",
+      "sha256": "69d178cfd2d9ddd8c412a512640184dc2c453f1d095f21b8c1b0e15e06744844",
+      "url": "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/062024016/062024016%20Instructions%20to%20Bidders.pdf"
+    },
+    {
+      "file": "Addendum1.pdf",
+      "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac",
+      "url": "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/062024016/062024016%20Addendum%201.pdf"
+    },
+    {
+      "file": "Addendum2.pdf",
+      "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da",
+      "url": "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/062024016/062024016%20Addendum%202.pdf"
+    }
+  ],
+  "expected": [
+    {
+      "id": "1:0:proposal",
+      "value": {
+        "code": "2102-2625001",
+        "quantity": "282",
+        "unit": "CY",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 11,
+        "sha256": "69d178cfd2d9ddd8c412a512640184dc2c453f1d095f21b8c1b0e15e06744844"
+      }
+    },
+    {
+      "id": "1:1:proposal",
+      "value": {
+        "code": "2102-2625001",
+        "quantity": "282",
+        "unit": "CY",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 7,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "1:1:contract_information",
+      "value": {
+        "code": "2102-2625001",
+        "quantity": "282",
+        "unit": "CY",
+        "price": null,
+        "amount": null,
+        "page": 13,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "1:2:proposal",
+      "value": {
+        "code": "2102-2625001",
+        "quantity": "282",
+        "unit": "CY",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 5,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "1:2:contract_information",
+      "value": {
+        "code": "2102-2625001",
+        "quantity": "282",
+        "unit": "CY",
+        "price": null,
+        "amount": null,
+        "page": 11,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "18:0:proposal",
+      "value": {
+        "code": "2303-7000610",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 11,
+        "sha256": "69d178cfd2d9ddd8c412a512640184dc2c453f1d095f21b8c1b0e15e06744844"
+      }
+    },
+    {
+      "id": "18:1:proposal",
+      "value": {
+        "code": "2303-7000610",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 7,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "18:1:contract_information",
+      "value": {
+        "code": "2303-7000610",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": null,
+        "amount": null,
+        "page": 13,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "18:2:proposal",
+      "value": {
+        "code": "2303-7000610",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "$1.00",
+        "amount": "$10,066.00",
+        "page": 5,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "18:2:contract_information",
+      "value": {
+        "code": "2303-7000610",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "$1.00",
+        "amount": "$10,066.00",
+        "page": 11,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "19:0:proposal",
+      "value": {
+        "code": "2303-7000620",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 11,
+        "sha256": "69d178cfd2d9ddd8c412a512640184dc2c453f1d095f21b8c1b0e15e06744844"
+      }
+    },
+    {
+      "id": "19:1:proposal",
+      "value": {
+        "code": "2303-7000620",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 7,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "19:1:contract_information",
+      "value": {
+        "code": "2303-7000620",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": null,
+        "amount": null,
+        "page": 13,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "19:2:proposal",
+      "value": {
+        "code": "2303-7000620",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "$1.00",
+        "amount": "$10,066.00",
+        "page": 5,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "19:2:contract_information",
+      "value": {
+        "code": "2303-7000620",
+        "quantity": "10066",
+        "unit": "EA",
+        "price": "$1.00",
+        "amount": "$10,066.00",
+        "page": 11,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "47:0:proposal",
+      "value": {
+        "code": "2511-7528101",
+        "quantity": "824",
+        "unit": "SY",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 13,
+        "sha256": "69d178cfd2d9ddd8c412a512640184dc2c453f1d095f21b8c1b0e15e06744844"
+      }
+    },
+    {
+      "id": "47:1:proposal",
+      "value": {
+        "code": "2511-7528101",
+        "quantity": "824",
+        "unit": "SF",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 9,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "47:1:contract_information",
+      "value": {
+        "code": "2511-7528101",
+        "quantity": "824",
+        "unit": "SF",
+        "price": null,
+        "amount": null,
+        "page": 15,
+        "sha256": "87711f8a4b7dc3a83d2760fa12e512d3b8222ad90bbe9d6c6f97eef6fb27c2ac"
+      }
+    },
+    {
+      "id": "47:2:proposal",
+      "value": {
+        "code": "2511-7528101",
+        "quantity": "824",
+        "unit": "SF",
+        "price": "BLANK",
+        "amount": "BLANK",
+        "page": 7,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    },
+    {
+      "id": "47:2:contract_information",
+      "value": {
+        "code": "2511-7528101",
+        "quantity": "824",
+        "unit": "SF",
+        "price": null,
+        "amount": null,
+        "page": 13,
+        "sha256": "aca099fc781a976198264078eb1077a7f8ac18f9c4638dc51369c152dd29c4da"
+      }
+    }
+  ]
+}
