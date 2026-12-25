@@ -1,0 +1,83 @@
+{
+  "scope": "Selected note pairs and evidence-linked draft, no native geometry or engineering approval.",
+  "projects": [
+    {
+      "project": "project",
+      "checks": [
+        {
+          "id": "UIC requirement",
+          "fact_id": "fact_draw_note_87d747d5659e00824dbd9841eba75bda3fc9e712d6c9dfb1645db2d14ebb4e3a",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY",
+          "pdf": "Hybrid facility must be registered as a UIC.",
+          "cad": "Hybrid facility must be registered as a UIC.",
+          "source_inputs": 2
+        },
+        {
+          "id": "different source note",
+          "fact_id": "fact_draw_note_471930464677f9c26697e3d12f6bb4fdb9c9f1256309919be80a8e9f473d2fb0",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED",
+          "pdf": "Hybrid facility must be registered as a UIC.",
+          "cad": "HDPE LINER ",
+          "source_inputs": 2
+        },
+        {
+          "id": "overlapping text hold",
+          "fact_id": "fact_draw_note_907ebbad30becf0b5ff89ac0ba24d234d778aeb37033d788bb5e55ef7929022c",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED",
+          "pdf": "ALL OUTLETS TO APPROVED DISCHARGE POINTS PER SWMM CHAPTER 1 G N",
+          "cad": "ALL OUTLETS TO APPROVED DISCHARGE\n POINTS PER SWMM CHAPTER 1",
+          "source_inputs": 2
+        }
+      ],
+      "draft_sha256": "afe05996a20ee530c8603932a4750f338fc392293ccd0a2dcacc9f146b8423c7",
+      "draft_contains_both_sources": true,
+      "source_revision_change_held": true,
+      "candidate_tamper_held": true,
+      "certification_refused": true,
+      "restored": false
+    },
+    {
+      "project": "floor",
+      "checks": [
+        {
+          "id": "ground plan title",
+          "fact_id": "fact_draw_note_bfa4ffdd3aeac136bc99a502e09f2f828b82b7416fadae8064a2c7c65d3e6a6e",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY",
+          "pdf": "GROUND FLOOR",
+          "cad": "GROUND FLOOR",
+          "source_inputs": 2
+        },
+        {
+          "id": "front elevation title",
+          "fact_id": "fact_draw_note_80270a0992c3668553eef40dbfead3c90de18979e0b4b8e18d04a2ba7c04a7f8",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY",
+          "pdf": "FRONT ELEVATION",
+          "cad": "FRONT ELEVATION",
+          "source_inputs": 2
+        },
+        {
+          "id": "different views",
+          "fact_id": "fact_draw_note_15b5a3e793981988dfca7899d168f0f145bdf5affb1f9f31458a5c88793300b7",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED",
+          "pdf": "GROUND FLOOR",
+          "cad": "FIRST FLOOR",
+          "source_inputs": 2
+        }
+      ],
+      "draft_sha256": "aaf742e35fca29d326281907e258c340bb29bf4b6a6b2345bfe086e5cd9669e4",
+      "draft_contains_both_sources": true,
+      "source_revision_change_held": true,
+      "candidate_tamper_held": true,
+      "certification_refused": true,
+      "restored": true
+    }
+  ],
+  "oracle_sha256": "86e7a5f51b9e3dec348a70b85aded79fe47f19f56461d3aea4b20d13e9cd4f49",
+  "source_provenance": {
+    "portland_pdf": "https://www.portland.gov/bes/stormwater/documents/2025-presumptive-and-performance-approach-typical-details-sw-200s/download",
+    "portland_dwg": "https://www.portland.gov/bes/stormwater/documents/sw-216-configuration-cross-sections-dwg/download",
+    "residential_pair": "https://github.com/Abhishekh-Jha/Civil_projects/tree/5bdb0e47140f8bbbc59d630513971cbb11409cbb"
+  },
+  "source_intake": "Four full published originals real mounted intake; all PARTIAL, extraction/file linker/build facts completed. Initial helper wait expected zero deferred model jobs instead of one; wrapper timed out despite completed source jobs; actual source receipts and persisted current project evidence independently checked. No online model, Linux source only.",
+  "test_summary": "13 focused tests passed, no skips; 55 existing deprecation warnings. Residential source backup/restore revalidated all 3 saved observations and Word draft. Portland full-document restore not repeated."
+}

@@ -15,7 +15,7 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.2"
+TOOL_VERSION = "1.3"
 
 INSPECTION_TYPES = (
     "scale_check",
@@ -24,6 +24,7 @@ INSPECTION_TYPES = (
     "revision_control",
     "selected_native_region",
     "selected_visual_region",
+    "selected_note_pair",
 )
 
 
@@ -60,6 +61,8 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
                     "required":["file_version_id","page","region_user_points"],
                     "additionalProperties":False,
                 },
+                "cad_version": {"type":"string"},
+                "cad_handle": {"type":"string"},
                 "document_id": {
                     "type": "string",
                     "description": "Optional project document identifier.",
@@ -164,3 +167,13 @@ def inspect_selected_visual_region(db,selection):
     from src.application.services.pdf_visual_region_review import review_region
     image,r=review_region(db,selection["file_version_id"],selection["page"],selection["region_user_points"],language=selection["language"],rotation=selection["rotation"],psm=selection["psm"])
     return image,{"inspection_type":"selected_visual_region","status":"review_only","findings":[r],"recommendations":["Check the original crop, then enter the exact visible text."],"provenance":[{"file_version_id":r["file_version_id"],"source_sha256":r["source_sha256"],"page":r["page"]}],"limitations":["Unverified OCR; no scale, element recognition, or governing quantity."],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+def inspect_selected_note_pair(db,selection,cad_version,cad_handle):
+    """Explicitly selected source pair, no semantic or quantity promotion."""
+    from src.application.services.drawing_note_review import compare_selected
+    r=compare_selected(db,selection,cad_version,cad_handle)
+    return {"inspection_type":"selected_note_pair","status":"review_only","findings":[r],
+        "recommendations":["Reconcile selected source wording; verify applicability and the drawing view before use."],
+        "provenance":[{"file_version_id":r["pdf"]["file_version_id"],"page":r["pdf"]["page"],"region_user_points":r["pdf"]["region_user_points"]},
+                      {"file_version_id":r["cad"]["file_version_id"],"identity_kind":r["cad"]["identity_kind"],"handle":r["cad"]["handle"]}],
+        "limitations":[r["limitations"]],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}

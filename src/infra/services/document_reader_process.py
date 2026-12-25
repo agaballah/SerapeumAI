@@ -369,6 +369,13 @@ def _validate_review_operation(work,req,result):
             last=r[0]
     if op["kind"]=="workbook_sheets" and (not isinstance(payload.get("sheets"),list) or any(not isinstance(s,str) for s in payload["sheets"])):
         raise ValueError("Workbook sheet receipt invalid")
+    if op["kind"]=="cad_note":
+        if (not isinstance(payload,dict) or set(payload)!={"handle","entity_type","layer","layout","raw_text","plain_text"}
+            or any(not isinstance(v,str) for v in payload.values())
+            or payload["handle"].upper()!=op["handle"].upper()
+            or payload["entity_type"] not in ("TEXT","MTEXT","MULTILEADER")
+            or not 0<len(payload["raw_text"])<=100000 or len(payload["plain_text"])>100000):
+            raise ValueError("Invalid selected CAD note receipt")
     if op["kind"] in ("cad_inventory","cad_layer"):
         items=payload.get("entities")
         if not isinstance(items,list) or len(items)>20000 or type(payload.get("insunits")) is not int:
@@ -406,7 +413,7 @@ def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=
     route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","doc_fields") else None
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","cad_note","doc_fields") else None
     if key is not None:
         with _REVIEW_CACHE_LOCK:
             cached=_REVIEW_CACHE.get(key)

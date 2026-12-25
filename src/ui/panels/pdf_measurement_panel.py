@@ -69,6 +69,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_save=ctk.CTkButton(toolbar,text="Save observation",width=130,command=self._save_source_region,state="disabled")
             self.source_region_save.pack(side="left",padx=4)
+            if not self.source_visual:
+                self.source_note_pair=ctk.CTkButton(toolbar,text="Compare CAD note",width=126,command=self._compare_cad_note,state="disabled")
+                self.source_note_pair.pack(side="left",padx=4)
         if self.source_visual:
             visual_bar=ctk.CTkFrame(self);visual_bar.pack(padx=10,pady=(0,4),fill="x")
             self.visual_rotation=ctk.CTkOptionMenu(visual_bar,values=["0","90","180","270"],width=80)
@@ -148,6 +151,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_receipt=None
             self.source_region_save.configure(state="disabled")
+            if not self.source_visual:self.source_note_pair.configure(state="disabled")
             if self.source_visual:
                 self.visual_literal.delete("1.0","end")
                 self._prompt("Mark two corners around a visible text region. Choose reading rotation and language; verify OCR or enter visible text.")
@@ -384,7 +388,26 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             for edge in pair["edges"]:self._line([preview(p) for p in edge["points"]],"#b366ab")
         self.done=True
         if result["labels"] or result["parallel_stroke_candidates"]:self.source_region_save.configure(state="normal")
+        if result["labels"]:self.source_note_pair.configure(state="normal")
         self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
+
+    def _compare_cad_note(self):
+        try:
+            from src.application.tools.drawing_inspection_tool import inspect_selected_note_pair
+            from src.application.services.drawing_note_review import resolve_selected_cad,save_review,export_review
+            name=ctk.CTkInputDialog(text="Enter the exact CAD filename in this project (including extension).",title="Compare selected drawing note").get_input()
+            if not name:return
+            vid=resolve_selected_cad(self.database,name)
+            handle=ctk.CTkInputDialog(text="Enter the note handle from the CAD inspector. DWG handles identify the review derivative.",title="CAD note handle").get_input()
+            if not handle:return
+            receipt=self.source_region_receipt
+            selection={k:receipt[k] for k in ("file_version_id","page","region_user_points")}
+            result=inspect_selected_note_pair(self.database,selection,vid,handle.strip())["findings"][0]
+            fid=save_review(self.database,result)
+            path=export_review(self.database,[fid])
+            self._prompt(("Literal wording matches." if result["relation"]=="MATCHING_LITERAL_REVIEW_ONLY" else "Selected wording differs; scope not reconciled.")+" Saved source-linked review in Project Facts. "+("Word draft saved in Working." if path else "Draft could not be saved."))
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            self._prompt("CAD note comparison held: "+str(exc))
 
     def _save_source_region(self):
         try:

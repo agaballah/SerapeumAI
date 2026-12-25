@@ -213,6 +213,16 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.drawing_note_reconciliation":
+        payload=_safe_json(row.get("value_json")) or {}
+        pdf=payload.get("pdf",{});cad=payload.get("cad",{})
+        title="Selected PDF/CAD note comparison"
+        value_summary="Matching wording" if payload.get("relation")=="MATCHING_LITERAL_REVIEW_ONLY" else "Different wording — scope unresolved"
+        meaning=value_summary+". Literal source evidence only, not an approved engineering conclusion."
+        review_question="Check both exact source locations and resolve applicability before use."
+        evidence_excerpt="PDF: "+str(pdf.get("literal",""))+"\nCAD: "+str(cad.get("plain_text",""))+" | "+str(cad.get("identity_kind",""))+" "+str(cad.get("handle",""))
+        certification_checklist="Review the original source and drawing view. No dimension, quantity or shared element is established."
+        status_meta={**status_meta,"explanation":"Source note comparison only.","actions":"Inspect both sources; certification unavailable."}
     if row.get("fact_type")=="project.observation.pdf_visual_region":
         payload=_safe_json(row.get("value_json")) or {}
         title="Selected PDF visual observation"

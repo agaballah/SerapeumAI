@@ -26,12 +26,16 @@ def validate_operation(route,op):
         return
     if route=="cad_operation":
         import re
-        if not isinstance(op,dict) or op.get("kind") not in ("cad_inventory","cad_rectangle","cad_layer"):raise ValueError("Invalid CAD source review operation")
+        if not isinstance(op,dict) or op.get("kind") not in ("cad_inventory","cad_rectangle","cad_layer","cad_note"):raise ValueError("Invalid CAD source review operation")
         fields={"kind"};kind=op["kind"]
         if kind=="cad_rectangle":
             fields.update(("item","handle"))
             if not isinstance(op.get("item"),str) or not 1<=len(op["item"])<=255 or not isinstance(op.get("handle"),str) or not re.fullmatch(r"[0-9A-Fa-f]{1,32}",op["handle"]):
                 raise ValueError("Exact CAD item and handle required")
+        if kind=="cad_note":
+            fields.add("handle")
+            if not isinstance(op.get("handle"),str) or not re.fullmatch(r"[0-9A-Fa-f]{1,32}",op["handle"]):
+                raise ValueError("Exact CAD note handle required")
         if kind=="cad_layer":
             fields.update(("layer","handle"))
             handle,layer=op.get("handle"),op.get("layer")
@@ -241,6 +245,9 @@ def review_source(route,path,context):
             unit,w,h,area,points=read_native_rectangle(path,op["item"],op["handle"])
             payload={"unit":unit[0],"factor":str(unit[1]),"width":str(w) if w is not None else None,
                 "height":str(h) if h is not None else None,"area":str(area),"vertices":points}
+        elif kind=="cad_note":
+            from src.application.services.drawing_note_review import read_cad_note_source
+            payload=read_cad_note_source(path,op["handle"])
         elif kind in ("cad_inventory","cad_layer"):
             from src.application.services.cad_parallel_review import native_cad_inventory
             payload=native_cad_inventory(path,op)

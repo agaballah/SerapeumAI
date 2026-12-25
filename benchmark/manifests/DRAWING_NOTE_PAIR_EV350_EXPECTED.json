@@ -1,0 +1,103 @@
+{
+  "scope": "Two actual publishers. Source PDF regions independently located with Poppler -bbox; paired literal caption comparison, not semantic identity; mismatch selections deliberate negative controls. SW216 ambiguous overlapping text retained rather than removed. Residential PDF has declared 270-degree rotation; visual Poppler region transformed to original user space using page box.",
+  "projects": [
+    {
+      "project": "project",
+      "pdf_file": "portland216.pdf",
+      "pdf_sha256": "8765276b0b9832baab89df0cdfa1ba17e18db92d15dc5e77715413943aa1f6e1",
+      "cad_sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+      "page": 18,
+      "checks": [
+        {
+          "id": "UIC requirement",
+          "region": [
+            82,
+            107,
+            242,
+            125
+          ],
+          "handle": "237117",
+          "pdf_literal": "Hybrid facility must be registered as a UIC.",
+          "cad_literal": "Hybrid facility must be registered as a UIC.",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY"
+        },
+        {
+          "id": "different source note",
+          "region": [
+            82,
+            107,
+            242,
+            125
+          ],
+          "handle": "2D4CB3",
+          "pdf_literal": "Hybrid facility must be registered as a UIC.",
+          "cad_literal": "HDPE LINER ",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED"
+        },
+        {
+          "id": "overlapping text hold",
+          "region": [
+            437,
+            85,
+            593,
+            107
+          ],
+          "handle": "2DEDD6",
+          "pdf_literal": null,
+          "cad_literal": "ALL OUTLETS TO APPROVED DISCHARGE\n POINTS PER SWMM CHAPTER 1",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED"
+        }
+      ],
+      "restore": false
+    },
+    {
+      "project": "floor",
+      "pdf_file": "floor.pdf",
+      "pdf_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "cad_sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+      "page": 1,
+      "checks": [
+        {
+          "id": "ground plan title",
+          "region": [
+            19,
+            525,
+            32,
+            604
+          ],
+          "handle": "1380E4",
+          "pdf_literal": "GROUND FLOOR",
+          "cad_literal": "GROUND FLOOR",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY"
+        },
+        {
+          "id": "front elevation title",
+          "region": [
+            303,
+            530,
+            317,
+            621
+          ],
+          "handle": "1394E0",
+          "pdf_literal": "FRONT ELEVATION",
+          "cad_literal": "FRONT ELEVATION",
+          "relation": "MATCHING_LITERAL_REVIEW_ONLY"
+        },
+        {
+          "id": "different views",
+          "region": [
+            19,
+            525,
+            32,
+            604
+          ],
+          "handle": "1380E5",
+          "pdf_literal": "GROUND FLOOR",
+          "cad_literal": "FIRST FLOOR",
+          "relation": "DIFFERENT_LITERALS_SCOPE_UNRESOLVED"
+        }
+      ],
+      "restore": true
+    }
+  ]
+}
