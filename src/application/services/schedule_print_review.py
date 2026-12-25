@@ -13,7 +13,7 @@ from src.application.services.pdfium_raw_text_review import read_page
 from src.application.services.engineering_schedule_workflow import _current_schedule,_read,_verify
 from src.infra.persistence.original_archive import current_mounted_source_matches
 
-COMMAND=re.compile(r'^Compare printed programme "([^"\r\n]+\.pdf)" page ([1-9]\d*) with native programme "([^"\r\n]+\.xml)"\.?$',re.I)
+COMMAND=re.compile(r'^Compare printed programme "([^"\r\n]+\.pdf)" page ([1-9]\d*) with native programme "([^"\r\n]+\.xml)"( with printed week-band evidence)?\.?$',re.I)
 
 def intent(query):return bool(COMMAND.fullmatch(query.strip()))
 
@@ -84,7 +84,7 @@ def printed_rows(receipt):
 def snapshot(db,project,query):
     m=COMMAND.fullmatch(query.strip())
     if not m:raise ValueError("Select exact PDF page and native XML programme.")
-    pdf,page,xml=m.groups();page=int(page)
+    pdf,page,xml,week_mode=m.groups();page=int(page)
     p,archive=_source(db,project,pdf,"pdf",allow_partial_pdf_review=True)
     q=f'Review current programme "{xml}"'
     c=_current_schedule(db,project,q);source=_read(db,c)
@@ -118,6 +118,20 @@ def snapshot(db,project,query):
     counts=dict(Counter(r["state"] for r in out))
     result={"comparison_scope":"PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW","summary":f"{len(out)} printed rows; {counts.get('UNIQUE_NAME_CANDIDATE',0)} unique name candidates, {len(issues)} unresolved. Dates and chart bars not compared.",
             "printed_rows":out,"counts":counts,"issues":issues,"native_task_count":len(source[1]),"critical_path_computed":False,"can_govern_truth":False,"approval_allowed":False}
+    if week_mode:
+        from src.application.services.printed_programme_week_review import assess
+        try:
+            timeline,evidence=assess(receipt,ls,out,archive,page)
+            for row in out:
+                if row["row"] in timeline:row["timeline_review"]=timeline[row["row"]]
+            narrowed=sum(v["status"]=="WEEK_BAND_NAME_CANDIDATES" for v in timeline.values())
+            result["timeline_review"]={"status":"VISUAL_WEEK_BAND_REVIEW_ONLY","narrowed_ambiguous_rows":narrowed,
+                "held_ambiguous_rows":len(timeline)-narrowed,"evidence":evidence,
+                "warning":"Visible legend-colored runs only; not date, calendar, task identity, baseline or duration equivalence."}
+            result["summary"]=result["summary"].replace("Dates and chart bars not compared.","Exact dates and chart durations not compared.")+f" Visual week bands narrow {narrowed} ambiguous rows; {len(timeline)-narrowed} remain held. No exact dates, task identity or duration inferred."
+        except (ValueError,OSError,RuntimeError) as exc:
+            result["timeline_review"]={"status":"HOLD","reason":str(exc),"narrowed_ambiguous_rows":0,"held_ambiguous_rows":counts.get("HOLD_AMBIGUOUS_NAME",0)}
+            result["summary"]+=" Week-band evidence held: "+str(exc)
     inputs=[_identity(p,"Printed programme page"),_identity(c,"Native MSPDI")]
     inputs[0].update(location=f"PDF page {page}",quote="Numbered rows and source character ranges in review register.")
     inputs[1].update(location="MSPDI Task UID",quote="Exact authored names, UID and recorded date fields; candidate associations only.")
@@ -140,7 +154,7 @@ def run(db,global_db,project,query):
         return response
     if not validate_current_context(ctx):return finish("HOLD","Set engineering context first.")
     task.advance("CONTEXT_RESOLVED",context=ctx)
-    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact positioned print row and unique native name matching; no identity inference"})
+    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact positioned print row and unique native name matching; no identity inference" if not COMMAND.fullmatch(query.strip()).group(4) else "Exact positioned print rows and optional visible week-band candidate review; no identity inference"})
     try:
         result,inputs=snapshot(db,project,query)
         task.advance("EVIDENCE_BOUND",evidence_plan=inputs,method_authority="REVIEW_ONLY")
@@ -164,9 +178,14 @@ def _facts(db,project,query,result,inputs):
     for row in result["printed_rows"]:
         val={k:row[k] for k in ("row","printed_label","state","candidates")}
         evidence={"query":query,"page":row["page_no"],"snippet":row["printed_label"],"number_source":row["number_source"],"label_source":row["label_source"],"native_manifest_sha256":row["native_manifest_sha256"]}
+        if "timeline_review" in row:
+            val["timeline_review"]=row["timeline_review"]
+            evidence["timeline_review"]=row["timeline_review"]
+            evidence["timeline_render_sha256"]=result["timeline_review"]["evidence"]["render_sha256"]
+            evidence["timeline_axis_sha256"]=sha256(json.dumps(result["timeline_review"]["evidence"]["axis"],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         fid="fact_print_"+sha256(json.dumps([project,[i["source_sha256"] for i in inputs],val,evidence],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         yield Fact(fid,project,FACT_TYPE,"printed_programme_row",str(row["row"]),{"file_version_id":inputs[0]["file_version_id"]},
-            {"authority":"NAME_ONLY_REVIEW"},ValueType.JSON,val,None,FactStatus.CANDIDATE,1.0,METHOD,
+            {"authority":"WEEK_BAND_REVIEW_ONLY" if "timeline_review" in row else "NAME_ONLY_REVIEW"},ValueType.JSON,val,None,FactStatus.CANDIDATE,1.0,METHOD,
             [FactInput(inputs[0]["file_version_id"],evidence,"deterministic"),FactInput(inputs[1]["file_version_id"],{"query":query,"location_label":"MSPDI exact name candidate UIDs","candidates":row["candidates"]},"deterministic")],db._ts(),db._ts())
 
 def save_facts(db,project,query,result,inputs):
@@ -198,7 +217,10 @@ def review_fact(db,fact,result):
         verify_facts(db,db.project_id,query,snapshot_result,inputs)
         expected=next(f for f in _facts(db,db.project_id,query,snapshot_result,inputs) if f.fact_id==fact["fact_id"])
         row=next(r for r in snapshot_result["printed_rows"] if str(r["row"])==expected.subject_id)
-        result.update(status="REVIEW_ONLY",reason="NAME_ONLY_PROGRAMME_CANDIDATE",unique_matching_hashes=2 if row["candidates"] else 1,matches=[{"relation":"PRINTED_LABEL_OBSERVATION","source_path":inputs[0]["source_path"],"file_version_id":inputs[0]["file_version_id"],"page_no":row["page_no"],"location_label":"Printed row "+str(row["row"]),"literal":row["printed_label"],"record":row["label_source"]},
+        result.update(status="REVIEW_ONLY",reason="WEEK_BAND_PROGRAMME_CANDIDATES" if "timeline_review" in row else "NAME_ONLY_PROGRAMME_CANDIDATE",unique_matching_hashes=2 if row["candidates"] else 1,matches=[{"relation":"PRINTED_LABEL_OBSERVATION","source_path":inputs[0]["source_path"],"file_version_id":inputs[0]["file_version_id"],"page_no":row["page_no"],"location_label":"Printed row "+str(row["row"]),"literal":row["printed_label"],"record":row["label_source"]},
                 {"relation":"NATIVE_XML_NAME_CANDIDATES","source_path":inputs[1]["source_path"],"file_version_id":inputs[1]["file_version_id"],"page_no":None,"location_label":"MSPDI Task UID","literal":json.dumps(row["candidates"],ensure_ascii=False),"candidates":row["candidates"]}])
+        if "timeline_review" in row:
+            result["matches"][0]["timeline_review"]=row["timeline_review"]
+            result["matches"][1]["literal"]+= "\nVisual week-band review: "+json.dumps(row["timeline_review"],ensure_ascii=False)
     except (ValueError,KeyError,OSError,TypeError,StopIteration):result["reason"]="PROGRAMME_SOURCE_OR_CANDIDATE_CHANGED"
     return result

@@ -1,0 +1,833 @@
+{
+  "source": [
+    {
+      "file": "Programme.pdf",
+      "sha256": "2bcd8ec8e91b339109e071182abfe5c9e554fed96818db3a259e3262701ee8eb"
+    },
+    {
+      "file": "Programme.xml",
+      "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122"
+    }
+  ],
+  "oracle_method": "Independent Poppler 280 dpi rendering and bbox-layout; visually inspected actual week/date header and four legend swatches, color interiors of ambiguous print rows only, stdlib XML dates from EV334 independent oracle. Printed Monday labels validated against ISO weeks; no continuous calendar through omitted weeks. Week-band candidate only, not date/task identification. Width tolerance 3 pt start margin and 1 pt end margin on printed Monday-label-centre boundaries; no bar time inferred.",
+  "poppler_render_sha256": "3347038f3031b3c1cfa1f638c34aa275ac8cada818ff904c93728e6bcc33e97b",
+  "poppler_bbox_sha256": "09d2ec1ec1df0ba3d581d87ed82e4f986d22a33538e87b187dea459eca9ce1a8",
+  "prior_oracle_sha256": "0f4434584f7abf216f87fe18540335fc0001b98eaec4a6849b28c76341f218b5",
+  "weeks": [
+    "2015-02-16",
+    "2015-02-23",
+    "2015-03-02",
+    "2015-03-09",
+    "2015-03-16",
+    "2015-03-23",
+    "2015-03-30",
+    "2015-04-06",
+    "2015-04-13",
+    "2015-04-20",
+    "2015-04-27",
+    "2015-05-04",
+    "2015-05-11",
+    "2015-05-18",
+    "2015-05-25",
+    "2015-06-01",
+    "2015-06-08",
+    "2015-06-15",
+    "2015-06-22",
+    "2015-06-29",
+    "2015-07-06",
+    "2015-07-13",
+    "2015-07-20",
+    "2015-08-17",
+    "2015-08-24",
+    "2015-08-31",
+    "2015-09-07",
+    "2015-09-14",
+    "2015-09-21",
+    "2015-09-28",
+    "2015-10-05",
+    "2015-10-12",
+    "2015-10-19",
+    "2015-10-26",
+    "2015-11-02",
+    "2015-11-09",
+    "2015-11-16",
+    "2015-11-23",
+    "2015-11-30",
+    "2015-12-07",
+    "2015-12-14",
+    "2016-01-04",
+    "2016-01-11",
+    "2016-01-18",
+    "2016-01-25",
+    "2016-02-01",
+    "2016-02-08",
+    "2016-02-15",
+    "2016-02-22"
+  ],
+  "missing_weeks": [
+    "2015-07-27",
+    "2015-08-03",
+    "2015-08-10",
+    "2015-12-21",
+    "2015-12-28"
+  ],
+  "rows": [
+    {
+      "row": 19,
+      "segments": [
+        [
+          209.793,
+          220.334
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "31"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 20,
+      "segments": [
+        [
+          220.591,
+          223.162
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "33"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 22,
+      "segments": [
+        [
+          234.217,
+          239.359
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "36"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 23,
+      "segments": [
+        [
+          239.616,
+          242.187
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "37"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 32,
+      "segments": [
+        [
+          264.041,
+          266.612
+        ],
+        [
+          313.147,
+          315.718
+        ],
+        [
+          362.253,
+          364.567
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "49"
+        ],
+        [
+          "50"
+        ],
+        [
+          "53"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 34,
+      "segments": [
+        [
+          315.975,
+          318.289
+        ],
+        [
+          364.824,
+          367.395
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "56"
+        ],
+        [
+          "57"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 35,
+      "segments": [
+        [
+          269.44,
+          272.011
+        ],
+        [
+          318.546,
+          321.117
+        ],
+        [
+          367.652,
+          369.966
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "60"
+        ],
+        [
+          "61"
+        ],
+        [
+          "63"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 36,
+      "segments": [
+        [
+          272.268,
+          280.238
+        ],
+        [
+          321.374,
+          329.087
+        ],
+        [
+          370.223,
+          378.193
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "65"
+        ],
+        [
+          "66"
+        ],
+        [
+          "68"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 37,
+      "segments": [
+        [
+          283.323,
+          291.036
+        ],
+        [
+          329.344,
+          337.314
+        ],
+        [
+          378.45,
+          386.42
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "71"
+        ],
+        [
+          "72"
+        ],
+        [
+          "74"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 38,
+      "segments": [
+        [
+          288.722,
+          293.864
+        ],
+        [
+          337.571,
+          342.713
+        ],
+        [
+          386.677,
+          391.819
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "76"
+        ],
+        [
+          "77"
+        ],
+        [
+          "79"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 39,
+      "segments": [
+        [
+          294.122,
+          299.264
+        ],
+        [
+          342.97,
+          348.112
+        ],
+        [
+          392.076,
+          397.218
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "82"
+        ],
+        [
+          "83"
+        ],
+        [
+          "85"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 40,
+      "segments": [
+        [
+          299.521,
+          302.092
+        ],
+        [
+          348.369,
+          350.94
+        ],
+        [
+          397.475,
+          400.046
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [],
+        [
+          "88"
+        ],
+        [
+          "90"
+        ]
+      ],
+      "unique": false
+    },
+    {
+      "row": 41,
+      "segments": [
+        [
+          294.122,
+          304.663
+        ],
+        [
+          342.97,
+          353.511
+        ],
+        [
+          392.076,
+          402.617
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "92"
+        ],
+        [
+          "93"
+        ],
+        [
+          "95"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 42,
+      "segments": [
+        [
+          304.92,
+          310.319
+        ],
+        [
+          353.769,
+          359.168
+        ],
+        [
+          402.875,
+          408.016
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "97"
+        ],
+        [
+          "98"
+        ],
+        [
+          "100"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 43,
+      "segments": [
+        [
+          310.576,
+          312.89
+        ],
+        [
+          359.425,
+          361.996
+        ],
+        [
+          408.274,
+          410.845
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "103"
+        ],
+        [
+          "104"
+        ],
+        [
+          "106"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 44,
+      "segments": [
+        [
+          411.102,
+          413.416
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "109"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 48,
+      "segments": [
+        [
+          422.157,
+          429.87
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "116"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 49,
+      "segments": [
+        [
+          427.556,
+          432.698
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 50,
+      "segments": [
+        [
+          432.955,
+          438.097
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "119"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 51,
+      "segments": [
+        [
+          432.955,
+          443.496
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 52,
+      "segments": [
+        [
+          443.753,
+          448.895
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "121"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 53,
+      "segments": [
+        [
+          449.152,
+          451.723
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "123"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 54,
+      "segments": [
+        [
+          362.253,
+          375.365
+        ],
+        [
+          394.904,
+          408.016
+        ],
+        [
+          422.157,
+          435.269
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "126"
+        ],
+        [
+          "128"
+        ],
+        [
+          "130"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 55,
+      "segments": [
+        [
+          367.652,
+          380.764
+        ],
+        [
+          400.304,
+          413.416
+        ],
+        [
+          427.556,
+          440.668
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "132"
+        ],
+        [
+          "133"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 57,
+      "segments": [
+        [
+          389.248,
+          394.647
+        ],
+        [
+          416.501,
+          421.9
+        ],
+        [
+          440.925,
+          446.324
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "139"
+        ],
+        [
+          "140"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 58,
+      "segments": [
+        [
+          381.021,
+          408.016
+        ],
+        [
+          408.274,
+          432.698
+        ],
+        [
+          432.955,
+          459.693
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "144"
+        ],
+        [
+          "145"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 59,
+      "segments": [
+        [
+          411.102,
+          424.471
+        ],
+        [
+          451.98,
+          465.093
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "151"
+        ],
+        [
+          "152"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 60,
+      "segments": [
+        [
+          422.157,
+          443.496
+        ],
+        [
+          457.38,
+          465.093
+        ],
+        [
+          465.35,
+          482.575
+        ],
+        [
+          491.06,
+          508.799
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 61,
+      "segments": [
+        [
+          465.35,
+          478.976
+        ],
+        [
+          509.056,
+          536.052
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "160"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 62,
+      "segments": [
+        [
+          465.35,
+          478.976
+        ],
+        [
+          509.056,
+          536.052
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "163"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 63,
+      "segments": [
+        [
+          465.35,
+          478.976
+        ],
+        [
+          509.056,
+          536.052
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "167"
+        ],
+        []
+      ],
+      "unique": false
+    },
+    {
+      "row": 64,
+      "segments": [
+        [
+          479.233,
+          508.799
+        ],
+        [
+          525.254,
+          552.249
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "172"
+        ],
+        [
+          "173"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 65,
+      "segments": [
+        [
+          498.258,
+          514.198
+        ],
+        [
+          547.107,
+          560.476
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "175"
+        ],
+        [
+          "176"
+        ]
+      ],
+      "unique": true
+    },
+    {
+      "row": 68,
+      "segments": [
+        [
+          582.587,
+          587.729
+        ],
+        [
+          601.612,
+          628.608
+        ]
+      ],
+      "candidate_ids_per_segment": [
+        [
+          "182"
+        ],
+        [
+          "183"
+        ]
+      ],
+      "unique": true
+    }
+  ]
+}

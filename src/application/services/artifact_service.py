@@ -196,6 +196,8 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k in ("printed_rows","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k=="timeline_review":
+                        yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
                     else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
                 for i,v in enumerate(value,1):
@@ -489,6 +491,24 @@ class ReviewOfficeArtifacts:
                 ws.row_dimensions[i].height=28 if i==1 else 75
             for j,width in enumerate((14,44,29,24,80,27,46),1):ws.column_dimensions[get_column_letter(j)].width=width
             ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            if programme.get("timeline_review",{}).get("status")=="VISUAL_WEEK_BAND_REVIEW_ONLY":
+                ev=programme["timeline_review"]["evidence"]
+                tabs={"Week-band review":[("Printed row","Exact label","Week-band disposition","Narrowed UID candidates","Visual spans / candidate UIDs","Native UIDs held across omitted weeks","Exact render SHA-256")],
+                      "Week anchors":[("Week starting Monday","Authored week label / chars / position","Authored day label / chars / position","Missing week dates retained")]}
+                for r in programme["printed_rows"]:
+                    t=r.get("timeline_review")
+                    if t:tabs["Week-band review"].append((str(r["row"]),r["printed_label"],t["status"],", ".join(t["candidate_uids"]),cls._text(t["spans"]),", ".join(t["uncompared_native_uids"]),ev["render_sha256"]))
+                for w in ev["axis"]["weeks"]:
+                    tabs["Week anchors"].append((w["week_monday"],cls._text(w["week_label"]),cls._text(w["day_label"]),", ".join(ev["axis"]["omitted_weeks"])))
+                for heading,rows in tabs.items():
+                    ws=book.create_sheet(heading)
+                    for i,row in enumerate(rows,1):
+                        for j,value in enumerate(row,1):
+                            cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                            if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                        ws.row_dimensions[i].height=32 if i==1 else 85
+                    for j,width in enumerate((20,43,45,37,95,32,72)[:len(rows[0])],1):ws.column_dimensions[get_column_letter(j)].width=width
+                    ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=rows
             small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
             small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
             small.add_heading("Printed and native programme review",level=1)
@@ -498,6 +518,8 @@ class ReviewOfficeArtifacts:
                 small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | "+source["location"]+" | SHA-256 "+source["source_sha256"])
             tbl=small.add_table(rows=1,cols=2);tbl.style="Light Shading Accent 1"
             compact=[("Disposition","Printed rows"),("Unique exact name candidates",str(programme["counts"].get("UNIQUE_NAME_CANDIDATE",0))),("Ambiguous names",str(programme["counts"].get("HOLD_AMBIGUOUS_NAME",0))),("Name absent from XML",str(programme["counts"].get("HOLD_NO_EXACT_NAME",0)))]
+            if programme.get("timeline_review"):
+                compact.extend([("Ambiguous rows narrowed by visible week bands",str(programme["timeline_review"]["narrowed_ambiguous_rows"])),("Ambiguous rows still held",str(programme["timeline_review"]["held_ambiguous_rows"]))])
             for i,row in enumerate(compact):
                 cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
                 for c,value in zip(cells,row):c.text=value

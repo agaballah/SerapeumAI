@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "ambiguous_name_rows": 34,
+    "week_review_available": false
+  },
+  "review_dispositions_score": {
+    "expected": 34,
+    "observed": 34,
+    "correct": 34,
+    "missing": 0,
+    "wrong": 0,
+    "unexpected": 0,
+    "held": 0,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "critical_failures": [],
+    "passed": true,
+    "negative_control": false,
+    "unmatched_expected_ids": [],
+    "unmatched_observed_ids": []
+  },
+  "scope": "34 previously ambiguous printed rows; week-band candidate/hold and visible span count, NOT verified task identity or dates.",
+  "narrowed_rows": 21,
+  "remaining_ambiguous_rows": 13,
+  "missing_name_rows": 1,
+  "accepted_engineering_facts": 0,
+  "narrowed_native_candidate_associations": 40,
+  "native_weeks": 49,
+  "omitted_weeks": [
+    "2015-07-27",
+    "2015-08-03",
+    "2015-08-10",
+    "2015-12-21",
+    "2015-12-28"
+  ],
+  "oracle_sha256": "bf450b0d85e10aab5e45c59ac5a94c9878b23e568e4de58233486c3e425e3643",
+  "source": [
+    {
+      "file": "Programme.pdf",
+      "sha256": "2bcd8ec8e91b339109e071182abfe5c9e554fed96818db3a259e3262701ee8eb"
+    },
+    {
+      "file": "Programme.xml",
+      "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122"
+    }
+  ],
+  "render_sha256": "c1e0d8877558b698595f506c878eed1c4303ba2f4f4ae42ebef02baa18bdf13a",
+  "actual_seconds": 10.768222800000103,
+  "negative_controls": [
+    "changed PDF",
+    "changed XML",
+    "tampered fact",
+    "no certification"
+  ],
+  "restored_artifacts": {
+    "dossier.json": "aad14a8a18b3967118cc31c781bcefec718a6200ed84f43aa755b5195a565d95",
+    "dossier.csv": "7e1b5d9766d91b43f456b733781441b07306d9c41d9cd26f6ff27067d0898dcb",
+    "review.docx": "916978e48c206a9b3cad1bb0a97d08fc03e7699b19fc2250bbd62a98d308fdd1",
+    "review.xlsx": "d6893d65c4cf4738c272d575c5e97e6a99242356efba0f9788d1195b4064d7cc",
+    "programme_source_review.docx": "075506ccfd7582b8900d5f3e175190cc87625b5839a3f59a3c82a5a2c7091535"
+  },
+  "relative_report": "Working/de6c774344f0434a90bc0c35a8281c33-aad14a8a18b39671",
+  "limitations": [
+    "Visual week bands and legend-colored spans only",
+    "Vector path capture held due source budget",
+    "No daily time, schedule logic, calendar, duration or activity equivalence",
+    "All 78 observations remain candidates"
+  ],
+  "initial_unguarded_oracle_sha256": "94294cf21153ab901fc7f73d2cb9b6d2b16204ae57a586643b84419a759d0eee",
+  "initial_unguarded_reference_narrowed": 24,
+  "initial_unguarded_app_narrowed": 31,
+  "initial_disagreements": 7,
+  "guard_basis": "1 full PDF point inner guard against ≤0.67pt preview pixel plus glyph-bound antialias variation; independent Poppler guard applied before final guarded app score.",
+  "word_note_rendered_and_inspected_pages": 1
+}
