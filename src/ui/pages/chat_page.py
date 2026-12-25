@@ -142,11 +142,17 @@ class ChatPage(BasePage):
         gate = getattr(self.controller, "project_chat_block_reason", None)
         reason = gate() if callable(gate) else None
         ar = getattr(self.controller, "_shell_arabic", False)
-        label = (("الشات في الانتظار" if reason else "شات المشروع جاهز") if ar
-                 else ("Project chat waiting" if reason else "Project chat ready"))
+        mode_func=getattr(self.controller,"project_chat_mode",None)
+        mode=mode_func() if callable(mode_func) else ("WAITING" if reason else "READY")
+        labels={"WAITING":("Project chat waiting","الشات في الانتظار"),
+                "READY":("Project chat ready","شات المشروع جاهز"),
+                "REVIEW_ONLY":("Source review only — incomplete intake","مراجعة المصادر فقط — قراءة غير مكتملة"),
+                "UPDATING":("Project updating — current sources only","تحديث المشروع — المصادر الحالية فقط")}
+        label=labels[mode][int(bool(ar))]
+
         self.lbl_intake_gate.configure(text=label if getattr(self.controller,"active_project_id",None) else "")
         self.btn_send.configure(state="disabled" if reason else "normal")
-        self.entry_msg.configure(placeholder_text=reason or "Ask about the project...")
+        self.entry_msg.configure(placeholder_text=reason or ("Select an exact source for review..." if mode=="REVIEW_ONLY" else "Ask about the project..."))
 
     def _refresh_engineering_context(self):
         from src.application.services.engineering_context import get_engineering_context,validate_current_context
@@ -238,6 +244,8 @@ class ChatPage(BasePage):
                 validation.configure(text=str(exc))
                 return
             self._refresh_engineering_context()
+            dashboard=getattr(self.controller,"pages",{}).get("dashboard")
+            if dashboard:dashboard.refresh_workspace_actions()
             window.destroy()
         save_button.configure(command=save)
 
@@ -265,14 +273,18 @@ class ChatPage(BasePage):
             message = "Welcome to Serapeum Expert Chat. Open a project and ask about scope, schedule, specifications, or drawings."
         self.add_message("System", message)
 
+    def invalidate_project_session(self):
+        # Invalidate even when two folders share a basename. Old work/responses
+        # must not survive a switch, and cancellation precedes DB cleanup.
+        if self._engineering_cancel:self._engineering_cancel.set()
+        self._clear_engineering_control()
+        self._chat_session_token += 1
+
     def reset_view(self):
         if self._context_window is not None and self._context_window.winfo_exists():
             self._context_window.destroy()
         self._context_window = None
-        if self._engineering_cancel:
-            self._engineering_cancel.set()
-        self._clear_engineering_control()
-        self._chat_session_token += 1
+        self.invalidate_project_session()
         self._last_user_query = ""
         self.feedback_events = []
         self._clear_attachments()
@@ -365,7 +377,8 @@ class ChatPage(BasePage):
                                     orchestrator=self.controller.orchestrator,job_manager=getattr(self.controller,"job_manager",None),
                                     project_root=getattr(self.controller,"project_root",None),
                                     global_db=getattr(self.controller,"global_db",None),
-                                    intake_observed_paths=tuple(intake.get("inventory", ())))
+                                    intake_observed_paths=tuple(intake.get("inventory", ())),
+                                    workspace_chat_mode=self.controller.project_chat_mode() if callable(getattr(self.controller,"project_chat_mode",None)) else None)
             cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
             if cancel:
                 self._engineering_cancel=cancel

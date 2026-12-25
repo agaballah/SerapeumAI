@@ -55,12 +55,13 @@ def _lines(text):
             yield literal, match.start(), match.end()
 
 
-def _verified(db, row, cache):
-    key = (row["sha256"], row["archive_relpath"])
+def _verified(db, row, cache, *, current=True):
+    key = (row["sha256"], row["archive_relpath"], row["source_path"] if current else None)
     if key not in cache:
         try:
             verified_inspector_archive(db, row)
-            cache[key] = True
+            from src.infra.persistence.original_archive import current_mounted_source_matches
+            cache[key] = not current or current_mounted_source_matches(db.root_dir,row["source_path"],row["sha256"])
         except (ValueError, OSError):
             cache[key] = False
     return cache[key]
@@ -101,13 +102,14 @@ def fact_source_review(db, fact_id):
         location = _dict(row["location_json"])
         page = location.get("page_or_slide", location.get("page"))
         page = page if type(page) is int and page > 0 else None
-        verified = _verified(db, row, cache)
+        verified = _verified(db, row, cache,current=False)
+        actual_current=bool(row["is_current"]) and _verified(db,row,cache)
         source = {"file_version_id": row["file_version_id"], "source_path": row["source_path"],
                   "sha256": row["sha256"], "page_no": page, "location": location,
-                  "verified_archive": verified, "is_current": bool(row["is_current"]),
+                  "verified_archive": verified, "is_current": actual_current,
                   "extraction_status": row["extraction_status"]}
         result["sources"].append(source)
-        if not (verified and row["is_current"] and row["extraction_status"] == "SUCCESS"
+        if not (verified and actual_current and row["extraction_status"] == "SUCCESS"
                 and page and isinstance(location.get("snippet"), str)):
             continue
         record = db.execute("SELECT * FROM pdf_pages WHERE file_version_id=? AND page_no=?",

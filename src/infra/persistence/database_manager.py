@@ -951,8 +951,8 @@ class DatabaseManager:
         sql+=(" ORDER BY b.page_index,b.block_id LIMIT ?" if scope_documents else " ORDER BY bm25(doc_blocks_fts) LIMIT ?")
         params.append(max(0,min(int(limit)*4,200)))
         try:
-            from src.infra.persistence.original_archive import resolve_archive,sha256_file
-            verified={}
+            from src.infra.persistence.original_archive import resolve_archive,sha256_file,current_mounted_source_matches
+            verified={};live_checked={}
             matches=[]
             for raw in self._query(sql,tuple(params)):
                 row=dict(raw)
@@ -965,7 +965,10 @@ class DatabaseManager:
                         verified[digest]=False
                     if not verified[digest]:
                         logger.warning("Current evidence archive missing or corrupt: %s",digest)
-                if verified[digest]:
+                key=(row["source_path"],digest)
+                if key not in live_checked:
+                    live_checked[key]=current_mounted_source_matches(self.root_dir,*key)
+                if verified[digest] and live_checked[key]:
                     matches.append(row)
                     if len(matches)>=limit:
                         break

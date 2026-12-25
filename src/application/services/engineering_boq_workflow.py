@@ -40,6 +40,9 @@ def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partia
     # still require successful extraction by default. No other caller is loosened.
     if not status or (status[0]!="SUCCESS" and not (status[0]=="PARTIAL" and ((allow_partial_pdf_review and ext=="pdf") or (allow_partial_workbook_review and ext=="xlsx")))):
         raise ValueError("Incomplete native extraction: "+name)
+    from src.infra.persistence.original_archive import current_mounted_source_matches
+    if not current_mounted_source_matches(db.root_dir,row["source_path"],row["sha256"]):
+        raise ValueError("Source changed before current intake: "+name)
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>100*1024*1024:raise ValueError("Source exceeds bounded comparison size.")
     return row,archive

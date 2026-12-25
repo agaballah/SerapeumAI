@@ -116,3 +116,25 @@ def extraction_copy(root, digest, stored_relative, original_filename):
         yield str(dest)
         if sha256_file(dest) != digest:
             raise RuntimeError("Extractor changed its input bytes")
+
+
+def current_mounted_source_matches(db_root,source_path,digest):
+    """The archived version stays inspectable, but must not represent a live
+    mounted project after its original changed before the next intake scan.
+
+    Non-mounted repository/reference stores have separate authority contracts.
+    """
+    root=Path(db_root).resolve()
+    if root.name!=".serapeum":
+        return True
+    try:
+        # Same authorized path/link boundary used by the intake service.
+        from src.application.services.project_intake import authorized_source
+        path=authorized_source(root.parent,source_path)
+        before=os.stat(io_path(path))
+        actual=sha256_file(path)
+        after=os.stat(io_path(path))
+        def identity(s):return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+        return actual==digest and identity(before)==identity(after)
+    except (OSError,ValueError,TypeError):
+        return False

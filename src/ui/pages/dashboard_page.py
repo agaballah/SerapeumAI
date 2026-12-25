@@ -165,13 +165,24 @@ class DashboardPage(BasePage):
             readiness = getattr(controller, "_intake_readiness", None)
             if readiness is not None:
                 counts = {state: sum(r.state == state for r in readiness.sources)
-                          for state in ("extracted", "failed", "unsupported", "partial", "needs_visual", "review_required")}
+                          for state in ("extracted", "failed", "unsupported", "partial", "needs_visual", "review_required", "fact_review_required")}
                 held = sum(n for state,n in counts.items() if state != "extracted")
                 hint = (f"Files checked: {readiness.dispositioned}/{len(readiness.sources)}. Extracted: {counts['extracted']}. Review/failed/unsupported: {held}. Open the intake list for details.",
                         f"الملفات المفحوصة: {readiness.dispositioned}/{len(readiness.sources)}، قراءة: {counts['extracted']}، تحتاج مراجعة أو تعذرت: {held}.")
+            from src.application.services.engineering_context import get_engineering_context,validate_current_context
+            mode=(controller.project_chat_mode() if callable(getattr(controller,"project_chat_mode",None))
+                  else ("READY" if readiness and readiness.chat_ready else "WAITING"))
+            try:configured=validate_current_context(get_engineering_context(controller.db,controller.active_project_id))
+            except (AttributeError,ValueError):configured=False
+            if mode!="WAITING" and not configured:
+                primary=(("Set project context","حدد سياق المشروع"),controller._open_engineering_context)
+            elif mode=="REVIEW_ONLY":
+                primary=(("Review a source","راجع مصدر"),lambda:controller.show_page("chat"))
+            elif mode in ("READY","UPDATING"):
+                primary=(("Start a task","ابدأ مهمة"),lambda:controller.show_page("chat"))
+            else:primary=(("View intake","حالة القراءة"),controller._show_intake_files)
             actions = (
-                (("Start a task", "ابدأ مهمة") if readiness and readiness.chat_ready else ("View intake", "حالة القراءة"),
-                 (lambda: controller.show_page("chat")) if readiness and readiness.chat_ready else controller._show_intake_files),
+                primary,
                 (("Review saved work", "راجع الشغل المحفوظ"), controller._open_work_review),
                 (("Project files", "ملفات المشروع"), lambda: controller.show_page("documents")),
             )

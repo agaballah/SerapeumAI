@@ -71,6 +71,13 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],
                     "mode": "refused", "compliance_status": "PROJECT_SOURCE_NOT_READY"}
+        if getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY":
+            from src.application.services.raster_dimension_review import KIND,dimension_chain_intent
+            bounded=bool(ocr_review or earthwork_intent(query) or schedule_current_intent(query) or schedule_revision_intent(query))
+            selected_dimension=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==KIND
+            if not ((bounded and scoped_paths) or selected_dimension or dimension_chain_intent(query)):
+                return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",
+                        "citations":[],"support_facts":[],"mode":"refused","compliance_status":"PROJECT_REVIEW_ONLY"}
 
     if project_id and db is not None:
         from src.application.services.raster_dimension_review import KIND,dimension_chain_intent,run_review
@@ -219,7 +226,8 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         from src.application.services.bid_addendum_review import addendum_intent
         from src.application.services.raster_dimension_review import dimension_chain_intent
         from src.application.services.earthwork_review_skill import intent as earthwork_intent
-        targeted_addendum=drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query))
+        targeted_addendum=(getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY" or
+            (drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query))))
         interpretation=interpret_request(db,project,query) if drawing_inputs is None and not targeted_addendum else None
         if interpretation is None and drawing_inputs is None and db is not None and project and not targeted_addendum:
             from src.application.services.engineering_document_workflow import revision_intent

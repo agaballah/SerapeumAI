@@ -1,0 +1,89 @@
+"""Source-level UI and mounted authority regressions; no display or model."""
+from types import SimpleNamespace
+import threading
+from pathlib import Path
+from src.application.services.project_readiness import ProjectIntakeReadiness, SourceIntakeState,workspace_chat_mode
+from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+from src.ui.pages.chat_page import ChatPage
+from src.ui.main_window import MainApp
+
+def test_review_only_and_updating_modes_never_imply_complete_intake():
+    p=lambda state:SourceIntakeState("p",state)
+    partial=ProjectIntakeReadiness(True,(p("partial"),))
+    assert partial.review_ready and not partial.chat_ready
+    assert workspace_chat_mode(partial)=="REVIEW_ONLY"
+    mixed=ProjectIntakeReadiness(True,(p("extracted"),p("queued")))
+    assert workspace_chat_mode(mixed)=="WAITING" and workspace_chat_mode(mixed,True)=="UPDATING"
+    assert workspace_chat_mode(ProjectIntakeReadiness(True,(p("queued"),)),True)=="WAITING"
+    assert workspace_chat_mode(ProjectIntakeReadiness(True,(p("unsupported"),)))=="WAITING"
+
+def test_same_basename_cancellation_invalidates_old_requests_before_close():
+    cancel=threading.Event()
+    chat=SimpleNamespace(_engineering_cancel=cancel,_chat_session_token=7,controller=SimpleNamespace(active_project_id="Same"))
+    chat._clear_engineering_control=lambda:setattr(chat,"_engineering_cancel",None)
+    ChatPage.invalidate_project_session(chat)
+    assert cancel.is_set() and not ChatPage._is_current_chat_request(chat,7,"Same")
+
+def test_close_does_not_involuntarily_open_folder_dialog():
+    calls=[]
+    shell=SimpleNamespace(_reset_shell_state=lambda:calls.append("close"),
+                          _open_project_dialog=lambda:calls.append("open"))
+    MainApp._close_project(shell)
+    assert calls==["close"]
+
+def test_background_runtime_failure_uses_existing_nonmodal_work_status(monkeypatch):
+    from src.ui import main_window
+    monkeypatch.setattr(main_window.messagebox,"showerror",lambda *a,**kw:(_ for _ in ()).throw(AssertionError("Popup forbidden")))
+    captured=[]
+    db=SimpleNamespace(execute=lambda *args:SimpleNamespace(fetchone=lambda:("ts","Local runtime unavailable")))
+    label=SimpleNamespace(configure=lambda **kw:captured.append(kw["text"]))
+    shell=SimpleNamespace(db=db,active_project_id="A",lbl_runtime=label,lbl_work_status=label,
+                          _last_runtime_alert_key=None,_safe_after=lambda *a:None)
+    MainApp._poll_runtime_alerts(shell);MainApp._poll_runtime_alerts(shell)
+    assert captured==["Runtime: action required","Work Status — review needed"]
+
+def test_review_only_mode_refuses_general_query_before_orchestrator(tmp_path):
+    import sqlite3
+    # Minimal empty mounted project proves runtime protection without a model.
+    db=sqlite3.connect(":memory:")
+    db.execute("create table documents(abs_path text,project_id text)")
+    class DB:
+        def execute(self,*a):return db.execute(*a)
+    # Suppress telemetry because this is a source-gate unit fixture.
+    s=SimpleNamespace(db=DB(),project_root=str(tmp_path),active_project_id="A",workspace_chat_mode="REVIEW_ONLY",
+        orchestrator=SimpleNamespace(answer_question=lambda **kw:(_ for _ in ()).throw(AssertionError("Model must not run"))))
+    from src.application.services.mounted_chat_runtime import _run_mounted_chat_query
+    result=_run_mounted_chat_query(s,"Summarize scope")
+    assert result["compliance_status"]=="PROJECT_REVIEW_ONLY"
+    db.close()
+
+
+def test_two_mounted_drawings_require_exact_selection_and_live_revision(tmp_path):
+    import ezdxf
+    from src.tests.test_engineering_document_workflow import run_ingest
+    from src.application.services.cad_chat_service import answer_cad_question
+    from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+    for name,layer in (("One.dxf","A-WALL"),("Two.dxf","B-WALL")):
+        d=ezdxf.new("R2010");d.layers.new(layer);d.modelspace().add_line((0,0),(1,1),dxfattribs={"layer":layer});d.saveas(tmp_path/name)
+    db=run_ingest(tmp_path,[tmp_path/"One.dxf",tmp_path/"Two.dxf"])
+    try:
+        assert Path(db.root_dir).name==".serapeum"
+        assert answer_cad_question(db,"offline","Which layers exist?")["mode"]=="refused"
+        one=tmp_path/"One.dxf"
+        r=answer_cad_question(db,"offline","Which layers exist?",source_paths=[str(one)])
+        assert r["mode"]=="answered" and "A-WALL" in r["answer"] and "B-WALL" not in r["answer"]
+        one.write_text("changed")
+        assert answer_cad_question(db,"offline","Which layers exist?",source_paths=[str(one)])["mode"]=="refused"
+    finally:db.close_all_connections()
+
+
+def test_review_only_does_not_invoke_model_intent_interpretation(monkeypatch,tmp_path):
+    import sqlite3
+    from src.application.services import task_interpretation
+    monkeypatch.setattr(task_interpretation,"interpret_request",lambda *a:(_ for _ in ()).throw(AssertionError("Must guard before interpretation")))
+    con=sqlite3.connect(":memory:");con.execute("create table documents(abs_path text,project_id text)")
+    class DB:
+        def execute(self,*a):return con.execute(*a)
+    s=SimpleNamespace(db=DB(),project_root=str(tmp_path),active_project_id="A",workspace_chat_mode="REVIEW_ONLY")
+    try:assert run_mounted_chat_query(s,"Summarize scope")["compliance_status"]=="PROJECT_REVIEW_ONLY"
+    finally:con.close()

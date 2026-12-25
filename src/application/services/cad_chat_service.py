@@ -648,7 +648,21 @@ def answer_cad_question(
         from src.application.services.engineering_boq_workflow import _source
         try:active,_=_source(db,project_id,str(source_paths[0]),"dxf")
         except (ValueError,OSError):return _refusal_out_of_scope(query,"the current named DXF drawing")
-    else:active = _resolve_active_dxf_version(db, project_id)
+    else:
+        from pathlib import Path
+        mounted=Path(str(getattr(db,"root_dir",""))).name==".serapeum"
+        if mounted:
+            sources=db.execute("""SELECT DISTINCT d.abs_path FROM documents d JOIN file_versions fv
+                ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                WHERE d.project_id=? AND lower(fv.file_ext) IN ('.dxf','dxf')""",(project_id,)).fetchall()
+            if len(sources)>1:
+                return _refusal_out_of_scope(query,"one exact DXF drawing; name the file you want to review")
+            if not sources:return _refusal_no_dxf(query)
+            from src.application.services.engineering_boq_workflow import _source
+            try:active,_=_source(db,project_id,sources[0][0],"dxf")
+            except (ValueError,OSError):return _refusal_out_of_scope(query,"a current verified DXF drawing; wait for intake")
+        else:active = _resolve_active_dxf_version(db, project_id)
     if not active:
         return _refusal_no_dxf(query)
 

@@ -37,6 +37,9 @@ def test_current_bound_source_only_in_mounted_model_prompt(tmp_path):
         manager.jobs.clear()
         path.write_text("Engineering gate designation is NEW-ORBIT. المساحة الجديدة.",encoding="utf-8")
         new=hashlib.sha256(path.read_bytes()).hexdigest()
+        from pathlib import Path
+        assert Path(db.root_dir).name==".serapeum"
+        assert not RAGService(db).retrieve_evidence("designation")
         IngestFileJob("new","offline",str(path)).run({"db":db,"manager":manager})
         rag=RAGService(db)
         assert not rag.retrieve_evidence("designation")

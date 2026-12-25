@@ -7,6 +7,7 @@ import logging
 import customtkinter as ctk
 import tkinter as tk
 from typing import Optional
+from pathlib import Path
 from tkinter import messagebox
 
 # Config
@@ -811,14 +812,11 @@ class MainApp(ctk.CTk):
                             self._last_runtime_alert_key = alert_key
                             short_msg = err.splitlines()[0][:180] if err else "Analysis runtime failed."
                             self.lbl_runtime.configure(text="Runtime: action required", fg=Theme.DANGER_RED)
-                            try:
-                                messagebox.showerror(
-                                    "Local Runtime Error",
-                                    short_msg,
-                                    parent=self,
-                                )
-                            except Exception:
-                                logger.debug("Runtime error popup could not be displayed.", exc_info=True)
+                            # Background analysis may fail for several files.
+                            # Never interrupt the engineer with repeating modal
+                            # dialogs; the existing Work Status opens job details.
+                            self.lbl_work_status.configure(text="Work Status — review needed",fg=Theme.WARNING)
+                            logger.warning("Local analysis held: %s",short_msg)
         except Exception:
             logger.debug("Runtime alert polling failed.", exc_info=True)
         finally:
@@ -932,8 +930,12 @@ class MainApp(ctk.CTk):
                 messagebox.showerror("Project operation blocked",result,parent=self)
         self._safe_after(250,poll)
 
+    def project_chat_mode(self):
+        from src.application.services.project_readiness import workspace_chat_mode
+        return workspace_chat_mode(self._intake_readiness,self._initial_chat_ready) if self.project_root else "WAITING"
+
     def project_chat_block_reason(self):
-        if not self.project_root or self._initial_chat_ready:
+        if not self.project_root or self.project_chat_mode()!="WAITING":
             return None
         readiness = self._intake_readiness
         if not readiness or not readiness.enumerated:
@@ -957,7 +959,7 @@ class MainApp(ctk.CTk):
             logger.exception("Project intake state unavailable")
             return
         self._intake_readiness = readiness
-        if readiness.chat_ready:
+        if readiness.chat_ready or readiness.review_ready:
             self._initial_chat_ready = True
         chat = self.pages.get("chat")
         if chat:
@@ -1254,6 +1256,10 @@ class MainApp(ctk.CTk):
             self.lbl_status.configure(text=f"Could not open project: {e}", fg=Theme.DANGER_RED)
 
     def _reset_shell_state(self, for_shutdown: bool = False):
+        chat=self.pages.get("chat")
+        if chat:
+            invalidate=getattr(chat,"invalidate_project_session",None)
+            if callable(invalidate):invalidate()
         if self.inspector is not None:
             self._close_inspector()
         if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
@@ -1288,9 +1294,9 @@ class MainApp(ctk.CTk):
             logger.debug("Project configuration was not active during reset.", exc_info=True)
 
         try:
-            DatabaseManager.close_all_instances()
+            if self.db:self.db.close_all_connections()
         except Exception:
-            logger.debug("Database connection cleanup did not complete cleanly.", exc_info=True)
+            logger.debug("Project database connection cleanup did not complete cleanly.", exc_info=True)
 
         self.active_project_id = None
         self.project_root = None
@@ -1319,6 +1325,7 @@ class MainApp(ctk.CTk):
             self.combo_snapshot.set("Current project view")
 
             self.lbl_status.configure(text="No project loaded", fg=Theme.TEXT_MUTED)
+            self.lbl_work_status.configure(text="Work Status",fg=Theme.TEXT_MUTED)
             self.lbl_runtime.configure(text="Runtime: checking...", fg=Theme.TEXT_MUTED)
         self._runtime_status_code = None
         self._runtime_status_message = "Runtime state unavailable."
@@ -1341,8 +1348,9 @@ class MainApp(ctk.CTk):
             self.show_page("dashboard")
 
     def _close_project(self):
+        # Closing is not consent to open a different folder. The existing
+        # dashboard exposes Open Project when the engineer is ready.
         self._reset_shell_state()
-        self._open_project_dialog()
 
     def _on_app_close(self):
         if self._backup_busy:

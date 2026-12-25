@@ -36,6 +36,23 @@ class ProjectIntakeReadiness:
         return (self.enumerated and self.dispositioned == len(self.sources)
                 and any(source.state in _USABLE for source in self.sources))
 
+    @property
+    def review_ready(self):
+        # A fully accounted partial-only project can be inspected using exact
+        # bounded review routes, not treated as complete project evidence.
+        return (self.enumerated and self.dispositioned == len(self.sources)
+                and any(source.state in {"partial","review_required","needs_visual","fact_review_required"}
+                        for source in self.sources))
+
+
+def workspace_chat_mode(readiness,initially_ready=False):
+    if not readiness or not readiness.enumerated:return "WAITING"
+    if readiness.chat_ready:return "READY"
+    if readiness.review_ready:return "REVIEW_ONLY"
+    if initially_ready and any(s.state=="extracted" for s in readiness.sources):
+        return "UPDATING"
+    return "WAITING"
+
 
 def _object(raw):
     try:
