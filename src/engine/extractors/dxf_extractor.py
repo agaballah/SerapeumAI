@@ -78,7 +78,7 @@ class DXFExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.4.0"
+        return "1.4.1"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -730,6 +730,8 @@ class DXFExtractor(BaseExtractor):
 
         elif etype in ("WIPEOUT","MULTILEADER","LEADER","TOLERANCE","HELIX"):
             self._retain_unsupported(ent,base["data"],doc)
+            if etype == "MULTILEADER":
+                self._retain_multileader_note(ent,base["data"])
 
         elif etype in ("ATTRIB", "ATTDEF"):
             try:
@@ -800,6 +802,43 @@ class DXFExtractor(BaseExtractor):
             if isinstance(value,str) and value.strip():
                 receipt.update({"source_layer":value,"status":"SOURCE_COMMON_ENTITY_LAYER"})
         return receipt
+
+    @staticmethod
+    def _retain_multileader_note(ent,data):
+        """Expose decoded authored MTEXT payload, independently of leader geometry.
+
+        Group 304 is overloaded inside LEADER_LINE; only a unique text value
+        in the outer CONTEXT_DATA before any LEADER is eligible. Raw tags
+        remain untouched, and the text is explicitly review-only.
+        """
+        data["multileader_note_status"]="SOURCE_NOTE_HELD"
+        try:
+            tags=data.get("decoded_tags",[])
+            starts=[i for i,(code,value) in enumerate(tags) if code==300 and value=="CONTEXT_DATA{"]
+            ends=[i for i,(code,value) in enumerate(tags) if code==301 and value=="}"]
+            if len(starts)!=1 or len(ends)!=1 or starts[0]>=ends[0]:
+                return
+            start,end=starts[0],ends[0]
+            first_leader=next((i for i in range(start+1,end) if tags[i]==[302,"LEADER{"]),end)
+            values=[(i,value) for i,(code,value) in enumerate(tags[start+1:first_leader],start+1) if code==304]
+            text_flags=[value for code,value in tags[start+1:first_leader] if code==290]
+            mtext=getattr(ent.context,"mtext",None)
+            if not mtext:
+                data["multileader_note_status"]="NO_DECODED_MTEXT"
+                return
+            if len(values)!=1 or text_flags!=[1]:
+                return
+            ordinal,raw=values[0]
+            if not isinstance(raw,str) or not raw or len(raw)>100000 or raw!=mtext.default_content:
+                return
+            from ezdxf.tools.text import plain_mtext
+            data["multileader_note"]={"raw_text":raw,"plain_text":plain_mtext(raw),
+                "decoded_tag_ordinal":ordinal,"decoded_tag_code":304,
+                "source_basis":"DECODED_MTEXT_CONTEXT_AND_GROUP_304_AGREE",
+                "engineering_authority":"REVIEW_ONLY"}
+            data["multileader_note_status"]="LITERAL_TEXT_REVIEW_ONLY"
+        except (AttributeError,TypeError,ValueError,IndexError):
+            return
 
     @staticmethod
     def _retain_unsupported(ent,data,doc):

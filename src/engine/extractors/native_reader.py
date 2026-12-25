@@ -58,7 +58,7 @@ class NativeReaderExtractor(BaseExtractor):
         return "native-"+self.kind+"-review"
     @property
     def version(self):
-        return "1.2.0" if self.kind=="rvt" else "1.0.0"
+        return "1.2.0" if self.kind=="rvt" else "1.1.0"
     @property
     def supported_extensions(self):
         return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]

@@ -1,0 +1,780 @@
+{
+  "sources": [
+    {
+      "name": "wall",
+      "dwg": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/typical-interior-wall-assembly-dwg.dwg?sfvrsn=e6b35e99_1&download=true",
+        "sha256": "fad81bd8889a98c514843ce722a390698d9ec75e27c61854df50358be853c570",
+        "bytes": 70942,
+        "magic": "AC1015"
+      },
+      "pdf": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/typical-interior-wall-assembly-pdf.pdf?sfvrsn=6ce72dc9_1",
+        "sha256": "c4afbe55afc7e3295bde32053adbd32d36964f82e9adb8708bd780319c382cb2",
+        "bytes": 36307,
+        "magic": "%PDF-1"
+      }
+    },
+    {
+      "name": "stairs",
+      "dwg": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/spiral-stairs-detail-dwg.dwg?sfvrsn=54d88eb4_1&download=true",
+        "sha256": "88f414f931b6386887b289554618c16b02a0cf88226119849b29f66062f62628",
+        "bytes": 71008,
+        "magic": "AC1021"
+      },
+      "pdf": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/spiral-stairs-detail-pdf.pdf?sfvrsn=9fa378ef_1",
+        "sha256": "b81f5a5d300ae075bd040cdf40c3e8155a5362c12ed932a3bd18fc009e47072d",
+        "bytes": 36844,
+        "magic": "%PDF-1"
+      }
+    },
+    {
+      "name": "window",
+      "dwg": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/window-flashing-detail-dwg.dwg?sfvrsn=727d431c_1&download=true",
+        "sha256": "c3422f6b44d5a2d5b44e2cf704f3d7358ea17ef08c4c31a97ee93b7dcd902297",
+        "bytes": 46859,
+        "magic": "AC1015"
+      },
+      "pdf": {
+        "url": "https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/design/drawings/window-flashing-detail-pdf.pdf?sfvrsn=dd16c979_1",
+        "sha256": "bc55082f097ddf25333a229fc9062018b716176a8b04078bb7e98762a750eba7",
+        "bytes": 48153,
+        "magic": "%PDF-1"
+      }
+    },
+    {
+      "name": "trench",
+      "dwg": {
+        "url": "https://ncsd.sc.gov/wp-content/uploads/2019/11/GS-006_Typical-Gravity-Wastewater-Trench-Section.dwg",
+        "sha256": "aaba12a26c29ef4a5dc16ab097d95dbfaea510e9d401db3896d7d5af276afac4",
+        "bytes": 760213,
+        "magic": "AC1027"
+      }
+    },
+    {
+      "name": "manhole",
+      "dwg": {
+        "url": "https://ncsd.sc.gov/wp-content/uploads/2019/11/GS-011_Standard-Manhole-Frame-and-Cover.dwg",
+        "sha256": "6458cd42363729b21bfd5047c70e37232ea6bfa72f93a02f7c41151117113782",
+        "bytes": 757918,
+        "magic": "AC1027"
+      }
+    },
+    {
+      "name": "portland100",
+      "dwg": {
+        "url": "https://www.portland.gov/bes/stormwater/documents/sw-100-basin-unlined-dwg/download",
+        "sha256": "e83260c545877a8bcbb3e09200a9567f4bbed3d4c5babfc157904fda1f3be283",
+        "bytes": 1284828,
+        "magic": "AC1032"
+      },
+      "pdf": {
+        "url": "https://www.portland.gov/bes/stormwater/documents/2025-simplified-approach-typical-details-sw-100s/download",
+        "sha256": "6d038773ff8a4ce2289566d88f9215acddcf9de4c67465f8531997746399b81b",
+        "bytes": 8960087,
+        "magic": "%PDF-1"
+      }
+    },
+    {
+      "name": "portland216",
+      "dwg": {
+        "url": "https://www.portland.gov/bes/stormwater/documents/sw-216-configuration-cross-sections-dwg/download",
+        "sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+        "bytes": 1311181,
+        "magic": "AC1032"
+      },
+      "pdf": {
+        "url": "https://www.portland.gov/bes/stormwater/documents/2025-presumptive-and-performance-approach-typical-details-sw-200s/download",
+        "sha256": "8765276b0b9832baab89df0cdfa1ba17e18db92d15dc5e77715413943aa1f6e1",
+        "bytes": 9695024,
+        "magic": "%PDF-1"
+      }
+    },
+    {
+      "name": "floor",
+      "dwg": {
+        "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation.dwg",
+        "sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+        "bytes": 1326268,
+        "magic": "AC1032"
+      },
+      "pdf": {
+        "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+        "sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+        "bytes": 195562,
+        "magic": "%PDF-1"
+      }
+    }
+  ],
+  "published_plot_oracle": {
+    "scope": "Published plot unique alphabetical tokens 3+ characters, frozen before decoder output. Plot subset only (not native entity/quantity accuracy or precision). Exact reference page identified by sheet title.",
+    "sources": [
+      {
+        "name": "portland100",
+        "dwg": {
+          "url": "https://www.portland.gov/bes/stormwater/documents/sw-100-basin-unlined-dwg/download",
+          "sha256": "e83260c545877a8bcbb3e09200a9567f4bbed3d4c5babfc157904fda1f3be283",
+          "bytes": 1284828,
+          "magic": "AC1032"
+        },
+        "pdf": {
+          "url": "https://www.portland.gov/bes/stormwater/documents/2025-simplified-approach-typical-details-sw-100s/download",
+          "sha256": "6d038773ff8a4ce2289566d88f9215acddcf9de4c67465f8531997746399b81b",
+          "bytes": 8960087,
+          "magic": "%PDF-1"
+        },
+        "pdf_page": 2,
+        "visible_word_tokens": [
+          "ABOVE",
+          "AND",
+          "APPROACH",
+          "APPROV",
+          "APPROVED",
+          "AREAS",
+          "BASIN",
+          "BES",
+          "BLEND",
+          "BLENDED",
+          "BOTTOM",
+          "BUILDING",
+          "CAP",
+          "CHAPTER",
+          "CHAPTHER",
+          "CHECK",
+          "CODE",
+          "CONFORM",
+          "CONSIDER",
+          "CONTAINER",
+          "CONTRACTOR",
+          "CONTROL",
+          "CONVEYANCE",
+          "DAM",
+          "DAMS",
+          "DEPTH",
+          "DETAILS",
+          "DIMENSIONS",
+          "DISCHARGE",
+          "DRAINAGE",
+          "DRAWING",
+          "DRIER",
+          "EDGE",
+          "ELEVATION",
+          "ELEVATIONS",
+          "EQUIVALENT",
+          "EROSION",
+          "EVERY",
+          "FACILITY",
+          "FEET",
+          "FLOOR",
+          "FOR",
+          "FOUNDATIONS",
+          "FREE",
+          "FREEBOARD",
+          "FROM",
+          "GALLON",
+          "GROUNDCOVER",
+          "GUIDANCE",
+          "HERBACEOUS",
+          "HORIZONTAL",
+          "INCHES",
+          "INFORMATION",
+          "INLET",
+          "INLETS",
+          "INSPECTION",
+          "INSPECTIONS",
+          "INSTALL",
+          "INSTALLATION",
+          "INSTALLING",
+          "INUNDATED",
+          "IVR",
+          "LARGE",
+          "LEAVE",
+          "LINES",
+          "LOCATION",
+          "LONGITUDINAL",
+          "MANAGEMENT",
+          "MATERIALS",
+          "MAX",
+          "MAXIMUM",
+          "MIN",
+          "MINIMUM",
+          "MORE",
+          "MUST",
+          "NDS",
+          "NEXT",
+          "NON-PERFORATED",
+          "NOT",
+          "OREGON",
+          "OTHERWISE",
+          "OUTFALLS",
+          "OUTLET",
+          "OUTSIDE",
+          "OVERFLOW",
+          "PEDESTRIAN",
+          "PENETRATIONS",
+          "PER",
+          "PIPE",
+          "PIPED",
+          "PIPING",
+          "PLANTED",
+          "PLANTS",
+          "PLUMBING",
+          "POINT",
+          "PONDING",
+          "POSITIVE",
+          "PRIOR",
+          "PRIVATE",
+          "PROJECT",
+          "PROPERTY",
+          "PROTECTION",
+          "PROVIDES",
+          "PUBLIC",
+          "PVC",
+          "REQUIRED",
+          "REQUIREMENTS",
+          "RESPONSIBLE",
+          "RIGHT",
+          "RIM",
+          "RIPRAP",
+          "RISER",
+          "ROCK",
+          "SCALE",
+          "SCH",
+          "SCHEDULE",
+          "SECTION",
+          "SEE",
+          "SETBACK",
+          "SETBACKS",
+          "SHRUBS",
+          "SIDE",
+          "SIMPLIFIED",
+          "SIMPLIFIEDDESIGN",
+          "SIZE",
+          "SLOPE",
+          "SLOPES",
+          "SMALL",
+          "SOIL",
+          "SPECIALTY",
+          "STANDARD",
+          "STORMWATER",
+          "STRAINER",
+          "STRUCTURE",
+          "SUBGRADE",
+          "SWMM",
+          "THE",
+          "TREE",
+          "TYP",
+          "TYPICAL",
+          "UNLESS",
+          "UNLINED",
+          "UPLAND",
+          "USE",
+          "VERIFYING",
+          "VERTICAL",
+          "WAY",
+          "WHERE",
+          "WITH",
+          "ZERO",
+          "ZONE"
+        ],
+        "visible_word_count": 151,
+        "text_sha256": "156630440e055ec87993358c842da0851c00a12941bbe91f16efae5e4248ecc5"
+      },
+      {
+        "name": "portland216",
+        "dwg": {
+          "url": "https://www.portland.gov/bes/stormwater/documents/sw-216-configuration-cross-sections-dwg/download",
+          "sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+          "bytes": 1311181,
+          "magic": "AC1032"
+        },
+        "pdf": {
+          "url": "https://www.portland.gov/bes/stormwater/documents/2025-presumptive-and-performance-approach-typical-details-sw-200s/download",
+          "sha256": "8765276b0b9832baab89df0cdfa1ba17e18db92d15dc5e77715413943aa1f6e1",
+          "bytes": 9695024,
+          "magic": "%PDF-1"
+        },
+        "pdf_page": 18,
+        "visible_word_tokens": [
+          "ALL",
+          "APPROACH",
+          "APPROVED",
+          "BLENDED",
+          "CHAPTER",
+          "CONFIGURATION",
+          "CROSS",
+          "DETAILS",
+          "DIRECTED",
+          "DISCHARGE",
+          "DISPOSAL",
+          "DRAIN",
+          "DRAWING",
+          "ELEVATED",
+          "EXISTING",
+          "FACILITY",
+          "FOR",
+          "FULL",
+          "GALLERY",
+          "HYBRID",
+          "INFILTRATION",
+          "LEVEL",
+          "LINED",
+          "LINER",
+          "LOWERED",
+          "MANAGEMENTCONFIGURATION",
+          "MUST",
+          "NOT",
+          "OFFSITE",
+          "OUTLET",
+          "OUTLETS",
+          "OVERFLOW",
+          "PAC",
+          "PER",
+          "PERFORATED",
+          "PERFORMANCEDESIGN",
+          "PIPE",
+          "POINTS",
+          "PRESUMPTIVEAND",
+          "PRIVATE",
+          "PROPERTY",
+          "RECESSED",
+          "REGISTERED",
+          "ROCK",
+          "SCALE",
+          "SECTIONS",
+          "SOIL",
+          "STANDARD",
+          "STORMWATER",
+          "SUBGRADE",
+          "SWMM",
+          "TYPICAL",
+          "UIC",
+          "UNDERDRAIN",
+          "UNLINED",
+          "WITH"
+        ],
+        "visible_word_count": 56,
+        "text_sha256": "743eb93398d6d2b392c828e3534f0eb61e1f6f6927e72c201854c534644248a4"
+      },
+      {
+        "name": "floor",
+        "dwg": {
+          "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation.dwg",
+          "sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+          "bytes": 1326268,
+          "magic": "AC1032"
+        },
+        "pdf": {
+          "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+          "sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+          "bytes": 195562,
+          "magic": "%PDF-1"
+        },
+        "pdf_page": 1,
+        "visible_word_tokens": [
+          "BALCONY",
+          "BATH",
+          "BEDROOM",
+          "ELEVATION",
+          "FIRST",
+          "FLOOR",
+          "FRONT",
+          "GROUND",
+          "KITCHEN",
+          "LIVING",
+          "PASSAGE",
+          "ROOM"
+        ],
+        "visible_word_count": 12,
+        "text_sha256": "fb5688663e26cabb283e6b99d8ee7000a9605d614290ee98fca2f4cb44c2d1aa"
+      }
+    ]
+  },
+  "derivative_note_oracle": {
+    "scope": "Independently parsed pinned-reader derivative ASCII group 304 source literal; not original native binary equivalence.",
+    "sources": [
+      {
+        "name": "floor",
+        "source_sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+        "derivative_sha256": "6758ecd756e3b451e4e98101f0b4e5731e0327ef05388dbbe784060338747c36",
+        "notes": []
+      },
+      {
+        "name": "manhole",
+        "source_sha256": "6458cd42363729b21bfd5047c70e37232ea6bfa72f93a02f7c41151117113782",
+        "derivative_sha256": "b995094381495cf5d8552314c6379384063ef518c64d7d1847a505d0a01b96ab",
+        "notes": []
+      },
+      {
+        "name": "portland100",
+        "source_sha256": "e83260c545877a8bcbb3e09200a9567f4bbed3d4c5babfc157904fda1f3be283",
+        "derivative_sha256": "4ba5fdbfe9eb8875c9e85680c6d70dd56aabd00f26b4296d29b53ab5730f7367",
+        "notes": []
+      },
+      {
+        "name": "portland216",
+        "source_sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+        "derivative_sha256": "00643e312eb94241ea79549b4f7fdce69395c577269fce9799f54a24499410d0",
+        "notes": [
+          {
+            "handle": "2CFDA6",
+            "value": "\\A1;CURB AND GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2CFDAB",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2CFE3A",
+            "value": "\\A1;CONCRETE \\PCHECK DAM",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2CFE3F",
+            "value": "\\A1;PLANTER WALL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2CFE93",
+            "value": "\\A1;#4 REBAR",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D0082",
+            "value": "WEEP HOLE TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4C15",
+            "value": "\\A1;CURB AND GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4C1A",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4CA9",
+            "value": "\\A1;CONCRETE \\PCHECK DAM",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4CAE",
+            "value": "\\A1;PLANTER WALL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4CB3",
+            "value": "HDPE LINER ",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4D02",
+            "value": "\\A1;#4 REBAR",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4D07",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4D6E",
+            "value": "ALUMINUM ATTACHMENT",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4D74",
+            "value": "4\" PVC SLEEVE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4DB0",
+            "value": "\\A1;THICKENED\\PCURB & GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4DB5",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EA7",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EDB",
+            "value": "\\A1;TOP OF STORMWATER FACILITY BLENDED SOIL, TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EE0",
+            "value": "\\A1;TOP OF {\\H0.7x;\\S1#4;}\"-NO.10 ANGULAR AGGREGATE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EE5",
+            "value": "\\A1;BOTTOM OF AGGREGATE / FACILITY SOIL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EEA",
+            "value": "\\A1;BOTTOM OF LINER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EF1",
+            "value": "WEEP HOLE TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D4EF6",
+            "value": "\\A1;2\" WIDE, {\\H0.7x;\\S1/8;}\" THICK ALUMINUM ATTACHMENT. BOLT IN FOUR PLACES. SEAL PER MANUFACTURER'S RECOMMENDATION",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D52E4",
+            "value": "\\A1;CURB AND GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D52E9",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5303",
+            "value": "\\A1;CONCRETE \\PCHECK DAM",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5308",
+            "value": "\\A1;PLANTER WALL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D530D",
+            "value": "HDPE LINER ",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D532A",
+            "value": "\\A1;#4 REBAR",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D532F",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5334",
+            "value": "ALUMINUM ATTACHMENT",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5339",
+            "value": "4\" PVC SLEEVE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5362",
+            "value": "\\A1;THICKENED\\PCURB & GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5367",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D537C",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5395",
+            "value": "\\A1;TOP OF STORMWATER FACILITY BLENDED SOIL, TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D539A",
+            "value": "\\A1;TOP OF {\\H0.7x;\\S1#4;}\"-NO.10 ANGULAR AGGREGATE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D539F",
+            "value": "\\A1;BOTTOM OF AGGREGATE / FACILITY SOIL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D53A4",
+            "value": "\\A1;BOTTOM OF LINER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D53A9",
+            "value": "WEEP HOLE TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D53AE",
+            "value": "\\A1;2\" WIDE, {\\H0.7x;\\S1/8;}\" THICK ALUMINUM ATTACHMENT. BOLT IN FOUR PLACES. SEAL PER MANUFACTURER'S RECOMMENDATION",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D551B",
+            "value": "\\A1;2\" WIDE, {\\H0.7x;\\S1/8;}\" THICK ALUMINUM ATTACHMENT. BOLT IN FOUR PLACES. SEAL PER MANUFACTURER'S RECOMMENDATION",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5A1C",
+            "value": "\\A1;CURB AND GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5A21",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5A9E",
+            "value": "\\A1;CONCRETE \\PCHECK DAM",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5AA3",
+            "value": "\\A1;PLANTER WALL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5AA8",
+            "value": "HDPE LINER ",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5AF7",
+            "value": "\\A1;#4 REBAR",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5AFC",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5B63",
+            "value": "ALUMINUM ATTACHMENT",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5B69",
+            "value": "4\" PVC SLEEVE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5BA5",
+            "value": "\\A1;THICKENED\\PCURB & GUTTER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5BAA",
+            "value": "\\A1;SIDEWALK",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5C9C",
+            "value": "\\A1;CHECKDAM NOTCH (CDN)\\P(SEE NOTES 2 & 3)",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CD0",
+            "value": "\\A1;TOP OF STORMWATER FACILITY BLENDED SOIL, TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CD5",
+            "value": "\\A1;TOP OF {\\H0.7x;\\S1#4;}\"-NO.10 ANGULAR AGGREGATE",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CDA",
+            "value": "\\A1;BOTTOM OF AGGREGATE / FACILITY SOIL",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CDF",
+            "value": "\\A1;BOTTOM OF LINER",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CE6",
+            "value": "WEEP HOLE TYP.",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "2D5CEB",
+            "value": "\\A1;2\" WIDE, {\\H0.7x;\\S1/8;}\" THICK ALUMINUM ATTACHMENT. BOLT IN FOUR PLACES. SEAL PER MANUFACTURER'S RECOMMENDATION",
+            "section": "ENTITIES"
+          }
+        ]
+      },
+      {
+        "name": "stairs",
+        "source_sha256": "88f414f931b6386887b289554618c16b02a0cf88226119849b29f66062f62628",
+        "derivative_sha256": "940a5e17dcb545f6fdeb8219f3fe44c11ac3fbf1e7b8a907af76242a5c6ec9db",
+        "notes": []
+      },
+      {
+        "name": "trench",
+        "source_sha256": "aaba12a26c29ef4a5dc16ab097d95dbfaea510e9d401db3896d7d5af276afac4",
+        "derivative_sha256": "335770d48f8fd23f01ded180da8f976c6c19fa3ccf5ab13ab0271b19078bed65",
+        "notes": [
+          {
+            "handle": "AA03",
+            "value": "{\\C7;THIS DEPTH SHALL INCREASE WHEN ROCK, UNSTABLE, UNSUITABLE OR WET MATERIAL IS  ENCOUNTERED, OR AS DIRECTED BY THE ENGINEER AND/OR NCSD}",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "AA07",
+            "value": "{\\C7;3\" METALLIC WARNING TAPE}",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "AA08",
+            "value": "{\\C7;#57 GRANITE BEDDING STONE}",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "AA09",
+            "value": "{\\C7;UNDISTURBED SOIL}",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "AA28",
+            "value": "{\\C7;SLOPE AS REQUIRED}",
+            "section": "ENTITIES"
+          },
+          {
+            "handle": "AA29",
+            "value": "{\\C7;SELECT EARTH BACKFILL TAMPED IN 6 IN. LAYERS PER SPECS OF GOVERNING AGENCY}",
+            "section": "ENTITIES"
+          }
+        ]
+      },
+      {
+        "name": "window",
+        "source_sha256": "c3422f6b44d5a2d5b44e2cf704f3d7358ea17ef08c4c31a97ee93b7dcd902297",
+        "derivative_sha256": "3bff6e84fdba655547017f0a5002b100bccb968b175268b2a9e5050eb6898bd1",
+        "notes": []
+      }
+    ]
+  }
+}

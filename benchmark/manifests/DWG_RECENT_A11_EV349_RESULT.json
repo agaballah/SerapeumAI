@@ -1,0 +1,884 @@
+{
+  "scope": "Eight public native files compared by exact pinned and experimental acadrust, independent nasjidwg. Published visible token recall only, cross-reader type/line agreement not full native accuracy. Two publishers supplied actual leader notes; original reader preserved.",
+  "oracle_sha256": "1f9924b5729e131fc136c28ff4cef0d2307ba8c442f0e563bd6cf625b14a3dd3",
+  "reader_provenance": {
+    "baseline": {
+      "rev": "efa49d8054bc5de81ad7d025b8f2bba7351def23",
+      "tar_sha256": "433620a7069b8eeaa7c22e9db433a3f4c31a0fbe7a9640b0daf34a0d7b5ff7eb"
+    },
+    "candidate": {
+      "rev": "d913d94df0b284ff6f6ce76b2ce60f6799a8188c",
+      "tar_sha256": "2ddc9edc82f4ffbcb8faf330a09e0057e670bb3b47a4d22f5e6234c57da2d510",
+      "upstream_commits_ahead": 782
+    },
+    "nasjidwg": {
+      "version": "0.19.0",
+      "source_rev": "267a85660d071c8dc3faa6474076d255f481687e",
+      "package_sha256": "505a2935fd240e9a1c04565ebeadb52f886d45544255b4f51b3847d24a1ba1ad",
+      "registry_integrity_verified": true
+    },
+    "toolchain": "Linux source-only Rust 1.101.0, Node 24.24.0; no production app build or runtime dependency adopted"
+  },
+  "comparison": {
+    "scope": "Independent published PDF visible unique word tokens, plus cross-reader modelspace inventory and line multisets (agreement only).",
+    "results": [
+      {
+        "name": "floor",
+        "version": "AC1032",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 554,
+              "INSERT": 79,
+              "MTEXT": 58,
+              "HATCH": 61,
+              "ARC": 1,
+              "LWPOLYLINE": 107,
+              "DIMENSION": 24,
+              "CIRCLE": 12
+            },
+            "modelspace_count": 896,
+            "line_count_all_spaces": 11134,
+            "text_objects": 428,
+            "visible_expected": 12,
+            "visible_matched": 12,
+            "visible_missing": []
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 554,
+              "INSERT": 79,
+              "MTEXT": 58,
+              "HATCH": 61,
+              "ARC": 1,
+              "LWPOLYLINE": 107,
+              "DIMENSION": 24,
+              "CIRCLE": 12
+            },
+            "modelspace_count": 896,
+            "line_count_all_spaces": 11134,
+            "text_objects": 428,
+            "visible_expected": 12,
+            "visible_matched": 12,
+            "visible_missing": []
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 554,
+              "HATCH": 61,
+              "INSERT": 79,
+              "MTEXT": 58,
+              "ARC": 1,
+              "LWPOLYLINE": 107,
+              "DIMENSION": 24,
+              "CIRCLE": 12
+            },
+            "modelspace_count": 896,
+            "line_count_all_spaces": 11134,
+            "text_objects": 428,
+            "visible_expected": 12,
+            "visible_matched": 12,
+            "visible_missing": []
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 896,
+            "line_exact_multiset_agreement": 11134
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 896,
+            "line_exact_multiset_agreement": 11134
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 896,
+            "line_exact_multiset_agreement": 11134
+          }
+        }
+      },
+      {
+        "name": "manhole",
+        "version": "AC1027",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 8,
+              "ELLIPSE": 77,
+              "SPLINE": 51,
+              "LINE": 281,
+              "MTEXT": 8,
+              "POINT": 17,
+              "LEADER": 14,
+              "SOLID": 2,
+              "INSERT": 1
+            },
+            "modelspace_count": 459,
+            "line_count_all_spaces": 288,
+            "text_objects": 23
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 8,
+              "ELLIPSE": 77,
+              "SPLINE": 51,
+              "LINE": 281,
+              "MTEXT": 8,
+              "POINT": 17,
+              "LEADER": 14,
+              "SOLID": 2,
+              "INSERT": 1
+            },
+            "modelspace_count": 459,
+            "line_count_all_spaces": 288,
+            "text_objects": 23
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 8,
+              "ELLIPSE": 77,
+              "SPLINE": 51,
+              "LINE": 281,
+              "MTEXT": 8,
+              "POINT": 17,
+              "LEADER": 14,
+              "SOLID": 2,
+              "INSERT": 1
+            },
+            "modelspace_count": 459,
+            "line_count_all_spaces": 288,
+            "text_objects": 23
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 459,
+            "line_exact_multiset_agreement": 288
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 459,
+            "line_exact_multiset_agreement": 288
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 459,
+            "line_exact_multiset_agreement": 288
+          }
+        }
+      },
+      {
+        "name": "portland100",
+        "version": "AC1032",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "HATCH": 6,
+              "POINT": 34,
+              "LWPOLYLINE": 190,
+              "TEXT": 1,
+              "INSERT": 6,
+              "MTEXT": 12,
+              "LINE": 37,
+              "ARC": 5,
+              "SOLID": 7,
+              "POLYLINE": 106,
+              "LEADER": 2,
+              "DIMENSION": 2
+            },
+            "modelspace_count": 408,
+            "line_count_all_spaces": 1810,
+            "text_objects": 24,
+            "visible_expected": 151,
+            "visible_matched": 148,
+            "visible_missing": [
+              "APPROV",
+              "FREE",
+              "SIMPLIFIEDDESIGN"
+            ]
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "HATCH": 6,
+              "POINT": 34,
+              "LWPOLYLINE": 190,
+              "TEXT": 1,
+              "INSERT": 6,
+              "MTEXT": 12,
+              "LINE": 37,
+              "ARC": 5,
+              "SOLID": 7,
+              "POLYLINE": 106,
+              "LEADER": 2,
+              "DIMENSION": 2
+            },
+            "modelspace_count": 408,
+            "line_count_all_spaces": 1810,
+            "text_objects": 24,
+            "visible_expected": 151,
+            "visible_matched": 148,
+            "visible_missing": [
+              "APPROV",
+              "FREE",
+              "SIMPLIFIEDDESIGN"
+            ]
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "HATCH": 6,
+              "POINT": 34,
+              "LWPOLYLINE": 190,
+              "TEXT": 1,
+              "INSERT": 6,
+              "MTEXT": 12,
+              "LINE": 37,
+              "ARC": 5,
+              "SOLID": 7,
+              "POLYLINE": 106,
+              "LEADER": 2,
+              "DIMENSION": 2
+            },
+            "modelspace_count": 408,
+            "line_count_all_spaces": 1810,
+            "text_objects": 24,
+            "visible_expected": 151,
+            "visible_matched": 146,
+            "visible_missing": [
+              "APPROV",
+              "FREE",
+              "MATERIALS",
+              "ROCK",
+              "SIMPLIFIEDDESIGN"
+            ]
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 408,
+            "line_exact_multiset_agreement": 1810
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 408,
+            "line_exact_multiset_agreement": 1810
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 408,
+            "line_exact_multiset_agreement": 1810
+          }
+        }
+      },
+      {
+        "name": "portland216",
+        "version": "AC1032",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "LWPOLYLINE": 39,
+              "TEXT": 6,
+              "MTEXT": 82,
+              "LINE": 99,
+              "HATCH": 32,
+              "CIRCLE": 1,
+              "LEADER": 11,
+              "POINT": 14,
+              "MULTILEADER": 61,
+              "DIMENSION": 38,
+              "ARC": 19,
+              "SOLID": 12
+            },
+            "modelspace_count": 414,
+            "line_count_all_spaces": 2233,
+            "text_objects": 282,
+            "visible_expected": 56,
+            "visible_matched": 53,
+            "visible_missing": [
+              "MANAGEMENTCONFIGURATION",
+              "PERFORMANCEDESIGN",
+              "PRESUMPTIVEAND"
+            ]
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "LWPOLYLINE": 39,
+              "TEXT": 6,
+              "MTEXT": 82,
+              "LINE": 99,
+              "HATCH": 32,
+              "CIRCLE": 1,
+              "LEADER": 11,
+              "POINT": 14,
+              "MULTILEADER": 61,
+              "DIMENSION": 38,
+              "ARC": 19,
+              "SOLID": 12
+            },
+            "modelspace_count": 414,
+            "line_count_all_spaces": 2233,
+            "text_objects": 282,
+            "visible_expected": 56,
+            "visible_matched": 53,
+            "visible_missing": [
+              "MANAGEMENTCONFIGURATION",
+              "PERFORMANCEDESIGN",
+              "PRESUMPTIVEAND"
+            ]
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "HATCH": 32,
+              "LWPOLYLINE": 39,
+              "MTEXT": 82,
+              "LINE": 99,
+              "TEXT": 6,
+              "POINT": 14,
+              "LEADER": 11,
+              "CIRCLE": 1,
+              "MULTILEADER": 61,
+              "DIMENSION": 38,
+              "ARC": 19,
+              "SOLID": 12
+            },
+            "modelspace_count": 414,
+            "line_count_all_spaces": 2233,
+            "text_objects": 282,
+            "visible_expected": 56,
+            "visible_matched": 53,
+            "visible_missing": [
+              "MANAGEMENTCONFIGURATION",
+              "PERFORMANCEDESIGN",
+              "PRESUMPTIVEAND"
+            ]
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 414,
+            "line_exact_multiset_agreement": 2233
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 414,
+            "line_exact_multiset_agreement": 2233
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 414,
+            "line_exact_multiset_agreement": 2233
+          }
+        }
+      },
+      {
+        "name": "stairs",
+        "version": "AC1021",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "MTEXT": 1,
+              "CIRCLE": 2,
+              "ARC": 2,
+              "LINE": 18,
+              "DIMENSION": 3,
+              "POINT": 4
+            },
+            "modelspace_count": 30,
+            "line_count_all_spaces": 28,
+            "text_objects": 7
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "MTEXT": 1,
+              "CIRCLE": 2,
+              "ARC": 2,
+              "LINE": 18,
+              "DIMENSION": 3,
+              "POINT": 4
+            },
+            "modelspace_count": 30,
+            "line_count_all_spaces": 28,
+            "text_objects": 7
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "MTEXT": 1,
+              "CIRCLE": 2,
+              "ARC": 2,
+              "LINE": 18,
+              "DIMENSION": 3,
+              "POINT": 4
+            },
+            "modelspace_count": 30,
+            "line_count_all_spaces": 28,
+            "text_objects": 7
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 30,
+            "line_exact_multiset_agreement": 28
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 30,
+            "line_exact_multiset_agreement": 28
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 30,
+            "line_exact_multiset_agreement": 28
+          }
+        }
+      },
+      {
+        "name": "trench",
+        "version": "AC1027",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 5,
+              "CIRCLE": 389,
+              "ARC": 183,
+              "LINE": 121,
+              "POINT": 19,
+              "MTEXT": 9,
+              "LWPOLYLINE": 10,
+              "SOLID": 1,
+              "HATCH": 6,
+              "MULTILEADER": 19,
+              "INSERT": 1
+            },
+            "modelspace_count": 763,
+            "line_count_all_spaces": 128,
+            "text_objects": 40
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 5,
+              "CIRCLE": 389,
+              "ARC": 183,
+              "LINE": 121,
+              "POINT": 19,
+              "MTEXT": 9,
+              "LWPOLYLINE": 10,
+              "SOLID": 1,
+              "HATCH": 6,
+              "MULTILEADER": 19,
+              "INSERT": 1
+            },
+            "modelspace_count": 763,
+            "line_count_all_spaces": 128,
+            "text_objects": 40
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 5,
+              "CIRCLE": 389,
+              "ARC": 183,
+              "LINE": 121,
+              "POINT": 19,
+              "MTEXT": 9,
+              "LWPOLYLINE": 10,
+              "SOLID": 1,
+              "HATCH": 6,
+              "MULTILEADER": 19,
+              "INSERT": 1
+            },
+            "modelspace_count": 763,
+            "line_count_all_spaces": 128,
+            "text_objects": 27
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 763,
+            "line_exact_multiset_agreement": 128
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 763,
+            "line_exact_multiset_agreement": 128
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 763,
+            "line_exact_multiset_agreement": 128
+          }
+        }
+      },
+      {
+        "name": "wall",
+        "version": "AC1015",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 30,
+              "LWPOLYLINE": 11,
+              "TEXT": 7,
+              "MTEXT": 3,
+              "LEADER": 1,
+              "INSERT": 3
+            },
+            "modelspace_count": 55,
+            "line_count_all_spaces": 533,
+            "text_objects": 34
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 30,
+              "LWPOLYLINE": 11,
+              "TEXT": 7,
+              "MTEXT": 3,
+              "LEADER": 1,
+              "INSERT": 3
+            },
+            "modelspace_count": 55,
+            "line_count_all_spaces": 533,
+            "text_objects": 34
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "LINE": 30,
+              "LWPOLYLINE": 11,
+              "TEXT": 7,
+              "MTEXT": 3,
+              "LEADER": 1,
+              "INSERT": 3
+            },
+            "modelspace_count": 55,
+            "line_count_all_spaces": 533,
+            "text_objects": 34
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 55,
+            "line_exact_multiset_agreement": 533
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 55,
+            "line_exact_multiset_agreement": 533
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 55,
+            "line_exact_multiset_agreement": 533
+          }
+        }
+      },
+      {
+        "name": "window",
+        "version": "AC1015",
+        "readers": {
+          "baseline": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 45,
+              "LINE": 181,
+              "LWPOLYLINE": 15,
+              "HATCH": 10
+            },
+            "modelspace_count": 251,
+            "line_count_all_spaces": 182,
+            "text_objects": 45
+          },
+          "candidate": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 45,
+              "LINE": 181,
+              "LWPOLYLINE": 15,
+              "HATCH": 10
+            },
+            "modelspace_count": 251,
+            "line_count_all_spaces": 182,
+            "text_objects": 45
+          },
+          "nasji": {
+            "status": "READ",
+            "modelspace_types": {
+              "TEXT": 45,
+              "LINE": 181,
+              "LWPOLYLINE": 15,
+              "HATCH": 10
+            },
+            "modelspace_count": 251,
+            "line_count_all_spaces": 182,
+            "text_objects": 45
+          },
+          "baseline__candidate": {
+            "modelspace_type_agreement": 251,
+            "line_exact_multiset_agreement": 182
+          },
+          "baseline__nasji": {
+            "modelspace_type_agreement": 251,
+            "line_exact_multiset_agreement": 182
+          },
+          "candidate__nasji": {
+            "modelspace_type_agreement": 251,
+            "line_exact_multiset_agreement": 182
+          }
+        }
+      }
+    ]
+  },
+  "initial_mounts": [
+    {
+      "file": "floor.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1187,
+      "persisted_counts": {
+        "native_reader_records": 1187
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "6758ecd756e3b451e4e98101f0b4e5731e0327ef05388dbbe784060338747c36",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 6.97
+    },
+    {
+      "file": "portland100.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "e83260c545877a8bcbb3e09200a9567f4bbed3d4c5babfc157904fda1f3be283",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1219,
+      "persisted_counts": {
+        "native_reader_records": 1219
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "4ba5fdbfe9eb8875c9e85680c6d70dd56aabd00f26b4296d29b53ab5730f7367",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 4.2
+    },
+    {
+      "file": "portland216.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1207,
+      "persisted_counts": {
+        "native_reader_records": 1207
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "00643e312eb94241ea79549b4f7fdce69395c577269fce9799f54a24499410d0",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 4.43
+    }
+  ],
+  "revised_mounts": [
+    {
+      "file": "portland216.dxf",
+      "extension": ".dxf",
+      "expected_sha256": "00643e312eb94241ea79549b4f7fdce69395c577269fce9799f54a24499410d0",
+      "benchmark_accuracy": null,
+      "extractor": "dxf-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1207,
+      "persisted_counts": {
+        "cad_drawings": 1,
+        "cad_entities": 961,
+        "cad_layers": 21,
+        "cad_blocks": 92,
+        "cad_dimensions": 38,
+        "cad_text_annotations": 94
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native drawing geometry/entities and layers/units where present."
+      },
+      "holds": {
+        "partial": true,
+        "coverage_holds": [
+          "One or more record geometry fields could not be read"
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 3.51
+    },
+    {
+      "file": "floor.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "e2264a4d9acb5c877106b8a7d5417cb47c86d3d8858aaff864705684ebf2a7d6",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1187,
+      "persisted_counts": {
+        "native_reader_records": 1187
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "6758ecd756e3b451e4e98101f0b4e5731e0327ef05388dbbe784060338747c36",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 6.62
+    },
+    {
+      "file": "portland216.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "0e32e82efb26b216f5272f6bf48831a53132e9855cffe1a20fdf4a6323d9c3e2",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 1207,
+      "persisted_counts": {
+        "native_reader_records": 1207
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "00643e312eb94241ea79549b4f7fdce69395c577269fce9799f54a24499410d0",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 3.96
+    },
+    {
+      "file": "trench.dwg",
+      "extension": ".dwg",
+      "expected_sha256": "aaba12a26c29ef4a5dc16ab097d95dbfaea510e9d401db3896d7d5af276afac4",
+      "benchmark_accuracy": null,
+      "extractor": "native-dwg-review",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 774,
+      "persisted_counts": {
+        "native_reader_records": 774
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 0,
+        "required_information": "Native-derived engineering element/geometry records, review-only, original/derivative digest retained.",
+        "derivative_sha256": "335770d48f8fd23f01ded180da8f976c6c19fa3ccf5ab13ab0271b19078bed65",
+        "process_isolation": "MINIMAL_ENVIRONMENT_ONLY"
+      },
+      "holds": {
+        "partial": true,
+        "native_reader_pending": false,
+        "native_reader_status": "DERIVATIVE_REVIEW_ONLY",
+        "coverage_holds": [
+          "Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."
+        ]
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 4.22
+    }
+  ],
+  "note_results": {
+    "scope": "Matching explicit literal notes in pinned-reader derivative; no native geometry/leader targets approval.",
+    "native": [
+      {
+        "name": "floor",
+        "expected_notes": 0,
+        "matching_notes": 0,
+        "native_raw_review_only": true,
+        "fact_rows": 0,
+        "visible_words_matched": 12,
+        "pre_fix_explicit_note_count": 0,
+        "pre_fix_visible_words_matched": 12
+      },
+      {
+        "name": "portland216",
+        "expected_notes": 61,
+        "matching_notes": 61,
+        "native_raw_review_only": true,
+        "fact_rows": 0,
+        "visible_words_matched": 53,
+        "pre_fix_explicit_note_count": 0,
+        "pre_fix_visible_words_matched": 53
+      },
+      {
+        "name": "trench",
+        "expected_notes": 6,
+        "matching_notes": 6,
+        "native_raw_review_only": true,
+        "fact_rows": 0,
+        "visible_words_matched": null
+      }
+    ],
+    "direct_dxf_exact_notes": 61
+  },
+  "tests": "48 passed, no skips; 194 pre-existing deprecation warnings."
+}

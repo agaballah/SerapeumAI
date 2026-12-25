@@ -536,6 +536,40 @@ def build_native_reader_payload(db, file_version_id):
         if f:
             catalogue=json.loads(f[0])
             records.insert(0,{"type":"rvt_native_family_catalogue","id":"PartAtom","raw":catalogue})
+    if run and info.get("reader")=="acadrust" and run["status"] in ("SUCCESS","PARTIAL"):
+        # Explicit source-note review is not limited to the 200-record raw
+        # preview. Native DWG handles remain derivative identifiers.
+        try:
+            from src.infra.persistence.original_archive import resolve_archive,sha256_file
+            if info.get("original_sha256")!=row["sha256"]:
+                raise ValueError("Source identity mismatch")
+            verified_inspector_archive(db,dict(row))
+            digest=info.get("derivative_sha256")
+            derivative=resolve_archive(db.root_dir,digest,info.get("derivative_archive_relpath"))
+            if not derivative.is_file() or sha256_file(derivative)!=digest:
+                raise ValueError("Derivative archive failed verification")
+            note_rows=db.execute("SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='dxf_multileader' ORDER BY ordinal LIMIT 201",(file_version_id,run["run_id"])).fetchall()
+            notes=[]
+            for r in note_rows[:200]:
+                raw=json.loads(r["raw_json"])
+                if r["derivative_sha256"]!=digest or str(raw.get("handle"))!=r["native_or_derivative_id"]:
+                    raise ValueError("Derivative note record identity mismatch")
+                if raw.get("multileader_note_status")!="LITERAL_TEXT_REVIEW_ONLY":
+                    continue
+                note=raw["multileader_note"]
+                notes.append({"derivative_handle":r["native_or_derivative_id"],
+                              "layout":raw.get("layout"),"layer":raw.get("layer"),
+                              "raw_text":note["raw_text"],"plain_text":note["plain_text"]})
+            if notes:
+                summary+="\nSaved multileader notes (derivative review only; not verified leader targets):"
+                preview="\n".join(f'{n["derivative_handle"]} | {n["layer"]} | {n["plain_text"]}' for n in notes)
+                summary+="\n"+preview[:32000]
+                if len(preview)>32000:
+                    summary+="\nNote text preview shortened; full raw values retained."
+            if len(note_rows)>200:
+                summary+="\nNote review preview capped at 200; full records retained."
+        except (ValueError,OSError,KeyError,TypeError):
+            summary+="\nMultileader note review HOLD: source/derivative evidence unavailable."
     return {"title":_basename(row["source_path"]), "consolidated_review":summary,
             "full_metadata":json.dumps({"source":dict(row),"reader":info},indent=2,ensure_ascii=False),
             "raw_deterministic_extraction":header+"\nFirst 200 records; full raw records preserved in project database.\n"+json.dumps(records,indent=2,ensure_ascii=False),
