@@ -8318,8 +8318,8 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "14,426/14,426 direct MSPDI leaves; MPP native field comparison EV287",
-            "stage1_remaining": "Original native older MPP/calendars/resource/assignment/constraint/timephase coverage; independently prove source field occupancy; no comparison against generated float as source",
+            "stage1_prior_evidence": "14,426/14,426 direct MSPDI leaves; MPP native field comparison EV287; EV295 98/98 original native relations with 588/588 scoped source fields and original locations, preserved raw lag.",
+            "stage1_remaining": "Older native MPP, calendar workweeks/exceptions, rate/timephase and remaining source field occupancy; unseen holdout. EV295 MPP14 native links scoped verified, no calculated float as source.",
             "stage2_to_4_not_extractor": "CPM/schedule analysis and calculated float when not authored",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
           }
@@ -8885,7 +8885,7 @@
               "GENERAL_MPP_NATIVE_RESOURCE_CALENDAR_EV267_RESULT.json",
               "GENERAL_MPP_TOTAL_SLACK_DISPOSITION_EV243_RESULT.json"
             ],
-            "measured": "368/368 native duration-unit codes;56 assignments,728/728 selected original field spans;113 native resources,1808/1808 selected byte fields,125/125 calendars;109/109 resource-calendar and111/111 base-calendar links; literal total float absent in 26 maps."
+            "measured": "368/368 native duration-unit codes;56 assignments,728/728 selected original field spans;113 native resources,1808/1808 selected byte fields,125/125 calendars;109/109 resource-calendar and111/111 base-calendar links; literal total float absent in 26 maps. EV295 98/98 native link rows, 588/588 scoped raw fields, original offsets."
           },
           "final_qualification": "OPEN",
           "owner_scope_20261225": {
@@ -10259,13 +10259,11 @@
         "scope": "Regression only, actual mount and exact independent restore via one pre-frozen batch runner. Raleigh structured review metadata yields label-only diagnostic 10/10, not complete page or independent source truth. Edmonds primary OCR 6/10 exact quote-normalized scoped labels, 6/9 precision, 114 words outside regions unscored. The drawing associations are separately B01, not a measure of A raw fidelity. Both original files correctly PARTIAL. No new general validity."
       },
       "next_execution": {
-        "batch": 2,
+        "batch": 3,
         "suites": [
-          "A12",
-          "A14",
-          "A16"
+          "A01–A16"
         ],
-        "action": "EV285 actual whole-source readable raster benchmark confirms fundamental OCR written dimension/identity gap. 106 independently legible engineering labels with five source holds; existing V6 41 mapped exact vs primary5, diagnostic highres46 and fixed native tiles48 at poorer precision/resources, rejected for default adoption. Proceed RVT/RFA then MPP and remaining source family whole engineering categories; return to ranked common OCR and drawing interpretation holds with stronger trustworthy methods, do not repeat same image tuning. Existing DWG native full-scope held, DGN author font/dimension unresolved, PDF complex dimension relationships held. No final holdout/exe/CI."
+        "action": "Consolidate strict source-only acceptance matrix using existing receipts, distinguish proven literal categories and unresolved actual extraction gaps from engineering skills. Freeze independent unseen holdout source identities/oracles before running ready routes; score precision/recall by required literal category. Prioritize OCR and source-native gaps only when material to basic function. No repeated accepted work, no niche metadata expansion. No EXE or CI."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -103668,7 +103666,7 @@
           "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
           "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
           "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
-          "progress": "Do not repeat bounded accepted prior evidence. Prior native chart XML not persisted in DB; shared source fix EV289."
+          "progress": "EV289–295 verified additional source-native evidence across Office, PDF, DGN, Revit, MPP. Stop metadata-by-metadata expansion; consolidate Stage1 per-suite literal category acceptance, identify concrete gaps and freeze/acquire independent source holdouts, execute ready routes and address highest-impact unresolved source defect (scanned drawing literal OCR)."
         },
         "office_chart_source_ev289": {
           "sources": {
@@ -104409,6 +104407,74 @@
             "skipped": 0,
             "scope": "new source project metadata offsets/narrow Boolean and XML/DTD refusal, existing saved identity, compound, site and wall frame regressions"
           }
+        },
+        "mpp_native_relations_ev295": {
+          "status": "Scoped original MPP14 native relations verified; no general qualification or computed lag/float. Legacy versions and omitted source categories remain open.",
+          "change": "Native TBkndCons FixedMeta/FixedData rows now retain signed raw lag, raw duration unit code, predecessor/successor and relation ID, type code, deleted flag and original byte offsets/hex. Source receipt validation rejects mismatched values, bounds, duplicate active offsets or unsupported versions. Distinct from generated MSPDI; records accessible via Inspector; no calculation or inferred links.",
+          "sources": {
+            "construction-build.mpp": {
+              "source_sha256": "48e1f2ca8a86b27104ed47f95877931af4ef2c39ddd44a2cdcae98eaade0ba64",
+              "rows": 49,
+              "fields_matched": 294,
+              "active": 49,
+              "nonzero_lags": 1,
+              "type_codes": [
+                0,
+                1,
+                3
+              ],
+              "meta_sha256": "da0510fb62f5afb2ee54b4bbf5ed39ed88dc330c0ad5f7002ab5a23a0264a00c",
+              "data_sha256": "ebd7349a97fa62a6c5b895ba454b2cf842f9cab06af015254ac6e409784927b1"
+            },
+            "plant-shutdown.mpp": {
+              "source_sha256": "3a336719444cdaa182927255bafc7efd16489250400672a76fb5efd6221e93d9",
+              "rows": 49,
+              "fields_matched": 294,
+              "active": 49,
+              "nonzero_lags": 1,
+              "type_codes": [
+                0,
+                1,
+                3
+              ],
+              "meta_sha256": "da0510fb62f5afb2ee54b4bbf5ed39ed88dc330c0ad5f7002ab5a23a0264a00c",
+              "data_sha256": "76487dbaa3426264ae95bb196c7005a5e6afcab593c40e944360202d9c170702"
+            }
+          },
+          "source_urls": [
+            "https://onplana.com/downloads/examples/construction-build.mpp",
+            "https://onplana.com/downloads/examples/plant-shutdown.mpp"
+          ],
+          "scored": {
+            "native_rows": 98,
+            "native_row_matches": 98,
+            "primitive_fields": 588,
+            "primitive_field_matches": 588,
+            "native_active_flags": 98,
+            "nonzero_signed_lags": 2,
+            "source_row_bytes_and_offsets": "98/98 exactly",
+            "final_holdout": false
+          },
+          "restoration": {
+            "all_schedule_records_exact": 892,
+            "archives_original_derivative_cache_sha256_verified": true,
+            "sqlite_integrity_and_fk": true
+          },
+          "reproducibility": {
+            "source_reference": "https://github.com/joniles/mpxj/blob/v16.11.0/src/main/java/org/mpxj/mpp/ConstraintFactory.java",
+            "layout_reference_sha256": "70a8a4489c944bacd2328b63480e83330859e817cc845397b2452080b29123c6",
+            "oracle_sha256": "1e4ed4148d5de2d5126ec89e9b77e555a8cb4d91e3702ac08ba8a3e403d006c4",
+            "verifier_source": "import json,hashlib,pathlib,shutil,sqlite3,struct,collections\nimport olefile\nfrom src.tests.test_msproject_schedule import run_ingest\nfrom src.application.services.project_backup import create_backup,restore_backup\nfrom src.application.services.msproject_evidence import schedule_inspector\nP=pathlib.Path('/tmp/ev295');sha=lambda b:hashlib.sha256(b).hexdigest()\noracle={}\nfor p in sorted((P/'corpus').glob('*.mpp')):\n with olefile.OleFileIO(p) as o:\n  m=o.openstream('   114/TBkndCons/FixedMeta').read();d=o.openstream('   114/TBkndCons/FixedData').read()\n  comp=o.openstream('\\x01CompObj').read()\n  n=int.from_bytes(m[8:12],'little');assert n==(len(m)-16)//10\n  rows=[]\n  for i in range(n):\n   start=16+i*10;mb=m[start:start+10];off=int.from_bytes(mb[4:8],'little',signed=True);db=d[off:off+20]\n   # direct original bytes, not MPXJ exports or app output\n   ints=[int.from_bytes(db[j:j+4],'little',signed=True) for j in (0,4,8,14)]\n   flag=int.from_bytes(mb[:2],'little')\n   rows.append(dict(uid=str(ints[0]),meta_offset=start,meta_hex=mb.hex(),data_offset=off,data_hex=db.hex(),\n     deleted_flag_raw=flag,predecessor_uid=ints[1],successor_uid=ints[2],relation_type_code=int.from_bytes(db[12:14],'little'),\n     lag_raw=ints[3],lag_unit_code=int.from_bytes(db[18:20],'little')))\n  oracle[p.name]={'source_sha256':sha(p.read_bytes()),'meta_sha256':sha(m),'data_sha256':sha(d),'compobj_sha256':sha(comp),'rows':rows}\n(P/'oracle.json').write_text(json.dumps(oracle,indent=2))\nroot=P/'project';root.mkdir();inputs=[]\nfor name in oracle:\n p=root/name;shutil.copy2(P/'corpus'/name,p);inputs.append(p)\ndb=run_ingest(root,inputs)\nresult={}\nfor name,e in oracle.items():\n vid=e['source_sha256']\n info=json.loads(db.execute('select diagnostics_json from extraction_runs where file_version_id=?',(vid,)).fetchone()[0])\n assert info['mpp_native_relations_status']=='REVIEW_ONLY',info\n summary=info['mpp_native_relations_summary']\n assert all(summary[k]==e[k] for k in ('meta_sha256','data_sha256','compobj_sha256'))\n rows=[json.loads(x[0]) for x in db.execute(\"select raw_json from mspdi_records where file_version_id=? and record_kind='mpp_native_relation' order by ordinal\",(vid,))]\n assert len(rows)==len(e['rows'])\n for got,want in zip(rows,e['rows']):\n  assert all(got[k]==v for k,v in want.items()),(got,want)\n assert 'Native dependencies: REVIEW_ONLY' in schedule_inspector(db,vid)['consolidated_review']\n assert info['mpp_native_active_relations_count']==sum(x['deleted_flag_raw']==0 for x in e['rows'])\n result[name]={'source_sha256':vid,'rows':len(rows),'fields_matched':len(rows)*6,'active':info['mpp_native_active_relations_count'],'nonzero_lags':sum(x['lag_raw']!=0 for x in rows),'type_codes':sorted({x['relation_type_code'] for x in rows}),'meta_sha256':e['meta_sha256'],'data_sha256':e['data_sha256']}\n print(name,result[name],flush=True)\nbefore=[tuple(x) for x in db.execute(\"select file_version_id,ordinal,raw_json from mspdi_records order by file_version_id,ordinal\")]\nbackup=create_backup(root,db.db_path,P);db.close_all_connections();root.rename(P/'displaced');restore_backup(backup,root)\nwith sqlite3.connect(root/'.serapeum'/pathlib.Path(db.db_path).name) as c:\n assert c.execute(\"select file_version_id,ordinal,raw_json from mspdi_records order by file_version_id,ordinal\").fetchall()==before\n assert c.execute(\"pragma integrity_check\").fetchone()[0]=='ok';assert not c.execute(\"pragma foreign_key_check\").fetchall()\n for digest,rel in c.execute('SELECT sha256,archive_relpath FROM file_versions'):assert sha((root/'.serapeum'/rel).read_bytes())==digest\n for raw, in c.execute('select diagnostics_json from extraction_runs'):\n  x=json.loads(raw)\n  for k in ('derivative','mpp_cached_observations'):\n   assert sha((root/'.serapeum'/x[k+'_archive_relpath']).read_bytes())==x[k+'_sha256']\n(P/'result.json').write_text(json.dumps({'sources':result,'restore_exact_records':len(before),'oracle_sha256':sha((P/'oracle.json').read_bytes())},indent=2))\nprint('RESTORE',len(before),flush=True)\n",
+            "verifier_sha256": "811828b6e30b8935eda6eae217b128a0f68027f2d2abe3eceba03c3c203370d9",
+            "result_sha256": "45e1c4ad4b362732980135c3589795edd4af827d6af3e7c9f44b05b4a2174cb6",
+            "runtime": "Existing pinned 25 Maven jars verified exact SHA; local Java 21 runtime, Eclipse ECJ 3.40.0 target17 compile solely for source test (not distribution dependency).",
+            "ecj_sha256": "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b",
+            "helper_class_sha256": "eae2c4e77845753e7dd283bc9d70600c5cc9bd371d92706e274b16c4b333bbac",
+            "focused_tests": 15,
+            "focused_skips": 0,
+            "test_scope": "Native relation validator, existing native derivative identity, MSPDI and missing-reader intake."
+          },
+          "remaining": "MPP9/12 native links/fields, calendar exceptions/workweeks, rate/timephase; original native completeness, unseen holdout. Nonzero lags preserved raw, no time conversion or engineering method here."
         }
       }
     }

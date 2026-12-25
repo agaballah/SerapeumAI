@@ -481,6 +481,48 @@ public class MppReader {
         }
     }
 
+    // Native dependency rows: TBkndCons, fixed metadata and fixed 20-byte records.
+    // Layout cross-checked against pinned MPXJ 16.11.0 ConstraintFactory.
+    // Do not calculate or convert the lag, or omit a source row merely because
+    // the exported schedule cannot resolve its endpoints.
+    static Map<String,Object> nativeRelations(Path src) throws Exception {
+        try(POIFSFileSystem fs=new POIFSFileSystem(src.toFile(),true)) {
+            DirectoryEntry root=fs.getRoot();
+            if(!root.hasEntry("   114"))throw new IllegalArgumentException("MPP14 native relation layout required");
+            byte[] comp=stream(root,"\u0001CompObj");
+            if(comp.length<33)throw new IllegalArgumentException("CompObj header");
+            int len=i32(comp,28);
+            if(len<2||len>128||32+len>comp.length||comp[32+len-1]!=0)throw new IllegalArgumentException("CompObj bounds");
+            String app=new String(comp,32,len-1,java.nio.charset.StandardCharsets.US_ASCII);
+            if(!app.matches("Microsoft[. ]Project[. ](14|15|16)\\.0"))throw new IllegalArgumentException("Native relation source version unqualified");
+            boolean older=app.endsWith("14.0");
+            DirectoryEntry cons=(DirectoryEntry)((DirectoryEntry)root.getEntry("   114")).getEntry("TBkndCons");
+            byte[] meta=stream(cons,"FixedMeta"),data=stream(cons,"FixedData");
+            if(meta.length<16||i32(meta,0)!=0xFADFADBA||(meta.length-16)%10!=0||
+               i32(meta,8)!=(meta.length-16)/10||data.length%20!=0)
+                throw new IllegalArgumentException("Native relation stream layout");
+            int count=(meta.length-16)/10;
+            if(count>100000||data.length/20>100000)throw new IllegalArgumentException("Native relation record budget");
+            List<Map<String,Object>> rows=new ArrayList<>();Set<Integer> activeOffsets=new HashSet<>();
+            for(int i=0;i<count;i++) {
+                int mp=16+i*10,st=i32(meta,mp+4),flag=u16(meta,mp);
+                if(st<0||st%20!=0||st>data.length-20)throw new IllegalArgumentException("Native relation row bounds");
+                if(flag==0&&!activeOffsets.add(st))throw new IllegalArgumentException("Duplicate active relation offset");
+                Map<String,Object> row=new LinkedHashMap<>();
+                row.put("uid",String.valueOf(i32(data,st)));
+                row.put("meta_offset",mp);row.put("meta_hex",HexFormat.of().formatHex(meta,mp,mp+10));
+                row.put("data_offset",st);row.put("data_hex",HexFormat.of().formatHex(data,st,st+20));
+                row.put("deleted_flag_raw",flag);row.put("predecessor_uid",i32(data,st+4));
+                row.put("successor_uid",i32(data,st+8));row.put("relation_type_code",u16(data,st+12));
+                row.put("lag_raw",i32(data,st+(older?16:14)));row.put("lag_unit_code",u16(data,st+(older?14:18)));
+                rows.add(row);
+            }
+            return Map.of("status","MPP_NATIVE_RELATION_SOURCE_REVIEW_ONLY","application_version",older?14:app.endsWith("15.0")?15:16,
+                "compobj_sha256",sha(comp),"meta_sha256",sha(meta),"data_sha256",sha(data),
+                "meta_count",count,"data_count",data.length/20,"rows",rows);
+        }
+    }
+
     static void cacheObservations(ProjectFile project, Path src, Path output) throws Exception {
         List<Map<String,Object>> rows=new ArrayList<>();
         Map<String,TaskField> fields=new LinkedHashMap<>();
@@ -519,6 +561,8 @@ public class MppReader {
         catch(Exception ex) {receipt.put("native_assignments_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
         try {receipt.put("native_resource_calendar",nativeResourceCalendar(src));}
         catch(Exception ex) {receipt.put("native_resource_calendar_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
+        try {receipt.put("native_relations",nativeRelations(src));}
+        catch(Exception ex) {receipt.put("native_relations_hold",ex.getClass().getSimpleName()+": "+ex.getMessage());}
         byte[] encoded=new ObjectMapper().writeValueAsBytes(receipt);
         if(encoded.length>64L*1024*1024)throw new IllegalArgumentException("Cached-field byte budget exceeded");
         Files.write(output,encoded,StandardOpenOption.CREATE_NEW);

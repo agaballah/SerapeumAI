@@ -429,6 +429,29 @@ class MPXJWrapper(BaseExtractor):
                             result.metadata["coverage_holds"].append("Some active native resource identities are unresolved.")
                     except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError,UnicodeError) as exc:
                         result.metadata["coverage_holds"].append("Native resource/calendar fields unavailable: "+str(exc)[:200])
+                result.metadata["mpp_native_relations_status"]="UNAVAILABLE"
+                if result.metadata["mpp_cached_observations_status"]=="REVIEW_ONLY":
+                    try:
+                        from src.engine.extractors.mpp_native_relations import validate_relations
+                        relations=receipt.get("native_relations")
+                        if relations is None:
+                            raise ValueError(receipt.get("native_relations_hold","Installed helper did not capture native relations"))
+                        rows=validate_relations(relations)
+                        if len(result.records)+len(rows)>MAX_RECORDS:raise ValueError("Native relation record budget")
+                        offset=len(result.records)
+                        for i,row in enumerate(rows):
+                            result.records.append({"type":"mspdi_record","data":{
+                                "ordinal":offset+i,"run_id":context["run_id"],"record_kind":"mpp_native_relation",
+                                "source_uid":row["uid"],"source_kind":"MPP_NATIVE_RELATION",
+                                "raw":{"status":relations["status"],"cache_sha256":cached_sha,**row}}})
+                        active=sum(row["deleted_flag_raw"]==0 for row in rows)
+                        result.metadata.update({"mpp_native_relations_status":"REVIEW_ONLY",
+                            "mpp_native_relations_count":len(rows),"mpp_native_active_relations_count":active,
+                            "mpp_native_relations_summary":{k:v for k,v in relations.items() if k!="rows"}})
+                        if len({row["data_offset"] for row in rows})!=relations["data_count"]:
+                            result.metadata["coverage_holds"].append("Native relation data contain unreferenced fixed rows; no identity inferred.")
+                    except (ValueError,TypeError,KeyError,AttributeError,RuntimeError,OverflowError) as exc:
+                        result.metadata["coverage_holds"].append("Native relation fields unavailable: "+str(exc)[:200])
                 if result.metadata["mpp_cached_observations_status"]!="REVIEW_ONLY":
                     result.metadata["coverage_holds"].append("Pre-writer MPXJ cached fields not retained; derivative-only result.")
                 try:
