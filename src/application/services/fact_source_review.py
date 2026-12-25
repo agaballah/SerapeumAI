@@ -133,6 +133,9 @@ def fact_source_review(db, fact_id):
     if fact["fact_type"]=="project.observation.ifc_workbook_quantity_reconciliation":
         from src.application.services.quantity_register_review import review_fact
         return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.pdf_drawing_region":
+        from src.application.services.pdf_drawing_source_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.written_drawing_dimension":
         from src.application.services.drawing_quantity_inputs import review_written_dimension_fact
         return review_written_dimension_fact(db,fact,result)

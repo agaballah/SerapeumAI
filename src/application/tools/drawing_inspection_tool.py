@@ -1,8 +1,6 @@
-"""Metadata-only drawing inspection skill definition.
-
-This module declares the future drawing-inspection tool contract. It does not
-inspect files, call OCR, query services, write data, or certify project truth.
-"""
+"""Drawing inspection support contract. Explicit engineer-selected native
+source review is executable; broader inspection categories remain metadata.
+The unrestricted model/tool harness stays disabled; no truth is certified."""
 
 from __future__ import annotations
 
@@ -17,13 +15,14 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.0"
+TOOL_VERSION = "1.1"
 
 INSPECTION_TYPES = (
     "scale_check",
     "text_legibility",
     "completeness_review",
     "revision_control",
+    "selected_native_region",
 )
 
 
@@ -38,8 +37,8 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
         tool_id=TOOL_ID,
         display_name="Drawing Inspection Skill",
         description=(
-            "Declares a bounded project-support skill for drawing inspection "
-            "readiness. Results are supporting-only and cannot govern truth."
+            "Review an engineer-selected native drawing region; other categories "
+            "remain readiness metadata. Results cannot govern truth."
         ),
         input_schema={
             "type": "object",
@@ -48,6 +47,16 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
                     "type": "string",
                     "enum": list(INSPECTION_TYPES),
                     "description": "Drawing inspection support category to request.",
+                },
+                "selection": {
+                    "type":"object",
+                    "properties":{
+                        "file_version_id":{"type":"string"},
+                        "page":{"type":"integer"},
+                        "region_user_points":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},
+                    },
+                    "required":["file_version_id","page","region_user_points"],
+                    "additionalProperties":False,
                 },
                 "document_id": {
                     "type": "string",
@@ -129,3 +138,18 @@ def build_drawing_inspection_not_executed_result(
         "tool_id": TOOL_ID,
         "tool_version": TOOL_VERSION,
     }
+
+
+def inspect_selected_native_region(db,selection):
+    """Execute only the explicit engineer-region lane through the existing skill.
+    Not a model-callable arbitrary file reader. Save/approval remain separate.
+    """
+    if not isinstance(selection,dict) or set(selection)!={"file_version_id","page","region_user_points"}:
+        raise DrawingInspectionToolError("Exact engineer-selected source version, page and region required.")
+    from src.application.services.pdf_drawing_source_review import review_region
+    r=review_region(db,selection["file_version_id"],selection["page"],selection["region_user_points"])
+    return {"inspection_type":"selected_native_region","status":"review_only","findings":[r],
+            "recommendations":["Review the original region; do not scale or classify the strokes."],
+            "provenance":[{"file_version_id":r["file_version_id"],"source_sha256":r["source_sha256"],"page":r["page"],"region_user_points":r["region_user_points"]}],
+            "limitations":["Selected source observations only: not visibility certification, element recognition or physical measurement."],
+            "supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}

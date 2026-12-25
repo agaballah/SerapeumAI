@@ -198,3 +198,10 @@ def parallel_edge_metrics(p, q, r, s, units_scale_to_mm, max_separation_mm):
         return None
     return {"separation_mm":separation,"overlap_mm":overlap*units_scale_to_mm,
             "edge_length_mm":other*units_scale_to_mm}
+
+
+def parallel_source_metrics(p,q,r,s,max_separation):
+    """Geometry in the input coordinate frame, never physical millimetres."""
+    result=parallel_edge_metrics(p,q,r,s,1.0,max_separation)
+    if result is None:return None
+    return {"separation_source":result["separation_mm"],"overlap_source":result["overlap_mm"],"edge_length_source":result["edge_length_mm"]}

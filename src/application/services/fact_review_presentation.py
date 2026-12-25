@@ -213,6 +213,17 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.pdf_drawing_region":
+        payload=_safe_json(row.get("value_json")) or {}
+        labels=[q["literal"] for q in payload.get("labels",[]) if "literal" in q]
+        count=len(payload.get("parallel_stroke_candidates",[]))
+        title=f"Drawing region — page {payload.get('page','?')}"
+        value_summary=f"{len(labels)} text region(s), {count} possible parallel stroke pair(s)"
+        meaning=value_summary+". Source page points only. No element classification or physical size."
+        review_question="Review the highlighted original drawing region; are these observations useful?"
+        evidence_excerpt="Native text: "+("; ".join(labels) or "None selected")
+        certification_checklist="Open the exact original. Verify source locations; never infer physical size from these observations."
+        status_meta={**status_meta,"explanation":"Unscaled drawing observation, review only.","actions":"Open the archived source; certification is not available."}
     if row.get("fact_type")=="project.observation.mpp_native_schedule":
         status_meta={**status_meta,"explanation":"Recorded native schedule evidence observation, not a certified engineering programme.",
                      "actions":"Inspect exact native reader receipt and original version. Do not certify calculated float or calendar semantics."}

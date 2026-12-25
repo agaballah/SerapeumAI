@@ -89,7 +89,7 @@ def build_review_metadata(db, file_version_id, page_no):
     return result
 
 
-def recapture_vector_manifest(archive,source_sha,page_no):
+def recapture_vector_manifest(archive,source_sha,page_no,*,include_text=False):
     """Source-only complete native vector digest; no scale or geometry claim."""
     import pypdfium2
     from types import SimpleNamespace
@@ -99,10 +99,15 @@ def recapture_vector_manifest(archive,source_sha,page_no):
     with pypdfium2.PdfDocument(archive) as doc:
         if not 1<=page_no<=check_page_count(len(doc)):raise Hold("EXACT_PAGE_NOT_AVAILABLE")
         p=doc[page_no-1]
-        try:manifest,_,_=capture_page(SimpleNamespace(_page=p),source_sha,page_no,"source-recheck",0,MAX_PAGE_BYTES)
+        try:
+            manifest,_,_=capture_page(SimpleNamespace(_page=p),source_sha,page_no,"source-recheck",0,MAX_PAGE_BYTES)
+            text_manifest=None
+            if include_text:
+                from src.engine.extractors.pdfium_text_evidence import capture_page_text,MAX_PAGE_BYTES as TEXT_BYTES
+                text_manifest,_,_=capture_page_text(SimpleNamespace(_page=p,rotation=p.get_rotation()),source_sha,page_no,"source-recheck",0,TEXT_BYTES)
         finally:p.close()
     if manifest.get("status")!="RAW_VECTOR_CAPTURED" or sha256_file(archive)!=source_sha:raise Hold("NATIVE_VECTOR_ORIGINAL_RECAPTURE_FAILED")
-    return {"source_sha":source_sha,"page_no":page_no,"vector_manifest":manifest}
+    return {"source_sha":source_sha,"page_no":page_no,"vector_manifest":manifest,**({"text_manifest":text_manifest} if include_text else {})}
 
 
 def native_measurement_frame(archive,source_sha,page_no):

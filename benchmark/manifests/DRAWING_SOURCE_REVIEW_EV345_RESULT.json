@@ -1,0 +1,321 @@
+{
+  "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+  "scope": "SELECTED_WITNESSES_ONLY_NO_AUTOMATIC_ELEMENT_ACCURACY",
+  "witnesses_correct": 23,
+  "witnesses_expected": 23,
+  "checks": [
+    {
+      "id": "6/label/LIVING ROOM",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_6ece22c9ba4a94e386d859caeae7502e380c2dbf7e7fbd75acade7d3f784109b",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/WC",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 6,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_22c44902f16f2ff5cfcfaafbdfaf99270e76cbde576b37f3498aa07a02038708",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/UTILITY",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 2,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_8bf56395ca5961295aae04fb261bdfcec6604a718b70a5ad718de504047168ef",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/COATS",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 2,
+      "source_fact_id": "fact_pdf_drawing_region_c1544458cd2276bd09abd7f2bd1c2557018e6eeffe19882d65937a17864e89c0",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/LAUNDRY",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_f253af5df2eb5f00c02edb70837970a0f01febf8f0c80536b9e3e276f89b15e8",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/KITCHEN",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 3,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_2b60fed655e2fe6d9e8fa9e0a57108b51b71eacc14363384cadb108d497a2628",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/label/DINING",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 2,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_e99570d12fe0f256f716fa65334bbaa0c8efc7fda2f858632ce94f28ab08beb8",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/west exterior",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 5,
+      "source_fact_id": "fact_pdf_drawing_region_0f984b946470c874f29c337630194b380765d2a7c5531b55dd0f11c74cd1b09e",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/east exterior",
+      "matched": true,
+      "matching_observations": 5,
+      "source_labels": 0,
+      "candidate_pairs": 9,
+      "source_fact_id": "fact_pdf_drawing_region_8d5b724758765bae36d75458bf95d00640bdb4c4eebcff5645e6b6145c854a5b",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/north exterior",
+      "matched": true,
+      "matching_observations": 3,
+      "source_labels": 0,
+      "candidate_pairs": 5,
+      "source_fact_id": "fact_pdf_drawing_region_3694fb938aa105188020ea9aacfcbdee03090e991ecd9844a7a8313dfcfb2bc9",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/south exterior",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 16,
+      "source_fact_id": "fact_pdf_drawing_region_0f97e72f0cb7e5498f86f74a123de10e5a9d89d51a49aa33002c77d16c08105e",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/stair side",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 4,
+      "source_fact_id": "fact_pdf_drawing_region_5f7718ad25c6ee675fe28d1662288a1e670c19d639a1c96d05d22df6552241f5",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "6/edge_pair/WC east side",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 4,
+      "source_fact_id": "fact_pdf_drawing_region_089439aa6aa1eb8eaab3ed6bc0163a3ff5e00d2b11b63d840f9ecf5f478a3c13",
+      "source_geometry_manifest": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+      "source_text_manifest": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310"
+    },
+    {
+      "id": "7/label/MAIN BEDROOM",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_ec3ed064a4b3298f15af8eac096bd48581da05c3fcf04175cb274da92910602b",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/label/STAIR HALL",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 6,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_11a645cbf921771dbdd21a783c923fb3800af81c1a56441511cd13d4763b912e",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/label/BATHROOM",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_e1bdb89b385cb134043182d1686f19a26dabf14daf1dbb744a1bc14a061982f2",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/label/BEDROOM",
+      "matched": true,
+      "matching_observations": 1,
+      "source_labels": 1,
+      "candidate_pairs": 0,
+      "source_fact_id": "fact_pdf_drawing_region_56a7f278d1266f67712b750a5ec4f11f1a558c767c99ad91f3523e9d6c18f408",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/west exterior",
+      "matched": true,
+      "matching_observations": 5,
+      "source_labels": 0,
+      "candidate_pairs": 9,
+      "source_fact_id": "fact_pdf_drawing_region_107f0f7aa8e5953db33a2366a1386df106623415b623ae6310e77ca8d35f50d3",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/east exterior",
+      "matched": true,
+      "matching_observations": 3,
+      "source_labels": 0,
+      "candidate_pairs": 10,
+      "source_fact_id": "fact_pdf_drawing_region_a0ce2b2cce2822f36dd40cbe8fce5ff71109600341f6201525ddaf41afff6420",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/north exterior",
+      "matched": true,
+      "matching_observations": 3,
+      "source_labels": 0,
+      "candidate_pairs": 5,
+      "source_fact_id": "fact_pdf_drawing_region_ab17b7316aaa4c82fd17359cb9129128910f8f7e2c9f562d625f19dac94fdd9b",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/south exterior",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 5,
+      "source_fact_id": "fact_pdf_drawing_region_f66b5c30a78a9f85a20737611c37621826c7e69dc3d1eeb35c581c16e1872f7f",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/main/stair partition",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 6,
+      "source_fact_id": "fact_pdf_drawing_region_e8ab817618c6194d52811ed137d08c4c303fb59717f124bb07de951a7677915c",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    },
+    {
+      "id": "7/edge_pair/bathroom/bedroom partition",
+      "matched": true,
+      "matching_observations": 4,
+      "source_labels": 0,
+      "candidate_pairs": 4,
+      "source_fact_id": "fact_pdf_drawing_region_24f632aa00959e6f51f1876b6c2b10015cf7ef358b4ded697062710c8124e4dc",
+      "source_geometry_manifest": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+      "source_text_manifest": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df"
+    }
+  ],
+  "review_facts": 23,
+  "source_status": "PARTIAL",
+  "controls": [
+    "certification refused",
+    "tampered fact held",
+    "changed original held",
+    "same path backup restore"
+  ],
+  "no_physical_measurement": true,
+  "source_intake": {
+    "extraction_status": "PARTIAL",
+    "persisted_counts": {
+      "pdf_pages": 25,
+      "doc_blocks": 25,
+      "native_reader_records": 1815
+    },
+    "archive_exact": true,
+    "independent_restore_exact": true,
+    "failed_jobs": [],
+    "observations": {
+      "nonempty_source_text_records": 25,
+      "pdf_page_backend": "pdfium",
+      "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+      "raw_vector_pages_captured": 25,
+      "raw_vector_holds": [],
+      "native_vector_records": 842,
+      "embedded_3d_records": {},
+      "embedded_3d_receipts": [],
+      "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+    },
+    "holds": {
+      "partial": true,
+      "coverage_holds": [
+        "PDF page 1: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 2: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 4: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 5: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 6: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 7: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 8: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 9: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 10: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 11: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 12: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 13: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 14: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 15: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 16: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 17: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 18: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 19: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 20: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 21: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 22: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 23: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 24: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 25: Possible outlined drawing text; full-page OCR review unavailable or bounded.",
+        "PDF page 1: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 2: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 4: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 7: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 8: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 11: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)",
+        "PDF page 22: native text evidence HOLD (Native Unicode/position mapping incomplete; exact observations retained for source review)"
+      ],
+      "ocr_holds": []
+    }
+  },
+  "skill_id": "drawing_inspection.skill",
+  "skill_version": "1.1",
+  "focused_regressions": 29,
+  "skips": 0,
+  "actual_gui_rendered": false,
+  "unresolved_native_unicode_map_flags": {
+    "1": 49,
+    "2": 68,
+    "4": 30,
+    "7": 6,
+    "8": 3,
+    "11": 12,
+    "22": 3
+  },
+  "source_mapping_hold": "Embedded Type0 Identity-H ArialMT CIDFontType2 lacking CIDToGIDMap and ToUnicode. Embedded cmap is a candidate, not verified authored Unicode. No physical or element claims."
+}

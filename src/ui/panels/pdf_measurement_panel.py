@@ -15,13 +15,15 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None):
         native_fit=tuple(ceil(n/3) for n in image.size)
         area_controls=bool(quantity_controller and (metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") or (written_source or {}).get("source_dimension_relationships",{}).get("status")=="SOURCE_RELATIONSHIPS_CAPTURED"))
         available_height=max(160,owner.winfo_screenheight()-(245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
+        self.source_region_frame=source_region_frame
+        self.source_region_receipt=None
         self.region_source=region_source
         self.written_source=written_source
         self.quantity_controller=quantity_controller if area_controls else None
@@ -32,14 +34,14 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self._region_thread=None
         self.region_result=None
         self.image_size=self.fit_size
-        frame = written_source["page_frame"] if written_source else region_source[1] if region_source else None
+        frame = source_region_frame or (written_source["page_frame"] if written_source else region_source[1] if region_source else None)
         selector = PageSelection(metadata,self.fit_size,preview_frame=frame)
         super().__init__(owner)
         self.selector=selector
         self.database=database
         self.version_id=version["file_version_id"]
         self.page_no=page_no
-        self.title("Read written size" if written_source else "Measure archived PDF")
+        self.title("Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
@@ -63,6 +65,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             ctk.CTkButton(area_bar,text="Clear area",width=80,command=self._clear_area).pack(side="left",padx=4)
             self.edge_button=ctk.CTkButton(area_bar,text="Find parallel edges",width=145,command=self._find_edges,state="disabled")
             self.edge_button.pack(side="left",padx=4)
+        if self.source_region_frame:
+            self.source_region_save=ctk.CTkButton(toolbar,text="Save observation",width=130,command=self._save_source_region,state="disabled")
+            self.source_region_save.pack(side="left",padx=4)
         viewport=tk.Frame(self)
         viewport.pack(padx=10)
         w,h=self.fit_size
@@ -128,7 +133,11 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.done=False
         self.written_point=None
         self.written_result=None
-        if self.written_source:
+        if self.source_region_frame:
+            self.source_region_receipt=None
+            self.source_region_save.configure(state="disabled")
+            self._prompt("Select two corners around a small label or possible paired edges. No drawing scale is used.")
+        elif self.written_source:
             if self.quantity_controller and self.area_first:
                 self.bounds=tuple(self.area_first["view_bbox"]);self._rectangle(self.bounds,"#1182b5")
             self._prompt("Mark one detail using two corners, then select a written dimension." if self.quantity_controller and not self.bounds else "Click the written dimension, not a drawing tag. No drawing scale is used.")
@@ -329,12 +338,48 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             suffix="\nSource dimension relationship needs review."
         self._prompt(f"Written: {result['value']} {result['unit']}\nReview only, not measured.{suffix}"+("\nUse Keep as length or Area using width for gross rectangle envelope only." if getattr(self,"measurement_result",None) else ""))
 
+    def _pick_source_region(self,point):
+        if self.corner is None:
+            self.corner=point
+            self._prompt("Click the opposite corner of the region.")
+            return
+        x,y=self.corner;crop=self.source_region_frame["crop_pdf_space"]
+        bounds=(min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1]))
+        def native(p):return (p[0]+crop[0],crop[3]-p[1])
+        a,b=native(bounds[:2]),native(bounds[2:])
+        from src.application.tools.drawing_inspection_tool import inspect_selected_native_region
+        result=inspect_selected_native_region(self.database,{"file_version_id":self.version_id,"page":self.page_no,"region_user_points":[a[0],b[1],b[0],a[1]]})["findings"][0]
+        self.source_region_receipt=result
+        self._rectangle(bounds,"#1182b5")
+        def preview(p):return (p[0]-crop[0],crop[3]-p[1])
+        for label in result["labels"]:
+            box=label["bbox_user_points"];a,b=preview(box[:2]),preview(box[2:])
+            self._rectangle((a[0],b[1],b[0],a[1]),"#498326")
+        for pair in result["parallel_stroke_candidates"][:10]:
+            for edge in pair["edges"]:self._line([preview(p) for p in edge["points"]],"#b366ab")
+        self.done=True
+        if result["labels"] or result["parallel_stroke_candidates"]:self.source_region_save.configure(state="normal")
+        self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
+
+    def _save_source_region(self):
+        from src.application.services.pdf_drawing_source_review import save_review
+        try:
+            fid=save_review(self.database,self.source_region_receipt)
+            self.source_region_save.configure(state="disabled")
+            self._prompt("Source observation saved for engineer review in Project Facts. No measurement or certification.")
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:self._prompt("Source observation not saved: "+str(exc))
+
     def _pick(self,event):
         if self.done or self.region_job:
             return
         pixel=(self.canvas.canvasx(event.x),self.canvas.canvasy(event.y))
         point=self.selector.page(pixel)
         try:
+            if self.source_region_frame:
+                try:self._pick_source_region(point)
+                except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+                    self.corner=None;self._prompt("Drawing evidence unavailable: "+str(exc))
+                return
             if self.written_source:
                 self._pick_written(point)
                 return

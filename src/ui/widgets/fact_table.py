@@ -532,7 +532,7 @@ class FactTable(ctk.CTkFrame):
         self._render_conflict_ui(row)
 
         status = row["status_code"]
-        if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule"):
+        if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule","project.observation.pdf_drawing_region"):
             self.btn_approve.configure(state="disabled")
             self.btn_detail_approve.configure(state="disabled")
             self.btn_reject.configure(state="normal" if status=="CANDIDATE" else "disabled")
