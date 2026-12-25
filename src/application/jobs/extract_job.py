@@ -201,16 +201,28 @@ class ExtractJob(Job):
             with extraction_copy(db.root_dir, row["sha256"], archive_relpath, source_path) as archived_copy:
                 from src.engine.extractors.legacy_office import LEGACY_FORMATS,convert,executable
                 legacy_ext=str(row["file_ext"]).lower()
-                if legacy_ext in LEGACY_FORMATS:
+                from src.application.jobs.manager import JobManager
+                from src.infra.services.document_reader_process import execute_reader,should_use_worker
+                mounted_worker=isinstance(context.get("manager"),JobManager)
+                if mounted_worker and legacy_ext not in LEGACY_FORMATS and should_use_worker(self.extractor_name,archived_copy):
+                    _on_stage("ISOLATED_READING","Reading protected local source")
+                    result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name=="dgn" else None)
+                elif legacy_ext in LEGACY_FORMATS:
                     from src.engine.extractors.base import ExtractionResult
                     if not executable():
-                        result = extractor.extract(archived_copy,context=extraction_context) if legacy_ext==".xls" else ExtractionResult()
+                        result = (execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
+                                  if mounted_worker and should_use_worker(self.extractor_name,archived_copy)
+                                  else extractor.extract(archived_copy,context=extraction_context)) if legacy_ext==".xls" else ExtractionResult()
                         result.metadata.update({"partial":True,"legacy_conversion_pending":True,
                             "coverage_holds":["Local LibreOffice not installed; binary Office conversion unavailable"]})
                     else:
                         target,filter_name=LEGACY_FORMATS[legacy_ext]
                         with convert(archived_copy,target,filter_name) as (derived,version):
-                            result=extractor.extract(str(derived),context=extraction_context)
+                            if mounted_worker and should_use_worker(self.extractor_name,derived):
+                                from src.infra.persistence.original_archive import sha256_file
+                                converted_context={**extraction_context,"source_sha256":sha256_file(derived)}
+                                result=execute_reader(self.extractor_name,derived,converted_context,include_appenders=False)
+                            else:result=extractor.extract(str(derived),context=extraction_context)
                             if result.success:
                                 digest,relpath,_,_=capture_original(str(derived),db.root_dir)
                                 result.metadata.update({"partial":True,"legacy_conversion_pending":False,
@@ -220,7 +232,9 @@ class ExtractJob(Job):
                                       ["Converted content requires comparison with original; formulas/cache may change"]})
                                 original_rows={}
                                 if legacy_ext==".xls":
-                                    original=extractor.extract(archived_copy,context=extraction_context)
+                                    original=(execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
+                                              if mounted_worker and should_use_worker(self.extractor_name,archived_copy)
+                                              else extractor.extract(archived_copy,context=extraction_context))
                                     if not original.success:
                                         raise RuntimeError("Original binary workbook values could not be captured")
                                     original_rows={(rec["data"]["sheet_name"],rec["data"]["row_index"]):rec["data"]["content"]

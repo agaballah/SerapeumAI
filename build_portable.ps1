@@ -88,6 +88,10 @@ if ($PdfBackend -eq "pymupdf") {
     New-Item -ItemType Directory -Force -Path $PdfNoticeDir | Out-Null
     Copy-Item -LiteralPath $PdfNotice -Destination (Join-Path $PdfNoticeDir "COPYING") -Force
 }
+# Freeze the trusted reader runtime file list before first launch. A worker
+# never copies user-created state from the installed runtime.
+py (Join-Path $RepoRoot "scripts\build_document_reader_runtime_manifest.py") $PackageRoot
+if ($LASTEXITCODE -ne 0) { throw "Document reader runtime manifest generation failed." }
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"
 Get-Item $ExePath | Select-Object FullName, Length, LastWriteTime

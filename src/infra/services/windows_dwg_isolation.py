@@ -139,11 +139,24 @@ def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120)
     _launch(root,work,runtime,exe,["-I",str(runtime/"read_ifc.py"),str(source),str(output)],timeout_seconds,1024)
 
 
+def run_document(executable,internal,work,timeout_seconds=180):
+    from src.infra.services.document_reader_runtime import staged_runtime
+    work=Path(work).resolve();root=work.parent
+    if work.name!="work" or not root.name.startswith("document-read-") or not (work/"request.json").is_file():
+        raise ValueError("Document reader requires a disposable request workspace")
+    if any((work/name).exists() for name in ("manifest.json","records.ndjson")):
+        raise ValueError("Document reader output must be absent")
+    shared,runtime,exe=staged_runtime(executable,internal)
+    # Shared runtime cache holds only pristine manifest members. Each source
+    # receives a disposable lowbox profile and private writable directory.
+    _launch(root,work,runtime,exe,["--document-reader-worker",str(work)],timeout_seconds,2048,shared_runtime_root=shared)
+
+
 def work_cache(source):
     return Path(source).parent/"schedule.cached.json"
 
 
-def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
+def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib,*,shared_runtime_root=None):
     if os.name!="nt":
         raise RuntimeError("Windows reader isolation requires Windows")
     import win32job
@@ -176,6 +189,7 @@ def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
     info=ProcessInfo()
     initialized=False
     job=None
+    shared_grants=[]
     try:
         if not adv.ConvertSidToStringSidW(sid,C.byref(sid_text)):
             raise C.WinError(C.get_last_error())
@@ -185,8 +199,12 @@ def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
             subprocess.run([str(icacls),str(path),"/grant",f"*{sid_text.value}:{rights}"],
                            check=True,capture_output=True,timeout=30,creationflags=CREATE_NO_WINDOW)
         grant(root,"(RX)")
+        if shared_runtime_root is not None:
+            grant(shared_runtime_root,"(RX)");shared_grants.append(shared_runtime_root)
         grant(runtime,"(OI)(CI)(RX)")
+        if shared_runtime_root is not None:shared_grants.append(runtime)
         grant(executable,"(RX)")
+        if shared_runtime_root is not None:shared_grants.append(executable)
         grant(work,"(OI)(CI)(M)")
         subprocess.run([str(icacls),str(work),"/setintegritylevel","(OI)(CI)L"],
                        check=True,capture_output=True,timeout=30,creationflags=CREATE_NO_WINDOW)
@@ -274,10 +292,20 @@ def _launch(root,work,runtime,executable,arguments,timeout_seconds,memory_mib):
             job.Close()
         if initialized:
             kernel.DeleteProcThreadAttributeList(C.cast(attributes,C.c_void_p))
+        cleanup_error=None
         if sid_text:
+            # A new AppContainer SID is used per reader run. Remove the
+            # grants from the shared *staged* runtime to avoid accumulating
+            # persistent access or ACL entries. Never modify installed ACLs.
+            for path in reversed(shared_grants):
+                try:
+                    subprocess.run([str(icacls),str(path),"/remove:g",f"*{sid_text.value}"],
+                                   check=True,capture_output=True,timeout=30,creationflags=CREATE_NO_WINDOW)
+                except Exception as exc:cleanup_error=exc
             kernel.LocalFree(C.cast(sid_text,C.c_void_p))
         if sid:
             adv.FreeSid(sid)
         hr=userenv.DeleteAppContainerProfile(name)
         if hr!=0:
             raise RuntimeError(f"DeleteAppContainerProfile HRESULT {hr & 0xffffffff:#010x}")
+        if cleanup_error is not None:raise RuntimeError("Shared document reader runtime ACL cleanup failed") from cleanup_error
