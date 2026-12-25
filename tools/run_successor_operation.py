@@ -233,7 +233,7 @@ def fields(db,ext,vid,meta,counts,source):
         out["persisted_native_unknown_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_unknown'",(vid,)).fetchone()[0]
         out["persisted_native_model_records"]=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_native_model'",(vid,)).fetchone()[0]
         required=out["native_entity_count"]>0 and out["coordinate_entity_count"]>0 and out["persisted_native_entity_records"]==out["all_decoded_entity_count"] and out["persisted_native_unknown_records"]==out["unknown_native_object_count"]
-        if n.get("native_inventory_version")==3:
+        if n.get("native_inventory_version")==3 and (n.get("format") or {}).get("kind")=="V8":
             expected={"dgn_native_entity":n.get("all_decoded_entity_count"),"dgn_native_unknown":n.get("unsupported_count"),
                       "dgn_native_structure":n.get("structural_graphical_count"),"dgn_raw_control":n.get("raw_control_object_count"),
                       "dgn_raw_named":n.get("raw_named_object_count"),"dgn_raw_auxiliary":n.get("raw_auxiliary_record_count"),
@@ -244,6 +244,13 @@ def fields(db,ext,vid,meta,counts,source):
                         "dimension_marker_observation_count":n.get("dimension_marker_observation_count"),"raw_reference_attachment_record_count":n.get("raw_reference_attachment_record_count"),
                         "complete_raw_record_counts_match":observed==expected})
             required=required and out["complete_raw_record_counts_match"] and n.get("raw_inventory_scope")=="PARSED_GRAPHICAL_CONTROL_NAMED_AUXILIARY_OBJECTS_REVIEW_ONLY" and not n.get("decoded_record_hold")
+        elif n.get("native_inventory_version")==3 and (n.get("format") or {}).get("kind")=="V7":
+            unprojected=db.execute("SELECT COUNT(*) FROM native_reader_records WHERE file_version_id=? AND record_type='dgn_v7_unprojected_raw'",(vid,)).fetchone()[0]
+            total=unprojected+out["persisted_native_entity_records"]+out["persisted_native_unknown_records"]
+            out.update({"native_v7_raw_inventory_expected":n.get("v7_complete_raw_record_count"),
+                        "native_v7_raw_inventory_observed":total,"native_v7_unprojected_count":unprojected,
+                        "complete_raw_record_counts_match":total==n.get("v7_complete_raw_record_count") and unprojected==n.get("v7_unprojected_raw_record_count")})
+            required=required and out["complete_raw_record_counts_match"] and not n.get("decoded_record_hold")
         return required,out
     return False,out
 def one(x,corpus,work,pdf_backend=None):

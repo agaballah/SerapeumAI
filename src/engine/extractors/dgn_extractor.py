@@ -30,7 +30,7 @@ class DGNExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.3.1"
+        return "1.3.2"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -133,6 +133,12 @@ class DGNExtractor(BaseExtractor):
                     "coverage_holds":["Decoded native geometry and properties are review-only; no certified takeoff."]+
                        ([f"{native_meta['unsupported_count']} native objects remain unsupported by the base reader; raw payloads and qualified source observations retained."]
                         if native_meta.get("unsupported_count") else [])+
+                       ([f"{native_meta['v7_unprojected_raw_record_count']} V7 native source records are retained without reader projection; unsupported payload semantics remain held."]
+                        if native_meta.get("v7_unprojected_raw_record_count") else [])+
+                       ([f"{native_meta['v7_declared_framing_hold_count']} V7 native record lengths disagree with the declared framing; exact observed bytes retained, interpretation held."]
+                        if native_meta.get("v7_declared_framing_hold_count") else [])+
+                       (["V7 3D convenience geometry is not a complete source projection; original UOR vertex observations and raw records govern source review only."]
+                        if isinstance(native_meta.get("format"),dict) and native_meta["format"].get("kind")=="V7" and native_meta["format"].get("dimension")==3 else [])+
                        ([f"{sum(native_meta['source_spline_scalar_record_counts'].values())} native B-spline knot/weight arrays retained with exact parent links; no reconstructed curve or quantity authority."]
                         if native_meta.get("source_spline_scalar_record_counts") else [])+
                        ([f"{native_meta['dimension_source_count']} type-33 dimension records retained; displayed dimension values not decoded."]

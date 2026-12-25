@@ -654,6 +654,60 @@ def _v8_native_inventory(drawing):
     return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries,"level_entries":level_entries,"level_ids":level_ids,"level_binding_counts":dict(level_binding_counts),"font_numbers":font_numbers}
 
 
+def _v7_source_vertices(record, dimension):
+    """Retain native signed word-swapped UOR coordinates, never infer geometry.
+
+    V7 simple line/type 3 and multipoint types 4/6/11/21 use the original
+    element offsets documented by GDAL DGNLib dgnread.cpp (MIT).
+    Keep the byte spans independently of the reader's 2D convenience view;
+    no world-coordinate conversion, classification or quantity authority.
+    """
+    if record.element_type not in (3, 4, 6, 11, 21):
+        return None
+    out = {"status":"SOURCE_V7_VERTEX_LAYOUT_HELD",
+           "source_dimension":dimension,"can_govern_measurement":False}
+    b = record.raw_bytes
+    if dimension not in (2,3) or len(b) < 38:
+        return {**out,"reason":"SOURCE_HEADER_OR_DIMENSION_UNQUALIFIED"}
+    if (record.words_to_follow+2)*2!=len(b):
+        return {**out,"reason":"SOURCE_RECORD_FRAMING_UNQUALIFIED"}
+    if record.element_type == 3:
+        count, off = 2, 36
+    else:
+        count, off = struct.unpack_from("<H", b, 36)[0], 38
+    end = off + count * dimension * 4
+    if not 0 < count <= 10000 or end > len(b):
+        return {**out,"reason":"DECLARED_VERTEX_COUNT_OUTSIDE_SOURCE_RECORD"}
+    coords=[]
+    for n in range(count):
+        point=[]
+        for axis in range(dimension):
+            start=off+(n*dimension+axis)*4
+            high,low=struct.unpack_from("<HH",b,start)
+            value=(high<<16)|low
+            point.append(value-(1<<32) if value&(1<<31) else value)
+        coords.append(point)
+    return {**out,"status":"SOURCE_V7_VERTICES_REVIEW_ONLY",
+            "coordinate_frame":"NATIVE_V7_UOR","vertex_count":count,
+            "vertices_uor":coords,"source_byte_span":[off,end],
+            "source_geometry_hex":b[off:end].hex()}
+
+
+def _v7_complete_inventory(drawing, known, unknown):
+    """Partition the complete bounded scan without dropping filtered children."""
+    raw = list(drawing.raw_scan.records)
+    by_index = {r.index:r for r in raw}
+    if len(by_index)!=len(raw):
+        raise ValueError("V7 raw scan source identity duplicated")
+    seen=set()
+    for entity in (*known,*unknown):
+        r=entity.record
+        if r.index in seen or r.index not in by_index or r.raw_bytes!=by_index[r.index].raw_bytes:
+            raise ValueError("V7 projected entity is not unique in original raw scan")
+        seen.add(r.index)
+    return [r for r in raw if r.index not in seen], len(raw)
+
+
 def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False, record_sink=None) -> dict[str, Any]:
     source = Path(path)
     size = source.stat().st_size
@@ -726,7 +780,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
         "all_decoded_entity_count":len(all_known),
         "unsupported_count":len(all_unknown),
         "unknown_type_counts":dict(sorted(Counter(str(getattr(getattr(e,"raw",None),"element_type",getattr(getattr(e,"record",None),"element_type",getattr(e,"element_type",type(e).__name__)))) for e in all_unknown).items())),
-        "native_inventory_version":3 if is_v8 else 2,
+        "native_inventory_version":3,
 
     }
 
@@ -832,12 +886,33 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                         "raw_object_count":drawing.raw.total_object_count,"graphical_object_count":drawing.raw.graphical_object_count,
                         "interpretation_status":"CONTAINER_DIRECTORY_REVIEW_ONLY"})
             else:
+                omitted, raw_count = _v7_complete_inventory(drawing,all_known,all_unknown)
+                v7_dim=getattr(drawing.raw_scan.format,"dimension",None)
+                settings=getattr(drawing,"design_settings",None)
+                if settings is not None and getattr(settings,"dimension",None)!=v7_dim:
+                    v7_dim=None
+                vertex_counts=Counter()
+                def enriched(value,record):
+                    data=_json_native(value)
+                    observation=_v7_source_vertices(record,v7_dim)
+                    if observation is not None:
+                        data["v7_source_vertex_observation"]=observation
+                        vertex_counts[observation["status"]]+=1
+                    return data
                 for i,entity in enumerate(all_known):
-                    add("dgn_native_entity",getattr(entity,"index",i),entity)
+                    add("dgn_native_entity",getattr(entity,"index",i),enriched(entity,entity.record))
                 for i,entity in enumerate(all_unknown):
-                    add("dgn_native_unknown",f"unknown:{i}",entity)
-                if getattr(drawing,"design_settings",None) is not None:
-                    add("dgn_native_design_settings",0,drawing.design_settings)
+                    add("dgn_native_unknown",f"unknown:{i}",enriched(entity,entity.record))
+                for record in omitted:
+                    value={"record":_json_native(record),"interpretation_status":"V7_UNPROJECTED_RAW_ONLY"}
+                    add("dgn_v7_unprojected_raw",f"v7-raw:{record.index}",enriched(value,record))
+                result.update(v7_complete_raw_record_count=raw_count,
+                              v7_unprojected_raw_record_count=len(omitted),
+                              v7_unprojected_raw_type_counts=dict(Counter(str(r.element_type) for r in omitted)),
+                              v7_source_vertex_status_counts=dict(vertex_counts),
+                              v7_declared_framing_hold_count=sum((r.words_to_follow+2)*2!=len(r.raw_view) for r in drawing.raw_scan.records))
+                if settings is not None:
+                    add("dgn_native_design_settings",0,settings)
             result["decoded_records"]=decoded
             result["decoded_record_count"]=count
             result["source_tag_value_status_counts"]=dict(tag_counts)

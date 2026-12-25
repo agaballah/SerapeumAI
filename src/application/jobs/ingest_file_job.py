@@ -183,7 +183,7 @@ class IngestFileJob(Job):
             retry_dgn_raw=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and
                 os.path.splitext(filename)[1].lower()==".dgn" and
                 json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
-                json.loads(prior[1] or "{}").get("native_inventory_version",0)<2 and
+                json.loads(prior[1] or "{}").get("native_inventory_version",0)<3 and
                 find_spec("ezdgn") is not None)
             # Offer a one-time source-only backfill for earlier IFC intake
             # whose authored graph was never attempted. A recorded graph HOLD
