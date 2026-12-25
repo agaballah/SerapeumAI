@@ -42,6 +42,8 @@ def validate_current_work(db,global_db,project_id,query,work):
         validate_saved_quantity(db,global_db,project_id,work,query)
         return
     if journey=="U01":
+        from src.application.services.requirement_limit_review import METHOD as LIMIT_METHOD,validate_saved as validate_limit
+        if envelope.get("intent")==LIMIT_METHOD:return validate_limit(db,global_db,project_id,query,work)
         from src.application.services.engineering_quantity_workflow import _validate_bound_inputs
         if not work["references"]:raise ValueError("Exact selected reference is missing.")
         _validate_bound_inputs(db,global_db,project_id,ctx,inputs,work["references"][0],target=journey)
@@ -182,6 +184,8 @@ def explicit_draft_approval_hold(work):
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
         return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
+    if intent=="EXPLICIT_WRITTEN_LIMIT_REVIEW_V1":
+        return "Selected written numerical comparison is not an applicability, physical measurement or compliance decision; approval held."
     if intent=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":
         return "Explicit native text comparison does not establish governing revision, visual equivalence or engineering impact; approval held."
     if intent=="BID_ADDENDUM_IMPACT":

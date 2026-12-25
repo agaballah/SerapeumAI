@@ -332,6 +332,23 @@ class ReviewOfficeArtifacts:
                 for j,k in enumerate(cols,1):
                     ws.column_dimensions[get_column_letter(j)].width=42 if k in ("name","location","source_location","flags") else 29
                 ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+        limit=packet.get("result") or {}
+        if limit.get("comparison_scope")=="EXPLICIT_WRITTEN_LIMIT_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            ws=book.create_sheet("Written limit");source=packet["sources"][0];governing=packet["references"][0]
+            heading=("Criterion","Project source / location","Exact project wording","Project value","Selected reference / locator","Exact reference wording","Selected bound","Base unit","Project normalized","Reference normalized","Difference","Numerical relation","Engineer review")
+            row=(limit["criterion"],Path(source["source_path"]).name+" | "+source["location"],limit["project_quote"],limit["project_literal"],
+                governing["code"]+" | "+governing["edition"]+" | "+governing["locator"],limit["reference_quote"],limit["reference_direction"]+" "+limit["reference_literal"],
+                limit["base_unit"],limit["project_base"],limit["reference_base"],limit["project_minus_reference"],limit["relation"],
+                "Written values only. Confirm applicability, physical basis, exceptions and original evidence; no compliance determination.")
+            data=[heading,row]
+            for i,values in enumerate(data,1):
+                for j,value in enumerate(values,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=34 if i==1 else 86
+            for j,width in enumerate((20,38,48,17,43,55,25,12,18,18,18,35,55),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected["Written limit"]=data
         # Shared selected-workbook skills: one row per checked result and one
         # per exact source cell. All values kept as literal strings, never formulas.
         if packet.get("workbook_evidence"):

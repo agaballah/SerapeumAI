@@ -1,0 +1,46 @@
+{
+  "sources": [
+    {
+      "file": "Iowa.pdf",
+      "page": 3,
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "selected_quote": "DOORS SHALL PROVIDE MINIMUM CLEAR WIDTH OF 32 INCHES"
+    },
+    {
+      "file": "ADA-Standards.pdf",
+      "page": 118,
+      "url": "https://www.access-board.gov/files/ada/ADA-Standards.pdf",
+      "sha256": "503df87a090a7b6fc3dbe8f9138d3ddc04781e55c1187c97770fb77b96225c20",
+      "selected_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum."
+    },
+    {
+      "file": "ADA-Guide.pdf",
+      "page": 101,
+      "url": "https://www.access-board.gov/files/ada/guides/ADA-Standards-Guide_Chapters1-5.pdf",
+      "sha256": "e224428b2f14efabcb9aa3018d619bfc0fdf5fcf3dc8fcdc5d65b3ad2bbdf791",
+      "selected_quote": "The clear width is measured from the stop to the face of doors or gates open"
+    }
+  ],
+  "expected": {
+    "criterion": "clear width",
+    "project_direction": "MINIMUM",
+    "reference_direction": "MINIMUM",
+    "project_literal": "32 INCHES",
+    "reference_literal": "32 inches",
+    "base_unit": "m",
+    "physical_dimension": "length",
+    "project_base": "0.8128",
+    "reference_base": "0.8128",
+    "project_minus_reference": "0",
+    "relation": "WITHIN_SELECTED_NUMERICAL_BOUND",
+    "project_quote": "DOORS SHALL PROVIDE MINIMUM CLEAR WIDTH OF 32 INCHES",
+    "reference_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum.",
+    "reference_secondary_uncompared": [
+      "815 mm"
+    ],
+    "can_govern_truth": false,
+    "approval_allowed": false
+  },
+  "scope": "Two selected written clear-width statements; the drawing's actual door clear opening and ADA applicability are not established."
+}

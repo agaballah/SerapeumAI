@@ -1,0 +1,107 @@
+{
+  "oracle_sha256": "ffa7bf2021bfc1568674b3c3460aeba47a61e7f11f74b7e279ed821d236bf4e0",
+  "sources": [
+    {
+      "file": "Iowa.pdf",
+      "page": 3,
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "selected_quote": "DOORS SHALL PROVIDE MINIMUM CLEAR WIDTH OF 32 INCHES"
+    },
+    {
+      "file": "ADA-Standards.pdf",
+      "page": 118,
+      "url": "https://www.access-board.gov/files/ada/ADA-Standards.pdf",
+      "sha256": "503df87a090a7b6fc3dbe8f9138d3ddc04781e55c1187c97770fb77b96225c20",
+      "selected_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum."
+    },
+    {
+      "file": "ADA-Guide.pdf",
+      "page": 101,
+      "url": "https://www.access-board.gov/files/ada/guides/ADA-Standards-Guide_Chapters1-5.pdf",
+      "sha256": "e224428b2f14efabcb9aa3018d619bfc0fdf5fcf3dc8fcdc5d65b3ad2bbdf791",
+      "selected_quote": "The clear width is measured from the stop to the face of doors or gates open"
+    }
+  ],
+  "score": {
+    "expected": 16,
+    "observed": 16,
+    "correct": 16,
+    "missing": 0,
+    "wrong": 0,
+    "unexpected": 0,
+    "held": 0,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "critical_failures": [],
+    "passed": true,
+    "negative_control": false,
+    "unmatched_expected_ids": [],
+    "unmatched_observed_ids": []
+  },
+  "tool_calls": 3,
+  "source_quote_receipt": {
+    "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+    "page_no": 3,
+    "native_text_manifest_sha256": "a2da02eef0c3c76302cef2ec0967a46e84b023d3d2938eccba1f977aa6a49e47",
+    "coordinate_frame": "PDFium native PDF user space; not calibrated or normalized",
+    "page_bbox": [
+      0.0,
+      0.0,
+      2592.0,
+      1728.0
+    ],
+    "rotation": 0,
+    "match_count": 1,
+    "status": "EXACT_NATIVE_QUOTE",
+    "char_start": 2329,
+    "char_end_exclusive": 2383,
+    "regions_user_points": [
+      [
+        566.2634887695312,
+        1504.5633544921875,
+        789.7490234375,
+        1512.04541015625
+      ],
+      [
+        565.9483032226562,
+        1491.663330078125,
+        685.003173828125,
+        1499.1453857421875
+      ]
+    ]
+  },
+  "candidate_facts": 1,
+  "accepted_engineering_facts": 0,
+  "negative_controls": [
+    {
+      "case": "dual_unit_rounding",
+      "reason": "Several numeric dimensions in selected excerpt; narrow to one exact criterion.",
+      "tool_calls": 0
+    },
+    {
+      "case": "different_physical_criterion",
+      "reason": "Same exact physical criterion must be stated in both excerpts.",
+      "tool_calls": 0
+    },
+    "changed live project source",
+    "tampered candidate",
+    "changed governing and method references",
+    "no certification",
+    "same-path recovery"
+  ],
+  "artifact_hashes": {
+    "dossier.json": "e7776635de8329e2f7bd097bcd81d60d977b175c40eec1e9b6167e3402e52552",
+    "dossier.csv": "946875d3f9018d491cc944396970a6ac507f85b828c0b4abfd27dd366198e553",
+    "review.docx": "a6469b71a73540819ddd6994979b65f65a2ed8fe45dbf69c3cba0e47c9888583",
+    "review.xlsx": "325e4f2620d247ee2de7c9064e26ceb3140a057e26406a13b0fe66a21b658618"
+  },
+  "scope": "Two selected written clear-width statements; the drawing's actual door clear opening and ADA applicability are not established.",
+  "checkpoint": "EV340",
+  "baseline": "Mounted predecessor refused Iowa.pdf waiting for visual processing. Explicit checked written native quote now available; no visual-readiness waiver.",
+  "focused_regressions": {
+    "passed": 20,
+    "skipped": 0
+  },
+  "method_scope": "Access Board Guide to ADA Standards Chapters 1–5, exact physical page 101 (PDF modified 2017; guidance not regulation), test-only explicit U01/PRACTICE binding; 2010 ADA technical text physical page 118 separately selected; ethics and historical/project applicability held."
+}

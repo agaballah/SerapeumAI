@@ -30,7 +30,7 @@ class FactRepository:
         if not existing:
             return False
 
-        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen","project.observation.written_requirement_value") and status in ("VALIDATED","HUMAN_CERTIFIED"):
             # Exact source observation is not a settled payment entitlement.
             return False
         if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":

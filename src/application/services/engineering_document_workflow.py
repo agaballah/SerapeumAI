@@ -318,6 +318,8 @@ def review_revision_workflow(db,project_id,run_id,decision,note,*,global_db=None
                                      journeys=('U02',),missing_message='No proposed revision comparison to review')
 
 def requirement_intent(query):
+    from src.application.services.requirement_limit_review import intent as limit_intent
+    if limit_intent(query):return True
     q=query.casefold()
     return bool(re.search(r"\b(applicable requirement|applicable clause|governing requirement|requirement in the project)\b|الاشتراط المطبق|المتطلب المطبق|البند المطبق|اشتراطات الكود",q) and
                 re.search(r"\b(code|standard|reference|project)\b|كود|مرجع|المشروع",q))
