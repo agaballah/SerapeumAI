@@ -16,7 +16,7 @@ import stat
 import sys
 
 ROUTES={
-    "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
+    "cad_operation":{".dxf"}, "workbook_operation":{".xlsx"}, "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "pdf":{".pdf"},
     "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
@@ -104,7 +104,7 @@ def allowed_record(route,record,context):
     if not isinstance(typ,str) or not isinstance(data,dict):return False
     if "provenance" in record and not isinstance(record["provenance"],dict):return False
     if "run_id" in data and data["run_id"]!=context["run_id"]:return False
-    if route in ("pdf_operation","raster_operation"):
+    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
         return (typ=="document_review_result" and set(data)=={"source_sha256","operation","payload","pixels"}
                 and data["source_sha256"]==context["source_sha256"] and isinstance(data["operation"],dict)
                 and isinstance(data["payload"],dict) and (data["pixels"] is None or isinstance(data["pixels"],dict)))
@@ -167,7 +167,7 @@ def allowed_record(route,record,context):
 def read_source(route,path,context,include_appenders):
     # Static imports are intentional: the packaged worker shares only
     # existing code and cannot dynamically select document-named modules.
-    if route in ("pdf_operation","raster_operation"):
+    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
         from src.workers.document_review_operations import review_source
         return review_source(route,path,context)
     if route=="pdf":
@@ -260,7 +260,7 @@ def worker_main(work):
             cas=work/"derivatives";cas.mkdir()
             reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"])
     else:reader_context=context
-    if req["route"] in ("pdf_operation","raster_operation"):
+    if req["route"] in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
         reader_context={**context,"operation":req["operation"],"operation_workspace":work}
     try:
         result=read_source(req["route"],inp,reader_context,req["include_appenders"])

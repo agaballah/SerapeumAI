@@ -11,73 +11,83 @@ LAYER_COMMAND=re.compile(r'^\s*find\s+parallel\s+edges\s+in\s+"([^"\r\n]+\.dxf)"
 COMMAND=re.compile(r'^\s*find\s+parallel\s+edges\s+in\s+"([^"\r\n]+\.dxf)"\s+handle\s+([0-9a-f]+)(?:\s+edge\s+([1-9]\d{0,3}))?\s*\.?\s*$',re.I)
 
 
-def _edges(ent, raw):
-    """Produce native WCS XY straight segments only, verify persisted raw geometry."""
-    if ent.dxftype()=="LINE":
-        p,q=tuple(ent.dxf.start),tuple(ent.dxf.end)
+def native_cad_inventory(archive,op):
+    """Source-only native modelspace inventory, with selected layer geometry."""
+    import ezdxf
+    drawing=ezdxf.readfile(str(archive));model=drawing.modelspace()
+    code=int(drawing.header.get("$INSUNITS",0))
+    if len(model)>20000:raise ValueError("Drawing exceeds bounded modelspace review.")
+    layer=None
+    if op["kind"]=="cad_layer":
+        handle,layer=op["handle"],op["layer"]
+        if handle is not None:
+            anchor=next((e for e in model if str(e.dxf.handle).upper()==handle.upper()),None)
+            if anchor is None or anchor.dxftype() not in ("LINE","LWPOLYLINE"):
+                raise ValueError("Named straight modelspace source entity not found.")
+            layer=anchor.dxf.layer
+        elif not any(e.dxf.layer==layer for e in model):raise ValueError("Exact modelspace layer not found.")
+    entities=[];vertices=0
+    for ent in model:
+        if layer is not None and ent.dxf.layer!=layer:continue
+        result={"handle":str(ent.dxf.handle),"entity_type":ent.dxftype(),"layer":ent.dxf.layer}
+        if layer is not None:
+            if ent.dxftype()=="LINE":
+                result.update(start=list(ent.dxf.start),end=list(ent.dxf.end),thickness=ent.dxf.get("thickness",0))
+            elif ent.dxftype()=="LWPOLYLINE":
+                points=[list(map(float,p)) for p in ent.get_points("xyseb")]
+                vertices+=len(points)
+                if vertices>250000:raise ValueError("CAD layer native vertex review budget exceeded.")
+                result.update(points=points,closed=bool(ent.closed),elevation=ent.dxf.elevation,extrusion=list(ent.dxf.extrusion),
+                              constant_width=ent.dxf.const_width,thickness=ent.dxf.get("thickness",0))
+        entities.append(result)
+    return {"insunits":code,"layer":layer,"entities":entities}
+
+
+def _edges(ent,raw):
+    """Verify exact stored raw data against independently read native fields."""
+    if ent["entity_type"]=="LINE":
+        p,q=tuple(ent["start"]),tuple(ent["end"])
         stored=tuple(raw[f"{side}_{axis}"] for side in ("start","end") for axis in "xyz")
-        if stored!=p+q:
-            raise ValueError("Stored LINE geometry differs from archived source.")
-        if p[2]!=0 or q[2]!=0 or ent.dxf.get("thickness",0)!=0:
-            return []
+        if stored!=p+q:raise ValueError("Stored LINE geometry differs from archived source.")
+        if p[2]!=0 or q[2]!=0 or ent["thickness"]!=0:return []
         return [(1,p[:2],q[:2])]
-    if ent.dxftype()=="LWPOLYLINE":
-        points=[tuple(map(float,p)) for p in ent.get_points("xyseb")]
-        stored=raw["vertices"]
+    if ent["entity_type"]=="LWPOLYLINE":
+        points=[tuple(p) for p in ent["points"]];stored=raw["vertices"]
         if (raw["vertex_count"]!=len(points) or len(stored)!=len(points)
-            or raw["closed"]!=bool(ent.closed) or raw["elevation"]!=ent.dxf.elevation
-            or raw["extrusion"]!=list(ent.dxf.extrusion) or raw["constant_width"]!=ent.dxf.const_width
+            or raw["closed"]!=ent["closed"] or raw["elevation"]!=ent["elevation"]
+            or raw["extrusion"]!=ent["extrusion"] or raw["constant_width"]!=ent["constant_width"]
             or any(tuple(v[k] for k in ("x","y","start_width","end_width","bulge"))!=pt
-                   or v["z"]!=ent.dxf.elevation for v,pt in zip(stored,points))):
+                   or v["z"]!=ent["elevation"] for v,pt in zip(stored,points))):
             raise ValueError("Stored LWPOLYLINE geometry differs from archived source.")
-        if (len(points)>1000 or tuple(ent.dxf.extrusion)!=(0,0,1) or ent.dxf.elevation!=0
-            or ent.dxf.const_width!=0 or ent.dxf.get("thickness",0)!=0):
-            return []
+        if len(points)>1000 or ent["extrusion"]!=[0,0,1] or ent["elevation"]!=0 or ent["constant_width"]!=0 or ent["thickness"]!=0:return []
         result=[]
-        for i,(p,q) in enumerate(zip(points,points[1:]+points[:1] if ent.closed else points[1:]),1):
-            if p[2:]==(0,0,0):
-                result.append((i,p[:2],q[:2]))
+        for i,(p,q) in enumerate(zip(points,points[1:]+points[:1] if ent["closed"] else points[1:]),1):
+            if p[2:]==(0,0,0):result.append((i,p[:2],q[:2]))
         return result
     return []
 
 
 def review_cad_edges(db,project_id,name,handle=None,edge=1,*,layer_name=None):
     """Exact current archive + persisted geometry, no unit inference or semantic approval."""
-    import ezdxf
+    from src.application.services.engineering_boq_workflow import _cad_review
     if db.project_id!=project_id:
         raise ValueError("Drawing project mismatch.")
     row,archive=_source(db,project_id,name,"dxf")
-    drawing=ezdxf.readfile(str(archive))
-    code=int(drawing.header.get("$INSUNITS",0))
-    if code not in UNITS:
-        raise ValueError("Missing or unsupported explicit DXF insertion units.")
-    unit,factor=UNITS[code]
-    scale=float(factor*1000)
-    model=drawing.modelspace()
-    if len(model)>20000:
-        raise ValueError("Drawing exceeds bounded modelspace review.")
-    if handle is not None and layer_name is None:
-        anchor=next((e for e in model if str(e.dxf.handle).upper()==handle.upper()),None)
-        if anchor is None or anchor.dxftype() not in ("LINE","LWPOLYLINE"):
-            raise ValueError("Named straight modelspace source entity not found.")
-        layer=anchor.dxf.layer
-    elif handle is None and layer_name is not None:
-        layer=layer_name
-        if not any(e.dxf.layer==layer for e in model):
-            raise ValueError("Exact modelspace layer not found.")
-    else:
-        raise ValueError("Select a source handle or an exact layer.")
+    source=_cad_review(archive,{"kind":"cad_layer","handle":handle,"layer":layer_name})
+    code=source["insunits"]
+    if code not in UNITS:raise ValueError("Missing or unsupported explicit DXF insertion units.")
+    unit,factor=UNITS[code];scale=float(factor*1000);layer=source["layer"];model=source["entities"]
     candidates=[]; segments=[]; all_edges=0; excluded_entities=0
     for ent in model:
-        if ent.dxf.layer!=layer:
+        if ent["layer"]!=layer:
             continue
-        if ent.dxftype() not in ("LINE","LWPOLYLINE"):
+        if ent["entity_type"] not in ("LINE","LWPOLYLINE"):
             excluded_entities+=1
             continue
-        h=str(ent.dxf.handle)
+        h=ent["handle"]
         stored=db.execute("SELECT entity_type,layer,layout,raw_json FROM cad_entities WHERE file_version_id=? AND handle=?",
                           (row["file_version_id"],h)).fetchone()
-        if not stored or stored["entity_type"]!=ent.dxftype() or stored["layer"]!=layer or str(stored["layout"]).lower() not in ("model","modelspace"):
+        if not stored or stored["entity_type"]!=ent["entity_type"] or stored["layer"]!=layer or str(stored["layout"]).lower() not in ("model","modelspace"):
             raise ValueError("Current CAD source evidence is incomplete or inconsistent.")
         local_edges=_edges(ent,json.loads(stored["raw_json"]))
         if not local_edges:

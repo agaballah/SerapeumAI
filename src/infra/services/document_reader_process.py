@@ -211,7 +211,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
     """
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    is_operation=route in ("pdf_operation","raster_operation")
+    is_operation=route in ("pdf_operation","raster_operation","workbook_operation","cad_operation")
     if is_operation:
         if source_suffix not in ROUTES[route]:raise ValueError("Unsupported operation source format")
     elif not should_use_worker(route,source) or source_suffix is not None:raise ValueError("Reader route is not in the worker allowlist")
@@ -271,7 +271,7 @@ def _validate_review_operation(work,req,result):
     data=result.records[0]["data"];op=req["operation"]
     if data["operation"]!=op or result.metadata.get("operation_status")!="OK":raise ValueError("Review operation identity mismatch")
     pixels=data["pixels"];path=work/"pixels.rgb";payload=data["payload"]
-    if op["kind"] in ("pdf_render","raster_frame"):
+    if op["kind"] in ("pdf_render","raster_frame","pdf_quote_crop"):
         if not isinstance(pixels,dict) or set(pixels)!={"width","height","bytes","sha256"}:raise ValueError("Review pixel receipt invalid")
         w,h,size=pixels["width"],pixels["height"],pixels["bytes"]
         if (type(w) is not int or type(h) is not int or type(size) is not int or w<=0 or h<=0 or
@@ -287,13 +287,53 @@ def _validate_review_operation(work,req,result):
                     or frame["page_box"][:2]!=[0,0] or any(type(x) not in (int,float) or not 0<x<=100000 for x in frame["page_box"][2:])):
                     raise ValueError("PDF preview frame invalid")
             elif frame is not None:raise ValueError("Unexpected PDF preview frame")
-        if type(payload.get("count")) is not int or not op["page"]<=payload["count"]<=4096:
+        if op["kind"]=="pdf_quote_crop":
+            if w>1602 or h>1002 or payload:raise ValueError("Native quote crop exceeds requested bounds")
+        elif type(payload.get("count")) is not int or not op["page"]<=payload["count"]<=4096:
             raise ValueError("Review page count mismatch")
         if require_plain_file(path,MAX_PIXEL_BYTES)!=size:raise ValueError("Review pixel byte count mismatch")
         raw=path.read_bytes()
         if len(raw)!=size or hashlib.sha256(raw).hexdigest()!=pixels["sha256"]:raise ValueError("Review pixel digest mismatch")
         result.metadata["_pixels_rgb"]=raw
     elif pixels is not None or path.exists():raise ValueError("Unexpected review pixel payload")
+    if op["kind"]=="pdf_native_text_set":
+        n=payload.get("count");pages=payload.get("pages")
+        if type(n) is not int or not 1<=n<=4096 or not isinstance(pages,list) or any(not isinstance(r,dict) or set(r)!={"page_no","text"} or type(r["page_no"]) is not int or not 1<=r["page_no"]<=n or not isinstance(r["text"],str) for r in pages):
+            raise ValueError("Native text receipt invalid")
+        if [r["page_no"] for r in pages]!=(op["pages"] if op["mode"]=="bid" else list(range(1,n+1))):
+            raise ValueError("Native text page sequence mismatch")
+        if sum(len(r["text"]) for r in pages)>(2_000_000 if op["mode"]=="bid" else 300000):raise ValueError("Native text receipt over budget")
+    if op["kind"]=="workbook_cells":
+        cells=payload.get("cells");part=payload.get("part")
+        if not isinstance(cells,dict) or set(cells)!=set(op["addresses"]) or not isinstance(part,str) or not part.startswith("xl/worksheets/") or len(part)>256 or ".." in part:
+            raise ValueError("Workbook selected cell identity mismatch")
+        for address,cell in cells.items():
+            if not isinstance(cell,dict) or set(cell)!={"cell","value","native_decimal","formula","authored_value"} or cell["cell"]!=address:
+                raise ValueError("Workbook cell receipt invalid")
+    if op["kind"]=="workbook_rows":
+        rows=payload.get("rows");headers=payload.get("headers")
+        if payload.get("sheet")!=op["sheet"] or not isinstance(headers,list) or len(headers)>100 or not isinstance(rows,list) or len(rows)>9999:
+            raise ValueError("Workbook row receipt invalid")
+        last=1
+        for r in rows:
+            if not isinstance(r,list) or len(r)!=2 or type(r[0]) is not int or not last<r[0]<=10000 or not isinstance(r[1],list) or len(r[1])!=len(headers):
+                raise ValueError("Workbook native row identity mismatch")
+            last=r[0]
+    if op["kind"]=="workbook_sheets" and (not isinstance(payload.get("sheets"),list) or any(not isinstance(s,str) for s in payload["sheets"])):
+        raise ValueError("Workbook sheet receipt invalid")
+    if op["kind"] in ("cad_inventory","cad_layer"):
+        items=payload.get("entities")
+        if not isinstance(items,list) or len(items)>20000 or type(payload.get("insunits")) is not int:
+            raise ValueError("CAD native inventory receipt invalid")
+        seen=set()
+        for item in items:
+            if not isinstance(item,dict) or not all(isinstance(item.get(k),str) for k in ("handle","entity_type","layer")) or item["handle"].upper() in seen:
+                raise ValueError("CAD native entity identity mismatch")
+            seen.add(item["handle"].upper())
+            if op["kind"]=="cad_layer" and item["layer"]!=payload.get("layer"):raise ValueError("CAD source layer mismatch")
+        if op["kind"]=="cad_layer" and (op["layer"] is not None and payload.get("layer")!=op["layer"] or op["handle"] is not None and op["handle"].upper() not in seen):
+            raise ValueError("CAD requested layer/handle missing")
+    if op["kind"]=="workbook_preflight" and (type(payload.get("linked_content")) is not int or payload["linked_content"]<0):raise ValueError("Workbook preflight receipt invalid")
     if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
         if payload.get("source_sha")!=req["context"]["source_sha256"] or payload.get("page_no")!=op["page"]:
             raise ValueError("Review source/page identity mismatch")
@@ -315,10 +355,10 @@ _REVIEW_CACHE_COUNT=32
 
 def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60):
     """Only fixed operation arguments travel to the child; no DB or live path."""
-    route="pdf_operation" if suffix==".pdf" else "raster_operation"
+    route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text") else None
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer") else None
     if key is not None:
         with _REVIEW_CACHE_LOCK:
             cached=_REVIEW_CACHE.get(key)

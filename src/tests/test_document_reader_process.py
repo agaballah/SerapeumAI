@@ -236,3 +236,48 @@ def test_review_cache_rechecks_live_hash_and_copies_receipts(tmp_path,monkeypatc
     cached,_,_=proc.execute_document_review(p,sha,op);assert cached["status"]=="CHECKED"
     p.write_bytes(b"changed")
     with pytest.raises(ValueError,match="identity differs"):proc.execute_document_review(p,sha,op)
+
+@pytest.mark.parametrize("kind",["pdf_native_text_set","workbook_cells","cad_rectangle"])
+def test_engineering_review_rejects_forged_source_result(tmp_path,monkeypatch,kind):
+    from src.infra.services import document_reader_process as proc
+    if kind=="pdf_native_text_set":
+        from src.tests.test_pdf_written_anchor import sample
+        p,_=sample(tmp_path)
+        op={"kind":kind,"page":1,"backend":"pdfium","pages":None,"mode":"revision"};suffix=".pdf"
+    elif kind=="workbook_cells":
+        from openpyxl import Workbook
+        p=tmp_path/"cells.xlsx";wb=Workbook();wb.active["A1"]=12;wb.save(p)
+        op={"kind":kind,"sheet":"Sheet","addresses":["A1"]};suffix=".xlsx"
+    else:
+        import ezdxf
+        p=tmp_path/"shape.dxf";d=ezdxf.new();d.header["$INSUNITS"]=6;d.layers.new("ITEM")
+        line=d.modelspace().add_lwpolyline([(0,0),(2,0),(2,3),(0,3)],close=True,dxfattribs={"layer":"ITEM"});d.saveas(p)
+        op={"kind":kind,"item":"ITEM","handle":line.dxf.handle};suffix=".dxf"
+    launch=proc._launch_source
+    def tamper(work,timeout):
+        launch(work,timeout)
+        path=work/"records.ndjson";obj=json.loads(path.read_bytes());payload=obj["data"]["payload"]
+        if kind=="pdf_native_text_set":payload["pages"][0]["page_no"]=2
+        elif kind=="workbook_cells":payload["cells"]["B1"]=payload["cells"].pop("A1")
+        else:payload["area"]="7"
+        raw=encode(obj)+b"\n";path.write_bytes(raw)
+        mp=work/"manifest.json";m=json.loads(mp.read_bytes());m.update(record_bytes=len(raw),record_sha256=hashlib.sha256(raw).hexdigest());mp.write_bytes(encode(m))
+    monkeypatch.setattr(proc,"_launch_source",tamper)
+    before=p.read_bytes()
+    with pytest.raises(ValueError):
+        if kind=="cad_rectangle":
+            from src.application.services.engineering_boq_workflow import _rectangle
+            _rectangle(p,op["item"],op["handle"])
+        else:proc.execute_document_review(p,ctx(p)["source_sha256"],op,suffix=suffix)
+    assert p.read_bytes()==before
+
+def test_boq_native_review_does_not_reject_unrelated_date_column(tmp_path):
+    from datetime import datetime
+    from openpyxl import Workbook
+    from src.application.services.engineering_boq_workflow import _boq
+    from decimal import Decimal
+    p=tmp_path/"boq.xlsx";wb=Workbook();ws=wb.active
+    ws.append(["Item","Description","Unit","Quantity","Issue date"])
+    ws.append(["A","Native item","m2",12,datetime(2026,12,1)])
+    wb.save(p)
+    assert _boq(p,"Sheet","A")[:3]==("Native item","m2",Decimal(12))

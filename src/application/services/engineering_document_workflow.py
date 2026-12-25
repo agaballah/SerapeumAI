@@ -56,20 +56,11 @@ def _versions(db,project_id,query):
         raise ValueError("Latest registered revision is not current or extraction is pending.")
     return prior,current
 
-def _pdf_native_pages(archive, backend):
-    if backend == "pdfium":
-        from src.infra.adapters.pdfium_page_reader import iter_native_text_pages
-        yield from iter_native_text_pages(archive)
-    elif backend == "pymupdf":
-        import fitz
-        from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
-        check_source_size(archive)
-        with fitz.open(str(archive)) as doc:
-            check_page_count(len(doc))
-            for page in doc:
-                yield page.get_text("text")
-    else:
-        raise ValueError("Unqualified PDF revision backend")
+def _pdf_native_pages(archive,backend,source_sha):
+    from src.infra.services.document_reader_process import execute_document_review
+    payload,_,_=execute_document_review(archive,source_sha,{"kind":"pdf_native_text_set","page":1,
+        "backend":backend,"pages":None,"mode":"revision"})
+    for entry in payload["pages"]:yield entry["text"]
 
 
 def _read(db,row,*,pdf_backend="pymupdf"):
@@ -85,7 +76,7 @@ def _read(db,row,*,pdf_backend="pymupdf"):
             result.append({"location":f"Line {line}","text":text})
     elif ext=="pdf":
         from contextlib import closing
-        with closing(_pdf_native_pages(archive,pdf_backend)) as pages:
+        with closing(_pdf_native_pages(archive,pdf_backend,row["sha256"])) as pages:
             for page_no,text in enumerate(pages,1):
                 if not text.strip():
                     raise ValueError("Text-free PDF page; visual comparison not qualified.")

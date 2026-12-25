@@ -120,8 +120,6 @@ def _boq_alias(q):
 def _boq_selection(db,project_id,q):
     """Resolve only an exact single-item mapping; no model inference."""
     from src.application.services.engineering_boq_workflow import _source,_boq,_spec,_rectangle
-    from openpyxl import load_workbook
-    import ezdxf
     if not db or not project_id:raise ValueError("Open the project containing the BOQ, drawing and specification.")
     # Select explicit named files independently; never substitute a different
     # file for a named but absent one or drop an additional source.
@@ -146,41 +144,37 @@ def _boq_selection(db,project_id,q):
     m=re.search(r'(?<!\w)(?:item|البند|بند)\s+["\']?([A-Za-z0-9][A-Za-z0-9._-]*)["\']?',q,re.I)
     item=m[1] if m else None
     wb,archive=picked["xlsx"]
-    with archive.open("rb") as f:
-        book=load_workbook(f,read_only=True,data_only=False,keep_links=False)
-        try:
-            sm=re.search(r'\bsheet\s+"([^"\r\n]+)"',q,re.I)
-            if re.search(r"\bsheet\b",q,re.I) and not sm:raise ValueError("Specify the exact worksheet name in quotes.")
-            sheets=[sm[1]] if sm else book.sheetnames
-            if len(sheets)!=1 or sheets[0] not in book.sheetnames:raise ValueError("Which worksheet? "+", ".join(book.sheetnames[:8]))
-            sheet=sheets[0]
-            if item is None:
-                ws=book[sheet]
-                if ws.max_row is None or ws.max_row>10000 or ws.max_column is None or ws.max_column>100:
-                    raise ValueError("BOQ exceeds bounded review scope.")
-                rows=ws.iter_rows(values_only=True)
-                headers=[str(x or "").strip().casefold() for x in next(rows,())]
-                if headers.count("item")!=1:raise ValueError("Specify an exact BOQ item identifier.")
-                cells=[str(row[headers.index("item")]) if row[headers.index("item")] is not None else None for row in rows if any(v is not None for v in row)]
-                if len(cells)!=1 or any(v is None for v in cells) or re.search(r"\b(?:all items|every item|entire)\b|كل البنود",q,re.I):
-                    if re.search(r"\bhandle\b",q,re.I):raise ValueError("A handle selects one exact item, not a worksheet.")
-                    names={ext:pair[0]["name"] for ext,pair in picked.items()}
-                    if any(c in sheet for c in '"\r\n'):raise ValueError("Unsupported worksheet name.")
-                    canonical=f'Review BOQ in "{names["xlsx"]}" sheet "{sheet}" against "{names["dxf"]}" and specification "{names["txt"]}".'
-                    return canonical,{"file_version_ids":[pair[0]["file_version_id"] for pair in picked.values()],"sheet":sheet,"files":names}
-                item=cells[0]
-        finally:book.close()
+    from src.application.services.engineering_boq_workflow import _workbook_review
+    names_receipt=_workbook_review(archive,"workbook_sheets")["sheets"]
+    sm=re.search(r'\bsheet\s+"([^"\r\n]+)"',q,re.I)
+    if re.search(r"\bsheet\b",q,re.I) and not sm:raise ValueError("Specify the exact worksheet name in quotes.")
+    sheets=[sm[1]] if sm else names_receipt
+    if len(sheets)!=1 or sheets[0] not in names_receipt:raise ValueError("Which worksheet? "+", ".join(names_receipt[:8]))
+    sheet=sheets[0]
+    if item is None:
+        native=_workbook_review(archive,"workbook_rows",sheet)
+        headers=[str(x or "").strip().casefold() for x in native["headers"]]
+        if headers.count("item")!=1:raise ValueError("Specify an exact BOQ item identifier.")
+        cells=[str(row[headers.index("item")]) if row[headers.index("item")] is not None else None for _,row in native["rows"]]
+        if len(cells)!=1 or any(v is None for v in cells) or re.search(r"\b(?:all items|every item|entire)\b|كل البنود",q,re.I):
+            if re.search(r"\bhandle\b",q,re.I):raise ValueError("A handle selects one exact item, not a worksheet.")
+            names={ext:pair[0]["name"] for ext,pair in picked.items()}
+            if any(c in sheet for c in '"\r\n'):raise ValueError("Unsupported worksheet name.")
+            canonical=f'Review BOQ in "{names["xlsx"]}" sheet "{sheet}" against "{names["dxf"]}" and specification "{names["txt"]}".'
+            return canonical,{"file_version_ids":[pair[0]["file_version_id"] for pair in picked.values()],"sheet":sheet,"files":names}
+        item=cells[0]
     description,*_=_boq(archive,sheet,item)
     _spec(picked["txt"][1],item,description)
-    drawing=ezdxf.readfile(str(picked["dxf"][1]))
+    from src.application.services.engineering_boq_workflow import _cad_review
+    drawing=_cad_review(picked["dxf"][1],{"kind":"cad_inventory"})["entities"]
     # Only an explicit item-coded single outline is an unambiguous candidate.
     # Multiple outlines must be separately selected, never summed implicitly.
-    outlines=[e for e in drawing.modelspace() if e.dxftype()=="LWPOLYLINE" and e.dxf.layer==item]
+    outlines=[e for e in drawing if e["entity_type"]=="LWPOLYLINE" and e["layer"]==item]
     hm=re.search(r"\bhandle\s+([0-9A-Fa-f]+)\b",q,re.I)
     if re.search(r"\bhandle\b",q,re.I) and not hm:raise ValueError("Specify the exact entity handle.")
-    if hm:outlines=[e for e in outlines if e.dxf.handle.upper()==hm[1].upper()]
-    if len(outlines)!=1:raise ValueError("Identify one exact outline for item "+item+"; matching handles: "+", ".join(e.dxf.handle for e in outlines[:8]))
-    handle=outlines[0].dxf.handle
+    if hm:outlines=[e for e in outlines if e["handle"].upper()==hm[1].upper()]
+    if len(outlines)!=1:raise ValueError("Identify one exact outline for item "+item+"; matching handles: "+", ".join(e["handle"] for e in outlines[:8]))
+    handle=outlines[0]["handle"]
     _rectangle(picked["dxf"][1],item,handle)
     names={ext:pair[0]["name"] for ext,pair in picked.items()}
     if any(c in item+sheet for c in '"\r\n'):raise ValueError("Item or worksheet contains unsupported selector characters.")

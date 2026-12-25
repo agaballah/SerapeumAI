@@ -46,8 +46,7 @@ def _source(db,project_id,name,ext,*,allow_partial_pdf_review=False,allow_partia
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>100*1024*1024:raise ValueError("Source exceeds bounded comparison size.")
     if ext=="xlsx" and not allow_partial_workbook_review:
-        from src.engine.extractors.document_preflight import validate_office_package
-        if validate_office_package(archive)["linked_content"]:
+        if _workbook_review(archive,"workbook_preflight")["linked_content"]:
             raise ValueError("Workbook depends on external content; review held.")
     return row,archive
 
@@ -61,29 +60,66 @@ def _positive(value):
     if not n.is_finite() or n<=0:raise ValueError("Missing or invalid positive quantity")
     return n
 
-def _boq(archive,sheet,item):
+def read_workbook_source(archive,kind,sheet=None):
+    """Existing native worksheet read, bounded and safe for source worker."""
+    from src.engine.extractors.document_preflight import validate_office_package
+    external=validate_office_package(archive)
+    if kind=="workbook_preflight":return external
+    if external["linked_content"]:raise ValueError("Workbook depends on external content; review held.")
     from openpyxl import load_workbook
+    import math
+    def literal(value):
+        if value is None or type(value) in (str,int,bool):return value
+        if type(value) is float and math.isfinite(value):return value
+        raise ValueError("Unsupported source workbook cell type in bounded BOQ review.")
     with archive.open("rb") as source:
         book=load_workbook(source,read_only=True,data_only=False,keep_links=False)
         try:
-            if sheet not in book.sheetnames:raise ValueError("Named BOQ worksheet missing")
+            if kind=="workbook_sheets":return {"sheets":book.sheetnames}
+            if kind!="workbook_rows" or sheet not in book.sheetnames:raise ValueError("Named BOQ worksheet missing")
             ws=book[sheet]
             if ws.max_row is None or ws.max_row>10000 or ws.max_column is None or ws.max_column>100:raise ValueError("BOQ exceeds bounded review scope.")
             rows=ws.iter_rows(values_only=True)
-            headers=next(rows,())
-            names=("item","description","unit","quantity")
-            norm=[str(x or "").strip().casefold() for x in headers]
-            if any(norm.count(n)!=1 for n in names):raise ValueError("BOQ header requires one Item, Description, Unit, Quantity column.")
-            cols=[norm.index(n) for n in names]
-            matches=[(num,[row[c] for c in cols]) for num,row in enumerate(rows,2) if str(row[cols[0]])==item]
-            if len(matches)!=1:raise ValueError("BOQ item missing or duplicated.")
-            num,values=matches[0]
-            if not isinstance(values[1],str) or not values[1].strip():raise ValueError("Missing BOQ description")
-            unit=str(values[2]).strip().casefold().replace("²","2")
-            if unit not in ("m2","mm2","cm2","ft2"):raise ValueError("BOQ item has unsupported or incompatible area unit.")
-            from openpyxl.utils import get_column_letter
-            return values[1],unit,_positive(values[3]),[f"{sheet}!{get_column_letter(c+1)}{num}" for c in cols]
+            raw_headers=next(rows,())
+            # Only the four BOQ columns are engineering inputs; unrelated
+            # dated/typed columns merely make a source row nonempty.
+            headers=[v if type(v) in (str,int,float,bool,type(None)) else str(v) for v in raw_headers]
+            relevant={i for i,v in enumerate(headers) if str(v or "").strip().casefold() in ("item","description","unit","quantity")}
+            native=[];used=len(json.dumps(headers,ensure_ascii=False))
+            for num,row in enumerate(rows,2):
+                if not any(v is not None for v in row):continue
+                record=[num,[literal(v) if i in relevant else None for i,v in enumerate(row)]]
+                used+=len(json.dumps(record,ensure_ascii=False).encode("utf-8"))
+                if used>16*1024*1024:raise ValueError("BOQ native row review exceeds output limit.")
+                native.append(record)
+            return {"sheet":sheet,"headers":headers,"rows":native}
         finally:book.close()
+
+
+def _workbook_review(archive,kind,sheet=None):
+    from src.infra.services.document_reader_process import execute_document_review
+    op={"kind":kind}
+    if sheet is not None:op["sheet"]=sheet
+    payload,_,_=execute_document_review(archive,_archived_source_sha(archive),op,suffix=".xlsx")
+    return payload
+
+
+def _boq(archive,sheet,item):
+    native=_workbook_review(archive,"workbook_rows",sheet)
+    headers=native["headers"]
+    names=("item","description","unit","quantity")
+    norm=[str(x or "").strip().casefold() for x in headers]
+    if any(norm.count(n)!=1 for n in names):raise ValueError("BOQ header requires one Item, Description, Unit, Quantity column.")
+    cols=[norm.index(n) for n in names]
+    matches=[(num,[row[c] for c in cols]) for num,row in native["rows"] if str(row[cols[0]])==item]
+    if len(matches)!=1:raise ValueError("BOQ item missing or duplicated.")
+    num,values=matches[0]
+    if not isinstance(values[1],str) or not values[1].strip():raise ValueError("Missing BOQ description")
+    unit=str(values[2]).strip().casefold().replace("²","2")
+    if unit not in ("m2","mm2","cm2","ft2"):raise ValueError("BOQ item has unsupported or incompatible area unit.")
+    from openpyxl.utils import get_column_letter
+    return values[1],unit,_positive(values[3]),[f"{sheet}!{get_column_letter(c+1)}{num}" for c in cols]
+
 
 def _spec(archive,item,description):
     prefix="ITEM "+item+": "
@@ -92,7 +128,7 @@ def _spec(archive,item,description):
         raise ValueError("Specification item missing, duplicated or description differs; equivalence not established.")
     return lines[0]
 
-def _rectangle(archive,item,handle):
+def read_native_rectangle(archive,item,handle):
     import ezdxf
     drawing=ezdxf.readfile(str(archive))
     code=int(drawing.header.get("$INSUNITS",0))
@@ -111,6 +147,34 @@ def _rectangle(archive,item,handle):
         and all((a[0]==b[0])!=(a[1]==b[1]) for a,b in zip(pts,pts[1:]+pts[:1])))
     width,height=(xs[1]-xs[0],ys[1]-ys[0]) if rectangle else (None,None)
     return UNITS[code],width,height,geometry["area_raw"],geometry["source_vertices"]
+
+
+def _archived_source_sha(archive):
+    name=Path(archive).name
+    return name if re.fullmatch(r"[0-9a-f]{64}",name) else sha256_file(archive)
+
+
+def _cad_review(archive,operation):
+    from src.infra.services.document_reader_process import execute_document_review
+    payload,_,_=execute_document_review(archive,_archived_source_sha(archive),operation,suffix=".dxf")
+    return payload
+
+
+def _rectangle(archive,item,handle):
+    source=_cad_review(archive,{"kind":"cad_rectangle","item":item,"handle":handle})
+    unit=source["unit"];factor=Decimal(source["factor"])
+    if (unit,factor) not in UNITS.values():raise ValueError("CAD source unit receipt invalid")
+    points=source["vertices"];native=[tuple(Decimal(v) for v in p) for p in points]
+    if not 3<=len(native)<=10000 or any(len(p)!=2 or any(not v.is_finite() for v in p) for p in native):
+        raise ValueError("Invalid exact native vertices")
+    check=abs(sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(native,native[1:]+native[:1])))/2
+    area=Decimal(source["area"])
+    if check!=area or not area.is_finite() or area<=0:raise ValueError("Native polygon area receipt differs from independent arithmetic")
+    w=Decimal(source["width"]) if source["width"] is not None else None
+    h=Decimal(source["height"]) if source["height"] is not None else None
+    if (w is None)!=(h is None) or w is not None and (w<=0 or h<=0 or w*h!=area):
+        raise ValueError("Invalid native rectangle dimensions")
+    return (unit,factor),w,h,area,points
 
 
 def _current_check(db,project_id,ctx,inputs):
@@ -279,25 +343,16 @@ def _batch_plan(db,project_id,query):
     boq,sheet,dxf,spec=match.groups()
     br,ba=_source(db,project_id,boq,"xlsx");dr,da=_source(db,project_id,dxf,"dxf");sr,sa=_source(db,project_id,spec,"txt")
     inputs=[_identity(br,"issued BOQ",sheet,"Exact native worksheet"),_identity(sr,"specification","Versioned original","Exact item descriptions"),_identity(dr,"drawing","Modelspace","Exact native item layers")]
-    from openpyxl import load_workbook
-    import ezdxf
     from collections import Counter
-    with ba.open("rb") as f:
-        wb=load_workbook(f,read_only=True,data_only=False,keep_links=False)
-        try:
-            if sheet not in wb.sheetnames:raise ValueError("Named worksheet missing.")
-            ws=wb[sheet]
-            if ws.max_row is None or ws.max_row>10000 or ws.max_column is None or ws.max_column>100:raise ValueError("BOQ exceeds bounded review size.")
-            rows=ws.iter_rows(values_only=True)
-            headers=[str(x or "").strip().casefold() for x in next(rows,())]
-            names=("item","description","unit","quantity")
-            if any(headers.count(n)!=1 for n in names):raise ValueError("BOQ header requires unique Item, Description, Unit, Quantity columns.")
-            cols=[headers.index(n) for n in names]
-            native=[(num,[r[c] for c in cols]) for num,r in enumerate(rows,2) if any(v is not None for v in r)]
-        finally:wb.close()
+    source=_workbook_review(ba,"workbook_rows",sheet)
+    headers=[str(x or "").strip().casefold() for x in source["headers"]]
+    names=("item","description","unit","quantity")
+    if any(headers.count(n)!=1 for n in names):raise ValueError("BOQ header requires unique Item, Description, Unit, Quantity columns.")
+    cols=[headers.index(n) for n in names]
+    native=[(num,[r[c] for c in cols]) for num,r in source["rows"]]
     if not native or len(native)>MAX_BATCH_ROWS:raise ValueError(f"Review supports 1–{MAX_BATCH_ROWS} nonempty rows per worksheet; select a bounded worksheet or one item.")
     ids=Counter(str(v[0]) for _,v in native if v[0] is not None)
-    model=ezdxf.readfile(str(da)).modelspace()
+    model=_cad_review(da,{"kind":"cad_inventory"})["entities"]
     plans=[]
     for num,values in native:
         item=str(values[0]) if values[0] is not None else ""
@@ -308,9 +363,9 @@ def _batch_plan(db,project_id,query):
             description,unit,issued,locations=_boq(ba,sheet,item)
             line,contents=_spec(sa,item,description)
             rec["evidence"].append(_identity(sr,"specification",f"Line {line}",contents))
-            outlines=[e for e in model if e.dxftype()=="LWPOLYLINE" and e.dxf.layer==item]
-            if len(outlines)!=1:raise ValueError("No unique native item-coded outline; matching handles: "+", ".join(e.dxf.handle for e in outlines[:8]))
-            handle=outlines[0].dxf.handle
+            outlines=[e for e in model if e["entity_type"]=="LWPOLYLINE" and e["layer"]==item]
+            if len(outlines)!=1:raise ValueError("No unique native item-coded outline; matching handles: "+", ".join(e["handle"] for e in outlines[:8]))
+            handle=outlines[0]["handle"]
             (drawing_unit,factor),width,height,area,points=_rectangle(da,item,handle)
             rec["evidence"].append(_identity(dr,"drawing",f"Modelspace handle {handle}, layer {item}",json.dumps({"vertices":points,"unit":drawing_unit})))
             rec.update(status="READY",description=description,handle=handle)

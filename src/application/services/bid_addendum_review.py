@@ -78,7 +78,7 @@ def _drawing_schedule_rows(text,row,page,ids,raw_norm):
     return rows
 
 def snapshot_bid_review(db,project_id,query):
-    from src.infra.adapters.pdfium_page_reader import PdfiumDocument
+    from src.infra.services.document_reader_process import execute_document_review
     from src.application.services.pdfium_raw_text_review import read_page,locate_native_quote
     ids=_items(query)
     all_rows=[dict(r) for r in db.execute("""SELECT fv.*,er.status FROM file_versions fv
@@ -108,55 +108,54 @@ def snapshot_bid_review(db,project_id,query):
         if not Path(live).is_file() or sha256_file(live)!=row["sha256"]:
             raise ValueError("Current source changed; finish intake before bid review.")
         dbpages=db.execute("SELECT page_no,text_content,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(row["file_version_id"],)).fetchall()
-        doc=PdfiumDocument(archive)
-        try:
-            for pg,text,raw in dbpages:
-                meta=json.loads(raw or "{}")
-                # Mixed pages may contain an independently stored native layer
-                # and OCR alternatives. Never parse the merged page text as
-                # native; verify the original native character stream alone.
-                if not any(x in text.upper() for x in ("PROPOSAL ATTACHMENT","REPLACE BID ITEM","PAID AS","PAID FOR AS","INCIDENTAL TO THIS ITEM","ESTIMATED PROJECT QUANTITIES")):continue
-                native=doc[pg-1]
-                try:exact=native.get_native_text()
-                finally:native.close()
-                receipt=read_page(db,row["file_version_id"],pg)
-                if receipt["status"]!="NATIVE_TEXT_CAPTURED":continue
-                raw_text="".join(c.get("text") or "" for c in receipt["characters"])
-                if receipt["manifest"].get("unresolved_native_characters"):continue
-                receipts[(row["file_version_id"],pg)]=receipt
-                full_character_match=_norm(raw_text)==_norm(exact)
-                raw_norm=_norm(raw_text)
-                def exact_quote(quote):return bool(_norm(quote) and _norm(quote) in raw_norm)
-                if meta.get("evidence_quality")=="NATIVE" and _norm(exact)!=_norm(text):continue
-                text=exact;upper=text.upper();role=None
-                if "PROPOSAL ATTACHMENT" in upper and "BID ITEMS" in upper and "DESCRIPTION" in upper and "QUANTITY" in upper and "PRICE" in upper:
-                    role="REVISED_PROPOSAL" if re.search(r"REVISED PER ADDENDUM",upper) else "ORIGINAL_PROPOSAL"
-                elif "REPLACE BID ITEM" in upper and "ITEM CODE" in upper and "UNIT" in upper and "QTY" in upper:
-                    role="ADDENDUM_INSTRUCTION"
-                is_note=("PAID AS" in upper or "PAID FOR AS" in upper or "INCIDENTAL TO THIS ITEM" in upper)
-                drawing_schedule="ESTIMATED PROJECT QUANTITIES" in upper and "ITEM NO." in upper and "ITEM CODE" in upper and "UNIT QUANTITY" in upper
-                if not role and not is_note and not drawing_schedule:continue
-                pages.append({"source_sha256":row["sha256"],"page_no":pg,
-                              "native_manifest_sha256":receipt["manifest"]["chunk_set_sha256"],
-                              "source_lane":"ARCHIVED_NATIVE_CHARACTERS_ONLY","full_character_sequence_matches":full_character_match,"page_extraction_quality":meta.get("evidence_quality")})
-                if role:
-                    parsed=[x for x in _parse(text,role,row,pg,ids) if exact_quote(x["source"]["quote"])]
-                    found.extend(parsed)
-                    if parsed:source_roles.setdefault(role,set()).add(row["file_version_id"])
-                    for match in re.finditer(r"ACTIVITY\s+ID\s*([\d-]+)",upper):
-                        activity.setdefault(role,set()).add(match[1])
-                    if role=="ADDENDUM_INSTRUCTION":
-                        lines=text.splitlines()
-                        for i,line in enumerate(lines):
-                            if re.search(r"replace with|delete in its entirety|replace bid item",line,re.I) and exact_quote("\n".join(lines[i:i+2])):
-                                issues.append(_evidence(row,pg,i+1,"\n".join(lines[i:i+2]),"supersession wording"))
-                            mm=re.match(r"\s*Bid Item (\d+)\b",line,re.I)
-                            if mm and str(int(mm[1])) in ids and "replaces" in line.casefold() and exact_quote("\n".join(lines[i:i+2])):
-                                predecessors.setdefault(str(int(mm[1])),[]).append(_evidence(row,pg,i+1,"\n".join(lines[i:i+2]),"Issuer description of predecessor; compare actual original row"))
-                if drawing_schedule:
-                    drawing_rows.extend(_drawing_schedule_rows(text,row,pg,ids,raw_norm))
-                if is_note:payment.append((row,pg,text,raw_norm))
-        finally:doc.close()
+        selected_pages=sorted(pg for pg,text,_ in dbpages if any(x in text.upper() for x in ("PROPOSAL ATTACHMENT","REPLACE BID ITEM","PAID AS","PAID FOR AS","INCIDENTAL TO THIS ITEM","ESTIMATED PROJECT QUANTITIES")))
+        if not selected_pages:continue
+        native,_,_=execute_document_review(archive,row["sha256"],{"kind":"pdf_native_text_set","page":selected_pages[0],"backend":"pdfium","pages":selected_pages,"mode":"bid"})
+        exact_pages={r["page_no"]:r["text"] for r in native["pages"]}
+        for pg,text,raw in dbpages:
+            meta=json.loads(raw or "{}")
+            # Mixed pages may contain an independently stored native layer
+            # and OCR alternatives. Never parse the merged page text as
+            # native; verify the original native character stream alone.
+            if pg not in exact_pages:continue
+            exact=exact_pages[pg]
+            receipt=read_page(db,row["file_version_id"],pg)
+            if receipt["status"]!="NATIVE_TEXT_CAPTURED":continue
+            raw_text="".join(c.get("text") or "" for c in receipt["characters"])
+            if receipt["manifest"].get("unresolved_native_characters"):continue
+            receipts[(row["file_version_id"],pg)]=receipt
+            full_character_match=_norm(raw_text)==_norm(exact)
+            raw_norm=_norm(raw_text)
+            def exact_quote(quote):return bool(_norm(quote) and _norm(quote) in raw_norm)
+            if meta.get("evidence_quality")=="NATIVE" and _norm(exact)!=_norm(text):continue
+            text=exact;upper=text.upper();role=None
+            if "PROPOSAL ATTACHMENT" in upper and "BID ITEMS" in upper and "DESCRIPTION" in upper and "QUANTITY" in upper and "PRICE" in upper:
+                role="REVISED_PROPOSAL" if re.search(r"REVISED PER ADDENDUM",upper) else "ORIGINAL_PROPOSAL"
+            elif "REPLACE BID ITEM" in upper and "ITEM CODE" in upper and "UNIT" in upper and "QTY" in upper:
+                role="ADDENDUM_INSTRUCTION"
+            is_note=("PAID AS" in upper or "PAID FOR AS" in upper or "INCIDENTAL TO THIS ITEM" in upper)
+            drawing_schedule="ESTIMATED PROJECT QUANTITIES" in upper and "ITEM NO." in upper and "ITEM CODE" in upper and "UNIT QUANTITY" in upper
+            if not role and not is_note and not drawing_schedule:continue
+            pages.append({"source_sha256":row["sha256"],"page_no":pg,
+                          "native_manifest_sha256":receipt["manifest"]["chunk_set_sha256"],
+                          "source_lane":"ARCHIVED_NATIVE_CHARACTERS_ONLY","full_character_sequence_matches":full_character_match,"page_extraction_quality":meta.get("evidence_quality")})
+            if role:
+                parsed=[x for x in _parse(text,role,row,pg,ids) if exact_quote(x["source"]["quote"])]
+                found.extend(parsed)
+                if parsed:source_roles.setdefault(role,set()).add(row["file_version_id"])
+                for match in re.finditer(r"ACTIVITY\s+ID\s*([\d-]+)",upper):
+                    activity.setdefault(role,set()).add(match[1])
+                if role=="ADDENDUM_INSTRUCTION":
+                    lines=text.splitlines()
+                    for i,line in enumerate(lines):
+                        if re.search(r"replace with|delete in its entirety|replace bid item",line,re.I) and exact_quote("\n".join(lines[i:i+2])):
+                            issues.append(_evidence(row,pg,i+1,"\n".join(lines[i:i+2]),"supersession wording"))
+                        mm=re.match(r"\s*Bid Item (\d+)\b",line,re.I)
+                        if mm and str(int(mm[1])) in ids and "replaces" in line.casefold() and exact_quote("\n".join(lines[i:i+2])):
+                            predecessors.setdefault(str(int(mm[1])),[]).append(_evidence(row,pg,i+1,"\n".join(lines[i:i+2]),"Issuer description of predecessor; compare actual original row"))
+            if drawing_schedule:
+                drawing_rows.extend(_drawing_schedule_rows(text,row,pg,ids,raw_norm))
+            if is_note:payment.append((row,pg,text,raw_norm))
     if any(len(source_roles.get(role,()))!=1 for role in ("ORIGINAL_PROPOSAL","REVISED_PROPOSAL","ADDENDUM_INSTRUCTION")):
         raise ValueError("Need one independently identified original proposal, revised proposal and explicit replacement instruction; current source is incomplete or ambiguous.")
     prior=next(iter(source_roles["ORIGINAL_PROPOSAL"]));current=next(iter(source_roles["REVISED_PROPOSAL"]))

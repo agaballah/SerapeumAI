@@ -295,16 +295,13 @@ def _answer_entity_count_on_layer(
     from src.application.services.engineering_boq_workflow import _source
     from src.infra.persistence.original_archive import sha256_file
     try:
-        import ezdxf
+        from src.application.services.engineering_boq_workflow import _cad_review
         source, archive=_source(fact_repo.db,project_id,source_path or source_filename,"dxf")
         if source["file_version_id"]!=file_version_id:
             raise ValueError("Current drawing revision changed.")
-        drawing=ezdxf.readfile(str(archive))
-        model=drawing.modelspace()
-        if len(model)>20000:
-            raise ValueError("Drawing exceeds bounded modelspace count.")
-        expected=[(str(e.dxf.handle).upper(),e.dxftype(),e.dxf.layer.casefold())
-                  for e in model if e.dxf.layer.casefold()==layer_name.casefold()]
+        model=_cad_review(archive,{"kind":"cad_inventory"})["entities"]
+        expected=[(e["handle"].upper(),e["entity_type"],e["layer"].casefold())
+                  for e in model if e["layer"].casefold()==layer_name.casefold()]
         observed=[(str(r["handle"]).upper(),r["entity_type"],r["layer"].casefold())
                   for r in fact_repo.cad_modelspace_layer_inventory(project_id,file_version_id,layer_name)]
         if sorted(expected)!=sorted(observed) or len({x[0] for x in observed})!=len(observed):

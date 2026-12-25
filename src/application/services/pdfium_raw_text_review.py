@@ -84,16 +84,25 @@ def locate_native_quote(receipt, quote):
     return {**base,"status":"EXACT_NATIVE_QUOTE","char_start":a,"char_end_exclusive":b,"regions_user_points":boxes}
 
 def render_native_quote_crop(db,vid,page,quote,expected):
-    """Render the exact authenticated source region; no VLM or made-up box."""
-    import hashlib,math
-    import pypdfium2 as pdfium
-    from pypdfium2._helpers.bitmap import PdfPosConv
+    """Render the exact authenticated source region in the bounded reader."""
+    from PIL import Image
     from src.application.services.file_inspector_presentation import resolve_inspector_version,verified_inspector_archive
+    from src.infra.services.document_reader_process import execute_document_review
     actual=locate_native_quote(read_page(db,vid,page),quote)
     if actual!=expected or actual.get("status")!="EXACT_NATIVE_QUOTE":
         raise ValueError("Exact unique native quotation region is unavailable or changed.")
     row=resolve_inspector_version(db,file_version_id=vid)
     path=verified_inspector_archive(db,row)
+    _,pixels,raw=execute_document_review(path,row["sha256"],{"kind":"pdf_quote_crop","page":page,"regions":actual["regions_user_points"]})
+    image=Image.frombytes("RGB",(pixels["width"],pixels["height"]),raw)
+    return image,{**actual,"crop_size_pixels":list(image.size),"crop_sha256":pixels["sha256"],
+                  "renderer":"PDFium exact archived page; native quote region"}
+
+
+def native_quote_crop(path,page,regions):
+    import math
+    import pypdfium2 as pdfium
+    from pypdfium2._helpers.bitmap import PdfPosConv
     from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,check_render
     check_source_size(path)
     doc=pdfium.PdfDocument(str(path))
@@ -107,7 +116,7 @@ def render_native_quote_crop(db,vid,page,quote,expected):
             # the crop is taken from the same native page renderer.
             conv=PdfPosConv(pg,(0,0,math.ceil(w),math.ceil(h),0))
             pts=[]
-            for x0,y0,x1,y1 in actual["regions_user_points"]:
+            for x0,y0,x1,y1 in regions:
                 pts.extend(conv.to_bitmap(x,y) for x in (x0,x1) for y in (y0,y1))
             left=max(0,min(x for x,y in pts)-8);top=max(0,min(y for x,y in pts)-8)
             right=min(w,max(x for x,y in pts)+8);bottom=min(h,max(y for x,y in pts)+8)
@@ -118,7 +127,6 @@ def render_native_quote_crop(db,vid,page,quote,expected):
             bm=pg.render(scale=scale,crop=(left,h-bottom,w-right,top),may_draw_forms=False)
             try:image=bm.to_pil().convert("RGB").copy()
             finally:bm.close()
-            return image,{**actual,"crop_size_pixels":list(image.size),"crop_sha256":hashlib.sha256(image.tobytes()).hexdigest(),
-                          "renderer":"PDFium exact archived page; native quote region"}
+            return image
         finally:pg.close()
     finally:doc.close()

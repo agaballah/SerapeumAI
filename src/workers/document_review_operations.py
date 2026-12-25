@@ -8,15 +8,43 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_reference_text"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_reference_text","pdf_native_text_set","pdf_quote_crop"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
 
 
 def validate_operation(route,op):
-    if route not in ("pdf_operation","raster_operation"):
+    if route not in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
         if op is not None:raise ValueError("Unexpected review operation")
+        return
+    if route=="cad_operation":
+        import re
+        if not isinstance(op,dict) or op.get("kind") not in ("cad_inventory","cad_rectangle","cad_layer"):raise ValueError("Invalid CAD source review operation")
+        fields={"kind"};kind=op["kind"]
+        if kind=="cad_rectangle":
+            fields.update(("item","handle"))
+            if not isinstance(op.get("item"),str) or not 1<=len(op["item"])<=255 or not isinstance(op.get("handle"),str) or not re.fullmatch(r"[0-9A-Fa-f]{1,32}",op["handle"]):
+                raise ValueError("Exact CAD item and handle required")
+        if kind=="cad_layer":
+            fields.update(("layer","handle"))
+            handle,layer=op.get("handle"),op.get("layer")
+            if (handle is None)==(layer is None) or (handle is not None and (not isinstance(handle,str) or not re.fullmatch(r"[0-9A-Fa-f]{1,32}",handle))) or (layer is not None and (not isinstance(layer,str) or not 1<=len(layer)<=255)):
+                raise ValueError("Select an exact CAD layer or handle")
+        if set(op)!=fields:raise ValueError("Unexpected CAD review arguments")
+        return
+    if route=="workbook_operation":
+        if not isinstance(op,dict) or op.get("kind") not in ("workbook_cells","workbook_preflight","workbook_sheets","workbook_rows"):raise ValueError("Invalid workbook operation")
+        kind=op["kind"];fields={"kind"}
+        if kind in ("workbook_cells","workbook_rows"):
+            fields.add("sheet")
+            if not isinstance(op.get("sheet"),str) or not 1<=len(op["sheet"])<=128:raise ValueError("Exact worksheet required")
+        if kind=="workbook_cells":
+            import re
+            fields.add("addresses");a=op.get("addresses")
+            if not isinstance(a,list) or not 1<=len(a)<=500 or any(not isinstance(v,str) or not re.fullmatch(r"[A-Z]{1,3}[1-9][0-9]{0,5}",v) for v in a) or len(set(a))!=len(a):
+                raise ValueError("Invalid bounded source cell set")
+        if set(op)!=fields:raise ValueError("Unexpected workbook review arguments")
         return
     if not isinstance(op,dict) or type(op.get("page")) is not int or not 1<=op["page"]<=4096:
         raise ValueError("Review operation requires an exact bounded source page")
@@ -26,7 +54,7 @@ def validate_operation(route,op):
         if kind!="raster_frame" or set(op)!=fields:raise ValueError("Invalid raster review operation")
         return
     if kind not in PDF_KINDS:raise ValueError("Unsupported PDF review operation")
-    if kind in ("pdf_render","pdf_written","pdf_scale"):
+    if kind in ("pdf_render","pdf_written","pdf_scale","pdf_native_text_set"):
         fields.add("backend")
         if op.get("backend") not in ("pdfium","pymupdf"):raise ValueError("Invalid review backend")
     if kind=="pdf_render":
@@ -36,6 +64,18 @@ def validate_operation(route,op):
             raise ValueError("Invalid bounded PDF render request")
         if op["backend"]=="pdfium" and (op["with_frame"] or zoom!=1):raise ValueError("Invalid PDFium preview coordinates")
         if op["review"] and op["backend"]!="pdfium":raise ValueError("Invalid review renderer")
+    if kind=="pdf_native_text_set":
+        fields.update(("pages","mode"));pages=op.get("pages")
+        if op.get("mode")=="revision":
+            if pages is not None or op["page"]!=1:raise ValueError("Revision inspection requires the complete source")
+        elif op.get("mode")=="bid":
+            if op["backend"]!="pdfium" or not isinstance(pages,list) or not 1<=len(pages)<=1000 or any(type(n) is not int or not 1<=n<=4096 for n in pages) or pages!=sorted(set(pages)) or op["page"]!=pages[0]:
+                raise ValueError("Invalid selected native bid pages")
+        else:raise ValueError("Invalid native text operation mode")
+    if kind=="pdf_quote_crop":
+        fields.add("regions");regions=op.get("regions")
+        if not isinstance(regions,list) or not 1<=len(regions)<=100 or any(not isinstance(r,list) or len(r)!=4 or any(type(v) not in (float,int) or not math.isfinite(v) or abs(v)>100000 for v in r) for r in regions):
+            raise ValueError("Invalid bounded native quotation regions")
     if kind=="pdf_region":
         fields.add("rectangle");r=op.get("rectangle")
         if not isinstance(r,list) or len(r)!=4 or any(type(x) not in (float,int) or not math.isfinite(x) or abs(x)>100000 for x in r):
@@ -106,8 +146,41 @@ def _raster_frame(path,page):
         return rgb,{"count":total,"raster_source_receipt":receipt,"ocr_canvas_receipt":canvas}
 
 
+def _native_text_set(path,op):
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+    check_source_size(path);pages=[];chars=lines=0
+    mode=op["mode"];selected=op["pages"]
+    def keep(i,text):
+        nonlocal chars,lines
+        if mode=="bid":text=text.replace("\r\n","\n").strip()
+        chars+=len(text);lines+=len(text.splitlines())
+        if chars>(300000 if mode=="revision" else 2_000_000) or mode=="revision" and lines>1500:
+            raise ValueError("Native comparison exceeds bounded line/text limit; no truncated register.")
+        pages.append({"page_no":i,"text":text})
+    if op["backend"]=="pdfium":
+        import pypdfium2
+        with pypdfium2.PdfDocument(str(path)) as doc:
+            count=check_page_count(len(doc))
+            for i in selected if selected is not None else range(1,count+1):
+                if i>count:raise ValueError("Exact native page unavailable.")
+                p=doc[i-1]
+                try:
+                    tp=p.get_textpage()
+                    try:
+                        if tp.count_chars()>150000:raise ValueError("Native page text budget exceeded.")
+                        keep(i,tp.get_text_range())
+                    finally:tp.close()
+                finally:p.close()
+    else:
+        import fitz
+        with fitz.open(str(path)) as doc:
+            count=check_page_count(len(doc))
+            for i in range(1,count+1):keep(i,doc[i-1].get_text("text"))
+    return {"count":count,"pages":pages}
+
+
 def review_source(route,path,context):
-    op=context["operation"];kind=op["kind"];page=op["page"];sha=context["source_sha256"];work=context["operation_workspace"]
+    op=context["operation"];kind=op["kind"];page=op.get("page");sha=context["source_sha256"];work=context["operation_workspace"]
     payload={};image=None
     try:
         if kind=="pdf_render":
@@ -128,6 +201,25 @@ def review_source(route,path,context):
         elif kind=="pdf_measurement_frame":
             from src.application.services.pdfium_measurement_evidence import native_measurement_frame
             payload=native_measurement_frame(path,sha,page)
+        elif kind=="pdf_native_text_set":
+            payload=_native_text_set(path,op)
+        elif kind=="pdf_quote_crop":
+            from src.application.services.pdfium_raw_text_review import native_quote_crop
+            image=native_quote_crop(path,page,op["regions"])
+        elif kind=="cad_rectangle":
+            from src.application.services.engineering_boq_workflow import read_native_rectangle
+            unit,w,h,area,points=read_native_rectangle(path,op["item"],op["handle"])
+            payload={"unit":unit[0],"factor":str(unit[1]),"width":str(w) if w is not None else None,
+                "height":str(h) if h is not None else None,"area":str(area),"vertices":points}
+        elif kind in ("cad_inventory","cad_layer"):
+            from src.application.services.cad_parallel_review import native_cad_inventory
+            payload=native_cad_inventory(path,op)
+        elif kind=="workbook_cells":
+            from src.application.services.workbook_cell_evidence import read_selected_source_cells
+            payload=read_selected_source_cells(path,op["sheet"],op["addresses"])
+        elif kind in ("workbook_preflight","workbook_sheets","workbook_rows"):
+            from src.application.services.engineering_boq_workflow import read_workbook_source
+            payload=read_workbook_source(path,kind,op.get("sheet"))
         elif kind=="pdf_reference_text":
             from src.reference_service.native_reference_pages import _native_page_text
             payload={"text":_native_page_text(path,page)}
