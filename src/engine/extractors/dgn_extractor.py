@@ -124,6 +124,9 @@ class DGNExtractor(BaseExtractor):
                     "partial": True,
                     "native_reader_status":"NATIVE_REVIEW_ONLY" if records else "ARCHIVE_OR_SUMMARY_ONLY",
                     "raw_record_count":len(records),
+                    "source_text_layout_status_counts":native_meta.get("source_text_layout_status_counts",{}),
+                    "source_text_layout_type_counts":native_meta.get("source_text_layout_type_counts",{}),
+                    "source_text_layout_font_counts":native_meta.get("source_text_layout_font_counts",{}),
                     "native_record_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY",
                     "source_record_hash_kind":"ORIGINAL_SHA256",
                     "native_inventory_version":native_meta.get("native_inventory_version",1),
@@ -145,6 +148,7 @@ class DGNExtractor(BaseExtractor):
                        ([f"{native_meta['source_text_font_binding_status_counts'].get('SOURCE_FONT_BINDING_REVIEW_ONLY',0)} native text-to-font-table bindings retained; font names do not establish glyph mapping or displayed dimensions."] if native_meta.get("source_text_font_binding_status_counts") else [])+
                        ([f"{native_meta['source_text_font_binding_status_counts'].get('SOURCE_FONT_BINDING_HELD',0)} source font bindings unresolved."] if native_meta.get("source_text_font_binding_status_counts",{}).get("SOURCE_FONT_BINDING_HELD") else [])+
                        ([f"{native_meta['legacy_glyph_mapping_hold_count']} legacy text records have unverified font glyph mappings; retain original bytes and decoded candidate, do not treat as literal engineering values."] if native_meta.get("legacy_glyph_mapping_hold_count") else [])+
+                       ([f"{native_meta['source_text_layout_font_counts'].get('UNRESOLVED_OR_AMBIGUOUS',0)} native text run/node font declarations unresolved; authored layout retained, glyph mapping not approved."] if native_meta.get("source_text_layout_font_counts",{}).get("UNRESOLVED_OR_AMBIGUOUS") else [])+
                        ([native_meta["decoded_record_hold"]] if native_meta.get("decoded_record_hold") else []),
                     "review_only": True,
                 },

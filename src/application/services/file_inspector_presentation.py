@@ -438,6 +438,9 @@ def build_native_reader_payload(db, file_version_id):
              "Reader status: "+str(info.get("native_reader_status",run["status"] if run else "PENDING")),
              "Derivative SHA-256: "+str(info.get("derivative_sha256","not available")),
              "Coverage: "+"; ".join(info.get("coverage_holds",[])), "Raw records: "+str(info.get("raw_record_count",0))])
+    text_layout=info.get("source_text_layout_status_counts")
+    if text_layout:
+        summary+="\nNative DGN source text layout: "+json.dumps(text_layout,ensure_ascii=False)+". Font IDs and raw payload/source style fields only; glyph mapping and effective display not certified."
     family=info.get("reader_diagnostics",{}).get("family_catalogue_summary")
     if family:
         summary+=f"\nNative family catalogue: {family.get('family_title')}; declared variations {family.get('declared_variation_count')}. Source catalogue only, not installed quantity."

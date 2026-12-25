@@ -516,6 +516,71 @@ def _v8_text_font_binding(entity,fonts):
             "font_record_id":row["record_id"]}
 
 
+def _v8_text_source_layout(entity,metadata,fonts):
+    """Authored type-17/text-node fields, exact offsets; no glyph/scale inference.
+
+    Layout source: cadkit 0.5.8 decode_v8.rs text()/text_node() (MIT; existing
+    third-party notice). Native ezdgn text payload and IDs cross-check framing.
+    """
+    raw=entity.raw
+    if raw.element_type not in (7,17):return None
+    b=raw.primary_bytes
+    out={"status":"SOURCE_TEXT_LAYOUT_HELD","source_record_id":_raw_id(raw),
+         "glyph_mapping_authority":False,"effective_text_style_authority":False,
+         "fields":{}}
+    def take(name,offset,fmt):
+        size=struct.calcsize(fmt)
+        if offset+size>len(b):raise ValueError("TEXT_LAYOUT_FIELD_TRUNCATED")
+        value=struct.unpack_from(fmt,b,offset)[0]
+        if isinstance(value,float) and not math.isfinite(value):raise ValueError("NONFINITE_TEXT_LAYOUT_VALUE")
+        out["fields"][name]={"value":value,"byte_span":[offset,offset+size],"raw_hex":b[offset:offset+size].hex()}
+        return value
+    try:
+        if metadata.dimension not in (2,3):raise ValueError("TEXT_SOURCE_DIMENSION_UNKNOWN")
+        if raw.element_type==17:
+            font=take("font_id",0x68,"<I")
+            just=take("justification",0x6c,"<H")
+            length=take("declared_payload_bytes",0x6e,"<H")
+            wm=take("width_multiplier_raw",0x70,"<d")
+            hm=take("height_multiplier_raw",0x78,"<d")
+            take("stored_baseline_length_raw",0x80,"<d")
+            origin_off,text_off=(0xb0,0xca) if metadata.dimension==3 else (0x98,0xaa)
+            if text_off+length>len(b):raise ValueError("TEXT_PAYLOAD_OUTSIDE_PRIMARY_RECORD")
+            payload=b[text_off:text_off+length]
+            out["text_payload"]={"byte_span":[text_off,text_off+length],"raw_hex":payload.hex(),
+                                 "reader_encoding":getattr(entity.data,"encoding",None)}
+            checks=(("font_id",font),("justification",just),("width_multiplier_raw",wm),("height_multiplier_raw",hm),("text_bytes",payload))
+            if any(getattr(entity.data,k,None)!=v for k,v in checks):
+                raise ValueError("TEXT_LAYOUT_READER_SOURCE_MISMATCH")
+            out["text_kind"]="NATIVE_TEXT_RUN"
+        else:
+            children=take("declared_child_count",0x68,"<I")
+            node=take("node_number",0x6c,"<I")
+            font=take("font_id",0x70,"<I")
+            take("justification",0x76,"<H")
+            take("line_spacing_raw",0x78,"<d")
+            take("width_multiplier_raw",0x80,"<d")
+            take("height_multiplier_raw",0x88,"<d")
+            origin_off=0xb0 if metadata.dimension==3 else 0x98
+            if (getattr(entity.data,"child_count",None),getattr(entity.data,"node_number",None))!=(children,node):
+                raise ValueError("TEXT_NODE_READER_SOURCE_MISMATCH")
+            out["text_kind"]="NATIVE_TEXT_NODE"
+        for axis,offset in zip("xyz",range(origin_off,origin_off+8*metadata.dimension,8)):
+            take("origin_"+axis+"_uor_raw",offset,"<d")
+        # Preserve exact native rotation bytes without converting their meaning.
+        rs=8 if metadata.dimension==2 else 32
+        if 0x90+rs>len(b):raise ValueError("TEXT_ROTATION_TRUNCATED")
+        out["rotation_source"]={"byte_span":[0x90,0x90+rs],"raw_hex":b[0x90:0x90+rs].hex()}
+        choices=fonts.get(font,[])
+        out["font_binding"]={"status":"UNRESOLVED_OR_AMBIGUOUS"}
+        if len(choices)==1:
+            out["font_binding"]={"status":"UNIQUE_DECLARATION_ONLY","font_record_id":choices[0]["record_id"],"font_name":choices[0]["font_name"]}
+        out["status"]="SOURCE_TEXT_LAYOUT_REVIEW_ONLY"
+        return out
+    except (ValueError,TypeError,struct.error) as exc:
+        return {**out,"reason":str(exc)}
+
+
 def _glyph_mapping_status(text,encoding):
     # ezdgn 0.3.2 uses v8-escaped-windows-1252 for the actual public drawings.
     # Do not treat the escaped legacy-byte case as a verified Unicode font map.
@@ -586,7 +651,7 @@ def _v8_native_inventory(drawing):
         raise ValueError("DGN raw graphical/control/named inventory count mismatch")
     if len({_raw_locator(q) for _,_,q in controls+named})!=len(controls)+len(named) or len({_raw_locator(q) for _,_,q in aux})!=len(aux):
         raise ValueError("DGN raw record locators not unique")
-    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries,"level_entries":level_entries,"level_ids":level_ids,"level_binding_counts":dict(level_binding_counts)}
+    return {"pairs":pairs,"structural":structural,"controls":controls,"named":named,"auxiliary":aux,"dimensions":dimensions,"text_observations":text_observations,"graph_count":graph_count,"font_entries":font_entries,"level_entries":level_entries,"level_ids":level_ids,"level_binding_counts":dict(level_binding_counts),"font_numbers":font_numbers}
 
 
 def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_records: bool = False, record_sink=None) -> dict[str, Any]:
@@ -691,7 +756,7 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
     if include_records:
         decoded=[]
         byte_budget=256*1024*1024 if record_sink is not None else 64*1024*1024
-        used=0;count=0;tag_counts=Counter();spline_counts=Counter()
+        used=0;count=0;tag_counts=Counter();spline_counts=Counter();text_layout_counts=Counter();text_layout_kinds=Counter();text_layout_fonts=Counter()
         def add(kind,identifier,value):
             nonlocal used,count
             raw=_json_native(value)
@@ -727,6 +792,12 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                                 data["source_font_binding"]=text_observation["source_font_binding"]
                                 data["glyph_mapping_status"]=text_observation["glyph_mapping_status"]
                             if entity.raw.element_type in _DOCUMENTED_V8_FAMILY:data["documented_type_family"]=_DOCUMENTED_V8_FAMILY[entity.raw.element_type]
+                            layout=_v8_text_source_layout(entity,model.metadata,inventory["font_numbers"])
+                            if layout is not None:
+                                data["source_text_layout"]=layout
+                                text_layout_counts[layout["status"]]+=1
+                                text_layout_kinds[str(entity.raw.element_type)]+=1
+                                text_layout_fonts[layout.get("font_binding",{}).get("status","LAYOUT_HELD")]+=1
                             if _raw_locator(entity.raw) in spline_observations:
                                 data["spline_source_observation"]=spline_observations[_raw_locator(entity.raw)]
                                 spline_counts[data["spline_source_observation"]["scalar_kind"]]+=1
@@ -770,6 +841,9 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
             result["decoded_records"]=decoded
             result["decoded_record_count"]=count
             result["source_tag_value_status_counts"]=dict(tag_counts)
+            result["source_text_layout_status_counts"]=dict(text_layout_counts)
+            result["source_text_layout_type_counts"]=dict(text_layout_kinds)
+            result["source_text_layout_font_counts"]=dict(text_layout_fonts)
             result["source_spline_scalar_record_counts"]=dict(spline_counts)
             result["source_tag_set_count"]=len(source_sets) if is_v8 else 0
             result["source_tag_set_status_counts"]=dict(Counter(x["status"] for x in source_sets.values())) if is_v8 else {}

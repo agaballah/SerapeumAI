@@ -4270,7 +4270,8 @@
             "receipts": [
               "GENERAL_DGN_ANGULAR_V7_EV239_RESULT.json",
               "PUBLIC_CORPUS_DGN_RAW_INVENTORY_V3.json",
-              "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json"
+              "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
+              "dgn_text_layout_ev293"
             ]
           },
           {
@@ -4373,7 +4374,8 @@
             "file": "RD701.dgn",
             "receipts": [
               "GENERAL_DGN_FONT_BINDINGS_EV263_RESULT.json",
-              "NEW_CORPUS_NATIVE_EV254_RESULT.json"
+              "NEW_CORPUS_NATIVE_EV254_RESULT.json",
+              "dgn_text_layout_ev293"
             ]
           },
           {
@@ -5880,7 +5882,8 @@
             "sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
             "file": "nj-oh_d-4.dgn",
             "receipts": [
-              "batch2_ev279_dgn_level_source"
+              "batch2_ev279_dgn_level_source",
+              "dgn_text_layout_ev293"
             ]
           },
           {
@@ -5896,7 +5899,8 @@
             "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
             "file": "bas1.dgn",
             "receipts": [
-              "batch2_ev280_dgn_3d_dimension_source"
+              "batch2_ev280_dgn_3d_dimension_source",
+              "dgn_text_layout_ev293"
             ]
           },
           {
@@ -8176,7 +8180,7 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Native DGN V8 source levels/raw frames/attributes EV279/280; DGN printed diagnostic 482/518 EV284",
+            "stage1_prior_evidence": "Native DGN V8 source levels/raw frames/attributes EV279/280; DGN printed diagnostic 482/518 EV284; EV293 3,281 exact source text runs/nodes incl 2,766 raw payloads across 2D/3D public DGN",
             "stage1_remaining": "Native text/glyph/display/style/override fields, extended object/attachment and spline source topology",
             "stage2_to_4_not_extractor": "Interpret associations not explicitly authored, semantic dimension roles and measurement",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
@@ -72057,7 +72061,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV292 literal native PDF text locations now preserved and independently matched on known drawings. Long-line suppression OCR candidate rejected; no further local knob tuning. Next remaining native DGN source display/unknown fields, RVT native structure and MPP native fields; independent frozen general holdout and OCR remain open. No EXE.",
+        "current_focus": "EV293 DGN authored 2D/3D text layout and exact font declaration fields retained, actual glyph/display still held. Move to remaining RVT and MPP native source field gaps; OCR unresolved, no local case tuning or new EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -104273,6 +104277,82 @@
               }
             },
             "decision": "Baseline horizontal exact 15/106,15/46,27/44; suppression 14/106,34/46,27/44. Outside region words 321→547 aggregate, degradation on actual scan, no improvement on Raleigh, rotated full canvases 0 exact each; not dependable general gain. Do not add another automatic OCR preprocessing pass."
+          }
+        },
+        "dgn_text_layout_ev293": {
+          "sources": {
+            "Std501-1.dgn": {
+              "sha256": "45fb1dd2aa878354776a3eb9e892c4f4352e095dd2c64242e15b0189cd1462b9",
+              "records": 199,
+              "matched_fields": 1652,
+              "exact_text_payloads": 139,
+              "layout_classes": {
+                "2/17/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 139,
+                "2/7/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 60
+              },
+              "font_bindings": {
+                "UNIQUE_DECLARATION_ONLY": 199
+              },
+              "holds": [],
+              "source_url": "https://highways.dot.gov/federal-lands/std-drawings/Std501-1.dgn"
+            },
+            "RD701.dgn": {
+              "sha256": "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
+              "records": 157,
+              "matched_fields": 1326,
+              "exact_text_payloads": 87,
+              "layout_classes": {
+                "2/7/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 70,
+                "2/17/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 87
+              },
+              "font_bindings": {
+                "UNIQUE_DECLARATION_ONLY": 156,
+                "UNRESOLVED_OR_AMBIGUOUS": 1
+              },
+              "holds": [],
+              "source_url": "https://www.oregon.gov/ODOT/Engineering/202601/RD701.dgn"
+            },
+            "oh_d-4.dgn": {
+              "sha256": "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
+              "records": 310,
+              "matched_fields": 2518,
+              "exact_text_payloads": 272,
+              "layout_classes": {
+                "2/17/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 272,
+                "2/7/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 38
+              },
+              "font_bindings": {
+                "UNRESOLVED_OR_AMBIGUOUS": 310
+              },
+              "holds": [],
+              "source_url": "https://www.nj.gov/transportation/eng/CADD/v8/SignSupports/dgns/oh_d-4.dgn"
+            },
+            "bas1.dgn": {
+              "sha256": "7b38be67dbeacf8d32d855122bfa88ae3e55c6cb0cb04f901555ff5f854e97df",
+              "records": 2615,
+              "matched_fields": 23882,
+              "exact_text_payloads": 2268,
+              "layout_classes": {
+                "3/17/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 2268,
+                "3/7/SOURCE_TEXT_LAYOUT_REVIEW_ONLY": 347
+              },
+              "font_bindings": {
+                "UNIQUE_DECLARATION_ONLY": 2478,
+                "UNRESOLVED_OR_AMBIGUOUS": 137
+              },
+              "holds": [],
+              "source_url": "https://connect.ncdot.gov/resources/Structures/Structure%20Specs/bas1.dgn"
+            }
+          },
+          "restore_exact_records": 3281,
+          "oracle_sha256": "aa0db9e512f0624e8b984f8be45343008a3c9e5527d84104c24c85f5765bace0",
+          "status": "3,281/3,281 native V8 text runs and text-node source layout records across four exact previously inspected official DGN source documents (three 2D, one 3D); 29,378/29,378 exact primitive fields and source byte spans, 2,766/2,766 exact original text payloads and 3,281/3,281 raw rotation byte slices. All native records restored exactly. 2,833 unique decoded source font declarations, 448 unresolved/ambiguous font bindings explicitly held (not glyph mapping or effective display). Native typography fields retained, no inferred label, dimension or geometry interpretation. V7 and actual font glyph/display remain open.",
+          "oracle": "Read exact original CFB/zlib record bytes via independent olefile reopen, ezdgn framing locators only; source layout from pinned MIT cadkit 0.5.8 decode_v8.rs text/text_node and original captured data. Compare all byte spans, payloads and original raw rotation bytes with actual mounted and independently restored records. Pinned source SHA d33266b3886d90f83b860c9fa95d3633e568d8c0788872dccd65a047f64c76b6; no new product dependency. Additional metadata font aggregate derived directly from verified restored record classifications.",
+          "tests": {
+            "passed": 12,
+            "skipped": 0,
+            "subtests": 7,
+            "scope": "native text source framing, ambiguity, existing font and level and linear dimension regressions"
           }
         }
       }
