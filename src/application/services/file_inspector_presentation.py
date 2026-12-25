@@ -660,6 +660,24 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    literal_info=info.get("structured_literal_source")
+    if literal_info and literal_info.get("status")=="SOURCE_RECORDS_RETAINED":
+        if archive is None or literal_info.get("source_sha256")!=version["sha256"]:
+            summaries.append("Literal source records HOLD: original source identity unavailable.")
+        else:
+            from src.engine.extractors.structured_source import canonical,RECORD_TYPE
+            import hashlib
+            count=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type=?",(vid,run["run_id"],RECORD_TYPE)).get("n",0)
+            summaries.append("Literal source records: "+str(literal_info.get("items",0))+" in "+str(count)+" chunks; raw values and logical locations only.")
+            if count!=literal_info.get("chunks"):
+                raw.append("HOLD: literal source chunk count mismatch.")
+            else:
+                for entry in _query_rows(db,"SELECT ordinal,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type=? ORDER BY ordinal LIMIT 5",(vid,run["run_id"],RECORD_TYPE)):
+                    data=_safe_json(entry["raw_json"]) or {}
+                    if data.get("source_sha256")!=version["sha256"] or data.get("chunk")!=entry["ordinal"] or hashlib.sha256(canonical(data).encode("utf-8")).hexdigest()!=entry["derivative_sha256"]:
+                        raw.append("HOLD: literal source chunk digest mismatch.")
+                        continue
+                    raw.append(_trim(json.dumps(data,ensure_ascii=False),16000))
     chart_info=info.get("office_chart_source")
     if chart_info and chart_info.get("declared_parts"):
         summaries.append("Original Office chart source: "+json.dumps(chart_info,ensure_ascii=False))

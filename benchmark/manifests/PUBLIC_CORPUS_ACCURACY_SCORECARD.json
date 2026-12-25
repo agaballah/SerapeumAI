@@ -7862,12 +7862,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded literal line/location matches EV251",
+            "stage1_prior_evidence": "Bounded literal line/location matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
             "stage1_remaining": "Mixed encoding, long lines, publisher holdout",
             "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Exact line/source text bounded; unseen multi-encoding/long-line log coverage."
+            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
           }
         },
         {
@@ -7893,12 +7893,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded row/cell matches EV251",
+            "stage1_prior_evidence": "Bounded row/cell matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
             "stage1_remaining": "Quoted/multiline mixed encodings, empty vs missing, holdout",
             "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Bounded CSV/TSV cells; malformed/multiline/encoding source controls."
+            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
           }
         },
         {
@@ -7926,12 +7926,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded typed paths EV251",
+            "stage1_prior_evidence": "Bounded typed paths EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
             "stage1_remaining": "Duplicate key/alias, multi-document and malformed, holdout",
             "stage2_to_4_not_extractor": "Engineering configuration meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Bounded structured raw text/path checks; duplicate key/multidocument/alias coverage."
+            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
           }
         },
         {
@@ -7956,12 +7956,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16",
+            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
             "stage1_remaining": "Namespace/tail/mixed content, distinct schema holdout",
             "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Bounded XML text/tree; namespace/tails/unsafe controls."
+            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
           }
         },
         {
@@ -8499,7 +8499,7 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A02": "READY_TO_FREEZE"
             }
@@ -8880,7 +8880,7 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A03": "READY_TO_FREEZE"
             }
@@ -8925,7 +8925,7 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A01": "READY_TO_FREEZE"
             }
@@ -8970,7 +8970,7 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A01": "READY_TO_FREEZE"
             }
@@ -9496,7 +9496,7 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A02": "READY_TO_FREEZE"
             }
@@ -9541,7 +9541,7 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A01": "READY_TO_FREEZE"
             }
@@ -9875,7 +9875,7 @@
               "A16"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A04": "READY_TO_FREEZE",
               "A16": "MATERIAL_NATIVE_GAP"
@@ -9931,7 +9931,7 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A03": "READY_TO_FREEZE"
             }
@@ -9986,7 +9986,7 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
             "stage1_operational_readiness_ev296": {
               "A03": "READY_TO_FREEZE"
             }
@@ -10433,10 +10433,9 @@
           "A01",
           "A02",
           "A03",
-          "A04",
-          "A15"
+          "A04"
         ],
-        "action": "Run next independent ready-family source holdouts, preferably structured text/CSV/JSON/YAML/XML together using existing independent adapter and actual mount; freeze before execution. Then A15 XER. In parallel only within same source suite, use existing evidence to avoid retries. A13 scoped holdout graph accepted; full source suite remains open, no retuning or repeat of four consumed models. Material OCR/native source gaps remain to be resolved before Stage1 close."
+        "action": "EV297 shared source persistence gap fixed and all nine known-source routes independently checked. Next execute sealed fresh A01–04 holdouts with structured-record verifier rather than raw reparse. No further source-field tuning unless actual substantive failure. Then A15 XER. OCR and native CAD/BIM literal source gaps remain mandatory."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -105367,6 +105366,185 @@
             "focused_regression_tests": 6,
             "skips": 0
           }
+        },
+        "structured_literal_source_ev297": {
+          "status": "DEVELOPMENT_SHARED_SOURCE_GAP_FIXED; no independent holdout yet. Actual code audit found A01–04 persisted decoded text and top-level counts only; earlier benchmark re-parsed pdf_pages and not retained structured source atoms. Prior raw text/index evidence remains valid but not complete source-field persistence.",
+          "change": "Shared literal source capture for TXT/MD/LOG (exact line and byte/char spans), CSV/TSV (ordered rows, physical line range, cell strings/empty vs missing, multiline), JSON (ordered logical path keyed by member ordinal, type, lexical number, duplicate key hold), YAML/YML (bounded source event stream with char spans, typed scalar tags, aliases/anchors/multidoc, no expansion/custom construction), XML (namespace-aware source tree, paths, ordered attributes, text/tails and declared namespaces). BOM/declared encoding retained, uncertain legacy charset review-only. Source archive remains immutable; existing raw page/text index remains. Strict chunk identity/count/digest before DB write and versioned Inspector, one-time old-source backfill excluding MSPDI. Malformed/unsafe holds are never accepted. No added production dependency.",
+          "development_sources": [
+            {
+              "file": "project.yaml",
+              "sha256": "0f3055434ece1406210a7c1c8872abe54e90d9aa5cf8509f30d44d40ceed8efb",
+              "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/project.yaml",
+              "bytes": 19067
+            },
+            {
+              "file": "designbuilder_gb.xml",
+              "sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+              "source_url": "https://raw.githubusercontent.com/ladybug-tools/honeybee-energy/91a7d5c9ea8bc22ced84664621528ef811f4211c/tests/gbxml/designbuilder_gb.xml",
+              "bytes": 335369
+            },
+            {
+              "file": "HEAT_PUMPS.csv",
+              "sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+              "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/cea/databases/CH/COMPONENTS/CONVERSION/HEAT_PUMPS.csv",
+              "bytes": 1739
+            },
+            {
+              "file": "bathybase_summary.tsv",
+              "sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+              "source_url": "https://raw.githubusercontent.com/USGS-R/necsc-lake-modeling/a81a0e7ed6ede66253f765b42568a4d39a5dccc2/data/depth_data_raw/bathybase_summary.tsv",
+              "bytes": 77985
+            },
+            {
+              "file": "national_baseline.yml",
+              "sha256": "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
+              "source_url": "https://raw.githubusercontent.com/NatLabRockies/resstock/66518097df5841bcd01d9c0ff1a34c5887e704e4/project_national/national_baseline.yml",
+              "bytes": 3529
+            },
+            {
+              "file": "run.log",
+              "sha256": "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
+              "source_url": "https://raw.githubusercontent.com/hq-opensource/simparc-r-simulator/4b15fd7245ee790598d2a6eb9ce628c21e587769/UseCaseTests/HPXMLtoOpenStudio/run/run.log",
+              "bytes": 282
+            },
+            {
+              "file": "Text.txt",
+              "sha256": "854e138facbe49028e8b4008d65a7e4ef9174aa5bba692799f858a7e1fdf6938",
+              "source_url": "https://raw.githubusercontent.com/LibreDWG/libredwg/a0e6ad86fddcec9429010f6c04707945d4341ae4/test/test-data/2018/Text.txt",
+              "bytes": 1314
+            },
+            {
+              "file": "program_type_office.json",
+              "sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+              "source_url": "https://raw.githubusercontent.com/ladybug-tools/honeybee-energy/91a7d5c9ea8bc22ced84664621528ef811f4211c/tests/json/program_type_office.json",
+              "bytes": 40726
+            },
+            {
+              "file": "04-demand-forecasting.md",
+              "sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+              "source_url": "https://raw.githubusercontent.com/architecture-building-systems/CityEnergyAnalyst/6fd8855c9b43fb4d030ae43abbb3886d23983233/docs/tutorials/cea4-app-training/04-demand-forecasting.md",
+              "bytes": 15764
+            }
+          ],
+          "source_results": [
+            {
+              "file": "project.yaml",
+              "source_sha256": "0f3055434ece1406210a7c1c8872abe54e90d9aa5cf8509f30d44d40ceed8efb",
+              "native_records": 125,
+              "scoped_literal_items": 117,
+              "chunks": 1,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 22
+            },
+            {
+              "file": "designbuilder_gb.xml",
+              "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+              "native_records": 8017,
+              "scoped_literal_items": 24978,
+              "chunks": 33,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 373
+            },
+            {
+              "file": "HEAT_PUMPS.csv",
+              "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+              "native_records": 11,
+              "scoped_literal_items": 253,
+              "chunks": 1,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 2
+            },
+            {
+              "file": "bathybase_summary.tsv",
+              "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+              "native_records": 1323,
+              "scoped_literal_items": 7938,
+              "chunks": 6,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 87
+            },
+            {
+              "file": "national_baseline.yml",
+              "source_sha256": "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
+              "native_records": 127,
+              "scoped_literal_items": 93,
+              "chunks": 1,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 4
+            },
+            {
+              "file": "run.log",
+              "source_sha256": "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
+              "native_records": 2,
+              "scoped_literal_items": 2,
+              "chunks": 1,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 1
+            },
+            {
+              "file": "Text.txt",
+              "source_sha256": "854e138facbe49028e8b4008d65a7e4ef9174aa5bba692799f858a7e1fdf6938",
+              "native_records": 38,
+              "scoped_literal_items": 38,
+              "chunks": 1,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 2
+            },
+            {
+              "file": "program_type_office.json",
+              "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+              "native_records": 961,
+              "scoped_literal_items": 961,
+              "chunks": 4,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 46
+            },
+            {
+              "file": "04-demand-forecasting.md",
+              "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+              "native_records": 405,
+              "scoped_literal_items": 405,
+              "chunks": 2,
+              "all_match": true,
+              "raw_decoded_text_exact": true,
+              "inspector_visible": true,
+              "block_count": 18
+            }
+          ],
+          "native_record_count": 11009,
+          "scoped_field_matches": 34785,
+          "scoped_field_expected": 34785,
+          "restore_exact_chunks": 50,
+          "scope_warning": "Known development sources across nine routes, not final holdouts; field metrics directly compare persisted source records, not re-parsed decoded text. CSV parser standard-library reference, JSON independent loaded structure, YAML composed source nodes/counts rather than event projection, XML DOM reference. All nine source files exact archive/restoration and separate raw decoded text checked.",
+          "regressions": {
+            "passed": 12,
+            "skipped": 0,
+            "scope": "UTF16 CSV multiline/quoted/empty vs missing, duplicate JSON keys and exact numeric token, YAML cycle alias/multidoc/duplicate/custom tag holds, XML namespaces/mixed text and entity/depth negative, unresolved charset/UTF8 byte spans, digest corruption, one-time older source backfill."
+          },
+          "reproducibility": {
+            "oracle_sha256": "3c6be8a922d95eddb589bdf880f45529e90110c45c0b70783bb85f3e9c53c289",
+            "verifier_source": "import hashlib,json,pathlib,csv,io,collections,sqlite3,shutil\nfrom xml.dom import minidom,Node\nimport yaml\nP=pathlib.Path('/tmp/ev297')\nsha=lambda b:hashlib.sha256(b).hexdigest()\ndef scan(path):\n text=path.read_bytes().decode('utf-8');ext=path.suffix\n if ext in ('.txt','.md','.log'):\n  pos=offset=0;rows=[]\n  for i,line in enumerate(text.splitlines(keepends=True),1):\n   size=len(line.encode('utf-8'));rows.append({'line':i,'char_span':[pos,pos+len(line)],'byte_span':[offset,offset+size],'text':line});pos+=len(line);offset+=size\n  return {'lines':rows}\n if ext in ('.csv','.tsv'):\n  reader=csv.reader(io.StringIO(text,newline=''),delimiter=',' if ext=='.csv' else '\\t',strict=True)\n  rows=[];prev=0\n  for i,r in enumerate(reader,1):\n   rows.append({'row':i,'line_start':prev+1,'line_end':reader.line_num,'cells':r});prev=reader.line_num\n  return {'rows':rows}\n if ext=='.json':\n  class Number(str):pass\n  obj=json.loads(text,parse_int=Number,parse_float=Number)\n  vals=[]\n  def visit(x,path):\n   if isinstance(x,dict):\n    vals.append({'path':path,'kind':'object','member_count':len(x)})\n    for i,(k,v) in enumerate(x.items()):visit(v,path+[{'member':i,'key':k}])\n   elif isinstance(x,list):\n    vals.append({'path':path,'kind':'array','member_count':len(x)})\n    for i,v in enumerate(x):visit(v,path+[{'index':i}])\n   else:\n    kind='number' if isinstance(x,Number) else 'boolean' if type(x)==bool else 'null' if x is None else 'string'\n    vals.append({'path':path,'kind':kind,'value':str(x) if kind=='number' else x})\n  visit(obj,[]);return {'nodes':vals}\n if ext in ('.yaml','.yml'):\n  # Independent composed nodes rather than application event projection.\n  scalars=[];starts=collections.Counter()\n  def visit(x):\n   if isinstance(x,yaml.ScalarNode):\n    scalars.append([x.value,x.tag,x.start_mark.index,x.end_mark.index])\n   elif isinstance(x,yaml.MappingNode):\n    starts['MappingStartEvent']+=1\n    for k,v in x.value:visit(k);visit(v)\n   elif isinstance(x,yaml.SequenceNode):\n    starts['SequenceStartEvent']+=1\n    for v in x.value:visit(v)\n  for doc in yaml.compose_all(text,Loader=yaml.SafeLoader):\n   starts['DocumentStartEvent']+=1\n   if doc is not None:visit(doc)\n  return {'scalars':scalars,'starts':dict(starts)}\n if ext=='.xml':\n  rows=[]\n  def name(n):return '{'+n.namespaceURI+'}'+n.localName if n.namespaceURI else n.tagName if n.nodeType==Node.ELEMENT_NODE else n.name\n  def visit(n,path):\n   attributes=[];ns=[]\n   for a in n.attributes.values():\n    if a.namespaceURI=='http://www.w3.org/2000/xmlns/':ns.append(['' if a.name=='xmlns' else a.localName,a.value])\n    else:attributes.append([name(a),a.value])\n   row={'path':path,'tag':name(n),'attributes':attributes,'namespaces':ns,'text':None,'tail':None};rows.append(row)\n   tail_target=None;ix=0\n   for c in n.childNodes:\n    if c.nodeType==Node.ELEMENT_NODE:\n     tail_target=visit(c,path+[ix]);ix+=1\n    elif c.nodeType in (Node.TEXT_NODE,Node.CDATA_SECTION_NODE):\n     dest=tail_target or row;k='tail' if tail_target is not None else 'text';dest[k]=(dest[k] or '')+c.data\n   return row\n  visit(minidom.parseString(path.read_bytes()).documentElement,[]);return {'nodes':rows}\n\nsources=json.loads((P/'sources.json').read_text());oracle={}\nfor f in sources:\n p=P/'corpus'/f['file'];assert sha(p.read_bytes())==f['sha256'];oracle[p.name]={'source_sha256':f['sha256'],'expected':scan(p),'text_sha256':sha(p.read_bytes().decode('utf-8').encode())}\n(P/'oracle.json').write_text(json.dumps(oracle,ensure_ascii=False,indent=2))\nprint('FROZEN',sha((P/'oracle.json').read_bytes()),flush=True)\nfrom src.tests.test_real_legacy_office import run_ingest\nfrom src.application.services.project_backup import create_backup,restore_backup\nfrom src.application.services.file_inspector_presentation import resolve_inspector_version,build_versioned_inspector_payload\nroot=P/'project';root.mkdir()\npaths=[]\nfor f in sources:\n p=root/f['file'];shutil.copy2(P/'corpus'/f['file'],p);paths.append(p)\ndb=run_ingest(root,paths)\nresult=[]\nfor name,o in oracle.items():\n vid=o['source_sha256'];info=json.loads(db.execute('select diagnostics_json from extraction_runs where file_version_id=?',(vid,)).fetchone()[0]);m=info['structured_literal_source']\n assert m['source_sha256']==vid\n raw=db.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where file_version_id=? and record_type='structured_literal_source_chunk' order by ordinal\",(vid,)).fetchall()\n assert len(raw)==m['chunks'];a=[];total=0\n for i,row,digest in raw:\n  x=json.loads(row);assert x['chunk']==i and x['source_sha256']==vid and x['first_item']==len(a)\n  enc=json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()\n  assert sha(enc)==digest;total+=len(enc);a+=x['items']\n assert len(a)==m['items'] and total==m['encoded_bytes']\n expected=o['expected'];ext=pathlib.Path(name).suffix\n if ext in ('.yaml','.yml'):\n  observed={'scalars':[[x['value'],x['scalar_tag'],*x['char_span']] for x in a if x['event']=='ScalarEvent'],\n            'starts':dict(collections.Counter(x['event'] for x in a if x['event'] in ('MappingStartEvent','SequenceStartEvent','DocumentStartEvent')))}\n else:observed={next(iter(expected)):a}\n assert expected==observed,(name,len(a),next((i for i,(x,y) in enumerate(zip(expected.get('nodes',[]),observed.get('nodes',[]))) if x!=y),None))\n page=db.execute('select text_content from pdf_pages where file_version_id=?',(vid,)).fetchone()[0];assert sha(page.encode())==o['text_sha256']\n version=resolve_inspector_version(db,file_version_id=vid)\n payload=build_versioned_inspector_payload(db,version);assert 'Literal source records:' in str(payload)\n scored=len(expected['scalars']) if 'scalars' in expected else len(next(iter(expected.values())))\n if ext in ('.csv','.tsv'):scored=sum(len(x['cells']) for x in a)\n if ext=='.xml':scored=sum(3+len(x['attributes'])+len(x['namespaces']) for x in a)\n result.append({'file':name,'source_sha256':vid,'native_records':len(a),'scoped_literal_items':scored,'chunks':len(raw),'all_match':True,'raw_decoded_text_exact':True,'inspector_visible':True,'block_count':db.execute('select count(*) from doc_blocks where file_version_id=?',(vid,)).fetchone()[0]})\n print(name,result[-1],flush=True)\nbefore=[tuple(r) for r in db.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal')]\nbackup=create_backup(root,db.db_path,P);db.close_all_connections();root.rename(P/'displaced');restore_backup(backup,root)\nwith sqlite3.connect(root/'.serapeum'/pathlib.Path(db.db_path).name) as c:\n assert c.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal').fetchall()==before\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n for digest,rel in c.execute('select sha256,archive_relpath from file_versions'):assert sha((root/'.serapeum'/rel).read_bytes())==digest\n(P/'result.json').write_text(json.dumps({'sources':result,'restore_exact_chunks':len(before),'oracle_sha256':sha((P/'oracle.json').read_bytes())},indent=2))\nprint('RESTORE',len(before),flush=True)\n",
+            "verifier_sha256": "c750c2855d1e2d8170a9d04d6947a786563619ac03dbff0d50c02068b1a7e0b8",
+            "result_sha256": "298d4b1aa51a1e36c5fba32fe49a5d8adffd2d9582a8987dbd595df89e41407e",
+            "tests_log_sha256": "9a7b664c9356b0be03a87413bd25950e6be188254c9953d4aeabdbfeed5d439b"
+          },
+          "remaining": "Independent final holdout on new source families/declared encodings for all nine routes; broader source variants and budget/charset holds. No 95% general claim."
         }
       }
     }

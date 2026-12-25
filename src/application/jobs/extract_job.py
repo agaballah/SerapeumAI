@@ -265,6 +265,10 @@ class ExtractJob(Job):
             result.metadata.update({"scope_suggestion":classify_scope(str(source_path).replace("\\","/").rsplit("/",1)[-1]),
                                     "storage_scope":"PROJECT_ONLY","scope_decision":"NOT_PROMOTED"})
                 
+            if result.metadata.get("structured_literal_source"):
+                from src.engine.extractors.structured_source import validate_chunks
+                validate_chunks(result.records,result.metadata["structured_literal_source"],row["sha256"])
+
             # 5. Persist Records (Staging)
             _on_stage("PERSISTING", f"Saving {len(result.records)} items")
             # This logic depends on the record 'type' returned by P6Extractor

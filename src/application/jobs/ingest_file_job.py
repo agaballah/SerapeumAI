@@ -192,7 +192,12 @@ class IngestFileJob(Job):
                 and os.path.splitext(filename)[1].lower()==".ifc"
                 and "ifc_authored_source_graph" not in json.loads(prior[1] or "{}")
                 and not db.execute("SELECT 1 FROM native_reader_records WHERE file_version_id=? AND record_type='ifc_source_graph_chunk' LIMIT 1",(version_id,)).fetchone())
-            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not needs_reindex:
+            retry_literal=bool(prior and prior[0] in ("SUCCESS","PARTIAL")
+                and os.path.splitext(filename)[1].lower() in (".txt",".md",".log",".csv",".tsv",".json",".yaml",".yml",".xml")
+                and not json.loads(prior[1] or "{}").get("schedule_format")
+                and "structured_literal_source" not in json.loads(prior[1] or "{}")
+                and not db.execute("SELECT 1 FROM native_reader_records WHERE file_version_id=? AND record_type='structured_literal_source_chunk' LIMIT 1",(version_id,)).fetchone())
+            if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_literal and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.
