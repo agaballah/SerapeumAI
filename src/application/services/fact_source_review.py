@@ -130,6 +130,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"]=="project.observation.ifc_workbook_quantity_reconciliation":
+        from src.application.services.quantity_register_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.written_requirement_value":
         from src.application.services.requirement_limit_review import review_fact
         return review_fact(db,fact,result)

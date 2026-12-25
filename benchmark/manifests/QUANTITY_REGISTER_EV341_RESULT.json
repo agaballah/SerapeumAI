@@ -1,0 +1,63 @@
+{
+  "correct_rows": 269,
+  "expected_rows": 269,
+  "counts": {
+    "WITHIN_SELECTED_TOLERANCE": 267,
+    "HOLD_INVALID_ID": 2
+  },
+  "totals": {
+    "matched_rows": 267,
+    "workbook_subtotal": "6792.584",
+    "model_subtotal": "6792.5792681202361633",
+    "difference": "-0.0047318797638367",
+    "complete_scope": false
+  },
+  "unlisted": [
+    "0ClPCUC7jCQRnj1dhupMQD",
+    "0ClPCUC7jCQRnj1dhupMQE"
+  ],
+  "source": [
+    {
+      "file": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "file": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    }
+  ],
+  "oracle_sha256": "d65c364675e9bfe9d014a6d79e0f93177eb8ca0dac9815d6dcaf542c0a997a9a",
+  "candidate_facts": 269,
+  "certified_engineering_facts": 0,
+  "artifact_receipt": {
+    "relative_path": "Working/62fbd92fecab4f81938f820a535f87ed-30f08dc263e3dd3c",
+    "status": "PROPOSED_REVIEW_ONLY",
+    "sha256": {
+      "dossier.json": "30f08dc263e3dd3c360d78469b42a079910ae66a6bcea6dcfcc51e317787eb74",
+      "dossier.csv": "602c8745657ff70a09b66779908d9dcd60987be0ff94e64fdf49217de42dd6e0",
+      "review.docx": "cd52bff4d6cf596b75e8bbbb4edbba14162a28d6ec5f5a3cbba70729cb278978",
+      "review.xlsx": "bfabf85951eaf97f7ecb59fa71c1e351b1da577cb5ac1d10edf99f0df6a77dd6",
+      "quantity_register_review.docx": "a55ca74495bb6b615fe21e2e55bc67ecf1b5130b3cd3d2ae9fc9a71e538492c1"
+    }
+  },
+  "negative_controls": [
+    "changed source workbook",
+    "changed IFC",
+    "tampered candidate",
+    "no certification"
+  ],
+  "restore": "verified",
+  "scope": "Authored register-to-model quantity comparison only. Selected tolerance is a review parameter, not an accepted measurement rule.",
+  "baseline": "Prior mounted path: Project source is only partly read: 2013-10-09-Clinic-Handover-v14.xlsx.",
+  "selected_reference": "Engineer-selected source comparison only; no governing practice or contract adopted",
+  "comparison_basis": "Direct authored IFC value versus literal selected register; 0.001 SI review tolerance; physical area measurement and contractual equivalence unverified",
+  "focused_regressions": {
+    "distinct_passed": 21,
+    "remaining_skips": 0,
+    "pinned_source_recovered_sha256": "8355749520aa37e6b7596870b2ea92bc534a0f144c016d197c89946e19f7da34"
+  },
+  "urls": [
+    "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/Clinic_Architectural.ifc",
+    "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/2013-10-09-Clinic-Handover-v14.xlsx"
+  ]
+}

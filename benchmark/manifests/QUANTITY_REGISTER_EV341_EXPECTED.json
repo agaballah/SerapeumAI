@@ -1,0 +1,2980 @@
+{
+  "attribution": "BSI (2020), Medical-Dental Test Files, buildingSMART International, CC BY 4.0",
+  "sources": [
+    {
+      "file": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "file": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    }
+  ],
+  "rows": [
+    {
+      "row": 2,
+      "guid": "0ztdC3L1HAzhbhMHypqcZz",
+      "quantity": 19.767,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1128,
+        56783,
+        "19.76705899999995"
+      ]
+    },
+    {
+      "row": 3,
+      "guid": "0ztdC3L1HAzhbhMHypqcZa",
+      "quantity": 27.693,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        406,
+        56784,
+        "27.69316383413016"
+      ]
+    },
+    {
+      "row": 4,
+      "guid": "0ztdC3L1HAzhbhMHypqcZZ",
+      "quantity": 8.874,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1129,
+        56785,
+        "8.873659999999925"
+      ]
+    },
+    {
+      "row": 5,
+      "guid": "0ztdC3L1HAzhbhMHypqcZk",
+      "quantity": 9.545,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1898,
+        56786,
+        "9.544519999999936"
+      ]
+    },
+    {
+      "row": 6,
+      "guid": "0ztdC3L1HAzhbhMHypqcZj",
+      "quantity": 8.999,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1130,
+        56787,
+        "8.999109000000027"
+      ]
+    },
+    {
+      "row": 7,
+      "guid": "0ztdC3L1HAzhbhMHypqcZe",
+      "quantity": 10.492,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1131,
+        56788,
+        "10.49205999999995"
+      ]
+    },
+    {
+      "row": 8,
+      "guid": "0ztdC3L1HAzhbhMHypqcYN",
+      "quantity": 8.73,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        636,
+        56789,
+        "8.730116249999838"
+      ]
+    },
+    {
+      "row": 9,
+      "guid": "0ztdC3L1HAzhbhMHypqcYI",
+      "quantity": 10.45,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1899,
+        56790,
+        "10.44992249999988"
+      ]
+    },
+    {
+      "row": 10,
+      "guid": "0ztdC3L1HAzhbhMHypqcYH",
+      "quantity": 10.854,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        778,
+        56791,
+        "10.85362773750012"
+      ]
+    },
+    {
+      "row": 11,
+      "guid": "0ztdC3L1HAzhbhMHypqcYS",
+      "quantity": 10.272,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        499,
+        56792,
+        "10.27246501146109"
+      ]
+    },
+    {
+      "row": 12,
+      "guid": "0ztdC3L1HAzhbhMHypqcYR",
+      "quantity": 2.037,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2066,
+        56793,
+        "2.036609999999907"
+      ]
+    },
+    {
+      "row": 13,
+      "guid": "0ztdC3L1HAzhbhMHypqcY6",
+      "quantity": 9.91,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        777,
+        56794,
+        "9.910487975614172"
+      ]
+    },
+    {
+      "row": 14,
+      "guid": "0ztdC3L1HAzhbhMHypqcY5",
+      "quantity": 4.468,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1156,
+        56795,
+        "4.468499626327811"
+      ]
+    },
+    {
+      "row": 15,
+      "guid": "0ztdC3L1HAzhbhMHypqcY0",
+      "quantity": 7.23,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2067,
+        56796,
+        "7.229881999999935"
+      ]
+    },
+    {
+      "row": 16,
+      "guid": "0ztdC3L1HAzhbhMHypqcYF",
+      "quantity": 6.398,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        756,
+        56797,
+        "6.398425874999878"
+      ]
+    },
+    {
+      "row": 17,
+      "guid": "0ztdC3L1HAzhbhMHypqdhw",
+      "quantity": 67.549,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        165,
+        56927,
+        "67.54905854298106"
+      ]
+    },
+    {
+      "row": 18,
+      "guid": "0ztdC3L1HAzhbhMHypqbH5",
+      "quantity": 139.755,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        85,
+        56778,
+        "139.7546709442412"
+      ]
+    },
+    {
+      "row": 19,
+      "guid": "0ztdC3L1HAzhbhMHypqcha",
+      "quantity": 19.605,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        459,
+        56779,
+        "19.60496618818636"
+      ]
+    },
+    {
+      "row": 20,
+      "guid": "0ztdC3L1HAzhbhMHypqchZ",
+      "quantity": 16.294,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        283,
+        56780,
+        "16.29353250287135"
+      ]
+    },
+    {
+      "row": 21,
+      "guid": "0ztdC3L1HAzhbhMHypqchk",
+      "quantity": 9.551,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        562,
+        56781,
+        "9.551468389635415"
+      ]
+    },
+    {
+      "row": 22,
+      "guid": "0ztdC3L1HAzhbhMHypqchj",
+      "quantity": 20.375,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        268,
+        56782,
+        "20.3751280000001"
+      ]
+    },
+    {
+      "row": 23,
+      "guid": "0ztdC3L1HAzhbhMHypqdeT",
+      "quantity": 14.058,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1569,
+        56928,
+        "14.0577219999999"
+      ]
+    },
+    {
+      "row": 24,
+      "guid": "0ztdC3L1HAzhbhMHypqcVI",
+      "quantity": 9.476,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        408,
+        56906,
+        "9.475554274999967"
+      ]
+    },
+    {
+      "row": 25,
+      "guid": "0ztdC3L1HAzhbhMHypqcVT",
+      "quantity": 5.549,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        651,
+        56907,
+        "5.548528149999854"
+      ]
+    },
+    {
+      "row": 26,
+      "guid": "0ztdC3L1HAzhbhMHypqcVO",
+      "quantity": 9.681,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        767,
+        56908,
+        "9.680980000000066"
+      ]
+    },
+    {
+      "row": 27,
+      "guid": "0ztdC3L1HAzhbhMHypqcV7",
+      "quantity": 53.588,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        179,
+        56909,
+        "53.58815699999948"
+      ]
+    },
+    {
+      "row": 28,
+      "guid": "0ztdC3L1HAzhbhMHypqcV2",
+      "quantity": 4.789,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1923,
+        56910,
+        "4.788828000000168"
+      ]
+    },
+    {
+      "row": 29,
+      "guid": "0ztdC3L1HAzhbhMHypqcV1",
+      "quantity": 10.475,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2073,
+        56911,
+        "10.47547994999967"
+      ]
+    },
+    {
+      "row": 30,
+      "guid": "0ztdC3L1HAzhbhMHypqcVC",
+      "quantity": 4.421,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1565,
+        56912,
+        "4.421375999999955"
+      ]
+    },
+    {
+      "row": 31,
+      "guid": "0ztdC3L1HAzhbhMHypqcVB",
+      "quantity": 9.767,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2074,
+        56913,
+        "9.767111999999974"
+      ]
+    },
+    {
+      "row": 32,
+      "guid": "0ztdC3L1HAzhbhMHypqcVs",
+      "quantity": 4.646,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1139,
+        56914,
+        "4.646069850000199"
+      ]
+    },
+    {
+      "row": 33,
+      "guid": "0ztdC3L1HAzhbhMHypqcVr",
+      "quantity": 10.283,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        559,
+        56915,
+        "10.28343020067711"
+      ]
+    },
+    {
+      "row": 34,
+      "guid": "0ztdC3L1HAzhbhMHypqcVm",
+      "quantity": 4.994,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1157,
+        56916,
+        "4.993992000000125"
+      ]
+    },
+    {
+      "row": 35,
+      "guid": "0ztdC3L1HAzhbhMHypqcV$",
+      "quantity": 3.901,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1906,
+        56917,
+        "3.901356112499675"
+      ]
+    },
+    {
+      "row": 36,
+      "guid": "0ztdC3L1HAzhbhMHypqcVw",
+      "quantity": 22.59,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        409,
+        56918,
+        "22.58979872869944"
+      ]
+    },
+    {
+      "row": 37,
+      "guid": "0ztdC3L1HAzhbhMHypqcT2",
+      "quantity": 4.036,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1566,
+        56919,
+        "4.035809999999928"
+      ]
+    },
+    {
+      "row": 38,
+      "guid": "0ztdC3L1HAzhbhMHypqcT1",
+      "quantity": 5.837,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1907,
+        56920,
+        "5.837054962810193"
+      ]
+    },
+    {
+      "row": 39,
+      "guid": "0ztdC3L1HAzhbhMHypqcTC",
+      "quantity": 4.036,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1908,
+        56921,
+        "4.035809588513485"
+      ]
+    },
+    {
+      "row": 40,
+      "guid": "0ztdC3L1HAzhbhMHypqcTB",
+      "quantity": 24.044,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        899,
+        56922,
+        "24.04368539556263"
+      ]
+    },
+    {
+      "row": 41,
+      "guid": "0ztdC3L1HAzhbhMHypqcTs",
+      "quantity": 29.913,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        640,
+        56923,
+        "29.91320475000034"
+      ]
+    },
+    {
+      "row": 42,
+      "guid": "0ztdC3L1HAzhbhMHypqcT_",
+      "quantity": 9.802,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1567,
+        56924,
+        "9.802319999999824"
+      ]
+    },
+    {
+      "row": 43,
+      "guid": "0ztdC3L1HAzhbhMHypqcTv",
+      "quantity": 9.883,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1568,
+        56925,
+        "9.88297273712499"
+      ]
+    },
+    {
+      "row": 44,
+      "guid": "0ztdC3L1HAzhbhMHypqcOd",
+      "quantity": 5.693,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        639,
+        56902,
+        "5.692735999999862"
+      ]
+    },
+    {
+      "row": 45,
+      "guid": "0ztdC3L1HAzhbhMHypqcOk",
+      "quantity": 29.437,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        160,
+        56903,
+        "29.43678702499918"
+      ]
+    },
+    {
+      "row": 46,
+      "guid": "0ztdC3L1HAzhbhMHypqcOj",
+      "quantity": 13.44,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        766,
+        56904,
+        "13.43959785000015"
+      ]
+    },
+    {
+      "row": 47,
+      "guid": "0ztdC3L1HAzhbhMHypqcOe",
+      "quantity": 44.365,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        182,
+        56905,
+        "44.36484436287619"
+      ]
+    },
+    {
+      "row": 48,
+      "guid": "0ztdC3L1HAzhbhMHypqcTW",
+      "quantity": 16.032,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1140,
+        56926,
+        "16.03186114167309"
+      ]
+    },
+    {
+      "row": 49,
+      "guid": "0ztdC3L1HAzhbhMHypqcqj",
+      "quantity": 11.86,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1132,
+        56805,
+        "11.85971499999962"
+      ]
+    },
+    {
+      "row": 50,
+      "guid": "0ztdC3L1HAzhbhMHypqcBK",
+      "quantity": 9.319,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        758,
+        56806,
+        "9.31934000000062"
+      ]
+    },
+    {
+      "row": 51,
+      "guid": "0ztdC3L1HAzhbhMHypqcBJ",
+      "quantity": 4.111,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2068,
+        56807,
+        "4.110600000000142"
+      ]
+    },
+    {
+      "row": 52,
+      "guid": "0ztdC3L1HAzhbhMHypqcBR",
+      "quantity": 10.119,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1133,
+        56808,
+        "10.11887050000012"
+      ]
+    },
+    {
+      "row": 53,
+      "guid": "0ztdC3L1HAzhbhMHypqcB6",
+      "quantity": 11.345,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        887,
+        56809,
+        "11.34461359999981"
+      ]
+    },
+    {
+      "row": 54,
+      "guid": "0ztdC3L1HAzhbhMHypqcB5",
+      "quantity": 5.4,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1900,
+        56810,
+        "5.400434999999879"
+      ]
+    },
+    {
+      "row": 55,
+      "guid": "0ztdC3L1HAzhbhMHypqcB0",
+      "quantity": 17.571,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        407,
+        56811,
+        "17.57120173772202"
+      ]
+    },
+    {
+      "row": 56,
+      "guid": "0ztdC3L1HAzhbhMHypqcBF",
+      "quantity": 9.818,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        888,
+        56812,
+        "9.817758999999896"
+      ]
+    },
+    {
+      "row": 57,
+      "guid": "0ztdC3L1HAzhbhMHypqcBA",
+      "quantity": 14.928,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        552,
+        56813,
+        "14.92781319471679"
+      ]
+    },
+    {
+      "row": 58,
+      "guid": "0ztdC3L1HAzhbhMHypqcB9",
+      "quantity": 18.254,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        759,
+        56814,
+        "18.25449935474627"
+      ]
+    },
+    {
+      "row": 59,
+      "guid": "0ztdC3L1HAzhbhMHypqc0D",
+      "quantity": 0.778,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1557,
+        56866,
+        "0.7778237452640803"
+      ]
+    },
+    {
+      "row": 60,
+      "guid": "0ztdC3L1HAzhbhMHypqc1g",
+      "quantity": 6.147,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1155,
+        56858,
+        "6.147037750000141"
+      ]
+    },
+    {
+      "row": 61,
+      "guid": "0ztdC3L1HAzhbhMHypqc0L",
+      "quantity": 11.897,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1137,
+        56859,
+        "11.89730199999991"
+      ]
+    },
+    {
+      "row": 62,
+      "guid": "0ztdC3L1HAzhbhMHypqc0G",
+      "quantity": 8.184,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1903,
+        56860,
+        "8.184164999999958"
+      ]
+    },
+    {
+      "row": 63,
+      "guid": "0ztdC3L1HAzhbhMHypqc0V",
+      "quantity": 15.393,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2069,
+        56861,
+        "15.39314999999974"
+      ]
+    },
+    {
+      "row": 64,
+      "guid": "0ztdC3L1HAzhbhMHypqc0Q",
+      "quantity": 10.008,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        895,
+        56862,
+        "10.00790299999995"
+      ]
+    },
+    {
+      "row": 65,
+      "guid": "0ztdC3L1HAzhbhMHypqc0P",
+      "quantity": 9.942,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1555,
+        56863,
+        "9.94223750000005"
+      ]
+    },
+    {
+      "row": 66,
+      "guid": "0ztdC3L1HAzhbhMHypqc04",
+      "quantity": 58.03,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        178,
+        56864,
+        "58.03007199999996"
+      ]
+    },
+    {
+      "row": 67,
+      "guid": "0ztdC3L1HAzhbhMHypqc03",
+      "quantity": 11.627,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1556,
+        56865,
+        "11.62677499999983"
+      ]
+    },
+    {
+      "row": 68,
+      "guid": "0ztdC3L1HAzhbhMHypqcqu",
+      "quantity": 42.654,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        162,
+        56802,
+        "42.65449900000055"
+      ]
+    },
+    {
+      "row": 69,
+      "guid": "0ztdC3L1HAzhbhMHypqcqZ",
+      "quantity": 8.232,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        757,
+        56803,
+        "8.232092400000043"
+      ]
+    },
+    {
+      "row": 70,
+      "guid": "0ztdC3L1HAzhbhMHypqcqk",
+      "quantity": 11.497,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        243,
+        56804,
+        "11.4965430049977"
+      ]
+    },
+    {
+      "row": 71,
+      "guid": "0ztdC3L1HAzhbhMHypqc0q",
+      "quantity": 13.909,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        460,
+        56867,
+        "13.90943149696651"
+      ]
+    },
+    {
+      "row": 72,
+      "guid": "0ztdC3L1HAzhbhMHypqcBw",
+      "quantity": 2.002,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        889,
+        56815,
+        "2.001678043681637"
+      ]
+    },
+    {
+      "row": 73,
+      "guid": "0ztdC3L1HAzhbhMHypqcBb",
+      "quantity": 11.53,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        771,
+        56816,
+        "11.52980500000023"
+      ]
+    },
+    {
+      "row": 74,
+      "guid": "0ztdC3L1HAzhbhMHypqcBW",
+      "quantity": 2.35,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2992,
+        56817,
+        "2.350079999999892"
+      ]
+    },
+    {
+      "row": 75,
+      "guid": "0ztdC3L1HAzhbhMHypqcBl",
+      "quantity": 5.105,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2083,
+        56818,
+        "5.104620000000073"
+      ]
+    },
+    {
+      "row": 76,
+      "guid": "0ztdC3L1HAzhbhMHypqcBg",
+      "quantity": 14.133,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        772,
+        56819,
+        "14.13314906607715"
+      ]
+    },
+    {
+      "row": 77,
+      "guid": "0ztdC3L1HAzhbhMHypqcBf",
+      "quantity": 8.998,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        911,
+        56820,
+        "8.997519999999959"
+      ]
+    },
+    {
+      "row": 78,
+      "guid": "0ztdC3L1HAzhbhMHypqcAK",
+      "quantity": 12.566,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        648,
+        56821,
+        "12.566290018759"
+      ]
+    },
+    {
+      "row": 79,
+      "guid": "0ztdC3L1HAzhbhMHypqcAJ",
+      "quantity": 12.827,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1583,
+        56822,
+        "12.82725236627889"
+      ]
+    },
+    {
+      "row": 80,
+      "guid": "0ztdC3L1HAzhbhMHypqcAU",
+      "quantity": 12.779,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1584,
+        56823,
+        "12.77923499999966"
+      ]
+    },
+    {
+      "row": 81,
+      "guid": "0ztdC3L1HAzhbhMHypqcAT",
+      "quantity": 12.744,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1152,
+        56824,
+        "12.74367569990265"
+      ]
+    },
+    {
+      "row": 82,
+      "guid": "0ztdC3L1HAzhbhMHypqcAO",
+      "quantity": 12.698,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        564,
+        56825,
+        "12.69804899999967"
+      ]
+    },
+    {
+      "row": 83,
+      "guid": "0ztdC3L1HAzhbhMHypqcA7",
+      "quantity": 10.211,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        890,
+        56826,
+        "10.21075491547381"
+      ]
+    },
+    {
+      "row": 84,
+      "guid": "0ztdC3L1HAzhbhMHypqcA2",
+      "quantity": 12.826,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        912,
+        56827,
+        "12.82581999999959"
+      ]
+    },
+    {
+      "row": 85,
+      "guid": "0ztdC3L1HAzhbhMHypqcA1",
+      "quantity": 4.753,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1922,
+        56828,
+        "4.753471999999926"
+      ]
+    },
+    {
+      "row": 86,
+      "guid": "0ztdC3L1HAzhbhMHypqcAC",
+      "quantity": 5.068,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1134,
+        56829,
+        "5.067690411528907"
+      ]
+    },
+    {
+      "row": 87,
+      "guid": "0ztdC3L1HAzhbhMHypqcAu",
+      "quantity": 67.834,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        244,
+        56830,
+        "67.83364050000063"
+      ]
+    },
+    {
+      "row": 88,
+      "guid": "0ztdC3L1HAzhbhMHypqcAd",
+      "quantity": 2.057,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1901,
+        56831,
+        "2.056705279999861"
+      ]
+    },
+    {
+      "row": 89,
+      "guid": "0ztdC3L1HAzhbhMHypqcAY",
+      "quantity": 8.26,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        650,
+        56832,
+        "8.260272599999814"
+      ]
+    },
+    {
+      "row": 90,
+      "guid": "0ztdC3L1HAzhbhMHypqcAX",
+      "quantity": 5.637,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        891,
+        56833,
+        "5.636617000000023"
+      ]
+    },
+    {
+      "row": 91,
+      "guid": "0ztdC3L1HAzhbhMHypqcAi",
+      "quantity": 11.791,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1135,
+        56834,
+        "11.79094399999993"
+      ]
+    },
+    {
+      "row": 92,
+      "guid": "0ztdC3L1HAzhbhMHypqcAh",
+      "quantity": 19.192,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        760,
+        56835,
+        "19.19172149999989"
+      ]
+    },
+    {
+      "row": 93,
+      "guid": "0ztdC3L1HAzhbhMHypqc9M",
+      "quantity": 24.237,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        413,
+        56836,
+        "24.23704442937478"
+      ]
+    },
+    {
+      "row": 94,
+      "guid": "0ztdC3L1HAzhbhMHypqc9L",
+      "quantity": 19.187,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        761,
+        56837,
+        "19.18683349999987"
+      ]
+    },
+    {
+      "row": 95,
+      "guid": "0ztdC3L1HAzhbhMHypqc9G",
+      "quantity": 11.778,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1902,
+        56838,
+        "11.7776789999999"
+      ]
+    },
+    {
+      "row": 96,
+      "guid": "0ztdC3L1HAzhbhMHypqc9V",
+      "quantity": 67.819,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        293,
+        56839,
+        "67.81909050000114"
+      ]
+    },
+    {
+      "row": 97,
+      "guid": "0ztdC3L1HAzhbhMHypqc9Q",
+      "quantity": 5.043,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1925,
+        56840,
+        "5.043479999999891"
+      ]
+    },
+    {
+      "row": 98,
+      "guid": "0ztdC3L1HAzhbhMHypqc9P",
+      "quantity": 10.75,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        892,
+        56841,
+        "10.74985749999987"
+      ]
+    },
+    {
+      "row": 99,
+      "guid": "0ztdC3L1HAzhbhMHypqc94",
+      "quantity": 12.688,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1585,
+        56842,
+        "12.68825599999991"
+      ]
+    },
+    {
+      "row": 100,
+      "guid": "0ztdC3L1HAzhbhMHypqc93",
+      "quantity": 9.265,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1136,
+        56843,
+        "9.265340000000066"
+      ]
+    },
+    {
+      "row": 101,
+      "guid": "0ztdC3L1HAzhbhMHypqc9B",
+      "quantity": 11.021,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        774,
+        56844,
+        "11.02076068462452"
+      ]
+    },
+    {
+      "row": 102,
+      "guid": "0ztdC3L1HAzhbhMHypqc9s",
+      "quantity": 12.748,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        649,
+        56845,
+        "12.74827399999979"
+      ]
+    },
+    {
+      "row": 103,
+      "guid": "0ztdC3L1HAzhbhMHypqc9r",
+      "quantity": 12.742,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        893,
+        56846,
+        "12.74234500000012"
+      ]
+    },
+    {
+      "row": 104,
+      "guid": "0ztdC3L1HAzhbhMHypqc9m",
+      "quantity": 12.826,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1586,
+        56847,
+        "12.82581999999975"
+      ]
+    },
+    {
+      "row": 105,
+      "guid": "0ztdC3L1HAzhbhMHypqc9$",
+      "quantity": 12.826,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1587,
+        56848,
+        "12.82582101653925"
+      ]
+    },
+    {
+      "row": 106,
+      "guid": "0ztdC3L1HAzhbhMHypqc9w",
+      "quantity": 12.705,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        913,
+        56849,
+        "12.70529899999975"
+      ]
+    },
+    {
+      "row": 107,
+      "guid": "0ztdC3L1HAzhbhMHypqc9v",
+      "quantity": 2.35,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2993,
+        56850,
+        "2.350079487459304"
+      ]
+    },
+    {
+      "row": 108,
+      "guid": "0ztdC3L1HAzhbhMHypqc8a",
+      "quantity": 23.26,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        773,
+        56851,
+        "23.26045399999942"
+      ]
+    },
+    {
+      "row": 109,
+      "guid": "0ztdC3L1HAzhbhMHypqc8Z",
+      "quantity": 2.001,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        894,
+        56852,
+        "2.000668496001605"
+      ]
+    },
+    {
+      "row": 110,
+      "guid": "0ztdC3L1HAzhbhMHypqc8k",
+      "quantity": 16.552,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        498,
+        56853,
+        "16.55241499999998"
+      ]
+    },
+    {
+      "row": 111,
+      "guid": "0ztdC3L1HAzhbhMHypqcY9",
+      "quantity": 182.28,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        87,
+        56798,
+        "182.2801978773796"
+      ]
+    },
+    {
+      "row": 112,
+      "guid": "0ztdC3L1HAzhbhMHypqcaa",
+      "quantity": 6.347,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        637,
+        56799,
+        "6.347363999999049"
+      ]
+    },
+    {
+      "row": 113,
+      "guid": "0ztdC3L1HAzhbhMHypqcaZ",
+      "quantity": 31.811,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        177,
+        56800,
+        "31.81093398124267"
+      ]
+    },
+    {
+      "row": 114,
+      "guid": "0ztdC3L1HAzhbhMHypqcak",
+      "quantity": 15.061,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        343,
+        56801,
+        "15.06081550000016"
+      ]
+    },
+    {
+      "row": 115,
+      "guid": "0ztdC3L1HAzhbhMHypqc8e",
+      "quantity": 6.612,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1554,
+        56854,
+        "6.612187400000074"
+      ]
+    },
+    {
+      "row": 116,
+      "guid": "0ztdC3L1HAzhbhMHypqc1c",
+      "quantity": 15.007,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        294,
+        56855,
+        "15.00652159999986"
+      ]
+    },
+    {
+      "row": 117,
+      "guid": "0ztdC3L1HAzhbhMHypqc1b",
+      "quantity": 31.907,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        245,
+        56856,
+        "31.90688599999958"
+      ]
+    },
+    {
+      "row": 118,
+      "guid": "0ztdC3L1HAzhbhMHypqc1W",
+      "quantity": 6.292,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        638,
+        56857,
+        "6.29243200000026"
+      ]
+    },
+    {
+      "row": 119,
+      "guid": "0ztdC3L1HAzhbhMHypqc0$",
+      "quantity": 9.725,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1558,
+        56868,
+        "9.725240000000127"
+      ]
+    },
+    {
+      "row": 120,
+      "guid": "0ztdC3L1HAzhbhMHypqc0d",
+      "quantity": 5.676,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2070,
+        56869,
+        "5.675520000000145"
+      ]
+    },
+    {
+      "row": 121,
+      "guid": "0ztdC3L1HAzhbhMHypqc0Y",
+      "quantity": 3.97,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1559,
+        56870,
+        "3.969954999999948"
+      ]
+    },
+    {
+      "row": 122,
+      "guid": "0ztdC3L1HAzhbhMHypqc0X",
+      "quantity": 9.735,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1920,
+        56871,
+        "9.735439999999885"
+      ]
+    },
+    {
+      "row": 123,
+      "guid": "0ztdC3L1HAzhbhMHypqc0i",
+      "quantity": 9.939,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1560,
+        56872,
+        "9.938760000000057"
+      ]
+    },
+    {
+      "row": 124,
+      "guid": "0ztdC3L1HAzhbhMHypqc0h",
+      "quantity": 37.379,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        366,
+        56873,
+        "37.37923000000081"
+      ]
+    },
+    {
+      "row": 125,
+      "guid": "0ztdC3L1HAzhbhMHypqc7M",
+      "quantity": 11.631,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1561,
+        56874,
+        "11.63087999999991"
+      ]
+    },
+    {
+      "row": 126,
+      "guid": "0ztdC3L1HAzhbhMHypqc7L",
+      "quantity": 9.864,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        762,
+        56875,
+        "9.864230000000548"
+      ]
+    },
+    {
+      "row": 127,
+      "guid": "0ztdC3L1HAzhbhMHypqc7G",
+      "quantity": 5.062,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1924,
+        56876,
+        "5.062161999999825"
+      ]
+    },
+    {
+      "row": 128,
+      "guid": "0ztdC3L1HAzhbhMHypqc7V",
+      "quantity": 5.062,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1588,
+        56877,
+        "5.062161999999974"
+      ]
+    },
+    {
+      "row": 129,
+      "guid": "0ztdC3L1HAzhbhMHypqc7Q",
+      "quantity": 14.592,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        647,
+        56878,
+        "14.59172400000069"
+      ]
+    },
+    {
+      "row": 130,
+      "guid": "0ztdC3L1HAzhbhMHypqc7P",
+      "quantity": 5.252,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1589,
+        56879,
+        "5.251859999999865"
+      ]
+    },
+    {
+      "row": 131,
+      "guid": "0ztdC3L1HAzhbhMHypqc74",
+      "quantity": 22.355,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1562,
+        56880,
+        "22.3552559999999"
+      ]
+    },
+    {
+      "row": 132,
+      "guid": "0ztdC3L1HAzhbhMHypqc7F",
+      "quantity": 28.914,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        553,
+        56881,
+        "28.91422190000095"
+      ]
+    },
+    {
+      "row": 133,
+      "guid": "0ztdC3L1HAzhbhMHypqdl$",
+      "quantity": 2.289,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2075,
+        56929,
+        "2.289446100000028"
+      ]
+    },
+    {
+      "row": 134,
+      "guid": "0ztdC3L1HAzhbhMHypqc7A",
+      "quantity": 49.598,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        247,
+        56882,
+        "49.59780345000009"
+      ]
+    },
+    {
+      "row": 135,
+      "guid": "0ztdC3L1HAzhbhMHypqc79",
+      "quantity": 9.787,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1563,
+        56883,
+        "9.787134449999703"
+      ]
+    },
+    {
+      "row": 136,
+      "guid": "0ztdC3L1HAzhbhMHypqc7q",
+      "quantity": 15.554,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        763,
+        56884,
+        "15.55427775000001"
+      ]
+    },
+    {
+      "row": 137,
+      "guid": "0ztdC3L1HAzhbhMHypqc7p",
+      "quantity": 9.626,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        554,
+        56885,
+        "9.626203941806716"
+      ]
+    },
+    {
+      "row": 138,
+      "guid": "0ztdC3L1HAzhbhMHypqc7_",
+      "quantity": 8.954,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        896,
+        56886,
+        "8.954361110570153"
+      ]
+    },
+    {
+      "row": 139,
+      "guid": "0ztdC3L1HAzhbhMHypqc7z",
+      "quantity": 5.665,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2071,
+        56887,
+        "5.664510599999851"
+      ]
+    },
+    {
+      "row": 140,
+      "guid": "0ztdC3L1HAzhbhMHypqc7u",
+      "quantity": 6.273,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2072,
+        56888,
+        "6.272838433706891"
+      ]
+    },
+    {
+      "row": 141,
+      "guid": "0ztdC3L1HAzhbhMHypqc7d",
+      "quantity": 8.779,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        555,
+        56889,
+        "8.778938336615807"
+      ]
+    },
+    {
+      "row": 142,
+      "guid": "0ztdC3L1HAzhbhMHypqc7Y",
+      "quantity": 118.296,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        229,
+        56890,
+        "118.2955395942023"
+      ]
+    },
+    {
+      "row": 143,
+      "guid": "0ztdC3L1HAzhbhMHypqc7X",
+      "quantity": 11.373,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        897,
+        56891,
+        "11.37337599999976"
+      ]
+    },
+    {
+      "row": 144,
+      "guid": "0ztdC3L1HAzhbhMHypqc7i",
+      "quantity": 19.714,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        764,
+        56892,
+        "19.71430499999986"
+      ]
+    },
+    {
+      "row": 145,
+      "guid": "0ztdC3L1HAzhbhMHypqc7h",
+      "quantity": 9.513,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1904,
+        56893,
+        "9.512580000000026"
+      ]
+    },
+    {
+      "row": 146,
+      "guid": "0ztdC3L1HAzhbhMHypqc6M",
+      "quantity": 9.738,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1564,
+        56894,
+        "9.738286999999932"
+      ]
+    },
+    {
+      "row": 147,
+      "guid": "0ztdC3L1HAzhbhMHypqc6L",
+      "quantity": 11.03,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        898,
+        56895,
+        "11.03012249999958"
+      ]
+    },
+    {
+      "row": 148,
+      "guid": "0ztdC3L1HAzhbhMHypqc6G",
+      "quantity": 6.878,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1150,
+        56896,
+        "6.878268774905378"
+      ]
+    },
+    {
+      "row": 149,
+      "guid": "0ztdC3L1HAzhbhMHypqc6V",
+      "quantity": 13.354,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        765,
+        56897,
+        "13.35400899999989"
+      ]
+    },
+    {
+      "row": 150,
+      "guid": "0ztdC3L1HAzhbhMHypqcQh",
+      "quantity": 54.684,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        138,
+        56898,
+        "54.68369450000269"
+      ]
+    },
+    {
+      "row": 151,
+      "guid": "0ztdC3L1HAzhbhMHypqcPI",
+      "quantity": 7.914,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1905,
+        56899,
+        "7.913709999999844"
+      ]
+    },
+    {
+      "row": 152,
+      "guid": "0ztdC3L1HAzhbhMHypqcPH",
+      "quantity": 8.752,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1138,
+        56900,
+        "8.751848000000063"
+      ]
+    },
+    {
+      "row": 153,
+      "guid": "0ztdC3L1HAzhbhMHypqcPS",
+      "quantity": 9.306,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        556,
+        56901,
+        "9.305672058193045"
+      ]
+    },
+    {
+      "row": 154,
+      "guid": "1NvbzFDrT8ePCfWUZHOCVS",
+      "quantity": 80.065,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1580,
+        57040,
+        "80.06521704278724"
+      ]
+    },
+    {
+      "row": 155,
+      "guid": "n/a",
+      "quantity": 80.065,
+      "state": "HOLD_INVALID_ID",
+      "native": null
+    },
+    {
+      "row": 156,
+      "guid": "0uLn6BSvvEB8kgChiujNGA",
+      "quantity": 26.331,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        462,
+        56937,
+        "26.33098693459186"
+      ]
+    },
+    {
+      "row": 157,
+      "guid": "0uLn6BSvvEB8kgChiujNHp",
+      "quantity": 10.871,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        900,
+        56938,
+        "10.87075299999988"
+      ]
+    },
+    {
+      "row": 158,
+      "guid": "0uLn6BSvvEB8kgChiujNHm",
+      "quantity": 16.009,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1141,
+        56939,
+        "16.00947299999999"
+      ]
+    },
+    {
+      "row": 159,
+      "guid": "0uLn6BSvvEB8kgChiujNHz",
+      "quantity": 16.014,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1910,
+        56940,
+        "16.01392749999985"
+      ]
+    },
+    {
+      "row": 160,
+      "guid": "0uLn6BSvvEB8kgChiujNHw",
+      "quantity": 11.333,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        565,
+        56941,
+        "11.33308501508286"
+      ]
+    },
+    {
+      "row": 161,
+      "guid": "0uLn6BSvvEB8kgChiujNHd",
+      "quantity": 12.088,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        918,
+        56942,
+        "12.08789046896643"
+      ]
+    },
+    {
+      "row": 162,
+      "guid": "0uLn6BSvvEB8kgChiujNHa",
+      "quantity": 12.003,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1154,
+        56943,
+        "12.00340899801283"
+      ]
+    },
+    {
+      "row": 163,
+      "guid": "0uLn6BSvvEB8kgChiujNHX",
+      "quantity": 11.746,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        917,
+        56944,
+        "11.74566631361662"
+      ]
+    },
+    {
+      "row": 164,
+      "guid": "0uLn6BSvvEB8kgChiujNHk",
+      "quantity": 11.306,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        916,
+        56945,
+        "11.30637666013326"
+      ]
+    },
+    {
+      "row": 165,
+      "guid": "0uLn6BSvvEB8kgChiujNHh",
+      "quantity": 7.857,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1570,
+        56946,
+        "7.856860389825124"
+      ]
+    },
+    {
+      "row": 166,
+      "guid": "0uLn6BSvvEB8kgChiujNHe",
+      "quantity": 33.483,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        261,
+        56947,
+        "33.48340123256689"
+      ]
+    },
+    {
+      "row": 167,
+      "guid": "0uLn6BSvvEB8kgChiujNHL",
+      "quantity": 11.217,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        561,
+        56948,
+        "11.21723417499029"
+      ]
+    },
+    {
+      "row": 168,
+      "guid": "0uLn6BSvvEB8kgChiujNHV",
+      "quantity": 2.287,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1571,
+        56950,
+        "2.286987825009649"
+      ]
+    },
+    {
+      "row": 169,
+      "guid": "0uLn6BSvvEB8kgChiujNHI",
+      "quantity": 7.562,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        560,
+        56949,
+        "7.562299096908588"
+      ]
+    },
+    {
+      "row": 170,
+      "guid": "0uLn6BSvvEB8kgChiujNI6",
+      "quantity": 32.838,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        497,
+        56951,
+        "32.83841624010972"
+      ]
+    },
+    {
+      "row": 171,
+      "guid": "1KgZQG_2r6VuMR28$3QMLM",
+      "quantity": 39.558,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        230,
+        56931,
+        "39.55829448362285"
+      ]
+    },
+    {
+      "row": 172,
+      "guid": "0uLn6BSvvEB8kgChiujNr3",
+      "quantity": 15.017,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        461,
+        56932,
+        "15.01741485065119"
+      ]
+    },
+    {
+      "row": 173,
+      "guid": "0uLn6BSvvEB8kgChiujNr0",
+      "quantity": 27.093,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        147,
+        56933,
+        "27.09297200824923"
+      ]
+    },
+    {
+      "row": 174,
+      "guid": "0uLn6BSvvEB8kgChiujNGP",
+      "quantity": 14.324,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        314,
+        56934,
+        "14.32353999999995"
+      ]
+    },
+    {
+      "row": 175,
+      "guid": "0uLn6BSvvEB8kgChiujNG6",
+      "quantity": 9.102,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1909,
+        56935,
+        "9.102142000000027"
+      ]
+    },
+    {
+      "row": 176,
+      "guid": "0uLn6BSvvEB8kgChiujNG3",
+      "quantity": 14.448,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2994,
+        56936,
+        "14.44826561017456"
+      ]
+    },
+    {
+      "row": 177,
+      "guid": "0ClPCUC7jCQRnj1dhupMRk",
+      "quantity": 9.363,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        643,
+        57007,
+        "9.362969200261775"
+      ]
+    },
+    {
+      "row": 178,
+      "guid": "0ClPCUC7jCQRnj1dhupMRd",
+      "quantity": 2.2,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2079,
+        57008,
+        "2.200080000000163"
+      ]
+    },
+    {
+      "row": 179,
+      "guid": "0ClPCUC7jCQRnj1dhupMRO",
+      "quantity": 24.548,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        315,
+        57009,
+        "24.54818569488275"
+      ]
+    },
+    {
+      "row": 180,
+      "guid": "0ClPCUC7jCQRnj1dhupMRT",
+      "quantity": 9.841,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2080,
+        57010,
+        "9.840599999999716"
+      ]
+    },
+    {
+      "row": 181,
+      "guid": "0ClPCUC7jCQRnj1dhupMRU",
+      "quantity": 4.731,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1590,
+        57011,
+        "4.730832000000058"
+      ]
+    },
+    {
+      "row": 182,
+      "guid": "0ClPCUC7jCQRnj1dhupMRJ",
+      "quantity": 5.654,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1926,
+        57012,
+        "5.653512000000057"
+      ]
+    },
+    {
+      "row": 183,
+      "guid": "0ClPCUC7jCQRnj1dhupMRK",
+      "quantity": 9.931,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1914,
+        57013,
+        "9.930803693656154"
+      ]
+    },
+    {
+      "row": 184,
+      "guid": "0ClPCUC7jCQRnj1dhupMR9",
+      "quantity": 12.641,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1577,
+        57014,
+        "12.6405000000001"
+      ]
+    },
+    {
+      "row": 185,
+      "guid": "0ClPCUC7jCQRnj1dhupMRA",
+      "quantity": 9.94,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2081,
+        57015,
+        "9.939999999999777"
+      ]
+    },
+    {
+      "row": 186,
+      "guid": "0ClPCUC7jCQRnj1dhupMRF",
+      "quantity": 15.174,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        905,
+        57016,
+        "15.17376412500004"
+      ]
+    },
+    {
+      "row": 187,
+      "guid": "0ClPCUC7jCQRnj1dhupMR0",
+      "quantity": 10.107,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        644,
+        57017,
+        "10.1069454008745"
+      ]
+    },
+    {
+      "row": 188,
+      "guid": "0ClPCUC7jCQRnj1dhupMR5",
+      "quantity": 9.925,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1578,
+        57018,
+        "9.924839168526162"
+      ]
+    },
+    {
+      "row": 189,
+      "guid": "0ClPCUC7jCQRnj1dhupMR6",
+      "quantity": 9.686,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        906,
+        57019,
+        "9.685870831474244"
+      ]
+    },
+    {
+      "row": 190,
+      "guid": "0ClPCUC7jCQRnj1dhupMQx",
+      "quantity": 10.547,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        907,
+        57020,
+        "10.54664497499992"
+      ]
+    },
+    {
+      "row": 191,
+      "guid": "0ClPCUC7jCQRnj1dhupMQy",
+      "quantity": 9.118,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1915,
+        57021,
+        "9.117584000000008"
+      ]
+    },
+    {
+      "row": 192,
+      "guid": "0ClPCUC7jCQRnj1dhupMQn",
+      "quantity": 9.516,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1916,
+        57022,
+        "9.516322588513598"
+      ]
+    },
+    {
+      "row": 193,
+      "guid": "0ClPCUC7jCQRnj1dhupMQo",
+      "quantity": 8.997,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1582,
+        57023,
+        "8.996679999999898"
+      ]
+    },
+    {
+      "row": 194,
+      "guid": "0ClPCUC7jCQRnj1dhupMQt",
+      "quantity": 9.524,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        645,
+        57024,
+        "9.524293511975761"
+      ]
+    },
+    {
+      "row": 195,
+      "guid": "0ClPCUC7jCQRnj1dhupMQe",
+      "quantity": 8.876,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1148,
+        57025,
+        "8.875775999999815"
+      ]
+    },
+    {
+      "row": 196,
+      "guid": "0ClPCUC7jCQRnj1dhupMQj",
+      "quantity": 3.236,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2082,
+        57026,
+        "3.236184270194522"
+      ]
+    },
+    {
+      "row": 197,
+      "guid": "0ClPCUC7jCQRnj1dhupMQk",
+      "quantity": 9.251,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1579,
+        57027,
+        "9.250859820718478"
+      ]
+    },
+    {
+      "row": 198,
+      "guid": "0ClPCUC7jCQRnj1dhupMQZ",
+      "quantity": 5.167,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1159,
+        57028,
+        "5.167181710892264"
+      ]
+    },
+    {
+      "row": 199,
+      "guid": "0ClPCUC7jCQRnj1dhupMQa",
+      "quantity": 10.798,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1917,
+        57029,
+        "10.79751825000008"
+      ]
+    },
+    {
+      "row": 200,
+      "guid": "0ClPCUC7jCQRnj1dhupMQP",
+      "quantity": 9.776,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1918,
+        57030,
+        "9.77600724999984"
+      ]
+    },
+    {
+      "row": 201,
+      "guid": "0ClPCUC7jCQRnj1dhupMQQ",
+      "quantity": 7.464,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        558,
+        57031,
+        "7.463694000000037"
+      ]
+    },
+    {
+      "row": 202,
+      "guid": "0ClPCUC7jCQRnj1dhupMO7",
+      "quantity": 12.824,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        903,
+        57001,
+        "12.82411852070779"
+      ]
+    },
+    {
+      "row": 203,
+      "guid": "0ClPCUC7jCQRnj1dhupMRy",
+      "quantity": 29.512,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        246,
+        57002,
+        "29.5120136730151"
+      ]
+    },
+    {
+      "row": 204,
+      "guid": "0ClPCUC7jCQRnj1dhupMRn",
+      "quantity": 26.8,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        193,
+        57003,
+        "26.79996751159734"
+      ]
+    },
+    {
+      "row": 205,
+      "guid": "0ClPCUC7jCQRnj1dhupMRo",
+      "quantity": 12.482,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        412,
+        57004,
+        "12.4824714"
+      ]
+    },
+    {
+      "row": 206,
+      "guid": "0ClPCUC7jCQRnj1dhupMRt",
+      "quantity": 22.738,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        194,
+        57005,
+        "22.73761560000203"
+      ]
+    },
+    {
+      "row": 207,
+      "guid": "0ClPCUC7jCQRnj1dhupMRe",
+      "quantity": 8.575,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        904,
+        57006,
+        "8.575078954010705"
+      ]
+    },
+    {
+      "row": 208,
+      "guid": "0ClPCUC7jCQRnj1dhupMQV",
+      "quantity": 15.452,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1919,
+        57032,
+        "15.45156137378218"
+      ]
+    },
+    {
+      "row": 209,
+      "guid": "0ClPCUC7jCQRnj1dhupHsu",
+      "quantity": 8.725,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2076,
+        56952,
+        "8.725049999999857"
+      ]
+    },
+    {
+      "row": 210,
+      "guid": "0ClPCUC7jCQRnj1dhupHsn",
+      "quantity": 12.003,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        915,
+        56953,
+        "12.0034089980128"
+      ]
+    },
+    {
+      "row": 211,
+      "guid": "0ClPCUC7jCQRnj1dhupHso",
+      "quantity": 33.493,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        410,
+        56954,
+        "33.49257935980817"
+      ]
+    },
+    {
+      "row": 212,
+      "guid": "0ClPCUC7jCQRnj1dhupHst",
+      "quantity": 11.18,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        914,
+        56955,
+        "11.17951233787875"
+      ]
+    },
+    {
+      "row": 213,
+      "guid": "0ClPCUC7jCQRnj1dhupHse",
+      "quantity": 3.693,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1142,
+        56956,
+        "3.692534999999903"
+      ]
+    },
+    {
+      "row": 214,
+      "guid": "0ClPCUC7jCQRnj1dhupHsj",
+      "quantity": 12.003,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1921,
+        56957,
+        "12.00340899801282"
+      ]
+    },
+    {
+      "row": 215,
+      "guid": "0ClPCUC7jCQRnj1dhupHsk",
+      "quantity": 18.243,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        316,
+        56958,
+        "18.2426886649757"
+      ]
+    },
+    {
+      "row": 216,
+      "guid": "0ClPCUC7jCQRnj1dhupHsZ",
+      "quantity": 15.732,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        369,
+        56959,
+        "15.73220307456181"
+      ]
+    },
+    {
+      "row": 217,
+      "guid": "0ClPCUC7jCQRnj1dhupHsa",
+      "quantity": 11.364,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1153,
+        56960,
+        "11.36379955052347"
+      ]
+    },
+    {
+      "row": 218,
+      "guid": "0ClPCUC7jCQRnj1dhupHsP",
+      "quantity": 11.031,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1151,
+        56961,
+        "11.03087899999982"
+      ]
+    },
+    {
+      "row": 219,
+      "guid": "0ClPCUC7jCQRnj1dhupHsQ",
+      "quantity": 5.092,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1572,
+        56962,
+        "5.09219999999938"
+      ]
+    },
+    {
+      "row": 220,
+      "guid": "0ClPCUC7jCQRnj1dhupHsV",
+      "quantity": 14.368,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        500,
+        56963,
+        "14.36774499999957"
+      ]
+    },
+    {
+      "row": 221,
+      "guid": "0ClPCUC7jCQRnj1dhupHsG",
+      "quantity": 5.54,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1143,
+        56964,
+        "5.539529999999852"
+      ]
+    },
+    {
+      "row": 222,
+      "guid": "0ClPCUC7jCQRnj1dhupHsL",
+      "quantity": 12.01,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        776,
+        56965,
+        "12.01020549999979"
+      ]
+    },
+    {
+      "row": 223,
+      "guid": "0ClPCUC7jCQRnj1dhupHsM",
+      "quantity": 9.58,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        768,
+        56966,
+        "9.580005000000359"
+      ]
+    },
+    {
+      "row": 224,
+      "guid": "0ClPCUC7jCQRnj1dhupHsB",
+      "quantity": 11.155,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        775,
+        56967,
+        "11.15504549322917"
+      ]
+    },
+    {
+      "row": 225,
+      "guid": "0ClPCUC7jCQRnj1dhupHsC",
+      "quantity": 30.56,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        296,
+        56968,
+        "30.55986464422243"
+      ]
+    },
+    {
+      "row": 226,
+      "guid": "0ClPCUC7jCQRnj1dhupHs1",
+      "quantity": 9.84,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1911,
+        56969,
+        "9.84000000000003"
+      ]
+    },
+    {
+      "row": 227,
+      "guid": "0ClPCUC7jCQRnj1dhupHs2",
+      "quantity": 21.039,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1912,
+        56970,
+        "21.03863999999966"
+      ]
+    },
+    {
+      "row": 228,
+      "guid": "0ClPCUC7jCQRnj1dhupHs7",
+      "quantity": 11.165,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        563,
+        56971,
+        "11.16456153113092"
+      ]
+    },
+    {
+      "row": 229,
+      "guid": "0ClPCUC7jCQRnj1dhupHny",
+      "quantity": 8.659,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        919,
+        56972,
+        "8.65877398804504"
+      ]
+    },
+    {
+      "row": 230,
+      "guid": "0ClPCUC7jCQRnj1dhupHnn",
+      "quantity": 9.22,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1158,
+        56973,
+        "9.220030201973914"
+      ]
+    },
+    {
+      "row": 231,
+      "guid": "0ClPCUC7jCQRnj1dhupHdj",
+      "quantity": 18.813,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        344,
+        56974,
+        "18.81297106280006"
+      ]
+    },
+    {
+      "row": 232,
+      "guid": "0ClPCUC7jCQRnj1dhupHcN",
+      "quantity": 13.374,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        295,
+        56977,
+        "13.37352800000183"
+      ]
+    },
+    {
+      "row": 233,
+      "guid": "0ClPCUC7jCQRnj1dhupHdk",
+      "quantity": 17.251,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        267,
+        56975,
+        "17.2506040000022"
+      ]
+    },
+    {
+      "row": 234,
+      "guid": "0ClPCUC7jCQRnj1dhupHdZ",
+      "quantity": 10.846,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        367,
+        56976,
+        "10.84604800000002"
+      ]
+    },
+    {
+      "row": 235,
+      "guid": "1gvYwVnFXA491$ELl$CPOU",
+      "quantity": 8.129,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        465,
+        57038,
+        "8.128799999999853"
+      ]
+    },
+    {
+      "row": 236,
+      "guid": "0ClPCUC7jCQRnj1dhupMQK",
+      "quantity": 15.266,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        908,
+        57033,
+        "15.26591082627491"
+      ]
+    },
+    {
+      "row": 237,
+      "guid": "0ClPCUC7jCQRnj1dhupHc2",
+      "quantity": 8.924,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2077,
+        56978,
+        "8.92422000000006"
+      ]
+    },
+    {
+      "row": 238,
+      "guid": "0ClPCUC7jCQRnj1dhupHXx",
+      "quantity": 9.923,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        2078,
+        56979,
+        "9.922680000000083"
+      ]
+    },
+    {
+      "row": 239,
+      "guid": "0ClPCUC7jCQRnj1dhupHXy",
+      "quantity": 9.412,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        901,
+        56980,
+        "9.411599030926874"
+      ]
+    },
+    {
+      "row": 240,
+      "guid": "0ClPCUC7jCQRnj1dhupHXn",
+      "quantity": 20.701,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        411,
+        56981,
+        "20.70073325959322"
+      ]
+    },
+    {
+      "row": 241,
+      "guid": "0ClPCUC7jCQRnj1dhupHZb",
+      "quantity": 33.548,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        902,
+        56998,
+        "33.54777360073047"
+      ]
+    },
+    {
+      "row": 242,
+      "guid": "0ClPCUC7jCQRnj1dhupHXo",
+      "quantity": 231.114,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        142,
+        56982,
+        "231.1137180000023"
+      ]
+    },
+    {
+      "row": 243,
+      "guid": "0ClPCUC7jCQRnj1dhupHXt",
+      "quantity": 11.978,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1144,
+        56983,
+        "11.97766899999985"
+      ]
+    },
+    {
+      "row": 244,
+      "guid": "0ClPCUC7jCQRnj1dhupHXe",
+      "quantity": 9.215,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1913,
+        56984,
+        "9.215414999999744"
+      ]
+    },
+    {
+      "row": 245,
+      "guid": "0ClPCUC7jCQRnj1dhupHXj",
+      "quantity": 8.984,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1573,
+        56985,
+        "8.983963999999906"
+      ]
+    },
+    {
+      "row": 246,
+      "guid": "0ClPCUC7jCQRnj1dhupHXk",
+      "quantity": 14.393,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1145,
+        56986,
+        "14.39321150000039"
+      ]
+    },
+    {
+      "row": 247,
+      "guid": "0ClPCUC7jCQRnj1dhupHXZ",
+      "quantity": 16.632,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        641,
+        56987,
+        "16.63196299999991"
+      ]
+    },
+    {
+      "row": 248,
+      "guid": "0ClPCUC7jCQRnj1dhupHXa",
+      "quantity": 15.855,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        557,
+        56988,
+        "15.85539222476475"
+      ]
+    },
+    {
+      "row": 249,
+      "guid": "0ClPCUC7jCQRnj1dhupHXP",
+      "quantity": 2.797,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1574,
+        56989,
+        "2.796775993139417"
+      ]
+    },
+    {
+      "row": 250,
+      "guid": "0ClPCUC7jCQRnj1dhupHXT",
+      "quantity": 4.744,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        779,
+        56990,
+        "4.743657078799057"
+      ]
+    },
+    {
+      "row": 251,
+      "guid": "0ClPCUC7jCQRnj1dhupHXU",
+      "quantity": 13.6,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1146,
+        56991,
+        "13.60005510243912"
+      ]
+    },
+    {
+      "row": 252,
+      "guid": "0ClPCUC7jCQRnj1dhupHXJ",
+      "quantity": 10.83,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1147,
+        56992,
+        "10.82967994351221"
+      ]
+    },
+    {
+      "row": 253,
+      "guid": "0ClPCUC7jCQRnj1dhupHXK",
+      "quantity": 9.751,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        642,
+        56993,
+        "9.750538010293578"
+      ]
+    },
+    {
+      "row": 254,
+      "guid": "0ClPCUC7jCQRnj1dhupHX9",
+      "quantity": 9.645,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1575,
+        56994,
+        "9.645384936957697"
+      ]
+    },
+    {
+      "row": 255,
+      "guid": "0ClPCUC7jCQRnj1dhupHXA",
+      "quantity": 84.803,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        161,
+        56995,
+        "84.80285400000035"
+      ]
+    },
+    {
+      "row": 256,
+      "guid": "0ClPCUC7jCQRnj1dhupHXF",
+      "quantity": 10.908,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1576,
+        56996,
+        "10.90780984040739"
+      ]
+    },
+    {
+      "row": 257,
+      "guid": "0ClPCUC7jCQRnj1dhupHX0",
+      "quantity": 30.712,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        769,
+        56997,
+        "30.71201135537251"
+      ]
+    },
+    {
+      "row": 258,
+      "guid": "1gvYwVnFXA491$ELl$CPR0",
+      "quantity": 27.303,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        770,
+        57039,
+        "27.30338937124045"
+      ]
+    },
+    {
+      "row": 259,
+      "guid": "0ClPCUC7jCQRnj1dhupMOD",
+      "quantity": 21.552,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        466,
+        56999,
+        "21.55177500000029"
+      ]
+    },
+    {
+      "row": 260,
+      "guid": "0ClPCUC7jCQRnj1dhupMO2",
+      "quantity": 30.113,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        282,
+        57000,
+        "30.11318644375655"
+      ]
+    },
+    {
+      "row": 261,
+      "guid": "0_IXpwL5b29BZ7C0XgKBsG",
+      "quantity": 52.873,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        646,
+        57042,
+        "52.87280224999912"
+      ]
+    },
+    {
+      "row": 262,
+      "guid": "0_IXpwL5b29BZ7C0XgKBsS",
+      "quantity": 589.756,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        98,
+        57041,
+        "589.7555834546652"
+      ]
+    },
+    {
+      "row": 263,
+      "guid": "0ClPCUC7jCQRnj1dhupMDM",
+      "quantity": 99.159,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        464,
+        57037,
+        "99.15945072285376"
+      ]
+    },
+    {
+      "row": 264,
+      "guid": "0ClPCUC7jCQRnj1dhupMDV",
+      "quantity": 64.832,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        463,
+        57036,
+        "64.83224340255273"
+      ]
+    },
+    {
+      "row": 265,
+      "guid": "0_IXpwL5b29BZ7C0XgKBd3",
+      "quantity": 1568.118,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        139,
+        57043,
+        "1568.118276138708"
+      ]
+    },
+    {
+      "row": 266,
+      "guid": "0_IXpwL5b29BZ7C0XgKBd4",
+      "quantity": 15.17,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        909,
+        57044,
+        "15.1699079199238"
+      ]
+    },
+    {
+      "row": 267,
+      "guid": "0_IXpwL5b29BZ7C0XgKBf4",
+      "quantity": 58.085,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1149,
+        57046,
+        "58.08512470070522"
+      ]
+    },
+    {
+      "row": 268,
+      "guid": "0_IXpwL5b29BZ7C0XgKBdO",
+      "quantity": 15.162,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        910,
+        57045,
+        "15.16223641993359"
+      ]
+    },
+    {
+      "row": 269,
+      "guid": "0ztdC3L1HAzhbhMHypqdiM",
+      "quantity": 4.356,
+      "state": "WITHIN_SELECTED_TOLERANCE",
+      "native": [
+        1581,
+        56930,
+        "4.355774200000019"
+      ]
+    },
+    {
+      "row": 270,
+      "guid": "n/a",
+      "quantity": 0,
+      "state": "HOLD_INVALID_ID",
+      "native": null
+    }
+  ],
+  "counts": {
+    "WITHIN_SELECTED_TOLERANCE": 267,
+    "HOLD_INVALID_ID": 2
+  },
+  "not_listed": [
+    "0ClPCUC7jCQRnj1dhupMQD",
+    "0ClPCUC7jCQRnj1dhupMQE"
+  ],
+  "totals": {
+    "matched_rows": 267,
+    "workbook_subtotal": "6792.584",
+    "model_subtotal": "6792.5792681202361633"
+  },
+  "tolerance_si": "0.001"
+}

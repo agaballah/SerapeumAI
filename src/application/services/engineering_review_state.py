@@ -88,6 +88,8 @@ def validate_current_work(db,global_db,project_id,query,work):
                 raise ValueError("Saved explicit revision review scope or summary changed.")
             verify_revision_facts(db,project_id,query,result,inputs)
     elif journey=="U04":
+        from src.application.services.quantity_register_review import METHOD as REGISTER_METHOD,validate_saved as validate_register
+        if envelope.get("intent")==REGISTER_METHOD:return validate_register(db,project_id,query,work)
         from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq,validate_saved_boq_batch
         from src.infra.persistence.original_archive import sha256_file
         _current_check(db,project_id,ctx,inputs)
@@ -184,6 +186,8 @@ def explicit_draft_approval_hold(work):
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
         return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
+    if intent=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1":
+        return "Authored quantity comparison is not physical measurement or contractual scope equivalence; approval held."
     if intent=="EXPLICIT_WRITTEN_LIMIT_REVIEW_V1":
         return "Selected written numerical comparison is not an applicability, physical measurement or compliance decision; approval held."
     if intent=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":

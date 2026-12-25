@@ -1,5 +1,6 @@
 """Read explicitly authored occurrence quantities from verified IFC source evidence."""
 from decimal import Decimal, localcontext
+from functools import lru_cache
 import json
 import re
 
@@ -10,14 +11,12 @@ from src.infra.persistence.original_archive import sha256_file
 COMMAND=re.compile(r'^\s*review\s+IFC\s+quantity\s+"([^"\r\n]+)"\s+set\s+"([^"\r\n]+)"\s+for\s+(Ifc[A-Za-z0-9]+)\s+in\s+"([^"\r\n]+\.ifc)"\s*\.?\s*$',re.I)
 
 
-def _verified_native_class(db,project_id,name,entity_type,source_key,stored_key):
-    if db.project_id!=project_id:
-        raise ValueError("IFC project mismatch.")
-    row,archive=_source(db,project_id,name,"ifc")
+@lru_cache(maxsize=3)
+def _source_class_receipt(archive,digest,entity_type,source_key):
     # Use the incumbent app-owned isolated reader in frozen builds, never an
     # import into the GUI process of the native IFC package.
     source=IFCExtractor().extract(str(archive))
-    if not source.success or sha256_file(archive)!=row["sha256"]:
+    if not source.success or sha256_file(archive)!=digest:
         raise ValueError("Exact IFC source cannot be verified.")
     expected={}
     for record in source.records:
@@ -29,6 +28,15 @@ def _verified_native_class(db,project_id,name,entity_type,source_key,stored_key)
             expected[guid]=data[source_key]
     if not expected or len(expected)>10000:
         raise ValueError("Exact IFC instance class missing or exceeds bounded review.")
+    return expected
+
+
+def _verified_native_class(db,project_id,name,entity_type,source_key,stored_key,*,allow_partial=False):
+    if db.project_id!=project_id:
+        raise ValueError("IFC project mismatch.")
+    row,archive=_source(db,project_id,name,"ifc",allow_partial_ifc_space_review=allow_partial)
+    expected=_source_class_receipt(str(archive),row["sha256"],entity_type,source_key)
+    if sha256_file(archive)!=row["sha256"]:raise ValueError("Exact IFC archive changed.")
     persisted=db.execute("SELECT element_id,raw_properties_json FROM ifc_elements WHERE file_version_id=? AND lower(entity_type)=?",
                          (row["file_version_id"],entity_type.casefold())).fetchall()
     if set(r[0] for r in persisted)!=set(expected):

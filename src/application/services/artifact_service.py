@@ -198,7 +198,7 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k=="timeline_review":
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
-                    elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1") and k in ("row_register","issues"):
+                    elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1","IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1") and k in ("row_register","issues","unlisted_model_ids"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated COBie Excel register and exact JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_LOGIC_REVIEW" and k in ("task_register","link_register","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Schedule logic Excel registers and full JSON dossier")
@@ -591,6 +591,31 @@ class ReviewOfficeArtifacts:
             small.add_paragraph("See COBie doors worksheet for each declared door, exact source cells, direct native type and boundary relations. Storey containment never proves room location. Different naming conventions are not themselves a defect; review original evidence.")
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(cobie_doc)).tables[0].rows]!=compact:raise ValueError("COBie door summary read-back mismatch.")
+        elif programme.get("comparison_scope")=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            heading="Quantity register";ws=book.create_sheet(heading)
+            data=[("Source row","Element GUID","Workbook literal","Workbook SI","IFC authored SI","Delta SI","SI unit","Disposition","Exact cells","IFC STEP product / quantity")]
+            for r in programme["row_register"]:
+                n=r["native"] or {}
+                data.append((str(r["row"]),str(r["guid"] if r["guid"] is not None else ""),str(r["quantity"] if r["quantity"] is not None else ""),str(r["workbook_si"] or ""),str(n.get("normalized_value") or ""),str(r["difference_si"] or ""),programme["unit"],r["state"],r["id_cell"]+" / "+r["quantity_cell"]+" / "+programme["unit_location"],str(r["model_step"] or "")+" / "+str(n.get("quantity_step") or "")))
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=30
+            for j,width in enumerate((14,29,20,22,24,24,14,38,40,26),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.add_heading("IFC / workbook authored quantity reconciliation",level=1)
+            small.add_paragraph("REVIEW ONLY — not physical measurement or approved contractual BOQ.")
+            small.add_paragraph(programme["summary"])
+            small.add_paragraph("Selected source relation: "+cls._text(programme["selection"]))
+            small.add_paragraph("Unit: "+programme["literal_unit"]+" at "+programme["unit_location"]+" | Tolerance: "+programme["tolerance_si"]+" "+programme["unit"])
+            small.add_paragraph("Matched-only totals: "+cls._text(programme["totals"]))
+            for source in packet["sources"]:small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | SHA-256 "+source["source_sha256"])
+            small.add_paragraph("Review unmatched IDs and difference rows. Actual measurement and method equivalence remain unverified.")
+            stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
+            if not any(programme["summary"]==p.text for p in Document(BytesIO(cobie_doc)).paragraphs):raise ValueError("Quantity note read-back mismatch.")
         else:cobie_doc=None
         if programme.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
             from openpyxl.utils import get_column_letter
@@ -702,7 +727,7 @@ class ReviewOfficeArtifacts:
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
         if programme_doc is not None:results["programme_source_review.docx"]=programme_doc
-        if cobie_doc is not None:results["cobie_space_review.docx"]=cobie_doc
+        if cobie_doc is not None:results["quantity_register_review.docx" if programme.get("comparison_scope")=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1" else "cobie_space_review.docx"]=cobie_doc
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue
