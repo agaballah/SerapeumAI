@@ -268,6 +268,10 @@ class DXFExtractor(BaseExtractor):
 
         # Count entities by type across ALL layouts (fast, no geometry).
         type_counts: Dict[str, int] = {}
+        modelspace_counts: Dict[str, int] = {}
+        for entity in msp:
+            kind=entity.dxftype() or "UNKNOWN"
+            modelspace_counts[kind]=modelspace_counts.get(kind,0)+1
         total_entity_count = 0
         for layout in doc.layouts:
             for e in layout:
@@ -286,7 +290,8 @@ class DXFExtractor(BaseExtractor):
                 "units": str(doc.header.get("$INSUNITS", 0)),
             "insunits": int(doc.header.get("$INSUNITS", 0)),
             "measurement_system": int(doc.header.get("$MEASUREMENT", 0)),
-                "modelspace_entity_count": len(list(msp)),
+                "modelspace_entity_count": len(msp),
+                "modelspace_entity_counts": modelspace_counts,
                 "total_entity_count": total_entity_count,
                 "total_entity_types": len(type_counts),
                 "entity_type_counts": type_counts,

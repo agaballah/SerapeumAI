@@ -242,3 +242,20 @@ def test_rvt_release_admission_records_exact_version_without_quantity_authority(
         assert not result.records
         assert result.metadata["native_reader_status"]=="ARCHIVE_ONLY"
         assert "Unexpected native reader version" in result.metadata["coverage_holds"][0]
+
+
+def test_dwg_derived_dxf_reuses_protected_reader_and_retains_exact_receipt(tmp_path,monkeypatch):
+    import ezdxf
+    source=tmp_path/"source.dwg";source.write_bytes(b"AC1032 controlled helper fixture")
+    helper=tmp_path/"reader";helper.write_bytes(b"controlled helper executable fixture")
+    def run(argv,**kwargs):
+        d=ezdxf.new();d.header["$INSUNITS"]=4;d.modelspace().add_line((0,0),(10,0));d.saveas(argv[2])
+    from src.engine.extractors import native_reader
+    monkeypatch.setattr(native_reader,"helper_for",lambda _:helper)
+    monkeypatch.setattr(native_reader,"_dwg_isolation_required",lambda _:False)
+    with patch("subprocess.run",side_effect=run):
+        result=NativeDwgExtractor().extract(str(source),{"db_root":str(tmp_path),"run_id":"test"})
+    assert result.metadata["native_reader_status"]=="DERIVATIVE_REVIEW_ONLY",result.metadata
+    assert result.metadata["reader_diagnostics"]["modelspace_entity_counts"]=={"LINE":1}
+    assert result.metadata["reader_diagnostics"]["derived_reader_boundary"]=="DEVELOPMENT_PROCESS_ONLY"
+    assert any(r["data"]["record_type"]=="dxf_line" for r in result.records)

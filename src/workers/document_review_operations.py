@@ -15,8 +15,14 @@ MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
 
 
 def validate_operation(route,op):
-    if route not in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
+    if route not in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
         if op is not None:raise ValueError("Unexpected review operation")
+        return
+    if route=="ifc_material_operation":
+        if not isinstance(op,dict) or set(op)!={"kind","limit"} or op["kind"]!="rvt_materials" or type(op["limit"]) is not int or not 0<=op["limit"]<=50000:raise ValueError("Invalid bounded RVT scaffold material operation")
+        return
+    if route=="doc_operation":
+        if op!={"kind":"doc_fields"}:raise ValueError("Invalid legacy DOC source operation")
         return
     if route=="cad_operation":
         import re
@@ -206,6 +212,12 @@ def review_source(route,path,context):
         elif kind=="pdf_quote_crop":
             from src.application.services.pdfium_raw_text_review import native_quote_crop
             image=native_quote_crop(path,page,op["regions"])
+        elif kind=="rvt_materials":
+            from src.engine.extractors.rvt_derivative_material_evidence import capture_associations
+            payload={"rows":capture_associations(path,set(),op["limit"])}
+        elif kind=="doc_fields":
+            from src.engine.extractors.legacy_doc_fields import source_fields
+            payload=source_fields(path,sha)
         elif kind=="cad_rectangle":
             from src.application.services.engineering_boq_workflow import read_native_rectangle
             unit,w,h,area,points=read_native_rectangle(path,op["item"],op["handle"])

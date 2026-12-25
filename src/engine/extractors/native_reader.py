@@ -19,7 +19,7 @@ TIMEOUT_SECONDS=120
 SUPPORTED_RVT_REVISIONS=frozenset(("0.29.0","0.30.0","0.31.0"))
 
 def helper_for(extension):
-    root=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
+    root=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(os.environ.get("SERAPEUM_APP_ROOT") or Path(__file__).resolve().parents[3])
     native=root/"native_readers"
     suffix=".exe" if os.name=="nt" else ""
     rel=("serapeum-dwg-probe"+suffix if extension==".dwg" else
@@ -111,19 +111,22 @@ class NativeReaderExtractor(BaseExtractor):
                         subprocess.run(argv,cwd=str(base),env=reader_environment(helper,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
                                        stderr=subprocess.DEVNULL,check=True,timeout=TIMEOUT_SECONDS,creationflags=flags)
                     # Never adopt a reparse-point output from an untrusted parser.
-                    if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),"st_file_attributes",0)&0x400) or output.stat().st_size>MAX_OUTPUT_BYTES:
+                    if not output.is_file() or output.is_symlink() or output.lstat().st_nlink!=1 or (getattr(output.lstat(),"st_file_attributes",0)&0x400) or output.stat().st_size>MAX_OUTPUT_BYTES:
                         return _hold(ext,"Native reader did not produce a bounded derivative")
                     if not local_input.is_file() or local_input.is_symlink() or (getattr(local_input.lstat(),"st_file_attributes",0)&0x400) or sha256_file(local_input)!=source_digest or sha256_file(source)!=source_digest:
                         return _hold(ext,"Reader unexpectedly modified its disposable input")
                     data=[]
+                    derivative_sha=sha256_file(output)
                     if self.kind=="dwg":
-                        from src.engine.extractors.dxf_extractor import DXFExtractor
-                        import ezdxf
-                        doc=ezdxf.readfile(str(output))
-                        counts=dict(Counter(e.dxftype() for e in doc.modelspace()))
-                        parsed=DXFExtractor().extract(str(output))
-                        if not parsed.success:
-                            return _hold(ext,"Independent derived DXF parser failed")
+                        from src.infra.services.document_reader_process import execute_reader
+                        parsed=execute_reader("dxf",output,{"doc_id":context.get("doc_id","dwg-derivative"),"file_version_id":context.get("file_version_id",source_digest),
+                            "run_id":context.get("run_id","dwg-derivative"),"source_sha256":derivative_sha},include_appenders=False)
+                        if not parsed.success:return _hold(ext,"Independent derived DXF protected parser failed")
+                        drawing_records=[r["data"] for r in parsed.records if r["type"]=="dxf_drawing"]
+                        if len(drawing_records)!=1:return _hold(ext,"Derived DXF drawing identity unavailable")
+                        drawing=drawing_records[0];counts=drawing.get("modelspace_entity_counts")
+                        if not isinstance(counts,dict) or any(not isinstance(k,str) or type(v) is not int or v<0 for k,v in counts.items()) or sum(counts.values())!=drawing.get("modelspace_entity_count"):
+                            return _hold(ext,"Derived DXF native inventory receipt mismatch")
                         for rec in parsed.records[:MAX_RECORDS]:
                             record=dict(rec["data"])
                             record.pop("source_file",None)
@@ -131,16 +134,17 @@ class NativeReaderExtractor(BaseExtractor):
                             # DWG converter handles are derivative handles;
                             # original DWG handle equivalence is not asserted.
                             data.append((str(record.get("handle","")),rec["type"],record))
-                        diagnostics={"modelspace_entity_counts":counts,"units_insunits":int(doc.header.get("$INSUNITS",0)),
+                        diagnostics={"modelspace_entity_counts":counts,"units_insunits":drawing["insunits"],
                             "process_isolation":"WINDOWS_APPCONTAINER" if isolated_native else "MINIMAL_ENVIRONMENT_ONLY",
-                            "derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
+                            "derived_reader_boundary":parsed.metadata.get("document_reader_process_boundary"),"derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
                             "record_cap_reached":len(parsed.records)>MAX_RECORDS}
                         reader="acadrust"
                         revision="efa49d8054bc5de81ad7d025b8f2bba7351def23"
                     else:
-                        if not raw.is_file() or raw.is_symlink() or (getattr(raw.lstat(),"st_file_attributes",0)&0x400) or raw.stat().st_size>MAX_OUTPUT_BYTES:
+                        if not raw.is_file() or raw.is_symlink() or raw.lstat().st_nlink!=1 or (getattr(raw.lstat(),"st_file_attributes",0)&0x400) or raw.stat().st_size>MAX_OUTPUT_BYTES:
                             return _hold(ext,"RVT reader diagnostics unavailable or exceed budget")
-                        decoded=json.loads(raw.read_text(encoding="utf-8"))
+                        from src.workers.document_reader_worker import strict_json
+                        decoded=strict_json(raw.read_bytes())
                         elements=decoded.pop("elements")
                         if not isinstance(elements,list):
                             return _hold(ext,"RVT reader did not return typed element records")
@@ -248,8 +252,8 @@ class NativeReaderExtractor(BaseExtractor):
                         # not included in decoded_elements (e.g. wall layer sets).
                         # Persist them separately as derivative observations only.
                         try:
-                            from src.engine.extractors.rvt_derivative_material_evidence import capture_associations
-                            derived_materials=capture_associations(output,{str(el.get("id","")) for el in elements[:MAX_RECORDS]},MAX_RECORDS-len(data))
+                            from src.engine.extractors.rvt_derivative_material_evidence import capture_associations_protected
+                            derived_materials=capture_associations_protected(output,{str(el.get("id","")) for el in elements[:MAX_RECORDS]},MAX_RECORDS-len(data))
                             data.extend(derived_materials)
                             diagnostics["derivative_material_association_count"]=len(derived_materials)
                             diagnostics["derivative_material_association_status"]="REVIEW_ONLY"
@@ -260,7 +264,7 @@ class NativeReaderExtractor(BaseExtractor):
                         return _hold(ext,"No raw review records decoded; derivative not adopted")
                     # Captured derivative is immutable, separately addressed and
                     # never registered as an original source or indexed as fact.
-                    digest,relpath,_,_=capture_original(str(output),context["db_root"])
+                    digest,relpath,_,_=capture_original(str(output),context["db_root"],expected_sha=derivative_sha)
                     results=[{"type":"native_reader_record","data":{"run_id":context["run_id"],"ordinal":i,
                         "native_or_derivative_id":identity,"record_type":kind,"raw":rec,"derivative_sha256":digest}}
                         for i,(identity,kind,rec) in enumerate(data)]

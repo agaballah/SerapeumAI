@@ -207,11 +207,16 @@ def source_fields(path,expected_sha):
             "field_marker_count":markers,"piece_count":np,"holds":holds,"fields":results,
             "header_story_status":header_status,"header_stories":header_rows}
 
-def append_source_fields(result,original_path,context):
+def append_source_fields(result,original_path,context,*,isolated=False):
     """Persist historical cache separately, and recover omitted main text only
     where one quarantined converted field matches one simple source paragraph."""
     try:
-        receipt=source_fields(original_path,context["source_sha256"])
+        if isolated:
+            from src.infra.services.document_reader_process import execute_document_review
+            receipt,_,_=execute_document_review(original_path,context["source_sha256"],{"kind":"doc_fields"},suffix=".doc")
+            result.metadata["native_doc_source_boundary"]="SHARED_DOCUMENT_WORKER"
+        else:
+            receipt=source_fields(original_path,context["source_sha256"])
     except (ValueError,TypeError,KeyError,IndexError,struct.error,UnicodeError,ImportError,OSError,AssertionError) as exc:
         result.metadata["native_doc_field_status"]="HOLD"
         result.metadata.setdefault("coverage_holds",[]).append("Original DOC field cache unavailable: "+str(exc)[:160])

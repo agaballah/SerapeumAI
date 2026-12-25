@@ -229,3 +229,35 @@ def test_windows_legacy_converter_excludes_project_path(tmp_path,monkeypatch):
     exe=program/"soffice.com"
     exe.touch()
     assert legacy_office._windows_executable()==str(exe.resolve())
+
+def test_packaged_legacy_converter_cannot_launch_unvetted_installed_runtime(tmp_path,monkeypatch):
+    import sys
+    from src.engine.extractors import legacy_office
+    path=tmp_path/"source.doc";path.write_bytes(b"source")
+    monkeypatch.setattr(sys,"frozen",True,raising=False)
+    assert legacy_office.executable() is None
+    monkeypatch.setattr(legacy_office,"executable",lambda:"unvetted-soffice")
+    monkeypatch.setattr(legacy_office.subprocess,"run",lambda *a,**kw:pytest.fail("No unrestricted packaged converter"))
+    with pytest.raises(RuntimeError,match="AppContainer"):
+        with legacy_office.convert(path,"odt","writer8"):pass
+
+def test_optional_converter_failure_keeps_original_native_lane(tmp_path):
+    from contextlib import contextmanager
+    from unittest.mock import patch
+    from src.tests.test_real_legacy_office import run_ingest
+    from src.infra.persistence.original_archive import sha256_file,resolve_archive
+    from src.engine.extractors import legacy_office
+    import json
+    p=tmp_path/"source.doc";p.write_bytes(b"invalid synthetic DOC")
+    @contextmanager
+    def fail(*args):
+        raise RuntimeError("controlled converter failure")
+        yield
+    with patch.object(legacy_office,"executable",return_value="source-only-fixture"),patch.object(legacy_office,"convert",side_effect=fail):
+        db=run_ingest(tmp_path,[p])
+    try:
+        row=db.execute("SELECT er.status,er.diagnostics_json,fv.archive_relpath FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id").fetchone()
+        info=json.loads(row[1]);assert row[0]=="PARTIAL" and info["legacy_conversion_status"]=="HOLD_FAILED"
+        assert info["native_doc_field_status"]=="HOLD" and not db.search_doc_blocks("synthetic")
+        assert resolve_archive(db.root_dir,sha256_file(p),row[2]).read_bytes()==p.read_bytes()
+    finally:db.close_all_connections()

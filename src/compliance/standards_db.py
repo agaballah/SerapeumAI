@@ -67,9 +67,8 @@ class StandardsDatabase:
         import uuid
         from pathlib import Path
         from src.infra.persistence.original_archive import capture_original,extraction_copy
-        from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
-        from src.engine.extractors.word_extractor import WordExtractor
-        from src.engine.extractors.text_extractor import TextExtractor
+        from src.infra.services.document_reader_process import execute_reader
+        from src.workers.document_reader_worker import strict_json
         from src.reference_service.reference_authority import identity_holds
         if share_confirmed is not True:
             raise ValueError("Global reference import requires explicit cross-project permission")
@@ -112,15 +111,17 @@ class StandardsDatabase:
                     if old_run and selected_native_pages is None:
                         return {**json.loads(old_run[0]),"status":old_run[1],"file_version_id":existing["file_version_id"],"source_sha256":digest,"unchanged":True}
         clauses,holds=[],list(authority_holds)
+        source_read_boundary=None
         ext=path.suffix.lower()
-        extractor={".pdf":UniversalPdfExtractor,".docx":WordExtractor,".txt":TextExtractor,".md":TextExtractor}.get(ext)
+        extractor={".pdf":"pdf",".docx":"word",".txt":"text",".md":"text"}.get(ext)
         with extraction_copy(str(base),digest,rel,str(path)) as archived:
             if selected_native_pages is not None:
                 from src.reference_service.native_reference_pages import index_pages
                 clauses,page_holds=index_pages(archived,digest,selected_native_pages)
                 holds.extend(["Selected native physical pages only; unindexed reference content and applicability remain held.",*page_holds])
             elif ext==".json":
-                data=json.loads(Path(archived).read_text(encoding="utf-8-sig"))
+                if size>64*1024*1024:raise ValueError("Supplied reference JSON exceeds bounded source budget")
+                data=strict_json(Path(archived).read_bytes())
                 if not isinstance(data,dict) or not isinstance(data.get("clauses"),list):
                     holds.append("JSON requires an explicit clauses array with source path and text")
                 else:
@@ -131,27 +132,35 @@ class StandardsDatabase:
                         clauses.append({"path":str(item["path"]),"text":str(item["text"]),
                             "meta":{"quality":"SUPPLIED_UNVERIFIED","source_sha256":digest}})
             elif extractor:
-                result=extractor().extract(str(archived),context={"doc_id":str(sid)})
-                if not result.success:
-                    holds.extend(result.diagnostics)
-                else:
-                    holds.extend(result.metadata.get("coverage_holds",[]))
-                    holds.extend(result.metadata.get("ocr_holds",[]))
-                    for rec in result.records:
-                        if rec["type"]!="pdf_page": continue
-                        data=rec["data"]; meta=data.get("metadata") or {}
-                        if isinstance(meta,str): meta=json.loads(meta)
-                        text=data.get("text_content") or ""
-                        if not text.strip(): continue
-                        quality=meta.get("evidence_quality") or "NATIVE_LOGICAL"
-                        if ext==".pdf":
-                            location=f"PDF page {data['page_no']}"
+                from contextlib import nullcontext
+                from src.engine.extractors.pdf_record_spool import PdfRecordSpool
+                try:
+                    with closing(PdfRecordSpool(base)) if ext==".pdf" else nullcontext(None) as record_spool:
+                        result=execute_reader(extractor,archived,{"doc_id":str(sid),"file_version_id":vid,"run_id":uuid.uuid4().hex,"source_sha256":digest,"db_root":str(base)},record_spool=record_spool)
+                        source_read_boundary=result.metadata.get("document_reader_process_boundary")
+                        if not result.success:
+                            holds.extend(result.diagnostics)
                         else:
-                            location=meta.get("location") or "Logical document text"
-                        for offset in range(0,len(text),1000):
-                            end=min(len(text),offset+1000)
-                            clauses.append({"path":f"{location}, chars {offset+1}-{end}","text":text[offset:end],
-                                            "meta":{"quality":quality,"source_sha256":digest}})
+                            holds.extend(result.metadata.get("coverage_holds",[]))
+                            holds.extend(result.metadata.get("ocr_holds",[]))
+                            for rec in result.records:
+                                if rec["type"]!="pdf_page": continue
+                                data=rec["data"]; meta=data.get("metadata") or {}
+                                if isinstance(meta,str): meta=json.loads(meta)
+                                text=data.get("text_content") or ""
+                                if not text.strip(): continue
+                                quality=meta.get("evidence_quality") or "NATIVE_LOGICAL"
+                                if ext==".pdf":
+                                    location=f"PDF page {data['page_no']}"
+                                else:
+                                    location=meta.get("location") or "Logical document text"
+                                for offset in range(0,len(text),1000):
+                                    end=min(len(text),offset+1000)
+                                    clauses.append({"path":f"{location}, chars {offset+1}-{end}","text":text[offset:end],
+                                                    "meta":{"quality":quality,"source_sha256":digest}})
+                except (OSError,ValueError,RuntimeError,TypeError,KeyError) as exc:
+                    clauses.clear()
+                    holds.append("Protected reference reader hold: "+str(exc)[:200])
             else:
                 holds.append("No qualified local reference extractor; original archived only")
         # A supplied clause ID must not carry contradictory source wording.
@@ -192,7 +201,7 @@ class StandardsDatabase:
             conn.execute("""INSERT OR IGNORE INTO documents(doc_id,project_id,file_name,rel_path,abs_path,file_ext,file_hash,file_size,file_mtime,created,updated)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?)""",(doc_id,"GLOBAL",path.name,path.name,str(path),ext,digest,size,mtime,now,now))
             status="PARTIAL" if holds or not clauses else "SUCCESS"
-            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses),**({"selected_native_pages":selected_native_pages} if selected_native_pages is not None else {})}
+            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses),**({"source_read_boundary":source_read_boundary} if source_read_boundary else {}),**({"selected_native_pages":selected_native_pages} if selected_native_pages is not None else {})}
             prior=conn.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=? AND diagnostics_json=?",(vid,json.dumps(diagnostics,ensure_ascii=False))).fetchone()
             if not prior:
                 conn.execute("""INSERT INTO extraction_runs(run_id,file_version_id,extractor_name,extractor_version,status,started_at,ended_at,diagnostics_json)

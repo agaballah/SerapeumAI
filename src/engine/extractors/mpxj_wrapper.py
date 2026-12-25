@@ -8,6 +8,7 @@ from pathlib import Path
 from collections import Counter
 import os
 import json
+import hashlib
 import sys
 import subprocess
 import tempfile
@@ -125,6 +126,26 @@ def decode_schedule(path,source_kind):
                  "unknown_float_count":sum(r[0]=="task" and r[2]["total_slack_tenths_minute"] is None for r in records)}
     return records,diagnostics
 
+_IDENTITY_SECTIONS={"assignments":("Assignments","Assignment"),"resources":("Resources","Resource"),"calendars":("Calendars","Calendar")}
+
+def derivative_identity_inventory(records):
+    """Read bounded serialized source XML sections inside the reader worker."""
+    result={}
+    for label,(section,element) in _IDENTITY_SECTIONS.items():
+        rows=[r["data"]["raw"]["xml"] for r in records if r["data"]["record_kind"]=="raw_xml_section" and
+              r["data"]["source_kind"]=="MPP_DERIVATIVE" and r["data"]["raw"].get("tag")==NS+section]
+        counts=Counter();hashes=[]
+        for xml in rows:
+            data=xml.encode("utf-8")
+            if len(data)>MAX_BYTES:raise ValueError("Derivative identity XML budget exceeded")
+            hashes.append(hashlib.sha256(data).hexdigest())
+            from defusedxml.ElementTree import fromstring
+            root=fromstring(data,forbid_dtd=True,forbid_entities=True,forbid_external=True)
+            for row in root.findall(NS+element):counts[row.findtext(NS+"UID") or ""]+=1
+        if sum(counts.values())>MAX_RECORDS:raise ValueError("Derived identity budget exceeded")
+        result[label]={"counts":dict(counts),"raw_section_sha256":hashes}
+    return result
+
 def compare_native_derivative_identities(records, metadata):
     """Separate validated native identities from exported MSPDI observations.
 
@@ -143,6 +164,15 @@ def compare_native_derivative_identities(records, metadata):
             continue
         native=Counter()
         derivative=Counter()
+        # Mounted source work always supplies the worker's bounded inventory.
+        # Direct fixture callers may use the original source-only function.
+        inventory=metadata.get("mpp_derivative_identity_inventory")
+        if inventory is None:
+            inventory=derivative_identity_inventory(records)
+        entry=inventory.get(label) if isinstance(inventory,dict) else None
+        if not isinstance(entry,dict) or not isinstance(entry.get("counts"),dict) or any(not isinstance(k,str) or type(v) is not int or not 1<=v<=MAX_RECORDS for k,v in entry["counts"].items()):
+            raise ValueError("Invalid derivative identity inventory")
+        source_hashes=[]
         for record in records:
             data=record["data"]
             if data["record_kind"]==native_kind:
@@ -150,9 +180,10 @@ def compare_native_derivative_identities(records, metadata):
             elif (data["record_kind"]=="raw_xml_section" and
                   data["source_kind"]=="MPP_DERIVATIVE" and
                   data["raw"].get("tag")==NS+section):
-                root=ET.fromstring(data["raw"]["xml"])
-                for row in root.findall(NS+element):
-                    derivative[row.findtext(NS+"UID") or ""]+=1
+                source_hashes.append(hashlib.sha256(data["raw"]["xml"].encode("utf-8")).hexdigest())
+        if source_hashes!=entry.get("raw_section_sha256"):
+            raise ValueError("Derivative identity source receipt mismatch")
+        derivative.update(entry["counts"])
         if "" in native or any(n!=1 for n in native.values()):
             raise ValueError("Validated native "+label+" identities are ambiguous")
         if sum(derivative.values())>MAX_RECORDS:
@@ -170,7 +201,7 @@ def compare_native_derivative_identities(records, metadata):
     return out
 
 def helper_paths():
-    app=Path(os.environ.get("SERAPEUM_APP_ROOT") or (Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parents[3]))
+    app=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(os.environ.get("SERAPEUM_APP_ROOT") or Path(__file__).resolve().parents[3])
     base=app/"native_readers"/"mpp"
     java=base/"runtime"/"bin"/("java.exe" if os.name=="nt" else "java")
     classes=base/"classes"
@@ -185,7 +216,7 @@ def _windows_mpp_isolation_required():
     return os.name=='nt'
 
 def _safe_regular_output(path):
-    return path.is_file() and not path.is_symlink() and not (getattr(path.lstat(),'st_file_attributes',0)&0x400)
+    return path.is_file() and path.lstat().st_nlink==1 and not path.is_symlink() and not (getattr(path.lstat(),'st_file_attributes',0)&0x400)
 
 def retry_mpp(diagnostics):
     # Once-only upgrade of existing, specifically affected extraction runs.
@@ -248,19 +279,16 @@ class MPXJWrapper(BaseExtractor):
         digest=sha256_file(src)
         try:
             with tempfile.TemporaryDirectory(prefix="mpp-read-") as temp:
-                base=Path(temp)
+                base=Path(temp)/"work";base.mkdir()
                 isolated=_windows_mpp_isolation_required()
-                if isolated:
-                    base=base/'work'
-                    base.mkdir()
                 output=base/"schedule.xml"
+                local_input=base/"source.mpp"
+                shutil.copyfile(src,local_input)
+                if sha256_file(local_input)!=digest:
+                    return hold("MPP disposable source changed during staging",True)
                 # Windows must never run the reader unrestricted on failure.
                 if isolated:
                     from src.infra.services.windows_dwg_isolation import run_mpp
-                    local_input=base/"source.mpp"
-                    shutil.copyfile(src,local_input)
-                    if sha256_file(local_input)!=digest:
-                        return hold("MPP disposable source changed during staging",True)
                     try:
                         run_mpp(java,classes,lib,local_input,output,sha256_file(java))
                     except Exception as exc:
@@ -270,15 +298,20 @@ class MPXJWrapper(BaseExtractor):
                 else:
                     cp=os.pathsep.join((str(classes),str(lib/"*")))
                     from src.infra.services.reader_process_environment import reader_environment
-                    subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(src.resolve()),str(output)],
-                        cwd=temp,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                    subprocess.run([str(java),"-Xmx512m","-cp",cp,"MppReader",str(local_input),str(output)],
+                        cwd=base,env=reader_environment(java,base),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                         creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if os.name=="nt" else 0,
                         timeout=120,check=True)
-                if not _safe_regular_output(output) or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest:
+                if not _safe_regular_output(output) or output.stat().st_size>MAX_BYTES or sha256_file(src)!=digest or not _safe_regular_output(local_input) or sha256_file(local_input)!=digest:
                     return hold("MPP derivative unavailable, over budget, or original changed")
-                result=_result(output,context,"MPP_DERIVATIVE",{"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION,
-                    "process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY"})
-                sha,rel,_,_=capture_original(str(output),context["db_root"])
+                from src.infra.services.document_reader_process import execute_reader
+                derivative_sha=sha256_file(output)
+                result=execute_reader("mpp_derivative",output,{"doc_id":context.get("doc_id","mpp-derivative"),"file_version_id":context.get("file_version_id",digest),"run_id":context["run_id"],"source_sha256":derivative_sha},include_appenders=False)
+                if not result.success:return hold("MPP derivative protected reader unavailable: "+"; ".join(result.diagnostics)[:160])
+                result.metadata.update({"original_sha256":digest,"reader":"MPXJ","reader_version":VERSION,
+                    "process_isolation":"WINDOWS_APPCONTAINER" if isolated else "MINIMAL_ENVIRONMENT_ONLY",
+                    "derivative_reader_boundary":result.metadata.get("document_reader_process_boundary")})
+                sha,rel,_,_=capture_original(str(output),context["db_root"],expected_sha=derivative_sha)
                 result.metadata.update({"derivative_sha256":sha,"derivative_archive_relpath":rel,
                     "derivative_format":".xml","mpp_reader_pending":False,"mpp_source_layout_contract":2})
                 # MSPDIWriter omits zero-valued slack and can invoke lazy
@@ -289,7 +322,8 @@ class MPXJWrapper(BaseExtractor):
                 result.metadata["mpp_cached_observations_status"]="UNAVAILABLE"
                 if _safe_regular_output(cached) and cached.stat().st_size<=MAX_BYTES:
                     try:
-                        receipt=json.loads(cached.read_text(encoding="utf-8"))
+                        from src.workers.document_reader_worker import strict_json
+                        receipt=strict_json(cached.read_bytes())
                         if receipt.get("schema")!=1 or receipt.get("source_sha256")!=digest or receipt.get("status")!="MPXJ_CACHED_READER_OBSERVATIONS_NOT_NATIVE_CERTIFIED":
                             raise ValueError("Cached observation source receipt mismatch")
                         tasks=receipt["tasks"]

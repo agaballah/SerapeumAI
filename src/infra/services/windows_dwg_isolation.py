@@ -125,7 +125,7 @@ def run_mpp(java,classes,lib,source,output,expected_helper_sha,timeout_seconds=1
              "-cp",cp,"MppReader",str(source),str(output)],timeout_seconds,1024)
 
 
-def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120):
+def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120,*,rvt_material_limit=None):
     python,runner=Path(python).resolve(),Path(runner).resolve()
     original=python.parent
     if python.name!="python.exe" or original.name!="ifc" or runner!=original/"read_ifc.py":
@@ -136,7 +136,11 @@ def run_ifc(python,runner,source,output,expected_helper_sha,timeout_seconds=120)
     exe=runtime/"python.exe"
     if sha256_file(exe)!=expected_helper_sha or sha256_file(runtime/"read_ifc.py")!=sha256_file(runner):
         raise RuntimeError("IFC reader interpreter or entry point changed during staging")
-    _launch(root,work,runtime,exe,["-I",str(runtime/"read_ifc.py"),str(source),str(output)],timeout_seconds,1024)
+    args=["-I",str(runtime/"read_ifc.py"),str(source),str(output)]
+    if rvt_material_limit is not None:
+        if type(rvt_material_limit) is not int or not 0<=rvt_material_limit<=50000:raise ValueError("Invalid material association limit")
+        args.extend(("--rvt-materials",str(rvt_material_limit)))
+    _launch(root,work,runtime,exe,args,timeout_seconds,1024)
 
 
 def run_document(executable,internal,work,timeout_seconds=180,*,ocr=False):

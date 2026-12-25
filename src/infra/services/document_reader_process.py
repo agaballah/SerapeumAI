@@ -102,6 +102,10 @@ def _load_receipt(work,req,record_spool=None):
         raise ValueError("Document reader record identity mismatch")
     if req["route"]=="image" and m["success"] and (m["metadata"].get("ocr_languages")!=req["ocr_languages"] or m["metadata"].get("page_count")!=m["record_count"]):
         raise ValueError("Image reader metadata language or frame-count receipt mismatch")
+    if req["route"]=="mpp_derivative" and m["success"]:
+        if (m["metadata"].get("derivative_source_sha256")!=ctx["source_sha256"] or m["metadata"].get("source_kind")!="MPP_DERIVATIVE"
+            or any(r["data"]["ordinal"]!=i for i,r in enumerate(records))):
+            raise ValueError("MPP derivative source/ordinal mismatch")
     return ExtractionResult(records=records,metadata=m["metadata"],diagnostics=m["diagnostics"],success=m["success"])
 
 
@@ -211,7 +215,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
     """
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    is_operation=route in ("pdf_operation","raster_operation","workbook_operation","cad_operation")
+    is_operation=route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation")
     if is_operation:
         if source_suffix not in ROUTES[route]:raise ValueError("Unsupported operation source format")
     elif not should_use_worker(route,source) or source_suffix is not None:raise ValueError("Reader route is not in the worker allowlist")
@@ -303,6 +307,24 @@ def _validate_review_operation(work,req,result):
         if [r["page_no"] for r in pages]!=(op["pages"] if op["mode"]=="bid" else list(range(1,n+1))):
             raise ValueError("Native text page sequence mismatch")
         if sum(len(r["text"]) for r in pages)>(2_000_000 if op["mode"]=="bid" else 300000):raise ValueError("Native text receipt over budget")
+    if op["kind"]=="doc_fields":
+        from src.engine.extractors.legacy_doc_fields import MAX_DATE_FIELDS,MAX_HEADER_STORIES
+        fields,headers=payload.get("fields"),payload.get("header_stories")
+        if (payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("status")!="NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY"
+            or payload.get("table_stream") not in ("0Table","1Table") or any(not isinstance(payload.get(k),str) or not re.fullmatch(r"[0-9a-f]{64}",payload[k]) for k in ("table_sha256","word_document_sha256"))
+            or not isinstance(fields,list) or len(fields)>MAX_DATE_FIELDS or not isinstance(headers,list) or len(headers)>MAX_HEADER_STORIES):
+            raise ValueError("Legacy DOC source receipt mismatch")
+        ids=set()
+        for row in fields:
+            begin=row.get("begin") if isinstance(row,dict) else None
+            if not isinstance(begin,dict) or type(begin.get("story_cp")) is not int or begin["story_cp"]<0 or not isinstance(row.get("story"),str) or not isinstance(row.get("field_type"),str) or row.get("can_govern_date") is not False:
+                raise ValueError("Invalid legacy DOC field identity")
+            ident=(row["story"],begin["story_cp"])
+            if ident in ids:raise ValueError("Ambiguous legacy DOC field identity")
+            ids.add(ident)
+        for i,row in enumerate(headers):
+            if not isinstance(row,dict) or row.get("story_index")!=i or row.get("can_govern_project_fact") is not False or row.get("physical_page_assignment")!="NOT_INFERRED":
+                raise ValueError("Invalid legacy DOC header story identity")
     if op["kind"]=="workbook_cells":
         cells=payload.get("cells");part=payload.get("part")
         if not isinstance(cells,dict) or set(cells)!=set(op["addresses"]) or not isinstance(part,str) or not part.startswith("xl/worksheets/") or len(part)>256 or ".." in part:
@@ -355,10 +377,10 @@ _REVIEW_CACHE_COUNT=32
 
 def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60):
     """Only fixed operation arguments travel to the child; no DB or live path."""
-    route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "raster_operation"
+    route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer") else None
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","doc_fields") else None
     if key is not None:
         with _REVIEW_CACHE_LOCK:
             cached=_REVIEW_CACHE.get(key)

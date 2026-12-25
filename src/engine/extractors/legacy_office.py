@@ -7,6 +7,7 @@ recalculated values as authoritative evidence.
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import contextmanager
@@ -29,7 +30,16 @@ def _windows_executable():
     return None
 
 
+def conversion_hold_reason():
+    if getattr(sys,"frozen",False):
+        return "Binary Office conversion held: no vetted AppContainer-compatible local LibreOffice runtime is packaged; original and native source evidence retained"
+    return "Local LibreOffice not installed; binary Office conversion unavailable"
+
+
 def executable():
+    # A private profile does NOT constitute process isolation. Never launch
+    # an external user-installed converter from the packaged application.
+    if getattr(sys,"frozen",False):return None
     if os.name=="nt":
         return _windows_executable()
     for name in ("soffice","libreoffice"):
@@ -40,12 +50,17 @@ def executable():
 
 @contextmanager
 def convert(path, target, filter_name):
+    if getattr(sys,"frozen",False):raise RuntimeError(conversion_hold_reason())
     exe=executable()
-    if not exe:
-        raise RuntimeError("Local LibreOffice not installed; binary Office conversion unavailable")
+    if not exe:raise RuntimeError(conversion_hold_reason())
     path=Path(path).resolve()
     with TemporaryDirectory(prefix="serapeum-lo-") as temp:
         tmp=Path(temp)
+        from src.infra.persistence.original_archive import sha256_file
+        digest=sha256_file(path)
+        private_input=tmp/"input";private_input.mkdir()
+        disposable=private_input/path.name;shutil.copyfile(path,disposable)
+        if sha256_file(disposable)!=digest:raise RuntimeError("Local converter input changed")
         profile=tmp/"profile"
         user=profile/"user"
         user.mkdir(parents=True)
@@ -65,14 +80,15 @@ def convert(path, target, filter_name):
         out=tmp/"out"
         out.mkdir()
         cmd=[exe,f"-env:UserInstallation={profile.as_uri()}","--headless","--nologo","--nodefault","--norestore",
-             "--convert-to",target+":"+filter_name,"--outdir",str(out),str(path)]
+             "--convert-to",target+":"+filter_name,"--outdir",str(out),str(disposable)]
         from src.infra.services.reader_process_environment import reader_environment
         env=reader_environment(exe,tmp)
         proc=subprocess.run(cmd,cwd=tmp,env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=90,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         output=out/(path.stem+"."+target)
-        if (proc.returncode or not output.is_file() or output.is_symlink()
+        if (proc.returncode or sha256_file(disposable)!=digest or sha256_file(path)!=digest or not output.is_file() or output.is_symlink()
                 or getattr(output.lstat(),"st_file_attributes",0)&0x400
                 or not 0<output.stat().st_size<=256*1024*1024):
             raise RuntimeError("Local Office conversion failed; original preserved")
         version=subprocess.run([exe,"--version"],cwd=tmp,env=env,capture_output=True,timeout=10,check=False,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)).stdout.decode(errors="replace").strip()
         yield output,version
+        if sha256_file(disposable)!=digest or sha256_file(path)!=digest:raise RuntimeError("Local converter original changed")

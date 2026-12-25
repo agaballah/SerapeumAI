@@ -16,7 +16,7 @@ import stat
 import sys
 
 ROUTES={
-    "cad_operation":{".dxf"}, "workbook_operation":{".xlsx"}, "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
+    "ifc_material_operation":{".ifc"}, "doc_operation":{".doc"}, "mpp_derivative":{".xml"}, "cad_operation":{".dxf"}, "workbook_operation":{".xlsx"}, "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "pdf":{".pdf"},
     "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
@@ -104,10 +104,14 @@ def allowed_record(route,record,context):
     if not isinstance(typ,str) or not isinstance(data,dict):return False
     if "provenance" in record and not isinstance(record["provenance"],dict):return False
     if "run_id" in data and data["run_id"]!=context["run_id"]:return False
-    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
+    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
         return (typ=="document_review_result" and set(data)=={"source_sha256","operation","payload","pixels"}
                 and data["source_sha256"]==context["source_sha256"] and isinstance(data["operation"],dict)
                 and isinstance(data["payload"],dict) and (data["pixels"] is None or isinstance(data["pixels"],dict)))
+    if route=="mpp_derivative":
+        return (typ=="mspdi_record" and data.get("run_id")==context["run_id"] and data.get("source_kind")=="MPP_DERIVATIVE"
+                and type(data.get("ordinal")) is int and data["ordinal"]>=0 and data.get("record_kind") in {"project","task","relation","calendar","raw_xml_section","raw_xml_root"}
+                and isinstance(data.get("source_uid"),str) and isinstance(data.get("raw"),dict))
     if route=="dgn":
         return typ=="native_reader_record" and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"] and isinstance(data.get("record_type"),str) and bool(re.fullmatch(r"dgn_[a-z0-9_]{1,100}",data["record_type"]))
     if route=="dxf":
@@ -167,9 +171,14 @@ def allowed_record(route,record,context):
 def read_source(route,path,context,include_appenders):
     # Static imports are intentional: the packaged worker shares only
     # existing code and cannot dynamically select document-named modules.
-    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
+    if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
         from src.workers.document_review_operations import review_source
         return review_source(route,path,context)
+    if route=="mpp_derivative":
+        from src.engine.extractors.mpxj_wrapper import _result,derivative_identity_inventory
+        result=_result(path,context,"MPP_DERIVATIVE",{"derivative_source_sha256":context["source_sha256"]})
+        result.metadata["mpp_derivative_identity_inventory"]=derivative_identity_inventory(result.records)
+        return result
     if route=="pdf":
         from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
         instance=UniversalPdfExtractor(page_backend=context["pdf_backend"])
@@ -260,7 +269,7 @@ def worker_main(work):
             cas=work/"derivatives";cas.mkdir()
             reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"])
     else:reader_context=context
-    if req["route"] in ("pdf_operation","raster_operation","workbook_operation","cad_operation"):
+    if req["route"] in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
         reader_context={**context,"operation":req["operation"],"operation_workspace":work}
     try:
         result=read_source(req["route"],inp,reader_context,req["include_appenders"])

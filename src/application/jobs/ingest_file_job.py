@@ -173,7 +173,8 @@ class IngestFileJob(Job):
                     or "not in your path" in str(h.get("reason","")).lower()
                     for h in info.get("ocr_holds",[]))
             from src.engine.extractors.legacy_office import executable as legacy_executable
-            retry_legacy = bool(prior and prior[0]=="PARTIAL" and json.loads(prior[1] or "{}").get("legacy_conversion_pending") and legacy_executable())
+            legacy_info=json.loads(prior[1] or "{}") if prior and prior[0]=="PARTIAL" else {}
+            retry_legacy = bool(legacy_info.get("legacy_conversion_pending") and legacy_info.get("legacy_conversion_status")!="HOLD_FAILED" and legacy_executable())
             needs_reindex = bool(db.execute('SELECT 1 FROM doc_blocks WHERE doc_id=? AND (file_version_id IS NULL OR file_version_id<>?) LIMIT 1',(doc_id,version_id)).fetchone())
             from src.engine.extractors.native_reader import retry_needed
             retry_native = bool(prior and prior[0]=="PARTIAL" and retry_needed(os.path.splitext(filename)[1].lower(),json.loads(prior[1] or "{}")))

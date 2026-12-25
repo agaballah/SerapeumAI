@@ -50,7 +50,7 @@ def main():
                      root/"packaging"/"ifc-controlled-source-inputs.json",Path(os.environ["SERAPEUM_IFC_SOURCE_NOTICES"]),
                      dest/"packages",dest.parents[1]/"third_party"/"IfcOpenShell-e1c61d7")
         source_version=result["reader_version"]
-    for path in ("src/engine/extractors/base.py","src/engine/extractors/ifc_extractor.py"):
+    for path in ("src/engine/extractors/base.py","src/engine/extractors/ifc_extractor.py","src/engine/extractors/rvt_derivative_material_evidence.py"):
         target=dest/path
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(root/path,target)

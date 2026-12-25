@@ -199,7 +199,7 @@ class ExtractJob(Job):
                 db.commit()
             extraction_context["original_source_path"] = source_path
             with extraction_copy(db.root_dir, row["sha256"], archive_relpath, source_path) as archived_copy:
-                from src.engine.extractors.legacy_office import LEGACY_FORMATS,convert,executable
+                from src.engine.extractors.legacy_office import LEGACY_FORMATS,convert,executable,conversion_hold_reason
                 legacy_ext=str(row["file_ext"]).lower()
                 from src.application.jobs.manager import JobManager
                 from src.infra.services.document_reader_process import execute_reader,should_use_worker
@@ -209,59 +209,67 @@ class ExtractJob(Job):
                     result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name in ("pdf","dgn") else None)
                 elif legacy_ext in LEGACY_FORMATS:
                     from src.engine.extractors.base import ExtractionResult
-                    if not executable():
-                        result = (execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
+                    def native_fallback(reason,status):
+                        fallback = (execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
                                   if mounted_worker and should_use_worker(self.extractor_name,archived_copy)
                                   else extractor.extract(archived_copy,context=extraction_context)) if legacy_ext==".xls" else ExtractionResult()
-                        result.metadata.update({"partial":True,"legacy_conversion_pending":True,
-                            "coverage_holds":["Local LibreOffice not installed; binary Office conversion unavailable"]})
+                        fallback.metadata.update({"partial":True,"legacy_conversion_pending":True,
+                            "legacy_conversion_status":status,"coverage_holds":list(fallback.metadata.get("coverage_holds",[]))+[reason]})
+                        return fallback
+                    if not executable():
+                        result=native_fallback(conversion_hold_reason(),"HOLD_UNAVAILABLE")
                     else:
-                        target,filter_name=LEGACY_FORMATS[legacy_ext]
-                        with convert(archived_copy,target,filter_name) as (derived,version):
-                            if mounted_worker and should_use_worker(self.extractor_name,derived):
+                        try:
+                            target,filter_name=LEGACY_FORMATS[legacy_ext]
+                            with convert(archived_copy,target,filter_name) as (derived,version):
                                 from src.infra.persistence.original_archive import sha256_file
-                                converted_context={**extraction_context,"source_sha256":sha256_file(derived)}
-                                result=execute_reader(self.extractor_name,derived,converted_context,include_appenders=False)
-                            else:result=extractor.extract(str(derived),context=extraction_context)
-                            if result.success:
-                                digest,relpath,_,_=capture_original(str(derived),db.root_dir)
-                                result.metadata.update({"partial":True,"legacy_conversion_pending":False,
-                                    "converted_sha256":digest,"converted_archive_relpath":relpath,
-                                    "converter":version,"original_format":legacy_ext,
-                                    "coverage_holds":list(result.metadata.get("coverage_holds",[]))+
-                                      ["Converted content requires comparison with original; formulas/cache may change"]})
-                                original_rows={}
-                                if legacy_ext==".xls":
-                                    original=(execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
-                                              if mounted_worker and should_use_worker(self.extractor_name,archived_copy)
-                                              else extractor.extract(archived_copy,context=extraction_context))
-                                    if not original.success:
-                                        raise RuntimeError("Original binary workbook values could not be captured")
-                                    original_rows={(rec["data"]["sheet_name"],rec["data"]["row_index"]):rec["data"]["content"]
-                                                   for rec in original.records if rec["type"]=="register_row"}
-                                for rec in result.records:
-                                    data=rec["data"]
-                                    if rec["type"]=="pdf_page":
-                                        meta=data["metadata"]
-                                        if isinstance(meta,str):
-                                            meta=json.loads(meta)
-                                        meta.update({"source_type":"legacy_office_unverified",
-                                            "source_format":legacy_ext,"converted_sha256":digest,
-                                            "evidence_quality":"CONVERTED_UNVERIFIED",
-                                            "location":"Converted "+str(meta.get("location","record"))})
-                                        data["metadata"]=meta
-                                    elif rec["type"]=="register_row":
-                                        key=(data["sheet_name"],data["row_index"])
-                                        data["content"]={"converted_cells":data["content"],
-                                            "original_cached_cells":original_rows.pop(key,{}),
-                                            "status":"LEGACY_CONVERSION_UNVERIFIED"}
-                                for (sheet,row_index),cells in original_rows.items():
-                                    result.records.append({"type":"register_row","data":{"sheet_name":sheet,"row_index":row_index,
-                                        "content":{"original_cached_cells":cells,"status":"LEGACY_CONVERSION_UNVERIFIED"}},
-                                        "provenance":{"source":"xlrd","sheet":sheet,"row":row_index}})
+                                converted_digest=sha256_file(derived)
+                                if mounted_worker and should_use_worker(self.extractor_name,derived):
+                                    converted_context={**extraction_context,"source_sha256":converted_digest}
+                                    result=execute_reader(self.extractor_name,derived,converted_context,include_appenders=False)
+                                else:result=extractor.extract(str(derived),context=extraction_context)
+                                if result.success:
+                                    digest,relpath,_,_=capture_original(str(derived),db.root_dir,expected_sha=converted_digest)
+                                    result.metadata.update({"partial":True,"legacy_conversion_pending":False,
+                                        "converted_sha256":digest,"converted_archive_relpath":relpath,
+                                        "converter":version,"converter_boundary":"DEVELOPMENT_PRIVATE_PROFILE_ONLY","original_format":legacy_ext,
+                                        "coverage_holds":list(result.metadata.get("coverage_holds",[]))+
+                                          ["Converted content requires comparison with original; formulas/cache may change"]})
+                                    original_rows={}
+                                    if legacy_ext==".xls":
+                                        original=(execute_reader(self.extractor_name,archived_copy,extraction_context,include_appenders=False)
+                                                  if mounted_worker and should_use_worker(self.extractor_name,archived_copy)
+                                                  else extractor.extract(archived_copy,context=extraction_context))
+                                        if not original.success:
+                                            raise RuntimeError("Original binary workbook values could not be captured")
+                                        original_rows={(rec["data"]["sheet_name"],rec["data"]["row_index"]):rec["data"]["content"]
+                                                       for rec in original.records if rec["type"]=="register_row"}
+                                    for rec in result.records:
+                                        data=rec["data"]
+                                        if rec["type"]=="pdf_page":
+                                            meta=data["metadata"]
+                                            if isinstance(meta,str):
+                                                meta=json.loads(meta)
+                                            meta.update({"source_type":"legacy_office_unverified",
+                                                "source_format":legacy_ext,"converted_sha256":digest,
+                                                "evidence_quality":"CONVERTED_UNVERIFIED",
+                                                "location":"Converted "+str(meta.get("location","record"))})
+                                            data["metadata"]=meta
+                                        elif rec["type"]=="register_row":
+                                            key=(data["sheet_name"],data["row_index"])
+                                            data["content"]={"converted_cells":data["content"],
+                                                "original_cached_cells":original_rows.pop(key,{}),
+                                                "status":"LEGACY_CONVERSION_UNVERIFIED"}
+                                    for (sheet,row_index),cells in original_rows.items():
+                                        result.records.append({"type":"register_row","data":{"sheet_name":sheet,"row_index":row_index,
+                                            "content":{"original_cached_cells":cells,"status":"LEGACY_CONVERSION_UNVERIFIED"}},
+                                            "provenance":{"source":"xlrd","sheet":sheet,"row":row_index}})
+                            if not result.success:raise ValueError("Converted Office document reader held: "+"; ".join(result.diagnostics)[:160])
+                        except Exception as exc:
+                            result=native_fallback("Local Office conversion unavailable or failed; original retained: "+str(exc)[:200],"HOLD_FAILED")
                     if legacy_ext==".doc" and result.success:
                         from src.engine.extractors.legacy_doc_fields import append_source_fields
-                        append_source_fields(result,archived_copy,extraction_context)
+                        append_source_fields(result,archived_copy,extraction_context,isolated=mounted_worker)
                 elif self.extractor_name=="xml" and looks_like_mspdi(archived_copy):
                     result=MSPDIExtractor().extract(archived_copy,context=extraction_context)
                 else:

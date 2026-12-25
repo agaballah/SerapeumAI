@@ -492,11 +492,12 @@ class IFCExtractor(BaseExtractor):
                         return self._hold("IFC isolated reader timed out; original retained")
                     if proc.returncode != 0:
                         return self._hold(f"IFC isolated reader exited {proc.returncode}; original retained")
-                if not output.is_file() or output.is_symlink() or (getattr(output.lstat(),'st_file_attributes',0)&0x400) or output.stat().st_size > 128 * 1024 * 1024:
+                if not output.is_file() or output.is_symlink() or output.lstat().st_nlink!=1 or (getattr(output.lstat(),'st_file_attributes',0)&0x400) or output.stat().st_size > 128 * 1024 * 1024:
                     return self._hold("IFC reader returned no bounded evidence")
                 if sha256_file(source) != digest:
                     return self._hold("IFC source changed during extraction")
-                payload = json.loads(output.read_text(encoding="utf-8"))
+                from src.workers.document_reader_worker import strict_json
+                payload = strict_json(output.read_bytes())
                 records = payload.get("records")
                 meta = payload.get("metadata")
                 if (not isinstance(records,list) or len(records)>100_000 or not isinstance(meta,dict)

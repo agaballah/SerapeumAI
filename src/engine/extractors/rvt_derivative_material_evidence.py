@@ -55,3 +55,46 @@ def capture_associations(path,source_ids,limit):
                               "relation_step_id":rel.id(),"relation_global_id":rel.GlobalId,
                               "related_objects":related,"material_root":root,"material_graph":graph}))
     return observations
+
+
+def capture_associations_protected(path,source_ids,limit):
+    """Re-use the existing native IFC runtime only inside an isolated process."""
+    import sys,shutil,tempfile
+    from pathlib import Path
+    from src.infra.persistence.original_archive import sha256_file
+    from src.workers.document_reader_worker import strict_json,require_plain_file
+    path=Path(path);sha=sha256_file(path)
+    if type(limit) is not int or not 0<=limit<=50000:raise ValueError("Invalid material association limit")
+    if getattr(sys,"frozen",False):
+        base=Path(sys.executable).resolve().parent/"native_readers"/"ifc"
+        python,runner=base/"python.exe",base/"read_ifc.py"
+        if not all(p.is_file() and p.resolve().is_relative_to(base) for p in (python,runner)):
+            raise ValueError("App-owned isolated IFC material reader unavailable")
+        from src.infra.services.windows_dwg_isolation import run_ifc
+        with tempfile.TemporaryDirectory(prefix="ifc-read-") as root:
+            work=Path(root)/"work";work.mkdir()
+            source=work/"source.ifc";output=work/"materials.json";shutil.copyfile(path,source)
+            if sha256_file(source)!=sha:raise ValueError("RVT scaffold changed during staging")
+            run_ifc(python,runner,source,output,sha256_file(python),rvt_material_limit=limit)
+            require_plain_file(output,128*1024*1024)
+            payload=strict_json(output.read_bytes())
+            if payload.get("source_sha256")!=sha or sha256_file(source)!=sha:raise ValueError("RVT scaffold material receipt mismatch")
+    else:
+        from src.infra.services.document_reader_process import execute_document_review
+        payload,_,_=execute_document_review(path,sha,{"kind":"rvt_materials","limit":limit},suffix=".ifc")
+    if sha256_file(path)!=sha:raise ValueError("RVT scaffold changed during material read")
+    rows=payload.get("rows")
+    if not isinstance(rows,list) or len(rows)>limit:raise ValueError("Material association receipt count mismatch")
+    seen=set()
+    for row in rows:
+        if (not isinstance(row,list) or len(row)!=3 or row[1]!="rvt_derivative_material_association" or not isinstance(row[2],dict)
+            or row[2].get("use")!="RVT_SCAFFOLD_DERIVATIVE_REVIEW_ONLY" or row[0]!="ifc-material-association:"+str(row[2].get("relation_step_id"))
+            or row[0] in seen or not isinstance(row[2].get("related_objects"),list) or len(row[2]["related_objects"])>MAX_RELATED
+            or not isinstance(row[2].get("material_graph"),dict) or len(row[2]["material_graph"])>MAX_NODES):
+            raise ValueError("Invalid material association receipt")
+        seen.add(row[0])
+        for related in row[2]["related_objects"]:
+            if not isinstance(related,dict) or related.get("native_id_candidate") is not None:raise ValueError("Unexpected native material identity assertion")
+            tag=related.get("tag")
+            related["native_id_candidate"]=str(tag) if tag is not None and str(tag) in source_ids else None
+    return rows

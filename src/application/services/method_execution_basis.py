@@ -27,4 +27,4 @@ def verify(db,global_db,project_id,envelope):
     old=envelope.get("method_execution_basis")
     if old is None:return # pre-existing saved records retain their original gates
     now=capture(db,global_db,project_id,envelope["journey"],envelope.get("method"),envelope.get("method_authority"))
-    if old!=now:raise ValueError("Review method changed or exact selected professional source changed; regenerate.")
+    if old!=now:raise ValueError("Review method changed: current professional method basis or exact selected source differs; regenerate.")
