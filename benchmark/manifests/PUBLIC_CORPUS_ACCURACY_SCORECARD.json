@@ -8172,6 +8172,44 @@
             "publisher": "Washington DOT",
             "source_url": "https://wsdot.wa.gov/sites/default/files/2022-10/Steel-Cost-Worksheet.xlsx"
           }
+        ],
+        "consumed_independent_holdout_ev303": [
+          {
+            "file": "NYC-title.dxf",
+            "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+            "publisher": "NYC Dept. of Design and Construction",
+            "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/ddcdrawingsheet_B_SCAN_rev2016.dxf"
+          },
+          {
+            "file": "NYC-cadd.dxf",
+            "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+            "publisher": "NYC Dept. of Design and Construction",
+            "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/cadd.dxf"
+          },
+          {
+            "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+            "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+            "publisher": "City of San Diego Development Services",
+            "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip"
+          },
+          {
+            "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+            "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+            "publisher": "City of San Diego Development Services",
+            "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip"
+          },
+          {
+            "file": "SanDiego-telecom_IMPT-1.dxf",
+            "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+            "publisher": "City of San Diego Development Services",
+            "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip"
+          },
+          {
+            "file": "jscad-floorplan.dxf",
+            "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+            "publisher": "JSCAD published floorplan example (actual project provenance unverified)",
+            "source_url": "https://raw.githubusercontent.com/jscad/sample-files/master/dxf/dxf-parser/floorplan.dxf"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8550,11 +8588,11 @@
           ],
           "independent_oracle": "Raw DXF tag enumerator and independent native DWG reader/author property dump; derivative comparison only as supplemental, no handle equivalence assumption.",
           "mounted_scoring_runner": "benchmark_dwg_new_corpus.py; benchmark_dxf_table_layers.py; verify_public_dxf_corpus.py",
-          "known_failure_mechanism": "Derivative-only fields may fail native identity; common entity layer or complex topology can be lost.",
+          "known_failure_mechanism": "Derivative-only fields may fail native identity; common entity layer or complex topology can be lost. EV303 six exact distinct source DXFs independently qualified for stated fields including block/layout/attribute/geometry source identity; supplemental edge path types and native SOLID vertices positive. DWG publisher companion acquired but native runtime/oracle held, no qualification inferred.",
           "required_B_or_C": [
             "B01 drawing interpretation"
           ],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "status": "SCOPED_INDEPENDENT_DXF_SOURCE_POSITIVE_DWG_AND_VARIANTS_OPEN",
           "owner_scope_20261225": {
             "stage1_prior_evidence": "Native DXF 33/33 notes 25/25 dimension display links 38/38 other identities EV284; DWG bounded EV264",
             "stage1_remaining": "Raw native blocks/attributes/complex path/layout/xref/dimension fields, release coverage; exact source vs derivative",
@@ -10778,18 +10816,18 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A11",
           "A12",
           "A14",
           "A08",
           "A16",
+          "A11",
           "A05",
           "A06",
           "A07",
           "A10",
           "A09"
         ],
-        "action": "Office scoped independent evidence now recorded in EV302, preserve remaining explicit large/legacy/multilingual/visual literal variant holds. Next native CAD/DXF source holdout A11 using genuine different publisher original author examples and independent persisted source record identity; then DGN, RVT/RFA, MPP residual variants. Source-only, no drawing semantics. Keep A09/A10 held, no repeat OCR tuning. After finite source suite disposition, Stage2 facts/drawing/table skills remain mandatory."
+        "action": "EV303 DXF scoped source positive; non-scored native DWG counterpart and complex payload held. Next fresh DGN native V7/V8 original source qualification A12: independent raw native records + text/line/attributes exact source locations; prevent native glyph guess; preserve EV293 scoped evidence. Then RVT/RFA and MPP remaining authored source variants. A09/A10 literal OCR held, no repeat tuning. Stages 2/3/4 mandatory."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72588,7 +72626,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV302 nine fresh official Office originals scoped independent literal checks passed, first Word oracle boundary mismatch retained and independently resolved on existing stored host/textbox records. Next bounded original large workbook and legacy variant qualification or proceed native CAD/BIM A11/A12/A14; no repeat accepted scoped work.",
+        "current_focus": "EV303 six fresh original DXF source holdouts scoped positive; supplemental all 355 edge paths and 9,069 edge payloads exact on same restored sources. Native DWG AC1027/1032 direct oracle unavailable; hold. Next DGN A12 fresh native source literal objects/geometry/text currently supported, then RVT/RFA and MPP native residual.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -116200,6 +116238,2589 @@
           "script_sha256": "de379e343ec9077836b9b6207fd99f525258f9e22929c121c4eb9becf1d68154",
           "result_sha256": "3a8084d2130245c23af7cc252dd8d989a2241f129b31331ed43c1e48d273867c",
           "diagnostic": "WSDOT XLS 37.67s source operation (not comparable with native modern package under cloud conditions); source saved cells intact. No actual EXE/Windows acceptance implied."
+        },
+        "cad_independent_holdout_ev303": {
+          "status": "SCOPED_INDEPENDENT_DXF_SOURCE_POSITIVE; native DWG and remaining variants OPEN",
+          "source_scope": "Six previously unconsumed published original ASCII DXF sources across AC1018/AC1027/AC1032, three publisher families (five official municipal engineering title/notes/grading/telecom sheets; two NYC and three San Diego, one JSCAD example; actual project provenance of example unverified). Exact source and independent group-code oracle frozen before real project intake, all independently restored. Round numeric source lexical values to 8 decimal places for comparison only, no calculated dimensions, source tags scoped separately from application-derived geometry.",
+          "manifest": {
+            "script_sha256": "7f1f72ba5fda5504de96c424eebf89e091d31cc7f04b98854f41caafed4f77c9",
+            "sources": [
+              {
+                "file": "NYC-title.dxf",
+                "publisher": "NYC Dept. of Design and Construction",
+                "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/ddcdrawingsheet_B_SCAN_rev2016.dxf",
+                "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                "bytes": 1232454,
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "a5e694d49448c5477f7a6928538e649eefd702e5e25525a0a714cf7fc538a56e"
+                  },
+                  "layer": {
+                    "count": 7,
+                    "digest": "7097d4dc8364e23fa04cb6658e389f48d5f8536a63a7bbec0b284f71f7ea52c5"
+                  },
+                  "blocks": {
+                    "count": 4,
+                    "digest": "c62bda8935aebfc7843f470588e48f99fead82c14dcebe21d5f13763fd773ee8"
+                  },
+                  "identity": {
+                    "count": 509,
+                    "digest": "96e15be34e45045f90d90e309ba1c8b7d180087e0a42bfff3f59e58b418ea9cf"
+                  },
+                  "authored_fields": {
+                    "count": 2276,
+                    "digest": "e25a75d9754adf531e12e342e5294b4b0372998f17e1d2cb968095ae4994e9d8"
+                  },
+                  "nested_identity": {
+                    "count": 0,
+                    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "nested_fields": {
+                    "count": 0,
+                    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 431,
+                    "digest": "8f0a393a487f4ae9902faa5e12afe1b1cd8e3d468506e6b97e0e04043aec6d8d"
+                  }
+                },
+                "source_holds": {
+                  "hatch_edge_path_literal_geometry": 168
+                },
+                "types": {
+                  "HATCH": 127,
+                  "LWPOLYLINE": 40,
+                  "SPLINE": 273,
+                  "LINE": 16,
+                  "MTEXT": 52,
+                  "INSERT": 1
+                }
+              },
+              {
+                "file": "NYC-cadd.dxf",
+                "publisher": "NYC Dept. of Design and Construction",
+                "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/cadd.dxf",
+                "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                "bytes": 1049768,
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "0eca15ab7ea19c0d4773b2d310578eca886d9caf75c6233954b48c737617ef00"
+                  },
+                  "layer": {
+                    "count": 6,
+                    "digest": "e67872756cc710848ae5dde4cf48987d14aade9312b75d455129e0a8a9a25631"
+                  },
+                  "blocks": {
+                    "count": 3,
+                    "digest": "78897ed11d0f28b6fbf0455d8712b04e37075558c29bbc9e3f86475619ce298c"
+                  },
+                  "identity": {
+                    "count": 468,
+                    "digest": "046ae0384b286f6ad39e2ba29b6e1389d56eecd6c15f09317d8c070157db7f6c"
+                  },
+                  "authored_fields": {
+                    "count": 2121,
+                    "digest": "c95086eedfce756567870d60fbcddea97c38b3119f12a21dd62bd415f844dcad"
+                  },
+                  "nested_identity": {
+                    "count": 0,
+                    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "nested_fields": {
+                    "count": 0,
+                    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 394,
+                    "digest": "9a562c87f076e4a0e81831705f0675719c95e744533bddc26d217a7d52cfc975"
+                  }
+                },
+                "source_holds": {
+                  "hatch_edge_path_literal_geometry": 120
+                },
+                "types": {
+                  "HATCH": 94,
+                  "LWPOLYLINE": 28,
+                  "SPLINE": 273,
+                  "INSERT": 1,
+                  "LINE": 21,
+                  "MTEXT": 51
+                }
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                "bytes": 928547,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD2 Notes.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24",
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "2f9e3637f5313d920ffb78fc86f625e5bafe2649be9635d88b8ea151a3ff70fa"
+                  },
+                  "layer": {
+                    "count": 18,
+                    "digest": "7a52e41913ba46578fa1440a6d16b9f68e713e3733ec1b2a07a18900497e287a"
+                  },
+                  "blocks": {
+                    "count": 15,
+                    "digest": "bde828fd521a2898fd0772e6d83c119ebcf54d26277f23c6a48b69776ff1aa42"
+                  },
+                  "identity": {
+                    "count": 1422,
+                    "digest": "ef14348987e2d226001c43976e788a0624f6efe8e6746e0908dad110c7c306c6"
+                  },
+                  "authored_fields": {
+                    "count": 8078,
+                    "digest": "47e29cfb48e33127e2e389b35c5872a7f78d166755194ae41a35154164270860"
+                  },
+                  "nested_identity": {
+                    "count": 6,
+                    "digest": "ea0be81f91b7e6a484820cf00d9994537fc3c06e2e9c7895465bca4c116c6db0"
+                  },
+                  "nested_fields": {
+                    "count": 42,
+                    "digest": "535afe0ebf96fc5e07cb4fb8bd5d781c046ebf6c644f2b0135bb1d85d2d0ebdd"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 461,
+                    "digest": "5ff1a2fe2bb6a07e8c7c3ced8f919f4c9a55d8aabaf7968ce73cd1a2075fe1a9"
+                  }
+                },
+                "source_holds": {
+                  "sequence_delimiter_archived_only": 2,
+                  "entity_geometry_not_scored:OLE2FRAME": 2,
+                  "hatch_edge_path_literal_geometry": 27,
+                  "entity_geometry_not_scored:SOLID": 2
+                },
+                "types": {
+                  "LWPOLYLINE": 108,
+                  "LINE": 761,
+                  "TEXT": 438,
+                  "MTEXT": 59,
+                  "ATTDEF": 4,
+                  "CIRCLE": 6,
+                  "INSERT": 4,
+                  "ATTRIB": 6,
+                  "OLE2FRAME": 2,
+                  "HATCH": 37,
+                  "SOLID": 2,
+                  "VIEWPORT": 1
+                }
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                "bytes": 555125,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD4 Grading Plan Sheet.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24",
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "2f9e3637f5313d920ffb78fc86f625e5bafe2649be9635d88b8ea151a3ff70fa"
+                  },
+                  "layer": {
+                    "count": 18,
+                    "digest": "7a52e41913ba46578fa1440a6d16b9f68e713e3733ec1b2a07a18900497e287a"
+                  },
+                  "blocks": {
+                    "count": 14,
+                    "digest": "aa03408ca75037110beafd3903b9b6060952d1db1e1e97f48c775536bc05c799"
+                  },
+                  "identity": {
+                    "count": 574,
+                    "digest": "f87a32af5d88106dee621ecd46c368e8ed1961e7bf3014019e291a7cf8bae0ae"
+                  },
+                  "authored_fields": {
+                    "count": 3152,
+                    "digest": "132efbf060dd7273e05b1611c102b543140fdbdfcd04314d06190e2ad5b94281"
+                  },
+                  "nested_identity": {
+                    "count": 6,
+                    "digest": "ea0be81f91b7e6a484820cf00d9994537fc3c06e2e9c7895465bca4c116c6db0"
+                  },
+                  "nested_fields": {
+                    "count": 42,
+                    "digest": "535afe0ebf96fc5e07cb4fb8bd5d781c046ebf6c644f2b0135bb1d85d2d0ebdd"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 441,
+                    "digest": "f16ac9032945cfe8e7959700b675f94390d728a891e1976522daaef87bf4431a"
+                  }
+                },
+                "source_holds": {
+                  "sequence_delimiter_archived_only": 2,
+                  "entity_geometry_not_scored:OLE2FRAME": 2,
+                  "hatch_edge_path_literal_geometry": 27,
+                  "entity_geometry_not_scored:SOLID": 2
+                },
+                "types": {
+                  "LWPOLYLINE": 84,
+                  "LINE": 186,
+                  "TEXT": 227,
+                  "MTEXT": 22,
+                  "ATTDEF": 4,
+                  "CIRCLE": 5,
+                  "INSERT": 4,
+                  "ATTRIB": 6,
+                  "OLE2FRAME": 2,
+                  "HATCH": 37,
+                  "SOLID": 2,
+                  "VIEWPORT": 1
+                }
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-1.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                "bytes": 742676,
+                "zip_member": "IMPT-1.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9",
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "01e1fdc5b88ec8728384cb2b5558f299fff0eaf88eb0c8349f0bf8f4b47794c4"
+                  },
+                  "layer": {
+                    "count": 20,
+                    "digest": "db5e8c2f7f5c56c5040e787ed1814807a9c7eb96abfb2cf9a9a1acbfa0fe60a6"
+                  },
+                  "blocks": {
+                    "count": 21,
+                    "digest": "9b460e294d276b5ee4efac4d1e5a6c44a510d9555cca99cfb9903e70d4e003c0"
+                  },
+                  "identity": {
+                    "count": 1503,
+                    "digest": "7c61736ac27491354e830a55e574eef8e6702c5f05188d929cd6b6fc4cfe5541"
+                  },
+                  "authored_fields": {
+                    "count": 8361,
+                    "digest": "1c2d3a63e438d8fca2687f86f83831f39eaa4b2c7462b8d961e3dd6d1d1eda61"
+                  },
+                  "nested_identity": {
+                    "count": 6,
+                    "digest": "9ca58ae1ea8e86a2b5678bf25525216852185ee74dee99ba28f706f4fd3565a0"
+                  },
+                  "nested_fields": {
+                    "count": 42,
+                    "digest": "fb8f041e79fd6be1b4f9441db4f8a64007637aac896b515d8704da90279692b2"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 1167,
+                    "digest": "036ae1a52eb80a0bf004a90bc51f0510eee820d931d22b902c315f77314d6494"
+                  }
+                },
+                "source_holds": {
+                  "entity_geometry_not_scored:OLE2FRAME": 5,
+                  "sequence_delimiter_archived_only": 2,
+                  "hatch_edge_path_literal_geometry": 13,
+                  "entity_geometry_not_scored:SOLID": 1
+                },
+                "types": {
+                  "LWPOLYLINE": 104,
+                  "LINE": 569,
+                  "TEXT": 751,
+                  "MTEXT": 39,
+                  "ATTDEF": 4,
+                  "OLE2FRAME": 5,
+                  "INSERT": 7,
+                  "CIRCLE": 4,
+                  "ATTRIB": 6,
+                  "HATCH": 18,
+                  "SOLID": 1,
+                  "VIEWPORT": 1
+                }
+              },
+              {
+                "file": "jscad-floorplan.dxf",
+                "publisher": "JSCAD published floorplan example (actual project provenance unverified)",
+                "source_url": "https://raw.githubusercontent.com/jscad/sample-files/master/dxf/dxf-parser/floorplan.dxf",
+                "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                "bytes": 1117143,
+                "oracle": {
+                  "header": {
+                    "count": 3,
+                    "digest": "3f6d540a9204ac0767dcac2bae3ad0f1052e64778eca6ea818dcc17626ab99c0"
+                  },
+                  "layer": {
+                    "count": 24,
+                    "digest": "e19ba9ed1ebaed8d86325ef494016b815915ab20337895068f01d479d7a98013"
+                  },
+                  "blocks": {
+                    "count": 145,
+                    "digest": "f28eeed3f627644790726f09cad75d18bbb1e800353a02a1de9cf6c3108fe989"
+                  },
+                  "identity": {
+                    "count": 3648,
+                    "digest": "4b34f2ee4c6faec843a30624aa1b04c1d0349a2f547a665822e561457b7fe14e"
+                  },
+                  "authored_fields": {
+                    "count": 20708,
+                    "digest": "2853c4afbdbba9c39d1860e95803c47c72b6b537e15569c01d7814d4ac401c85"
+                  },
+                  "nested_identity": {
+                    "count": 8,
+                    "digest": "0d022063061897e378d47f5f4afea074b610e75c64e584bfb24d2b41287e62e8"
+                  },
+                  "nested_fields": {
+                    "count": 56,
+                    "digest": "9e2bb5fe643f5cfac82f6cc418d8000b07d044b9c1167fb685d90850c9e6f0f2"
+                  },
+                  "layout_names": {
+                    "count": 2,
+                    "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                  },
+                  "entity_layout": {
+                    "count": 2678,
+                    "digest": "41bcd420b7307c2e8862fbdc875beb9613ff40878d57f972d2c0078d15e4e571"
+                  }
+                },
+                "source_holds": {
+                  "entity_geometry_not_scored:LEADER": 12,
+                  "sequence_delimiter_archived_only": 4
+                },
+                "types": {
+                  "LWPOLYLINE": 402,
+                  "LINE": 1989,
+                  "INSERT": 285,
+                  "MTEXT": 144,
+                  "POINT": 378,
+                  "CIRCLE": 32,
+                  "ATTDEF": 2,
+                  "ARC": 80,
+                  "TEXT": 169,
+                  "DIMENSION": 126,
+                  "LEADER": 12,
+                  "HATCH": 26,
+                  "ATTRIB": 8,
+                  "VIEWPORT": 3
+                }
+              }
+            ],
+            "all_acquisitions": [
+              {
+                "file": "NYC-title.dxf",
+                "publisher": "NYC Dept. of Design and Construction",
+                "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/ddcdrawingsheet_B_SCAN_rev2016.dxf",
+                "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                "bytes": 1232454
+              },
+              {
+                "file": "NYC-title.dwg",
+                "publisher": "NYC Dept. of Design and Construction",
+                "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/ddcdrawingsheet_B_SCAN_rev2016.dwg",
+                "sha256": "2424f47af899367b9516a7ecad47ab60abd14008e1d8c5cf473e61d1debd0273",
+                "bytes": 227871
+              },
+              {
+                "file": "NYC-cadd.dxf",
+                "publisher": "NYC Dept. of Design and Construction",
+                "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/cadd.dxf",
+                "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                "bytes": 1049768
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD1 Title Sheet.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "185a308e8430fed5f1b91c91ac818713338044ecdcc3b7e8666fef1dc1bf7941",
+                "bytes": 778735,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD1 Title Sheet.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                "bytes": 928547,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD2 Notes.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD3 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "463db0b59845eff38105ea0653c3ad9a6614a76ffcd2cbb6076873693c80e15c",
+                "bytes": 568594,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD3 Notes.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                "bytes": 555125,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD4 Grading Plan Sheet.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD5 BMP.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                "sha256": "123519f9dbef263472feadcb9f614b9d68cb6fec125a44beb060fe6178ee2a5b",
+                "bytes": 561829,
+                "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD5 BMP.dxf",
+                "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP1 Title Sheet.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "89f6d56fefef1219400f9e289804b9ccd2368f35c521e4168dbc248db5aad583",
+                "bytes": 770827,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP1 Title Sheet.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP2 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "d1c30e7e2dc9b0c7dcbb37c00d110b7d8f9846b33ed409e8fdb765c7baf40a4f",
+                "bytes": 938107,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP2 Notes.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP3 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "f0a49be1319dc08da8889c0d8313b6af65970c786e3f953b5f33f089040da17c",
+                "bytes": 775397,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP3 Notes.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP4 Notes.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "a3fdac800706f7b9a3517ab7e74769c3796a6959f07efbc950e5bc6c0f21d4e3",
+                "bytes": 778403,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP4 Notes.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP5 PI.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "9ff10ba508643576d98a163f91917b54a3378d03acd30fe659e9b3ef681b05ba",
+                "bytes": 747074,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP5 PI.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-improvement_1.2025_IMP6 BMP.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplandxf.zip",
+                "sha256": "ba32cfc003ad386303cb8290fcb2bcb21be46561d5f588c0f99f5f1faca91f20",
+                "bytes": 908191,
+                "zip_member": "PI Plans 1-2025 DXF/1.2025_IMP6 BMP.dxf",
+                "zip_sha256": "5cf291d19528f195380d473bfbaedb90b47ca9b1f5553dd7ff1b264cfe586cdd"
+              },
+              {
+                "file": "SanDiego-telecom_Improvement Plans For.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "f240b4bcded156aac934edfea615bc6e4755ca12a2dacc1e3ee88d53a7853913",
+                "bytes": 216068,
+                "zip_member": "Improvement Plans For.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-1.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                "bytes": 742676,
+                "zip_member": "IMPT-1.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-2.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "e852593e72b19905032a56f515e8e9d8607db8a04c9efacd1cef30627d4238b3",
+                "bytes": 240135,
+                "zip_member": "IMPT-2.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-3.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "3c3f37451614c883dcb6fa57e5715a6ac34a9790b126b9ecf7570a7fa53e3b8c",
+                "bytes": 435905,
+                "zip_member": "IMPT-3.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-4 Erosion.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "1d693f4dea83b0422df49953df5ae58adeef4988a6b5ce181e6399ad9eb231c8",
+                "bytes": 216576,
+                "zip_member": "IMPT-4 Erosion.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-telecom_Notes and Details.dxf",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                "sha256": "8105bfe16995d342fc5951202bdbd8ac91a61a36cc0edcda4b1fde1bb3dc1cc0",
+                "bytes": 214321,
+                "zip_member": "Notes and Details.dxf",
+                "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9"
+              },
+              {
+                "file": "SanDiego-grading-dwg_1.2025_GRD1 Title Sheet.dwg",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandwg.zip",
+                "sha256": "3f5937eb067274650263e431ba338c436383c7cb9fcf26ed19d0ce01eba2642a",
+                "bytes": 461718,
+                "zip_member": "Grading Plans 1-2025 DWG/1.2025_GRD1 Title Sheet.dwg",
+                "zip_sha256": "b296d861ea754c3347da87cb81fe0e507fae7c2b72b415cfe53729e196403851"
+              },
+              {
+                "file": "SanDiego-grading-dwg_1.2025_GRD2 Notes.dwg",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandwg.zip",
+                "sha256": "896d995c66623eae3712da2501b93f1ec1b0f370d2999177b3a436dcf818639d",
+                "bytes": 471813,
+                "zip_member": "Grading Plans 1-2025 DWG/1.2025_GRD2 Notes.dwg",
+                "zip_sha256": "b296d861ea754c3347da87cb81fe0e507fae7c2b72b415cfe53729e196403851"
+              },
+              {
+                "file": "SanDiego-grading-dwg_1.2025_GRD3 Notes.dwg",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandwg.zip",
+                "sha256": "21bea0f136aad1c421a23fb33a3992dfc183e51b62e605ed328a5f5e2db71472",
+                "bytes": 340312,
+                "zip_member": "Grading Plans 1-2025 DWG/1.2025_GRD3 Notes.dwg",
+                "zip_sha256": "b296d861ea754c3347da87cb81fe0e507fae7c2b72b415cfe53729e196403851"
+              },
+              {
+                "file": "SanDiego-grading-dwg_1.2025_GRD4 Grading Plan Sheet.dwg",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandwg.zip",
+                "sha256": "ecedd2b5a441516db0a618c85bdd10fe0d06e18b93a9e5d390a39abca3b1c474",
+                "bytes": 331351,
+                "zip_member": "Grading Plans 1-2025 DWG/1.2025_GRD4 Grading Plan Sheet.dwg",
+                "zip_sha256": "b296d861ea754c3347da87cb81fe0e507fae7c2b72b415cfe53729e196403851"
+              },
+              {
+                "file": "SanDiego-grading-dwg_1.2025_GRD5 BMP.dwg",
+                "publisher": "City of San Diego Development Services",
+                "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandwg.zip",
+                "sha256": "8e1baaaaa9c028bb22d61b85a6ea8bd916d1816b645d20376e321cefb8b9683c",
+                "bytes": 318406,
+                "zip_member": "Grading Plans 1-2025 DWG/1.2025_GRD5 BMP.dwg",
+                "zip_sha256": "b296d861ea754c3347da87cb81fe0e507fae7c2b72b415cfe53729e196403851"
+              },
+              {
+                "file": "jscad-floorplan.dxf",
+                "publisher": "JSCAD published floorplan example (actual project provenance unverified)",
+                "source_url": "https://raw.githubusercontent.com/jscad/sample-files/master/dxf/dxf-parser/floorplan.dxf",
+                "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                "bytes": 1117143
+              }
+            ]
+          },
+          "result": {
+            "manifest_sha256": "b8c49b897789c55a50bb9f2e252e019a1c53a344240f807fc7fe0473dc525f7f",
+            "results": [
+              {
+                "source": {
+                  "file": "NYC-title.dxf",
+                  "publisher": "NYC Dept. of Design and Construction",
+                  "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/ddcdrawingsheet_B_SCAN_rev2016.dxf",
+                  "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                  "bytes": 1232454,
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "a5e694d49448c5477f7a6928538e649eefd702e5e25525a0a714cf7fc538a56e"
+                    },
+                    "layer": {
+                      "count": 7,
+                      "digest": "7097d4dc8364e23fa04cb6658e389f48d5f8536a63a7bbec0b284f71f7ea52c5"
+                    },
+                    "blocks": {
+                      "count": 4,
+                      "digest": "c62bda8935aebfc7843f470588e48f99fead82c14dcebe21d5f13763fd773ee8"
+                    },
+                    "identity": {
+                      "count": 509,
+                      "digest": "96e15be34e45045f90d90e309ba1c8b7d180087e0a42bfff3f59e58b418ea9cf"
+                    },
+                    "authored_fields": {
+                      "count": 2276,
+                      "digest": "e25a75d9754adf531e12e342e5294b4b0372998f17e1d2cb968095ae4994e9d8"
+                    },
+                    "nested_identity": {
+                      "count": 0,
+                      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "nested_fields": {
+                      "count": 0,
+                      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 431,
+                      "digest": "8f0a393a487f4ae9902faa5e12afe1b1cd8e3d468506e6b97e0e04043aec6d8d"
+                    }
+                  },
+                  "source_holds": {
+                    "hatch_edge_path_literal_geometry": 168
+                  },
+                  "types": {
+                    "HATCH": 127,
+                    "LWPOLYLINE": 40,
+                    "SPLINE": 273,
+                    "LINE": 16,
+                    "MTEXT": 52,
+                    "INSERT": 1
+                  }
+                },
+                "operation": {
+                  "file": "NYC-title.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 90,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 26,
+                    "cad_layers": 7,
+                    "cad_blocks": 4,
+                    "cad_text_annotations": 52
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 2.06
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 7,
+                    "observed": 7,
+                    "correct": 7,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 4,
+                    "observed": 4,
+                    "correct": 4,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 509,
+                    "observed": 509,
+                    "correct": 509,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 2276,
+                    "observed": 2276,
+                    "correct": 2276,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 431,
+                    "observed": 431,
+                    "correct": 431,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              },
+              {
+                "source": {
+                  "file": "NYC-cadd.dxf",
+                  "publisher": "NYC Dept. of Design and Construction",
+                  "source_url": "https://www.nyc.gov/assets/ddc/downloads/current-consultant-cm/cadd.dxf",
+                  "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                  "bytes": 1049768,
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "0eca15ab7ea19c0d4773b2d310578eca886d9caf75c6233954b48c737617ef00"
+                    },
+                    "layer": {
+                      "count": 6,
+                      "digest": "e67872756cc710848ae5dde4cf48987d14aade9312b75d455129e0a8a9a25631"
+                    },
+                    "blocks": {
+                      "count": 3,
+                      "digest": "78897ed11d0f28b6fbf0455d8712b04e37075558c29bbc9e3f86475619ce298c"
+                    },
+                    "identity": {
+                      "count": 468,
+                      "digest": "046ae0384b286f6ad39e2ba29b6e1389d56eecd6c15f09317d8c070157db7f6c"
+                    },
+                    "authored_fields": {
+                      "count": 2121,
+                      "digest": "c95086eedfce756567870d60fbcddea97c38b3119f12a21dd62bd415f844dcad"
+                    },
+                    "nested_identity": {
+                      "count": 0,
+                      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "nested_fields": {
+                      "count": 0,
+                      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 394,
+                      "digest": "9a562c87f076e4a0e81831705f0675719c95e744533bddc26d217a7d52cfc975"
+                    }
+                  },
+                  "source_holds": {
+                    "hatch_edge_path_literal_geometry": 120
+                  },
+                  "types": {
+                    "HATCH": 94,
+                    "LWPOLYLINE": 28,
+                    "SPLINE": 273,
+                    "INSERT": 1,
+                    "LINE": 21,
+                    "MTEXT": 51
+                  }
+                },
+                "operation": {
+                  "file": "NYC-cadd.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 84,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 23,
+                    "cad_layers": 6,
+                    "cad_blocks": 3,
+                    "cad_text_annotations": 51
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.66
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 6,
+                    "observed": 6,
+                    "correct": 6,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 468,
+                    "observed": 468,
+                    "correct": 468,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 2121,
+                    "observed": 2121,
+                    "correct": 2121,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 394,
+                    "observed": 394,
+                    "correct": 394,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              },
+              {
+                "source": {
+                  "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                  "publisher": "City of San Diego Development Services",
+                  "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                  "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                  "bytes": 928547,
+                  "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD2 Notes.dxf",
+                  "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24",
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "2f9e3637f5313d920ffb78fc86f625e5bafe2649be9635d88b8ea151a3ff70fa"
+                    },
+                    "layer": {
+                      "count": 18,
+                      "digest": "7a52e41913ba46578fa1440a6d16b9f68e713e3733ec1b2a07a18900497e287a"
+                    },
+                    "blocks": {
+                      "count": 15,
+                      "digest": "bde828fd521a2898fd0772e6d83c119ebcf54d26277f23c6a48b69776ff1aa42"
+                    },
+                    "identity": {
+                      "count": 1422,
+                      "digest": "ef14348987e2d226001c43976e788a0624f6efe8e6746e0908dad110c7c306c6"
+                    },
+                    "authored_fields": {
+                      "count": 8078,
+                      "digest": "47e29cfb48e33127e2e389b35c5872a7f78d166755194ae41a35154164270860"
+                    },
+                    "nested_identity": {
+                      "count": 6,
+                      "digest": "ea0be81f91b7e6a484820cf00d9994537fc3c06e2e9c7895465bca4c116c6db0"
+                    },
+                    "nested_fields": {
+                      "count": 42,
+                      "digest": "535afe0ebf96fc5e07cb4fb8bd5d781c046ebf6c644f2b0135bb1d85d2d0ebdd"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 461,
+                      "digest": "5ff1a2fe2bb6a07e8c7c3ced8f919f4c9a55d8aabaf7968ce73cd1a2075fe1a9"
+                    }
+                  },
+                  "source_holds": {
+                    "sequence_delimiter_archived_only": 2,
+                    "entity_geometry_not_scored:OLE2FRAME": 2,
+                    "hatch_edge_path_literal_geometry": 27,
+                    "entity_geometry_not_scored:SOLID": 2
+                  },
+                  "types": {
+                    "LWPOLYLINE": 108,
+                    "LINE": 761,
+                    "TEXT": 438,
+                    "MTEXT": 59,
+                    "ATTDEF": 4,
+                    "CIRCLE": 6,
+                    "INSERT": 4,
+                    "ATTRIB": 6,
+                    "OLE2FRAME": 2,
+                    "HATCH": 37,
+                    "SOLID": 2,
+                    "VIEWPORT": 1
+                  }
+                },
+                "operation": {
+                  "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 995,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 667,
+                    "cad_layers": 18,
+                    "cad_blocks": 15,
+                    "cad_text_annotations": 294
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.69
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 18,
+                    "observed": 18,
+                    "correct": 18,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 15,
+                    "observed": 15,
+                    "correct": 15,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 1422,
+                    "observed": 1422,
+                    "correct": 1422,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 8078,
+                    "observed": 8078,
+                    "correct": 8078,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 6,
+                    "observed": 6,
+                    "correct": 6,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 42,
+                    "observed": 42,
+                    "correct": 42,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 461,
+                    "observed": 461,
+                    "correct": 461,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              },
+              {
+                "source": {
+                  "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "publisher": "City of San Diego Development Services",
+                  "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_gradingplandxf.zip",
+                  "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                  "bytes": 555125,
+                  "zip_member": "Grading Plans 1-2025 DXF/1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "zip_sha256": "525dc2115f6134d76eaaf44104d72d68318c7ee66ac3c0af37d3dff542d20f24",
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "2f9e3637f5313d920ffb78fc86f625e5bafe2649be9635d88b8ea151a3ff70fa"
+                    },
+                    "layer": {
+                      "count": 18,
+                      "digest": "7a52e41913ba46578fa1440a6d16b9f68e713e3733ec1b2a07a18900497e287a"
+                    },
+                    "blocks": {
+                      "count": 14,
+                      "digest": "aa03408ca75037110beafd3903b9b6060952d1db1e1e97f48c775536bc05c799"
+                    },
+                    "identity": {
+                      "count": 574,
+                      "digest": "f87a32af5d88106dee621ecd46c368e8ed1961e7bf3014019e291a7cf8bae0ae"
+                    },
+                    "authored_fields": {
+                      "count": 3152,
+                      "digest": "132efbf060dd7273e05b1611c102b543140fdbdfcd04314d06190e2ad5b94281"
+                    },
+                    "nested_identity": {
+                      "count": 6,
+                      "digest": "ea0be81f91b7e6a484820cf00d9994537fc3c06e2e9c7895465bca4c116c6db0"
+                    },
+                    "nested_fields": {
+                      "count": 42,
+                      "digest": "535afe0ebf96fc5e07cb4fb8bd5d781c046ebf6c644f2b0135bb1d85d2d0ebdd"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 441,
+                      "digest": "f16ac9032945cfe8e7959700b675f94390d728a891e1976522daaef87bf4431a"
+                    }
+                  },
+                  "source_holds": {
+                    "sequence_delimiter_archived_only": 2,
+                    "entity_geometry_not_scored:OLE2FRAME": 2,
+                    "hatch_edge_path_literal_geometry": 27,
+                    "entity_geometry_not_scored:SOLID": 2
+                  },
+                  "types": {
+                    "LWPOLYLINE": 84,
+                    "LINE": 186,
+                    "TEXT": 227,
+                    "MTEXT": 22,
+                    "ATTDEF": 4,
+                    "CIRCLE": 5,
+                    "INSERT": 4,
+                    "ATTRIB": 6,
+                    "OLE2FRAME": 2,
+                    "HATCH": 37,
+                    "SOLID": 2,
+                    "VIEWPORT": 1
+                  }
+                },
+                "operation": {
+                  "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 166,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 80,
+                    "cad_layers": 18,
+                    "cad_blocks": 14,
+                    "cad_text_annotations": 53
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.52
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 18,
+                    "observed": 18,
+                    "correct": 18,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 14,
+                    "observed": 14,
+                    "correct": 14,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 574,
+                    "observed": 574,
+                    "correct": 574,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 3152,
+                    "observed": 3152,
+                    "correct": 3152,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 6,
+                    "observed": 6,
+                    "correct": 6,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 42,
+                    "observed": 42,
+                    "correct": 42,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 441,
+                    "observed": 441,
+                    "correct": 441,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              },
+              {
+                "source": {
+                  "file": "SanDiego-telecom_IMPT-1.dxf",
+                  "publisher": "City of San Diego Development Services",
+                  "source_url": "https://www.sandiego.gov/sites/default/files/dsdeng_improvementplan-telecomdxf.zip",
+                  "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                  "bytes": 742676,
+                  "zip_member": "IMPT-1.dxf",
+                  "zip_sha256": "7baf84d46609f82f553c9a1bc7dce9db700a2916e49f555653db90f24e925aa9",
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "01e1fdc5b88ec8728384cb2b5558f299fff0eaf88eb0c8349f0bf8f4b47794c4"
+                    },
+                    "layer": {
+                      "count": 20,
+                      "digest": "db5e8c2f7f5c56c5040e787ed1814807a9c7eb96abfb2cf9a9a1acbfa0fe60a6"
+                    },
+                    "blocks": {
+                      "count": 21,
+                      "digest": "9b460e294d276b5ee4efac4d1e5a6c44a510d9555cca99cfb9903e70d4e003c0"
+                    },
+                    "identity": {
+                      "count": 1503,
+                      "digest": "7c61736ac27491354e830a55e574eef8e6702c5f05188d929cd6b6fc4cfe5541"
+                    },
+                    "authored_fields": {
+                      "count": 8361,
+                      "digest": "1c2d3a63e438d8fca2687f86f83831f39eaa4b2c7462b8d961e3dd6d1d1eda61"
+                    },
+                    "nested_identity": {
+                      "count": 6,
+                      "digest": "9ca58ae1ea8e86a2b5678bf25525216852185ee74dee99ba28f706f4fd3565a0"
+                    },
+                    "nested_fields": {
+                      "count": 42,
+                      "digest": "fb8f041e79fd6be1b4f9441db4f8a64007637aac896b515d8704da90279692b2"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 1167,
+                      "digest": "036ae1a52eb80a0bf004a90bc51f0510eee820d931d22b902c315f77314d6494"
+                    }
+                  },
+                  "source_holds": {
+                    "entity_geometry_not_scored:OLE2FRAME": 5,
+                    "sequence_delimiter_archived_only": 2,
+                    "hatch_edge_path_literal_geometry": 13,
+                    "entity_geometry_not_scored:SOLID": 1
+                  },
+                  "types": {
+                    "LWPOLYLINE": 104,
+                    "LINE": 569,
+                    "TEXT": 751,
+                    "MTEXT": 39,
+                    "ATTDEF": 4,
+                    "OLE2FRAME": 5,
+                    "INSERT": 7,
+                    "CIRCLE": 4,
+                    "ATTRIB": 6,
+                    "HATCH": 18,
+                    "SOLID": 1,
+                    "VIEWPORT": 1
+                  }
+                },
+                "operation": {
+                  "file": "SanDiego-telecom_IMPT-1.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 378,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 165,
+                    "cad_layers": 20,
+                    "cad_blocks": 21,
+                    "cad_text_annotations": 171
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.62
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 20,
+                    "observed": 20,
+                    "correct": 20,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 21,
+                    "observed": 21,
+                    "correct": 21,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 1503,
+                    "observed": 1503,
+                    "correct": 1503,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 8361,
+                    "observed": 8361,
+                    "correct": 8361,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 6,
+                    "observed": 6,
+                    "correct": 6,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 42,
+                    "observed": 42,
+                    "correct": 42,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 1167,
+                    "observed": 1167,
+                    "correct": 1167,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              },
+              {
+                "source": {
+                  "file": "jscad-floorplan.dxf",
+                  "publisher": "JSCAD published floorplan example (actual project provenance unverified)",
+                  "source_url": "https://raw.githubusercontent.com/jscad/sample-files/master/dxf/dxf-parser/floorplan.dxf",
+                  "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                  "bytes": 1117143,
+                  "oracle": {
+                    "header": {
+                      "count": 3,
+                      "digest": "3f6d540a9204ac0767dcac2bae3ad0f1052e64778eca6ea818dcc17626ab99c0"
+                    },
+                    "layer": {
+                      "count": 24,
+                      "digest": "e19ba9ed1ebaed8d86325ef494016b815915ab20337895068f01d479d7a98013"
+                    },
+                    "blocks": {
+                      "count": 145,
+                      "digest": "f28eeed3f627644790726f09cad75d18bbb1e800353a02a1de9cf6c3108fe989"
+                    },
+                    "identity": {
+                      "count": 3648,
+                      "digest": "4b34f2ee4c6faec843a30624aa1b04c1d0349a2f547a665822e561457b7fe14e"
+                    },
+                    "authored_fields": {
+                      "count": 20708,
+                      "digest": "2853c4afbdbba9c39d1860e95803c47c72b6b537e15569c01d7814d4ac401c85"
+                    },
+                    "nested_identity": {
+                      "count": 8,
+                      "digest": "0d022063061897e378d47f5f4afea074b610e75c64e584bfb24d2b41287e62e8"
+                    },
+                    "nested_fields": {
+                      "count": 56,
+                      "digest": "9e2bb5fe643f5cfac82f6cc418d8000b07d044b9c1167fb685d90850c9e6f0f2"
+                    },
+                    "layout_names": {
+                      "count": 2,
+                      "digest": "bda82f8b39e07c937cd01a435c84ce446e108f8436ea71938fe5906f94e16e61"
+                    },
+                    "entity_layout": {
+                      "count": 2678,
+                      "digest": "41bcd420b7307c2e8862fbdc875beb9613ff40878d57f972d2c0078d15e4e571"
+                    }
+                  },
+                  "source_holds": {
+                    "entity_geometry_not_scored:LEADER": 12,
+                    "sequence_delimiter_archived_only": 4
+                  },
+                  "types": {
+                    "LWPOLYLINE": 402,
+                    "LINE": 1989,
+                    "INSERT": 285,
+                    "MTEXT": 144,
+                    "POINT": 378,
+                    "CIRCLE": 32,
+                    "ATTDEF": 2,
+                    "ARC": 80,
+                    "TEXT": 169,
+                    "DIMENSION": 126,
+                    "LEADER": 12,
+                    "HATCH": 26,
+                    "ATTRIB": 8,
+                    "VIEWPORT": 3
+                  }
+                },
+                "operation": {
+                  "file": "jscad-floorplan.dxf",
+                  "extension": ".dxf",
+                  "expected_sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                  "benchmark_accuracy": null,
+                  "extractor": "dxf-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 1140,
+                  "persisted_counts": {
+                    "cad_drawings": 1,
+                    "cad_entities": 809,
+                    "cad_layers": 24,
+                    "cad_blocks": 145,
+                    "cad_dimensions": 63,
+                    "cad_text_annotations": 98
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "required_information": "Native drawing geometry/entities and layers/units where present."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "One or more record geometry fields could not be read"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 1.05
+                },
+                "scores": {
+                  "header": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layer": {
+                    "expected": 24,
+                    "observed": 24,
+                    "correct": 24,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "blocks": {
+                    "expected": 145,
+                    "observed": 145,
+                    "correct": 145,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "identity": {
+                    "expected": 3648,
+                    "observed": 3648,
+                    "correct": 3648,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "authored_fields": {
+                    "expected": 20708,
+                    "observed": 20708,
+                    "correct": 20708,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_identity": {
+                    "expected": 8,
+                    "observed": 8,
+                    "correct": 8,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "nested_fields": {
+                    "expected": 56,
+                    "observed": 56,
+                    "correct": 56,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "layout_names": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "entity_layout": {
+                    "expected": 2678,
+                    "observed": 2678,
+                    "correct": 2678,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                "diagnostic": {}
+              }
+            ]
+          },
+          "initial_aggregate": {
+            "header": {
+              "correct": 18,
+              "expected": 18,
+              "observed": 18
+            },
+            "layer": {
+              "correct": 93,
+              "expected": 93,
+              "observed": 93
+            },
+            "blocks": {
+              "correct": 202,
+              "expected": 202,
+              "observed": 202
+            },
+            "identity": {
+              "correct": 8124,
+              "expected": 8124,
+              "observed": 8124
+            },
+            "authored_fields": {
+              "correct": 44696,
+              "expected": 44696,
+              "observed": 44696
+            },
+            "nested_identity": {
+              "correct": 26,
+              "expected": 26,
+              "observed": 26
+            },
+            "nested_fields": {
+              "correct": 182,
+              "expected": 182,
+              "observed": 182
+            },
+            "layout_names": {
+              "correct": 12,
+              "expected": 12,
+              "observed": 12
+            },
+            "entity_layout": {
+              "correct": 5572,
+              "expected": 5572,
+              "observed": 5572
+            }
+          },
+          "supplemental_diagnostics": {
+            "scope": "On already consumed exact source and existing restored DB, independent authored geometry group-code oracles frozen before supplemental queries; no fresh holdout claim or application rerun. Initial result remains intact.",
+            "edge_paths": {
+              "oracle_sha256": "1b4fd22acdf5e4068bf05734376a3e86632cbbcb8c5fdd569c3684859c08b52d",
+              "scope": "Supplemental source edge path diagnostic on already consumed files and existing independently restored DB; not a new unseen cohort, no changes to app or intake.",
+              "results": [
+                {
+                  "file": "NYC-title.dxf",
+                  "path_flags_and_count": {
+                    "expected": 168,
+                    "observed": 168,
+                    "correct": 168,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 3955,
+                    "observed": 3955,
+                    "correct": 3955,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {
+                    "spline_edge_unsupported_independent_oracle": 250
+                  },
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "NYC-cadd.dxf",
+                  "path_flags_and_count": {
+                    "expected": 120,
+                    "observed": 120,
+                    "correct": 120,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 3939,
+                    "observed": 3939,
+                    "correct": 3939,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {
+                    "spline_edge_unsupported_independent_oracle": 188
+                  },
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                  "path_flags_and_count": {
+                    "expected": 27,
+                    "observed": 27,
+                    "correct": 27,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 200,
+                    "observed": 200,
+                    "correct": 200,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {
+                    "spline_edge_unsupported_independent_oracle": 95
+                  },
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "path_flags_and_count": {
+                    "expected": 27,
+                    "observed": 27,
+                    "correct": 27,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 200,
+                    "observed": 200,
+                    "correct": 200,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {
+                    "spline_edge_unsupported_independent_oracle": 95
+                  },
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-telecom_IMPT-1.dxf",
+                  "path_flags_and_count": {
+                    "expected": 13,
+                    "observed": 13,
+                    "correct": 13,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 100,
+                    "observed": 100,
+                    "correct": 100,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {
+                    "spline_edge_unsupported_independent_oracle": 47
+                  },
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "jscad-floorplan.dxf",
+                  "path_flags_and_count": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "line_arc_ellipse_edges": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                }
+              ]
+            },
+            "spline_edges": {
+              "oracle_sha256": "d1c244b983ffec7e810dbece7beb16eb17f4c32ed18b1c108cc2db19da7f8296",
+              "scope": "Supplemental source edge path diagnostic on already consumed files and existing independently restored DB; not a new unseen cohort, no changes to app or intake.",
+              "results": [
+                {
+                  "file": "NYC-title.dxf",
+                  "path_flags_and_count": {
+                    "expected": 168,
+                    "observed": 168,
+                    "correct": 168,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 250,
+                    "observed": 250,
+                    "correct": 250,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "NYC-cadd.dxf",
+                  "path_flags_and_count": {
+                    "expected": 120,
+                    "observed": 120,
+                    "correct": 120,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 188,
+                    "observed": 188,
+                    "correct": 188,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                  "path_flags_and_count": {
+                    "expected": 27,
+                    "observed": 27,
+                    "correct": 27,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 95,
+                    "observed": 95,
+                    "correct": 95,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "path_flags_and_count": {
+                    "expected": 27,
+                    "observed": 27,
+                    "correct": 27,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 95,
+                    "observed": 95,
+                    "correct": 95,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "SanDiego-telecom_IMPT-1.dxf",
+                  "path_flags_and_count": {
+                    "expected": 13,
+                    "observed": 13,
+                    "correct": 13,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 47,
+                    "observed": 47,
+                    "correct": 47,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                },
+                {
+                  "file": "jscad-floorplan.dxf",
+                  "path_flags_and_count": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "spline_edges": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  },
+                  "holds": {},
+                  "mismatch_sample": []
+                }
+              ]
+            },
+            "solid_slots": {
+              "oracle_sha256": "f6997a46157ece34bcb7dd06da49567d881af2f35d0974baad17aad6bcad3830",
+              "results": [
+                {
+                  "file": "NYC-title.dxf",
+                  "scores": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  }
+                },
+                {
+                  "file": "NYC-cadd.dxf",
+                  "scores": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  }
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                  "scores": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                {
+                  "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                  "scores": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                {
+                  "file": "SanDiego-telecom_IMPT-1.dxf",
+                  "scores": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 1,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_sample": []
+                  }
+                },
+                {
+                  "file": "jscad-floorplan.dxf",
+                  "scores": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_sample": []
+                  }
+                }
+              ]
+            },
+            "edge_oracle": [
+              {
+                "source": "NYC-title.dxf",
+                "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                "edge_count": 3955,
+                "edge_sha256": "f1b9421f10c6c4d71d17df2e78854dfe362c2a7711b3fa8b3f578687bbbafab7",
+                "path_count": 168,
+                "path_sha256": "dd5cc69c7d20a3569c32cde72a6f8fad12e6c0265850974cbf584c8c185cda1d",
+                "holds": {
+                  "spline_edge_unsupported_independent_oracle": 250
+                }
+              },
+              {
+                "source": "NYC-cadd.dxf",
+                "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                "edge_count": 3939,
+                "edge_sha256": "6a0de2ddd5fb0ca838c45411af87c042f28afea0fe0ecba607d4081b151ec552",
+                "path_count": 120,
+                "path_sha256": "1e797e59acc8278e76b7f132b40d6d259351b3139f25a4436ae46bda5359785d",
+                "holds": {
+                  "spline_edge_unsupported_independent_oracle": 188
+                }
+              },
+              {
+                "source": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                "edge_count": 200,
+                "edge_sha256": "8d3d11b713878cd2a8651b2439351f3691b1245a83cb344cc9f8da8c61b7db5f",
+                "path_count": 27,
+                "path_sha256": "675526333b01150f66a447bf1325b476e9aba4ba23038409bb635d3daea49f9c",
+                "holds": {
+                  "spline_edge_unsupported_independent_oracle": 95
+                }
+              },
+              {
+                "source": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                "edge_count": 200,
+                "edge_sha256": "8d3d11b713878cd2a8651b2439351f3691b1245a83cb344cc9f8da8c61b7db5f",
+                "path_count": 27,
+                "path_sha256": "675526333b01150f66a447bf1325b476e9aba4ba23038409bb635d3daea49f9c",
+                "holds": {
+                  "spline_edge_unsupported_independent_oracle": 95
+                }
+              },
+              {
+                "source": "SanDiego-telecom_IMPT-1.dxf",
+                "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                "edge_count": 100,
+                "edge_sha256": "e723b5385db50cea8424397a6ac822c81182553bd22033d4e40d86efa7266134",
+                "path_count": 13,
+                "path_sha256": "d83e7038ba9c11b90f2b7c7273d62e203ce19dfc186845c4d496f5256be0a983",
+                "holds": {
+                  "spline_edge_unsupported_independent_oracle": 47
+                }
+              },
+              {
+                "source": "jscad-floorplan.dxf",
+                "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                "edge_count": 0,
+                "edge_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "path_count": 0,
+                "path_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "holds": {}
+              }
+            ],
+            "spline_oracle": [
+              {
+                "source": "NYC-title.dxf",
+                "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                "edge_count": 250,
+                "edge_sha256": "57de0669b22f57fa029b66059ae1c45fcf3445d39bf4f9ba641f2b0dc02f3a7d",
+                "path_count": 168,
+                "path_sha256": "dd5cc69c7d20a3569c32cde72a6f8fad12e6c0265850974cbf584c8c185cda1d",
+                "holds": {}
+              },
+              {
+                "source": "NYC-cadd.dxf",
+                "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                "edge_count": 188,
+                "edge_sha256": "963fbb9686833f84a9f6ebe8b34e4dd1f235e83986434afac102a252d4c94db7",
+                "path_count": 120,
+                "path_sha256": "1e797e59acc8278e76b7f132b40d6d259351b3139f25a4436ae46bda5359785d",
+                "holds": {}
+              },
+              {
+                "source": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                "edge_count": 95,
+                "edge_sha256": "bd56816a115c9e1586ad721777db5486f9355b6ca1a790fd9f7b513db1927ba7",
+                "path_count": 27,
+                "path_sha256": "675526333b01150f66a447bf1325b476e9aba4ba23038409bb635d3daea49f9c",
+                "holds": {}
+              },
+              {
+                "source": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                "edge_count": 95,
+                "edge_sha256": "bd56816a115c9e1586ad721777db5486f9355b6ca1a790fd9f7b513db1927ba7",
+                "path_count": 27,
+                "path_sha256": "675526333b01150f66a447bf1325b476e9aba4ba23038409bb635d3daea49f9c",
+                "holds": {}
+              },
+              {
+                "source": "SanDiego-telecom_IMPT-1.dxf",
+                "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                "edge_count": 47,
+                "edge_sha256": "2e1f78ce09f41ce5e851476279d57ff951e4c61108a7b0e87fff95dd0db44d31",
+                "path_count": 13,
+                "path_sha256": "d83e7038ba9c11b90f2b7c7273d62e203ce19dfc186845c4d496f5256be0a983",
+                "holds": {}
+              },
+              {
+                "source": "jscad-floorplan.dxf",
+                "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                "edge_count": 0,
+                "edge_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "path_count": 0,
+                "path_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "holds": {}
+              }
+            ],
+            "solid_oracle": [
+              {
+                "file": "NYC-title.dxf",
+                "sha256": "a255dd619d31ebc3d2c9cbe945c711388f4bc75def1a5fb72dda5583cf025f8d",
+                "expected_solid_geometry": {},
+                "expected_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              {
+                "file": "NYC-cadd.dxf",
+                "sha256": "1d3ef8abb38ce39efa5804aa3e78e9a0965723d19f3b627e373ba62c82094962",
+                "expected_solid_geometry": {},
+                "expected_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD2 Notes.dxf",
+                "sha256": "0308c602f7ed35c46ed7d10ec72990b8ec97dd05695f43d2224d6623b605ca68",
+                "expected_solid_geometry": {
+                  "22FB": [
+                    {
+                      "x": -88.91180631,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -88.91180631,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    }
+                  ],
+                  "221B": [
+                    {
+                      "x": -147775.82731994,
+                      "y": -514091.54933123,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147774.16065327,
+                      "y": -514091.54933123,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147775.82731994,
+                      "y": -514091.89894532,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147774.16065327,
+                      "y": -514091.89894532,
+                      "z": 0.0
+                    }
+                  ]
+                },
+                "expected_sha256": "b359b81c87e9085704418d8c2295fa2949f213c6e6b10422271ead6f2ddf5e8d"
+              },
+              {
+                "file": "SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf",
+                "sha256": "fa47ae952a81793197538d0093046af490f7eef83b72eb601b0011f6d0a64e13",
+                "expected_solid_geometry": {
+                  "22FB": [
+                    {
+                      "x": -88.91180631,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -88.91180631,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    }
+                  ],
+                  "221B": [
+                    {
+                      "x": -147775.82731994,
+                      "y": -514091.54933123,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147774.16065327,
+                      "y": -514091.54933123,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147775.82731994,
+                      "y": -514091.89894532,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -147774.16065327,
+                      "y": -514091.89894532,
+                      "z": 0.0
+                    }
+                  ]
+                },
+                "expected_sha256": "b359b81c87e9085704418d8c2295fa2949f213c6e6b10422271ead6f2ddf5e8d"
+              },
+              {
+                "file": "SanDiego-telecom_IMPT-1.dxf",
+                "sha256": "fbc67a8b9ba0976ddd4e623b4c93a1fcc07cbc28e1591101759026d14affcf60",
+                "expected_solid_geometry": {
+                  "251F": [
+                    {
+                      "x": -88.91180631,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -88.91180631,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 24.21624096,
+                      "z": 0.0
+                    },
+                    {
+                      "x": -93.10717534,
+                      "y": 4.21624096,
+                      "z": 0.0
+                    }
+                  ]
+                },
+                "expected_sha256": "598a44a8c2eacddf8ee6bc0488f7f7c760e34aeb8cc17fb3f64f557d0da87dcf"
+              },
+              {
+                "file": "jscad-floorplan.dxf",
+                "sha256": "6d761ecb1ab59664425eb1dcc6837a12611536c8e03e3f7855951a76786d159c",
+                "expected_solid_geometry": {},
+                "expected_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              }
+            ],
+            "edge_script": "import pathlib,json,sqlite3,collections,hashlib\nfrom verify_cad import parse,norm,root,sha\nfrom tools.benchmark_new_native_corpus import score,digest,serial_map\ndef oracle(p):\n _,rows=parse(p);e={};declared={};held=collections.Counter()\n for sec,typ,line,g in rows:\n  if sec not in ('BLOCKS','ENTITIES') or typ!='HATCH':continue\n  h=next(v for k,v,_ in g if k==5)\n  tags=[(k,v) for k,v,_ in g];idx=[i for i,(k,v) in enumerate(tags) if k==92]\n  for n,j in enumerate(idx):\n   flags=int(tags[j][1])\n   if flags&2:continue\n   end=idx[n+1] if n+1<len(idx) else len(tags);p=tags[j+1:end]\n   q=next((i for i,(k,v) in enumerate(p) if k==93),None)\n   if q is None:held['no_declared_count']+=1;continue\n   count=int(p[q][1]);declared[h,n]=[flags,count]\n   # Edge 72 types start after path edge count; for all line/arc/ellipse and known spline codes.\n   # Ignore the rest of hatch after the first path-source boundary-reference count 97;\n   # spline also uses group97 for fit count, so keep only declared edge markers.\n   starts=[i for i,(k,v) in enumerate(p[q+1:],q+1) if k==72]\n   starts=starts[:count]\n   if len(starts)!=count:held['edge_marker_count_incomplete']+=1;continue\n   for i,j2 in enumerate(starts):\n    t=int(p[j2][1]);chunk=p[j2+1:starts[i+1] if i+1<len(starts) else len(p)]\n    # Slice after expected edge payload; first duplicate code may belong to later pattern.\n    vals=collections.defaultdict(list)\n    for k,v in chunk:vals[k].append(v)\n    def v(k):return float(vals[k][0])\n    def point(c):return [v(c),v(c+10)]\n    if t==1:e[h,n,i]=['LineEdge',point(10),point(11)]\n    elif t==2:e[h,n,i]=['ArcEdge',point(10),v(40),v(50),v(51),bool(v(73))]\n    elif t==3:e[h,n,i]=['EllipseEdge',point(10),point(11),v(40),v(50),v(51),bool(v(73))]\n    elif t==4:held['spline_edge_unsupported_independent_oracle']+=1\n    else:held['unknown_edge_type']+=1\n return {k:norm(v) for k,v in e.items()},declared,dict(held)\nr=json.load(open(root/'result.json'));frozen=[]\nfor row in r['results']:\n p=root/'corpus'/row['source']['file'];e,d,h=oracle(p);frozen.append({'source':p.name,'sha256':sha(p),'edge_count':len(e),'edge_sha256':digest(serial_map(e)),'path_count':len(d),'path_sha256':digest(serial_map(d)),'holds':h})\n(root/'hatch_edge_oracle.json').write_text(json.dumps(frozen,indent=2)+'\\n')\nresults=[]\nfor row,x in zip(r['results'],frozen):\n p=root/'corpus'/x['source'];e,d,h=oracle(p);assert digest(serial_map(e))==x['edge_sha256'] and digest(serial_map(d))==x['path_sha256'];a={};ap={}\n proj=next(q for q in (root/'work').glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n with sqlite3.connect(next(proj.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n  allobs=[]\n  for j, in c.execute(\"select raw_json from cad_entities where entity_type='HATCH'\"):allobs.append(json.loads(j))\n  for j, in c.execute('select raw_json from cad_blocks'):\n   allobs.extend(z for z in json.loads(j).get('definition_entities',[]) if z['entity_type']=='HATCH')\n for v in allobs:\n  for n,path in enumerate(v.get('boundary_paths',[])):\n   if path.get('path_type')!='EDGE':continue\n   edges=path['edges'];h1=v['handle'];ap[h1,n]=[path['path_type_flags'],len(edges)]\n   for i,edge in enumerate(edges):\n    t=edge['edge_type']\n    if t=='LineEdge':a[h1,n,i]=[t,edge['start'],edge['end']]\n    elif t=='ArcEdge':a[h1,n,i]=[t,edge['center'],edge['radius'],edge['start_angle'],edge['end_angle'],edge['ccw']]\n    elif t=='EllipseEdge':a[h1,n,i]=[t,edge['center'],edge['major_axis'],edge['ratio'],edge['start_angle'],edge['end_angle'],edge['ccw']]\n a={k:norm(v) for k,v in a.items()}\n rec={'file':p.name,'path_flags_and_count':score(d,ap),'line_arc_ellipse_edges':score(e,a),'holds':h,'mismatch_sample':[{'id':str(k),'expected':v,'actual':a.get(k)} for k,v in e.items() if a.get(k)!=v][:12]}\n results.append(rec);print(p.name,rec['path_flags_and_count']['correct'],rec['path_flags_and_count']['expected'],rec['line_arc_ellipse_edges']['correct'],rec['line_arc_ellipse_edges']['expected'],h,flush=True)\n(root/'hatch_edge_result.json').write_text(json.dumps({'oracle_sha256':sha(root/'hatch_edge_oracle.json'),'scope':'Supplemental source edge path diagnostic on already consumed files and existing independently restored DB; not a new unseen cohort, no changes to app or intake.', 'results':results},indent=2)+'\\n')\n",
+            "spline_script": "import pathlib,json,sqlite3,collections,hashlib\nfrom verify_cad import parse,norm,root,sha\nfrom tools.benchmark_new_native_corpus import score,digest,serial_map\ndef oracle(p):\n _,rows=parse(p);e={};declared={};held=collections.Counter()\n for sec,typ,line,g in rows:\n  if sec not in ('BLOCKS','ENTITIES') or typ!='HATCH':continue\n  h=next(v for k,v,_ in g if k==5)\n  tags=[(k,v) for k,v,_ in g];idx=[i for i,(k,v) in enumerate(tags) if k==92]\n  for n,j in enumerate(idx):\n   flags=int(tags[j][1])\n   if flags&2:continue\n   end=idx[n+1] if n+1<len(idx) else len(tags);p=tags[j+1:end]\n   q=next((i for i,(k,v) in enumerate(p) if k==93),None)\n   if q is None:held['no_declared_count']+=1;continue\n   count=int(p[q][1]);declared[h,n]=[flags,count]\n   # Edge 72 types start after path edge count; for all line/arc/ellipse and known spline codes.\n   # Ignore the rest of hatch after the first path-source boundary-reference count 97;\n   # spline also uses group97 for fit count, so keep only declared edge markers.\n   starts=[i for i,(k,v) in enumerate(p[q+1:],q+1) if k==72]\n   starts=starts[:count]\n   if len(starts)!=count:held['edge_marker_count_incomplete']+=1;continue\n   for i,j2 in enumerate(starts):\n    t=int(p[j2][1]);chunk=p[j2+1:starts[i+1] if i+1<len(starts) else len(p)]\n    # Slice after expected edge payload; first duplicate code may belong to later pattern.\n    vals=collections.defaultdict(list)\n    for k,v in chunk:vals[k].append(v)\n    def v(k):return float(vals[k][0])\n    def point(c):return [v(c),v(c+10)]\n    if t==4:\n     nk,nc=int(v(95)),int(v(96));nf=int(v(97)) if vals[97] else 0\n     control=list(zip(vals[10][:nc],vals[20][:nc]));fit=list(zip(vals[11][:nf],vals[21][:nf]))\n     assert len(control)==nc and len(fit)==nf and len(vals[40])>=nk\n     e[h,n,i]={'degree':int(v(94)),'rational':int(v(73)),'periodic':int(v(74)),\n       'knot_values':list(map(float,vals[40][:nk])),'control_points':[[float(x),float(y)] for x,y in control],\n       'fit_points':[[float(x),float(y)] for x,y in fit],'weights':list(map(float,vals[42][:nc])) if int(v(73)) else []}\n     if nf and vals[12] and vals[22]:e[h,n,i]['start_tangent']=point(12)\n     if nf and vals[13] and vals[23]:e[h,n,i]['end_tangent']=point(13)\n    elif t not in (1,2,3):held['unknown_edge_type']+=1\n return {k:norm(v) for k,v in e.items()},declared,dict(held)\nr=json.load(open(root/'result.json'));frozen=[]\nfor row in r['results']:\n p=root/'corpus'/row['source']['file'];e,d,h=oracle(p);frozen.append({'source':p.name,'sha256':sha(p),'edge_count':len(e),'edge_sha256':digest(serial_map(e)),'path_count':len(d),'path_sha256':digest(serial_map(d)),'holds':h})\n(root/'hatch_spline_oracle.json').write_text(json.dumps(frozen,indent=2)+'\\n')\nresults=[]\nfor row,x in zip(r['results'],frozen):\n p=root/'corpus'/x['source'];e,d,h=oracle(p);assert digest(serial_map(e))==x['edge_sha256'] and digest(serial_map(d))==x['path_sha256'];a={};ap={}\n proj=next(q for q in (root/'work').glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n with sqlite3.connect(next(proj.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n  allobs=[]\n  for j, in c.execute(\"select raw_json from cad_entities where entity_type='HATCH'\"):allobs.append(json.loads(j))\n  for j, in c.execute('select raw_json from cad_blocks'):\n   allobs.extend(z for z in json.loads(j).get('definition_entities',[]) if z['entity_type']=='HATCH')\n for v in allobs:\n  for n,path in enumerate(v.get('boundary_paths',[])):\n   if path.get('path_type')!='EDGE':continue\n   edges=path['edges'];h1=v['handle'];ap[h1,n]=[path['path_type_flags'],len(edges)]\n   for i,edge in enumerate(edges):\n    t=edge['edge_type']\n    if t=='SplineEdge':\n     keys=['degree','rational','periodic','knot_values','control_points','fit_points','weights']\n     for key in ['start_tangent','end_tangent']:\n      if edge.get(key) is not None:keys.append(key)\n     a[h1,n,i]={k:edge.get(k) for k in keys}\n a={k:norm(v) for k,v in a.items()}\n rec={'file':p.name,'path_flags_and_count':score(d,ap),'spline_edges':score(e,a),'holds':h,'mismatch_sample':[{'id':str(k),'expected':v,'actual':a.get(k)} for k,v in e.items() if a.get(k)!=v][:12]}\n results.append(rec);print(p.name,rec['path_flags_and_count']['correct'],rec['path_flags_and_count']['expected'],rec['spline_edges']['correct'],rec['spline_edges']['expected'],h,flush=True)\n(root/'hatch_spline_result.json').write_text(json.dumps({'oracle_sha256':sha(root/'hatch_spline_oracle.json'),'scope':'Supplemental source edge path diagnostic on already consumed files and existing independently restored DB; not a new unseen cohort, no changes to app or intake.', 'results':results},indent=2)+'\\n')\n"
+          },
+          "qualified": "8,124/8,124 primary entity identities, 26/26 nested attribute/vertex IDs, 44,696/44,696 primary authored field checks, 182/182 nested authored fields, 93/93 layers, 202/202 block headers, 5,572/5,572 original explicit entity-layout/block locations, 12/12 layout names,18/18 drawing header fields. Supplemental 355/355 edge path header counts, 8,394/8,394 line/arc/ellipse edge payloads, 675/675 spline edge payloads and 5/5 native SOLID four-vertex records; all source review only.",
+          "holds": [
+            "Six original publisher DWGs (AC1027/1032) acquired with corresponding publisher DXFs; no source reader runtime or direct independent native oracle available on current Linux source environment. Local GDAL libopencad 0.3.4 explicitly rejected both NYC AC1027 and San Diego AC1032 (AC1015 only). Do not relabel DXF as DWG qualification or repeat Windows package build. Prior EV264 native scoped acceptance preserved.",
+            "9 OLE2FRAME objects,12 LEADER objects and 10 sequence delimiters source literal payload/visual content not independently scored; identities retained except sequence delimiter archive only. Remaining unsupported complex native CAD table cells, xref/external file resolution, unusual units, absent source vs derived measurement and other versions held. Template examples not real project completeness. No inference or dimensional quantity calculations."
+          ],
+          "script": "\"\"\"Freeze literal ASCII DXF source records; compare restored actual DB. No semantic measurement.\"\"\"\nimport json,pathlib,hashlib,sqlite3,collections,re,sys,math\nfrom tools.run_successor_operation import one\nfrom tools.benchmark_new_native_corpus import score,serial_map,digest\nroot=pathlib.Path('/tmp/ev303');sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nSELECT=['NYC-title.dxf','NYC-cadd.dxf','SanDiego-grading_1.2025_GRD4 Grading Plan Sheet.dxf','SanDiego-grading_1.2025_GRD2 Notes.dxf','SanDiego-telecom_IMPT-1.dxf','jscad-floorplan.dxf']\ndef parse(p):\n raw=p.read_bytes()\n # AC1018 uses declared codepage, AC1021+ UTF8. Header and group codes are ASCII.\n r=raw.decode('utf-8-sig',errors='strict') if b'AC1021' in raw[:500] or b'AC1027' in raw[:500] or b'AC1032' in raw[:500] else raw.decode('cp1252',errors='strict')\n lines=r.splitlines();assert len(lines)%2==0\n tags=[(int(lines[i].strip()),lines[i+1],i+1) for i in range(0,len(lines),2)]\n header={};rows=[];sec=None;cur=None;key=None\n for i,(c,v,line) in enumerate(tags):\n  if c==0:\n   if cur:rows.append(cur);cur=None\n   if v.strip()=='SECTION':sec=tags[i+1][1].strip()\n   elif v.strip()=='ENDSEC':sec=None\n   elif sec:cur=(sec,v.strip(),line,[])\n  elif sec=='HEADER':\n   if c==9:key=v.strip()\n   elif key and key not in header:header[key]=v\n  elif cur:cur[3].append((c,v,line))\n if cur:rows.append(cur)\n return header,rows\ndef literal(v):\n # DXF Unicode escapes are authored encoded text, preserve equivalent code point.\n return re.sub(r'\\\\U\\+([0-9A-Fa-f]{4})',lambda m:chr(int(m.group(1),16)),v)\ndef norm(v):\n if isinstance(v,float):return round(v,8)\n if isinstance(v,list):return [norm(q) for q in v]\n if isinstance(v,dict):return {k:norm(q) for k,q in v.items()}\n return v\ndef oracle(p):\n hdr,rows=parse(p);expected={k:{} for k in ['header','layer','blocks','identity','authored_fields','nested_identity','nested_fields','layout_names','entity_layout']}\n held=collections.Counter();types=collections.Counter();block=None\n ex=expected\n for k,name in [('$ACADVER','drawing_version'),('$INSUNITS','insunits'),('$MEASUREMENT','measurement_system')]:\n  if k in hdr:ex['header'][name]=hdr[k].strip() if k=='$ACADVER' else int(hdr[k])\n for sec,t,line,g in rows:\n  vs=collections.defaultdict(list);subs=collections.defaultdict(list);s=''\n  for k,v,l in g:\n   if k==100:s=v.strip()\n   if k==101 and v.strip()=='Embedded Object':break\n   vs[k].append(v);subs[s].append((k,v))\n  def first(k,default=None):return vs[k][0] if vs[k] else default\n  def strv(k,default=None):\n   val=first(k,default);return literal(val) if isinstance(val,str) else val\n  def num(k,default=None,cast=float):\n   val=first(k,default);return cast(val) if val is not None else None\n  def point(c):return [num(c+i*10,0) for i in range(3)]\n  h=first(5)\n  if sec=='TABLES' and t=='LAYER':\n   n=strv(2);flags=num(70,0,int);co=num(62,None,int)\n   if n and co is not None:\n    ex['layer'][n]=[abs(co),strv(6),bool(flags&1),bool(flags&4),co>=0]\n  if sec=='OBJECTS' and t=='LAYOUT':\n   d=dict(subs['AcDbLayout']);n=d.get(1)\n   if n:ex['layout_names'][literal(n)]=True\n  if sec=='BLOCKS' and t=='BLOCK':\n   block=strv(2);assert block\n   if not block.lower().startswith(('*model_space','*paper_space')):\n    ex['blocks'][block]=[h,point(10),num(70,0,int),strv(1,'')]\n   continue\n  if sec=='BLOCKS' and t=='ENDBLK':block=None;continue\n  if sec not in ('ENTITIES','BLOCKS'):continue\n  if t=='SEQEND':held['sequence_delimiter_archived_only']+=1;continue\n  if not h:held['missing_source_handle']+=1;continue\n  lay=[literal(v) for k,v in subs['AcDbEntity'] if k==8]\n  if len(lay)!=1:\n   if not lay and len(vs[8])==1:lay=[strv(8)]\n   else:held['ambiguous_source_layer']+=1;continue\n  layer=lay[0];types[t]+=1\n  nested=t in ('ATTRIB','VERTEX')\n  if nested:ex['nested_identity'][h]=t\n  else:\n   ex['identity'][h]=[t,layer.casefold()]\n   if sec=='BLOCKS' and block and not block.lower().startswith(('*model_space','*paper_space')):ex['entity_layout'][h]='BLOCK:'+block\n   elif first(410) is not None:ex['entity_layout'][h]=strv(410)\n  fields=ex['nested_fields'] if nested else ex['authored_fields']\n  def add(k,name,cast=float):\n   if first(k) is not None:fields[h,name]=norm(cast(first(k))) if cast!=str else strv(k)\n  def xyz(c,names):\n   for i,name in enumerate(names):\n    if first(c+10*i) is not None:fields[h,name]=norm(num(c+10*i))\n  if t=='LINE':xyz(10,['start_x','start_y','start_z']);xyz(11,['end_x','end_y','end_z'])\n  elif t in ('ARC','CIRCLE'):\n   xyz(10,['center_x','center_y','center_z']);add(40,'radius')\n   if t=='ARC':add(50,'start_angle_deg');add(51,'end_angle_deg')\n  elif t in ('TEXT','MTEXT','ATTRIB','ATTDEF'):\n   xyz(10,['x','y','z'])\n   add(40,'height');add(7,'style',str)\n   if t!='MTEXT':add(50,'rotation_deg')\n   if t=='TEXT':add(1,'text',str)\n   if t=='MTEXT':\n    fields[h,'raw_text']=literal(''.join(v for k,v in subs['AcDbMText'] if k in (1,3))) if subs['AcDbMText'] else literal(''.join(v for k,v,l in g if k in (1,3)))\n    add(41,'width');add(71,'attachment_point',int);add(72,'flow_direction',int)\n   if t in ('ATTRIB','ATTDEF'):add(1,'value',str);add(2,'tag',str);add(70,'flags',int)\n  elif t=='INSERT':\n   xyz(10,['insert_x','insert_y','insert_z'])\n   for k,name,cast in [(2,'block_name',str),(41,'xscale',float),(42,'yscale',float),(43,'zscale',float),(50,'rotation_deg',float),(70,'column_count',int),(71,'row_count',int),(44,'column_spacing',float),(45,'row_spacing',float)]:add(k,name,cast)\n  elif t=='DIMENSION':\n   add(42,'source_recorded_measurement');add(1,'text_override',str);add(70,'dimtype_code',int);add(3,'dimstyle',str);add(2,'geometry_block',str)\n   for code,n in [(10,'defpoint'),(11,'text_midpoint'),(13,'defpoint2'),(14,'defpoint3'),(15,'defpoint4'),(16,'defpoint5')]:\n    if first(code) is not None:fields[h,'definition_points.'+n]=norm(point(code))\n  elif t=='LWPOLYLINE':\n   pts=[]\n   for k,v,l in g:\n    if k==100 and v.strip() not in ('AcDbEntity','AcDbPolyline'):break\n    if k==10:pts.append({'x':float(v),'y':0.,'z':num(38,0),'start_width':0.,'end_width':0.,'bulge':0.})\n    elif pts and k in (20,40,41,42):pts[-1][{20:'y',40:'start_width',41:'end_width',42:'bulge'}[k]]=float(v)\n   fields[h,'vertices']=norm(pts);fields[h,'vertex_count']=len(pts)\n   if first(70) is not None:fields[h,'closed']=bool(num(70,0,int)&1)\n   add(38,'elevation');add(43,'constant_width')\n  elif t=='VERTEX':\n   xyz(10,['x','y','z'])\n   # nested polyline vertices may be represented with native handle and literal flags/widths.\n   for k,name,cast in [(40,'start_width',float),(41,'end_width',float),(42,'bulge',float),(70,'flags',int)]:add(k,name,cast)\n  elif t=='POLYLINE':\n   if first(70) is not None:fields[h,'flags']=num(70,0,int);fields[h,'closed']=bool(num(70,0,int)&1)\n  elif t=='POINT':xyz(10,['x','y','z'])\n  elif t=='ELLIPSE':\n   for code,name in [(10,'center'),(11,'major_axis'),(210,'extrusion')]:\n    if first(code) is not None:fields[h,name]=norm(point(code))\n   add(40,'ratio');add(41,'start_param');add(42,'end_param')\n  elif t=='SPLINE':\n   add(70,'flags',int);add(71,'degree',int)\n   for code,name in [(10,'control_points'),(11,'fit_points')]:\n    a=list(zip(vs[code],vs[code+10],vs[code+20]))\n    if a:fields[h,name]=norm([[float(n) for n in q] for q in a])\n   for code,name in [(40,'knots'),(41,'weights')]:\n    if vs[code]:fields[h,name]=norm(list(map(float,vs[code])))\n  elif t=='HATCH':\n   # Only unique source header fields before the first boundary loop; no calculated areas.\n   # Pattern name, solid/associative and authored boundary path count.\n   add(2,'pattern_name',str)\n   for code,name in [(70,'solid_fill'),(71,'associative')]:\n    if first(code) is not None:fields[h,name]=bool(num(code,0,int))\n   if first(91) is not None:fields[h,'boundary_path_count']=num(91,0,int)\n   # Polyline boundaries with exact per-path vertices, flags, closure (edge path geometry held).\n   seq=[(k,v) for k,v,l in g];idx=[i for i,(k,v) in enumerate(seq) if k==92]\n   for i,j in enumerate(idx):\n    flags=int(seq[j][1]);end=idx[i+1] if i+1<len(idx) else len(seq);chunk=seq[j+1:end]\n    if not flags&2:held['hatch_edge_path_literal_geometry']+=1;continue\n    vals=dict(chunk);a=next((k for k,x in enumerate(chunk) if x[0]==93),None)\n    if a is None:held['hatch_polyline_malformed']+=1;continue\n    n=int(chunk[a][1]);pts=[]\n    for k,v in chunk[a+1:]:\n     if k==97:break\n     if k==10:pts.append([float(v),0.,0.])\n     elif pts and k in (20,42):pts[-1][{20:1,42:2}[k]]=float(v)\n     if len(pts)>n:break\n    if len(pts)==n:\n     fields[h,f'boundary_paths.{i}.vertices']=norm(pts)\n     fields[h,f'boundary_paths.{i}.path_type_flags']=flags\n     # 73 before 93 is closure\n     raw73=next((v for k,v in chunk[:a] if k==73),None)\n     if raw73 is not None:fields[h,f'boundary_paths.{i}.closed']=bool(int(raw73))\n    else:held['hatch_polyline_malformed']+=1\n  elif t=='VIEWPORT':\n   for c,name in [(10,'center_x'),(20,'center_y'),(40,'width'),(41,'height'),(12,'view_center_x'),(22,'view_center_y'),(45,'view_height')]:add(c,name)\n  else:held['entity_geometry_not_scored:'+t]+=1\n # no claims for absent source header, unsupported or derived measurements.\n return ex,dict(held),dict(types)\ndef getpath(v,k):\n for n in k.split('.'):\n  v=v[int(n)] if isinstance(v,list) else v[n]\n return v\ndef act(e,c):\n top={};nest={};layers={};blocks={};head={};layouts={};entityloc={}\n def collect(v):\n  h=v.get('handle');t=v.get('entity_type')\n  if not h or not t:return\n  if t in ('ATTRIB','VERTEX'):nest[h]=v\n  else:top[h]=v\n  for q in v.get('attributes',[]):collect(q)\n  if t=='POLYLINE':\n   for q in v.get('vertices',[]):\n    if q.get('handle'):nest[q['handle']]={'entity_type':'VERTEX',**q}\n for t in ('cad_entities','cad_dimensions','cad_text_annotations'):\n  q=f'select raw_json from {t}'+(\" where layout!='summary'\" if t=='cad_entities' else '')\n  for j, in c.execute(q):collect(json.loads(j))\n for j, in c.execute('select raw_json from cad_blocks'):\n  v=json.loads(j);blocks[v['block_name']]=[v['block_handle'],v['base_point'],v['flags'],v['xref_path']]\n  for z in v.get('definition_entities',[]):collect(z)\n for j, in c.execute('select raw_json from cad_layers'):\n  v=json.loads(j);layers[v['layer_name']]=[v['color'],v['linetype'],v['frozen'],v['locked'],v['on']]\n for j, in c.execute('select raw_json from cad_drawings'):\n  v=json.loads(j);head={k:v[k] for k in e['header'] if k in v};layouts={n:True for n in v.get('layout_names',[])}\n def fields(expected,obs):\n  out={}\n  for h,k in expected:\n   if h not in obs:continue\n   try:out[h,k]=norm(len(obs[h]['boundary_paths']) if k=='boundary_path_count' else getpath(obs[h],k))\n   except (KeyError,TypeError,IndexError):pass\n  return out\n entityloc={h:top[h]['layout'] for h in e['entity_layout'] if h in top and 'layout' in top[h]}\n result={'header':head,'layer':layers,'blocks':{k:norm(v) for k,v in blocks.items()},'identity':{h:[v['entity_type'],v.get('layer','').casefold()] for h,v in top.items() if v['entity_type']!='SEQEND'},'authored_fields':fields(e['authored_fields'],top),'nested_identity':{h:v['entity_type'] for h,v in nest.items()},'nested_fields':fields(e['nested_fields'],nest),'layout_names':layouts,'entity_layout':entityloc}\n return result\ndef freeze():\n m=json.load(open(root/'acquisition.json'));items=[]\n for x in m:\n  if x['file'] not in SELECT or 'hold' in x:continue\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'];e,h,t=oracle(p)\n  items.append({**x,'oracle':{k:{'count':len(v),'digest':digest(serial_map(v))} for k,v in e.items()},'source_holds':h,'types':t})\n  print('FROZEN',p.name,{k:len(v) for k,v in e.items()},flush=True)\n (root/'manifest.json').write_text(json.dumps({'script_sha256':sha(pathlib.Path(__file__)),'sources':items,'all_acquisitions':m},ensure_ascii=False,indent=2)+'\\n')\ndef run():\n m=json.load(open(root/'manifest.json'));assert m['script_sha256']==sha(pathlib.Path(__file__));work=root/'work';work.mkdir();result=[]\n for x in m['sources']:\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'];e,h,t=oracle(p);assert {k:{'count':len(v),'digest':digest(serial_map(v))} for k,v in e.items()}==x['oracle']\n  op=one(x,root/'corpus',work,'pdfium');s={};issues={}\n  if op.get('independent_restore_exact'):\n   proj=next(q for q in work.glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n   with sqlite3.connect(next(proj.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n    assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall();a=act(e,c)\n   s={k:score(e[k],a[k]) for k in e}\n   for k in e:\n    miss=[{'id':str(i),'expected':e[k][i],'actual':a[k].get(i)} for i in e[k] if i not in a[k] or e[k][i]!=a[k][i]]\n    extra=[{'id':str(i),'value':a[k][i]} for i in a[k].keys()-e[k].keys()]\n    if miss or extra:issues[k]={'mismatches':miss[:20],'unexpected':extra[:20]}\n  result.append({'source':x,'operation':op,'scores':s,'diagnostic':issues})\n  (root/'result.json').write_text(json.dumps({'manifest_sha256':sha(root/'manifest.json'),'results':result},ensure_ascii=False,indent=2)+'\\n')\n  print('RESULT',p.name,op['operation'],{k:(v['correct'],v['expected'],v['observed']) for k,v in s.items()},flush=True)\nif __name__=='__main__':freeze() if sys.argv[1]=='freeze' else run()\n",
+          "script_sha256": "7f1f72ba5fda5504de96c424eebf89e091d31cc7f04b98854f41caafed4f77c9",
+          "result_sha256": "92c294ebae014fd4ca9d25fede010f61b1c49e38b9717eef2bf303afbecd2600"
         }
       }
     }
