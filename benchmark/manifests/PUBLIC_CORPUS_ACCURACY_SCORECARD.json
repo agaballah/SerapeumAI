@@ -8116,6 +8116,62 @@
             "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
             "control": true
           }
+        ],
+        "consumed_independent_holdout_ev302": [
+          {
+            "file": "WSDOT-Risk-Guide.docx",
+            "sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+            "publisher": "Washington DOT",
+            "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Users_Guide.docx"
+          },
+          {
+            "file": "CTDOT-SampleEstimate.xlsx",
+            "sha256": "276948ccf22817804976f2f29fd9bb52fb2e5f2cb9aa082d27548f945d681a3b",
+            "publisher": "Connecticut DOT",
+            "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/sampleestimatorspreadsheetxlsx.xlsx?rev=6ea0e2f891f44a0d918e3473b35e14d2&hash=F0EFD5C4B9B5468470F34DAEC4C55FB3"
+          },
+          {
+            "file": "WSDOT-LCCA.xlsm",
+            "sha256": "8cfab38fdadbcfcbece29e964ec69731d5f33d346a9790e9abeed2e281089a3e",
+            "publisher": "Washington DOT",
+            "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Model.xlsm"
+          },
+          {
+            "file": "PennDOT-Abutment.xlsm",
+            "sha256": "23be825f7b7838353a2ba754c9c800529e32ffd5ba7ef8b1813f04e108d4f91a",
+            "publisher": "Pennsylvania DOT",
+            "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/Bridge/EngineeringSpreadsheets/IntegralAbutment/IntegralAbutment_v2.3.xlsm"
+          },
+          {
+            "file": "OSHA-DesignSafety.pptx",
+            "sha256": "bbba08951478ebfd18736a554636bcd09712dd98d225b3f50983970f0dd0ec9f",
+            "publisher": "US OSHA",
+            "source_url": "https://www.osha.gov/sites/default/files/training-library_DfCS_06_2015.pptx"
+          },
+          {
+            "file": "CTDOT-Estimator.pptx",
+            "sha256": "7703aba15628890929b43bf9ad4e59347a5d6f065e5a0b8b68d65f53dc58111c",
+            "publisher": "Connecticut DOT",
+            "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/estimator-training-for-consultants.pptx?rev=090dc0c5475c4a6eadaac9d2c8301390&hash=CB36CFC1A92D379EA6A04A257280F7C3"
+          },
+          {
+            "file": "WSDOT-Hydrology.xls",
+            "sha256": "10e9c5749e4b6d1edd45694067bc911a0f2ee29d42dc21c0f5cf4cc3670e45f0",
+            "publisher": "Washington DOT",
+            "source_url": "https://wsdot.wa.gov/publications/fulltext/Hydraulics/programs/HydrologybyRationalFormula.xls"
+          },
+          {
+            "file": "NJDOT-ProblemScreening.docx",
+            "sha256": "78bff54439114c3e0af8ab1a8e97ea7a74902167eee82776cf706bd326c1cb64",
+            "publisher": "New Jersey DOT",
+            "source_url": "https://www.nj.gov/transportation/capital/pd/documents/ProblemScreeningReportExample.docx"
+          },
+          {
+            "file": "WSDOT-SteelCost.xlsx",
+            "sha256": "f997b576e93e4872c5f8f4d79af01358d68941264aa83288263fabf6d761afca",
+            "publisher": "Washington DOT",
+            "source_url": "https://wsdot.wa.gov/sites/default/files/2022-10/Steel-Cost-Worksheet.xlsx"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8278,9 +8334,9 @@
           ],
           "independent_oracle": "Independent OOXML part+relationship inventory or native DOC story/field oracle from Apache POI/Antiword and author-rendered reference where applicable; compare exact locations and saved values.",
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py; benchmark_legacy_doc_header_stories.py",
-          "known_failure_mechanism": "Native structure omitted by office conversion; changed fields/placeholders/visual content not silently equivalent.",
+          "known_failure_mechanism": "Native structure omitted by office conversion; changed fields/placeholders/visual content not silently equivalent. EV302 independent original Office cohort scoped positive; Word host/MC alternate textbox root split independently reconciled without reintake. Missing native visual/embedded, mixed script and legacy variant evidence remains held.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "status": "SCOPED_INDEPENDENT_SOURCE_POSITIVE_RESIDUAL_VARIANTS_OPEN",
           "owner_scope_20261225": {
             "stage1_prior_evidence": "DOCX text/table/header/footer scoped; DOC dates/story EV229/261; EV289 chart XML; EV290 native note/comment/revision/textbox locations and raw source markup on 8 public specimens",
             "stage1_remaining": "Modern extended comment threading, complex/embedded visual text, legacy variant, independent unseen holdout; no layout/revision meaning claim",
@@ -8313,9 +8369,9 @@
           ],
           "independent_oracle": "OOXML zip raw sheet XML and relationship reader independent from production openpyxl; native BIFF record/author cached-value comparison independent from converter.",
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_excel_array_memberships.py",
-          "known_failure_mechanism": "Source formula/cache context can be lost by conversion or empty array follower representation; visuals not enumerated.",
+          "known_failure_mechanism": "Source formula/cache context can be lost by conversion or empty array follower representation; visuals not enumerated. EV302 independent original Office cohort scoped positive; Word host/MC alternate textbox root split independently reconciled without reintake. Missing native visual/embedded, mixed script and legacy variant evidence remains held.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "status": "SCOPED_INDEPENDENT_SOURCE_POSITIVE_RESIDUAL_VARIANTS_OPEN",
           "owner_scope_20261225": {
             "stage1_prior_evidence": "Saved values/formulas/cache EV252/260; EV289 chart XML",
             "stage1_remaining": "Legacy BIFF formula/cache and embedded objects, comments/images/pivots, independent holdout",
@@ -8347,9 +8403,9 @@
           ],
           "independent_oracle": "Independent OOXML shape/note relationships and source PPT native POI/author reference; compare logical location and visible region inventory.",
           "mounted_scoring_runner": "benchmark_new_office_corpus.py; benchmark_new_legacy_office.py",
-          "known_failure_mechanism": "Source slide/placeholder semantics change in conversion; graphics/note coverage insufficient.",
+          "known_failure_mechanism": "Source slide/placeholder semantics change in conversion; graphics/note coverage insufficient. EV302 independent original Office cohort scoped positive; Word host/MC alternate textbox root split independently reconciled without reintake. Missing native visual/embedded, mixed script and legacy variant evidence remains held.",
           "required_B_or_C": [],
-          "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
+          "status": "SCOPED_INDEPENDENT_SOURCE_POSITIVE_RESIDUAL_VARIANTS_OPEN",
           "owner_scope_20261225": {
             "stage1_prior_evidence": "PPTX native slide text and notes; PPT bounded derivative; EV289 chart XML",
             "stage1_remaining": "Native binary slide structures, embedded content and source positions, independent holdout",
@@ -10722,18 +10778,18 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A05",
-          "A06",
-          "A07",
           "A11",
           "A12",
           "A14",
           "A08",
           "A16",
+          "A05",
+          "A06",
+          "A07",
           "A10",
           "A09"
         ],
-        "action": "EV301 full-source CRAFT diagnostic rejected. Advance fresh native Office source suite qualification A05/A06/A07, freeze exact distinct AECO publisher examples with independently established expected native package fields, compare actual restored records and scope holds. Preserve all prior accepted evidence incl EV260 array membership and EV289/290 chart/review markup. Then remaining native CAD/BIM/schedule source variants. A10/A09 held unresolved; do not silently drop or continuously retune OCR. Stage2/3/4 remain mandatory."
+        "action": "Office scoped independent evidence now recorded in EV302, preserve remaining explicit large/legacy/multilingual/visual literal variant holds. Next native CAD/DXF source holdout A11 using genuine different publisher original author examples and independent persisted source record identity; then DGN, RVT/RFA, MPP residual variants. Source-only, no drawing semantics. Keep A09/A10 held, no repeat OCR tuning. After finite source suite disposition, Stage2 facts/drawing/table skills remain mandatory."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72532,7 +72588,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV301 rejected CRAFT/EasyOCR after exact same full source diagnostic, high-resolution killed and default 10/106 versus 41/106 incumbent. Explicit OCR literal holds preserved; no more repeated diagnostics. Next fresh native Office literal-source holdout using frozen independent package/native references; A05/A06/A07, then native CAD/BIM/schedules outstanding. Scope separation unchanged.",
+        "current_focus": "EV302 nine fresh official Office originals scoped independent literal checks passed, first Word oracle boundary mismatch retained and independently resolved on existing stored host/textbox records. Next bounded original large workbook and legacy variant qualification or proceed native CAD/BIM A11/A12/A14; no repeat accepted scoped work.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -114293,6 +114349,1857 @@
           "reproduction_script": "import os,json,hashlib,pathlib,time,resource,socket,signal,ast,collections\nfrom unittest.mock import patch\nimport numpy as np\nfrom PIL import Image\nimport torch\nimport easyocr\nfrom importlib.metadata import version\nroot=pathlib.Path('/tmp/ev301')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\np=root/'corpus/sudan-plan.jpeg'; q=root/'corpus/oracle.json'; o=json.loads(q.read_text())\nassert sha(p)==o['source_sha256']\nsource=Image.open(p).convert('RGB')\nW,H=source.size\nassert [W,H]==o['source_dimensions']\n# Frozen existing score function; no source oracle used for OCR recognition.\ntree=ast.parse(pathlib.Path('/tmp/serapeum-ev301/tools/run_successor_operation.py').read_text())\nnodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('score_required_items','score_literal_regions')]\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'score','exec'))\ndef block(*a,**k):raise RuntimeError('Network disabled')\ndef timed(*a):raise TimeoutError('120s full page ceiling')\ntorch.set_num_threads(4);torch.set_num_interop_threads(1)\nsignal.signal(signal.SIGALRM,timed)\nt=time.monotonic();r={}\ntry:\n with patch.object(socket.socket,'connect',block),patch.object(socket.socket,'connect_ex',block),patch.object(socket.socket,'sendto',block),patch.object(socket,'create_connection',block),patch.object(socket,'getaddrinfo',block):\n  signal.alarm(120)\n  reader=easyocr.Reader(['en'],gpu=False,model_storage_directory=str(root/'models'),download_enabled=False,user_network_directory=str(root/'user_network'),verbose=False)\n  print('loaded',round(time.monotonic()-t,2),flush=True)\n  # One fixed whole-image high-resolution CRAFT pass, source-coordinate output, greedy only.\n  raw=reader.readtext(np.asarray(source),detail=1,paragraph=False,decoder='greedy',canvas_size=2560,rotation_info=None)\n  signal.alarm(0)\n  words=[]\n  for poly,txt,conf in raw:\n   poly=[[float(x),float(y)] for x,y in poly];xs,ys=zip(*poly)\n   words.append(dict(text=txt,bbox_px=[min(xs),min(ys),max(xs),max(ys)],polygon=poly,confidence=float(conf)))\n  s=score_literal_regions(o['anchors'],words,(W/o['reference_dimensions'][0],H/o['reference_dimensions'][1]),typography_quotes=o['typography_quotes'],complete_scope=False)\n  strict=score_literal_regions(o['anchors'],words,(W/o['reference_dimensions'][0],H/o['reference_dimensions'][1]),typography_quotes=o['typography_quotes'],complete_scope=True)\n  r={'raw':words,'scoped_score':s,'conservative_unmatched_as_unqualified':strict}\nexcept Exception as e:r={'hold':repr(e)}\nfinally:signal.alarm(0)\nr.update(source_sha256=sha(p),oracle_local_json_sha256=sha(q),original_oracle_registered_sha256='699e06b1554c243c1f5758e1b16a2d084a0d8c7db1c86fe5d51ab22231535245',source_rgb_sha256=hashlib.sha256(source.tobytes()).hexdigest(),canvas=[W,H],seconds=round(time.monotonic()-t,2),peak_rss_mib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1),versions={k:version(k) for k in ['torch','torchvision','easyocr','opencv-python-headless']},models={m.name:sha(m) for m in (root/'models').glob('*.pth')},settings={'device':'CPU','threads':4,'canvas_size':2560,'languages':['en'],'decoder':'greedy','rotation':None,'network_disabled':True})\n(root/'result.json').write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\\n')\nprint({k:v for k,v in r.items() if k not in ['raw','scoped_score','conservative_unmatched_as_unqualified']},flush=True)\nif 'scoped_score' in r:print('SCOPED',{k:r['scoped_score'][k] for k in ['expected','observed','correct','recall_pct','precision_pct','outside_word_count','negative_false_positive_regions']},'strict',r['conservative_unmatched_as_unqualified']['precision_pct'],flush=True)\n",
           "script_sha256": "bd68aaa8e4dba2f4c99a94f16e2f20929c7c6cf873516cf636d3476713c3ee8a",
           "decision": "CRAFT 10/106 (9.43% recall), 10/43 mapped-region precision 23.26%, 44.64s, 4162.6 MiB peak RSS for default 2560; incumbent existing RapidOCR V6 candidate 41/106 (78.85% mapped precision), full-resolution existing V6 46/106, fixed tiles48/106 (not adopted). No meaningful improvement; no tuned repeat, no extra engine, no source truth from model. Keep source scan, OCR candidates and explicit uncertainty. Continue finite native/Office source suite qualification before Stage2. A09 native text source previous scoped result retained; outlined text remains OCR-dependent."
+        },
+        "office_independent_holdout_ev302": {
+          "status": "SCOPED_INDEPENDENT_SOURCE_POSITIVE; five format routes; residual mandatory variants remain held",
+          "cohort": "Nine distinct previously unconsumed originals from five official engineering publishers, exact source and independent original-package or Calamine saved-value oracles frozen before intake. No change to application and no holdout tuning/re-read. Source archive and independent database restore exact for all nine.",
+          "manifest": {
+            "script_sha256": "de379e343ec9077836b9b6207fd99f525258f9e22929c121c4eb9becf1d68154",
+            "acquisitions": [
+              {
+                "file": "WSDOT-Hydraulic-Report.docx",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/sites/default/files/2026-01/wsdot-bridge-replacement-hydraulic-design-report-template.docx",
+                "hold": "Bounded acquisition stopped; source not completed"
+              },
+              {
+                "file": "WSDOT-Risk-Guide.docx",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Users_Guide.docx",
+                "sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+                "bytes": 18215
+              },
+              {
+                "file": "CTDOT-SampleEstimate.xlsx",
+                "publisher": "Connecticut DOT",
+                "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/sampleestimatorspreadsheetxlsx.xlsx?rev=6ea0e2f891f44a0d918e3473b35e14d2&hash=F0EFD5C4B9B5468470F34DAEC4C55FB3",
+                "sha256": "276948ccf22817804976f2f29fd9bb52fb2e5f2cb9aa082d27548f945d681a3b",
+                "bytes": 23400
+              },
+              {
+                "file": "PennDOT-MSE.xlsx",
+                "publisher": "Pennsylvania DOT",
+                "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/Bridge/EngineeringSpreadsheets/MSE-Wall/MSE-Wall-Design.xlsx",
+                "sha256": "efa221b8a1f4c92c25a186643544c295884b4a685d50a3b9c966f44c0b0c1d34",
+                "bytes": 5160217,
+                "oracle_hold": "46.6 MiB expanded package; bounded oracle preparation stopped before freezing or intake; retain for separate large workbook pass"
+              },
+              {
+                "file": "WSDOT-LCCA.xlsm",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Model.xlsm",
+                "sha256": "8cfab38fdadbcfcbece29e964ec69731d5f33d346a9790e9abeed2e281089a3e",
+                "bytes": 888251
+              },
+              {
+                "file": "PennDOT-Abutment.xlsm",
+                "publisher": "Pennsylvania DOT",
+                "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/Bridge/EngineeringSpreadsheets/IntegralAbutment/IntegralAbutment_v2.3.xlsm",
+                "sha256": "23be825f7b7838353a2ba754c9c800529e32ffd5ba7ef8b1813f04e108d4f91a",
+                "bytes": 400139
+              },
+              {
+                "file": "OSHA-DesignSafety.pptx",
+                "publisher": "US OSHA",
+                "source_url": "https://www.osha.gov/sites/default/files/training-library_DfCS_06_2015.pptx",
+                "sha256": "bbba08951478ebfd18736a554636bcd09712dd98d225b3f50983970f0dd0ec9f",
+                "bytes": 11530218
+              },
+              {
+                "file": "CTDOT-Estimator.pptx",
+                "publisher": "Connecticut DOT",
+                "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/estimator-training-for-consultants.pptx?rev=090dc0c5475c4a6eadaac9d2c8301390&hash=CB36CFC1A92D379EA6A04A257280F7C3",
+                "sha256": "7703aba15628890929b43bf9ad4e59347a5d6f065e5a0b8b68d65f53dc58111c",
+                "bytes": 4375534
+              },
+              {
+                "file": "WSDOT-Hydrology.xls",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/Hydraulics/programs/HydrologybyRationalFormula.xls",
+                "sha256": "10e9c5749e4b6d1edd45694067bc911a0f2ee29d42dc21c0f5cf4cc3670e45f0",
+                "bytes": 31232
+              },
+              {
+                "file": "WSDOT-Workshop.doc",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/sites/default/files/2021-10/CRA-CEVPTraining-WorkshopAgendaSample.doc",
+                "sha256": "897d6424ba5337caa173fcc1fd9409b8ff86cd71d3e456cfebaadb2fa3ee9cbc",
+                "bytes": 87040
+              },
+              {
+                "file": "OSHA-Scaffolding.ppt",
+                "publisher": "US OSHA",
+                "source_url": "https://www.osha.gov/sites/default/files/training-library_scaffolding.ppt",
+                "sha256": "7b1564aadd5ab6e86bc9ba88ab61591c72932c3f6e62c6f5e50dc0ec7e56afa0",
+                "bytes": 2620416
+              },
+              {
+                "file": "NJDOT-ProblemScreening.docx",
+                "publisher": "New Jersey DOT",
+                "source_url": "https://www.nj.gov/transportation/capital/pd/documents/ProblemScreeningReportExample.docx",
+                "sha256": "78bff54439114c3e0af8ab1a8e97ea7a74902167eee82776cf706bd326c1cb64",
+                "bytes": 26042
+              },
+              {
+                "file": "WSDOT-SteelCost.xlsx",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/sites/default/files/2022-10/Steel-Cost-Worksheet.xlsx",
+                "sha256": "f997b576e93e4872c5f8f4d79af01358d68941264aa83288263fabf6d761afca",
+                "bytes": 28891
+              }
+            ],
+            "sources": [
+              {
+                "file": "WSDOT-Risk-Guide.docx",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Users_Guide.docx",
+                "sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+                "bytes": 18215,
+                "oracle": {
+                  "logical_locations": {
+                    "expected": 14,
+                    "sha256": "c4a70db909e3f5e62332dbe16a9176e5a3fe1a29e86e81f7927bb8964682b239"
+                  },
+                  "source_xml_roots": {
+                    "expected": 2,
+                    "sha256": "e07ba8b6e30da6440c2aa4a0c64d512ab89dd5ea985b35023ed1e5f3db8ee600"
+                  }
+                },
+                "scope": {
+                  "other_parts": {},
+                  "visual_content_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 2,
+                    "native_xml_nodes": 24,
+                    "macro_source_parts": [],
+                    "embedded_items": 0,
+                    "visual_media_items": 0
+                  }
+                }
+              },
+              {
+                "file": "CTDOT-SampleEstimate.xlsx",
+                "publisher": "Connecticut DOT",
+                "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/sampleestimatorspreadsheetxlsx.xlsx?rev=6ea0e2f891f44a0d918e3473b35e14d2&hash=F0EFD5C4B9B5468470F34DAEC4C55FB3",
+                "sha256": "276948ccf22817804976f2f29fd9bb52fb2e5f2cb9aa082d27548f945d681a3b",
+                "bytes": 23400,
+                "oracle": {
+                  "coordinates": {
+                    "expected": 982,
+                    "sha256": "6d5770b0ef5174e5cfec6c8b0e42d89e2498c246388aeb90e3a0787020b8722b"
+                  },
+                  "saved_scalar_values": {
+                    "expected": 847,
+                    "sha256": "4d91d687b56f6177cfcf5421aa16b3aabdc3a1a129fccb12eca23c2afa3fe087"
+                  },
+                  "formula_cache": {
+                    "expected": 135,
+                    "sha256": "407c0e92bec79d48d3590b61e57cdd66bdf12f6bfd561ddedd7f71fc2e53f03c"
+                  },
+                  "formula_expression": {
+                    "expected": 135,
+                    "sha256": "8a940a0b05cf7f163596a23001bd2f275af92938e4e67d06999f545e2277a6eb"
+                  },
+                  "source_array_memberships": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "epoch1904": false,
+                  "unscored_formula_locations": [],
+                  "formula_source_count": 135,
+                  "visual_chart_and_hidden_layout_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 0,
+                    "macro_source_parts": [],
+                    "embedded_items": 0,
+                    "visual_media_items": 0
+                  }
+                }
+              },
+              {
+                "file": "WSDOT-LCCA.xlsm",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Model.xlsm",
+                "sha256": "8cfab38fdadbcfcbece29e964ec69731d5f33d346a9790e9abeed2e281089a3e",
+                "bytes": 888251,
+                "oracle": {
+                  "coordinates": {
+                    "expected": 174,
+                    "sha256": "04cd0cadf5839e2e5e2135f9ee64f883ba152b7747497b5b82549c670d510d4a"
+                  },
+                  "saved_scalar_values": {
+                    "expected": 85,
+                    "sha256": "dde99ecc94dd200c2fe38009f6c79e177b87d57d932884f323ab3f0ced70ca9e"
+                  },
+                  "formula_cache": {
+                    "expected": 89,
+                    "sha256": "f6341c432243e9fe525540a387092d3d2061b9f35bd4d4d7809363357cea6c65"
+                  },
+                  "formula_expression": {
+                    "expected": 89,
+                    "sha256": "57af88738bfd4a1bb6c1d733b6eb023a34f7940b950755aeb958b5b4a6838778"
+                  },
+                  "source_array_memberships": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "source_xml_roots": {
+                    "expected": 1,
+                    "sha256": "14b7ddc6abd0cb0390739de8d1884a92dd12d25b61f1b01ab71b39ebf2357a34"
+                  }
+                },
+                "scope": {
+                  "epoch1904": false,
+                  "unscored_formula_locations": [],
+                  "formula_source_count": 89,
+                  "visual_chart_and_hidden_layout_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 1,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 403,
+                    "macro_source_parts": [
+                      "xl/vbaProject.bin"
+                    ],
+                    "embedded_items": 0,
+                    "visual_media_items": 1
+                  }
+                }
+              },
+              {
+                "file": "PennDOT-Abutment.xlsm",
+                "publisher": "Pennsylvania DOT",
+                "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/Bridge/EngineeringSpreadsheets/IntegralAbutment/IntegralAbutment_v2.3.xlsm",
+                "sha256": "23be825f7b7838353a2ba754c9c800529e32ffd5ba7ef8b1813f04e108d4f91a",
+                "bytes": 400139,
+                "oracle": {
+                  "coordinates": {
+                    "expected": 8279,
+                    "sha256": "b653db3c804e9806e8c095383853780a7f933454060fd7862a8af4609fc543bb"
+                  },
+                  "saved_scalar_values": {
+                    "expected": 2948,
+                    "sha256": "36501ccb6246422641f8b0def8a4e7ed93484368563c5b8df0fa041124fdb30f"
+                  },
+                  "formula_cache": {
+                    "expected": 5331,
+                    "sha256": "1cf5c87627b81ea3f0255b4b95270f1f3f47c2ab7b213e68b41b1ef4baf348a5"
+                  },
+                  "formula_expression": {
+                    "expected": 5331,
+                    "sha256": "a1a4c5803bcb5584c1ba144532731bd15c736687d3df5173ae12635858d9f553"
+                  },
+                  "source_array_memberships": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "source_xml_roots": {
+                    "expected": 2,
+                    "sha256": "7a90f4675edcb9ba8613c67360ed55d9459afbe2b5f228655708cfb396cf2910"
+                  }
+                },
+                "scope": {
+                  "epoch1904": false,
+                  "unscored_formula_locations": [],
+                  "formula_source_count": 5331,
+                  "visual_chart_and_hidden_layout_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 2,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 3312,
+                    "macro_source_parts": [
+                      "xl/vbaProject.bin"
+                    ],
+                    "embedded_items": 0,
+                    "visual_media_items": 5
+                  }
+                }
+              },
+              {
+                "file": "OSHA-DesignSafety.pptx",
+                "publisher": "US OSHA",
+                "source_url": "https://www.osha.gov/sites/default/files/training-library_DfCS_06_2015.pptx",
+                "sha256": "bbba08951478ebfd18736a554636bcd09712dd98d225b3f50983970f0dd0ec9f",
+                "bytes": 11530218,
+                "oracle": {
+                  "shape_table_text": {
+                    "expected": 311,
+                    "sha256": "c0cf68ed7adca4cce5901e1cae7506d8e6aac60e55dca1b869fc21762aa50b90"
+                  },
+                  "speaker_notes": {
+                    "expected": 8,
+                    "sha256": "a54f235bd40d16b611969950e1f5e541299e0b7555ff20b764fb744e037487ef"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "chart_visual_content_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 0,
+                    "macro_source_parts": [],
+                    "embedded_items": 5,
+                    "visual_media_items": 66
+                  }
+                }
+              },
+              {
+                "file": "CTDOT-Estimator.pptx",
+                "publisher": "Connecticut DOT",
+                "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/estimator-training-for-consultants.pptx?rev=090dc0c5475c4a6eadaac9d2c8301390&hash=CB36CFC1A92D379EA6A04A257280F7C3",
+                "sha256": "7703aba15628890929b43bf9ad4e59347a5d6f065e5a0b8b68d65f53dc58111c",
+                "bytes": 4375534,
+                "oracle": {
+                  "shape_table_text": {
+                    "expected": 116,
+                    "sha256": "ba03b8459fc9c19edffb5553fad922978d46fac69a4aadc23d36843d17fce516"
+                  },
+                  "speaker_notes": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "chart_visual_content_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 0,
+                    "macro_source_parts": [],
+                    "embedded_items": 1,
+                    "visual_media_items": 61
+                  }
+                }
+              },
+              {
+                "file": "WSDOT-Hydrology.xls",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/publications/fulltext/Hydraulics/programs/HydrologybyRationalFormula.xls",
+                "sha256": "10e9c5749e4b6d1edd45694067bc911a0f2ee29d42dc21c0f5cf4cc3670e45f0",
+                "bytes": 31232,
+                "oracle": {
+                  "legacy_saved_cells": {
+                    "expected": 31,
+                    "sha256": "4146b727197c8ecfab391de4f89dd7667089d4158a46ce53dcb7e1d38b45323b"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "formula_vs_cache_unscored": true,
+                  "reader": "python-calamine independent",
+                  "literal_markup_scope": {}
+                }
+              },
+              {
+                "file": "NJDOT-ProblemScreening.docx",
+                "publisher": "New Jersey DOT",
+                "source_url": "https://www.nj.gov/transportation/capital/pd/documents/ProblemScreeningReportExample.docx",
+                "sha256": "78bff54439114c3e0af8ab1a8e97ea7a74902167eee82776cf706bd326c1cb64",
+                "bytes": 26042,
+                "oracle": {
+                  "logical_locations": {
+                    "expected": 19,
+                    "sha256": "8297c026e0a7feb6025f8773ac29620522d2e55ad4ddbfae09f37087f57605b3"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "other_parts": {},
+                  "visual_content_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 0,
+                    "macro_source_parts": [],
+                    "embedded_items": 0,
+                    "visual_media_items": 0
+                  }
+                }
+              },
+              {
+                "file": "WSDOT-SteelCost.xlsx",
+                "publisher": "Washington DOT",
+                "source_url": "https://wsdot.wa.gov/sites/default/files/2022-10/Steel-Cost-Worksheet.xlsx",
+                "sha256": "f997b576e93e4872c5f8f4d79af01358d68941264aa83288263fabf6d761afca",
+                "bytes": 28891,
+                "oracle": {
+                  "coordinates": {
+                    "expected": 66,
+                    "sha256": "cdc17f8a214443b1ed0ecfec2c26c09c3e7aa42f5859ef8accc6a8462549d7a4"
+                  },
+                  "saved_scalar_values": {
+                    "expected": 52,
+                    "sha256": "5612adfcd6d49bb0feed466c2680226191d4d32f6ba230a85908a17354dd14c3"
+                  },
+                  "formula_cache": {
+                    "expected": 14,
+                    "sha256": "7536d8e48f68703677933c543de5514c0d417993faa55c6677338fac51a47332"
+                  },
+                  "formula_expression": {
+                    "expected": 14,
+                    "sha256": "d38be6a127adecc5ff280c109e1882c7090a0ebc9b22d7d92da0e3f6453cf580"
+                  },
+                  "source_array_memberships": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  },
+                  "source_xml_roots": {
+                    "expected": 0,
+                    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                  }
+                },
+                "scope": {
+                  "epoch1904": false,
+                  "unscored_formula_locations": [],
+                  "formula_source_count": 14,
+                  "visual_chart_and_hidden_layout_unscored": true,
+                  "literal_markup_scope": {
+                    "chart_parts": 0,
+                    "word_review_roots": 0,
+                    "native_xml_nodes": 0,
+                    "macro_source_parts": [],
+                    "embedded_items": 0,
+                    "visual_media_items": 0
+                  }
+                }
+              }
+            ]
+          },
+          "result": {
+            "manifest_sha256": "c1ad05be1f0fe9157aa58c0b98c1921f86daf90009adb4a0da78c303e26782b1",
+            "results": [
+              {
+                "source": {
+                  "file": "WSDOT-Risk-Guide.docx",
+                  "publisher": "Washington DOT",
+                  "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Users_Guide.docx",
+                  "sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+                  "bytes": 18215,
+                  "oracle": {
+                    "logical_locations": {
+                      "expected": 14,
+                      "sha256": "c4a70db909e3f5e62332dbe16a9176e5a3fe1a29e86e81f7927bb8964682b239"
+                    },
+                    "source_xml_roots": {
+                      "expected": 2,
+                      "sha256": "e07ba8b6e30da6440c2aa4a0c64d512ab89dd5ea985b35023ed1e5f3db8ee600"
+                    }
+                  },
+                  "scope": {
+                    "other_parts": {},
+                    "visual_content_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 2,
+                      "native_xml_nodes": 24,
+                      "macro_source_parts": [],
+                      "embedded_items": 0,
+                      "visual_media_items": 0
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "WSDOT-Risk-Guide.docx",
+                  "extension": ".docx",
+                  "expected_sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+                  "benchmark_accuracy": null,
+                  "extractor": "word-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 16,
+                  "persisted_counts": {
+                    "pdf_pages": 14,
+                    "doc_blocks": 14,
+                    "native_reader_records": 2
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 14,
+                    "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Paragraph 1: visual content not read",
+                      "Nested table or textbox positions need visual review",
+                      "Original Word notes/comments/revision or textbox markup retained separately; governing revision, visual layout and comment resolution remain unverified"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.33
+                },
+                "scores": {
+                  "logical_locations": {
+                    "expected": 14,
+                    "observed": 14,
+                    "correct": 13,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 1,
+                    "recall_pct": 92.85714285714286,
+                    "precision_pct": 92.85714285714286,
+                    "mismatch_locations": [
+                      "Paragraph 1"
+                    ]
+                  },
+                  "native_xml_roots": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 24,
+                    "observed": 24,
+                    "correct": 24,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "CTDOT-SampleEstimate.xlsx",
+                  "publisher": "Connecticut DOT",
+                  "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/sampleestimatorspreadsheetxlsx.xlsx?rev=6ea0e2f891f44a0d918e3473b35e14d2&hash=F0EFD5C4B9B5468470F34DAEC4C55FB3",
+                  "sha256": "276948ccf22817804976f2f29fd9bb52fb2e5f2cb9aa082d27548f945d681a3b",
+                  "bytes": 23400,
+                  "oracle": {
+                    "coordinates": {
+                      "expected": 982,
+                      "sha256": "6d5770b0ef5174e5cfec6c8b0e42d89e2498c246388aeb90e3a0787020b8722b"
+                    },
+                    "saved_scalar_values": {
+                      "expected": 847,
+                      "sha256": "4d91d687b56f6177cfcf5421aa16b3aabdc3a1a129fccb12eca23c2afa3fe087"
+                    },
+                    "formula_cache": {
+                      "expected": 135,
+                      "sha256": "407c0e92bec79d48d3590b61e57cdd66bdf12f6bfd561ddedd7f71fc2e53f03c"
+                    },
+                    "formula_expression": {
+                      "expected": 135,
+                      "sha256": "8a940a0b05cf7f163596a23001bd2f275af92938e4e67d06999f545e2277a6eb"
+                    },
+                    "source_array_memberships": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "epoch1904": false,
+                    "unscored_formula_locations": [],
+                    "formula_source_count": 135,
+                    "visual_chart_and_hidden_layout_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 0,
+                      "macro_source_parts": [],
+                      "embedded_items": 0,
+                      "visual_media_items": 0
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "CTDOT-SampleEstimate.xlsx",
+                  "extension": ".xlsx",
+                  "expected_sha256": "276948ccf22817804976f2f29fd9bb52fb2e5f2cb9aa082d27548f945d681a3b",
+                  "benchmark_accuracy": null,
+                  "extractor": "excel-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 136,
+                  "persisted_counts": {
+                    "doc_blocks": 136,
+                    "register_rows": 136
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "sheet_count": 1,
+                    "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Workbook printer settings not interpreted"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.3
+                },
+                "scores": {
+                  "coordinates": {
+                    "expected": 982,
+                    "observed": 982,
+                    "correct": 982,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "saved_scalar_values": {
+                    "expected": 847,
+                    "observed": 847,
+                    "correct": 847,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_cache": {
+                    "expected": 135,
+                    "observed": 135,
+                    "correct": 135,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_expression": {
+                    "expected": 135,
+                    "observed": 135,
+                    "correct": 135,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "array_source_memberships": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "WSDOT-LCCA.xlsm",
+                  "publisher": "Washington DOT",
+                  "source_url": "https://wsdot.wa.gov/publications/fulltext/CEVP/LCCA_Model.xlsm",
+                  "sha256": "8cfab38fdadbcfcbece29e964ec69731d5f33d346a9790e9abeed2e281089a3e",
+                  "bytes": 888251,
+                  "oracle": {
+                    "coordinates": {
+                      "expected": 174,
+                      "sha256": "04cd0cadf5839e2e5e2135f9ee64f883ba152b7747497b5b82549c670d510d4a"
+                    },
+                    "saved_scalar_values": {
+                      "expected": 85,
+                      "sha256": "dde99ecc94dd200c2fe38009f6c79e177b87d57d932884f323ab3f0ced70ca9e"
+                    },
+                    "formula_cache": {
+                      "expected": 89,
+                      "sha256": "f6341c432243e9fe525540a387092d3d2061b9f35bd4d4d7809363357cea6c65"
+                    },
+                    "formula_expression": {
+                      "expected": 89,
+                      "sha256": "57af88738bfd4a1bb6c1d733b6eb023a34f7940b950755aeb958b5b4a6838778"
+                    },
+                    "source_array_memberships": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "source_xml_roots": {
+                      "expected": 1,
+                      "sha256": "14b7ddc6abd0cb0390739de8d1884a92dd12d25b61f1b01ab71b39ebf2357a34"
+                    }
+                  },
+                  "scope": {
+                    "epoch1904": false,
+                    "unscored_formula_locations": [],
+                    "formula_source_count": 89,
+                    "visual_chart_and_hidden_layout_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 1,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 403,
+                      "macro_source_parts": [
+                        "xl/vbaProject.bin"
+                      ],
+                      "embedded_items": 0,
+                      "visual_media_items": 1
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "WSDOT-LCCA.xlsm",
+                  "extension": ".xlsm",
+                  "expected_sha256": "8cfab38fdadbcfcbece29e964ec69731d5f33d346a9790e9abeed2e281089a3e",
+                  "benchmark_accuracy": null,
+                  "extractor": "excel-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 51,
+                  "persisted_counts": {
+                    "doc_blocks": 50,
+                    "native_reader_records": 1,
+                    "register_rows": 50
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "sheet_count": 5,
+                    "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Workbook drawings, images or charts not interpreted",
+                      "Workbook charts not interpreted",
+                      "Workbook comments not interpreted",
+                      "Workbook macro code (not executed) not interpreted",
+                      "Workbook printer settings not interpreted",
+                      "Office chart XML retained separately; cached chart values, visual layout and embedded workbook content require review"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.25
+                },
+                "scores": {
+                  "coordinates": {
+                    "expected": 174,
+                    "observed": 174,
+                    "correct": 174,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "saved_scalar_values": {
+                    "expected": 85,
+                    "observed": 85,
+                    "correct": 85,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_cache": {
+                    "expected": 89,
+                    "observed": 89,
+                    "correct": 89,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_expression": {
+                    "expected": 89,
+                    "observed": 89,
+                    "correct": 89,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "array_source_memberships": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 1,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 403,
+                    "observed": 403,
+                    "correct": 403,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "PennDOT-Abutment.xlsm",
+                  "publisher": "Pennsylvania DOT",
+                  "source_url": "https://docs.penndot.pa.gov/Public/Bureaus/Bridge/EngineeringSpreadsheets/IntegralAbutment/IntegralAbutment_v2.3.xlsm",
+                  "sha256": "23be825f7b7838353a2ba754c9c800529e32ffd5ba7ef8b1813f04e108d4f91a",
+                  "bytes": 400139,
+                  "oracle": {
+                    "coordinates": {
+                      "expected": 8279,
+                      "sha256": "b653db3c804e9806e8c095383853780a7f933454060fd7862a8af4609fc543bb"
+                    },
+                    "saved_scalar_values": {
+                      "expected": 2948,
+                      "sha256": "36501ccb6246422641f8b0def8a4e7ed93484368563c5b8df0fa041124fdb30f"
+                    },
+                    "formula_cache": {
+                      "expected": 5331,
+                      "sha256": "1cf5c87627b81ea3f0255b4b95270f1f3f47c2ab7b213e68b41b1ef4baf348a5"
+                    },
+                    "formula_expression": {
+                      "expected": 5331,
+                      "sha256": "a1a4c5803bcb5584c1ba144532731bd15c736687d3df5173ae12635858d9f553"
+                    },
+                    "source_array_memberships": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "source_xml_roots": {
+                      "expected": 2,
+                      "sha256": "7a90f4675edcb9ba8613c67360ed55d9459afbe2b5f228655708cfb396cf2910"
+                    }
+                  },
+                  "scope": {
+                    "epoch1904": false,
+                    "unscored_formula_locations": [],
+                    "formula_source_count": 5331,
+                    "visual_chart_and_hidden_layout_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 2,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 3312,
+                      "macro_source_parts": [
+                        "xl/vbaProject.bin"
+                      ],
+                      "embedded_items": 0,
+                      "visual_media_items": 5
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "PennDOT-Abutment.xlsm",
+                  "extension": ".xlsm",
+                  "expected_sha256": "23be825f7b7838353a2ba754c9c800529e32ffd5ba7ef8b1813f04e108d4f91a",
+                  "benchmark_accuracy": null,
+                  "extractor": "excel-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 2258,
+                  "persisted_counts": {
+                    "doc_blocks": 2256,
+                    "native_reader_records": 2,
+                    "register_rows": 2256
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "sheet_count": 8,
+                    "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Workbook drawings, images or charts not interpreted",
+                      "Workbook charts not interpreted",
+                      "Workbook macro code (not executed) not interpreted",
+                      "Workbook printer settings not interpreted",
+                      "Office chart XML retained separately; cached chart values, visual layout and embedded workbook content require review"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 2.04
+                },
+                "scores": {
+                  "coordinates": {
+                    "expected": 8279,
+                    "observed": 8279,
+                    "correct": 8279,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "saved_scalar_values": {
+                    "expected": 2948,
+                    "observed": 2948,
+                    "correct": 2948,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_cache": {
+                    "expected": 5331,
+                    "observed": 5331,
+                    "correct": 5331,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_expression": {
+                    "expected": 5331,
+                    "observed": 5331,
+                    "correct": 5331,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "array_source_memberships": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 3312,
+                    "observed": 3312,
+                    "correct": 3312,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "OSHA-DesignSafety.pptx",
+                  "publisher": "US OSHA",
+                  "source_url": "https://www.osha.gov/sites/default/files/training-library_DfCS_06_2015.pptx",
+                  "sha256": "bbba08951478ebfd18736a554636bcd09712dd98d225b3f50983970f0dd0ec9f",
+                  "bytes": 11530218,
+                  "oracle": {
+                    "shape_table_text": {
+                      "expected": 311,
+                      "sha256": "c0cf68ed7adca4cce5901e1cae7506d8e6aac60e55dca1b869fc21762aa50b90"
+                    },
+                    "speaker_notes": {
+                      "expected": 8,
+                      "sha256": "a54f235bd40d16b611969950e1f5e541299e0b7555ff20b764fb744e037487ef"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "chart_visual_content_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 0,
+                      "macro_source_parts": [],
+                      "embedded_items": 5,
+                      "visual_media_items": 66
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "OSHA-DesignSafety.pptx",
+                  "extension": ".pptx",
+                  "expected_sha256": "bbba08951478ebfd18736a554636bcd09712dd98d225b3f50983970f0dd0ec9f",
+                  "benchmark_accuracy": null,
+                  "extractor": "pptx-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 93,
+                  "persisted_counts": {
+                    "pdf_pages": 93,
+                    "doc_blocks": 93
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 93,
+                    "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Slide 1: visual content not read, shape 10",
+                      "Slide 1: visual content not read, shape 3",
+                      "Slide 12: visual content not read, shape 2",
+                      "Slide 13: visual content not read, shape 4",
+                      "Slide 15: visual content not read, shape 3",
+                      "Slide 16: visual content not read, shape 3",
+                      "Slide 17: visual content not read, shape 2",
+                      "Slide 23: visual content not read, shape 5",
+                      "Slide 26: visual content not read, shape 77828",
+                      "Slide 27: visual content not read, shape 392194",
+                      "Slide 30: visual content not read, shape 81924",
+                      "Slide 32: visual content not read, shape 129028",
+                      "Slide 38: visual content not read, shape 403461",
+                      "Slide 39: visual content not read, shape 589830",
+                      "Slide 47: visual content not read, shape 5",
+                      "Slide 51: visual content not read, shape 5",
+                      "Slide 52: visual content not read, shape 3",
+                      "Slide 53: visual content not read, shape 4",
+                      "Slide 54: visual content not read, shape 306178",
+                      "Slide 55: visual content not read, shape 5",
+                      "Slide 55: visual content not read, shape 387074",
+                      "Slide 56: visual content not read, shape 365569",
+                      "Slide 57: visual content not read, shape 2",
+                      "Slide 57: visual content not read, shape 389122",
+                      "Slide 58: visual content not read, shape 363521",
+                      "Slide 59: visual content not read, shape 388100",
+                      "Slide 59: visual content not read, shape 2",
+                      "Slide 60: visual content not read, shape 4",
+                      "Slide 61: visual content not read, shape 7",
+                      "Slide 62: visual content not read, shape 361473",
+                      "Slide 63: visual content not read, shape 4",
+                      "Slide 63: visual content not read, shape 5",
+                      "Slide 64: visual content not read, shape 5",
+                      "Slide 65: visual content not read, shape 6",
+                      "Slide 66: visual content not read, shape 5",
+                      "Slide 66: visual content not read, shape 3",
+                      "Slide 67: visual content not read, shape 304129",
+                      "Slide 67: visual content not read, shape 304131",
+                      "Slide 68: visual content not read, shape 2",
+                      "Slide 69: visual content not read, shape 6",
+                      "Slide 70: visual content not read, shape 3",
+                      "Slide 71: visual content not read, shape 303106",
+                      "Slide 72: visual content not read, shape 3",
+                      "Slide 74: visual content not read, shape 6",
+                      "Slide 75: visual content not read, shape 2",
+                      "Slide 76: visual content not read, shape 3",
+                      "Slide 77: visual content not read, shape 3",
+                      "Slide 77: visual content not read, shape 8",
+                      "Slide 78: visual content not read, shape 5",
+                      "Slide 78: visual content not read, shape 390146",
+                      "Slide 79: visual content not read, shape 392194",
+                      "Slide 80: visual content not read, shape 393219",
+                      "Slide 81: visual content not read, shape 2",
+                      "Slide 82: visual content not read, shape 4",
+                      "Slide 83: visual content not read, shape 2",
+                      "Slide 83: visual content not read, shape 3",
+                      "Slide 84: visual content not read, shape 389122",
+                      "Slide 85: visual content not read, shape 390146",
+                      "Slide 86: visual content not read, shape 3",
+                      "Slide 87: visual content not read, shape 387074",
+                      "Slide 87: visual content not read, shape 387075",
+                      "Slide 88: visual content not read, shape 4098",
+                      "Slide 89: visual content not read, shape 5122",
+                      "Slide 89: visual content not read, shape 5123",
+                      "Slide 92: visual content not read, shape 387076",
+                      "Slide 93: visual content not read, shape 3"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 1.75
+                },
+                "scores": {
+                  "shape_table_text": {
+                    "expected": 311,
+                    "observed": 311,
+                    "correct": 311,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "speaker_notes": {
+                    "expected": 8,
+                    "observed": 8,
+                    "correct": 8,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "CTDOT-Estimator.pptx",
+                  "publisher": "Connecticut DOT",
+                  "source_url": "https://portal.ct.gov/dot/-/media/dot/aec/cost_estimating/estimator-training-for-consultants.pptx?rev=090dc0c5475c4a6eadaac9d2c8301390&hash=CB36CFC1A92D379EA6A04A257280F7C3",
+                  "sha256": "7703aba15628890929b43bf9ad4e59347a5d6f065e5a0b8b68d65f53dc58111c",
+                  "bytes": 4375534,
+                  "oracle": {
+                    "shape_table_text": {
+                      "expected": 116,
+                      "sha256": "ba03b8459fc9c19edffb5553fad922978d46fac69a4aadc23d36843d17fce516"
+                    },
+                    "speaker_notes": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "chart_visual_content_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 0,
+                      "macro_source_parts": [],
+                      "embedded_items": 1,
+                      "visual_media_items": 61
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "CTDOT-Estimator.pptx",
+                  "extension": ".pptx",
+                  "expected_sha256": "7703aba15628890929b43bf9ad4e59347a5d6f065e5a0b8b68d65f53dc58111c",
+                  "benchmark_accuracy": null,
+                  "extractor": "pptx-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 62,
+                  "persisted_counts": {
+                    "pdf_pages": 62,
+                    "doc_blocks": 58
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 58,
+                    "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Slide 3: visual content not read, shape 4",
+                      "Slide 6: visual content not read, shape 1026",
+                      "Slide 6: visual content not read, shape 1027",
+                      "Slide 8: visual content not read, shape 3074",
+                      "Slide 9: visual content not read, shape 5122",
+                      "Slide 9: visual content not read, shape 4",
+                      "Slide 9: visual content not read, shape 5",
+                      "Slide 9: visual content not read, shape 6",
+                      "Slide 10: visual content not read, shape 7171",
+                      "Slide 11: visual content not read, shape 6",
+                      "Slide 11: visual content not read, shape 4102",
+                      "Slide 11: visual content not read, shape 4103",
+                      "Slide 12: visual content not read, shape 3076",
+                      "Slide 13: visual content not read, shape 4098",
+                      "Slide 14: visual content not read, shape 5125",
+                      "Slide 14: visual content not read, shape 6150",
+                      "Slide 15: visual content not read, shape 4098",
+                      "Slide 16: visual content not read, shape 5",
+                      "Slide 17: visual content not read, shape 4098",
+                      "Slide 21: visual content not read, shape 3",
+                      "Slide 23: visual content not read, shape 3",
+                      "Slide 24: visual content not read, shape 5123",
+                      "Slide 24: visual content not read, shape 5124",
+                      "Slide 24: visual content not read, shape 7",
+                      "Slide 24: visual content not read, shape 8",
+                      "Slide 24: visual content not read, shape 9",
+                      "Slide 25: visual content not read, shape 4098",
+                      "Slide 25: visual content not read, shape 5",
+                      "Slide 26: visual content not read, shape 6146",
+                      "Slide 26: visual content not read, shape 5",
+                      "Slide 27: visual content not read, shape 4098",
+                      "Slide 27: visual content not read, shape 5",
+                      "Slide 28: visual content not read, shape 13314",
+                      "Slide 28: visual content not read, shape 4",
+                      "Slide 29: visual content not read, shape 5122",
+                      "Slide 30: visual content not read, shape 3074",
+                      "Slide 31: visual content not read, shape 5122",
+                      "Slide 32: visual content not read, shape 4",
+                      "Slide 32: visual content not read, shape 5",
+                      "Slide 32: visual content not read, shape 6",
+                      "Slide 33: visual content not read, shape 9218",
+                      "Slide 33: visual content not read, shape 9",
+                      "Slide 33: visual content not read, shape 10242",
+                      "Slide 33: visual content not read, shape 13",
+                      "Slide 34: visual content not read, shape 4",
+                      "Slide 35: visual content not read, shape 5",
+                      "Slide 35: visual content not read, shape 12290",
+                      "Slide 36: visual content not read, shape 3",
+                      "Slide 38: visual content not read, shape 8194",
+                      "Slide 38: visual content not read, shape 7170",
+                      "Slide 39: visual content not read, shape 8194",
+                      "Slide 39: visual content not read, shape 10",
+                      "Slide 40: visual content not read, shape 4098",
+                      "Slide 40: visual content not read, shape 7",
+                      "Slide 41: visual content not read, shape 2050",
+                      "Slide 41: visual content not read, shape 5",
+                      "Slide 42: visual content not read, shape 3074",
+                      "Slide 42: visual content not read, shape 4",
+                      "Slide 43: visual content not read, shape 9218",
+                      "Slide 43: visual content not read, shape 9",
+                      "Slide 44: visual content not read, shape 4100",
+                      "Slide 44: visual content not read, shape 9",
+                      "Slide 45: visual content not read, shape 3074",
+                      "Slide 46: visual content not read, shape 4098",
+                      "Slide 47: visual content not read, shape 4",
+                      "Slide 47: visual content not read, shape 8",
+                      "Slide 49: visual content not read, shape 12",
+                      "Slide 49: visual content not read, shape 6146",
+                      "Slide 50: visual content not read, shape 11266",
+                      "Slide 50: visual content not read, shape 10",
+                      "Slide 50: visual content not read, shape 11",
+                      "Slide 50: visual content not read, shape 12",
+                      "Slide 51: visual content not read, shape 11266",
+                      "Slide 52: visual content not read, shape 11266",
+                      "Slide 52: visual content not read, shape 11267",
+                      "Slide 54: visual content not read, shape 6146",
+                      "Slide 55: visual content not read, shape 14340",
+                      "Slide 56: visual content not read, shape 8194",
+                      "Slide 57: visual content not read, shape 5122",
+                      "Slide 59: visual content not read, shape 4",
+                      "Slide 61: visual content not read, shape 8196"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.93
+                },
+                "scores": {
+                  "shape_table_text": {
+                    "expected": 116,
+                    "observed": 116,
+                    "correct": 116,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "speaker_notes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "WSDOT-Hydrology.xls",
+                  "publisher": "Washington DOT",
+                  "source_url": "https://wsdot.wa.gov/publications/fulltext/Hydraulics/programs/HydrologybyRationalFormula.xls",
+                  "sha256": "10e9c5749e4b6d1edd45694067bc911a0f2ee29d42dc21c0f5cf4cc3670e45f0",
+                  "bytes": 31232,
+                  "oracle": {
+                    "legacy_saved_cells": {
+                      "expected": 31,
+                      "sha256": "4146b727197c8ecfab391de4f89dd7667089d4158a46ce53dcb7e1d38b45323b"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "formula_vs_cache_unscored": true,
+                    "reader": "python-calamine independent",
+                    "literal_markup_scope": {}
+                  }
+                },
+                "operation": {
+                  "file": "WSDOT-Hydrology.xls",
+                  "extension": ".xls",
+                  "expected_sha256": "10e9c5749e4b6d1edd45694067bc911a0f2ee29d42dc21c0f5cf4cc3670e45f0",
+                  "benchmark_accuracy": null,
+                  "extractor": "excel-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 31,
+                  "persisted_counts": {
+                    "doc_blocks": 31,
+                    "register_rows": 31
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "sheet_count": 1,
+                    "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Workbook drawings, images or charts not interpreted",
+                      "Converted content requires comparison with original; formulas/cache may change"
+                    ],
+                    "legacy_conversion_pending": false
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 37.67
+                },
+                "scores": {
+                  "legacy_saved_cells": {
+                    "expected": 31,
+                    "observed": 31,
+                    "correct": 31,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "NJDOT-ProblemScreening.docx",
+                  "publisher": "New Jersey DOT",
+                  "source_url": "https://www.nj.gov/transportation/capital/pd/documents/ProblemScreeningReportExample.docx",
+                  "sha256": "78bff54439114c3e0af8ab1a8e97ea7a74902167eee82776cf706bd326c1cb64",
+                  "bytes": 26042,
+                  "oracle": {
+                    "logical_locations": {
+                      "expected": 19,
+                      "sha256": "8297c026e0a7feb6025f8773ac29620522d2e55ad4ddbfae09f37087f57605b3"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "other_parts": {},
+                    "visual_content_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 0,
+                      "macro_source_parts": [],
+                      "embedded_items": 0,
+                      "visual_media_items": 0
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "NJDOT-ProblemScreening.docx",
+                  "extension": ".docx",
+                  "expected_sha256": "78bff54439114c3e0af8ab1a8e97ea7a74902167eee82776cf706bd326c1cb64",
+                  "benchmark_accuracy": null,
+                  "extractor": "word-extractor-v1",
+                  "extraction_status": "SUCCESS",
+                  "raw_record_count": 19,
+                  "persisted_counts": {
+                    "pdf_pages": 19,
+                    "doc_blocks": 19
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 19,
+                    "required_information": "Source text, logical locations, version-linked retrieval; table/structure checks follow in benchmark."
+                  },
+                  "holds": {
+                    "partial": false,
+                    "coverage_holds": []
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REQUIRED_DATA_PRESENT",
+                  "seconds": 0.18
+                },
+                "scores": {
+                  "logical_locations": {
+                    "expected": 19,
+                    "observed": 19,
+                    "correct": 19,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              },
+              {
+                "source": {
+                  "file": "WSDOT-SteelCost.xlsx",
+                  "publisher": "Washington DOT",
+                  "source_url": "https://wsdot.wa.gov/sites/default/files/2022-10/Steel-Cost-Worksheet.xlsx",
+                  "sha256": "f997b576e93e4872c5f8f4d79af01358d68941264aa83288263fabf6d761afca",
+                  "bytes": 28891,
+                  "oracle": {
+                    "coordinates": {
+                      "expected": 66,
+                      "sha256": "cdc17f8a214443b1ed0ecfec2c26c09c3e7aa42f5859ef8accc6a8462549d7a4"
+                    },
+                    "saved_scalar_values": {
+                      "expected": 52,
+                      "sha256": "5612adfcd6d49bb0feed466c2680226191d4d32f6ba230a85908a17354dd14c3"
+                    },
+                    "formula_cache": {
+                      "expected": 14,
+                      "sha256": "7536d8e48f68703677933c543de5514c0d417993faa55c6677338fac51a47332"
+                    },
+                    "formula_expression": {
+                      "expected": 14,
+                      "sha256": "d38be6a127adecc5ff280c109e1882c7090a0ebc9b22d7d92da0e3f6453cf580"
+                    },
+                    "source_array_memberships": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    },
+                    "source_xml_roots": {
+                      "expected": 0,
+                      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+                    }
+                  },
+                  "scope": {
+                    "epoch1904": false,
+                    "unscored_formula_locations": [],
+                    "formula_source_count": 14,
+                    "visual_chart_and_hidden_layout_unscored": true,
+                    "literal_markup_scope": {
+                      "chart_parts": 0,
+                      "word_review_roots": 0,
+                      "native_xml_nodes": 0,
+                      "macro_source_parts": [],
+                      "embedded_items": 0,
+                      "visual_media_items": 0
+                    }
+                  }
+                },
+                "operation": {
+                  "file": "WSDOT-SteelCost.xlsx",
+                  "extension": ".xlsx",
+                  "expected_sha256": "f997b576e93e4872c5f8f4d79af01358d68941264aa83288263fabf6d761afca",
+                  "benchmark_accuracy": null,
+                  "extractor": "excel-extractor-v1",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 29,
+                  "persisted_counts": {
+                    "doc_blocks": 29,
+                    "register_rows": 29
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "sheet_count": 2,
+                    "required_information": "Native row/cell values with sheet/row locations, preserved formula/cache distinctions."
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Workbook drawings, images or charts not interpreted",
+                      "Workbook comments not interpreted",
+                      "Workbook printer settings not interpreted"
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.19
+                },
+                "scores": {
+                  "coordinates": {
+                    "expected": 66,
+                    "observed": 66,
+                    "correct": 66,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "saved_scalar_values": {
+                    "expected": 52,
+                    "observed": 52,
+                    "correct": 52,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_cache": {
+                    "expected": 14,
+                    "observed": 14,
+                    "correct": 14,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "formula_expression": {
+                    "expected": 14,
+                    "observed": 14,
+                    "correct": 14,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatch_locations": []
+                  },
+                  "array_source_memberships": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_roots": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  },
+                  "native_xml_nodes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing": 0,
+                    "unexpected": 0,
+                    "wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatch_locations": []
+                  }
+                }
+              }
+            ]
+          },
+          "original_aggregate": {
+            "logical_locations": {
+              "correct": 32,
+              "expected": 33,
+              "observed": 33
+            },
+            "native_xml_roots": {
+              "correct": 5,
+              "expected": 5,
+              "observed": 5
+            },
+            "native_xml_nodes": {
+              "correct": 3739,
+              "expected": 3739,
+              "observed": 3739
+            },
+            "coordinates": {
+              "correct": 9501,
+              "expected": 9501,
+              "observed": 9501
+            },
+            "saved_scalar_values": {
+              "correct": 3932,
+              "expected": 3932,
+              "observed": 3932
+            },
+            "formula_cache": {
+              "correct": 5569,
+              "expected": 5569,
+              "observed": 5569
+            },
+            "formula_expression": {
+              "correct": 5569,
+              "expected": 5569,
+              "observed": 5569
+            },
+            "array_source_memberships": {
+              "correct": 0,
+              "expected": 0,
+              "observed": 0
+            },
+            "shape_table_text": {
+              "correct": 427,
+              "expected": 427,
+              "observed": 427
+            },
+            "speaker_notes": {
+              "correct": 8,
+              "expected": 8,
+              "observed": 8
+            },
+            "legacy_saved_cells": {
+              "correct": 31,
+              "expected": 31,
+              "observed": 31
+            }
+          },
+          "word_oracle_boundary_review": {
+            "source_sha256": "5e0c500537ad959317743c7c443cfe0eb115d09aef94a4c6108316f395ee5c74",
+            "source_paragraph": "Paragraph 1",
+            "original_score_preserved": {
+              "expected": 14,
+              "observed": 14,
+              "correct": 13,
+              "missing": 0,
+              "unexpected": 0,
+              "wrong": 1,
+              "recall_pct": 92.85714285714286,
+              "precision_pct": 92.85714285714286,
+              "mismatch_locations": [
+                "Paragraph 1"
+              ]
+            },
+            "oracle_boundary_issue": "Original independent helper flattened nested textboxes into parent Paragraph 1 twice (Markup Compatibility Choice and Fallback). Distinct source-local textbox root records each preserve the entire text, so not absent. Independent XPath excludes nested textbox from logical host and compares both original textbox branches separately; neither branch is interpreted as governing.",
+            "host_exact": true,
+            "textbox_exact": 2,
+            "alternate_branch_count": 2,
+            "textbox_sha256": [
+              "932688aa589d6a6006626b0fee73a443b59f33160402e88e31f0cb063b33d9d0",
+              "932688aa589d6a6006626b0fee73a443b59f33160402e88e31f0cb063b33d9d0"
+            ],
+            "textbox_characters": [
+              561,
+              561
+            ],
+            "host_sha256": "0697b97a2d3f566d1723dbc331409fe1e61d92fe80a1404485eddf3b64aa87cf",
+            "corrected_logical_locations": {
+              "correct": 14,
+              "expected": 14,
+              "observed": 14
+            },
+            "no_application_change_or_rerun": true
+          },
+          "qualified_aggregate": {
+            "logical_paragraph_table_locations": "33/33 after independent host/textbox partition, first 32/33 retained",
+            "native_textbox_roots": "2/2, both 561 characters in separate MC Choice/Fallback branches",
+            "workbook_source_locations": "9501/9501",
+            "saved_scalar_values": "3932/3932",
+            "formula_expression_and_cache": "5569/5569 each",
+            "legacy_xls_saved_cells": "31/31",
+            "pptx_shape_and_table_text": "427/427",
+            "pptx_speaker_notes": "8/8",
+            "office_chart_and_word_markup_native_roots": "5/5",
+            "office_chart_and_word_markup_native_nodes": "3739/3739"
+          },
+          "holds": [
+            "No chart visual interpretation, embedded objects/images, hidden layout and native cell comment/source style accuracy, macro execution or recalculation. Two XLSM contain archived VBA projects; 0 array declarations tested here, no new array coverage. No genuine Arabic or 1904-date variants. Legacy DOC and PPT acquired but no independent story/slide comparison or local converter. XLS original saved values only; native formula vs cache differentiation not qualified. Large PennDOT MSE 46.6 MiB expanded source held before freeze because prior independent shared-formula oracle is O(cells × followers); no intake score. Oversized WSDOT bridge report acquisition stopped; not assumed absent."
+          ],
+          "qualification_script": "import pathlib,json,hashlib,sys,zipfile,sqlite3,ast,re,collections,posixpath\nfrom lxml import etree as L\nfrom tools.benchmark_new_office_corpus import office_oracle,compare_restored,inv,metrics,workbook,col,eq,coord,N\nfrom tools.run_successor_operation import one\nroot=pathlib.Path('/tmp/ev302'); sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nrepo=pathlib.Path('/tmp/serapeum-ev302')\nns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}\n# Use existing independently built array oracle only, without execution of prior cohort.\nfrom xml.etree import ElementTree as E\ntree=ast.parse((repo/'tools/benchmark_excel_array_memberships.py').read_text())\nnode=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='oracle')\nexec(compile(ast.Module(body=[node],type_ignores=[]),'array_oracle','exec'))\narray_oracle=oracle\n# Separate XML parser and source-level direct comparison of original trees to stored tree records.\ndef xmlnodes(el):\n rows=[]\n def visit(e,parent,ord):\n  i=len(rows);rows.append({'index':i,'parent':parent,'child_ordinal':ord,'tag':e.tag,'attributes':dict(e.attrib),'text':e.text,'tail':e.tail})\n  for j,c in enumerate(e):visit(c,i,j)\n visit(el,None,0);return rows\ndef parse(b):return L.fromstring(b,parser=L.XMLParser(remove_comments=True,remove_pis=True,resolve_entities=False,no_network=True))\ndef markup(p):\n result={};details={}\n if p.suffix not in ('.docx','.xlsx','.xlsm','.pptx'):return result,details\n with zipfile.ZipFile(p) as z:\n  names=z.namelist(); ct=parse(z.read('[Content_Types].xml'))\n  charts=[e.get('PartName').lstrip('/') for e in ct if e.get('ContentType','').lower() in ('application/vnd.openxmlformats-officedocument.drawingml.chart+xml','application/vnd.ms-office.chartex+xml')]\n  for part in charts:\n   b=z.read(part);nodes=xmlnodes(parse(b));result['office_chart_source',part,()]=(hashlib.sha256(b).hexdigest(),nodes)\n  if p.suffix=='.docx':\n   w='{'+ns['w']+'}'\n   marks=set('commentRangeStart commentRangeEnd commentReference footnoteReference endnoteReference ins del moveFrom moveTo moveFromRangeStart moveFromRangeEnd moveToRangeStart moveToRangeEnd customXmlInsRangeStart customXmlInsRangeEnd customXmlDelRangeStart customXmlDelRangeEnd customXmlMoveFromRangeStart customXmlMoveFromRangeEnd customXmlMoveToRangeStart customXmlMoveToRangeEnd txbxContent cellIns cellDel cellMerge numberingChange tblGridChange'.split())\n   def qual(e):return e.tag.startswith(w) and (L.QName(e).localname in marks or L.QName(e).localname.endswith('PrChange'))\n   def path(e):\n    idx=[]\n    while e.getparent() is not None:idx.append(e.getparent().index(e));e=e.getparent()\n    return tuple(reversed(idx))\n   for part in names:\n    if not re.fullmatch(r'word/(document|header\\d+|footer\\d+|comments|footnotes|endnotes)\\.xml',part):continue\n    b=z.read(part);el=parse(b)\n    for sub in ([el] if L.QName(el).localname in ('comments','footnotes','endnotes') else [e for e in el.iter() if qual(e) and not any(qual(a) for a in e.iterancestors())]):\n     result['word_review_source',part,path(sub)]=(hashlib.sha256(b).hexdigest(),xmlnodes(sub))\n  details={'chart_parts':len(charts),'word_review_roots':sum(k[0]=='word_review_source' for k in result),'native_xml_nodes':sum(len(v[1]) for v in result.values()),'macro_source_parts':[n for n in names if n.lower().endswith('vbaproject.bin')],'embedded_items':sum('/embeddings/' in n for n in names),'visual_media_items':sum('/media/' in n for n in names)}\n return result,details\ndef getexp(p):\n e,meta=office_oracle(p)\n if p.suffix in ('.xlsx','.xlsm'):\n  cells,epoch,old,arr=array_oracle(p);e['source_array_memberships']=arr\n e2,d=markup(p);e['source_xml_roots']=e2;meta['literal_markup_scope']=d\n return e,meta\ndef get_actual_markup(c):\n r={}\n for typ,raw in c.execute(\"select record_type,raw_json from native_reader_records where record_type in ('office_chart_source','word_review_source')\"):\n  v=json.loads(raw);r[typ,v['part'],tuple(v.get('element_path',[]))]=(v['part_sha256'],v['nodes'])\n return r\ndef calc(p,e,meta,c):\n base={k:v for k,v in e.items() if k not in ('source_array_memberships','source_xml_roots')}\n if p.suffix in ('.xlsx','.xlsm'):\n  actual={}\n  for sheet,i,raw in c.execute('select sheet_name,row_index,raw_data_json from register_rows'):\n   for k,v in json.loads(raw).items():\n    if re.fullmatch(r'col_\\d+',k):actual[sheet,col(int(k[4:]))+str(i)]=v\n  arr={k:v['array_formula_membership'] for k,v in actual.items() if isinstance(v,dict) and 'array_formula_membership' in v}\n  # Precision: classify source scalar vs formula based on persisted own type, separating cache-only array followers.\n  vals={k:(v.get('cached_value') if 'cached_value' in v else v.get('saved_value')) if isinstance(v,dict) and 'array_formula_membership' in v else v for k,v in actual.items() if not isinstance(v,dict) or 'formula' not in v or (k in base['saved_scalar_values'] and 'array_formula_membership' in v)}\n  caches={k:v.get('cached_value') for k,v in actual.items() if isinstance(v,dict) and 'formula' in v and k not in base['saved_scalar_values']}\n  forms={k:v.get('formula') for k,v in actual.items() if isinstance(v,dict) and v.get('formula') is not None and k not in meta['unscored_formula_locations']}\n  # Only independently resolvable authored expressions: explicitly exclude unscored source locations.\n  forms={k:v for k,v in forms.items() if str(k) not in meta['unscored_formula_locations']}\n  q=lambda a,b:eq(a[1],a[0],b,meta['epoch1904'])\n  scores={'coordinates':metrics(base['coordinates'],{k:True for k in actual}),'saved_scalar_values':metrics(base['saved_scalar_values'],vals,q),'formula_cache':metrics(base['formula_cache'],caches,q),'formula_expression':metrics(base['formula_expression'],forms),'array_source_memberships':metrics(e['source_array_memberships'],arr)}\n else:scores=compare_restored(p,base,meta,c)\n expected=e['source_xml_roots'];act=get_actual_markup(c)\n scores['native_xml_roots']=metrics(expected,act)\n exn={(k,i):n for k,v in expected.items() for i,n in enumerate(v[1])};acn={(k,i):n for k,v in act.items() for i,n in enumerate(v[1])}\n scores['native_xml_nodes']=metrics(exn,acn)\n return scores\ndef frozen():\n rows=json.loads((root/'acquisition.json').read_text())\n for extra in ['acquisition_extra.json','acquisition_extra2.json']:\n  if (root/extra).exists():rows.append(json.loads((root/extra).read_text()))\n prior=json.load(open(repo/'benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json'))['general_qualification']['qualification_matrix_v2']['inventory']\n excluded=set(re.findall(r'[a-f0-9]{64}',json.dumps(prior)))\n accepted=[]\n for x in rows:\n  if 'hold' in x:continue\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'] and x['sha256'] not in excluded\n  # Native DOC/PPT need independent binary story/slide oracle and converter; acquire only, no unsupported score.\n  if p.suffix in ('.doc','.ppt'):continue\n  if p.name=='PennDOT-MSE.xlsx':\n   x['oracle_hold']='46.6 MiB expanded package; bounded oracle preparation stopped before freezing or intake; retain for separate large workbook pass';continue\n  try:e,meta=getexp(p);accepted.append({**x,'oracle':{k:inv(v) for k,v in e.items()},'scope':meta});print('FROZEN',p.name,{k:len(v) for k,v in e.items()},flush=True)\n  except Exception as exc:print('ORACLE HOLD',p.name,repr(exc),flush=True);x['oracle_hold']=repr(exc)\n (root/'manifest.json').write_text(json.dumps({'script_sha256':sha(pathlib.Path(__file__)),'acquisitions':rows,'sources':accepted},indent=2,ensure_ascii=False)+'\\n')\ndef run():\n frozen=json.loads((root/'manifest.json').read_text());assert frozen['script_sha256']==sha(pathlib.Path(__file__))\n work=root/'work';work.mkdir();results=[]\n for x in frozen['sources']:\n  p=root/'corpus'/x['file'];assert sha(p)==x['sha256'];e,m=getexp(p);assert {k:inv(v) for k,v in e.items()}==x['oracle']\n  print('MOUNT',p.name,flush=True);op=one(x,root/'corpus',work,'pdfium');scores={}\n  if op.get('independent_restore_exact'):\n   project=next(k for k in work.glob('project_'+x['sha256'][:12]+'_*') if not k.name.endswith('__original'))\n   with sqlite3.connect(next(project.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n    assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n    try:scores=calc(p,e,m,c)\n    except Exception as exc:scores={'oracle_comparison_hold':repr(exc)}\n  results.append({'source':x,'operation':op,'scores':scores})\n  (root/'result.json').write_text(json.dumps({'manifest_sha256':sha(root/'manifest.json'),'results':results},indent=2,ensure_ascii=False)+'\\n')\n  print('RESULT',p.name,op['operation'],{k: (v['correct'],v['expected'],v['observed']) if isinstance(v,dict) and 'correct' in v else v for k,v in scores.items()},flush=True)\nif __name__=='__main__':frozen() if sys.argv[1]=='freeze' else run()\n",
+          "script_sha256": "de379e343ec9077836b9b6207fd99f525258f9e22929c121c4eb9becf1d68154",
+          "result_sha256": "3a8084d2130245c23af7cc252dd8d989a2241f129b31331ed43c1e48d273867c",
+          "diagnostic": "WSDOT XLS 37.67s source operation (not comparable with native modern package under cloud conditions); source saved cells intact. No actual EXE/Windows acceptance implied."
         }
       }
     }
