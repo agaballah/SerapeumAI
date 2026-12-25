@@ -441,6 +441,26 @@ def build_native_reader_payload(db, file_version_id):
     text_layout=info.get("source_text_layout_status_counts")
     if text_layout:
         summary+="\nNative DGN source text layout: "+json.dumps(text_layout,ensure_ascii=False)+". Font IDs and raw payload/source style fields only; glyph mapping and effective display not certified."
+    source_meta_types={"rvt_native_basic_file_info","rvt_native_project_information"}
+    records=[r for r in records if r["type"] not in source_meta_types]
+    metadata_archive_ok=False
+    if run and run["status"] in ("SUCCESS","PARTIAL") and any(info.get("reader_diagnostics",{}).get(k) for k in ("basic_file_info_summary","project_information_summary")):
+        try:
+            verified_inspector_archive(db,dict(row))
+            metadata_archive_ok=True
+        except (ValueError,OSError):
+            summary+="\nNative project metadata HOLD: archived original failed verification."
+    for key,kind,caption in (("basic_file_info_summary","rvt_native_basic_file_info","Original saved Revit file metadata"),
+                             ("project_information_summary","rvt_native_project_information","Original embedded Revit Project Information")):
+        if metadata_archive_ok and run and info.get("reader_diagnostics",{}).get(key):
+            match=db.execute("SELECT raw_json FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type=?",(file_version_id,run["run_id"],kind)).fetchone()
+            if match:
+                source_meta=json.loads(match[0])
+                if source_meta.get("source_sha256")==row["sha256"]:
+                    summary+="\n"+caption+": source review only; original stream SHA-256 "+source_meta["stream_sha256"]
+                    records.insert(0,{"type":kind,"id":source_meta["stream_name"],"raw":source_meta})
+                else:
+                    summary+="\n"+caption+": HOLD, source identity mismatch."
     family=info.get("reader_diagnostics",{}).get("family_catalogue_summary")
     if family:
         summary+=f"\nNative family catalogue: {family.get('family_title')}; declared variations {family.get('declared_variation_count')}. Source catalogue only, not installed quantity."

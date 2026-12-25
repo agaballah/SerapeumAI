@@ -124,3 +124,100 @@ def capture_saved_element_inventory(saved,declared_ids):
             "saved_only_count":len(ids-declared),"declared_only_count":len(declared-ids),
             "unique_id_suffix_matches":valid,"physical_entity_count_verified":False,
             "record_rows":saved}
+
+def capture_basic_file_info(raw,reader_properties=None):
+    """Literal saved-file metadata with original stream byte offsets.
+
+    Binary header is not interpreted. Narrow cloud Boolean and odd alignment
+    are preserved explicitly, not guessed from a whole-stream UTF-16 decode.
+    """
+    if len(raw)>1024*1024:raise ValueError("BasicFileInfo source budget exceeded")
+    marker="Worksharing:".encode("utf-16le")
+    start=raw.find(marker)
+    if start<0 or raw.find(marker,start+len(marker))>=0:
+        raise ValueError("BasicFileInfo property block missing or ambiguous")
+    rows=[];cursor=start;separator=b"\r\x00\n\x00"
+    while cursor<len(raw):
+        if len(rows)>=1024:raise ValueError("BasicFileInfo property count budget exceeded")
+        stop=raw.find(separator,cursor)
+        if stop<0:
+            stop=len(raw)
+            # Actual saved files also end in an ASCII CRLF, independent of
+            # the preceding UTF-16 text. Keep its separate original span.
+            if raw.endswith(b"\r\n"):stop-=2
+        line=raw[cursor:stop]
+        if not line:break
+        colon=line.find(b":\x00")
+        if colon<=0 or colon%2:raise ValueError("BasicFileInfo property framing invalid")
+        key=line[:colon].decode("utf-16le","strict")
+        if not key.isprintable():raise ValueError("BasicFileInfo property key invalid")
+        value_start=colon+2
+        if line[value_start:value_start+2]==b" \x00":value_start+=2
+        payload=line[value_start:]
+        encoding="utf-16le"
+        if key=="IsSingleUserCloudModel" and payload in (b"True\x00",b"False\x00"):
+            literal=payload[:-1].decode("ascii")
+            encoding="ascii-nul"
+        else:
+            literal=payload.decode("utf-16le","strict")
+        rows.append({"key":key,"value":literal,"encoding":encoding,"line_span":[cursor,stop],
+                     "value_span":[cursor+value_start,stop],"raw_value_hex":payload.hex()})
+        if raw[stop:stop+4]!=separator:break
+        cursor=stop+4
+    if not rows or len({r["key"] for r in rows})!=len(rows):raise ValueError("BasicFileInfo duplicate or empty properties")
+    comparison="NOT_AVAILABLE"
+    if isinstance(reader_properties,list):
+        comparison="EXACT_READER_MATCH" if [{"key":r["key"],"value":r["value"]} for r in rows]==reader_properties else "READER_DIVERGENCE_HELD"
+    return {"use":"NATIVE_FILE_METADATA_REVIEW_ONLY","stream_name":"BasicFileInfo",
+            "stream_sha256":hashlib.sha256(raw).hexdigest(),"stream_bytes":len(raw),
+            "property_block_start":start,"property_count":len(rows),"properties":rows,
+            "reader_comparison":comparison,"binary_header_interpretation":"NOT_DECODED"}
+
+def capture_project_information(raw):
+    """Original embedded ProjectInformation ZIP/XML; never extract temp paths."""
+    import io
+    import zipfile
+    from xml.parsers import expat
+    if len(raw)>MAX_XML:raise ValueError("ProjectInformation source budget exceeded")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        members=archive.infolist()
+        if len(members)!=1:raise ValueError("ProjectInformation expected one embedded source entry")
+        member=members[0]
+        if member.is_dir() or not member.filename.lower().endswith(".project.xml") or member.flag_bits&1 or member.file_size>MAX_XML:
+            raise ValueError("ProjectInformation embedded entry invalid or oversized")
+        with archive.open(member) as stream:
+            body=stream.read(MAX_XML+1)
+        if len(body)!=member.file_size or len(body)>MAX_XML:raise ValueError("ProjectInformation expansion mismatch")
+    parser=expat.ParserCreate()
+    depth=count=0
+    def refuse(*args):raise ValueError("ProjectInformation external/DTD entity refused")
+    def start(*args):
+        nonlocal depth,count
+        depth+=1;count+=1
+        if depth>64 or count>20000:raise ValueError("ProjectInformation XML structure budget")
+    def end(*args):
+        nonlocal depth
+        depth-=1
+    parser.StartDoctypeDeclHandler=refuse;parser.EntityDeclHandler=refuse;parser.ExternalEntityRefHandler=refuse
+    parser.StartElementHandler=start;parser.EndElementHandler=end
+    parser.Parse(body,True)
+    root=ET.fromstring(body)
+    if root.tag!=ATOM+"entry":raise ValueError("ProjectInformation Atom root not recognized")
+    nodes=[]
+    def visit(node,parent,ordinal):
+        i=len(nodes)
+        nodes.append({"index":i,"parent":parent,"child_ordinal":ordinal,"tag":node.tag,
+                      "attributes":dict(node.attrib),"text":node.text,"tail":node.tail})
+        for j,child in enumerate(node):visit(child,i,j)
+    visit(root,None,0)
+    groups=[]
+    for group in root.findall(".//"+PART+"features/"+PART+"feature/"+PART+"group"):
+        groups.append({"title":group.findtext(PART+"title"),
+                       "parameters":[{"tag":node.tag,"attributes":dict(node.attrib),"literal":node.text}
+                                     for node in group if node.tag!=PART+"title"]})
+    return {"use":"NATIVE_PROJECT_INFORMATION_REVIEW_ONLY","stream_name":"ProjectInformation",
+            "stream_sha256":hashlib.sha256(raw).hexdigest(),"stream_bytes":len(raw),
+            "entry_ordinal":0,"xml_sha256":hashlib.sha256(body).hexdigest(),"xml_bytes":len(body),
+            "node_count":len(nodes),"nodes":nodes,"project_title":root.findtext(ATOM+"title"),
+            "updated":root.findtext(ATOM+"updated"),"parameter_groups":groups,
+            "embedded_entry_filename":"NOT_SURFACED"}

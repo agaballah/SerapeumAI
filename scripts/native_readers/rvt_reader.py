@@ -4,12 +4,14 @@ import sys
 import warnings
 import struct
 import zlib
+import zipfile
+from xml.parsers import expat
 from pathlib import Path
 import rvt
 from rvt_compound_source import capture_compound_layers
 from rvt_site_source import capture_site_source
 from rvt_wall_frame_source import capture_wall_frames
-from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory
+from rvt_source_metadata import capture_family_catalogue,capture_element_inventory,capture_saved_element_inventory,capture_basic_file_info,capture_project_information
 
 def main():
     if len(sys.argv)!=4:
@@ -44,6 +46,17 @@ def main():
             source_metadata["family_catalogue"]=capture_family_catalogue(f.read_stream("PartAtom"))
     except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
         source_metadata["family_catalogue_hold"]=str(exc)[:200]
+    try:
+        if "BasicFileInfo" in streams:
+            properties=json.loads(f.basic_file_info_json()).get("properties") if hasattr(f,"basic_file_info_json") else None
+            source_metadata["basic_file_info"]=capture_basic_file_info(f.read_stream("BasicFileInfo"),properties)
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError) as exc:
+        source_metadata["basic_file_info_hold"]=str(exc)[:200]
+    try:
+        if "ProjectInformation" in streams:
+            source_metadata["project_information"]=capture_project_information(f.read_stream("ProjectInformation"))
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,OverflowError,zipfile.BadZipFile,expat.ExpatError) as exc:
+        source_metadata["project_information_hold"]=str(exc)[:200]
     saved=[]
     if hasattr(f,"saved_elements"):
         try:

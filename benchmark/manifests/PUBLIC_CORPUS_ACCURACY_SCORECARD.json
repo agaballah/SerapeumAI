@@ -5463,7 +5463,8 @@
             "file": "20_T_U_Roof.rvt",
             "receipts": [
               "GENERAL_RVT_SITE_CROSS_RELEASE_EV265_RESULT.json",
-              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json"
+              "NEW_CORPUS_BIM_SCHEDULE_EV255_RESULT.json",
+              "rvt_native_project_metadata_ev294"
             ]
           },
           {
@@ -5549,7 +5550,8 @@
               "GENERAL_RVT_NATIVE_SITE_EV236_RESULT.json",
               "PUBLIC_CORPUS_OPERATION_FIRST_CHECKS.json",
               "PUBLIC_CORPUS_RVT_MATERIAL_RETEST.json",
-              "PUBLIC_CORPUS_RVT_RFA_SOURCE_METADATA_LOCAL.json"
+              "PUBLIC_CORPUS_RVT_RFA_SOURCE_METADATA_LOCAL.json",
+              "rvt_native_project_metadata_ev294"
             ]
           },
           {
@@ -5908,7 +5910,8 @@
             "sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
             "file": "VillaSavoye.rvt",
             "receipts": [
-              "whole_bim_model_ev286"
+              "whole_bim_model_ev286",
+              "rvt_native_project_metadata_ev294"
             ]
           },
           {
@@ -8248,7 +8251,7 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Native source metadata and materials bounded; EV286 derivative comparison only",
+            "stage1_prior_evidence": "Native source metadata and materials bounded; EV286 derivative comparison only; EV294 original saved Revit file/project info properties and exact XML across 2024/25/26",
             "stage1_remaining": "Native authored properties, relationships, units, site/placement and geometry fields; distinct release/family holdout",
             "stage2_to_4_not_extractor": "Derived joined-body geometry/volume and interpretation separately; native source field omissions still Stage 1",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
@@ -72061,7 +72064,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV293 DGN authored 2D/3D text layout and exact font declaration fields retained, actual glyph/display still held. Move to remaining RVT and MPP native source field gaps; OCR unresolved, no local case tuning or new EXE.",
+        "current_focus": "EV294 original Revit project metadata, version identity and parameter groups retained, source geometry/material completeness remains held. Next MPP literal native field coverage. Keep stage1 basic source extraction distinct from authored-fact semantics, quantities and engineering method.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -104353,6 +104356,58 @@
             "skipped": 0,
             "subtests": 7,
             "scope": "native text source framing, ambiguity, existing font and level and linear dimension regressions"
+          }
+        },
+        "rvt_native_project_metadata_ev294": {
+          "sources": {
+            "VillaSavoye.rvt": {
+              "sha256": "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
+              "basic_properties": 19,
+              "reader_comparison": "EXACT_READER_MATCH",
+              "project_nodes": 33,
+              "project_group_properties": 7,
+              "stream_hashes": [
+                "04ede97dc3acc8f1e474280277cc62974c4cd569c8372b434de4ac0da7dcc6ba",
+                "dd7e65c1aa7a892e8ab379dd9150f004a8a142ba92fad79bd136b10ededb5060",
+                "0fd74e63c5f6b93bb4be93d93033b9a8067cc199a8d15bb458a9b0bbf7b196dc"
+              ],
+              "source_url": "https://raw.githubusercontent.com/Strategie-Digitali/villa-savoye-bimcraft-vs-revit/19adc62833a8a27da763004dbc3db0db5bb3c624/revit/VillaSavoye.rvt"
+            },
+            "2024_Core_Interior.rvt": {
+              "sha256": "c805df445d613b408e37337765572021265e3f5dfdc7d1fa53b22ba1600b8014",
+              "basic_properties": 19,
+              "reader_comparison": "EXACT_READER_MATCH",
+              "project_nodes": 26,
+              "project_group_properties": 0,
+              "stream_hashes": [
+                "bab8c34b28e7c4197886fdd4d53797f38b412982b26894576b2dc79920e3e88d",
+                "7f891909bab76bf8237dd49b3cd59bbc5701bbf15652c61e806d0ebc8e349c68",
+                "fa2cfe98de758bb06ba8543a831adebb7d74794f5b2190ab05f59c40ddbd6475"
+              ],
+              "source_url": "https://media.githubusercontent.com/media/magnetar-io/revit-test-datasets/fd755e18cec40ed016d06b082f420d796571fef1/Revit/2024_Core_Interior.rvt"
+            },
+            "20_T_U_Roof.rvt": {
+              "sha256": "206ae9dff395a2cb76bb8e23302d5b71928534ab294eaa6d22f1e72b6f6a7ddc",
+              "basic_properties": 19,
+              "reader_comparison": "EXACT_READER_MATCH",
+              "project_nodes": 26,
+              "project_group_properties": 0,
+              "stream_hashes": [
+                "091fd7c86747230aecd64246ff1454e05cf7d8067dea624bc43ef4137e1ab0be",
+                "92bc928ea5259d5d5062832a4999c3138979f4ea27a2748f123cd68584c72cc0",
+                "f138d6d8c4d091e90f30a22b0c552e935274719fd17c6b39d2e2628c0cdca43f"
+              ],
+              "source_url": "https://github.com/user-attachments/files/34048901/R2025_TU_Roof.zip"
+            }
+          },
+          "restore_exact_records": 6,
+          "oracle_sha256": "515e89e28b5701fcab215f5f979bf77ce9f8e93547c3f28e68ebd0067519cbc6",
+          "status": "Three original Revit-authored 2024/2025/2026 project files: 57/57 saved BasicFileInfo explicitly located properties incl empty and narrow Boolean, 85/85 native ProjectInformation XML nodes including 7 authored project group parameters, exact original stream and XML digests; actual isolated source-helper route (local source tests rvt-rs 0.31.0), six metadata records and original/derivative archives survive independent restore. Read-only Inspector rechecked on restored sources. Source-only metadata, no source geometry or material association correctness, no RFA/new Windows candidate or final holdout.",
+          "oracle": "Independent olefile CFB source BasicFileInfo byte-level CRLF split with original raw value spans, and ZIP CRC/DOM namespace element/attribute/text/tail traversal of original ProjectInformation XML, without helper-derived metadata. No temp entry path surfaced; embedded archive entry processed in memory, external/DTD rejected.",
+          "tests": {
+            "passed": 25,
+            "skipped": 0,
+            "scope": "new source project metadata offsets/narrow Boolean and XML/DTD refusal, existing saved identity, compound, site and wall frame regressions"
           }
         }
       }

@@ -222,7 +222,20 @@ class NativeReaderExtractor(BaseExtractor):
                             data.append(("PartAtom","rvt_native_family_catalogue",family))
                             decoded["family_catalogue_summary"]={k:family[k] for k in (
                                 "family_title","declared_variation_count","categories","stream_sha256")}
-                        for k in ("element_inventory_hold","family_catalogue_hold","saved_element_inventory_hold","compound_layer_hold","native_site_hold","wall_frame_hold"):
+                        for kind,record_type,count_key in (
+                                ("basic_file_info","rvt_native_basic_file_info","property_count"),
+                                ("project_information","rvt_native_project_information","node_count")):
+                            info=metadata.get(kind)
+                            if isinstance(info,dict) and len(data)<MAX_RECORDS:
+                                rows=info["properties"] if kind=="basic_file_info" else info["nodes"]
+                                if len(rows)!=info[count_key]:raise ValueError("Native project metadata count mismatch")
+                                info["source_sha256"]=source_digest
+                                data.append((info["stream_name"],record_type,info))
+                                decoded[kind+"_summary"]={k:info[k] for k in ("stream_name","stream_sha256",count_key)}
+                                if kind=="basic_file_info" and info.get("reader_comparison")=="READER_DIVERGENCE_HELD":
+                                    decoded[kind+"_hold"]="Native saved property comparison diverged"
+                            elif isinstance(info,dict):decoded[kind+"_hold"]="Native project metadata record budget exceeded"
+                        for k in ("element_inventory_hold","family_catalogue_hold","saved_element_inventory_hold","compound_layer_hold","native_site_hold","wall_frame_hold","basic_file_info_hold","project_information_hold"):
                             if k in metadata:decoded[k]=metadata[k]
                         diagnostics=decoded
                         diagnostics['process_isolation']='WINDOWS_APPCONTAINER' if isolated_native else 'MINIMAL_ENVIRONMENT_ONLY'
@@ -255,6 +268,8 @@ class NativeReaderExtractor(BaseExtractor):
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
                         holds.append("RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.")
+                        for key in ("basic_file_info_hold","project_information_hold"):
+                            if diagnostics.get(key):holds.append("RVT source metadata: "+diagnostics[key])
                         if diagnostics.get("wall_frame_hold"):
                             holds.append("RVT native wall axis/box coverage: "+diagnostics["wall_frame_hold"])
                         if diagnostics.get("native_site_hold"):
