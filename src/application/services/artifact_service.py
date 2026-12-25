@@ -192,7 +192,9 @@ class ReviewOfficeArtifacts:
         def leaves(key,value):
             if isinstance(value,dict):
                 for k,v in value.items():
-                    if (packet.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" and k in ("native_task_register","native_dependency_register","native_calendar_register"):
+                    if (packet.get("result") or {}).get("comparison_scope")=="NATIVE_DRAWING_VIEW_CHAIN_REVIEW_V1" and k in ("row_register","view_source_notes","chain_checks","held_chains"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated view Excel worksheets and complete JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" and k in ("native_task_register","native_dependency_register","native_calendar_register"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k in ("printed_rows","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
@@ -567,6 +569,43 @@ class ReviewOfficeArtifacts:
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);dimension_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(dimension_doc)).tables[0].rows]!=compact:
                 raise ValueError("Dimension review note read-back mismatch.")
+        if dimension.get("comparison_scope")=="NATIVE_DRAWING_VIEW_CHAIN_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            dim_columns=("literal","unit","value","kind","status","span","bbox","normalized_mm","shaft_points","shaft_occurrence","extensions")
+            dim_rows=[dim_columns]+[tuple(cls._text(q.get(k,"")) for k in dim_columns) for q in dimension["row_register"]]
+            note_columns=("literal","source_char_range","bbox_user_points")
+            note_rows=[note_columns]+[tuple(cls._text(q.get(k,"")) for k in note_columns) for q in dimension["view_source_notes"]]
+            chain_columns=("overall_literal","segment_literals","overall_mm","sum_mm","difference_mm","arithmetic_matches","overall_span","segment_spans","status")
+            chain_rows=[chain_columns]+[tuple(cls._text(q.get(k,"")) for k in chain_columns) for q in dimension["chain_checks"]+dimension["held_chains"]]
+            for heading,rows,widths in (("View dimensions",dim_rows,(24,12,14,24,34,20,55,18,54,20,44)),
+                    ("View text",note_rows,(85,22,60)),("Written chains",chain_rows,(22,60,18,18,18,18,18,55,42))):
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(rows,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=30 if i==1 else 38
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=rows
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.65)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(10)
+            small.add_heading("Selected drawing view — written chain check",level=1)
+            small.add_paragraph("REVIEW ONLY • No construction approval, physical measurement or drawing scale used.")
+            small.add_paragraph(dimension["summary"])
+            source=packet["sources"][0]
+            small.add_paragraph(Path(source["source_path"]).name+" | "+source["location"].split("|")[0]+" | SHA-256 "+source["source_sha256"])
+            tbl=small.add_table(rows=1,cols=5);tbl.style="Light Shading Accent 1"
+            compact=[("Overall as written","Selected segments","Overall (mm)","Sum (mm)","Difference (mm)")]
+            compact.extend((c["overall_literal"]," + ".join(c["segment_literals"]),c["overall_mm"],c["sum_mm"],c["difference_mm"]) for c in dimension["chain_checks"])
+            for i,row in enumerate(compact):
+                cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
+                for c,value in zip(cells,row):c.text=value
+            small.add_heading("Review the remaining evidence",level=2)
+            for q in dimension["holds"]:small.add_paragraph(q)
+            small.add_paragraph("Filter View dimensions, View text and Written chains in review.xlsx. Open the original selected rectangle and verify the same physical extent before use.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);dimension_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(dimension_doc)).tables[0].rows]!=compact:
+                raise ValueError("Native written chain summary read-back mismatch.")
         programme=packet.get("result") or {}
         programme_doc=None
         if programme.get("comparison_scope")=="cobie_space_exact_identity_review_v1":

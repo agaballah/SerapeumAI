@@ -15,20 +15,22 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None,source_visual=False):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None,source_visual=False,source_view_review=False):
         native_fit=tuple(ceil(n/3) for n in image.size)
         area_controls=bool(quantity_controller and (metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") or (written_source or {}).get("source_dimension_relationships",{}).get("status")=="SOURCE_RELATIONSHIPS_CAPTURED"))
-        available_height=max(160,owner.winfo_screenheight()-(325 if source_visual else 245 if area_controls else 205))
+        available_height=max(160,owner.winfo_screenheight()-(325 if source_visual or source_view_review else 245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
         self.source_visual=source_visual
+        self.source_view_review=source_view_review
+        self.view_controller=quantity_controller if source_view_review else None
         self.source_region_frame=source_region_frame
         self.source_region_receipt=None
         self.region_source=region_source
         self.written_source=written_source
         self.quantity_controller=quantity_controller if area_controls else None
-        self.paired_quantity_controller=quantity_controller if source_region_frame and not source_visual else None
+        self.paired_quantity_controller=quantity_controller if source_region_frame and not source_visual and not source_view_review else None
         self.area_first=None
         self.measurement_result=None
         self.source=version
@@ -43,7 +45,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.database=database
         self.version_id=version["file_version_id"]
         self.page_no=page_no
-        self.title("Read visible PDF text" if source_visual else "Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
+        self.title("Review complete drawing view" if source_view_review else "Read visible PDF text" if source_visual else "Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
@@ -70,12 +72,18 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_save=ctk.CTkButton(toolbar,text="Save observation",width=130,command=self._save_source_region,state="disabled")
             self.source_region_save.pack(side="left",padx=4)
-            if not self.source_visual:
+            if self.source_view_review:
+                self.view_check_button=ctk.CTkButton(toolbar,text="Check candidate chains",width=150,command=self._check_view_chains,state="disabled")
+                self.view_check_button.pack(side="left",padx=4)
+            elif not self.source_visual:
                 self.source_note_pair=ctk.CTkButton(toolbar,text="Compare CAD note",width=126,command=self._compare_cad_note,state="disabled")
                 self.source_note_pair.pack(side="left",padx=4)
                 if self.paired_quantity_controller:
                     self.paired_area_button=ctk.CTkButton(toolbar,text="Area from written sizes",width=142,command=self._calculate_paired_area,state="disabled")
                     self.paired_area_button.pack(side="left",padx=4)
+        if self.source_view_review:
+            self.view_register_text=ctk.CTkTextbox(self,height=90,wrap="word")
+            self.view_register_text.pack(padx=10,pady=(0,4),fill="x")
         if self.source_visual:
             visual_bar=ctk.CTkFrame(self);visual_bar.pack(padx=10,pady=(0,4),fill="x")
             self.visual_rotation=ctk.CTkOptionMenu(visual_bar,values=["0","90","180","270"],width=80)
@@ -155,12 +163,16 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_receipt=None
             self.source_region_save.configure(state="disabled")
-            if not self.source_visual:
+            if self.source_view_review:
+                self.view_check_button.configure(state="disabled")
+                self.view_register_text.delete("1.0","end")
+            elif not self.source_visual:
                 self.source_note_pair.configure(state="disabled")
                 if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="disabled")
             if self.source_visual:
                 self.visual_literal.delete("1.0","end")
                 self._prompt("Mark two corners around a visible text region. Choose reading rotation and language; verify OCR or enter visible text.")
+            elif self.source_view_review:self._prompt("Select two corners encompassing the complete drawing view and its written dimensions. No scale used.")
             else:self._prompt("Select two corners around a small label or possible paired edges. No drawing scale is used.")
         elif self.written_source:
             if self.quantity_controller and self.area_first:
@@ -370,6 +382,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             return
         x,y=self.corner;crop=self.source_region_frame["crop_pdf_space"]
         bounds=(min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1]))
+        if getattr(self,"source_view_review",False):
+            self._review_complete_view(bounds)
+            return
         def native(p):return (p[0]+crop[0],crop[3]-p[1])
         a,b=native(bounds[:2]),native(bounds[2:])
         if self.source_visual:
@@ -398,6 +413,42 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.source_note_pair.configure(state="normal")
             if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="normal")
         self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
+
+    def _review_complete_view(self,bounds):
+        from src.application.tools.drawing_inspection_tool import inspect_selected_view
+        receipt=inspect_selected_view(self.database,{"file_version_id":self.version_id,"page":self.page_no,"view_bbox":list(bounds)})["findings"][0]
+        self.source_region_receipt=receipt
+        self._rectangle(bounds,"#1182b5");self.done=True
+        rows=receipt["dimensions"];chains=receipt["chains"]
+        possible=[c for c in chains if c["status"]=="SAME_EXTENT_CANDIDATE_REVIEW_ONLY"]
+        for q in rows:
+            if q.get("shaft_points"):self._line(q["shaft_points"],"#498326")
+        self.view_register_text.delete("1.0","end")
+        by_span={tuple(q["span"]):q for q in rows}
+        lines=[f"{len(receipt['native_labels'])} native text groups; {len(rows)} numeric candidates; {len(possible)} complete written-chain candidates.", "Scale not used. Review original scope and all holds."]
+        for i,c in enumerate(chains,1):
+            parts=[by_span[tuple(s)]["literal"] for s in c["segment_spans"]]
+            lines.append(f"Chain {i}: {by_span[tuple(c['overall_span'])]['literal']} vs {' + '.join(parts)} | {c['status']}")
+        lines.extend(f"{q['literal']} | {q['status']} | native {q['span']}" for q in rows)
+        self.view_register_text.insert("1.0","\n".join(lines))
+        self.source_region_save.configure(state="normal")
+        self.view_check_button.configure(state="normal" if possible and self.view_controller else "disabled")
+        self._prompt("Selected view ready. Check candidate chains for written arithmetic, or save the review. No scope or physical quantity approved.")
+
+    def _check_view_chains(self):
+        controller=self.view_controller
+        if not controller or controller.active_project_id!=self.source["registry_project_id"] or getattr(controller,"db",None) is not self.database:
+            self._prompt("Active project changed. Reopen the drawing.");return
+        from src.application.services.drawing_view_review import KIND
+        from src.application.services.mounted_chat_runtime import run_mounted_chat_query
+        from src.engine.extractors.pdfium_vector_evidence import canonical
+        import hashlib
+        receipt=self.source_region_receipt
+        try:
+            selection={"kind":KIND,"view":receipt["selection"],"displayed_register_sha256":hashlib.sha256(canonical(receipt).encode()).hexdigest()}
+            response=run_mounted_chat_query(controller,"Check the selected drawing view written dimension chains.",drawing_inputs=selection)
+            self._prompt(response.get("answer","View chain review held.")+(" Draft saved in Working." if response.get("artifact_receipt") else ""))
+        except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:self._prompt("View chain check held: "+str(exc))
 
     def _calculate_paired_area(self):
         controller=self.paired_quantity_controller
@@ -440,7 +491,10 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
 
     def _save_source_region(self):
         try:
-            if self.source_visual:
+            if getattr(self,"source_view_review",False):
+                from src.application.services.drawing_view_review import save_review
+                fid=save_review(self.database,self.source_region_receipt)
+            elif self.source_visual:
                 from src.application.services.pdf_visual_region_review import save_review
                 fid=save_review(self.database,self.source_region_receipt,self.visual_literal.get("1.0","end").strip())
             else:

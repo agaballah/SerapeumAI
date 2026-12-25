@@ -1,0 +1,402 @@
+{
+  "scope": "Complete selected view written dimension labels in independently rendered actual Iowa floor plan (25 perimeter source labels) and door frame detail (7), and 15 external dimension labels on independent residential ground floor (room-size pairs excluded from this independent shaft-label oracle). Candidate relationship and chain arithmetic separate from literal label capture; distinct repeated dimensions scored at source positions. Existing sources, development witness not untouched acceptance corpus.",
+  "views": [
+    {
+      "scope": "floor plan",
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "render_size_px": [
+        2200,
+        1466
+      ],
+      "expected": [
+        {
+          "literal": "82' - 6\"",
+          "witness_px": [
+            1263,
+            546
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            737,
+            562
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            947,
+            562
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1157,
+            562
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1367,
+            562
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1577,
+            562
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1787,
+            562
+          ]
+        },
+        {
+          "literal": "82' - 6\"",
+          "witness_px": [
+            1263,
+            1307
+          ]
+        },
+        {
+          "literal": "7' - 6\"",
+          "witness_px": [
+            690,
+            1290
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            848,
+            1290
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1054,
+            1290
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1262,
+            1290
+          ]
+        },
+        {
+          "literal": "13' - 9\"",
+          "witness_px": [
+            1473,
+            1290
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            1677,
+            1290
+          ]
+        },
+        {
+          "literal": "7' - 6\"",
+          "witness_px": [
+            1835,
+            1290
+          ]
+        },
+        {
+          "literal": "39' - 4 1/2\"",
+          "witness_px": [
+            512,
+            929
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            532,
+            728
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            532,
+            928
+          ]
+        },
+        {
+          "literal": "3 1/2\"",
+          "witness_px": [
+            526,
+            1012
+          ]
+        },
+        {
+          "literal": "3' - 4\"",
+          "witness_px": [
+            532,
+            1050
+          ]
+        },
+        {
+          "literal": "9' - 6\"",
+          "witness_px": [
+            532,
+            1159
+          ]
+        },
+        {
+          "literal": "39' - 4 1/2\"",
+          "witness_px": [
+            1920,
+            930
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            1905,
+            728
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            1905,
+            928
+          ]
+        },
+        {
+          "literal": "13' - 1 1/2\"",
+          "witness_px": [
+            1905,
+            1131
+          ]
+        }
+      ]
+    },
+    {
+      "scope": "door frame types",
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "render_size_px": [
+        2200,
+        1466
+      ],
+      "expected": [
+        {
+          "literal": "7' - 0\"",
+          "witness_px": [
+            1400,
+            241
+          ]
+        },
+        {
+          "literal": "2\"",
+          "witness_px": [
+            1396,
+            172
+          ]
+        },
+        {
+          "literal": "7' - 2\"",
+          "witness_px": [
+            1386,
+            237
+          ]
+        },
+        {
+          "literal": "2\"",
+          "witness_px": [
+            1398,
+            135
+          ]
+        },
+        {
+          "literal": "3' - 0\"",
+          "witness_px": [
+            1435,
+            141
+          ]
+        },
+        {
+          "literal": "2\"",
+          "witness_px": [
+            1470,
+            135
+          ]
+        },
+        {
+          "literal": "3' - 4\"",
+          "witness_px": [
+            1435,
+            126
+          ]
+        }
+      ]
+    },
+    {
+      "scope": "ground floor",
+      "sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+      "render_size_px": [
+        2400,
+        1855
+      ],
+      "expected": [
+        {
+          "literal": "40'",
+          "witness_px": [
+            724,
+            1236
+          ]
+        },
+        {
+          "literal": "5'",
+          "witness_px": [
+            825,
+            1247
+          ]
+        },
+        {
+          "literal": "15'",
+          "witness_px": [
+            451,
+            1305
+          ]
+        },
+        {
+          "literal": "15'-9\"",
+          "witness_px": [
+            396,
+            1344
+          ]
+        },
+        {
+          "literal": "5'",
+          "witness_px": [
+            403,
+            1462
+          ]
+        },
+        {
+          "literal": "19'-3\"",
+          "witness_px": [
+            396,
+            1525
+          ]
+        },
+        {
+          "literal": "5'",
+          "witness_px": [
+            944,
+            1307
+          ]
+        },
+        {
+          "literal": "35'",
+          "witness_px": [
+            959,
+            1443
+          ]
+        },
+        {
+          "literal": "50'",
+          "witness_px": [
+            1017,
+            1467
+          ]
+        },
+        {
+          "literal": "14'-9\"",
+          "witness_px": [
+            894,
+            1595
+          ]
+        },
+        {
+          "literal": "16'-3\"",
+          "witness_px": [
+            895,
+            1630
+          ]
+        },
+        {
+          "literal": "9'-9\"",
+          "witness_px": [
+            873,
+            1665
+          ]
+        },
+        {
+          "literal": "10'",
+          "witness_px": [
+            720,
+            1665
+          ]
+        },
+        {
+          "literal": "50'",
+          "witness_px": [
+            671,
+            1698
+          ]
+        },
+        {
+          "literal": "60'",
+          "witness_px": [
+            673,
+            1748
+          ]
+        }
+      ]
+    }
+  ],
+  "iowa_visible_chains": [
+    {
+      "side": "top",
+      "overall": "82' - 6\"",
+      "segment_literals": [
+        "13' - 9\"",
+        "13' - 9\"",
+        "13' - 9\"",
+        "13' - 9\"",
+        "13' - 9\"",
+        "13' - 9\""
+      ],
+      "sum_mm": "25146"
+    },
+    {
+      "side": "left",
+      "overall": "39' - 4 1/2\"",
+      "segment_literals": [
+        "13' - 1 1/2\"",
+        "13' - 1 1/2\"",
+        "3 1/2\"",
+        "3' - 4\"",
+        "9' - 6\""
+      ],
+      "sum_mm": "12001.5"
+    },
+    {
+      "side": "bottom",
+      "disposition": "HOLD due ambiguous overall and middle shaft"
+    },
+    {
+      "side": "right",
+      "disposition": "HOLD due ambiguous overall and middle shaft"
+    }
+  ]
+}

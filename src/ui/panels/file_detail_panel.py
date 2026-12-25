@@ -106,6 +106,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
         self.sheet_caption_button=ctk.CTkButton(self.tab_original,text="Review sheet captions",command=self._review_sheet_captions)
+        self.view_review_button=ctk.CTkButton(self.tab_original,text="Review full drawing view",command=self._open_view_review)
         self.sheet_visual_bar=ctk.CTkFrame(self.tab_original)
         from src.engine.extractors.local_ocr import requested_languages
         self.sheet_visual_language=ctk.CTkEntry(self.sheet_visual_bar,width=92)
@@ -256,6 +257,7 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.written_pdf_button.pack(side="left",padx=4)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"source_region_button",None) is not None and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_caption_button",None) is not None and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"view_review_button",None) is not None and not self.view_review_button.winfo_manager():self.view_review_button.pack(pady=4,before=self.original_image)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_visual_bar",None) is not None and not self.sheet_visual_bar.winfo_manager():self.sheet_visual_bar.pack(pady=4,before=self.original_image)
             if target!=self._preview_page and getattr(self,"sheet_candidate_open",None) is not None:
                 self._sheet_navigation=None
@@ -385,6 +387,16 @@ class FileDetailPanel(ctk.CTkToplevel):
             self.tabview.set("Consolidated Review")
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text="Sheet caption review unavailable: "+str(exc))
+
+    def _open_view_review(self):
+        from src.application.services.pdf_visual_region_review import preview_frame
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            row,frame,image=preview_frame(self.db,self.file_version_id,self._preview_page)
+            PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,
+                source_view_review=True,quantity_controller=getattr(self,"quantity_controller",None))
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text="Drawing view review unavailable: "+str(exc))
 
     def _review_drawing_region(self):
         from src.application.services.pdf_drawing_source_review import source_frame

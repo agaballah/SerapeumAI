@@ -35,6 +35,9 @@ def validate_current_work(db,global_db,project_id,query,work):
     if journey=="U03":
         from src.application.services.earthwork_review_skill import RULE,validate_saved
         if envelope.get("intent")==RULE:return validate_saved(db,global_db,project_id,query,work)
+        if envelope.get("intent")=="PDF_NATIVE_VIEW_DIMENSION_CHAIN":
+            from src.application.services.drawing_view_review import validate_saved_review
+            return validate_saved_review(db,project_id,work)
         if envelope.get("intent")=="RASTER_DIMENSION_CHAIN":
             from src.application.services.raster_dimension_review import validate_saved_review
             return validate_saved_review(db,project_id,work)
@@ -185,6 +188,8 @@ def explicit_draft_approval_hold(work):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
     if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
+    if intent=="PDF_NATIVE_VIEW_DIMENSION_CHAIN":
+        return "Candidate written dimension arithmetic is not an approved engineering determination or physical quantity."
     if intent=="RASTER_DIMENSION_CHAIN":
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):

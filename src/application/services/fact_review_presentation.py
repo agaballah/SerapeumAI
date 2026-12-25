@@ -241,6 +241,15 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         evidence_excerpt="Selected visible text: "+str(value_summary)+"\nUnverified OCR: "+str(payload.get("ocr_reading",""))
         certification_checklist="Check the exact original source; no automatic certification or quantity."
         status_meta={**status_meta,"explanation":"Visual observation only.","actions":"Review original source; certification unavailable."}
+    if row.get("fact_type")=="project.observation.drawing_view_register":
+        payload=_safe_json(row.get("value_json")) or {}
+        title="Selected drawing view register"
+        value_summary=f"{len(payload.get('dimensions',[]))} numeric candidates; {len(payload.get('chains',[]))} candidate chains"
+        meaning=value_summary+". View selection and source relationships only, not a physical measurement."
+        review_question="Review original selected view, written labels and held relationships."
+        evidence_excerpt="; ".join(str(q.get("literal",""))+" | "+str(q.get("status","")) for q in payload.get("dimensions",[])[:20])
+        certification_checklist="No scale, quantity or engineering applicability certified."
+        status_meta={**status_meta,"explanation":"View register review only.","actions":"Open the original; certification unavailable."}
     if row.get("fact_type")=="project.observation.drawing_sheet_register":
         payload=_safe_json(row.get("value_json")) or {}
         title=f"Drawing captions — page {payload.get('page','?')}"
