@@ -92,17 +92,31 @@ class FactQueryAPI:
         # Build rich fact records with lineage
         enriched = [self._enrich_with_lineage(f) for f in all_facts]
 
+        # The mounted query API is a model-authority boundary. A registered
+        # status or snapshot alone does not verify the source bytes.
+        from pathlib import Path
+        held=[]
+        if Path(getattr(self.db,"root_dir","")).name==".serapeum":
+            from src.application.services.fact_archive_verification import verify_fact_source_archives
+            enriched,held=verify_fact_source_archives(self.db,enriched,project_id)
+            verified={f["fact_id"]:f for f in enriched}
+            for conflict in conflicts:
+                original=conflict["conflicting_facts"]
+                conflict["conflicting_facts"]=[verified[f["fact_id"]] for f in original if f["fact_id"] in verified]
+                conflict["unverified_alternatives"]=len(original)-len(conflict["conflicting_facts"])
+
         # Deterministic rule fortification
         violations = self._validate_with_rules(enriched)
 
         # Compliance Standards Enrichment
-        standards = self._enrich_with_standards(all_facts)
+        standards = self._enrich_with_standards(enriched)
 
         return {
             "facts": enriched,
             "count": len(enriched),
             "has_certified_data": len(enriched) > 0,
             "conflicts": conflicts,
+            "held_facts": [{"fact_id":f["fact_id"],"fact_type":f["fact_type"]} for f in held],
             "rule_violations": violations,
             "relevant_standards": standards,
             "formatted_context": self._format_for_llm(enriched, conflicts, violations, standards),
@@ -642,6 +656,8 @@ class FactQueryAPI:
         This is the ONLY way fact data enters the LLM prompt.
         """
         if not facts:
+            if conflicts:
+                return "[CONFLICT HOLD: No verified alternatives are available. Engineer must review the source records.]"
             return "[No certified facts available for this query]"
 
         parts = ["### TRUSTED FACTS (VALIDATED / HUMAN_CERTIFIED)\n"]
@@ -686,7 +702,7 @@ class FactQueryAPI:
             for c in conflicts:
                 parts.append(
                     f"CONFLICT [{c['fact_type']} / {c['subject_id']}]: "
-                    f"{len(c['conflicting_facts'])} contradicting certified facts found."
+                    f"{len(c['conflicting_facts'])} verified alternatives; {c.get('unverified_alternatives',0)} held alternatives. Do not resolve automatically."
                 )
 
         if violations:

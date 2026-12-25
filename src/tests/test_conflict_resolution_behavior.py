@@ -184,33 +184,17 @@ def test_two_conflicting_facts_disclose_both_values(tmp_db):
 # ──────────────────────────────────────────────────────────────
 
 def test_chat_does_not_silently_select_one_conflicting_value(tmp_db):
-    """When conflicts exist, the disclosure block includes both values."""
+    """An unresolved pair with absent originals is a hold, never two trusted values."""
     _seed_facts(tmp_db)
-
-    fact_api = FactQueryAPI(tmp_db)
-    result = fact_api.get_certified_facts(
-        query_intent="fire rating for wall",
-        project_id="proj-a",
-    )
-
-    conflicts = result.get("conflicts", [])
-    assert len(conflicts) >= 1, "FactQueryAPI should detect the conflict"
-
-    # The formatted LLM context includes conflict disclosure
-    context = result.get("formatted_context", "")
-    assert "CONFLICT" in context.upper(), "LLM context must include conflict disclosure"
-
-    # The orchestrator's deterministic disclosure includes both values
-    orch = AgentOrchestrator(db=tmp_db, llm=MagicMock())
-    disclosure = orch._compose_conflict_disclosure(conflicts)
-    assert "CONFLICT DISCLOSURE" in disclosure, "Disclosure must be labeled"
-    assert "fire_rating=120min" in disclosure, "Value A must be in disclosure"
-    assert "fire_rating=60min" in disclosure, "Value B must be in disclosure"
-    assert "Action required" in disclosure, "Must state human resolution needed"
-
-    # When no conflicts, disclosure is empty
-    empty_disclosure = orch._compose_conflict_disclosure([])
-    assert empty_disclosure == "", "No disclosure when no conflicts"
+    result=FactQueryAPI(tmp_db).get_certified_facts("fire rating for wall","proj-a")
+    conflict=result["conflicts"][0]
+    assert conflict["unverified_alternatives"]==2 and conflict["conflicting_facts"]==[]
+    assert not result["has_certified_data"]
+    assert "CONFLICT HOLD" in result["formatted_context"]
+    disclosure=AgentOrchestrator(db=tmp_db,llm=MagicMock())._compose_conflict_disclosure(result["conflicts"])
+    assert "CONFLICT DISCLOSURE" in disclosure and "2 alternative(s) unavailable" in disclosure
+    assert "fire_rating=120min" not in disclosure and "fire_rating=60min" not in disclosure
+    assert "Action required" in disclosure
 
 
 # ──────────────────────────────────────────────────────────────
@@ -252,22 +236,12 @@ def test_resolved_conflict_preserves_both_values(tmp_db):
 # ──────────────────────────────────────────────────────────────
 
 def test_no_conflict_normal_answer_unchanged(tmp_db):
-    """When no conflicts exist for the queried subject, behavior is normal."""
+    """An unrelated unverified fact is not a conflict and cannot govern."""
     _seed_facts(tmp_db)
-
-    fact_api = FactQueryAPI(tmp_db)
-    result = fact_api.get_certified_facts(
-        query_intent="schedule duration",
-        project_id="proj-a",
-    )
-
-    facts = result.get("facts", [])
-    schedule_facts = [f for f in facts if f.get("subject_id") == "ACT_001"]
-    assert len(schedule_facts) == 1, "Should find exactly one schedule fact"
-
-    # No conflicts for ACT_001
-    act_conflicts = [c for c in result.get("conflicts", []) if c.get("subject_id") == "ACT_001"]
-    assert len(act_conflicts) == 0, "ACT_001 should have no conflicts"
+    result=FactQueryAPI(tmp_db).get_certified_facts("schedule duration","proj-a")
+    assert not result["facts"]
+    assert any(f["fact_id"]=="fact_c" for f in result["held_facts"])
+    assert not result["conflicts"]
 
 
 # ──────────────────────────────────────────────────────────────
@@ -483,6 +457,9 @@ def test_mounted_conflict_never_selects_verified_or_missing_alternative(tmp_path
         llm=MagicMock()
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=llm,rag=RAGService(db,None),global_db=None),job_manager=None)
         query="Show BIM element information"
+        trusted=FactQueryAPI(db).get_certified_facts(query,"offline")
+        assert len(trusted["facts"])==2 and len(trusted["conflicts"][0]["conflicting_facts"])==2
+        assert trusted["conflicts"][0]["unverified_alternatives"]==0
         result=run_mounted_chat_query(c,query)
         assert result["mode"]=="refused" and result["truth_authority"]=="UNRESOLVED_SOURCE_CONFLICT",result
         assert result["output_classification"]["category"]=="UNRESOLVED"

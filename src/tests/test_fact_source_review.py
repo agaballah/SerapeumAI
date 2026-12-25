@@ -1,8 +1,5 @@
 """Project-level source comparison using actual offline intake and persisted evidence."""
 import hashlib
-import shutil
-import sqlite3
-from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
@@ -86,31 +83,36 @@ def test_project_fact_cross_document_evidence_and_exact_source_restore(tmp_path)
             # Changing the selected file on disk does not alter archived source;
             # once the revision is registered, it cannot seed current comparison.
             pdf(drawing, ["NEW ISSUE", DIFFERENT])
-            assert fact_source_review(db,fact)["matches"]==result["matches"]
+            held=fact_source_review(db,fact)
+            assert held["status"]=="HOLD" and held["matches"]==[]
+            assert held["sources"][0]["verified_archive"] and not held["sources"][0]["is_current"]
+            assert LINE in build_file_inspector_payload(db,file_version_id=old,page_no=1)["raw_deterministic_extraction"]
             archived=db.execute("SELECT archive_relpath FROM file_versions WHERE file_version_id=?",(old,)).fetchone()[0]
             path=resolve_archive(db.root_dir,old,archived)
             preserved=path.read_bytes()
             path.write_bytes(b"deliberate corruption")
             assert fact_source_review(db,fact)["status"]=="HOLD"
             path.write_bytes(preserved)
+            # Restore the exact old source bytes before checking foreign isolation.
+            drawing.write_bytes(preserved)
+            assert fact_source_review(db,fact)["matches"]==result["matches"]
             # Foreign project cannot pollute the mounted source review.
             db.upsert_project(project_id="foreign",name="Foreign",root=str(tmp_path))
             foreign=tmp_path/"foreign.pdf"
             pdf(foreign,["FOREIGN",LINE])
             intake(db,foreign,"foreign")
             assert fact_source_review(db,fact)["matches"]==result["matches"]
-            # Backup independently, then restore all versioned source records.
-            restored=tmp_path/"restore"/".serapeum"
-            restored.mkdir(parents=True)
-            with closing(sqlite3.connect(db.db_path)) as live, closing(sqlite3.connect(restored/Path(db.db_path).name)) as saved:
-                live.backup(saved)
-            shutil.copytree(Path(db.root_dir)/"originals",restored/"originals")
-            copy=DatabaseManager(str(restored),project_id="offline")
-            try:
-                assert fact_source_review(copy,fact)["matches"]==result["matches"]
-                assert copy.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
-            finally:
-                copy.close_all_connections()
+            # The actual backup contract restores to the original project path.
+            from src.application.services.project_backup import create_backup,restore_backup
+            backup=create_backup(root,db.db_path,tmp_path)
+            db.close_all_connections()
+            root.rename(tmp_path/"removed-original-project")
+            restore_backup(backup,root)
+            db=DatabaseManager(str(root/".serapeum"),project_id="offline")
+            assert fact_source_review(db,fact)["matches"]==result["matches"]
+            assert LINE in build_file_inspector_payload(db,file_version_id=old,page_no=1)["raw_deterministic_extraction"]
+            assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+            pdf(drawing, ["NEW ISSUE", DIFFERENT])
             intake(db,drawing,extract=False)
             held=fact_source_review(db,fact)
             assert held["status"]=="HOLD" and held["sources"][0]["verified_archive"] and not held["sources"][0]["is_current"]

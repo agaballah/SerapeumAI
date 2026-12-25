@@ -16,6 +16,7 @@ This gate runs BEFORE the LLM is ever called. It:
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from src.domain.facts.models import TRUSTED_FACT_STATUSES_SQL
@@ -210,8 +211,9 @@ class CoverageGate:
 
         # Check coverage for each required type
         missing_types: List[str] = []
+        checked = {}
         for ft in required_types:
-            if not self._fact_type_has_coverage(ft, project_id, snapshot_id):
+            if not self._fact_type_has_coverage(ft, project_id, snapshot_id, checked):
                 missing_types.append(ft)
 
         if not missing_types:
@@ -249,8 +251,26 @@ class CoverageGate:
         fact_type: str,
         project_id: str,
         snapshot_id: Optional[str],
+        checked=None,
     ) -> bool:
-        """Check if at least one VALIDATED or HUMAN_CERTIFIED fact of this type exists."""
+        """Check usable current or explicitly scoped facts, not just stored status."""
+        if str(fact_type).startswith(("document.","bim.","schedule.","project.assertion.")) and Path(getattr(self.db,"root_dir","")).name==".serapeum":
+            from src.application.api.fact_api import FactQueryAPI
+            from src.application.services.fact_archive_verification import verify_fact_source_archives
+            api=FactQueryAPI(self.db)
+            if fact_type=="document.semantic_any":
+                types=("document.requirement","document.scope_item","document.includes_component",
+                       "document.design_obligation","document.vendor_basis","document.area_approx","document.abstract")
+            elif fact_type=="document.any":
+                types=tuple(r[0] for r in self.db.execute("SELECT DISTINCT fact_type FROM facts WHERE project_id=? AND fact_type LIKE 'document.%'",(project_id,)))
+            else:
+                types=(fact_type,)
+            for ft in types:
+                rows=api._query_certified(ft,project_id,snapshot_id,50)
+                usable,_=verify_fact_source_archives(self.db,[api._enrich_with_lineage(row) for row in rows],project_id,checked)
+                if usable:
+                    return True
+            return False
         try:
             if fact_type == "document.any":
                 sql = (
@@ -308,8 +328,12 @@ class CoverageGate:
     def _has_any_certified_facts(
         self, project_id: str, snapshot_id: Optional[str]
     ) -> bool:
-        """True if ANY certified fact exists for this project."""
+        """True if any usable trusted fact exists in the mounted scope."""
         try:
+            if Path(getattr(self.db,"root_dir","")).name==".serapeum":
+                types=self.db.execute(f"SELECT DISTINCT fact_type FROM facts WHERE project_id=? AND status IN ({TRUSTED_FACT_STATUSES_SQL})",(project_id,)).fetchall()
+                checked={}
+                return any(self._fact_type_has_coverage(r[0],project_id,snapshot_id,checked) for r in types)
             row = self.db.execute(
                 f"SELECT 1 FROM facts WHERE project_id = ? "
                 f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) LIMIT 1",

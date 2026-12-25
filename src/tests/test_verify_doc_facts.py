@@ -9,7 +9,6 @@ Proves:
   4. orchestrator DOES refuse queries with genuinely missing coverage
 """
 import sys
-import time
 import pytest
 from pathlib import Path
 sys.path.insert(0, str(Path('.').resolve()))
@@ -23,96 +22,52 @@ from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
 
+def mounted_document(tmp_path, *, project_id="proj1", semantic=False, pages=8):
+    """Real source, current migration, archived extraction and deterministic fact builder."""
+    from .test_fact_source_review import pdf, intake
+    from unittest.mock import patch
+    root=tmp_path/"project"
+    root.mkdir()
+    source=root/"Scope.pdf"
+    lines=["PROJECT SCOPE", "Generator room ventilation and diesel tank."]
+    if semantic:
+        lines += ["Contractor shall provide generator room ventilation.",
+                  "Generator room is in scope.",
+                  "Scope includes underground diesel tank."]
+    digest=pdf(source, *([lines]+[[f"Document information page {i}"] for i in range(2,pages+1)]))
+    db=DatabaseManager(str(root/".serapeum"),project_id=project_id)
+    db.upsert_project(project_id=project_id,name="Project",root=str(root))
+    with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")), patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")):
+        intake(db,source,project_id)
+    return db, digest, source
+
+
 @pytest.fixture
 def doc_db(tmp_path):
-    """In-memory DB pre-loaded with migrations and one certified document fact."""
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    base = Path("src/infra/persistence/migrations")
-    db.execute_script(open(base / "001_baseline_v14.sql").read())
-    v16 = base / "016_fix_missing_column.sql"
-    if v16.exists():
-        db.execute_script(open(v16).read())
-    db.execute_script(open(base / "017_truth_engine_v2.sql").read())
-    v18 = base / "018_fact_snapshots.sql"
-    if v18.exists():
-        db.execute_script(open(v18).read())
-
-    # Create a snapshot so the orchestrator uses a known snapshot_id
-    snap_id = db.create_snapshot("proj1", status="VALIDATED")
-
-    now = int(time.time())
-    import json as _json
-    # as_of_json must contain the snapshot_id so _query_certified's LIKE filter matches
-    as_of = _json.dumps({"snapshot_id": snap_id})
-
-    facts = [
-        ("f1","document.page_count",'"10"'),
-        ("f2","document.has_text",'true'),
-        ("f3","document.profile",'"text_pdf"'),
-    ]
-    for fact_id, fact_type, value_json in facts:
-        db.execute("""
-            INSERT INTO facts
-                (fact_id, project_id, fact_type, subject_kind, subject_id,
-                 status, domain, created_at, updated_at, value_type,
-                 as_of_json, method_id, value_json)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-        """, (fact_id,"proj1",fact_type,"document","doc1",
-              "VALIDATED","DOC_CONTROL",now,now,"TEXT",as_of,"m1",value_json))
-        try:
-            db.execute("INSERT INTO fact_snapshot_registry (snapshot_id, fact_id) VALUES (?, ?)", (snap_id, fact_id))
-        except Exception:
-            pass
-    db.project_id = "proj1"
-    return db
+    db, _, _ = mounted_document(tmp_path,pages=10)
+    try:
+        yield db
+    finally:
+        db.close_all_connections()
 
 
 class MockLLM(LLMService):
     def __init__(self):
         self.model = "mock"
     def chat_json(self, system, user, **kwargs):
-        return {"answer": "Based on certified facts, the document has 10 pages.", "citations": []}
+        return {"answer": "Review the supplied source evidence.", "citations": []}
     def chat(self, messages, **kwargs):
-        return {"choices": [{"message": {"content": "Direct answer"}}]}
+        return {"choices": [{"message": {"content": "Review the supplied source evidence."}}]}
 
 
 @pytest.fixture
 def doc_db_without_snapshot_registry(tmp_path):
-    """Project has trusted document facts, but they are not locked into fact_snapshot_registry."""
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    base = Path("src/infra/persistence/migrations")
-    db.execute_script(open(base / "001_baseline_v14.sql").read())
-    v16 = base / "016_fix_missing_column.sql"
-    if v16.exists():
-        db.execute_script(open(v16).read())
-    db.execute_script(open(base / "017_truth_engine_v2.sql").read())
-    v18 = base / "018_fact_snapshots.sql"
-    if v18.exists():
-        db.execute_script(open(v18).read())
-
-    snap_id = db.create_snapshot("proj1", status="VALIDATED")
-    now = int(time.time())
-    for fact_id, fact_type, value_json in (
-        ("f10", "document.page_count", '"8"'),
-        ("f11", "document.has_text", 'true'),
-        ("f12", "document.profile", '"text_pdf"'),
-    ):
-        db.execute(
-            """
-            INSERT INTO facts
-                (fact_id, project_id, fact_type, subject_kind, subject_id,
-                 status, domain, created_at, updated_at, value_type,
-                 as_of_json, method_id, value_json)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,
-            (
-                fact_id, "proj1", fact_type, "document", "doc1",
-                "VALIDATED", "DOC_CONTROL", now, now, "TEXT",
-                '{"file_version_id": "fv_doc_001", "doc_id": "doc1"}', "m1", value_json,
-            ),
-        )
-    db.project_id = "proj1"
-    return db, snap_id
+    db, digest, _ = mounted_document(tmp_path)
+    assert db.execute("SELECT COUNT(*) FROM fact_snapshot_registry").fetchone()[0]==0
+    try:
+        yield db, digest
+    finally:
+        db.close_all_connections()
 
 
 # ─── Tests ───────────────────────────────────────────────────────────────────
@@ -142,7 +97,11 @@ def test_certified_document_facts_returned(doc_db):
         query_intent="what is this document", project_id="proj1"
     )
     assert result["has_certified_data"], "has_certified_data should be True"
-    assert result["count"] > 0, "count should be > 0"
+    assert result["count"] >= 3
+    count=next(f for f in result["facts"] if f["fact_type"]=="document.page_count")
+    assert count["value"]==10
+    assert count["lineage"][0]["file_version_id"]
+    assert count["lineage"][0]["source_path"].endswith("Scope.pdf")
     fc = result.get("formatted_context", "")
     assert "document.page_count" in fc, "document.page_count should appear in formatted_context"
 
@@ -170,6 +129,8 @@ def test_orchestrator_answers_supported_document_query(doc_db):
     res = orchestrator.answer_question(query="what is this document", project_id="proj1")
     assert res.get("mode") != "refused", f"Should not be refused. Got: {res}"
     assert res.get("answer"), "Should have an answer"
+    assert res.get("source_lanes",{}).get("trusted_facts",0)>=3
+    assert any(c.get("file_version_id") for c in res.get("citations",[]))
 
 
 def test_orchestrator_refuses_missing_coverage(doc_db):
@@ -202,46 +163,17 @@ def test_orchestrator_answers_supported_document_query_without_snapshot_registry
     )
     assert res.get("mode") != "refused", f"Should not be refused. Got: {res}"
     assert res.get("answer")
+    assert res.get("source_lanes",{}).get("trusted_facts",0)>=3
 
 
 @pytest.fixture
 def doc_db_with_semantic_scope_facts(tmp_path):
-    """Project has trusted semantic document facts suitable for broad scope-summary questions."""
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    base = Path("src/infra/persistence/migrations")
-    db.execute_script(open(base / "001_baseline_v14.sql").read())
-    v16 = base / "016_fix_missing_column.sql"
-    if v16.exists():
-        db.execute_script(open(v16).read())
-    db.execute_script(open(base / "017_truth_engine_v2.sql").read())
-    v18 = base / "018_fact_snapshots.sql"
-    if v18.exists():
-        db.execute_script(open(v18).read())
-
-    snap_id = db.create_snapshot("proj1", status="VALIDATED")
-    now = int(time.time())
-    facts = [
-        ("fs1", "document.requirement", '{"statement": "Contractor shall provide generator room ventilation"}'),
-        ("fs2", "document.scope_item", '{"item": "Generator room is in scope"}'),
-        ("fs3", "document.includes_component", '{"component": "underground diesel tank"}'),
-    ]
-    for fact_id, fact_type, value_json in facts:
-        db.execute(
-            """
-            INSERT INTO facts
-                (fact_id, project_id, fact_type, subject_kind, subject_id,
-                 status, domain, created_at, updated_at, value_type,
-                 as_of_json, method_id, value_json)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,
-            (
-                fact_id, "proj1", fact_type, "document", "doc_scope",
-                "VALIDATED", "DOC_CONTROL", now, now, "JSON",
-                '{"file_version_id": "fv_doc_scope", "doc_id": "doc_scope"}', "m_scope", value_json,
-            ),
-        )
-    db.project_id = "proj1"
-    return db, snap_id
+    db, _, _ = mounted_document(tmp_path,semantic=True,pages=2)
+    snap_id=db.get_or_create_snapshot("proj1")
+    try:
+        yield db, snap_id
+    finally:
+        db.close_all_connections()
 
 
 def test_broad_scope_summary_infers_semantic_document_fact_types(doc_db):
@@ -281,3 +213,34 @@ def test_orchestrator_answers_broad_scope_summary_from_available_grounded_materi
     details = res.get("answer_presentation", {}).get("details_copy_text", "")
     assert "## Trusted Facts" in details
     assert "Trusted coverage is partial" in details
+
+
+def test_unregistered_logical_snapshot_does_not_widen_to_live_facts(doc_db):
+    snapshot=doc_db.create_snapshot("proj1")
+    assert not FactQueryAPI(doc_db).get_certified_facts("what is this document","proj1",snapshot_id=snapshot)["has_certified_data"]
+    assert not CoverageGate(doc_db).check("what is this document","proj1",snapshot_id=snapshot)["is_complete"]
+
+
+def test_missing_source_and_unbound_fact_do_not_govern(doc_db):
+    from .test_fact_source_review import pdf
+    path=Path(doc_db.root_dir).parent/"Scope.pdf"
+    pdf(path, ["New issue with two pages"], ["New page"])
+    result=AgentOrchestrator(db=doc_db,llm=MockLLM()).answer_question("what is this document","proj1")
+    assert result["mode"]=="refused"
+    assert not result.get("support_facts")
+    assert not CoverageGate(doc_db).check("what is this document","proj1")["is_complete"]
+    trusted=FactQueryAPI(doc_db).get_certified_facts("what is this document","proj1")
+    assert not trusted["has_certified_data"] and len(trusted["held_facts"])>=3
+
+
+def test_corrupt_archive_cannot_claim_document_coverage(doc_db):
+    from src.infra.persistence.original_archive import resolve_archive
+    source=doc_db.execute("SELECT sha256,archive_relpath FROM file_versions").fetchone()
+    archived=resolve_archive(doc_db.root_dir,source[0],source[1])
+    archived.write_bytes(b"corrupt")
+    assert not CoverageGate(doc_db).check("what is this document","proj1")["is_complete"]
+    trusted=FactQueryAPI(doc_db).get_certified_facts("what is this document","proj1")
+    assert not trusted["has_certified_data"] and len(trusted["held_facts"])>=3
+    result=AgentOrchestrator(db=doc_db,llm=MockLLM()).answer_question("what is this document","proj1")
+    assert result["mode"]=="refused"
+    assert not result.get("support_facts")

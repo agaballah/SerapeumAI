@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 test_truth_path_inconsistency_closure.py
 
@@ -12,8 +12,6 @@ Locks the release-critical invariant:
   facts exist but are not locked into fact_snapshot_registry.
 """
 
-import time
-from pathlib import Path
 
 import pytest
 
@@ -21,22 +19,6 @@ from src.application.api.fact_api import FactQueryAPI
 from src.application.orchestrators.agent_orchestrator import AgentOrchestrator
 from src.application.services.coverage_gate import CoverageGate
 from src.infra.adapters.llm_service import LLMService
-from src.infra.persistence.database_manager import DatabaseManager
-
-
-def _load_truth_schema(db: DatabaseManager) -> None:
-    base = Path("src/infra/persistence/migrations")
-    db.execute_script((base / "001_baseline_v14.sql").read_text(encoding="utf-8"))
-
-    v16 = base / "016_fix_missing_column.sql"
-    if v16.exists():
-        db.execute_script(v16.read_text(encoding="utf-8"))
-
-    db.execute_script((base / "017_truth_engine_v2.sql").read_text(encoding="utf-8"))
-
-    v18 = base / "018_fact_snapshots.sql"
-    if v18.exists():
-        db.execute_script(v18.read_text(encoding="utf-8"))
 
 
 class MockLLM(LLMService):
@@ -55,52 +37,12 @@ class MockLLM(LLMService):
 
 @pytest.fixture
 def mounted_validated_doc_facts_without_snapshot_registry(tmp_path):
-    """
-    Simulates the live blocker condition:
-
-    The project has VALIDATED document facts visible through the mounted fact
-    layer, but fact_snapshot_registry does not contain those fact ids.
-    """
-    db = DatabaseManager(root_dir=str(tmp_path), db_name=":memory:")
-    _load_truth_schema(db)
-
-    project_id = "proj_truth_path"
-    snapshot_id = db.create_snapshot(project_id, status="VALIDATED")
-
-    now = int(time.time())
-    for fact_id, fact_type, value_json in (
-        ("doc_f1", "document.page_count", '"8"'),
-        ("doc_f2", "document.has_text", "true"),
-        ("doc_f3", "document.profile", '"text_pdf"'),
-    ):
-        db.execute(
-            """
-            INSERT INTO facts
-                (fact_id, project_id, fact_type, subject_kind, subject_id,
-                 status, domain, created_at, updated_at, value_type,
-                 as_of_json, method_id, value_json)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,
-            (
-                fact_id,
-                project_id,
-                fact_type,
-                "document",
-                "doc1",
-                "VALIDATED",
-                "DOC_CONTROL",
-                now,
-                now,
-                "TEXT",
-                '{"file_version_id": "fv_doc_001", "doc_id": "doc1"}',
-                "document_builder",
-                value_json,
-            ),
-        )
-
-    db.project_id = project_id
+    from .test_verify_doc_facts import mounted_document
+    project_id="proj_truth_path"
+    db, digest, _=mounted_document(tmp_path,project_id=project_id)
+    assert not db.execute("SELECT 1 FROM fact_snapshot_registry").fetchone()
     try:
-        yield db, project_id, snapshot_id
+        yield db, project_id, digest
     finally:
         db.close_all_connections()
 
