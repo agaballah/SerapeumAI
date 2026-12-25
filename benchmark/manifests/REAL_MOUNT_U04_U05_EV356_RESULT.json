@@ -1,0 +1,215 @@
+{
+  "scope": "Computed MainApp readiness with actual ProjectIntake scan; public native programme documents plus explicitly synthetic controlled BOQ. No general project scope, CPM, measured net quantity or contractual approval.",
+  "programmes": [
+    {
+      "source": {
+        "file": "Programme.xml",
+        "url": "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Schependomlaan/Planning/XML/Uitvoering%20Schependomlaan%2018-02-2015.xml",
+        "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122",
+        "tasks": 157,
+        "links": 48
+      },
+      "oracle_sha256": "3ff20680d25163369711e9d4a124a60dd0e6b679330885cf2c593d923c2ce12b",
+      "score": {
+        "expected": 205,
+        "observed": 205,
+        "correct": 205,
+        "missing": 0,
+        "wrong": 0,
+        "unexpected": 0,
+        "held": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "critical_failures": [],
+        "passed": true,
+        "negative_control": false,
+        "unmatched_expected_ids": [],
+        "unmatched_observed_ids": []
+      },
+      "counts": {
+        "class": {
+          "DETAIL": 157
+        },
+        "predecessor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 112,
+          "RECORDED": 45
+        },
+        "successor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 113,
+          "RECORDED": 44
+        },
+        "start_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 112,
+          "RECORDED": 45
+        },
+        "finish_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 113,
+          "RECORDED": 41,
+          "DANGLING_REVIEW": 3
+        },
+        "link_state": {
+          "RECORDED_DETAIL_LINK": 48
+        },
+        "link_flags": {
+          "LAG_REQUIRES_JUSTIFICATION": 1
+        }
+      },
+      "candidate_facts": 205,
+      "accepted_engineering_facts": 0,
+      "method": {
+        "standard_id": 463028278137170435,
+        "code": "GAO-16-89G",
+        "edition": "December 2015",
+        "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+        "file_version_id": "e806694924a6301fe2674c89231e2ecf6765e4f4b2032b7e3eb0e1563c0f8670",
+        "locator": "PDF page 61, native chars 1-1941",
+        "clause_sha256": "f7d10c0ec90a387340697357dc1aeece3e43935d9f04730e94efb7e0bb3d8b75",
+        "publisher": "U.S. Government Accountability Office"
+      },
+      "method_policy_state": "HOLD",
+      "artifact_hashes": {
+        "dossier.json": "be76bffe21285a494159ce912fd23d424977550f167cc911fb44273c16591caa",
+        "dossier.csv": "ef01612d51b38fdbd7498e0ca4254fbaab7df2d1e1c7f22c44ad46dd74dda191",
+        "review.docx": "bce265a2150134dd6a0d7725ca6e3e5e3acd461cabc8f2fbdb9fe4cb9048c1e4",
+        "review.xlsx": "b8cd1b5e2c1f941afbb86bafd4e835a3dcfd6b836cc25c340ad3cd739c74fee1"
+      },
+      "controls": [
+        "live source changed",
+        "candidate tamper",
+        "selected reference text tamper",
+        "no certification",
+        "same-path restore"
+      ],
+      "limits": [
+        "No start/finish milestone or external deliverable exception inferred; engineer must justify.",
+        "Recorded relationship topology only; not calculated driving dates, float or critical path.",
+        "Constraints, path convergence necessity, lag purpose, schedule completeness and whole-guide compliance not assessed.",
+        "Missing active/external/milestone status stays visible; duration or calendar not inferred."
+      ],
+      "actual_mount": {
+        "mode": "REVIEW_ONLY",
+        "original_query": "Can you check the recorded programme \"Programme.xml\" for missing dependencies?",
+        "canonical_source": "Programme.xml",
+        "inventory": "Actual ProjectIntake scanner + MainApp readiness; unknown current source refused"
+      }
+    },
+    {
+      "source": {
+        "file": "Construction.xer",
+        "url": "https://raw.githubusercontent.com/bhatticoder/XER-Parser/c195840ef4dd48e419f2384a2e35abf779f058cc/Files/CONSRTRUCTION.xer",
+        "sha256": "e9a3d45112293bd5378e8168897a5596e932d2b2286c861c6cdf626d909d24b1",
+        "tasks": 51,
+        "links": 59
+      },
+      "oracle_sha256": "3ff20680d25163369711e9d4a124a60dd0e6b679330885cf2c593d923c2ce12b",
+      "score": {
+        "expected": 110,
+        "observed": 110,
+        "correct": 110,
+        "missing": 0,
+        "wrong": 0,
+        "unexpected": 0,
+        "held": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "critical_failures": [],
+        "passed": true,
+        "negative_control": false,
+        "unmatched_expected_ids": [],
+        "unmatched_observed_ids": []
+      },
+      "counts": {
+        "class": {
+          "DETAIL": 51
+        },
+        "predecessor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 8,
+          "RECORDED": 43
+        },
+        "successor": {
+          "RECORDED": 39,
+          "MISSING_REQUIRES_JUSTIFICATION": 12
+        },
+        "start_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 8,
+          "RECORDED": 43
+        },
+        "finish_logic": {
+          "RECORDED": 36,
+          "DANGLING_REVIEW": 3,
+          "NOT_EVALUATED_MISSING_LINK": 12
+        },
+        "link_state": {
+          "RECORDED_DETAIL_LINK": 59
+        },
+        "link_flags": {
+          "LAG_REQUIRES_JUSTIFICATION": 21,
+          "LEAD_REQUIRES_JUSTIFICATION": 2,
+          "START_TO_FINISH_REVIEW": 1
+        }
+      },
+      "candidate_facts": 110,
+      "accepted_engineering_facts": 0,
+      "method": {
+        "standard_id": 463028278137170435,
+        "code": "GAO-16-89G",
+        "edition": "December 2015",
+        "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+        "file_version_id": "e806694924a6301fe2674c89231e2ecf6765e4f4b2032b7e3eb0e1563c0f8670",
+        "locator": "PDF page 61, native chars 1-1941",
+        "clause_sha256": "f7d10c0ec90a387340697357dc1aeece3e43935d9f04730e94efb7e0bb3d8b75",
+        "publisher": "U.S. Government Accountability Office"
+      },
+      "method_policy_state": "HOLD",
+      "artifact_hashes": {
+        "dossier.json": "c28ad69ca3976a9618938b8e01bd36977eb94af4f216d65e9a4bce92863f8382",
+        "dossier.csv": "95bc82a63779b7e94de0462b8e9200c4d002eff177aae74d7ee19e49235955ac",
+        "review.docx": "4acfcb3038142d8c74c9c836424d75a0d9e0af2d813a9af1bc02a0943582cf52",
+        "review.xlsx": "8c6f94a3f13a1ca35ae04aa122ef6990482df8f57da39ddbbcef1ef65a042d07"
+      },
+      "controls": [
+        "live source changed",
+        "candidate tamper",
+        "selected reference text tamper",
+        "no certification",
+        "same-path restore"
+      ],
+      "limits": [
+        "No start/finish milestone or external deliverable exception inferred; engineer must justify.",
+        "Recorded relationship topology only; not calculated driving dates, float or critical path.",
+        "Constraints, path convergence necessity, lag purpose, schedule completeness and whole-guide compliance not assessed.",
+        "Missing active/external/milestone status stays visible; duration or calendar not inferred.",
+        "Exact byte-reversible XER raw rows checked; original codepage and other authored source holds remain."
+      ],
+      "actual_mount": {
+        "mode": "REVIEW_ONLY",
+        "original_query": "Can you check the recorded programme \"Construction.xer\" for missing dependencies?",
+        "canonical_source": "Construction.xer",
+        "inventory": "Actual ProjectIntake scanner + MainApp readiness; unknown current source refused"
+      }
+    }
+  ],
+  "total_independent_graph_checks": 315,
+  "conventional_boq": {
+    "source_authority": "Synthetic controlled original DXF/XLSX/TXT fixture; not actual tender quantities",
+    "workspace_mode": "READY",
+    "natural_request": "Please review this BOQ against quantities and specifications and show discrepancies",
+    "measured_m2": "20",
+    "issued_m2": "18",
+    "difference_m2": "2",
+    "deterministic_audited_calls": 5,
+    "source_versions_bound": 3,
+    "working_draft_verified": true,
+    "missing_source_held": true,
+    "changed_live_workbook_before_intake_held": true,
+    "stale_draft_export_refused": true,
+    "drawing_and_specification_originals_unchanged": true,
+    "source_test": "src/tests/test_engineering_boq_workflow.py::test_boq_engineer_request_uses_actual_workspace_readiness"
+  },
+  "prior_actual_ifc_cobie_receipt": {
+    "file": "BOUNDED_REVIEW_JOURNEY_EV343_RESULT.json",
+    "reason_not_repeated": "Already actual partial source gating and natural selected-file review, independent 792 row dispositions including 269 authored quantity comparison; exact file selection and restore receipts. No general BOQ or measurement equivalence inferred."
+  },
+  "focused_regressions_passed": 25,
+  "temporary_source_test_shapely": "2.2.0 (existing production pin); no dependency or worker-policy change"
+}

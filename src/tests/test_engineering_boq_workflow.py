@@ -213,3 +213,41 @@ def test_batch_boq_independent_held_rows_and_recovery(tmp_path):
         rows([["B1","Missing outline","m2",2]]);reingest(db,boq)
         assert not saved_review_currentness(db,None,"offline",run)["can_export"]
     finally:db.close_all_connections()
+
+
+def test_boq_engineer_request_uses_actual_workspace_readiness(tmp_path):
+    """Synthetic controlled geometry/BOQ, actual intake and workspace gate.
+
+    This proves usability and exact calculator operation, not market/project
+    quantity accuracy or complete contractual takeoff.
+    """
+    from src.tests.test_drawing_quantity_workflow import mounted_controller_for
+    from src.application.services.engineering_dossier import export_engineering_dossier
+    plan=tmp_path/"Plan.dxf";handle=write_plan(plan)
+    boq=tmp_path/"Issued.xlsx";write_boq(boq)
+    spec=tmp_path/"Spec.txt";spec.write_text("ITEM A1: Ceramic tile finish\n",encoding="utf-8")
+    initial={p.name:sha(p) for p in (plan,boq,spec)}
+    db=run_ingest(tmp_path,[plan,boq,spec])
+    try:
+        set_engineering_context(db,"offline",role="Contractor",discipline="Arch",stage="TENDER",
+            substage="Concept estimate",reason="Synthetic controlled scope and area only")
+        ctl=mounted_controller_for(db,None,tmp_path)
+        assert ctl.project_chat_mode()=="READY"
+        q='Please review this BOQ against quantities and specifications and show discrepancies'
+        response=run_mounted_chat_query(ctl,q)
+        assert "engineering_work_run" in response,response
+        w=response["engineering_work_run"]
+        assert w["state"]=="PROPOSED" and w["result"]["measured_m2"]=="20" and w["result"]["issued_m2"]=="18"
+        assert w["result"]["difference_m2"]=="2" and not w["can_govern_truth"]
+        assert set(response["task_interpretation"]["selection"]["file_version_ids"])==set(initial.values())
+        assert len(w["tool_results"])==5 and all(t["audit_accepted"] for t in w["tool_results"])
+        draft=export_engineering_dossier(db,None,"offline",w["run_id"],project_output="Working")
+        assert all(sha(tmp_path/draft["relative_path"]/name)==digest for name,digest in draft["sha256"].items())
+        assert run_mounted_chat_query(ctl,'Compare BOQ item "A1" in "Missing.xlsx" sheet "BOQ" against "Plan.dxf" handle '+handle+' and specification "Spec.txt".')["mode"]=="refused"
+        # Old captured workspace stays subject to current source hashing.
+        write_boq(boq,19)
+        blocked=run_mounted_chat_query(ctl,f'Compare BOQ item "A1" in "Issued.xlsx" sheet "BOQ" against "Plan.dxf" handle {handle} and specification "Spec.txt".')
+        assert blocked["mode"]=="refused" and not blocked.get("artifact_receipt") and not blocked.get("engineering_work_run")
+        assert not saved_review_currentness(db,None,"offline",w["run_id"])["can_export"]
+        assert sha(plan)==initial[plan.name] and sha(spec)==initial[spec.name]
+    finally:db.close_all_connections()
