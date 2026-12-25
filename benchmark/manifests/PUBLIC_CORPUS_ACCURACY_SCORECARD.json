@@ -11433,11 +11433,9 @@
         "suites": [
           "A08",
           "A09",
-          "A10",
-          "A11",
-          "A13"
+          "A10"
         ],
-        "action": "Owner holistic correction EV313: no more isolated microbenchmark cycles. Use existing B01/B02 and source evidence, targeted engineering skills/ABs and fact verification to prove one complete drawing-to-reviewable-result workflow at source level. Confirm missing/contradictory/revision behavior; trace real vision role and exact source-bound image crop, existing Qwen projector candidate only, no new model selection. Retain open A01–A16 holds/95% independently; work task-relevant defects based on demonstrated integrated failure. No EXE."
+        "action": "EV314 integrated CAD source count fix + bounded quantity to Word/Excel with actual source and controlled BOQ, restored stale protection. Next EV315 genuine Des Moines tender original and Addendum 1, real cross-document scope/unit/payment contradiction with separate frozen oracle. Reuse existing scripts/skills verification and review outputs. No broad extractor loops, no new model/build. Stage1 95% gate remains OPEN."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -134251,6 +134249,481 @@
           ],
           "recommendation": "Measure end-to-end engineer assistance against independent actual task requirements and engineer baseline. Preserve original 95% literal precision+recall per required category as separate extractor gate; visual/specialist/engineer review never turns a failed extractor into a pass. Source-located candidate → compare native/OCR/vision/companion source and procedure → explicit contradiction/uncertainty or independently verified value → targeted engineer confirm/correct with exact source crop → deterministic tools with governing clause → editable draft and citations/hold/revision invalidation. Wrong critical values/units, stale evidence and silent omissions unacceptable; measure useful correct completion, coverage, false approvals, time/review burden and performance.",
           "next": "One integrated drawing-to-quantity/revision or scope artifact task using existing B01 drawing scripts, project facts, fact verification, procedure and tool contracts; trace actual gates and prove missing/contradictory and source-revision negative variants. Start with existing deterministic workflow and vision reviewer input as separate untrusted candidate; test actual model visual only after exact matching source projector/low-resource runtime evidence, no build or model substitution. No new parallel extraction/skill pipeline. Identify only integration blockers; preserve Stage1 open issues and task readiness separately."
+        },
+        "engineer_task_native_drawing_ev314": {
+          "status": "BOUNDED_VERTICAL_WORKFLOW_PASS_WITH_GENUINE_INTEGRATION_DEFECT_CORRECTED; semantic/vision/fact coverage OPEN",
+          "source": {
+            "name": "studio-plan.dxf",
+            "publisher": "haiha-ux/cad-sample-tests; public controlled drawing, not certified project",
+            "url": "https://raw.githubusercontent.com/haiha-ux/cad-sample-tests/150f4dce05a41a85d956189de8ded2cdd0d4a4d3/bai_b/CST-B-001_studio_plan.dxf",
+            "sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+            "role": "Contractor Arch TENDER, quantity review",
+            "independent_raw_tag_oracle": {
+              "WALL_LWPOLYLINE": 10,
+              "WALL_HATCH": 1,
+              "TEXT_TEXT": 9,
+              "TITLE_TEXT": 24,
+              "DIM_DIMENSION": 25,
+              "WINDOW_LINE": 6,
+              "wall_outline_footprint_m2_by_handle": {
+                "3F": "0.16",
+                "40": "0.94",
+                "41": "0.52",
+                "42": "0.52",
+                "43": "0.90",
+                "44": "0.33",
+                "45": "0.33",
+                "46": "0.19",
+                "47": "0.02",
+                "48": "0.06"
+              },
+              "sum_raw_outline_footprints_m2": "3.97",
+              "quantity_scope": "Independent literal plan outline geometry only, not certified net wall quantity, no height/overlap/deduction assumption."
+            }
+          },
+          "first_integrated_failures": {
+            "type_layer_count": "28 LWPOLYLINE reported on WALL instead of 10; whole-file count used for layer and support fact was whole layer count 11. Text/dimension counts were not represented in cad_entities. Extractor was correct.",
+            "room_area": "Clear floor area comparison request refused; source annotations STUDIO 23.96 m² and WC 2.70 m² vs title TOTAL CLEAR AREA 27.00 m². Sum 26.66 versus 27.00 (0.34 potential difference), geometry/object linkage and total scope not established. No automated claim.",
+            "boq_missing": "Ordinary BOQ review asks which exact workbook; correct hold.",
+            "existing_edge_review": "20 geometric candidates over40 eligible straight edges, one hatch excluded; 10 closed wall-layer outlines contain 7 narrow widths 200 mm +3 narrow widths100 mm. Mixed between-entity and thumb-length candidates not confirmed physical wall thickness; actual note 1D7 says WALLS 200, WC PARTITIONS 100. No semantic attribution yet."
+          },
+          "correction": "Reused CAD chat and FactRepository; exact type/layer native modelspace handles across existing cad_entities, cad_text_annotations, cad_dimensions independently re-read archived modelspace, compare exact handle/type/layer set and source hash. Corrected support fact count/handles/source digest; drawing revision mismatch, missing or altered DB rows held. No extractor or model changes.",
+          "postfix_mounted_counts": [
+            {
+              "request": "How many LWPOLYLINE entities are on layer WALL in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "WALL",
+                "entity_type": "LWPOLYLINE",
+                "count": 10,
+                "layer_entity_count": 11,
+                "source_handles": [
+                  "3F",
+                  "40",
+                  "41",
+                  "42",
+                  "43",
+                  "44",
+                  "45",
+                  "46",
+                  "47",
+                  "48"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_entities",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "WALL",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "3F",
+                  "40",
+                  "41",
+                  "42",
+                  "43",
+                  "44",
+                  "45",
+                  "46",
+                  "47",
+                  "48"
+                ]
+              },
+              "elapsed_app_seconds": 1.9367992109998795
+            },
+            {
+              "request": "How many TEXT entities are on layer TEXT in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "TEXT",
+                "entity_type": "TEXT",
+                "count": 9,
+                "layer_entity_count": 9,
+                "source_handles": [
+                  "1D5",
+                  "1D6",
+                  "1D7",
+                  "1D8",
+                  "1D9",
+                  "56",
+                  "57",
+                  "58",
+                  "59"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_text_annotations",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "TEXT",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "1D5",
+                  "1D6",
+                  "1D7",
+                  "1D8",
+                  "1D9",
+                  "56",
+                  "57",
+                  "58",
+                  "59"
+                ]
+              },
+              "elapsed_app_seconds": 0.34328027300011854
+            },
+            {
+              "request": "How many TEXT entities are on layer TITLE in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "TITLE",
+                "entity_type": "TEXT",
+                "count": 24,
+                "layer_entity_count": 38,
+                "source_handles": [
+                  "1DB",
+                  "1DC",
+                  "1DE",
+                  "1DF",
+                  "1E1",
+                  "1E2",
+                  "1E4",
+                  "1E5",
+                  "1E7",
+                  "1E8",
+                  "1EA",
+                  "1EB",
+                  "1ED",
+                  "1EE",
+                  "1F0",
+                  "1F1",
+                  "1F3",
+                  "1F4",
+                  "1F6",
+                  "1F7",
+                  "1F9",
+                  "1FA",
+                  "1FC",
+                  "1FD"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_text_annotations",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "TITLE",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "1DB",
+                  "1DC",
+                  "1DE",
+                  "1DF",
+                  "1E1",
+                  "1E2",
+                  "1E4",
+                  "1E5",
+                  "1E7",
+                  "1E8",
+                  "1EA",
+                  "1EB",
+                  "1ED",
+                  "1EE",
+                  "1F0",
+                  "1F1",
+                  "1F3",
+                  "1F4",
+                  "1F6",
+                  "1F7",
+                  "1F9",
+                  "1FA",
+                  "1FC",
+                  "1FD"
+                ]
+              },
+              "elapsed_app_seconds": 0.07932811499995296
+            },
+            {
+              "request": "How many DIMENSION entities are on layer DIM in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "DIM",
+                "entity_type": "DIMENSION",
+                "count": 25,
+                "layer_entity_count": 25,
+                "source_handles": [
+                  "5A",
+                  "5B",
+                  "5C",
+                  "5D",
+                  "5E",
+                  "5F",
+                  "60",
+                  "61",
+                  "62",
+                  "63",
+                  "64",
+                  "65",
+                  "66",
+                  "67",
+                  "68",
+                  "69",
+                  "6A",
+                  "6B",
+                  "6C",
+                  "6D",
+                  "6E",
+                  "6F",
+                  "70",
+                  "71",
+                  "72"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_dimensions",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "DIM",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "5A",
+                  "5B",
+                  "5C",
+                  "5D",
+                  "5E",
+                  "5F",
+                  "60",
+                  "61",
+                  "62",
+                  "63",
+                  "64",
+                  "65",
+                  "66",
+                  "67",
+                  "68",
+                  "69",
+                  "6A",
+                  "6B",
+                  "6C",
+                  "6D",
+                  "6E",
+                  "6F",
+                  "70",
+                  "71",
+                  "72"
+                ]
+              },
+              "elapsed_app_seconds": 0.07748788300000342
+            },
+            {
+              "request": "How many LINE entities are on layer WINDOW in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "WINDOW",
+                "entity_type": "LINE",
+                "count": 6,
+                "layer_entity_count": 6,
+                "source_handles": [
+                  "49",
+                  "4A",
+                  "4B",
+                  "4C",
+                  "4D",
+                  "4E"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_entities",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "WINDOW",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "49",
+                  "4A",
+                  "4B",
+                  "4C",
+                  "4D",
+                  "4E"
+                ]
+              },
+              "elapsed_app_seconds": 0.08133797000004961
+            },
+            {
+              "request": "How many HATCH entities are on layer WALL in \"studio-plan.dxf\"?",
+              "support": {
+                "method_id": "cad_chat_v1",
+                "authority_role": "PROJECT_EVIDENCE",
+                "kind": "entity_count_on_layer",
+                "layer": "WALL",
+                "entity_type": "HATCH",
+                "count": 1,
+                "layer_entity_count": 11,
+                "source_handles": [
+                  "3E"
+                ],
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69"
+              },
+              "citation": {
+                "source": "project",
+                "file": "studio-plan.dxf",
+                "table": "cad_entities",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "layer": "WALL",
+                "layout": "modelspace",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "handles": [
+                  "3E"
+                ]
+              },
+              "elapsed_app_seconds": 0.08071785500010265
+            }
+          ],
+          "vertical": {
+            "scope": "Real published DXF original and actual mounted U04, synthetic BOQ/spec controlled companion to make arithmetic and revision expectation independent; NOT actual issued project BOQ or professional approval. Explicit source selection handle 40 only; not automatically inferred from all 10 wall outlines.",
+            "source_inputs": [
+              {
+                "field": "issued BOQ",
+                "source_path": "/tmp/ev314/work/studio/ControlBOQ.xlsx",
+                "file_version_id": "3982c3d932324b483eabcd2041f736c0b80e933ce576cd085a23d0563d44c6d2",
+                "source_sha256": "3982c3d932324b483eabcd2041f736c0b80e933ce576cd085a23d0563d44c6d2",
+                "archive_relpath": "originals/sha256/39/3982c3d932324b483eabcd2041f736c0b80e933ce576cd085a23d0563d44c6d2",
+                "location": "BOQ!A2; BOQ!B2; BOQ!C2; BOQ!D2",
+                "quote": "WALL | Selected outline 40 footprint review control | 1 m2",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "specification",
+                "source_path": "/tmp/ev314/work/studio/ControlSpec.txt",
+                "file_version_id": "a09eb1cd584f64f51cb0476d131d5f701148e83aeab8478dde525e3fd21eb574",
+                "source_sha256": "a09eb1cd584f64f51cb0476d131d5f701148e83aeab8478dde525e3fd21eb574",
+                "archive_relpath": "originals/sha256/a0/a09eb1cd584f64f51cb0476d131d5f701148e83aeab8478dde525e3fd21eb574",
+                "location": "Line 1",
+                "quote": "ITEM WALL: Selected outline 40 footprint review control",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              },
+              {
+                "field": "drawing",
+                "source_path": "/tmp/ev314/work/studio/studio-plan.dxf",
+                "file_version_id": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "source_sha256": "73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "archive_relpath": "originals/sha256/73/73152e53d3ae6e77b92176b3816307df0025fbab10a7a39f8d58d11e9a609d69",
+                "location": "Modelspace handle 40, layer WALL",
+                "quote": "{\"vertices\": [[\"4900.0\", \"4000.0\"], [\"9600.0\", \"4000.0\"], [\"9600.0\", \"4200.0\"], [\"4900.0\", \"4200.0\"]], \"unit\": \"mm\"}",
+                "classification": "NATIVE_SOURCE_UNCERTIFIED"
+              }
+            ],
+            "geometry": {
+              "kernel": "OpenQTO 0.0.1 straight closed polyline",
+              "revision": "9459357913b1a7d5057747fcb3389050fff61e5e",
+              "shape": "RECTANGLE",
+              "item": "WALL",
+              "handle": "40",
+              "unit": "mm",
+              "raw_area": "940000.00"
+            },
+            "result": {
+              "summary": "Measured 0.94 m²; issued 1 m²; difference -0.06 m²; POTENTIAL_QUANTITY_DIFFERENCE.",
+              "item": "WALL",
+              "measured_m2": "0.94",
+              "issued_m2": "1",
+              "difference_m2": "-0.06",
+              "classification": "POTENTIAL_QUANTITY_DIFFERENCE",
+              "workbook": {
+                "relative_path": "engineering_work_products/bf926d3b656c46e6b5136f08c5f54a9c.xlsx",
+                "sha256": "7e99e202fdeefb3c2f850a814b4b06251bcde9a4e54d1c273a27cac20ae6ebc8"
+              },
+              "can_govern_truth": false
+            },
+            "typed_tool_calls": 5,
+            "stage_review": {
+              "run_id": "bf926d3b656c46e6b5136f08c5f54a9c",
+              "decision": "APPROVE",
+              "note": "Integration test only, synthetic comparison control; not engineering approval.",
+              "can_govern_truth": false
+            },
+            "dossier": {
+              "relative_path": "engineering_work_products/bf926d3b656c46e6b5136f08c5f54a9c-7b112362bc29f052",
+              "status": "STAGE_REVIEW_RECORDED_NOT_CERTIFIED",
+              "sha256": {
+                "dossier.json": "7b112362bc29f052cf2343d1d0902b2a3567d732238574bfc04625643758539e",
+                "dossier.csv": "e87d9a38f56ad81da4a1e875a5d6e89d42181c93894f52ce8b33e72985a7fd74",
+                "review.docx": "09b1dda93a23cb78ff4e82473026e1f2b4e812dcba77dbfc0cdf881f7567c310",
+                "review.xlsx": "3c9083c5fb19a5f9423729649edf98fc4fc9911beaf63e74e02df3e8a6c5f58c"
+              }
+            },
+            "word_excel_scope": "Verified restored file hashes, Word and Excel contain 0.94, -0.06, handle 40, exact original source SHA.",
+            "exact_work_restore": true,
+            "exact_original_restore": true,
+            "stale_control": {
+              "state": "REVIEW_REQUIRED",
+              "reason": "Source revision changed; regenerate.",
+              "historical_decision": "APPROVE",
+              "can_approve": false,
+              "can_export": false,
+              "can_clarify": false
+            },
+            "revised_result": {
+              "summary": "Measured 0.94 m²; issued 0.9 m²; difference 0.04 m²; POTENTIAL_QUANTITY_DIFFERENCE.",
+              "item": "WALL",
+              "measured_m2": "0.94",
+              "issued_m2": "0.9",
+              "difference_m2": "0.04",
+              "classification": "POTENTIAL_QUANTITY_DIFFERENCE",
+              "workbook": {
+                "relative_path": "engineering_work_products/80d00a7051894704a0eab37a9d04711f.xlsx",
+                "sha256": "cd7be231a8f9964bfc8403888edca35840be333a795717a50fbe69f973fdbb12"
+              },
+              "can_govern_truth": false
+            },
+            "actual_human_time": "Not measured. Test-only decision, not actual engineer certification or productivity benchmark."
+          },
+          "tests": "5 focused passed, 1 historical fixture gated; recovered exact 3cc14... sample-floorplan from public original and ran gated test separately, 1 passed, no remaining skip in selected scope. Controlled negative missing source handle and modelspace vs paper-space qualified.",
+          "receipts": {
+            "baseline_sha256": "01444cac50e239c19d18c8258dca1737d519606b76f1924470054be899dda20b",
+            "mounted_result_sha256": "7e61b4c4e689b09fa3699c98bcf0119b25db65bad679da6215514794f68ad42b"
+          },
+          "existing_script_audit": "GeometryAnalyzer/geometry_utils and linking_rules are available but dormant; legacy geometry assumes raw coordinate units are metres and layer-name classification, unnamed room name matching compares candidate text to itself; VisualFusionEngine prefers OCR/vision over native geometry. Do not activate indiscriminately. Existing qualified OpenQTO/cad_parallel/quantity workflow and source verification reused now. Need safe geometry/unit/scope validation and separate visual observation authority when integrating.",
+          "remaining": "Real generic multi-object area/BOQ scope, semantic note/geometry and cross-document fact/contradiction, actual model image+source crop and review burden, author reference applicability still open. App saved controlled Word/Excel output and stale protection, not product completion. 95% literal source gate unchanged."
+        },
+        "engineer_task_next_authentic_addendum_ev315_plan": {
+          "status": "NEXT; real tender task independent oracle prepared separately, not yet executed",
+          "publisher": "City of Des Moines, Sayers Park Sprayground historical bid 112019011",
+          "source_urls": [
+            "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/112019011/112019011%20Instructions%20to%20Bidders.pdf",
+            "https://cms2.revize.com/revize/desmoines/document_center/ENGINEERING%20BIDS%202024/112019011/112019011%20Addendum%201.pdf"
+          ],
+          "user_task": "Prepare a one-page addendum impact note for items 4, 8, 9 and 51. For 8/9 show drawing and bid evidence, identify what belongs in which pay item, calculate supported changes, and show what needs clarification before pricing.",
+          "protocol": "Freeze independent page-level and visual source expectations separately; original issue then addendum, exclude later bid tab and answer key from app input. Test genuine conflict, currency/unit/revision/source and double-count holds, use existing document revision/requirements/fact verification/skills/calculator/draft tools. No new generic pipeline, EXE or model changes. Report actual time/coverage and review needs; do not invent human baseline."
         }
       }
     }

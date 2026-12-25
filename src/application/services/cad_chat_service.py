@@ -287,25 +287,41 @@ def _answer_entity_count_on_layer(
     source_filename: str,
     entity_type: str,
     layer_name: str,
+    source_path: str | None = None,
 ) -> Dict[str, Any]:
-    count = fact_repo.count_cad_entities_on_layer(
-        project_id, file_version_id, layer_name
-    )
-    type_count = fact_repo.count_cad_entities_by_type(
-        project_id, file_version_id, entity_type.upper()
-    )
-    if count == 0:
-        # No entities on that layer at all
-        body = (
-            f"There are 0 entities on layer '{layer_name}' in "
-            f"{source_filename}. (Project evidence: cad_entities.)"
-        )
-    else:
-        body = (
-            f"Layer '{layer_name}' contains {count} entity/entities in "
-            f"{source_filename}. {entity_type.upper()} count on this "
-            f"layer: {type_count}. (Project evidence: cad_entities.)"
-        )
+    # The three persisted native tables partition DXF modelspace entities.
+    # Cross-check the exact handles against the archived authoritative drawing;
+    # a whole-file type count is not a count for the requested layer.
+    from src.application.services.engineering_boq_workflow import _source
+    from src.infra.persistence.original_archive import sha256_file
+    try:
+        import ezdxf
+        source, archive=_source(fact_repo.db,project_id,source_path or source_filename,"dxf")
+        if source["file_version_id"]!=file_version_id:
+            raise ValueError("Current drawing revision changed.")
+        drawing=ezdxf.readfile(str(archive))
+        model=drawing.modelspace()
+        if len(model)>20000:
+            raise ValueError("Drawing exceeds bounded modelspace count.")
+        expected=[(str(e.dxf.handle).upper(),e.dxftype(),e.dxf.layer.casefold())
+                  for e in model if e.dxf.layer.casefold()==layer_name.casefold()]
+        observed=[(str(r["handle"]).upper(),r["entity_type"],r["layer"].casefold())
+                  for r in fact_repo.cad_modelspace_layer_inventory(project_id,file_version_id,layer_name)]
+        if sorted(expected)!=sorted(observed) or len({x[0] for x in observed})!=len(observed):
+            raise ValueError("Native modelspace handle inventory differs from the exact archived source.")
+        if sha256_file(archive)!=source["sha256"]:
+            raise ValueError("Archived drawing changed during count.")
+    except Exception as exc:
+        result=_refusal_out_of_scope("","a verified current modelspace entity count")
+        result["answer"]="Drawing count held: "+str(exc)
+        return result
+    count=len(observed)
+    requested_type=entity_type.upper()
+    handles=sorted(row[0] for row in observed if row[1]==requested_type)
+    type_count=len(handles)
+    body=(f"Layer '{layer_name}' contains {count} top-level modelspace entities in "
+          f"{source_filename}. {requested_type} count on this layer: {type_count}. "
+          "Exact source handles verified; entity counts are not certified physical quantities.")
     return {
         "answer": body,
         "answer_presentation": {
@@ -322,10 +338,12 @@ def _answer_entity_count_on_layer(
             {
                 "source": "project",
                 "file": source_filename,
-                "table": "cad_entities",
+                "table": {"TEXT":"cad_text_annotations","MTEXT":"cad_text_annotations","DIMENSION":"cad_dimensions"}.get(requested_type,"cad_entities"),
                 "file_version_id": file_version_id,
                 "layer": layer_name,
                 "layout": "modelspace",
+                "source_sha256": source["sha256"],
+                "handles": handles,
             }
         ],
         "support_facts": [
@@ -335,7 +353,10 @@ def _answer_entity_count_on_layer(
                 "kind": "entity_count_on_layer",
                 "layer": layer_name,
                 "entity_type": entity_type.upper(),
-                "count": count,
+                "count": type_count,
+                "layer_entity_count": count,
+                "source_handles": handles,
+                "source_sha256": source["sha256"],
                 "file_version_id": file_version_id,
             }
         ],
@@ -642,7 +663,8 @@ def answer_cad_question(
         entity_type = m.group("entity_type")
         layer_name = m.group("layer")
         return _answer_entity_count_on_layer(
-            fact_repo, project_id, file_version_id, source_filename, entity_type, layer_name
+            fact_repo, project_id, file_version_id, source_filename, entity_type, layer_name,
+            source_path=active.get("source_path")
         )
 
     if ANNOTATIONS_PATTERN.search(q):

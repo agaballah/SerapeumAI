@@ -278,6 +278,22 @@ class FactRepository:
         ).fetchone()
         return int(row["cnt"]) if row else 0
 
+    def cad_modelspace_layer_inventory(self, project_id: str, file_version_id: str, layer_name: str):
+        """Exact top-level handles across the existing geometry/text/dimension tables."""
+        if not self._cad_version_in_project(project_id,file_version_id):
+            return []
+        rows=self.db.execute("""
+            SELECT handle,entity_type,layer FROM cad_entities
+            WHERE file_version_id=? AND lower(layout) IN ('model','modelspace')
+            UNION ALL
+            SELECT handle,entity_type,layer FROM cad_text_annotations
+            WHERE file_version_id=? AND lower(json_extract(raw_json,'$.layout')) IN ('model','modelspace')
+            UNION ALL
+            SELECT handle,'DIMENSION' AS entity_type,layer FROM cad_dimensions
+            WHERE file_version_id=? AND lower(json_extract(raw_json,'$.layout')) IN ('model','modelspace')
+        """,(file_version_id,)*3).fetchall()
+        return [dict(row) for row in rows if row["layer"].casefold()==layer_name.casefold()]
+
     def list_cad_inserts_on_layer(
         self, project_id: str, file_version_id: str, layer_name: str
     ) -> List[Dict[str, Any]]:
