@@ -498,8 +498,12 @@ class MainApp(ctk.CTk):
                     filetypes=[("ZIP report","*.zip")])
         if not destination:
             return
+        if self.project_root and Path(destination).resolve().is_relative_to(Path(self.project_root).resolve()):
+            messagebox.showerror("Trial diagnostics","Choose a new filename outside the project folder.",parent=self)
+            return
         try:
-            export_report(self.db,self.active_project_id,self._intake_readiness,destination)
+            export_report(self.db,self.active_project_id,self._intake_readiness,destination,
+                          assistant_status=self._runtime_status_code,initially_ready=self._initial_chat_ready)
         except Exception:
             logger.exception("Trial diagnostics export failed")
             messagebox.showerror("Trial diagnostics","Could not save the report. Choose a new writable filename.",parent=self)

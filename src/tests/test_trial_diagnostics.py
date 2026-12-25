@@ -102,8 +102,45 @@ def test_intake_report_uses_current_extraction_not_raw_source(tmp_path):
         row=report["intake"]["files"][0]
         assert row["format"]==".txt"
         assert row["state"]=="extracted"
-        assert row["record_count"]>0
+        assert row["record_count"]>0 and row["reader"]=="text"
         assert "CONFIDENTIAL_SCOPE" not in json.dumps(report)
         assert "PRIVATE_CLIENT_MARKER" not in json.dumps(report)
+    finally:
+        db.close_all_connections()
+
+
+def test_export_distinguishes_fact_progress_and_document_holds(tmp_path,monkeypatch):
+    from src.tests.test_real_legacy_office import run_ingest
+    from src.application.services.project_readiness import read_intake_readiness
+    from src.infra.persistence.original_archive import sha256_file
+    # These are deliberate hold controls, not a native DOC accuracy benchmark.
+    root=tmp_path/"PRIVATE_PROJECT"
+    root.mkdir()
+    source=root/"SECRET_DOCUMENT.txt";source.write_text("PRIVATE_SCOPE 42 m",encoding="utf-8")
+    legacy=root/"SECRET_BINARY.doc";legacy.write_bytes(b"private legacy document hold control")
+    monkeypatch.setattr("src.engine.extractors.legacy_office.executable",lambda:None)
+    db=run_ingest(root,[source,legacy])
+    try:
+        inventory={str(f):sha256_file(f) for f in (source,legacy)}
+        actual=read_intake_readiness(db,"offline",inventory,enumerated=True)
+        assert actual.chat_ready
+        report=build_report(db,"offline",actual,assistant_status="RUNTIME_UNREACHABLE")
+        assert report["project_chat_mode"]=="READY" and report["local_assistant_status"]=="RUNTIME_UNREACHABLE"
+        rows={r["format"]:r for r in report["intake"]["files"]}
+        assert rows[".doc"]["reader"]=="word" and rows[".doc"]["extraction_status"]=="PARTIAL"
+        assert rows[".doc"]["legacy_status"]=="HOLD_UNAVAILABLE" and "legacy_conversion" in rows[".doc"]["hold_categories"]
+        assert rows[".txt"]["reader"]=="text"
+        assert rows[".txt"]["reader_boundaries"]["document_reader_process_boundary"] in {"DEVELOPMENT_PROCESS_ONLY","WINDOWS_APPCONTAINER"}
+        # Reproduce pending and failed downstream fact-build states without
+        # pretending the already successful extraction was rerun or failed.
+        for state,expected,mode in (("PENDING","building_facts","WAITING"),("FAILED","fact_review_required","REVIEW_ONLY")):
+            db.execute("UPDATE job_queue SET status=? WHERE type_name='BUILD_FACTS'",(state,))
+            db.commit()
+            current=read_intake_readiness(db,"offline",inventory,enumerated=True)
+            out=build_report(db,"offline",current,assistant_status="PRIVATE_STATUS")
+            assert out["local_assistant_status"]=="other" and out["project_chat_mode"]==mode
+            assert out["intake"]["counts"]=={expected:1,"partial":1}
+            text=json.dumps(out)
+            assert all(secret not in text for secret in ("PRIVATE_PROJECT","SECRET_DOCUMENT","SECRET_BINARY","PRIVATE_SCOPE","PRIVATE_STATUS"))
     finally:
         db.close_all_connections()

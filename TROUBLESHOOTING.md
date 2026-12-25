@@ -4,6 +4,10 @@
 
 This guide covers common local runtime and release-candidate observations.
 
+## Cannot find or start the application
+
+Use the candidate shortcut in the desktop/Start menu, or run `SerapeumAI.exe` inside the exact install folder shown by setup (usually below `%LOCALAPPDATA%\SerapeumAI`). Do not run setup again as a launcher. The next selected-model kit must have its exact GGUF companion beside setup; leave the files together. See [Installation](INSTALL.md) for hash and memory checks. If setup failed or files are missing, report that rather than installing dependencies yourself.
+
 ## Runtime is not ready
 
 For the full managed offline test kit, check the **Local assistant** indicator. If it reports unavailable/review mode, the app did not verify or start its supplied local runtime/model. Do not connect a cloud account, start LM Studio/Ollama or download a substitute model. Continue supported document review and report the exact status, candidate receipt, and whether the app-local files were changed. A missing runtime needed for an approved trial is an installer failure. The older explicit-provider diagnostic lane is for developers only; third-party provider setup must not satisfy the full offline kit gate.
@@ -14,9 +18,15 @@ If a result says **Re-review required**, use the exact older source for audit, n
 
 The selected development profile is Qwen3.5-9B Q4_K_M using the app-owned CPU runtime. It needs at least 11 GiB available RAM before startup. The earlier authorized trial's small profile is separate. Check the candidate receipt; the app shows ready or review mode and why. Close unrelated applications and restart to retry if memory is low. Do not connect a provider, switch models, or change hardware settings to force a pass. Whole-machine performance on the intended engineer laptop still requires acceptance.
 
+## Intake does not finish or facts need review
+
+Click **Intake** and inspect the particular file states. **Building facts** is downstream processing, not a new extraction. **Fact review required** means extraction may have succeeded but the facts are not ready. A partial-only project permits **Review a source**, not an ordinary unrestricted answer. If the screen is unresponsive or repeatedly opens a modal, note the last visible action and time; do not repeatedly restart or reinstall to make the symptom disappear. Use the privacy-safe report in [Support](SUPPORT.md) if the project opens.
+
 ## Incomplete readings or unavailable isolation
 
 If a native reader reports archive-only, a hold, or isolated reader startup failure, preserve the original and review the File Inspector receipt. It may still provide read-only native or derived evidence; missing data is not proof of absence. Retry only after addressing the displayed problem with an approved candidate. Do not run untrusted files through a manually configured helper or bypass isolation.
+
+Current frozen legacy DOC/PPT body/slide conversion is deliberately held (native DOC fields/stories and XLS saved cells may still be available). Do not install an external converter to bypass this hold. Where authorized, provide a separately identified modern source/export; retain the original.
 
 ## Missing OCR/PDF tools
 
@@ -27,6 +37,6 @@ The selected offline candidate is intended to contain local OCR and its English/
 The current packaged smoke proof showed clean shutdown with no Tk post-destroy noise in the supplied tail. If you see shutdown noise, record:
 
 - exact steps;
-- terminal/log tail;
+- sanitized visible error or privacy-safe report; no raw terminal/log tail with private data;
 - whether background jobs were running;
 - whether a project was open.
