@@ -1,0 +1,194 @@
+{
+  "checkpoint": "EV339",
+  "reference": "GAO-16-89G December 2015 original physical page 61, explicit fixture-only engineer selection",
+  "sources": [
+    {
+      "source": {
+        "file": "Programme.xml",
+        "url": "https://raw.githubusercontent.com/buildingsmart-community/Community-Sample-Test-Files/main/IFC%202.3.0.1%20%28IFC%202x3%29/Schependomlaan/Planning/XML/Uitvoering%20Schependomlaan%2018-02-2015.xml",
+        "sha256": "8b65b4661b1399e1afa17cea444b51c85d8192c40e9ceb73a862a1bf2b2b5122",
+        "tasks": 157,
+        "links": 48
+      },
+      "oracle_sha256": "3ff20680d25163369711e9d4a124a60dd0e6b679330885cf2c593d923c2ce12b",
+      "score": {
+        "expected": 205,
+        "observed": 205,
+        "correct": 205,
+        "missing": 0,
+        "wrong": 0,
+        "unexpected": 0,
+        "held": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "critical_failures": [],
+        "passed": true,
+        "negative_control": false,
+        "unmatched_expected_ids": [],
+        "unmatched_observed_ids": []
+      },
+      "counts": {
+        "class": {
+          "DETAIL": 157
+        },
+        "predecessor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 112,
+          "RECORDED": 45
+        },
+        "successor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 113,
+          "RECORDED": 44
+        },
+        "start_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 112,
+          "RECORDED": 45
+        },
+        "finish_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 113,
+          "RECORDED": 41,
+          "DANGLING_REVIEW": 3
+        },
+        "link_state": {
+          "RECORDED_DETAIL_LINK": 48
+        },
+        "link_flags": {
+          "LAG_REQUIRES_JUSTIFICATION": 1
+        }
+      },
+      "candidate_facts": 205,
+      "accepted_engineering_facts": 0,
+      "method": {
+        "standard_id": 463028278137170435,
+        "code": "GAO-16-89G",
+        "edition": "December 2015",
+        "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+        "file_version_id": "e1e9ecb156d7d3357fab7ab8a62f9a496ca21cf327adb4d7a5346301fd0a1579",
+        "locator": "PDF page 61, native chars 1-1941",
+        "clause_sha256": "f7d10c0ec90a387340697357dc1aeece3e43935d9f04730e94efb7e0bb3d8b75",
+        "publisher": "U.S. Government Accountability Office"
+      },
+      "method_policy_state": "HOLD",
+      "artifact_hashes": {
+        "dossier.json": "89ad69c13c6de44053a963189207e144eb964cdb5d5d02982375e789fbc7df5b",
+        "dossier.csv": "288d634366b5ec2b8896a91b5d1f8c69c27ebe53b6e8dc82c604800c0496e618",
+        "review.docx": "ce7c470039ffc3b1996762d434ef1bc63e2ab42d157a3d2ec75138820942948d",
+        "review.xlsx": "19bc0ed4056d9a00d22a5f68e3c41c32bd6293b506c54d4b99165be45500bcd7"
+      },
+      "controls": [
+        "live source changed",
+        "candidate tamper",
+        "selected reference text tamper",
+        "no certification",
+        "same-path restore"
+      ],
+      "limits": [
+        "No start/finish milestone or external deliverable exception inferred; engineer must justify.",
+        "Recorded relationship topology only; not calculated driving dates, float or critical path.",
+        "Constraints, path convergence necessity, lag purpose, schedule completeness and whole-guide compliance not assessed.",
+        "Missing active/external/milestone status stays visible; duration or calendar not inferred."
+      ]
+    },
+    {
+      "source": {
+        "file": "Construction.xer",
+        "url": "https://raw.githubusercontent.com/bhatticoder/XER-Parser/c195840ef4dd48e419f2384a2e35abf779f058cc/Files/CONSRTRUCTION.xer",
+        "sha256": "e9a3d45112293bd5378e8168897a5596e932d2b2286c861c6cdf626d909d24b1",
+        "tasks": 51,
+        "links": 59
+      },
+      "oracle_sha256": "3ff20680d25163369711e9d4a124a60dd0e6b679330885cf2c593d923c2ce12b",
+      "score": {
+        "expected": 110,
+        "observed": 110,
+        "correct": 110,
+        "missing": 0,
+        "wrong": 0,
+        "unexpected": 0,
+        "held": 0,
+        "recall_pct": 100.0,
+        "precision_pct": 100.0,
+        "critical_failures": [],
+        "passed": true,
+        "negative_control": false,
+        "unmatched_expected_ids": [],
+        "unmatched_observed_ids": []
+      },
+      "counts": {
+        "class": {
+          "DETAIL": 51
+        },
+        "predecessor": {
+          "MISSING_REQUIRES_JUSTIFICATION": 8,
+          "RECORDED": 43
+        },
+        "successor": {
+          "RECORDED": 39,
+          "MISSING_REQUIRES_JUSTIFICATION": 12
+        },
+        "start_logic": {
+          "NOT_EVALUATED_MISSING_LINK": 8,
+          "RECORDED": 43
+        },
+        "finish_logic": {
+          "RECORDED": 36,
+          "DANGLING_REVIEW": 3,
+          "NOT_EVALUATED_MISSING_LINK": 12
+        },
+        "link_state": {
+          "RECORDED_DETAIL_LINK": 59
+        },
+        "link_flags": {
+          "LAG_REQUIRES_JUSTIFICATION": 21,
+          "LEAD_REQUIRES_JUSTIFICATION": 2,
+          "START_TO_FINISH_REVIEW": 1
+        }
+      },
+      "candidate_facts": 110,
+      "accepted_engineering_facts": 0,
+      "method": {
+        "standard_id": 463028278137170435,
+        "code": "GAO-16-89G",
+        "edition": "December 2015",
+        "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+        "file_version_id": "e1e9ecb156d7d3357fab7ab8a62f9a496ca21cf327adb4d7a5346301fd0a1579",
+        "locator": "PDF page 61, native chars 1-1941",
+        "clause_sha256": "f7d10c0ec90a387340697357dc1aeece3e43935d9f04730e94efb7e0bb3d8b75",
+        "publisher": "U.S. Government Accountability Office"
+      },
+      "method_policy_state": "HOLD",
+      "artifact_hashes": {
+        "dossier.json": "eafb43ffcd9e956456529c366bcb583d709439ac8a8c34aaafa419548d9d48eb",
+        "dossier.csv": "48ea3aeb1af3971d230593855e189608723c480158083b50b2ba42d47c942e78",
+        "review.docx": "80fcc7456c011e12582aa4bf565cfc6f680d983e25d386a4594abeda5d3a598a",
+        "review.xlsx": "4ff28027c9181a64adcea600c155596601170bdb540bcbb3ab150b3168a93614"
+      },
+      "controls": [
+        "live source changed",
+        "candidate tamper",
+        "selected reference text tamper",
+        "no certification",
+        "same-path restore"
+      ],
+      "limits": [
+        "No start/finish milestone or external deliverable exception inferred; engineer must justify.",
+        "Recorded relationship topology only; not calculated driving dates, float or critical path.",
+        "Constraints, path convergence necessity, lag purpose, schedule completeness and whole-guide compliance not assessed.",
+        "Missing active/external/milestone status stays visible; duration or calendar not inferred.",
+        "Exact byte-reversible XER raw rows checked; original codepage and other authored source holds remain."
+      ]
+    }
+  ],
+  "focused_regressions": {
+    "passed": 12,
+    "skipped": 0
+  },
+  "baseline": {
+    "MSPDI": "Actual programme review selected GAO checklist but held because previously only page 48 summary-logic skill existed.",
+    "XER": "Actual partly read Construction.xer was held by mounted source readiness."
+  },
+  "format_mapping_references": [
+    "https://learn.microsoft.com/en-us/office-project/xml-data-interchange/type-element-multiple-parents?view=project-client-2016",
+    "https://docs.oracle.com/cd/E75426_01/English/Mapping_and_Schema/p6_pro_prime_import_export_data_map_prime_sync/p6_pro_prime_import_export_data_map_prime_sync.pdf"
+  ],
+  "no_build": true
+}

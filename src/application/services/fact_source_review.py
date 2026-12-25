@@ -130,6 +130,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"]=="project.observation.schedule_logic_screen":
+        from src.application.services.authoritative_schedule_skill import review_logic_fact
+        return review_logic_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.explicit_revision_difference":
         from src.application.services.engineering_document_workflow import review_revision_fact
         return review_revision_fact(db,fact,result)

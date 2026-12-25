@@ -200,6 +200,8 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1") and k in ("row_register","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated COBie Excel register and exact JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_LOGIC_REVIEW" and k in ("task_register","link_register","issues"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Schedule logic Excel registers and full JSON dossier")
                     else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
                 for i,v in enumerate(value,1):
@@ -314,6 +316,22 @@ class ReviewOfficeArtifacts:
                 ws.row_dimensions[i].height=32 if i==1 else min(180,max(36,16*(max(len(row[4]),len(row[6]))//70+1)))
             for j,width in enumerate((10,15,22,48,85,48,85,24),1):ws.column_dimensions[get_column_letter(j)].width=width
             ws.freeze_panes="D2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+        logic=(packet.get("result") or {}).get("selected_method_screening") or {}
+        if logic.get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            obs=logic["observations"]
+            for heading,records in (("Schedule logic tasks",obs["task_register"]),("Schedule logic links",obs["link_register"]),("Schedule source issues",packet["result"]["issues"])):
+                if not records:continue
+                cols=tuple(records[0]);data=[cols]+[tuple(cls._text(r[k]) for k in cols) for r in records]
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(data,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else 38
+                for j,k in enumerate(cols,1):
+                    ws.column_dimensions[get_column_letter(j)].width=42 if k in ("name","location","source_location","flags") else 29
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
         # Shared selected-workbook skills: one row per checked result and one
         # per exact source cell. All values kept as literal strings, never formulas.
         if packet.get("workbook_evidence"):

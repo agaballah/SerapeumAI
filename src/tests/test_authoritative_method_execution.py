@@ -49,3 +49,27 @@ def test_stage_words_in_source_names_are_not_context_changes():
     assert project_phases('Review current programme "Construction.xml"')==[]
     assert project_phases('Review "Design Report.pdf" at tender stage')==["TENDER"]
     assert project_phases('Review construction schedule "Schedule.xml"')==["CONSTRUCTION"]
+
+
+def test_bp2_native_logic_missing_dangling_and_explicit_holds():
+    from src.application.services.authoritative_schedule_skill import screen_logic
+    def task(summary="0",milestone="0",active=None):
+        return {"summary":summary,"raw_fields":{"Milestone":milestone,"Active":active},"name":"source task","id":"1"}
+    tasks={"a":task(),"b":task(),"c":task(),"m":task(milestone="1"),"s":task(summary="1"),"i":task(active="0")}
+    links=[{"predecessor_uid":"a","successor_uid":"b","type_code":0,"lag_raw":0},
+           {"predecessor_uid":"b","successor_uid":"c","type_code":3,"lag_raw":-1},
+           {"predecessor_uid":"s","successor_uid":"a","type_code":1,"lag_raw":0},
+           {"predecessor_uid":"i","successor_uid":"c","type_code":1,"lag_raw":0},
+           {"predecessor_uid":"outside","successor_uid":"b","type_code":1,"lag_raw":0,"cross_project":"1"}]
+    result=screen_logic(("p",tasks,links,{},"MSPDI_SOURCE"))
+    by={t["uid"]:t for t in result["task_register"]}
+    assert by["a"]["predecessor"]=="HOLD_UNQUALIFIED_LINK"
+    # b has FF predecessor and an unresolved possible incoming FS, so never call dangling start definite.
+    assert by["b"]["start_logic"]=="HOLD_UNQUALIFIED_LINK" and by["b"]["finish_logic"]=="DANGLING_REVIEW"
+    assert by["c"]["successor"]=="MISSING_REQUIRES_JUSTIFICATION"
+    assert by["m"]["predecessor"]=="POTENTIAL_MILESTONE_EXCEPTION_REVIEW"
+    assert by["s"]["class"]=="SUMMARY" and by["i"]["class"]=="INACTIVE_HELD"
+    assert result["counts"]["link_flags"]=={"LEAD_REQUIRES_JUSTIFICATION":1,"SUMMARY_LINK_REVIEW":1}
+    assert not result["can_certify"]
+    assert screen_logic(("p",tasks,links,{},"MPP_DERIVATIVE"))["state"]=="HOLD"
+    assert screen_logic(("p",{},[],{},"XER"))["state"]=="HOLD"

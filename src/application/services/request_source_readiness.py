@@ -54,7 +54,7 @@ def selected_reference_source_paths(db,global_db,project_id):
     return tuple(out)
 
 def explicit_project_source_hold(db, project_id, root, query, observed_paths=(), *, resolved_paths=None,
-                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False,allow_partial_schedule_review=False,allow_partial_workbook_review=False,allow_partial_bid_review=False,allow_partial_positioned_pdf_review=False,allow_partial_ifc_space_review=False,allow_partial_native_revision=False):
+                                 reference_sources=(), resolved_reference_paths=None,allow_partial_pdf_review=False,allow_partial_schedule_review=False,allow_partial_workbook_review=False,allow_partial_bid_review=False,allow_partial_positioned_pdf_review=False,allow_partial_ifc_space_review=False,allow_partial_native_revision=False,allow_partial_xer_logic=False):
     """Check exact current bytes in the background request thread.
 
     General references are not looked up here. The only candidates are paths
@@ -167,6 +167,12 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
             if native:continue # only exact source-bound space handover review
         if allow_partial_workbook_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".xlsx":
             continue # exact selected cells revalidated against the original by the review skill
+        if allow_partial_xer_logic and source.state=="partial" and chosen[source.path].suffix.casefold()==".xer":
+            # Exact source-specific checklist only; its workflow revalidates all native XER rows.
+            native=db.execute("""SELECT 1 FROM p6_raw_rows p JOIN file_versions fv ON p.file_version_id=fv.file_version_id
+                JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fr.project_id=? AND fv.source_path=? AND fv.sha256=? LIMIT 1""",
+                (project_id,source.path,exact[source.path])).fetchone()
+            if native:continue
         if allow_partial_schedule_review and source.state=="partial" and chosen[source.path].suffix.casefold() in (".mpp",".xml"):
             # U05 is expressly review-only for saved schedule records. The
             # workflow independently checks the exact version, source and

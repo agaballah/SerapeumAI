@@ -116,7 +116,9 @@ def validate_current_work(db,global_db,project_id,query,work):
         _verify(db,project_id,query,ctx,inputs)
         if current_only:
             row=_current_schedule(db,project_id,query)
-            source=_read(db,row)
+            from src.application.services.authoritative_schedule_skill import selected_logic_method
+            logic_selected=selected_logic_method(db,global_db,project_id)
+            source=_read(db,row,exact_xer_logic=logic_selected)
             if work["result"].get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
                 from src.application.services.mpp_programme_review import snapshot,verify_facts
                 result=snapshot(db,row,source)
@@ -127,8 +129,16 @@ def validate_current_work(db,global_db,project_id,query,work):
                 raise ValueError("Programme native record counts changed.")
             issues=_current_issues(source)
             from src.application.services.authoritative_schedule_skill import execute_selected_skill
-            if execute_selected_skill(db,global_db,project_id,source)!=work["result"].get("selected_method_screening"):
+            screening=execute_selected_skill(db,global_db,project_id,source)
+            if screening!=work["result"].get("selected_method_screening"):
                 raise ValueError("Selected schedule method screening changed.")
+            if (screening or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
+                from src.application.services.authoritative_schedule_skill import verify_logic_facts,logic_summary,logic_limits
+                if (work["result"].get("comparison_scope")!="CURRENT_NATIVE_LOGIC_REVIEW"
+                    or work["result"].get("summary")!=logic_summary(screening["observations"],len(issues),len(source[3]))
+                    or work["result"].get("scope_limits")!=logic_limits(source,screening["observations"])):
+                    raise ValueError("Saved logic review scope or summary changed.")
+                verify_logic_facts(db,project_id,query,inputs[0],screening["observations"])
         else:
             prior,current=_versions(db,project_id,query)
             issues=_compare(_read(db,prior),_read(db,current))
@@ -181,6 +191,8 @@ def explicit_draft_approval_hold(work):
     if result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
         return "Native programme record review does not establish scheduling calculations or approved baseline; approval held."
     screening=result.get("selected_method_screening")
+    if (screening or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
+        return "Native dependency screening does not establish justified exceptions, schedule dates or approved programme; approval held."
     if screening and screening.get("method_policy_state")!="BOUND_REVIEW_ONLY":
         return "Selected method screening is draft only while professional policy sources remain unbound; approval held."
     return None

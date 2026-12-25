@@ -68,16 +68,21 @@ def _current_issues(source):
                 add("NEGATIVE_RECORDED_FLOAT","Task UID "+uid,{"total_slack_tenths_minute":value,"source_status":t["float_status"]})
     return issues
 
-def _read(db,row):
+def _read(db,row,*,exact_xer_logic=False):
     status=db.execute("SELECT status,run_id,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",
                       (row["file_version_id"],)).fetchone()
     ext=Path(row["source_path"]).suffix.lower()
     if not status:raise ValueError("Exact programme extraction incomplete.")
     if ext in (".mpp",".xml"):return _read_project(db,row,status,ext)
-    if status[0]!="SUCCESS" or ext!=".xer":raise ValueError("Exact native programme extraction incomplete or unsupported.")
+    if (status[0]!="SUCCESS" and not (exact_xer_logic and status[0]=="PARTIAL")) or ext!=".xer":raise ValueError("Exact native programme extraction incomplete or unsupported.")
     archive=verified_inspector_archive(db,row)
     if archive.stat().st_size>25*1024*1024:raise ValueError("Programme exceeds bounded comparison size.")
-    tables=P6Extractor()._parse_xer(archive.read_text(encoding="latin-1"))
+    raw=[]
+    tables=P6Extractor()._parse_xer(archive.read_text(encoding="latin-1"),raw_rows=raw if exact_xer_logic else None)
+    if exact_xer_logic:
+        persisted_raw=[{"source_line":r[0],"source_table":r[1],"field_names":json.loads(r[2]),"field_values":json.loads(r[3])}
+            for r in db.execute("SELECT source_line,source_table,field_names_json,field_values_json FROM p6_raw_rows WHERE file_version_id=? ORDER BY source_line",(row["file_version_id"],))]
+        if not raw or raw!=persisted_raw:raise ValueError("Exact XER raw source row inventory differs from persisted evidence; refresh extraction.")
     projects=tables.get("PROJECT",[])
     tasks=tables.get("TASK",[])
     rels=tables.get("TASKPRED",[])
@@ -102,7 +107,18 @@ def _read(db,row):
     if len(options)>1:raise ValueError("Native programme scheduling options are ambiguous.")
     lag_calendar=(options[0].get("sched_calendar_on_relationship_lag") or None) if options else None
     project_guid=(projects[0].get("guid") or "").strip() or None
-    return pid,a,rels,c,"XER",lag_calendar,project_guid
+    result=(pid,a,rels,c,"XER",lag_calendar,project_guid)
+    if exact_xer_logic:
+        task_lines={};relation_lines=[]
+        for r in raw:
+            if r["source_table"]=="TASK":
+                v=dict(zip(r["field_names"],r["field_values"]));key=v.get("task_id")
+                if not key or key in task_lines:raise ValueError("Ambiguous XER activity source line.")
+                task_lines[key]=r["source_line"]
+            elif r["source_table"]=="TASKPRED":relation_lines.append(r["source_line"])
+        if task_lines.keys()!=a.keys() or len(relation_lines)!=len(rels):raise ValueError("Exact XER logic source scope mismatch.")
+        result+=({"raw_rows_verified":len(raw),"task_lines":task_lines,"relation_lines":relation_lines},)
+    return result
 
 def _read_project(db,row,status,ext):
     from src.engine.extractors.mpxj_wrapper import decode_schedule
@@ -251,23 +267,29 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 check=screen.get("observations") or {}
                 if "summary_link_count" in check:
                     answer+=f"\nSelected GAO summary-logic screening: {check['summary_link_count']} summary-linked relationships among {check['relationship_count']} recorded links; {len(check['held_relationships'])} held. Not full schedule compliance."
+                elif "task_register" in check:
+                    c=check["counts"];missing=lambda k:c[k].get("MISSING_REQUIRES_JUSTIFICATION",0)
+                    dangling=lambda k:c[k].get("DANGLING_REVIEW",0)
+                    answer+=f"\nSelected GAO logic screen: {check['task_count']} tasks, {check['relationship_count']} links. {missing('predecessor')} missing predecessor, {missing('successor')} missing successor; {dangling('start_logic')} dangling start, {dangling('finish_logic')} dangling finish. {c['link_flags'].get('START_TO_FINISH_REVIEW',0)} start-to-finish and {c['link_flags'].get('LAG_REQUIRES_JUSTIFICATION',0)+c['link_flags'].get('LEAD_REQUIRES_JUSTIFICATION',0)} nonzero lag/lead links for review. Exceptions and dates are not inferred."
                 else:answer+="\nSelected method screening held: "+str(check.get("reason",screen.get("reason","source not qualified")))
         response={"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
-        if state=="PROPOSED" and result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+        if state=="PROPOSED" and (result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" or (result.get("selected_method_screening") or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1"):
             from src.application.services.engineering_dossier import export_engineering_dossier
             try:response["artifact_receipt"]=export_engineering_dossier(db,global_db,project_id,task.run_id,project_output="Working")
             except (ValueError,TypeError,OSError,KeyError,ImportError) as exc:response["answer"]+="\nDraft export held: "+str(exc)
         return response
     if not validate_current_context(ctx):return finish("HOLD","Configure Engineering context before reviewing programmes.")
     task.advance("CONTEXT_RESOLVED",context=ctx)
-    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":"Exact native schedule issue review" if current_only else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
+    from src.application.services.authoritative_schedule_skill import selected_logic_method,LOGIC_RULE
+    logic_selected=current_only and selected_logic_method(db,global_db,project_id)
+    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":LOGIC_RULE if logic_selected else "Exact native schedule issue review" if current_only else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
     try:
         if current_only:
             c=_current_schedule(db,project_id,query)
             items.append(_identity(c,"current programme"))
             items[-1]["quote"]="Exact native programme source, see issue register"
-            after=_read(db,c);before=None
+            after=_read(db,c,exact_xer_logic=logic_selected);before=None
         else:
             p,c=_versions(db,project_id,query)
             items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
@@ -276,6 +298,7 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
         task.advance("EVIDENCE_BOUND",evidence_plan=items,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
         if current_only and after[4]=="MPP_DERIVATIVE":
+            if logic_selected:raise ValueError("Selected native logic method requires original XML or exact XER; MPP conversion is not native proof.")
             from src.application.services.mpp_programme_review import snapshot,save_facts
             native=snapshot(db,c,after)
             _verify(db,project_id,query,ctx,items)
@@ -287,20 +310,35 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
             return finish("PROPOSED","Current native MPP source review; converted values are separate observations, not native or calculated truth.")
         issues=_current_issues(after) if current_only else _compare(before,after)
         _verify(db,project_id,query,ctx,items)
-        task.advance("CHECKED",checks=[{"check":"exact source and activity identity","status":"PASS"},
-          {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}])
         result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
                 "issues":issues,"comparison_scope":"CURRENT_"+after[4] if current_only else "SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
         if current_only:
             from src.application.services.authoritative_schedule_skill import execute_selected_skill
             skill=execute_selected_skill(db,global_db,project_id,after)
             if skill is not None:result["selected_method_screening"]=skill
+            if (skill or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
+                if (skill.get("observations") or {}).get("state")!="SCREENED_REVIEW_ONLY":raise ValueError((skill.get("observations") or {}).get("reason","Selected logic screen held."))
+                result["comparison_scope"]="CURRENT_NATIVE_LOGIC_REVIEW"
+                from src.application.services.authoritative_schedule_skill import logic_summary,logic_limits
+                obs=skill["observations"]
+                result["summary"]=logic_summary(obs,len(issues),len(after[3]))
+                result["scope_limits"]=logic_limits(after,obs)
+                fresh=execute_selected_skill(db,global_db,project_id,_read(db,c,exact_xer_logic=True))
+                if fresh!=skill:raise ValueError("Selected method or native dependency source changed during review.")
+                from src.application.services.authoritative_schedule_skill import logic_facts
+                from src.domain.facts.repository import FactRepository
+                FactRepository(db).save_facts(list(logic_facts(db,project_id,query,items[0],skill["observations"])))
             result["native_record_counts"]={"activities":len(after[1]),"relationships":len(after[2]),"calendars":len(after[3])}
-            result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
+            if not logic_selected:result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
         elif after[4]=="XER":
             result["programme_identity_basis"]="MATCHING_NATIVE_GUID" if after[6] else "LOCAL_ID_AND_PATH_ONLY"
             if not after[6]:
                 result["summary"]+=" Native project GUID absent from both files; same project not independently verified."
+        checks=[{"check":"exact source and activity identity","status":"PASS"},
+          {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}]
+        if logic_selected:
+            checks.append({"check":"exact native dependency source and selected GAO checklist re-executed","status":"PASS"})
+        task.advance("CHECKED",checks=checks)
     except (ValueError,OSError,KeyError,IndexError) as exc:return finish("HOLD",str(exc))
     return finish("PROPOSED","Current recorded programme evidence only; recorded float is not independently computed." if current_only else "Recorded activity and dependency evidence only. Prior version is not an approved baseline unless confirmed by the engineer.")
 

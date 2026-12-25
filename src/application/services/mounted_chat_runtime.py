@@ -68,6 +68,8 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.cobie_space_review import intent as cobie_space_intent
         from src.application.services.engineering_document_workflow import explicit_revision_pair
         paired_revision=drawing_inputs is None and bool(explicit_revision_pair(query))
+        from src.application.services.authoritative_schedule_skill import selected_logic_method
+        selected_xer_logic=drawing_inputs is None and schedule_current_intent(query) and selected_logic_method(db,scope_global,project_id)
         reason = explicit_project_source_hold(
             db, project_id, project_root, query, getattr(controller, "intake_observed_paths", ()), resolved_paths=scoped_paths,
             reference_sources=reference_sources,resolved_reference_paths=scoped_references,
@@ -77,7 +79,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             allow_partial_ifc_space_review=drawing_inputs is None and cobie_space_intent(query),
             allow_partial_bid_review=drawing_inputs is None and addendum_intent(query),
             allow_partial_positioned_pdf_review=drawing_inputs is None and printed_programme_intent(query),
-            allow_partial_native_revision=paired_revision
+            allow_partial_native_revision=paired_revision,allow_partial_xer_logic=selected_xer_logic
         )
         if reason:
             return {"answer": reason, "citations": [], "support_facts": [],
