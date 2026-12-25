@@ -8303,6 +8303,50 @@
             "publisher": "Tika DGN detector public source test file; author/project provenance unverified",
             "source_url": "https://raw.githubusercontent.com/peeveen/tika-dgn-detector/master/src/test/resources/dgn/dgn7/gpsoverlay.dgn"
           }
+        ],
+        "consumed_independent_holdout_ev306": [
+          {
+            "file": "2015-rst.rvt",
+            "sha256": "e7063b58d5a4cc9c07ae0617f07e8e8043d7f77a3ee4fc11f7edd35dabe8cc30",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2015RVT_RTM/Docs/rst_basic_sample_project.rvt"
+          },
+          {
+            "file": "2020-rst.rvt",
+            "sha256": "64ed91306a7ffbe2bf66fa0700d6109a7b199c56034361cb6b951d98c5c136c5",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2020RVT_RTM/Docs/InProd/rstbasicsampleproject.rvt"
+          },
+          {
+            "file": "2024-rst.rvt",
+            "sha256": "aab838f861e0473be1cbb00e3ec57a20bc53fc16e1cec4c5d049bb401fcc616e",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2024RVT_RTM/Docs/InProd/rstbasicsampleproject.rvt"
+          },
+          {
+            "file": "Seelos.rvt",
+            "sha256": "a1220badc857a46371855e632960505cb0a224fc91ef29feb2080bc65b4c6bb6",
+            "publisher": "SSeelos original public project example; actual project provenance/license unverified, test only",
+            "source_url": "https://raw.githubusercontent.com/SSeelos/MyRevitProject/refs/heads/main/MyRevitProject.rvt"
+          },
+          {
+            "file": "racadvancedsamplefamily.rfa",
+            "sha256": "be81b5aab9946bf503ac22c43ffda1f45237625527a55625acc43687c1ccd546",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/racadvancedsamplefamily.rfa"
+          },
+          {
+            "file": "rmebasicsamplefamily.rfa",
+            "sha256": "c5f3f834a8a4379e2b839df4b1bfc74794e23cbf064dc10d987cd1a883b1d504",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/rmebasicsamplefamily.rfa"
+          },
+          {
+            "file": "rstbasicsamplefamily.rfa",
+            "sha256": "367c0096e54d1a76c9aee906f79429a76c3b88bf1274175279c4f1089cdb2971",
+            "publisher": "Autodesk official original training file; test only, no redistribution",
+            "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/rstbasicsamplefamily.rfa"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8799,7 +8843,9 @@
             "stage2_to_4_not_extractor": "Derived joined-body geometry/volume and interpretation separately; native source field omissions still Stage 1",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "MATERIAL_NATIVE_GAP",
-            "stage1_next_acceptance_ev296": "Native Revit/RFA identities/materials and project metadata bounded; author geometry/relationship/property coverage."
+            "stage1_next_acceptance_ev296": "Native Revit/RFA identities/materials and project metadata bounded; author geometry/relationship/property coverage.",
+            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table.",
+            "stage1_remaining_ev306": "Native material/relationship/source geometry/coordinates and 2026 RFA table variants, second family publisher and same-version author companion. No repeat accepted source metadata checks; bounded hold."
           }
         },
         {
@@ -9809,7 +9855,8 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A14": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table."
           }
         },
         {
@@ -10497,7 +10544,8 @@
             "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
             "stage1_operational_readiness_ev296": {
               "A14": "MATERIAL_NATIVE_GAP"
-            }
+            },
+            "stage1_evidence_ev306": "Seven new originals, all exact restore; 127/127 saved file properties, 126/126 embedded project XML nodes, 3/3 RFA variants, 13/13 groups and 62/62 parameters; 44,338/44,338 supplemental native source table slots across 2015/2020/2024/2025. Not physical count, native author material/geometry/relationship coverage or full 2026 RFA table."
           }
         }
       ],
@@ -10909,9 +10957,9 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A14",
           "A16",
           "A08",
+          "A14",
           "A12",
           "A11",
           "A05",
@@ -10920,7 +10968,7 @@
           "A10",
           "A09"
         ],
-        "action": "EV305 V7 post-fix scoped source positive, first failures retained; no more general DGN loops. Next RVT/RFA native original source literal qualification: fresh independent genuine author models/companions, frozen native stream/property/element/parameter/material/source identities and exact stored records; do not equate author IFC or converted geometry with native source unless actually evidenced. Then MPP and PDF remaining source categories. Residual holds not waived; no EXE."
+        "action": "EV306 scoped native Revit/RFA source metadata/slot evidence added; native material/geometry/relationship, 2026 RFA variants held. Next A16 MPP original independent native saved field qualification; then A08 PDF remaining literal native variant source categories. No further repeat of verified source categories. Residual holds not waived. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72719,7 +72767,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV305 four new original V7 holdouts confirmed full scoped raw and literal vertex source inventory after EV304 correction. First GDAL integer-only mismatch resolved by independent source high precision linkage replay without app editing. A12 residual glyph/display/rare subtype holds remain. Next fresh A14 RVT/RFA native source qualification.",
+        "current_focus": "EV306 seven fresh RVT/RFA original sources all restored; scoped saved metadata/catalogues and 44,338 independent native internal table slots matched. Native material/geometry/relationships and RFA slot variants explicitly held. Next A16 MPP native literal source qualification, then A08 PDF.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -124375,6 +124423,714 @@
           "precision_review_script": "\"\"\"Supplemental source-linkage comparison on existing restored DB, not new holdout.\"\"\"\nimport pathlib,json,sqlite3,struct,hashlib,collections\nroot=pathlib.Path('/tmp/ev305');r=json.load(open(root/'result.json'));out=[]\nfor row in r['results']:\n x=row['source'];raw=(root/'corpus'/x['file']).read_bytes();p=next(q for q in (root/'work').glob('project_'+x['sha256'][:12]+'_*') if not q.name.endswith('__original'))\n fr=json.loads((root/'gdal'/(x['file']+'.json')).read_text(encoding='utf-8',errors='replace'))\n e={int(f['id']):[[round(q,8) for q in pt] for pt in f['geometry']['coordinates']] for f in fr['features'] if f['properties']['Type']==3 and f['geometry']['type']=='LineString'}\n actual={};links=[];holds=[];byid={}\n with sqlite3.connect(next(p.rglob('*.sqlite3')).resolve().as_uri()+'?mode=ro',uri=True) as c:\n  settings=json.loads(c.execute(\"select raw_json from native_reader_records where record_type='dgn_native_design_settings'\").fetchone()[0])\n  for j, in c.execute('select raw_json from native_reader_records'):\n   v=json.loads(j);t=v.get('record')\n   if not t:continue\n   i=t['index'];b=raw[t['offset']:t['offset']+len(bytes.fromhex(t['_raw_view']['data']))];assert bytes.fromhex(t['_raw_view']['data'])==b\n   hp=[]\n   for l in v.get('linkages',[]):\n    if l.get('kind')!='HIGH_PRECISION':continue\n    q=bytes.fromhex(l['_raw_view']['data'])\n    # Source linkage offset is within original V7 record. Validate full bytes,\n    # identifier and signed words; no Z convention asserted.\n    off=l['offset'];assert b[off:off+len(q)]==q\n    if not l['is_complete'] or len(q)<8 or q[2:4]!=b'\\xa9\\x51':holds.append([i,'source_frame']);continue\n    count=int.from_bytes(q[4:6],'little')\n    if count%2 or 8+count*2>len(q):holds.append([i,'declared_delta_words']);continue\n    words=list(struct.unpack_from('<'+'h'*count,q,8));obs=[v for pair in l['deltas'] for v in pair]\n    assert l['delta_words']==count and words==obs\n    links.append({'source_index':i,'source_byte_span':[off,off+len(q)],'delta_word_count':count,'literal_words_sha256':hashlib.sha256(q[8:8+count*2]).hexdigest()})\n    hp.append(words)\n   if i not in e:continue\n   ob=v.get('v7_source_vertex_observation',{})\n   if ob.get('status')!='SOURCE_V7_VERTICES_REVIEW_ONLY':continue\n   coords=[list(pt) for pt in ob['vertices_uor']]\n   if hp:\n    if len(hp)!=1 or len(hp[0])<4:holds.append([i,'ambiguous_or_short_xy_delta']);continue\n    # Per GDAL v3.10.3 dgnread.cpp, apply four signed delta words to\n    # XY of two endpoints, divisor 32767. No Z delta inferred.\n    for n in range(2):\n     for axis in range(2):coords[n][axis]+=hp[0][2*n+axis]/32767.0\n   d=len(e[i][0]);actual[i]=[[round((v-settings['global_origin_uor'][axis])*settings['scale'],8) for axis,v in enumerate(pt[:d])] for pt in coords]\n   byid[i]=bool(hp)\n matches=sum(actual.get(i)==v for i,v in e.items())\n out.append({'file':x['file'],'literal_linkages_verified':len(links),'literal_delta_words_verified':sum(z['delta_word_count'] for z in links),'lines_corrected_convention':{'expected':len(e),'observed':len(actual),'correct':matches,'precision_pct':100*matches/len(actual) if actual else None,'recall_pct':100*matches/len(e) if e else None},'line_ids_with_high_precision_linkage':sum(byid.values()),'holds':holds,'mismatch_sample':[{'id':i,'expected':v,'actual':actual.get(i)} for i,v in e.items() if actual.get(i)!=v][:5],'linkage_observation_digest':hashlib.sha256(json.dumps(links,sort_keys=True).encode()).hexdigest()})\n print(x['file'],len(links),sum(z['delta_word_count'] for z in links),matches,len(e),holds,flush=True)\n(root/'precision_review.json').write_text(json.dumps({'scope':'Supplemental source-byte review of existing restored DB after initial frozen integer-only projection mismatch; no data edits or intake rerun. GDAL XY fractional convention checked; Z delta semantics NOT inferred. Preserve first scores.','reference':'https://github.com/OSGeo/gdal/blob/v3.10.3/ogr/ogrsf_frmts/dgn/dgnread.cpp','reference_sha256':hashlib.sha256((root/'gdal_dgnread.cpp').read_bytes()).hexdigest(),'results':out},indent=2)+'\\n')\n",
           "precision_review_sha256": "2b45cce6bb044ca5aa8aa544501d21a735ac9ee35ae3ba7b59c13bf5832afffa",
           "result_sha256": "7fd8bf7527bb9a05061f1f2c884172f48dee6245909831a9df97aa8efea407ad"
+        },
+        "rvt_rfa_literal_holdout_ev306": {
+          "status": "SCOPED_NATIVE_METADATA_AND_INTERNAL_SLOT_POSITIVE; native material/geometry/relationships and RFA variants held",
+          "scope": "Seven previously unconsumed original source files: three same structural training model release variants (2015, 2020, 2024), one distinct small public 2025 model example, three independent discipline families from one Autodesk publisher (2026 architecture, MEP and structural). Not seven independent authors. Official training examples and public repo local testing only; no source redistribution or product dependency change.",
+          "method": "Frozen independent CFB olefile stream digests, literal BasicFileInfo UTF16/ASCII property records and minidom source ProjectInformation ZIP/XML tree and PartAtom catalogue. App scanner/queue, source-only local pinned rvt 0.31.0 helper via actual native extractor, exact archive/backup restore, all 7. Local Linux source test with disposable input and minimized environment, not Windows isolation qualification. Supplemental after intake original Global/ElemTable source-framed gzip/CRC, 28-byte 2015/2020 and 40-byte 2024/2025 internal slots using original count and exact offset/primary/secondary/owner; no source/application change or reintake. Internal IDs not physical schedule counts. 2026 RFA slot layouts vary and are held. No IFC geometry authority; optional ifcopenshell not present in this scoped local test.",
+          "manifest": {
+            "frozen_sha256": "9d55e06a06d54213c91e45043dd960e761a321d671db320e947e58e7f551f81e",
+            "freeze_script_sha256": "f26b75a714200e0610bef071cba489a4fae3878189205dcc29cddcdd5dc38596",
+            "scorer_sha256": "bb3e7754d22abf60af190d4424c77c94d82423c7b54baf345f96c12949bd775f",
+            "sources": [
+              {
+                "file": "2015-rst.rvt",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2015RVT_RTM/Docs/rst_basic_sample_project.rvt",
+                "sha256": "e7063b58d5a4cc9c07ae0617f07e8e8043d7f77a3ee4fc11f7edd35dabe8cc30",
+                "bytes": 6758400,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "ea9957977c334cab32e5a4a5520e20a201047de5c0ed1a42b378888b425cc504",
+                    "stream_bytes": 1926,
+                    "oracle_sha256": "69bb7bf8045d4b5095860c28d5a502d5b385f3b568bad89308d5ada4b406ace8"
+                  },
+                  "ProjectInformation": {
+                    "stream_sha256": "245bff544eeaad51f08db99f77a99460fff78c5a75898646705e2c5da607abae",
+                    "stream_bytes": 844,
+                    "oracle_sha256": "7ed8134aab75c74e82fb05a30157276b3ec9652681ac4f0b8d16985cb4521f7e"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "29e7c8e524c032017184a2d23cc34154fa27b8b058cbc4cb559a12e1b39f78e2",
+                    "stream_bytes": 67435,
+                    "oracle_sha256": "5c99074049fcf29076604ae0d8f4b4fb6ce91054e4ae159eb98fe69649d9ac5d"
+                  }
+                }
+              },
+              {
+                "file": "2020-rst.rvt",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2020RVT_RTM/Docs/InProd/rstbasicsampleproject.rvt",
+                "sha256": "64ed91306a7ffbe2bf66fa0700d6109a7b199c56034361cb6b951d98c5c136c5",
+                "bytes": 5881856,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "f3cdea420c7c4db16f78eed4d693dcf993803b7d5b2cbf7fe81f974230fc36dc",
+                    "stream_bytes": 2309,
+                    "oracle_sha256": "1be1c1294581521d4cb612f18619081ea0d1f8379383f9b4093726459e01c8e3"
+                  },
+                  "ProjectInformation": {
+                    "stream_sha256": "bc5fb7ba10e3d7608a0b6449a0444528db8cd76247ddf941ea482fc89cf4dfec",
+                    "stream_bytes": 972,
+                    "oracle_sha256": "b6f06276444bd73d4de2d5ca5761bb772a42abbb97d5cbc9bb7968cd0f1cbf31"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "4e34ddb5482083d4f106a3f13716ff5da083271c2a55b428e3a12a652b91fd7b",
+                    "stream_bytes": 62690,
+                    "oracle_sha256": "02f60a09975826349c3e165b669e297f146ab088e1559c167a18dfef51fdbbdf"
+                  }
+                }
+              },
+              {
+                "file": "2024-rst.rvt",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2024RVT_RTM/Docs/InProd/rstbasicsampleproject.rvt",
+                "sha256": "aab838f861e0473be1cbb00e3ec57a20bc53fc16e1cec4c5d049bb401fcc616e",
+                "bytes": 6602752,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "16f3aca0a49931920033804363075a0909a1aaf78aaadfc0a16a0c43550ba771",
+                    "stream_bytes": 2251,
+                    "oracle_sha256": "4c4195f2494f21bf1e1bcfb593a2e4f5cc7324c2b6bc5198510092909da7f966"
+                  },
+                  "ProjectInformation": {
+                    "stream_sha256": "5240c0568150a8866846dac4ec39b7e37b4dba85c35002664c3d69abae7fba43",
+                    "stream_bytes": 968,
+                    "oracle_sha256": "2b436e233428f5f11eec94a7274a78419dbb53021440291b7357607fc8ca441c"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "0ddeb7d4507c715c093a4793e3dca576fd385d3b762aaf011526423edb69a511",
+                    "stream_bytes": 71985,
+                    "oracle_sha256": "a5189ec108268c2087aae8c66f64838d6d512edfb9cbbab466f82f77c8a30b57"
+                  }
+                }
+              },
+              {
+                "file": "Seelos.rvt",
+                "publisher": "SSeelos original public project example; actual project provenance/license unverified, test only",
+                "source_url": "https://raw.githubusercontent.com/SSeelos/MyRevitProject/refs/heads/main/MyRevitProject.rvt",
+                "sha256": "a1220badc857a46371855e632960505cb0a224fc91ef29feb2080bc65b4c6bb6",
+                "bytes": 458752,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "8c0bf97d6166d27963e266d75ce15af6c3c9339ebdb067114b2db39dce3bad20",
+                    "stream_bytes": 2133,
+                    "oracle_sha256": "95bd50c108d7f665995aac8462ebe697acecc04641957dbefe3a1a7d708b64ab"
+                  },
+                  "ProjectInformation": {
+                    "stream_sha256": "489d4ade5c1f51257bde3d4be573dc32c08e57b187c16785ecb500f4cde43063",
+                    "stream_bytes": 692,
+                    "oracle_sha256": "429c64ccea35e37827e5116ea77835be1c66f32e4dadd0801175d3ff4610e1d4"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "7f933cd5ef5508e7ee95bc5e24070fbdd502358523b77f7bfa8373269837adc1",
+                    "stream_bytes": 10652,
+                    "oracle_sha256": "8b233821a0ecf311c63fbb9da1eef4065dfd8239d1848a1b3681c5279ab7f7ec"
+                  }
+                }
+              },
+              {
+                "file": "racadvancedsamplefamily.rfa",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/racadvancedsamplefamily.rfa",
+                "sha256": "be81b5aab9946bf503ac22c43ffda1f45237625527a55625acc43687c1ccd546",
+                "bytes": 651264,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "bcb412c6ae73268233ca921a378e763a3a08430a73a18755e1832bd3136d2d48",
+                    "stream_bytes": 2179,
+                    "oracle_sha256": "73c8ca6a7ee1312fbf078c962b9d03f4daca2ba86e562e99c8ba61b8eabb9495"
+                  },
+                  "PartAtom": {
+                    "stream_sha256": "e9355de9ce8d2c6cc6204d89f7170fbcb2c29a721818b20222c7038d34fe82fa",
+                    "stream_bytes": 2130,
+                    "oracle_sha256": "a4b5e9d2a5bbd478486553ab1ac8dfa7b31418118449688b2f5d3d3163ce1a87"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "a1bf7aefa7a7a9171413b8e81a0f494becfcfb37f19498f5756d61325142a8d8",
+                    "stream_bytes": 10774,
+                    "oracle_sha256": "e5246c0248f6b0254eeaedb3ae6b46c3161d82e56f3712ea594febbfdc528a8f"
+                  }
+                }
+              },
+              {
+                "file": "rmebasicsamplefamily.rfa",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/rmebasicsamplefamily.rfa",
+                "sha256": "c5f3f834a8a4379e2b839df4b1bfc74794e23cbf064dc10d987cd1a883b1d504",
+                "bytes": 479232,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "a99f95f1ede1f3ceb5c92c3df80b35a0dd6be7eea431221b83243874ffe28279",
+                    "stream_bytes": 2167,
+                    "oracle_sha256": "8ca538963b9ea136fd210cb3d44b67875d6ab851cdeee78f0a95fe45002f0afd"
+                  },
+                  "PartAtom": {
+                    "stream_sha256": "51bcf77cab4e72c45fdc281c6b4f9de0003ad3ce79e5facfb79dc0083d7e86df",
+                    "stream_bytes": 4562,
+                    "oracle_sha256": "d9b5c81020464f3477fc3e192998eee511fdd48982176efdb2b42d42312a6052"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "ae740d9454ff4b52a3b0629a05bd11fa427030d52cb101a99ad4a1201c8ebb36",
+                    "stream_bytes": 11741,
+                    "oracle_sha256": "402172dd5932c5bcc933087ff9417e976dec72a627730aa0aef781d65ab1a8e3"
+                  }
+                }
+              },
+              {
+                "file": "rstbasicsamplefamily.rfa",
+                "publisher": "Autodesk official original training file; test only, no redistribution",
+                "source_url": "https://revit.downloads.autodesk.com/download/2026RVT_RTM/Docs/InProd/rstbasicsamplefamily.rfa",
+                "sha256": "367c0096e54d1a76c9aee906f79429a76c3b88bf1274175279c4f1089cdb2971",
+                "bytes": 397312,
+                "source_oracles": {
+                  "BasicFileInfo": {
+                    "stream_sha256": "b1210484f82c493e38187b7c746b93307dadbe9c77dc9aaade74ce2faf74a893",
+                    "stream_bytes": 2167,
+                    "oracle_sha256": "f6f544a3c2cac29a3394d568e7ef7be60456559d579c16f77382de1f0fe76342"
+                  },
+                  "PartAtom": {
+                    "stream_sha256": "a3a082a10287e7a4cbb203a4b3ef53ef3412731fd5b7e59764b2712b15a8b254",
+                    "stream_bytes": 3456,
+                    "oracle_sha256": "e0d488d93cee02f71661f55dcb0de7cec2efb082811c00752cf36e48ee7a026c"
+                  },
+                  "Global/ElemTable": {
+                    "stream_sha256": "290ef23bca6c23d5906950e9dfc6ece5274ed001ac360c746fff174419ef4103",
+                    "stream_bytes": 18168,
+                    "oracle_sha256": "39b73a77e057d7f00bdaa45988231f8783dc2dd33a0fcd977368c8ae573d8592"
+                  }
+                }
+              }
+            ]
+          },
+          "results": [
+            {
+              "file": "2015-rst.rvt",
+              "sha256": "e7063b58d5a4cc9c07ae0617f07e8e8043d7f77a3ee4fc11f7edd35dabe8cc30",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 14,
+                  "observed": 14,
+                  "matched": 14,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlhash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlnodes": {
+                  "expected": 30,
+                  "observed": 30,
+                  "matched": 30,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "supplemental_internal_table_source_slots": {
+                  "expected": 14251,
+                  "observed": 14251,
+                  "matched": 14251,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 14251,
+              "internal_table_app_status": "DECODER_TABLE_REVIEW_ONLY"
+            },
+            {
+              "file": "2020-rst.rvt",
+              "sha256": "64ed91306a7ffbe2bf66fa0700d6109a7b199c56034361cb6b951d98c5c136c5",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 18,
+                  "observed": 18,
+                  "matched": 18,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlhash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlnodes": {
+                  "expected": 35,
+                  "observed": 35,
+                  "matched": 35,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "supplemental_internal_table_source_slots": {
+                  "expected": 13853,
+                  "observed": 13853,
+                  "matched": 13853,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 13853,
+              "internal_table_app_status": "SOURCE_2020_FIELDS_MATCH"
+            },
+            {
+              "file": "2024-rst.rvt",
+              "sha256": "aab838f861e0473be1cbb00e3ec57a20bc53fc16e1cec4c5d049bb401fcc616e",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 19,
+                  "observed": 19,
+                  "matched": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlhash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlnodes": {
+                  "expected": 35,
+                  "observed": 35,
+                  "matched": 35,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "supplemental_internal_table_source_slots": {
+                  "expected": 13819,
+                  "observed": 13819,
+                  "matched": 13819,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 13819,
+              "internal_table_app_status": "SOURCE_2024_FIELDS_MATCH"
+            },
+            {
+              "file": "Seelos.rvt",
+              "sha256": "a1220badc857a46371855e632960505cb0a224fc91ef29feb2080bc65b4c6bb6",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 19,
+                  "observed": 19,
+                  "matched": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlhash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "ProjectInformation_xmlnodes": {
+                  "expected": 26,
+                  "observed": 26,
+                  "matched": 26,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "supplemental_internal_table_source_slots": {
+                  "expected": 2415,
+                  "observed": 2415,
+                  "matched": 2415,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 2415,
+              "internal_table_app_status": "DECODER_TABLE_REVIEW_ONLY"
+            },
+            {
+              "file": "racadvancedsamplefamily.rfa",
+              "sha256": "be81b5aab9946bf503ac22c43ffda1f45237625527a55625acc43687c1ccd546",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 19,
+                  "observed": 19,
+                  "matched": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variants": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_groups": {
+                  "expected": 6,
+                  "observed": 6,
+                  "matched": 6,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variant_parameters": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_group_parameters": {
+                  "expected": 7,
+                  "observed": 7,
+                  "matched": 7,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 2240,
+              "internal_table_app_status": "DECODER_TABLE_REVIEW_ONLY"
+            },
+            {
+              "file": "rmebasicsamplefamily.rfa",
+              "sha256": "c5f3f834a8a4379e2b839df4b1bfc74794e23cbf064dc10d987cd1a883b1d504",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 19,
+                  "observed": 19,
+                  "matched": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variants": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_groups": {
+                  "expected": 5,
+                  "observed": 5,
+                  "matched": 5,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variant_parameters": {
+                  "expected": 21,
+                  "observed": 21,
+                  "matched": 21,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_group_parameters": {
+                  "expected": 9,
+                  "observed": 9,
+                  "matched": 9,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 2378,
+              "internal_table_app_status": "DECODER_TABLE_REVIEW_ONLY"
+            },
+            {
+              "file": "rstbasicsamplefamily.rfa",
+              "sha256": "367c0096e54d1a76c9aee906f79429a76c3b88bf1274175279c4f1089cdb2971",
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "restored": true,
+              "scores": {
+                "BasicFileInfo_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "BasicFileInfo_properties": {
+                  "expected": 19,
+                  "observed": 19,
+                  "matched": 19,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variants": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_groups": {
+                  "expected": 2,
+                  "observed": 2,
+                  "matched": 2,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_variant_parameters": {
+                  "expected": 20,
+                  "observed": 20,
+                  "matched": 20,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "PartAtom_group_parameters": {
+                  "expected": 4,
+                  "observed": 4,
+                  "matched": 4,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "Global/ElemTable_stream_hash": {
+                  "expected": 1,
+                  "observed": 1,
+                  "matched": 1,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                }
+              },
+              "internal_table_rows": 1812,
+              "internal_table_app_status": "DECODER_TABLE_REVIEW_ONLY"
+            }
+          ],
+          "totals": {
+            "BasicFileInfo_stream_hash": {
+              "expected": 7,
+              "observed": 7,
+              "matched": 7,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "BasicFileInfo_properties": {
+              "expected": 127,
+              "observed": 127,
+              "matched": 127,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "ProjectInformation_stream_hash": {
+              "expected": 4,
+              "observed": 4,
+              "matched": 4,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "ProjectInformation_xmlhash": {
+              "expected": 4,
+              "observed": 4,
+              "matched": 4,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "ProjectInformation_xmlnodes": {
+              "expected": 126,
+              "observed": 126,
+              "matched": 126,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "Global/ElemTable_stream_hash": {
+              "expected": 7,
+              "observed": 7,
+              "matched": 7,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "supplemental_internal_table_source_slots": {
+              "expected": 44338,
+              "observed": 44338,
+              "matched": 44338,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "PartAtom_stream_hash": {
+              "expected": 3,
+              "observed": 3,
+              "matched": 3,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "PartAtom_variants": {
+              "expected": 3,
+              "observed": 3,
+              "matched": 3,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "PartAtom_groups": {
+              "expected": 13,
+              "observed": 13,
+              "matched": 13,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "PartAtom_variant_parameters": {
+              "expected": 42,
+              "observed": 42,
+              "matched": 42,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            },
+            "PartAtom_group_parameters": {
+              "expected": 20,
+              "observed": 20,
+              "matched": 20,
+              "recall_pct": 100.0,
+              "precision_pct": 100.0
+            }
+          },
+          "restored_sources": 7,
+          "unqualified_rfa_table_rows": 6430,
+          "remaining": [
+            "Native material/compound/host/property and true geometry/placement fields; same-version author native/companion reference and distinct independent RFA publisher; decoder-only 2026 RFA element table 6430 slots with differing internal layouts; native saved identity/relationship source byte semantics; rare revisions/variants. Prior evidence retained. Derived quantities and geometry interpretation excluded from Stage 1."
+          ],
+          "next": "A16 MPP native saved source fields then A08 PDF literal variants. No EXE/CI/model/release."
         }
       }
     }
