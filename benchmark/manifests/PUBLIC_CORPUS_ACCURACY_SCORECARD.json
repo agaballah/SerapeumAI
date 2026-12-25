@@ -4206,8 +4206,8 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 204,
-        "distinct_bytes": 202,
+        "distinct_restored_suffix_sha_receipts": 212,
+        "distinct_bytes": 210,
         "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
@@ -5999,6 +5999,70 @@
             "receipts": [
               "word_review_source_ev290"
             ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
+            "file": "annotated_pdf.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
+            "file": "annotation-line.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
+            "file": "annotation-polyline-polygon.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
+            "file": "annotation-caret-ink.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+            "file": "annotation-freetext.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
+            "file": "annotation-highlight-without-appearance.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
+            "file": "annotation-text-without-popup.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
+          },
+          {
+            "extension": ".pdf",
+            "sha256": "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d",
+            "file": "comments.pdf",
+            "receipts": [
+              "pdf_markup_source_ev291"
+            ]
           }
         ],
         "prior_observed_source_sha_exclusion": [
@@ -6272,7 +6336,15 @@
           "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
           "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
           "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
-          "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e"
+          "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
+          "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
+          "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
+          "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
+          "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
+          "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+          "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
+          "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
+          "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d"
         ],
         "prior_source_family_receipts": [
           {
@@ -7654,6 +7726,54 @@
             "publisher": "LibreOffice core development test source (exact git blob verified)",
             "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/cell-sdt-redline.docx",
             "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
+            "publisher": "py-pdf/sample-files development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/py-pdf/sample-files/main/024-annotations/annotated_pdf.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-line.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-polyline-polygon.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-caret-ink.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-freetext.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-highlight-without-appearance.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-text-without-popup.pdf",
+            "receipt": "pdf_markup_source_ev291"
+          },
+          {
+            "sha256": "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d",
+            "publisher": "mozilla/pdf.js development regression specimen, exact git blob verified",
+            "source_url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/comments.pdf",
+            "receipt": "pdf_markup_source_ev291"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -7910,7 +8030,7 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded",
+            "stage1_prior_evidence": "Native PDF glyph/location and selected widget source bounded; EV291 native annotation source fields and explicit references on 8 exact development PDFs",
             "stage1_remaining": "Complex PDF native text/glyph fidelity, table source atoms, annotations and form variants",
             "stage2_to_4_not_extractor": "Table semantics and clause meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
@@ -71934,7 +72054,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV290 basic OOXML source markup omission fixed. Continue Stage1 actual literal source failures, prioritize whole-page OCR source transcription and native PDF/DGN glyph/source content; no semantic drawing classification or calibrated quantities in extractors. Reuse scoped prior proof; no EXE.",
+        "current_focus": "EV291 basic PDF authored markup extraction now available; remaining literal native PDF text/font/glyph, raster transcription, DGN source display and RVT/MPP native fields. Keep annotation interpretation/scale/measurement separate. Prior scope fixes retained, no EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -103743,6 +103863,160 @@
             "passed": 4,
             "skipped": 0,
             "scope": "test_word_review_source, test_office_chart_source, test_modern_office_source_coverage; combined native record ordinal collision regression and no revision text promoted to ordinary text"
+          }
+        },
+        "pdf_markup_source_ev291": {
+          "sources": {
+            "annotated_pdf.pdf": {
+              "file": "annotated_pdf.pdf",
+              "url": "https://raw.githubusercontent.com/py-pdf/sample-files/main/024-annotations/annotated_pdf.pdf",
+              "git_blob": "d40b8c7a052878aceb8d2a8b525206ddf4408dd3",
+              "sha256": "c327f921abfba23a5c42d5c429ba99ded1cf5511521003aba6d2aff9c940d9cc",
+              "bytes": 1833,
+              "publisher": "py-pdf/sample-files",
+              "records_expected": 3,
+              "records_actual": 3,
+              "field_total": 21,
+              "fields_matched": 21,
+              "reference_total": 0,
+              "references_matched": 0,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-line.pdf": {
+              "file": "annotation-line.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-line.pdf",
+              "git_blob": "2a81992e723586c97abd7301121b00e40cbf2b1e",
+              "sha256": "cea9ed8cf5726fa643da0c083bc8db8df790ab5e7ee9a2b62224aab73d9fa742",
+              "bytes": 84943,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 2,
+              "records_actual": 2,
+              "field_total": 22,
+              "fields_matched": 22,
+              "reference_total": 4,
+              "references_matched": 4,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-polyline-polygon.pdf": {
+              "file": "annotation-polyline-polygon.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-polyline-polygon.pdf",
+              "git_blob": "ec5d05872267bd161833f47d639cb41c78cbe937",
+              "sha256": "66303646dd550366994f6715678863536617093335825dda3c123616555b69e2",
+              "bytes": 88691,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 4,
+              "records_actual": 4,
+              "field_total": 41,
+              "fields_matched": 41,
+              "reference_total": 8,
+              "references_matched": 8,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-caret-ink.pdf": {
+              "file": "annotation-caret-ink.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-caret-ink.pdf",
+              "git_blob": "6e8679fa585c865ee569ada9cfc7de9bf8a90f7f",
+              "sha256": "afdc6fb72e8dcb8f0796a48388fc011e9db212e18d1d7b8cf95b327e88cf6ce9",
+              "bytes": 93680,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 4,
+              "records_actual": 4,
+              "field_total": 40,
+              "fields_matched": 40,
+              "reference_total": 8,
+              "references_matched": 8,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-freetext.pdf": {
+              "file": "annotation-freetext.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-freetext.pdf",
+              "git_blob": "771fb9f93287a7055a148adeebc79a09da307134",
+              "sha256": "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+              "bytes": 86024,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 2,
+              "records_actual": 2,
+              "field_total": 28,
+              "fields_matched": 28,
+              "reference_total": 0,
+              "references_matched": 0,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-highlight-without-appearance.pdf": {
+              "file": "annotation-highlight-without-appearance.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-highlight-without-appearance.pdf",
+              "git_blob": "007493362c34bf5e38b2f08b60d5206d82564db0",
+              "sha256": "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
+              "bytes": 16302,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 1,
+              "records_actual": 1,
+              "field_total": 11,
+              "fields_matched": 11,
+              "reference_total": 1,
+              "references_matched": 1,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            },
+            "annotation-text-without-popup.pdf": {
+              "file": "annotation-text-without-popup.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-text-without-popup.pdf",
+              "git_blob": "5c02df1df924c7d20a37c736ed09bcf7de9367aa",
+              "sha256": "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
+              "bytes": 24281,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 1,
+              "records_actual": 1,
+              "field_total": 12,
+              "fields_matched": 12,
+              "reference_total": 0,
+              "references_matched": 0,
+              "invalid_slots": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "missing": [],
+              "bad": []
+            },
+            "comments.pdf": {
+              "file": "comments.pdf",
+              "url": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/comments.pdf",
+              "git_blob": "bb0857f025cabec359fa82f9b95948a4fa552e2a",
+              "sha256": "283b215db9937fcdf148b22e7310892d148e43047bccffa6bf56eb4156592e5d",
+              "bytes": 1065760,
+              "publisher": "mozilla/pdf.js",
+              "records_expected": 44,
+              "records_actual": 44,
+              "field_total": 280,
+              "fields_matched": 280,
+              "reference_total": 53,
+              "references_matched": 53,
+              "invalid_slots": [],
+              "missing": [],
+              "bad": []
+            }
+          },
+          "restored_pdf_pages": 21,
+          "oracle_sha256": "fb8d7359c1fa984035b78541811bbfd9516edee41ca807b46dad3441d90ea94f",
+          "status": "61/61 valid native markup annotations, 455/455 scoped authored fields, 74/74 explicit original page/popup/reply references independently matched on eight real PDF test specimens from two publishers; one malformed null annotation slot held. All 21 persisted page records and source archives restored. Geometry raw PDF user coordinates, no physical measurement, interpretation, appearance/action execution or final general qualification.",
+          "oracle": "Independent QPDF/pikepdf 10.19 original page annotation array, original object number/generation, direct typed values and nested coordinate/style arrays, source refs; exact git blob and SHA256 frozen. PDFium actual mounted source pipeline; no new runtime dependency. Harness initially waited on 0 deferred model jobs despite 8 expected intentional DEFERRED jobs; all source extract/link jobs completed, read back existing database and independent backup, not re-extracted.",
+          "tests": {
+            "passed": 4,
+            "skipped": 0,
+            "scope": "test_pdf_markup_source_fields + test_pdf_widget_source_fields"
           }
         }
       }

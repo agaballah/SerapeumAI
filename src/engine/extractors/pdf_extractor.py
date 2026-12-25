@@ -247,6 +247,9 @@ class UniversalPdfExtractor(BaseExtractor):
             outlined_review_pages = 0
             widget_total=0
             widget_captured=0
+            markup_observed=markup_captured=0
+            markup_bytes=0
+            markup_budget=16*1024*1024
             embedded_3d_receipts = []
             embedded_3d_records = []
             embedded_3d_budget = 192*1024*1024
@@ -300,15 +303,35 @@ class UniversalPdfExtractor(BaseExtractor):
                 # nor execute annotation actions, media, or embedded files.
                 annotation_types = []
                 widgets=[]
+                markup=[]
+                markup_skipped=0
                 try:
                     annots = p_pypdf.get("/Annots", [])
                     if hasattr(annots, "get_object"):
                         annots = annots.get_object()
                     for annotation_index, annotation in enumerate(annots):
-                        obj = annotation.get_object()
-                        subtype = str(obj.get("/Subtype", "/Unknown"))
+                        try:
+                            obj = annotation.get_object()
+                            subtype = str(obj.get("/Subtype", "/Unknown"))
+                        except Exception:
+                            annotation_types.append("/UnreadableAnnotation")
+                            continue
                         if subtype != "/Link":
                             annotation_types.append(subtype)
+                        if subtype not in ("/Widget","/3D","/Link"):
+                            from src.engine.extractors.pdf_annotation_source import capture_annotation as capture_markup
+                            markup_observed+=1
+                            if markup_observed<=10000 and markup_bytes<markup_budget:
+                                observation=capture_markup(obj,i+1,annotation_index)
+                                encoded=json.dumps(observation,ensure_ascii=False).encode("utf-8")
+                                if len(encoded)<=128*1024 and markup_bytes+len(encoded)<=markup_budget:
+                                    markup.append(observation)
+                                    markup_bytes+=len(encoded)
+                                    markup_captured+=observation["evidence_status"]=="NATIVE_MARKUP_SOURCE_REVIEW_ONLY"
+                                else:
+                                    markup_skipped+=1
+                            else:
+                                markup_skipped+=1
                         if subtype=="/Widget":
                             from src.engine.extractors.pdf_widget_evidence import capture_widget
                             widget_total+=1
@@ -484,6 +507,8 @@ class UniversalPdfExtractor(BaseExtractor):
                             "text_layer_evidence":_text_layer_evidence(text,native,method),
                             **({"native_font_mapping_evidence":font_mapping} if font_mapping is not None else {}),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
+                            **({"pdf_markup_source_fields":markup} if markup else {}),
+                            **({"pdf_markup_source_budget_hold":markup_skipped} if markup_skipped else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),
                                 "count":len(annotation_types),"status":"SOURCE_REVIEW_REQUIRED"}} if annotation_types else {}),
                             **({"native_vector_evidence": vector} if vector is not None else {}),
@@ -553,6 +578,9 @@ class UniversalPdfExtractor(BaseExtractor):
                 "pdf_annotation_holds": annotation_holds,
                 "pdf_widget_source_fields_observed":widget_total,
                 "pdf_widget_source_fields_captured":widget_captured,
+                "pdf_markup_source_fields_observed":markup_observed,
+                "pdf_markup_source_fields_captured":markup_captured,
+                "pdf_markup_source_fields_encoded_bytes":markup_bytes,
                 "pdf_embedded_3d_receipts": embedded_3d_receipts,
                 "ocr_holds": ocr_holds,
                 "ocr_languages": ocr_language,

@@ -797,6 +797,13 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     captured=sum(w.get("evidence_status")=="FORM_FIELD_REVIEW_ONLY" for w in widget_fields)
                     raw.append(f"Native PDF fields: {captured}/{len(widget_fields)} captured; {filled} explicit source values. "
                                "Missing values remain unknown. Appearance and actions are not evaluated.")
+                markup_fields=meta.get("pdf_markup_source_fields")
+                if isinstance(markup_fields,list) and markup_fields:
+                    complete=sum(w.get("evidence_status")=="NATIVE_MARKUP_SOURCE_REVIEW_ONLY" for w in markup_fields)
+                    raw.append(f"Native PDF markup: {complete}/{len(markup_fields)} scoped source records; "
+                               "PDF user-space only, no calibrated measurement or action execution.")
+                    meta={**meta,"pdf_markup_source_fields":markup_fields[:20],
+                          "markup_preview_only":len(markup_fields)>20}
                 font_mapping=meta.get("native_font_mapping_evidence")
                 if isinstance(font_mapping,dict):
                     candidates=font_mapping.get("rows",[])
