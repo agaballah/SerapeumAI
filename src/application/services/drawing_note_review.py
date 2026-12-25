@@ -54,7 +54,7 @@ def _current(db,vid,extensions):
     if not run or run["status"] not in ("SUCCESS","PARTIAL"):raise ValueError("Source intake is incomplete.")
     return row,run,verified_inspector_archive(db,row)
 
-def _oriented_labels(chars,box,rotation):
+def _oriented_labels(chars,box,rotation,**limits):
     """Use the declared page rotation for grouping; return original boxes."""
     from src.application.services.pdf_drawing_source_review import _labels
     if rotation not in (0,90,180,270):raise ValueError("Unknown PDF page rotation.")
@@ -65,7 +65,7 @@ def _oriented_labels(chars,box,rotation):
         points=[turn(p,degrees) for p in (b[:2],b[2:])]
         return [min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points)]
     oriented=[{**c,"bbox_user_points":transform(c["bbox_user_points"],rotation)} if c.get("bbox_user_points") else c for c in chars]
-    labels=_labels(oriented,transform(box,rotation))
+    labels=_labels(oriented,transform(box,rotation),**limits)
     return [{**r,"bbox_user_points":transform(r["bbox_user_points"],(-rotation)%360)} for r in labels]
 
 def _pdf_note(db,selection):

@@ -241,6 +241,16 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         evidence_excerpt="Selected visible text: "+str(value_summary)+"\nUnverified OCR: "+str(payload.get("ocr_reading",""))
         certification_checklist="Check the exact original source; no automatic certification or quantity."
         status_meta={**status_meta,"explanation":"Visual observation only.","actions":"Review original source; certification unavailable."}
+    if row.get("fact_type")=="project.observation.drawing_sheet_register":
+        payload=_safe_json(row.get("value_json")) or {}
+        title=f"Drawing captions — page {payload.get('page','?')}"
+        labels=payload.get("candidate_labels",[])
+        value_summary=f"{len(labels)} native caption candidates"
+        meaning=value_summary+". Review only; view boundaries and scale applicability not established."
+        review_question="Compare each caption with the original sheet, including missing or outlined text."
+        evidence_excerpt="\n".join(str(q.get("literal",""))+" | "+str(q.get("kind","")) for q in labels)
+        certification_checklist="Open the original page; never infer physical size from a scale caption alone."
+        status_meta={**status_meta,"explanation":"Sheet caption candidates only.","actions":"Review source; certification unavailable."}
     if row.get("fact_type")=="project.observation.pdf_drawing_region":
         payload=_safe_json(row.get("value_json")) or {}
         labels=[q["literal"] for q in payload.get("labels",[]) if "literal" in q]

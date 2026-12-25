@@ -1,0 +1,808 @@
+{
+  "sheets": [
+    {
+      "file": "floor.pdf",
+      "page": 1,
+      "source_sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "matched": [
+        {
+          "expected": {
+            "literal": "GROUND FLOOR",
+            "center_px": [
+              459,
+              1183
+            ]
+          },
+          "actual": {
+            "literal": "GROUND FLOOR",
+            "source_char_range": [
+              474,
+              486
+            ],
+            "bbox_user_points": [
+              23.140159606933594,
+              528.0316772460938,
+              29.95647621154785,
+              601.5589599609375
+            ],
+            "kind": "floor_label"
+          },
+          "center_normalized": [
+            0.28687459772283386,
+            0.956620395573136
+          ]
+        },
+        {
+          "expected": {
+            "literal": "FIRST FLOOR",
+            "center_px": [
+              1039,
+              1183
+            ]
+          },
+          "actual": {
+            "literal": "FIRST FLOOR",
+            "source_char_range": [
+              487,
+              498
+            ],
+            "bbox_user_points": [
+              23.140159606933594,
+              246.7053680419922,
+              29.95647621154785,
+              305.8557434082031
+            ],
+            "kind": "floor_label"
+          },
+          "center_normalized": [
+            0.6511609144885131,
+            0.956620395573136
+          ]
+        },
+        {
+          "expected": {
+            "literal": "FRONT ELEVATION",
+            "center_px": [
+              435,
+              609
+            ]
+          },
+          "actual": {
+            "literal": "FRONT ELEVATION",
+            "source_char_range": [
+              522,
+              537
+            ],
+            "bbox_user_points": [
+              306.70013427734375,
+              534.4967651367188,
+              313.5164794921875,
+              617.7357177734375
+            ],
+            "kind": "elevation"
+          },
+          "center_normalized": [
+            0.2725805032132852,
+            0.493287080253651
+          ]
+        }
+      ],
+      "missing": [],
+      "extra": [],
+      "ambiguous_floor_labels": [],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 1,
+      "native_groups": 135,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "saved_fact_id": "fact_sheet_register_3c70870e7b4596d17923bc14a0d8c1961e91991a63568359488af8086b9e930f"
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 3,
+      "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "matched": [
+        {
+          "expected": {
+            "literal": "CODE FLOOR PLAN",
+            "center_px": [
+              1450,
+              1113
+            ]
+          },
+          "actual": {
+            "literal": "CODE FLOOR PLAN",
+            "source_char_range": [
+              2191,
+              2206
+            ],
+            "bbox_user_points": [
+              1958.2242431640625,
+              115.72254180908203,
+              2217.34521484375,
+              134.36451721191406
+            ],
+            "kind": "floor_plan"
+          },
+          "center_normalized": [
+            0.8054725034737292,
+            0.9276368463480914
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: 1/4\" = 1'-0\"",
+            "center_px": [
+              1415,
+              1130
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: 1/4\" = 1'-0\"",
+            "native_literal": "SCALE: 1/4\" = 1'-0\"",
+            "source_char_range": [
+              2170,
+              2189
+            ],
+            "bbox_user_points": [
+              1958.5250244140625,
+              93.96520233154297,
+              2119.277587890625,
+              107.54953002929688
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.786613158237787,
+            0.9416913390159607
+          ]
+        }
+      ],
+      "missing": [],
+      "extra": [],
+      "ambiguous_floor_labels": [
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            2551,
+            2562
+          ],
+          "bbox_user_points": [
+            946.048583984375,
+            1580.3223876953125,
+            1020.1480712890625,
+            1587.6168212890625
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            2622,
+            2633
+          ],
+          "bbox_user_points": [
+            946.048583984375,
+            1553.2623291015625,
+            1020.1480712890625,
+            1560.5567626953125
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "First Floor",
+          "source_char_range": [
+            2686,
+            2697
+          ],
+          "bbox_user_points": [
+            175.5870361328125,
+            1131.614501953125,
+            231.54493713378906,
+            1139.0523681640625
+          ],
+          "kind": "floor_label"
+        }
+      ],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 4,
+      "native_groups": 710,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "saved_fact_id": "fact_sheet_register_a8a59a81940d35c91522480aa6c8d7d238338c34e4b3ae04208d72118b7a9ad5"
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 8,
+      "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "matched": [
+        {
+          "expected": {
+            "literal": "EAST ELEVATION",
+            "center_px": [
+              1455,
+              378
+            ]
+          },
+          "actual": {
+            "literal": "EAST ELEVATION",
+            "source_char_range": [
+              1663,
+              1677
+            ],
+            "bbox_user_points": [
+              1978.6842041015625,
+              1174.3377685546875,
+              2216.624267578125,
+              1193.0067138671875
+            ],
+            "kind": "elevation"
+          },
+          "center_normalized": [
+            0.8092801835801866,
+            0.3150044900399668
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "center_px": [
+              1435,
+              394
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "native_literal": "SCALE: 3/16\" = 1'\r\n-0\"",
+            "source_char_range": [
+              1639,
+              1661
+            ],
+            "bbox_user_points": [
+              1979.525146484375,
+              1152.6072998046875,
+              2148.79833984375,
+              1166.191650390625
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.7963586972083574,
+            0.32905122968885636
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SOUTH ELEVATION",
+            "center_px": [
+              846,
+              758
+            ]
+          },
+          "actual": {
+            "literal": "SOUTH ELEVATION",
+            "source_char_range": [
+              1705,
+              1720
+            ],
+            "bbox_user_points": [
+              1088.48681640625,
+              626.7166137695312,
+              1349.5640869140625,
+              645.3855590820312
+            ],
+            "kind": "elevation"
+          },
+          "center_normalized": [
+            0.4703030291898751,
+            0.6319148805406358
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "center_px": [
+              812,
+              775
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "native_literal": "SCALE: 3/16\" = 1'\r\n-0\"",
+            "source_char_range": [
+              1681,
+              1703
+            ],
+            "bbox_user_points": [
+              1088.4627685546875,
+              604.9862060546875,
+              1257.6767578125,
+              618.570556640625
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.45257321110478155,
+            0.6459615848682545
+          ]
+        },
+        {
+          "expected": {
+            "literal": "NORTH ELEVATION",
+            "center_px": [
+              1453,
+              758
+            ]
+          },
+          "actual": {
+            "literal": "NORTH ELEVATION",
+            "source_char_range": [
+              1748,
+              1763
+            ],
+            "bbox_user_points": [
+              1956.08203125,
+              626.7435913085938,
+              2222.68603515625,
+              645.3855590820312
+            ],
+            "kind": "elevation"
+          },
+          "center_normalized": [
+            0.8060895189826871,
+            0.6319070745397497
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "center_px": [
+              1415,
+              775
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "native_literal": "SCALE: 3/16\" = 1'\r\n-0\"",
+            "source_char_range": [
+              1724,
+              1746
+            ],
+            "bbox_user_points": [
+              1957.08447265625,
+              604.9862060546875,
+              2126.29833984375,
+              618.570556640625
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.7876895857445988,
+            0.6459615848682545
+          ]
+        },
+        {
+          "expected": {
+            "literal": "WEST ELEVATION",
+            "center_px": [
+              1460,
+              1126
+            ]
+          },
+          "actual": {
+            "literal": "WEST ELEVATION",
+            "source_char_range": [
+              1788,
+              1802
+            ],
+            "bbox_user_points": [
+              1980.6671142578125,
+              98.8955307006836,
+              2226.406005859375,
+              117.56448364257812
+            ],
+            "kind": "elevation"
+          },
+          "center_normalized": [
+            0.8115495987880377,
+            0.9373668939978989
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "center_px": [
+              1430,
+              1142
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: 3/16\" = 1'-0\"",
+            "native_literal": "SCALE: 3/16\" = 1'-0\"",
+            "source_char_range": [
+              1766,
+              1786
+            ],
+            "bbox_user_points": [
+              1981.8046875,
+              77.16516876220703,
+              2151.0185546875,
+              90.74949645996094
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.797226705668885,
+            0.9514135806648819
+          ]
+        }
+      ],
+      "missing": [],
+      "extra": [],
+      "ambiguous_floor_labels": [
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            0,
+            11
+          ],
+          "bbox_user_points": [
+            2229.991455078125,
+            1269.5224609375,
+            2303.9140625,
+            1276.793701171875
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            153,
+            164
+          ],
+          "bbox_user_points": [
+            1350.44970703125,
+            716.5013427734375,
+            1424.3759765625,
+            723.772705078125
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            353,
+            364
+          ],
+          "bbox_user_points": [
+            2216.7314453125,
+            716.9813232421875,
+            2290.656005859375,
+            724.252685546875
+          ],
+          "kind": "floor_label"
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "source_char_range": [
+            471,
+            482
+          ],
+          "bbox_user_points": [
+            2248.591796875,
+            197.1402587890625,
+            2322.516357421875,
+            204.41160583496094
+          ],
+          "kind": "floor_label"
+        }
+      ],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 12,
+      "native_groups": 782,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "saved_fact_id": "fact_sheet_register_f9da6c6166fdf32231dfbb0f5c093055a912de856c417d240fb5857bb325d5c8"
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 13,
+      "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "matched": [
+        {
+          "expected": {
+            "literal": "TYPICAL DEVICE ALIGNMENT DETAIL",
+            "center_px": [
+              1285,
+              1050
+            ]
+          },
+          "actual": {
+            "literal": "TYPICAL DEVICE ALIGNMENT DETAIL",
+            "source_char_range": [
+              10868,
+              10899
+            ],
+            "bbox_user_points": [
+              1594.689697265625,
+              208.15440368652344,
+              2112.20556640625,
+              226.88841247558594
+            ],
+            "kind": "detail"
+          },
+          "center_normalized": [
+            0.7150646727762104,
+            0.874119555508649
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: N.T.S.",
+            "center_px": [
+              1140,
+              1065
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: N.T.S.",
+            "native_literal": "SCALE: N.T.S.",
+            "source_char_range": [
+              10853,
+              10866
+            ],
+            "bbox_user_points": [
+              1595.0970458984375,
+              189.47906494140625,
+              1689.343994140625,
+              200.08102416992188
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.6335727314890167,
+            0.8872800668080648
+          ]
+        }
+      ],
+      "missing": [],
+      "extra": [],
+      "ambiguous_floor_labels": [],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 12,
+      "native_groups": 1074,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "saved_fact_id": "fact_sheet_register_609a06d7645581f0fd117e996f1e441968920732f270dc79ddfffd7ce29448ec"
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 15,
+      "source_sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "matched": [
+        {
+          "expected": {
+            "literal": "RISER DIAGRAM",
+            "center_px": [
+              439,
+              1094
+            ]
+          },
+          "actual": {
+            "literal": "RISER DIAGRAM",
+            "source_char_range": [
+              5735,
+              5748
+            ],
+            "bbox_user_points": [
+              522.2718505859375,
+              142.7544403076172,
+              745.315673828125,
+              161.4884490966797
+            ],
+            "kind": "riser_diagram"
+          },
+          "center_normalized": [
+            0.2445191983823423,
+            0.9119667565381085
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: N.T.S.",
+            "center_px": [
+              396,
+              1111
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: N.T.S.",
+            "native_literal": "SCALE: N.T.S.",
+            "source_char_range": [
+              5720,
+              5733
+            ],
+            "bbox_user_points": [
+              523.1375122070312,
+              124.0790786743164,
+              617.2642822265625,
+              134.68106079101562
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.21998491404969014,
+            0.9251272744602628
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SERVICE GROUND BUS DETAIL",
+            "center_px": [
+              1016,
+              1095
+            ]
+          },
+          "actual": {
+            "literal": "SERVICE GROUND BUS DETAIL",
+            "source_char_range": [
+              5766,
+              5791
+            ],
+            "bbox_user_points": [
+              1259.9610595703125,
+              142.7544403076172,
+              1673.6051025390625,
+              161.4884490966797
+            ],
+            "kind": "detail"
+          },
+          "center_normalized": [
+            0.5658885343575183,
+            0.9119667565381085
+          ]
+        },
+        {
+          "expected": {
+            "literal": "SCALE: N.T.S.",
+            "center_px": [
+              902,
+              1111
+            ]
+          },
+          "actual": {
+            "literal": "SCALE: N.T.S.",
+            "native_literal": "SCALE: N.T.S.",
+            "source_char_range": [
+              5751,
+              5764
+            ],
+            "bbox_user_points": [
+              1259.937255859375,
+              124.0790786743164,
+              1354.1842041015625,
+              134.68106079101562
+            ],
+            "kind": "scale_label"
+          },
+          "center_normalized": [
+            0.5042672569369092,
+            0.9251272744602628
+          ]
+        }
+      ],
+      "missing": [],
+      "extra": [],
+      "ambiguous_floor_labels": [],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 7,
+      "native_groups": 1082,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "saved_fact_id": "fact_sheet_register_08e9ecb6c25a4c71c3550812e052ff2d77853d713418ca4c19d19ba78227e52a"
+    },
+    {
+      "file": "Edmonds.pdf",
+      "page": 1,
+      "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "matched": [],
+      "missing": [
+        {
+          "literal": "BOTTOM VIEW",
+          "center_px": [
+            974,
+            476
+          ]
+        },
+        {
+          "literal": "COVER SECTION",
+          "center_px": [
+            368,
+            849
+          ]
+        },
+        {
+          "literal": "EON BOLTING DETAIL",
+          "center_px": [
+            978,
+            849
+          ]
+        },
+        {
+          "literal": "FRAME SECTION",
+          "center_px": [
+            369,
+            1295
+          ]
+        },
+        {
+          "literal": "RING AND COVER",
+          "center_px": [
+            365,
+            576
+          ]
+        }
+      ],
+      "extra": [],
+      "ambiguous_floor_labels": [],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 0,
+      "native_groups": 0,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "hold": "NO_NATIVE_CAPTION_FOUND; use existing visual region review; not absence"
+    },
+    {
+      "file": "Portland.pdf",
+      "page": 1,
+      "source_sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "matched": [],
+      "missing": [
+        {
+          "literal": "PLAN",
+          "center_px": [
+            402,
+            326
+          ]
+        },
+        {
+          "literal": "DETAIL A",
+          "center_px": [
+            772,
+            326
+          ]
+        },
+        {
+          "literal": "SECTION A-A",
+          "center_px": [
+            403,
+            965
+          ]
+        }
+      ],
+      "extra": [],
+      "ambiguous_floor_labels": [],
+      "baseline_exact_literal_hits_without_location": 0,
+      "baseline_markers": 0,
+      "native_groups": 0,
+      "unresolved_native_characters": 0,
+      "association": "NOT_ESTABLISHED",
+      "hold": "NO_NATIVE_CAPTION_FOUND; use existing visual region review; not absence"
+    }
+  ],
+  "restored": 5,
+  "matched": 19,
+  "missing": 8,
+  "extra": 0,
+  "baseline_exact_literal_hits_without_location": 0,
+  "visual_completeness": "NOT_ESTABLISHED",
+  "scale_to_view": "NOT_ESTABLISHED",
+  "baseline_limitation": "Incumbent stored 36 shorter marker hits on five native pages, none equalling the complete scored caption/scale literal; its markers are intentionally word/ratio candidates, not the same task. Prior Inspector only offered selected-region review. This is capability comparison, not a fair same-task recognition contest.",
+  "validation": "Development source comparison against separately inspected full-page Poppler renders; this is not frozen unseen holdout or comprehensive drawing comprehension.",
+  "focused_regressions": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "source-level, including recording Inspector widgets, currentness and noncertification"
+  }
+}

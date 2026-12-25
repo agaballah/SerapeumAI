@@ -1,0 +1,278 @@
+{
+  "scope": "Manual visible view captions and explicit scale labels on complete independently rendered originals (Poppler). Floor labels on Iowa not physical view titles; report separately as ambiguous candidates. Title block, legend and schedule/table content not scored. Pixel witness centers approximate, 4% page dimension tolerance; this is development evaluation, not untouched holdout. No scale-to-view association asserted.",
+  "sheets": [
+    {
+      "file": "floor.pdf",
+      "page": 1,
+      "render_size_px": [
+        1600,
+        1237
+      ],
+      "sha256": "f6e31754725eb270df5aa3e4ef4b54c7165c4631bb0d178f5ce43be04cd27b32",
+      "url": "https://raw.githubusercontent.com/Abhishekh-Jha/Civil_projects/5bdb0e47140f8bbbc59d630513971cbb11409cbb/2D_FloorPlan_and_Elevation-Model.pdf",
+      "expected": [
+        {
+          "literal": "GROUND FLOOR",
+          "center_px": [
+            459,
+            1183
+          ]
+        },
+        {
+          "literal": "FIRST FLOOR",
+          "center_px": [
+            1039,
+            1183
+          ]
+        },
+        {
+          "literal": "FRONT ELEVATION",
+          "center_px": [
+            435,
+            609
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 3,
+      "render_size_px": [
+        1800,
+        1200
+      ],
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "expected": [
+        {
+          "literal": "CODE FLOOR PLAN",
+          "center_px": [
+            1450,
+            1113
+          ]
+        },
+        {
+          "literal": "SCALE: 1/4\" = 1'-0\"",
+          "center_px": [
+            1415,
+            1130
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 8,
+      "render_size_px": [
+        1800,
+        1200
+      ],
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "expected": [
+        {
+          "literal": "EAST ELEVATION",
+          "center_px": [
+            1455,
+            378
+          ]
+        },
+        {
+          "literal": "SCALE: 3/16\" = 1'-0\"",
+          "center_px": [
+            1435,
+            394
+          ]
+        },
+        {
+          "literal": "SOUTH ELEVATION",
+          "center_px": [
+            846,
+            758
+          ]
+        },
+        {
+          "literal": "SCALE: 3/16\" = 1'-0\"",
+          "center_px": [
+            812,
+            775
+          ]
+        },
+        {
+          "literal": "NORTH ELEVATION",
+          "center_px": [
+            1453,
+            758
+          ]
+        },
+        {
+          "literal": "SCALE: 3/16\" = 1'-0\"",
+          "center_px": [
+            1415,
+            775
+          ]
+        },
+        {
+          "literal": "WEST ELEVATION",
+          "center_px": [
+            1460,
+            1126
+          ]
+        },
+        {
+          "literal": "SCALE: 3/16\" = 1'-0\"",
+          "center_px": [
+            1430,
+            1142
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 13,
+      "render_size_px": [
+        1800,
+        1200
+      ],
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "expected": [
+        {
+          "literal": "TYPICAL DEVICE ALIGNMENT DETAIL",
+          "center_px": [
+            1285,
+            1050
+          ]
+        },
+        {
+          "literal": "SCALE: N.T.S.",
+          "center_px": [
+            1140,
+            1065
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Iowa.pdf",
+      "page": 15,
+      "render_size_px": [
+        1800,
+        1200
+      ],
+      "sha256": "4d3545f5b87ebbba810fb3cf28c017b7c1f50397ddc7b66c70545e1284762064",
+      "url": "https://bidopportunities.iowa.gov/Home/DownloadBidOpportunityDocument/e38f0d42-bc43-4bed-a05f-f9dceed23626",
+      "expected": [
+        {
+          "literal": "RISER DIAGRAM",
+          "center_px": [
+            439,
+            1094
+          ]
+        },
+        {
+          "literal": "SCALE: N.T.S.",
+          "center_px": [
+            396,
+            1111
+          ]
+        },
+        {
+          "literal": "SERVICE GROUND BUS DETAIL",
+          "center_px": [
+            1016,
+            1095
+          ]
+        },
+        {
+          "literal": "SCALE: N.T.S.",
+          "center_px": [
+            902,
+            1111
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Edmonds.pdf",
+      "page": 1,
+      "render_size_px": [
+        1237,
+        1600
+      ],
+      "sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_16494932/File/Standard%20Details/General%20Utility/GU-420.pdf",
+      "expected": [
+        {
+          "literal": "BOTTOM VIEW",
+          "center_px": [
+            974,
+            476
+          ]
+        },
+        {
+          "literal": "COVER SECTION",
+          "center_px": [
+            368,
+            849
+          ]
+        },
+        {
+          "literal": "EON BOLTING DETAIL",
+          "center_px": [
+            978,
+            849
+          ]
+        },
+        {
+          "literal": "FRAME SECTION",
+          "center_px": [
+            369,
+            1295
+          ]
+        },
+        {
+          "literal": "RING AND COVER",
+          "center_px": [
+            365,
+            576
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Portland.pdf",
+      "page": 1,
+      "render_size_px": [
+        1600,
+        1036
+      ],
+      "sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "url": "https://www.portland.gov/bes/documents/enb-435-appb-standard-detail-p-164-sampling-manhole/download",
+      "expected": [
+        {
+          "literal": "PLAN",
+          "center_px": [
+            402,
+            326
+          ]
+        },
+        {
+          "literal": "DETAIL A",
+          "center_px": [
+            772,
+            326
+          ]
+        },
+        {
+          "literal": "SECTION A-A",
+          "center_px": [
+            403,
+            965
+          ]
+        }
+      ]
+    }
+  ]
+}

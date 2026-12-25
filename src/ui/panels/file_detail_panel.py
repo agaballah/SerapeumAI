@@ -105,6 +105,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
+        self.sheet_caption_button=ctk.CTkButton(self.tab_original,text="Review sheet captions",command=self._review_sheet_captions)
         self.visual_region_button=ctk.CTkButton(buttons,text="Read visible text",command=self._review_visual_region)
         self.raster_chain_button=ctk.CTkButton(buttons,text="Check written dimension chain",command=self._raster_chain)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
@@ -241,6 +242,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not self.written_pdf_button.winfo_manager():
                 self.written_pdf_button.pack(side="left",padx=4)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
+            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
             if not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
             self._preview_page=target
             self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
@@ -265,6 +267,23 @@ class FileDetailPanel(ctk.CTkToplevel):
             PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True)
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text="Visual text review unavailable: "+str(exc))
+
+    def _review_sheet_captions(self):
+        from src.application.tools.drawing_inspection_tool import inspect_sheet_captions
+        from src.application.services.drawing_sheet_review import save_review
+        try:
+            receipt=inspect_sheet_captions(self.db,self.file_version_id,self._preview_page)["findings"][0]
+            labels=receipt["candidate_labels"]
+            message=f"Page {receipt['page']} — {len(labels)} native caption candidates.\n"+receipt["limitations"]
+            if labels:
+                fid=save_review(self.db,receipt)
+                message+="\nSaved review: "+fid+"\n\n"+"\n".join(f"{a['kind']}: {a['literal']} | source points {a['bbox_user_points']}" for a in labels)
+            else:
+                message+="\nNo native captions found; absence is not established. Use Read visible text."
+            self._set_text(self.txt_review,message)
+            self.tabview.set("Consolidated Review")
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text="Sheet caption review unavailable: "+str(exc))
 
     def _review_drawing_region(self):
         from src.application.services.pdf_drawing_source_review import source_frame

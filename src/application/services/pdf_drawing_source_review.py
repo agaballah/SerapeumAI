@@ -36,7 +36,7 @@ def _crosses(box,a,b):
     return min(a[0],b[0])<=box[2] and max(a[0],b[0])>=box[0] and min(a[1],b[1])<=box[3] and max(a[1],b[1])>=box[1]
 
 
-def _labels(chars,box):
+def _labels(chars,box,*,max_groups=100,max_text=4096):
     # Contiguous selected non-generated positioned characters; split when
     # source order/line breaks or geometry no longer represents one run.
     groups=[];run=[];pending=[]
@@ -60,9 +60,9 @@ def _labels(chars,box):
             prev=run[-1]["bbox_user_points"]
             if min(prev[3],b[3])<=max(prev[1],b[1]) or abs(b[0]-prev[2])>max(12,4*(prev[3]-prev[1])):flush()
         run.extend(pending);pending.clear();run.append(c)
-        if len(groups)>100:raise ValueError("Select a smaller source region.")
+        if len(groups)>max_groups:raise ValueError("Select a smaller source region.")
     flush()
-    if len(groups)>100 or sum(len(g["literal"]) for g in groups)>4096:raise ValueError("Select a smaller source region.")
+    if len(groups)>max_groups or sum(len(g["literal"]) for g in groups)>max_text:raise ValueError("Select a smaller source region.")
     return groups
 
 

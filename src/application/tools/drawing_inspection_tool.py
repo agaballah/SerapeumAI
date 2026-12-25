@@ -15,7 +15,7 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.3"
+TOOL_VERSION = "1.4"
 
 INSPECTION_TYPES = (
     "scale_check",
@@ -25,6 +25,7 @@ INSPECTION_TYPES = (
     "selected_native_region",
     "selected_visual_region",
     "selected_note_pair",
+    "sheet_caption_register",
 )
 
 
@@ -39,7 +40,7 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
         tool_id=TOOL_ID,
         display_name="Drawing Inspection Skill",
         description=(
-            "Review an engineer-selected native drawing region; other categories "
+            "Review a native drawing region or sheet caption candidates; other categories "
             "remain readiness metadata. Results cannot govern truth."
         ),
         input_schema={
@@ -61,6 +62,8 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
                     "required":["file_version_id","page","region_user_points"],
                     "additionalProperties":False,
                 },
+                "file_version_id":{"type":"string"},
+                "page":{"type":"integer"},
                 "cad_version": {"type":"string"},
                 "cad_handle": {"type":"string"},
                 "document_id": {
@@ -177,3 +180,14 @@ def inspect_selected_note_pair(db,selection,cad_version,cad_handle):
         "provenance":[{"file_version_id":r["pdf"]["file_version_id"],"page":r["pdf"]["page"],"region_user_points":r["pdf"]["region_user_points"]},
                       {"file_version_id":r["cad"]["file_version_id"],"identity_kind":r["cad"]["identity_kind"],"handle":r["cad"]["handle"]}],
         "limitations":[r["limitations"]],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+
+def inspect_sheet_captions(db,file_version_id,page):
+    """Review selected physical source sheet; no automatic scale or view authority."""
+    from src.application.services.drawing_sheet_review import review_sheet
+    r=review_sheet(db,file_version_id,page)
+    return {"inspection_type":"sheet_caption_register","status":"review_only","findings":[r],
+            "recommendations":["Review the original sheet and use Read visible text for missing captions."],
+            "provenance":[{"file_version_id":file_version_id,"page":page,"source_sha256":r["source_sha256"]}],
+            "limitations":[r["limitations"]],"supporting_only":True,"can_govern_truth":False,
+            "tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
